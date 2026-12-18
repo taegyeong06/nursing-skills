@@ -13,6 +13,11 @@
   var LAB_POOL = window.NS_LAB_POOL || [];
   var ART = window.NS_ART || {};
   var LPN = window.NS_LPN || null;
+  var RN = window.NS_RN || null;
+  var PROF = window.NS_PROFANITY || null;
+  var AUDIO_MAP = window.NS_AUDIO_MAP || {};
+  var AD_SLOT = window.NS_AD_SLOT || null;
+  function profCheck(text) { return PROF ? PROF.check(text) : { ok: true, blocked: false }; }
   var AUTH = window.NS_AUTH || null;
   var SCHOOLS = Array.isArray(window.NS_SCHOOLS) ? window.NS_SCHOOLS : [];
   var DEFAULT_TARGETS = { clinical: 1000, volunteer: 40, coreSkillPass: 80 };
@@ -155,7 +160,7 @@
   function topNavHTML(active) {
     var items = [['skills', '#/', '술기'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
     return '<nav class="topnav" aria-label="주요 메뉴">' +
-      '<a class="tn-brand" href="#/"><span class="tn-mark" aria-hidden="true">+</span>NurseMate</a>' +
+      '<a class="tn-brand" href="#/"><img class="tn-logo" src="assets/logo-64.png" alt="" width="28" height="28">NurseMate</a>' +
       '<div class="tn-links">' + items.map(function (it) {
         var on = active === it[0];
         return '<a class="tn-link' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + it[2] + '</a>';
@@ -220,17 +225,24 @@
     accountModal: null,
     hoursMsg: '',
     hoursErr: '',
-    grade: 'all',
+    grade: (function () { try { var mg = store.get('nursing.myGrade', ''); return /^[1-4]$/.test(String(mg)) ? String(mg) : 'all'; } catch (e) { return 'all'; } })(),
     gradeTab: '1',
-    tutStep: 0
+    tutStep: 0,
+    rnTab: (function () { try { return sessionStorage.getItem('ns.rnTab') || 'guide'; } catch (e) { return 'guide'; } })(),
+    rnSubject: (function () { try { return sessionStorage.getItem('ns.rnSubject') || 'adult'; } catch (e) { return 'adult'; } })(),
+    exitConfirm: null,
+    badgeView: 'done',
+    tutGrade: '',
+    lastMode: ''
   };
   var lpnSess = { practice: null, mock: null, msg: '' };
+  var rnSess = { practice: null, mock: null, msg: '' };
   var quiz = null;   // { id, blocks, bi, answer, pool, graded, results }
   var sim = null;    // { id, idx, picks:[], done }
   var lab = null;    // { id, items, tray, wrong, phase, stepIdx, ... }
   var cards = null;  // { id, filter, idx, flipped }
   var timer = null;  // { id, total, remain, running, endAt, tickId, started, finished, marks, notes, noteOpen, aseptic, sound, report }
-  var tts = { supported: !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'), speaking: false, auto: false, idx: -1, gap: store.get('ttsGap', 5), skId: null, timer: null, safety: null, token: 0, msg: '' };
+  var tts = { supported: !!(typeof window.Audio === 'function' || (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')), hasAudio: (typeof window.Audio === 'function'), speaking: false, auto: false, idx: -1, gap: store.get('ttsGap', 5), skId: null, timer: null, safety: null, token: 0, msg: '', audioEl: null, mode: '' };
   var OS = window.NS_OSCE || null; // 랜덤 OSCE 데이터
   var osce = null;                 // { case, stage:'brief'|'sim'|'done', startAt, limitSec, report, chartOpen }
   var osceTimerId = null;
@@ -242,6 +254,27 @@
   /* ───────── v1.0.0 학년별 진도 · 튜토리얼 ───────── */
   var GRADE_KEYS = ['1', '2', '3', '4'];
   var GRADE_LABELS = { '1': '1학년', '2': '2학년', '3': '3학년', '4': '4학년' };
+  var MY_GRADE_KEYS = ['1', '2', '3', '4', 'other'];
+  var MY_GRADE_LABELS = { '1': '1학년', '2': '2학년', '3': '3학년', '4': '4학년', 'other': '졸업·수험생·기타' };
+  function normMyGrade(g) { return /^(1|2|3|4|other)$/.test(String(g || '')) ? String(g) : ''; }
+  function readMyGrade() {
+    var mg = normMyGrade(store.get('nursing.myGrade', ''));
+    if (!mg && AUTH && AUTH.profileData) mg = normMyGrade((AUTH.profileData() || {}).grade);
+    return mg;
+  }
+  function setMyGrade(g) {
+    g = normMyGrade(g);
+    store.set('nursing.myGrade', g);
+    if (g === '1' || g === '2' || g === '3' || g === '4') ui.grade = g;
+    else if (g === 'other') ui.grade = 'all';
+    if (AUTH && AUTH.updateSurvey) { try { AUTH.updateSurvey({ grade: g || null }); } catch (e) {} }
+  }
+  function myGradeChipsHTML(prefix) {
+    var cur = normMyGrade(ui.tutGrade || readMyGrade());
+    return '<div class="grade-chips" role="group" aria-label="본인 학년 선택">' + MY_GRADE_KEYS.map(function (k) {
+      return '<button type="button" class="mygrade-btn' + (cur === k ? ' on' : '') + '" data-act="tut-grade" data-g="' + k + '" id="' + prefix + '-' + k + '" aria-pressed="' + (cur === k) + '">' + MY_GRADE_LABELS[k] + '</button>';
+    }).join('') + '</div>';
+  }
   function normGrades(o) {
     var out = { '1': [], '2': [], '3': [], '4': [], updatedAt: 0 };
     if (o && typeof o === 'object') {
@@ -270,7 +303,7 @@
   var TUT_SLIDES = [
     { img: 'assets/tutorial/home.webp', alt: 'NurseMate 홈 화면', kick: '01 · 홈', title: '오늘의 연습은 홈에서 시작해요',
       desc: '홈 상단의 학년별 퀵바에서 내가 정리한 술기만 골라 보고, 검색·즐겨찾기·난이도 필터로 원하는 술기를 빠르게 찾아요.',
-      pts: ['전체 | 1학년 | 2학년 | 3학년 | 4학년 — 내 진도만 모아 보기', '공식 핵심기본간호술 20종과 3·4학년 확장 임상 술기 10종', '카드를 누르면 체크리스트·타이머·실습·암기 4가지 모드'] },
+      pts: ['전체 | 1학년 | 2학년 | 3학년 | 4학년 — 내 진도만 모아 보기', '공식 핵심기본간호술 20종과 3·4학년 확장 임상 술기 10종', '카드를 누르면 체크리스트·타이머·암기 3가지 모드'] },
     { img: 'assets/tutorial/checklist.webp', alt: '체크리스트 화면', kick: '02 · 체크리스트', title: '단계별 체크리스트와 순서 맞추기',
       desc: '실제 프로토콜 단계를 하나씩 체크하며 익혀요. 핵심(필수) 항목은 표시되어 있고, 틀린 부분은 바로 해설을 볼 수 있어요.',
       pts: ['단계를 누르면 체크 저장 · 진도가 카드에 자동 반영', '🔀 순서 맞추기 퀴즈로 순서 암기 즉시 채점', '💬 환자 멘트 모음과 ✏️ 우리 학교 평가표 메모'] },
@@ -278,8 +311,8 @@
       desc: '제한 시간 카운트다운 안에서 수행·감점을 기록하고, 감독관 채점(2인 1조) 모드로 친구와 서로 평가해 볼 수 있어요.',
       pts: ['시작·일시정지·계속·리셋과 1분 미만 경고', '수행 / −1 감점 / 핵심 누락(실격) 과 무균술 위반 −2점', '최종 평가표와 합격 여부(80점 이상) 자동 계산'] },
     { img: 'assets/tutorial/lab.webp', alt: '그래픽 실습 화면', kick: '04 · 그래픽 실습', title: '손으로 직접 하는 그래픽 실습',
-      desc: '물품을 쟁반에 담고, 소독·각도·주입 속도·폐기물 분리까지 그림 위에서 직접 조작하며 연습해요.',
-      pts: ['필요한 물품만 골라 담는 물품 준비 트레이', '손위생 HUD와 처방(투약카드) 확인', '확장 임상 술기도 실습 퀴즈로 연습'] },
+      desc: '실전 모의시험에 들어가면 물품을 쟁반에 담고, 소독·각도·주입 속도·폐기물 분리까지 그림 위에서 직접 조작하며 연습해요.',
+      pts: ['물품 준비 트레이와 처방(투약카드) 확인', '손위생 HUD와 확장 임상 술기 실습 퀴즈', '그래픽 실습은 랜덤 OSCE 실전 모의시험에 포함'] },
     { img: 'assets/tutorial/osce.webp', alt: '실전 모의시험 화면', kick: '05 · 랜덤 OSCE', title: '실전 모의시험 — 매번 다른 환자',
       desc: '술기를 고르면 환자 이름·나이·성별·바이탈·처방 수치·돌발 상황이 매번 달라지는 실전 모의시험으로 연습해요.',
       pts: ['공식 20종 × 10가지 임상 상황 = 200개 랜덤 케이스', '병실 그래픽·실시간 생체징후 모니터·EMR 차트', '돌발 상황 대응까지 채점해 80점 합격 성적표'] },
@@ -290,6 +323,136 @@
       desc: '시험 가이드, 날짜별 이수시간(이론·병원급 실습·일반 실습) 자동 합산, 과목별 문제은행과 105문항 실전 모의고사까지 한 번에 준비해요.',
       pts: ['기초간호학·보건간호학·공중보건학·실기 105문항', '과목별 40% 과락과 총점 60% 합격 자동 판정', '틀린 문제는 오답노트에 자동 저장'] }
   ];
+
+  /* ───────── v1.0.0 모의고사 진행 중 이탈 확인 모달 ───────── */
+  function requestExit(kind, next) {
+    ui.exitConfirm = { kind: kind, next: next || {} };
+    render();
+  }
+  function exitModalHTML() {
+    if (!ui.exitConfirm) return '';
+    return '<div class="exit-modal-wrap" id="exit-modal" data-act="exit-backdrop"><div class="exit-modal" role="dialog" aria-modal="true" aria-labelledby="exit-title">' +
+      '<div class="em-ic" aria-hidden="true">⚠️</div>' +
+      '<h2 id="exit-title">모의고사를 그만둘까요?</h2>' +
+      '<p id="exit-desc">지금 나가면 현재 진행 상황이 초기화됩니다. 정말 그만두시겠습니까?</p>' +
+      '<div class="em-actions"><button class="btn" data-act="exit-cancel" id="exit-cancel">계속 풀기</button><button class="btn danger" data-act="exit-confirm" id="exit-confirm">그만두기</button></div>' +
+    '</div></div>';
+  }
+  function resetOngoingExam(kind) {
+    if (kind === 'osce') { osce = null; lab = null; ui.labDrawer = null; stopOsceTicker(); }
+    else if (kind === 'lpn-mock') { lpnSess.mock = null; }
+    else if (kind === 'lpn-practice') { lpnSess.practice = null; }
+    else if (kind === 'rn-mock') { rnSess.mock = null; }
+    else if (kind === 'rn-practice') { rnSess.practice = null; }
+  }
+  function confirmExitAction() {
+    var c = ui.exitConfirm; if (!c) return;
+    ui.exitConfirm = null;
+    resetOngoingExam(c.kind);
+    var nx = c.next || {};
+    if (nx.hash) {
+      if ((location.hash || '#/') === nx.hash) { render(); window.scrollTo(0, 0); }
+      else location.hash = nx.hash;
+      return;
+    }
+    if (c.kind === 'lpn-mock' || c.kind === 'lpn-practice') {
+      if (nx.tab) { ui.lpnTab = nx.tab; setLpnTabStorage(); }
+      render(); window.scrollTo(0, 0); return;
+    }
+    if (c.kind === 'rn-mock' || c.kind === 'rn-practice') {
+      if (nx.tab) { ui.rnTab = nx.tab; setRnTabStorage(); }
+      render(); window.scrollTo(0, 0); return;
+    }
+    render(); window.scrollTo(0, 0);
+  }
+
+  /* ───────── v1.0.0 커스텀 Pull-to-Refresh (당겨서 새로고침) ───────── */
+  var ptr = { active: false, startY: 0, dist: 0, ready: false, blocked: true, threshold: 65 };
+  function ptrEl() {
+    var el = document.getElementById('ptr-indicator');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ptr-indicator'; el.className = 'ptr-indicator'; el.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function ptrBlocked(target) {
+    if (ui.exitConfirm) return true;
+    /* OSCE 실전 모의시험·국시 모의고사 진행 중 보호 */
+    if (osce && osce.case && (osce.stage === 'brief' || osce.stage === 'sim')) return true;
+    if (lpnSess.mock && !lpnSess.mock.submitted) return true;
+    if (rnSess.mock && !rnSess.mock.submitted) return true;
+    if (timer && timer.running) return true;
+    /* 모달·차단 화면 */
+    if (document.querySelector('.pv-backdrop, .modal-wrap, .exit-modal-wrap, .gfx-modal-wrap')) return true;
+    /* 그래픽 실습/캔버스 드래그 영역 제외 */
+    if (target && target.closest && target.closest('.gfx-stage, .lab-grid, .lab-page, .gfx-modal, .gfx-modal-wrap, svg, canvas, .prep-scroll, [data-no-ptr]')) return true;
+    return false;
+  }
+  function ptrCanPull() {
+    var r = route();
+    return tabbarVisibleFor(r, false);
+  }
+  function ptrPaint() {
+    var el = ptrEl();
+    var dist = ptr.dist;
+    var vis = Math.max(0, Math.min(48, dist));
+    el.classList.add('show');
+    el.classList.toggle('ready', ptr.ready);
+    el.style.transform = 'translateY(' + (vis - 48) + 'px)';
+    el.style.opacity = String(Math.min(1, dist / 40));
+    el.textContent = ptr.ready ? '↻ 놓으면 새로고침' : '↓ 당겨서 새로고침';
+  }
+  function ptrReset() {
+    ptr.active = false; ptr.ready = false; ptr.dist = 0;
+    var el = ptrEl();
+    el.classList.remove('show', 'ready', 'loading');
+    el.style.transform = ''; el.style.opacity = ''; el.textContent = '';
+  }
+  function ptrStart(y, target) {
+    ptr.active = false; ptr.ready = false; ptr.dist = 0;
+    ptr.startY = y;
+    ptr.blocked = (window.scrollY > 2) || !ptrCanPull() || ptrBlocked(target);
+  }
+  function ptrMove(y) {
+    if (ptr.blocked) return false;
+    var dy = y - ptr.startY;
+    if (dy <= 0) { if (ptr.active) ptrReset(); return false; }
+    if (window.scrollY > 2) { if (ptr.active) ptrReset(); return false; }
+    ptr.active = true;
+    ptr.dist = dy;
+    ptr.ready = dy >= ptr.threshold;
+    ptrPaint();
+    return true;
+  }
+  function ptrEnd() {
+    if (!ptr.active) return;
+    var fire = ptr.ready && !ptr.blocked;
+    if (fire) { ptrTriggerRefresh(); return; }
+    ptrReset();
+  }
+  function ptrTriggerRefresh() {
+    ptr.active = false; ptr.ready = false;
+    var el = ptrEl();
+    el.textContent = '↻ 새로고침 중…';
+    el.classList.remove('ready'); el.classList.add('show', 'loading');
+    el.style.transform = 'translateY(0)'; el.style.opacity = '1';
+    try { if (AUTH && AUTH.flushSync) AUTH.flushSync(); } catch (e) {}
+    try { if (AUTH && AUTH.recordIp) AUTH.recordIp(); } catch (e) {}
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 280);
+  }
+  document.addEventListener('touchstart', function (e) {
+    if (!e.touches || e.touches.length !== 1) { ptr.blocked = true; return; }
+    ptrStart(e.touches[0].clientY, e.target);
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    var engaged = ptrMove(e.touches[0].clientY);
+    if (engaged && e.cancelable) { try { e.preventDefault(); } catch (err) {} }
+  }, { passive: false });
+  document.addEventListener('touchend', function () { ptrEnd(); }, { passive: true });
+  document.addEventListener('touchcancel', function () { if (ptr.active) ptrReset(); }, { passive: true });
 
   /* ───────── 라우팅 ───────── */
   function route() {
@@ -307,10 +470,29 @@
     if (p[0] === 'record') return { view: 'record' };
     if (p[0] === 'osce') return { view: 'osce' };
     if (p[0] === 'lpn') return { view: 'lpn' };
+    if (p[0] === 'rn') return { view: 'rn' };
     if (p[0] === 'hours') return { view: 'hours' };
     return { view: 'home' };
   }
 
+  /* 하단 탭바는 메인 화면(홈·간호사 국시·간호조무사 국시·단어장·기록)에서만 노출 */
+  function tabbarVisibleFor(r, showTut) {
+    if (showTut) return false;
+    if (r.view === 'home' || r.view === 'terms' || r.view === 'record') return true;
+    if (r.view === 'lpn') {
+      if (ui.lpnTab === 'practice' && lpnSess.practice) return false;
+      if (ui.lpnTab === 'mock' && lpnSess.mock && !lpnSess.mock.submitted) return false;
+      return true;
+    }
+    if (r.view === 'rn') {
+      if (ui.rnTab === 'practice' && rnSess.practice) return false;
+      if (ui.rnTab === 'mock' && rnSess.mock && !rnSess.mock.submitted) return false;
+      return true;
+    }
+    return false;
+  }
+
+  var lastView = '';
   function rerender() {
     var y = window.scrollY;
     render();
@@ -326,10 +508,11 @@
       if (tts.auto || tts.speaking) stopTTS(true);
       document.documentElement.dataset.authed = '0';
       document.documentElement.dataset.view = 'gate';
+      document.documentElement.dataset.tabbar = '0';
       document.documentElement.removeAttribute('data-focus');
       app.innerHTML = AUTH.gateHTML();
       var tbg = document.getElementById('tabbar');
-      if (tbg) tbg.innerHTML = '';
+      if (tbg) { tbg.innerHTML = ''; tbg.hidden = true; }
       lastKey = 'gate';
       return;
     }
@@ -361,7 +544,7 @@
       if (tts.auto || tts.speaking) stopTTS(true);
     }
 
-    var focus = showTut || r.view === 'grades' || r.view === 'osce' || !!(r.view === 'skill' && r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[r.id]);
+    var focus = showTut || r.view === 'grades' || r.view === 'osce' || !!(r.view === 'skill' && r.mode === 'sim' && LAB[r.id]);
     if (showTut) app.innerHTML = tutorialHTML();
     else if (r.view === 'grades') app.innerHTML = gradesViewHTML();
     else if (r.view === 'home') app.innerHTML = homeHTML();
@@ -370,17 +553,32 @@
     else if (r.view === 'record') app.innerHTML = recordHTML();
     else if (r.view === 'osce') app.innerHTML = osceViewHTML();
     else if (r.view === 'lpn') app.innerHTML = lpnViewHTML();
+    else if (r.view === 'rn') app.innerHTML = rnViewHTML();
     else if (r.view === 'hours') app.innerHTML = hoursViewHTML();
     else app.innerHTML = skillHTML(r);
+    if (ui.exitConfirm) app.insertAdjacentHTML('beforeend', exitModalHTML());
 
+    /* 상단 3탭 전환 시 방향에 맞는 슬라이드/페이드 모션 */
+    var modeOrder = { home: 0, rn: 1, lpn: 2 };
+    var slideDir = '';
+    if (changed) {
+      if (modeOrder[r.view] != null && modeOrder[lastView] != null && r.view !== lastView) slideDir = modeOrder[r.view] > modeOrder[lastView] ? 'right' : 'left';
+      else if (r.view !== lastView) slideDir = 'up';
+    }
+    if (slideDir) app.dataset.slide = slideDir; else app.removeAttribute('data-slide');
+
+    var tabOn = tabbarVisibleFor(r, showTut);
     document.documentElement.dataset.view = showTut ? 'tutorial' : r.view;
+    document.documentElement.dataset.tabbar = tabOn ? '1' : '0';
     if (focus) document.documentElement.setAttribute('data-focus', '1'); else document.documentElement.removeAttribute('data-focus');
     var tbe = document.getElementById('tabbar');
     if (tbe) {
       var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : 'skills';
-      if (!changed && r.view === 'gate') { /* gate hides tabbar */ }
-      tbe.innerHTML = tabbarHTML(active);
+      if (tabOn) { tbe.hidden = false; tbe.innerHTML = tabbarHTML(active); }
+      else { tbe.hidden = true; tbe.innerHTML = ''; }
     }
+    if (typeof AD_SLOT !== 'undefined' && AD_SLOT && AD_SLOT.mountAll) { try { AD_SLOT.mountAll(); } catch (e) {} }
+    if (changed) lastView = (showTut ? 'tutorial' : r.view);
     if (r.view === 'skill' && r.mode === 'timer') syncTimerUI();
     if (r.view === 'skill' && r.mode === 'tasks' && ui.taskTab === 'scripts') syncTTSUI();
     if (r.view === 'skill' && r.mode === 'sim' && ui.simTab === 'lab') { try { initGfxStep(); } catch (e) {} }
@@ -523,7 +721,9 @@
     for (var i = 0; i < total; i++) dots += '<i class="' + (i === step ? 'on' : i < step ? 'done' : '') + '"></i>';
     var body;
     if (isFinal) {
-      body = '<div class="tut-slide final">' + gradePickerHTML('tutorial') + '</div>';
+      body = '<div class="tut-slide final">' +
+        '<div class="tut-grade-select" id="tut-grade-card"><h3>🎓 본인 학년을 선택해 주세요</h3><p class="small muted">선택한 학년은 홈 상단 학년 퀵바의 기본 포커스로 바로 이어져요.</p>' + myGradeChipsHTML('tutgrade') + '</div>' +
+        gradePickerHTML('tutorial') + '</div>';
     } else {
       var s = TUT_SLIDES[step];
       body = '<section class="tut-slide" data-slide="' + step + '">' +
@@ -566,7 +766,7 @@
       '<div class="page home">' +
         '<div class="home-mode">' + modeSwitchHTML('skills') + '</div>' +
         '<header class="top home-head">' +
-          '<div class="home-brand"><h1>NurseMate</h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
+          '<div class="home-brand"><h1><span class="home-logo-mark"><img src="assets/logo-192.png" alt="" width="30" height="30">NurseMate</span></h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
           '<span class="home-tools">' +
             (AUTH ? '<a class="home-user" href="#/record" id="home-user" aria-label="내 계정">' + AUTH.avatarHTML('sm') + '<span class="hu-name">' + esc(uname) + '</span></a>' : '') +
             '<a class="help-link" href="#/tutorial" id="help-link" aria-label="사용법 도움말">? 도움말</a>' +
@@ -609,6 +809,7 @@
           '<p>실기 감점·합격 기준(80점, 핵심 항목 누락 시 실격 등)은 학교별 평가표에 따라 달라질 수 있어, 이 연습장의 셀프 채점은 일반적인 대학 기준을 참고한 것입니다.</p>' +
           '<p><b>확장 임상 술기 10종</b>은 공식 20항목과 구분되는 3·4학년 전공·시뮬레이션 실습 참고 자료이며, 홈 퀵바의 학년별 진도에서 공식 20종과 함께 배정할 수 있습니다.</p>' +
         '</div></details>' +
+        (AD_SLOT && AD_SLOT.html ? AD_SLOT.html('homeBottom') : '') +
       '</div>';
     return html;
   }
@@ -617,11 +818,13 @@
   function skillHTML(r) {
     var sk = BY_ID[r.id];
     var st = skillStat(sk);
-    // 실습(그래픽 시뮬레이터)은 헤더·모드탭을 숨긴 풀스크린 집중 모드로!
+    /* v1.0.0: 중복된 '실습' 모드는 제거 — 연습(체크리스트·타이머·감독관 채점) + 암기(준비물·이론적 근거·환자 멘트).
+       실전 체험은 랜덤 OSCE 실전 모의시험(#/osce)으로 집중합니다. */
+    /* 레거시 딥링크(#/s/:id/sim)는 기존 그래픽 실습 화면을 그대로 열되, 화면의 모드 탭에서는 제거됨 */
     if (r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[sk.id]) {
       return '<div class="focus-shell">' + labHTML(sk) + '</div>';
     }
-    var modes = [['tasks', '체크리스트'], ['timer', '타이머'], ['sim', '실습'], ['cards', '암기']];
+    var modes = [['tasks', '체크리스트'], ['timer', '타이머'], ['cards', '암기']];
     var body = '';
     if (r.mode === 'tasks') body = tasksHTML(sk, st);
     else if (r.mode === 'timer') body = timerHTML(sk, st);
@@ -747,16 +950,44 @@
     return Math.min(60000, Math.max(4000, String(text || '').length * 150 + 2500));
   }
   function ttsCancelSpeech() {
-    try { if (tts.supported && window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel(); } catch (e) {}
+    try { if (window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  function ttsStopAudio() {
+    if (tts.audioEl) {
+      try { tts.audioEl.onended = null; tts.audioEl.onerror = null; tts.audioEl.pause(); tts.audioEl.currentTime = 0; } catch (e) {}
+      tts.audioEl = null;
+    }
+  }
+  function audioPathFor(text) {
+    if (!text || !AUDIO_MAP) return '';
+    var p = AUDIO_MAP[text];
+    if (!p) p = AUDIO_MAP[String(text).replace(/\s+/g, ' ').trim()];
+    return p || '';
+  }
+  function ttsMarkPlayed() {
+    var st = store.get('tts.stats', null);
+    if (!st || typeof st !== 'object' || Array.isArray(st)) st = { plays: 0 };
+    st.plays = (+st.plays || 0) + 1; st.updatedAt = Date.now();
+    store.set('tts.stats', st);
+  }
+  function ttsSpeakSpeech(cue, done) {
+    var u = new window.SpeechSynthesisUtterance(cue.t);
+    u.lang = 'ko-KR';
+    u.rate = 0.95; u.pitch = 1; u.volume = 1;
+    var v = ttsVoice();
+    if (v) u.voice = v;
+    u.onend = done;
+    u.onerror = done;
+    window.speechSynthesis.speak(u);
   }
   function ttsSpeak(sk, idx, onDone) {
-    if (!tts.supported) { syncTTSUI(); return false; }
     var cues = scriptCues(sk);
     if (idx < 0 || idx >= cues.length) return false;
     var cue = cues[idx];
     var myToken = ++tts.token;
     ttsClearTimers();
     ttsCancelSpeech();
+    ttsStopAudio();
     tts.idx = idx;
     tts.skId = sk.id;
     tts.speaking = true;
@@ -769,20 +1000,44 @@
       syncTTSUI();
       if (typeof onDone === 'function') onDone();
     }
+    function fallback() {
+      if (finished || myToken !== tts.token) return;
+      var hasSynth = !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function');
+      if (!hasSynth) { done(); return; }
+      tts.mode = 'speech';
+      try { ttsSpeakSpeech(cue, done); } catch (e) { done(); return; }
+      tts.safety = setTimeout(done, ttsEstimateMs(cue.t));
+      syncTTSUI();
+    }
+    /* v1.0.0: 환자 안내 멘트 AI 음성(MP3) 우선 재생 → 없을 때만 speechSynthesis 폴백 */
+    var mp3 = tts.hasAudio ? audioPathFor(cue.t) : '';
+    if (mp3) {
+      tts.mode = 'audio';
+      var a = null;
+      try {
+        a = new window.Audio(mp3);
+        tts.audioEl = a;
+        a.onended = done;
+        a.onerror = fallback;
+        var pr = a.play();
+        if (pr && typeof pr.then === 'function') pr.then(function () {}, fallback);
+        /* MP3 길이를 알 수 없거나 재생이 막힌 환경에서도 멈추지 않도록 넉넉한 안전 시간 후 넘어감 */
+        tts.safety = setTimeout(done, Math.max(ttsEstimateMs(cue.t), 20000));
+        ttsMarkPlayed();
+        syncTTSUI();
+        return true;
+      } catch (e) {
+        ttsStopAudio();
+      }
+    }
+    if (!tts.supported) { syncTTSUI(); return false; }
+    tts.mode = 'speech';
     try {
-      var u = new window.SpeechSynthesisUtterance(cue.t);
-      u.lang = 'ko-KR';
-      u.rate = 0.95; u.pitch = 1; u.volume = 1;
-      var v = ttsVoice();
-      if (v) u.voice = v;
-      u.onend = done;
-      u.onerror = done;
-      window.speechSynthesis.speak(u);
+      ttsSpeakSpeech(cue, done);
     } catch (e) {
       done();
       return true;
     }
-    // TTS 음성이 나오지 않아 onend가 오지 않는 환경에서도 멈추지 않도록 안전 시간 후 넘어감
     tts.safety = setTimeout(done, ttsEstimateMs(cue.t));
     syncTTSUI();
     return true;
@@ -791,9 +1046,11 @@
     tts.token++;
     ttsClearTimers();
     ttsCancelSpeech();
+    ttsStopAudio();
     var was = tts.auto || tts.speaking;
     tts.auto = false;
     tts.speaking = false;
+    tts.mode = '';
     tts.msg = '';
     if (silent) { tts.idx = -1; tts.skId = null; return; }
     if (was) { tts.msg = '음성 안내를 멈췄어요.'; syncTTSUI(); }
@@ -1553,6 +1810,11 @@
         '<button class="btn' + (isWeak ? ' danger' : '') + '" data-act="card-weak" aria-pressed="' + (isWeak ? 'true' : 'false') + '">' + (isWeak ? '취약 카드 ✓' : '헷갈려요') + '</button>' +
         '<button class="btn primary" data-act="card-known">알았어요</button>' +
       '</div>' +
+      '<div class="card" style="margin-top:12px">' +
+        '<div class="hd"><h3>준비물 · 이론적 근거 · 환자 안내 멘트</h3></div>' +
+        '<p class="small muted" style="margin-top:4px"><b>준비물</b> ' + sk.supplies.map(esc).join(' · ') + '</p>' +
+        '<div class="lpn-actions" style="margin-top:10px"><button class="btn sm primary" data-act="open-scripts" data-id="' + sk.id + '" id="cards-scripts-btn">🗣️ 환자 안내 멘트 듣기</button><a class="btn sm" href="#/s/' + sk.id + '/tasks">체크리스트로 돌아가기</a></div>' +
+      '</div>' +
     '</div>';
   }
 
@@ -1809,19 +2071,97 @@
       else if (avgBest != null && avgBest >= 60) overall = 'familiar';
       else overall = 'beginner';
     }
+    var supervisorCount = rows.filter(function (r) { return r.sc && r.sc.mode === 'supervisor'; }).length;
+    var officialRows = rows.filter(function (r) { return !r.sk.extra; });
+    var extraRows = rows.filter(function (r) { return !!r.sk.extra; });
+    function isSkillDone(r) { return r.done >= r.sk.steps.length || r.passCount > 0 || (r.best != null && r.best >= 80); }
+    function isSkillMastered(r) { return r.passCount > 0 || (r.best != null && r.best >= 80); }
+    var coreDone = officialRows.filter(isSkillDone).length;
+    var extraDone = extraRows.filter(isSkillDone).length;
+    function diffMastered(d) { var list = officialRows.filter(function (r) { return r.sk.difficulty === d; }); return list.length > 0 && list.every(isSkillMastered); }
+    var oscData = store.get('osce', null); if (!oscData || typeof oscData !== 'object' || Array.isArray(oscData)) oscData = {};
+    var oscRuns = +oscData.runs || 0, oscPass = +oscData.passCount || 0, oscBest = +oscData.best || 0;
+    var rnStats = store.get('rn.stats', null); if (!rnStats || typeof rnStats !== 'object' || Array.isArray(rnStats)) rnStats = {};
+    var rnHist = store.get('rn.mockHistory', []); if (!Array.isArray(rnHist)) rnHist = [];
+    var rnAns = ((rnStats.practice && rnStats.practice.answered) || 0) + rnHist.reduce(function (n, h) { return n + (+h.total || 0); }, 0);
+    var rnRuns = rnHist.length, rnPassN = rnHist.filter(function (h) { return h.pass; }).length;
+    var rnReview = (+(rnStats.wrongCleared || 0)) >= 1;
+    var lpStats = lpnStats();
+    var lpnHist = lpnHistory();
+    var lpnAns = ((lpStats.practice && lpStats.practice.answered) || 0) + lpnHist.reduce(function (n, h) { return n + (+h.total || 0); }, 0);
+    var lpnPassedN = lpnHist.filter(function (h) { return h.pass; }).length + (lpnHist.length ? 0 : ((lpStats.mock && lpStats.mock.passCount) || 0));
+    var lh = lpnHours();
+    var lpn1520Ok = (lh.theory >= 740 && lh.practice >= 780 && lh.hospital >= 400);
+    var tgt = effectiveTargets();
+    var clinicTotal = sumHours(readEntries('nursing.clinical'));
+    var volTotal = sumHours(readEntries('nursing.volunteer'));
+    var audioStats = store.get('tts.stats', null); if (!audioStats || typeof audioStats !== 'object') audioStats = {};
+    var audioPlays = +audioStats.plays || 0;
+    var memoTotal = rows.reduce(function (n, r) { return n + Object.keys(readMemos(r.sk.id)).length; }, 0);
+    var gradesSet = GRADE_KEYS.some(function (k) { return (readGrades()[k] || []).length > 0; });
+    var avatarSet = !!(AUTH && AUTH.profileData && AUTH.profileData() && AUTH.profileData().avatar_url);
     var badges = [
+      /* 시작·합격 */
       { id: 'first', icon: '🌱', name: '첫 발걸음', desc: '첫 학습 활동을 시작했어요', ok: studied >= 1 },
-      { id: 'pass1', icon: '✅', name: '첫 합격', desc: '실기·트레이 80점 이상 1회', ok: passTotal >= 1 || passedSkills >= 1 },
-      { id: 'pass5', icon: '🏅', name: '5종 합격', desc: '5개 술기 80점 이상', ok: passedSkills >= 5 },
-      { id: 'pass10', icon: '🏆', name: '10종 합격', desc: '10개 술기 80점 이상', ok: passedSkills >= 10 },
+      { id: 'pass1', icon: '✅', name: '첫 합격', desc: '실기·모의 80점 이상 1회', ok: passTotal >= 1 || passedSkills >= 1 },
       { id: 'perfect', icon: '💯', name: '만점 합격', desc: '100점 합격 1회', ok: perfect },
-      { id: 'streak3', icon: '🔥', name: '3일 연속 학습', desc: '3일 연속으로 학습했어요', ok: streak >= 3 },
-      { id: 'terms20', icon: '📚', name: '용어 20개', desc: '의학용어 카드 20장 학습', ok: termsLearned >= 20 },
-      { id: 'termsMaster', icon: '🧠', name: '용어 마스터 10', desc: '박스 3 이상 카드 10장', ok: termsMastered >= 10 },
-      { id: 'tray1', icon: '🧤', name: '실습 트레이 완주', desc: '트레이 시뮬레이터 완료', ok: labDone >= 1 },
-      { id: 'super1', icon: '🤝', name: '감독관 채점', desc: '2인 1조 감독관 채점·코멘트 기록', ok: supervisor }
+      /* 핵심기본간호술 20종 완료・난이도 마스터 */
+      { id: 'core1', icon: '1️⃣', name: '공식 1종 완료', desc: '핵심기본간호술 1종 완료', ok: coreDone >= 1 },
+      { id: 'core3', icon: '🥉', name: '공식 3종 완료', desc: '핵심기본간호술 3종 완료', ok: coreDone >= 3 },
+      { id: 'core5', icon: '🎖', name: '공식 5종 완료', desc: '핵심기본간호술 5종 완료', ok: coreDone >= 5 },
+      { id: 'core10', icon: '🏅', name: '공식 10종 완료', desc: '핵심기본간호술 10종 완료', ok: coreDone >= 10 },
+      { id: 'core15', icon: '🥇', name: '공식 15종 완료', desc: '핵심기본간호술 15종 완료', ok: coreDone >= 15 },
+      { id: 'core20', icon: '👑', name: '공식 20종 완성', desc: '핵심기본간호술 20종 모두 완료', ok: coreDone >= 20 },
+      { id: 'diffLow', icon: '🟢', name: '난이도 하 마스터', desc: '난이도 하 공식 술기 모두 합격', ok: diffMastered('하') },
+      { id: 'diffMid', icon: '🟡', name: '난이도 중 마스터', desc: '난이도 중 공식 술기 모두 합격', ok: diffMastered('중') },
+      { id: 'diffHigh', icon: '🔴', name: '난이도 상 마스터', desc: '난이도 상 공식 술기 모두 합격', ok: diffMastered('상') },
+      /* 확장 임상 술기 */
+      { id: 'extra1', icon: '🧩', name: '확장 1종 완료', desc: '확장 임상 술기 1종 완료', ok: extraDone >= 1 },
+      { id: 'extra5', icon: '🧩', name: '확장 5종 완료', desc: '확장 임상 술기 5종 완료', ok: extraDone >= 5 },
+      { id: 'extra10', icon: '🧩', name: '확장 10종 완성', desc: '확장 임상 술기 10종 모두 완료', ok: extraDone >= 10 },
+      /* OSCE 모의시험 */
+      { id: 'oscFirst', icon: '🎲', name: 'OSCE 첫 응시', desc: '실전 모의시험 첫 응시', ok: oscRuns >= 1 },
+      { id: 'oscPass1', icon: '🥳', name: 'OSCE 첫 합격', desc: '실전 모의시험 80점 이상 첫 합격', ok: oscPass >= 1 },
+      { id: 'osc85', icon: '✨', name: 'OSCE 85점 돌파', desc: '실전 모의시험 85점 이상', ok: oscBest >= 85 },
+      { id: 'osc90', icon: '🌟', name: 'OSCE 90점 우수 합격', desc: '실전 모의시험 90점 이상', ok: oscBest >= 90 },
+      { id: 'osc95', icon: '💎', name: 'OSCE 95점', desc: '실전 모의시험 95점 이상', ok: oscBest >= 95 },
+      { id: 'osc100', icon: '🎯', name: 'OSCE 100점 만점', desc: '실전 모의시험 100점', ok: oscBest >= 100 },
+      { id: 'oscPass3', icon: '🔁', name: 'OSCE 3회 합격', desc: '실전 모의시험 누적 3회 합격', ok: oscPass >= 3 },
+      { id: 'oscPass5', icon: '🎟', name: 'OSCE 5회 합격', desc: '실전 모의시험 누적 5회 합격', ok: oscPass >= 5 },
+      { id: 'oscPass10', icon: '🏆', name: 'OSCE 10회 합격', desc: '실전 모의시험 누적 10회 합격', ok: oscPass >= 10 },
+      /* 간호사 국시 */
+      { id: 'rnQ1', icon: '📖', name: 'RN 첫 문제', desc: '간호사 국시 문제 1개 풀이', ok: rnAns >= 1 },
+      { id: 'rnQ30', icon: '📗', name: 'RN 30문제', desc: '간호사 국시 누적 30문제', ok: rnAns >= 30 },
+      { id: 'rnQ60', icon: '📘', name: 'RN 60문제', desc: '간호사 국시 누적 60문제', ok: rnAns >= 60 },
+      { id: 'rnQ100', icon: '📚', name: 'RN 100문제', desc: '간호사 국시 누적 100문제', ok: rnAns >= 100 },
+      { id: 'rnMock1', icon: '📝', name: 'RN 모의고사 응시', desc: '간호사 국시 모의고사 첫 응시', ok: rnRuns >= 1 },
+      { id: 'rnPass', icon: '🎓', name: 'RN 모의고사 합격', desc: '과락 없이 합격선(60%) 돌파', ok: rnPassN >= 1 },
+      { id: 'rnReview', icon: '🔍', name: 'RN 오답 복습', desc: '간호사 국시 오답노트 복습 완료', ok: rnReview },
+      /* 간호조무사 국시 */
+      { id: 'lpnQ1', icon: '🩺', name: 'LPN 첫 문제', desc: '간호조무사 국시 문제 1개 풀이', ok: lpnAns >= 1 },
+      { id: 'lpnQ50', icon: '📗', name: 'LPN 50문제', desc: '간호조무사 국시 누적 50문제', ok: lpnAns >= 50 },
+      { id: 'lpnQ105', icon: '📚', name: 'LPN 105문제', desc: '간호조무사 국시 누적 105문제', ok: lpnAns >= 105 },
+      { id: 'lpnPass', icon: '🎓', name: 'LPN 모의고사 합격', desc: '간호조무사 국시 모의고사 합격', ok: lpnPassedN >= 1 },
+      { id: 'lpn1520', icon: '⏱', name: 'LPN 1,520시간 달성', desc: '이론 740h·실습 780h·병원급 400h 충족', ok: lpn1520Ok },
+      /* 이수시간・봉사 */
+      { id: 'clinicFirst', icon: '🏥', name: '임상실습 첫 기록', desc: '임상실습 시간 첫 기록', ok: readEntries('nursing.clinical').length >= 1 },
+      { id: 'clinic100', icon: '🏥', name: '임상실습 100h 돌파', desc: '임상실습 누적 100시간', ok: clinicTotal >= 100 },
+      { id: 'clinicGoal', icon: '✅', name: '임상실습 목표 달성', desc: '임상실습 목표 시간 100% 달성', ok: clinicTotal >= tgt.clinical },
+      { id: 'volGoal', icon: '🤲', name: '봉사시간 목표 달성', desc: '봉사시간 목표 100% 달성', ok: volTotal >= tgt.volunteer },
+      /* 단어장 */
+      { id: 'terms10', icon: '📚', name: '용어 10개', desc: '의학용어 카드 10장 학습', ok: termsLearned >= 10 },
+      { id: 'terms80', icon: '🧠', name: '용어 80개', desc: '의학용어 카드 80장 학습', ok: termsLearned >= 80 },
+      /* 감독관・오디오・메모・학년・사진 */
+      { id: 'super1', icon: '🤝', name: '감독관 채점 1회', desc: '2인 1조 감독관 채점 기록', ok: supervisorCount >= 1 },
+      { id: 'super5', icon: '👥', name: '감독관 채점 5회', desc: '감독관 채점 5종 기록', ok: supervisorCount >= 5 },
+      { id: 'audio1', icon: '🔊', name: '환자 멘트 오디오 1회', desc: 'AI 음성으로 환자 멘트 1회 재생', ok: audioPlays >= 1 },
+      { id: 'audio5', icon: '🔊', name: '환자 멘트 오디오 5회', desc: 'AI 음성으로 환자 멘트 5회 재생', ok: audioPlays >= 5 },
+      { id: 'memo1', icon: '📝', name: '첫 메모', desc: '단계별 나만의 메모 1개', ok: memoTotal >= 1 },
+      { id: 'memo15', icon: '📝', name: '메모 15개', desc: '단계별 나만의 메모 15개', ok: memoTotal >= 15 },
+      { id: 'grades_done', icon: '🎓', name: '학년 진도 설정 완료', desc: '학년별 내 진도를 정리했어요', ok: gradesSet },
+      { id: 'avatar_done', icon: '🖼', name: '프로필 사진 완성', desc: '프로필 사진을 등록했어요', ok: avatarSet }
     ];
-    return { rows: rows, studied: studied, passedSkills: passedSkills, masterCount: masterCount, avgBest: avgBest, passTotal: passTotal, perfect: perfect, supervisor: supervisor, labDone: labDone, streak: streak, dayCount: studyDayCount(), termsLearned: termsLearned, termsMastered: termsMastered, overall: overall, badges: badges };
+    return { rows: rows, studied: studied, passedSkills: passedSkills, masterCount: masterCount, avgBest: avgBest, passTotal: passTotal, perfect: perfect, supervisor: supervisor, supervisorCount: supervisorCount, labDone: labDone, streak: streak, dayCount: studyDayCount(), termsLearned: termsLearned, termsMastered: termsMastered, overall: overall, badges: badges, badgeCount: badges.filter(function (b) { return b.ok; }).length };
   }
   function recordHTML() {
     var d = recordData();
@@ -1841,11 +2181,19 @@
         '<div class="stat"><div class="k">연속 학습</div><div class="v">' + d.streak + '<small>일</small></div><div class="d">학습한 날 ' + d.dayCount + '일</div></div>' +
       '</section>' +
       osceRecordHTML() +
-      '<div class="card" style="margin-top:12px">' +
-        '<div class="hd"><h3>배지</h3><span class="small muted">' + badgeOk + ' / ' + d.badges.length + ' 획득</span></div>' +
-        '<div class="badge-grid">' + d.badges.map(function (b) {
-          return '<div class="badge-item' + (b.ok ? ' on' : '') + '" aria-label="' + esc(b.name) + (b.ok ? ' 획득' : ' 미획득') + '"><span class="bi" aria-hidden="true">' + b.icon + '</span><span class="bn">' + esc(b.name) + '</span><span class="bd">' + esc(b.desc) + '</span></div>';
-        }).join('') + '</div>' +
+      '<div class="card" style="margin-top:12px" id="badge-card">' +
+        '<div class="badge-head-row"><div class="hd"><h3>배지</h3><span class="small muted" id="badge-count">' + badgeOk + ' / ' + d.badges.length + ' 획득</span></div>' +
+          '<div class="badge-toggle" role="tablist" aria-label="배지 보기">' +
+            '<button class="' + (ui.badgeView !== 'all' ? 'on' : '') + '" data-act="badge-view" data-v="done" id="badge-view-done" role="tab" aria-selected="' + (ui.badgeView !== 'all') + '">달성함 ' + badgeOk + '</button>' +
+            '<button class="' + (ui.badgeView === 'all' ? 'on' : '') + '" data-act="badge-view" data-v="all" id="badge-view-all" role="tab" aria-selected="' + (ui.badgeView === 'all') + '">전체 보기 ' + d.badges.length + '</button>' +
+          '</div></div>' +
+        (function () {
+          var shown = d.badges.filter(function (b) { return ui.badgeView === 'all' || b.ok; });
+          if (!shown.length) return '<div class="badge-empty" id="badge-empty">아직 달성한 배지가 없어요. <b>전체 보기</b>에서 50종 배지를 확인하고 하나씩 달성해 보세요!</div>';
+          return '<div class="badge-grid" id="badge-grid">' + shown.map(function (b) {
+            return '<div class="badge-item' + (b.ok ? ' on' : '') + '" data-badge="' + esc(b.id) + '" aria-label="' + esc(b.name) + (b.ok ? ' 획득' : ' 미획득') + '"><span class="bi" aria-hidden="true">' + b.icon + '</span><span class="bn">' + esc(b.name) + '</span><span class="bd">' + esc(b.desc) + '</span></div>';
+          }).join('') + '</div>';
+        })() +
       '</div>' +
       '<div class="card" style="margin-top:12px">' +
         '<div class="hd"><h3>술기별 기록</h3><span class="small muted">' + ALL.length + '종 · 번호순</span></div>' +
@@ -1868,7 +2216,7 @@
       '</div>' +
       '<div class="quick-grid" style="margin-top:12px">' +
         '<a class="quick-card" href="#/terms"><span class="qic" aria-hidden="true">🧠</span><span class="qt"><b>의학용어 단어장</b><span class="qs">오늘 복습 ' + termDueCount() + '장 · 외운 카드 ' + d.termsLearned + '장</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
-        '<a class="quick-card" href="#/"><span class="qic" aria-hidden="true">🩺</span><span class="qt"><b>술기 연습장으로</b><span class="qs">' + ALL.length + '종 체크리스트·타이머·실습·암기</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+        '<a class="quick-card" href="#/"><span class="qic" aria-hidden="true">🩺</span><span class="qt"><b>술기 연습장으로</b><span class="qs">' + ALL.length + '종 체크리스트·타이머·암기</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
         '<a class="quick-card" href="#/tutorial" id="record-tutorial-link"><span class="qic" aria-hidden="true">📖</span><span class="qt"><b>사용법 튜토리얼 다시 보기</b><span class="qs">실제 화면 캡처로 사이트 사용법을 한눈에</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
         '<a class="quick-card" href="#/grades" id="record-grades-link"><span class="qic" aria-hidden="true">🎓</span><span class="qt"><b>학년별 내 진도 설정</b><span class="qs">1·2·3·4학년에 배울 술기를 직접 정리</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
       '</div>' +
@@ -1881,10 +2229,13 @@
   /* ───────── v1.0.0 ⑤ 간호조무사 국가시험 준비 모듈 (lpn-data.js) ───────── */
   var LPN_CIRCLE = ['①', '②', '③', '④', '⑤'];
   function modeSwitchHTML(active) {
-    return '<div class="mode-switch" role="tablist" aria-label="학습 모드 전환">' +
-      '<a class="ms-link' + (active === 'skills' ? ' on' : '') + '" href="#/" role="tab" aria-selected="' + (active === 'skills') + '" data-mode="skills">핵심기본간호술</a>' +
-      '<a class="ms-link' + (active === 'lpn' ? ' on' : '') + '" href="#/lpn" role="tab" aria-selected="' + (active === 'lpn') + '" data-mode="lpn">간호조무사 국시</a>' +
-    '</div>';
+    var tabs = [['skills', '#/', '핵심기본간호술'], ['rn', '#/rn', '간호사 국시'], ['lpn', '#/lpn', '간호조무사 국시']];
+    return '<div class="mode-switch" role="tablist" aria-label="학습 모드 전환" data-active="' + active + '">' +
+      '<span class="ms-thumb" aria-hidden="true"></span>' +
+      tabs.map(function (t) {
+        var on = active === t[0];
+        return '<a class="ms-link' + (on ? ' on' : '') + '" href="' + t[1] + '" role="tab" aria-selected="' + on + '" data-mode="' + t[0] + '" id="ms-' + t[0] + '">' + t[2] + '</a>';
+      }).join('') + '</div>';
   }
   function lpnSubjectMeta(id) {
     var arr = (LPN && LPN.guide && LPN.guide.subjects) || [];
@@ -1912,8 +2263,8 @@
   }
   function lpnWrongRemove(k) {
     var w = lpnWrong();
-    if (w[k]) { delete w[k]; lpnSaveWrong(w); }
-    return w;
+    if (w[k]) { delete w[k]; lpnSaveWrong(w); return true; }
+    return false;
   }
   function lpnWrongCount(s) {
     var w = lpnWrong();
@@ -2247,7 +2598,7 @@
     if (!m) {
       var hist = lpnHistory().slice().reverse();
       var last = hist[0];
-      return '<section class="card lpn-mock-intro">' +
+      return '<section class="card lpn-mock-intro" id="lpn-mock-intro">' +
         '<div class="hd"><h3>🎯 실전 모의고사</h3><span class="tag key">105문항 · 105점 · 105분</span></div>' +
         '<p class="lpn-lead">실제 국시 비율 그대로 <b>기초간호학 35 · 보건간호학 15 · 공중보건학 20 · 실기 35 = 105문항</b>을 출제합니다. 제출하면 <b>총점 60%(63점) 이상 + 과목별 40% 이상</b>을 자동 판정하고, 틀린 문제는 오답노트에 저장됩니다.</p>' +
         (last ? '<p class="lpn-last">최근 응시: <b>' + last.score + '점 / ' + last.total + '점</b> · ' + (last.pass ? '합격' : '불합격') + ' <span class="small muted">(' + new Date(last.at).toLocaleDateString('ko-KR') + ')</span></p>' : '') +
@@ -2357,7 +2708,9 @@
 
   function lpnHandleClick(act, t) {
     if (act === 'lpn-tab') {
-      ui.lpnTab = t.getAttribute('data-tab') || 'guide'; setLpnTabStorage();
+      var nextLpnTab = t.getAttribute('data-tab') || 'guide';
+      if (ui.lpnTab !== nextLpnTab && lpnSess.mock && !lpnSess.mock.submitted) { requestExit('lpn-mock', { tab: nextLpnTab }); return; }
+      ui.lpnTab = nextLpnTab; setLpnTabStorage();
       if (ui.lpnTab !== 'practice') lpnSess.practice = null; else lpnSess.practice = null;
       if (ui.lpnTab !== 'mock') lpnSess.mock = null;
       rerender(); window.scrollTo(0, 0); return;
@@ -2375,7 +2728,7 @@
       var ok = pick === q.a;
       var st = lpnStats(); st.practice.answered++; if (ok) st.practice.correct++;
       store.set('lpn.stats', st); if (AUTH) AUTH.scheduleSync();
-      if (ok) { p.correct++; lpnWrongRemove(lpnWrongKey(cur.s, cur.i)); markActivity(); }
+      if (ok) { p.correct++; if (lpnWrongRemove(lpnWrongKey(cur.s, cur.i))) { st.wrongCleared = (+st.wrongCleared || 0) + 1; store.set('lpn.stats', st); } markActivity(); }
       else { lpnWrongRecord(cur.s, cur.i, pick); }
       rerender(); return;
     }
@@ -2390,7 +2743,10 @@
       lpnSess.mock = { items: items, pos: 0, answers: items.map(function () { return null; }), submitted: false, result: null, startedAt: Date.now() };
       rerender(); window.scrollTo(0, 0); return;
     }
-    if (act === 'lpn-mock-exit') { lpnSess.mock = null; rerender(); window.scrollTo(0, 0); return; }
+    if (act === 'lpn-mock-exit') {
+      if (lpnSess.mock && !lpnSess.mock.submitted) { requestExit('lpn-mock', {}); return; }
+      lpnSess.mock = null; rerender(); window.scrollTo(0, 0); return;
+    }
     if (act === 'lpn-mock-pick' && lpnSess.mock && !lpnSess.mock.submitted) {
       lpnSess.mock.answers[lpnSess.mock.pos] = +t.getAttribute('data-i'); rerender(); return;
     }
@@ -2425,6 +2781,7 @@
       var lmemo = ((document.getElementById('lpn-entry-memo') || {}).value || '').trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(ldate)) { lpnSess.msg = '이수 날짜를 선택해 주세요.'; rerender(); return; }
       if (!(lhours > 0) || lhours > 1000) { lpnSess.msg = '이수 시간은 0.5~1000시간 사이로 입력해 주세요.'; rerender(); return; }
+      var pcL = profCheck(lmemo); if (!pcL.ok) { lpnSess.msg = pcL.message; rerender(); return; }
       lpnSess.msg = '';
       addEntry('lpn.entries', { date: ldate, kind: lkind, hours: Math.round(lhours * 10) / 10, memo: lmemo });
       lpnSaveHours(computeLpnHoursFromEntries());
@@ -2435,6 +2792,353 @@
       lpnSaveHours(computeLpnHoursFromEntries());
       lpnSess.msg = ''; rerender(); return;
     }
+  }
+
+  /* ───────── v1.0.0 ⑤-b 간호사 국가시험 준비 모듈 (rn-data.js) ───────── */
+  function rnSubjectMeta(id) {
+    var arr = (RN && RN.guide && RN.guide.subjects) || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return { id: id, name: '오답 모아 풀기', short: '오답', count: 0, min: 0, mock: 0, note: '' };
+  }
+  function rnBank(id) {
+    if (!RN || !RN.bank) return [];
+    return (RN.bank[id] || []).map(function (q, i) { return { q: q, i: i, s: id }; });
+  }
+  function rnWrong() {
+    var o = store.get('rn.wrong', {});
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function rnSaveWrong(o) {
+    if (Object.keys(o).length) store.set('rn.wrong', o); else store.del('rn.wrong');
+    if (AUTH) AUTH.scheduleSync();
+  }
+  function rnWrongKey(s, i) { return s + ':' + i; }
+  function rnWrongRecord(s, i, picked) {
+    var w = rnWrong(); var k = rnWrongKey(s, i);
+    var prev = w[k] || { s: s, i: i, wrongCount: 0 };
+    w[k] = { s: s, i: i, picked: picked, wrongCount: (prev.wrongCount || 0) + 1, at: Date.now() };
+    rnSaveWrong(w);
+  }
+  function rnWrongRemove(k) {
+    var w = rnWrong();
+    if (w[k]) { delete w[k]; rnSaveWrong(w); return true; }
+    return false;
+  }
+  function rnWrongCount(s) {
+    var w = rnWrong();
+    if (!s || s === 'all') return Object.keys(w).length;
+    return Object.keys(w).filter(function (k) { return w[k].s === s; }).length;
+  }
+  function rnStats() {
+    var o = store.get('rn.stats', null);
+    if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    if (!o.practice) o.practice = { answered: 0, correct: 0 };
+    return o;
+  }
+  function rnHistory() {
+    var o = store.get('rn.mockHistory', []);
+    return Array.isArray(o) ? o : [];
+  }
+  function rnSaveHistory(arr) { store.set('rn.mockHistory', arr.slice(-30)); if (AUTH) AUTH.scheduleSync(); }
+  function setRnTabStorage() { try { sessionStorage.setItem('ns.rnTab', ui.rnTab); } catch (e) {} }
+  function setRnSubjectStorage() { try { sessionStorage.setItem('ns.rnSubject', ui.rnSubject); } catch (e) {} }
+
+  function rnGuideHTML() {
+    var g = RN.guide;
+    var fmt = g.format.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+    var subs = g.subjects.map(function (s) {
+      return '<tr data-rn-sub="' + s.id + '"><td><b>' + esc(s.name) + '</b><div class="small muted">' + esc(s.note) + '</div></td><td class="num">' + s.count + '문항</td><td class="num">' + s.min + '점↑</td></tr>';
+    }).join('');
+    var bankTotal = 0;
+    g.subjects.forEach(function (s) { bankTotal += rnBank(s.id).length; });
+    return '<section class="card lpn-guide-card" id="rn-guide">' +
+        '<div class="hd"><h3>📋 시험 가이드</h3><span class="tag key">8과목 · 295문항 · 270분</span></div>' +
+        '<p class="lpn-lead">' + esc(g.summary) + '</p>' +
+        '<div class="rn-pass-rule">' +
+          '<div><span>총점 합격선 (60%)</span><b>' + g.pass.totalLine + '점 / ' + g.pass.total + '점</b></div>' +
+          '<div><span>과목별 과락선 (40%)</span><b>매 과목 40% 이상</b></div>' +
+        '</div>' +
+        '<table class="lpn-table" aria-label="시험 개요"><tbody>' + fmt + '</tbody></table>' +
+        '<h4 class="lpn-sub">과목 · 문항 수 · 과락선 (제67회 2027 기준)</h4>' +
+        '<table class="lpn-table lpn-subjects-table" id="rn-subjects-table" aria-label="과목별 배점"><thead><tr><th>과목</th><th class="num">문항</th><th class="num">과락선</th></tr></thead><tbody>' + subs + '</tbody></table>' +
+        '<p class="small muted" style="margin-top:8px">합격 = 총점 60%(295점 만점 중 <b>177점 이상</b>) <b>그리고</b> 매 과목 만점의 40% 이상(성인 28 · 모성 14 · 아동 14 · 지역 14 · 정신 14 · 관리 14 · 기본 12 · 법규 8점).</p>' +
+        '<div class="rn-guide-next"><b>🔔 ' + esc(g.next.year) + ' 개편 예고</b>' + esc(g.next.notice) + '</div>' +
+        '<p class="small muted" style="margin-top:10px">자작 문제은행: 8과목 총 <b>' + bankTotal + '문항</b> 수록 · 출처: ' + g.sources.map(esc).join(' · ') + '</p>' +
+      '</section>';
+  }
+
+  function rnTopicHTML(s) {
+    var bank = rnBank(s); var meta = rnSubjectMeta(s);
+    var wrongN = rnWrongCount(s);
+    var subChips = RN.guide.subjects.map(function (m) {
+      return '<button class="chip lpn-sub-chip' + (ui.rnSubject === m.id ? ' picked' : '') + '" data-act="rn-subject" data-s="' + m.id + '">' + esc(m.short) + ' <small>' + rnBank(m.id).length + '</small></button>';
+    }).join('');
+    var stats = rnStats();
+    return '<div class="lpn-subject-row" role="tablist" aria-label="과목 선택">' + subChips + '</div>' +
+      '<section class="card lpn-topic-card">' +
+        '<div class="hd"><h3>' + esc(meta.name) + '</h3><span class="tag">' + bank.length + '문항</span></div>' +
+        '<p class="lpn-lead">' + esc(meta.note || '') + ' · 제67회 기준 ' + meta.count + '문항, 과락선 ' + meta.min + '점(40%) 이상.</p>' +
+        '<p class="small muted">문제를 누르면 즉시 정답·해설이 나오고, 틀린 문제는 오답노트에 자동 저장돼요. 로그인한 계정에 학습 기록도 자동 동기화됩니다.</p>' +
+        '<div class="lpn-actions"><button class="btn primary" data-act="rn-practice-start" data-s="' + s + '" id="rn-start-btn">▶ ' + esc(meta.short) + ' 연습 시작</button>' +
+        (wrongN ? '<button class="btn" data-act="rn-practice-start" data-s="' + s + '" data-mode="wrong" id="rn-start-wrong-btn">오답 ' + wrongN + '문항 다시 풀기</button>' : '') + '</div>' +
+        (stats.practice.answered ? '<p class="small muted">지금까지 연습 ' + stats.practice.answered + '문제 · 정답률 ' + Math.round(stats.practice.correct / Math.max(1, stats.practice.answered) * 100) + '%</p>' : '') +
+      '</section>';
+  }
+
+  function rnPracticeHTML() {
+    var p = rnSess.practice;
+    if (!p) return rnTopicHTML(ui.rnSubject);
+    var meta = rnSubjectMeta(p.subject);
+    if (p.done) {
+      var pct = Math.round(p.correct / Math.max(1, p.queue.length) * 100);
+      var passLine = meta.min ? (pct >= 40 ? '✓ 과목 과락선(40%) 통과' : '⚠ 과락선(40%)에 ' + Math.max(0, meta.min - p.correct) + '점 부족') : '';
+      return '<section class="card lpn-result" id="rn-practice-result">' +
+        '<div class="hd"><h3>' + esc(meta.short) + ' 연습 결과</h3><span class="tag ' + (pct >= 40 ? 'ok' : 'warn') + '">' + pct + '%</span></div>' +
+        '<div class="lpn-score-big"><b>' + p.correct + '</b><span>/ ' + p.queue.length + '문제 정답</span></div>' +
+        (passLine ? '<p class="lpn-lead">' + passLine + '</p>' : '') +
+        '<div class="lpn-actions"><button class="btn primary" data-act="rn-practice-start" data-s="' + esc(p.subject) + '">다시 풀기</button><button class="btn" data-act="rn-tab" data-tab="wrong">오답노트 보기 (' + rnWrongCount('all') + ')</button><button class="btn ghost" data-act="rn-practice-exit">과목 선택으로</button></div>' +
+      '</section>';
+    }
+    var cur = p.queue[p.pos];
+    var item = rnBank(cur.s)[cur.i];
+    var q = item ? item.q : null;
+    if (!q) return '<div class="empty"><b>문제를 불러오지 못했어요.</b></div>';
+    var answered = p.picked != null;
+    var ok = answered && p.picked === q.a;
+    var opts = q.o.map(function (t, i) {
+      var cls = '';
+      if (answered) { if (i === q.a) cls = ' correct'; else if (i === p.picked) cls = ' wrong'; }
+      return '<button class="lpn-opt' + cls + '" data-act="rn-pick" data-i="' + i + '"' + (answered ? ' disabled' : '') + '><span class="opt-no" aria-hidden="true">' + LPN_CIRCLE[i] + '</span><span class="opt-t">' + esc(t) + '</span></button>';
+    }).join('');
+    var fb = answered ? '<div class="lpn-fb ' + (ok ? 'ok' : 'bad') + '" role="status"><b>' + (ok ? '✓ 정답!' : '✗ 오답 — 정답은 ' + LPN_CIRCLE[q.a] + '번') + '</b><p>' + esc(q.ex) + '</p>' + (!ok ? '<p class="lpn-fb-save">오답노트에 자동 저장했어요.</p>' : '') + '</div>' : '';
+    var nextLabel = p.pos === p.queue.length - 1 ? '결과 보기 →' : '다음 문제 →';
+    return '<section class="card lpn-quiz-card" id="rn-practice-card">' +
+      '<div class="lpn-quiz-top"><span class="tag key">' + esc(meta.short) + '</span><span class="small muted lpn-progress">' + (p.pos + 1) + ' / ' + p.queue.length + '</span><span class="lpn-correct-so-far small muted">정답 ' + p.correct + '</span><button class="mini-link" data-act="rn-practice-exit">그만 풀기</button></div>' +
+      '<div class="bar lpn-progbar"><i style="width:' + Math.round(p.pos / p.queue.length * 100) + '%"></i></div>' +
+      '<h3 class="lpn-q" id="rn-question">' + esc(q.q) + '</h3>' +
+      '<div class="lpn-opts" role="group" aria-label="5지선다 선택지">' + opts + '</div>' + fb +
+      (answered ? '<div class="lpn-next-row"><button class="btn primary block" data-act="rn-next" id="rn-next-btn">' + nextLabel + '</button></div>' : '') +
+    '</section>';
+  }
+
+  function rnBuildMock() {
+    var items = [];
+    RN.guide.subjects.forEach(function (m) {
+      var bank = rnBank(m.id);
+      var need = Math.min(m.mock || 0, bank.length);
+      shuffle(bank.map(function (x) { return x.i; })).slice(0, need).forEach(function (i) { items.push({ s: m.id, i: i }); });
+    });
+    return items;
+  }
+
+  function rnMockResult(answers) {
+    var subjects = {};
+    RN.guide.subjects.forEach(function (m) {
+      var bankN = rnBank(m.id).length;
+      subjects[m.id] = { correct: 0, max: 0, actual: m.count, min: m.min, pass: false, name: m.name, short: m.short };
+    });
+    var wrong = []; var score = 0; var totalMax = 0;
+    answers.forEach(function (a, idx) {
+      var q = rnBank(a.s)[a.i].q; var sm = subjects[a.s];
+      sm.max++;
+      if (a.pick === q.a) { sm.correct++; score++; }
+      else wrong.push({ s: a.s, i: a.i, pick: a.pick, at: Date.now() });
+    });
+    Object.keys(subjects).forEach(function (k) {
+      var s = subjects[k];
+      s.pct = s.max ? Math.round(s.correct / s.max * 100) : 0;
+      s.pass = s.max > 0 && s.pct >= 40;
+      totalMax += s.max;
+    });
+    var allSub = Object.keys(subjects).every(function (k) { return subjects[k].pass; });
+    var pct = Math.round(score / Math.max(1, totalMax) * 100);
+    var pass = pct >= 60 && allSub;
+    var equiv = Math.round(score / Math.max(1, totalMax) * 295);
+    return { at: Date.now(), score: score, total: totalMax, pct: pct, equiv: equiv, passScore: 177, pass: pass, allSubjectsPass: allSub, subjects: subjects, wrong: wrong };
+  }
+
+  function rnMockHTML() {
+    var m = rnSess.mock;
+    var mockTotal = RN.guide.subjects.reduce(function (n, s) { return n + Math.min(s.mock || 0, rnBank(s.id).length); }, 0);
+    if (!m) {
+      var hist = rnHistory().slice().reverse();
+      var last = hist[0];
+      var ratio = RN.guide.subjects.map(function (s) { return s.short + ' ' + Math.min(s.mock || 0, rnBank(s.id).length); }).join(' · ');
+      return '<section class="card lpn-mock-intro" id="rn-mock-intro">' +
+        '<div class="hd"><h3>🎯 실전 모의고사</h3><span class="tag key">' + mockTotal + '문항 · 제67회 비율</span></div>' +
+        '<p class="lpn-lead">제67회 8과목 비율을 그대로 축소해 <b>' + esc(ratio) + ' = ' + mockTotal + '문항</b>을 출제합니다. 제출하면 <b>총점 60% 이상 + 매 과목 40% 이상</b>을 자동 판정하고 295점 만점 환산 점수도 보여 줘요. 틀린 문제는 오답노트에 저장됩니다.</p>' +
+        (last ? '<p class="lpn-last">최근 응시: <b>' + last.score + '점 / ' + last.total + '점</b> (' + last.pct + '%) · ' + (last.pass ? '합격' : '불합격') + ' <span class="small muted">(' + new Date(last.at).toLocaleDateString('ko-KR') + ')</span></p>' : '') +
+        '<div class="lpn-actions"><button class="btn primary" data-act="rn-mock-start" id="rn-mock-start-btn">▶ 실전 모의고사 시작</button></div>' +
+        (hist.length ? '<div class="lpn-history"><h4 class="lpn-sub">최근 모의고사 기록</h4>' + hist.slice(0, 6).map(function (x) {
+          return '<div class="lpn-hist-row"><span>' + new Date(x.at).toLocaleDateString('ko-KR') + '</span><b>' + x.score + ' / ' + x.total + '점</b><span class="tag ' + (x.pass ? 'ok' : 'warn') + '">' + (x.pass ? '합격' : '불합격') + '</span></div>';
+        }).join('') + '</div>' : '') +
+      '</section>';
+    }
+    if (m.submitted && m.result) {
+      var r = m.result;
+      var subRows = RN.guide.subjects.map(function (s) {
+        var x = r.subjects[s.id];
+        return '<tr data-rn-res="' + s.id + '"><td>' + esc(s.name) + '</td><td class="num">' + x.correct + ' / ' + x.max + '</td><td class="num">' + x.pct + '%</td><td class="num"><span class="tag ' + (x.pass ? 'ok' : 'warn') + '">' + (x.pass ? '통과' : '과락') + '</span></td></tr>';
+      }).join('');
+      var wrongList = r.wrong.map(function (w) {
+        var item = rnBank(w.s)[w.i].q; var sm = rnSubjectMeta(w.s);
+        return '<div class="lpn-review-item"><div class="lpn-review-q"><span class="tag">' + esc(sm.short) + '</span> ' + esc(item.q) + '</div>' +
+          '<p class="small">내 답: <b class="bad-t">' + (w.pick == null ? '미응답' : LPN_CIRCLE[w.pick] + ' ' + esc(item.o[w.pick])) + '</b></p>' +
+          '<p class="small">정답: <b class="ok-t">' + LPN_CIRCLE[item.a] + ' ' + esc(item.o[item.a]) + '</b></p>' +
+          '<p class="small muted">' + esc(item.ex) + '</p></div>';
+      }).join('');
+      return '<section class="card lpn-mock-result" id="rn-mock-result">' +
+        '<div class="lpn-verdict-wrap"><div class="lpn-score-big"><b id="rn-mock-score">' + r.score + '</b><span>/ ' + r.total + '점 · ' + r.pct + '%</span></div>' +
+        '<div class="lpn-verdict ' + (r.pass ? 'pass' : 'fail') + '" id="rn-mock-verdict">' + (r.pass ? '합격' : '불합격') + '</div></div>' +
+        '<p class="lpn-lead" id="rn-mock-reason">295점 환산 <b>' + r.equiv + '점 / 295점</b> · ' + (r.pass ? '총점 60%(177점) 이상 + 매 과목 40% 이상을 모두 충족했습니다.' : (r.pct < 60 ? '총점이 60%(177점 환산) 이상이어야 하는데 ' + r.pct + '%예요. ' : '') + (!r.allSubjectsPass ? '과락(40% 미만) 과목이 있어 불합격입니다.' : '')) + '</p>' +
+        '<table class="lpn-table lpn-result-table" id="rn-mock-subjects"><thead><tr><th>과목</th><th class="num">득점</th><th class="num">정답률</th><th class="num">판정</th></tr></thead><tbody>' + subRows + '</tbody></table>' +
+        '<div class="lpn-actions"><button class="btn primary" data-act="rn-mock-start">다시 응시</button><button class="btn" data-act="rn-tab" data-tab="wrong">오답노트 보기 (' + rnWrongCount('all') + ')</button><button class="btn ghost" data-act="rn-mock-exit">모의고사 홈으로</button></div>' +
+        (wrongList ? '<details class="lpn-review"><summary>틀린 문제 ' + r.wrong.length + '개 해설 보기</summary><div class="lpn-review-list">' + wrongList + '</div></details>' : '<p class="lpn-lead">틀린 문제가 없어요. 완벽해요! 🎉</p>') +
+      '</section>';
+    }
+    var cur = m.items[m.pos]; var q = rnBank(cur.s)[cur.i].q; var meta = rnSubjectMeta(cur.s);
+    var picked = m.answers[m.pos];
+    var subIdx = 0, seen = 0;
+    var subMax = Math.min(meta.mock || 0, rnBank(cur.s).length);
+    RN.guide.subjects.forEach(function (s) { var mx = Math.min(s.mock || 0, rnBank(s.id).length); if (s.id === cur.s) subIdx = m.pos - seen + 1; seen += mx; });
+    var opts = q.o.map(function (t, i) {
+      return '<button class="lpn-opt' + (picked === i ? ' picked' : '') + '" data-act="rn-mock-pick" data-i="' + i + '" aria-pressed="' + (picked === i) + '"><span class="opt-no" aria-hidden="true">' + LPN_CIRCLE[i] + '</span><span class="opt-t">' + esc(t) + '</span></button>';
+    }).join('');
+    var answeredN = m.answers.filter(function (x) { return x != null; }).length;
+    var lastQ = m.pos === m.items.length - 1;
+    return '<section class="card lpn-mock-session" id="rn-mock-card">' +
+      '<div class="lpn-quiz-top"><span class="tag key">' + esc(meta.short) + ' ' + subIdx + ' / ' + subMax + '</span><span class="small muted lpn-progress" id="rn-mock-progress">전체 ' + (m.pos + 1) + ' / ' + m.items.length + ' · 답함 ' + answeredN + '</span><button class="mini-link" data-act="rn-mock-exit">그만하기</button></div>' +
+      '<div class="bar lpn-progbar"><i style="width:' + Math.round(m.pos / m.items.length * 100) + '%"></i></div>' +
+      '<h3 class="lpn-q" id="rn-question">' + (m.pos + 1) + '. ' + esc(q.q) + '</h3>' +
+      '<div class="lpn-opts" role="group" aria-label="5지선다 선택지">' + opts + '</div>' +
+      '<div class="lpn-nav-row">' +
+        '<button class="btn ghost" data-act="rn-mock-prev" id="rn-mock-prev-btn"' + (m.pos === 0 ? ' disabled' : '') + '>← 이전</button>' +
+        (lastQ ? '<button class="btn primary" data-act="rn-mock-submit" id="rn-mock-submit-btn">제출하고 채점</button>' : '<button class="btn primary" data-act="rn-mock-next" id="rn-mock-next-btn"' + (picked == null ? ' disabled' : '') + '>다음 →</button>') +
+      '</div>' +
+    '</section>';
+  }
+
+  function rnWrongHTML() {
+    var w = rnWrong();
+    var keys = Object.keys(w).sort(function (a, b) { return (w[b].at || 0) - (w[a].at || 0); });
+    if (!keys.length) return '<div class="empty" id="rn-wrong-empty"><span class="empty-ic" aria-hidden="true">📝</span><b>아직 오답이 없어요</b><p>과목별 연습이나 실전 모의고사에서 틀린 문제가 여기에 자동으로 모입니다.</p></div>';
+    var cards = keys.map(function (k) {
+      var x = w[k]; var bank = rnBank(x.s); var item = bank[x.i]; if (!item) return '';
+      var q = item.q; var meta = rnSubjectMeta(x.s);
+      return '<article class="card lpn-wrong-item" data-key="' + esc(k) + '">' +
+        '<div class="hd"><span class="tag">' + esc(meta.short) + '</span><span class="small muted">틀린 횟수 ' + (x.wrongCount || 1) + '회</span></div>' +
+        '<p class="lpn-wrong-q">' + esc(q.q) + '</p>' +
+        '<p class="small">내가 고른 답: <b class="bad-t">' + (x.picked == null ? '미응답' : LPN_CIRCLE[x.picked] + ' ' + esc(q.o[x.picked])) + '</b></p>' +
+        '<p class="small">정답: <b class="ok-t">' + LPN_CIRCLE[q.a] + ' ' + esc(q.o[q.a]) + '</b></p>' +
+        '<div class="lpn-explain">' + esc(q.ex) + '</div>' +
+        '<div class="lpn-actions"><button class="btn sm" data-act="rn-wrong-redo" data-k="' + esc(k) + '">다시 풀기</button><button class="btn sm ghost" data-act="rn-wrong-remove" data-k="' + esc(k) + '">삭제</button></div>' +
+      '</article>';
+    }).join('');
+    return '<div class="lpn-wrong-head"><p class="lpn-lead">틀린 문제 <b>' + keys.length + '</b>개 · 맞히면 오답노트에서 자동으로 빠져요.</p>' +
+      '<div class="lpn-actions"><button class="btn primary" data-act="rn-wrong-redo-all" id="rn-wrong-all-btn">오답 모두 다시 풀기</button></div></div>' +
+      '<div class="lpn-wrong-list" id="rn-wrong-list">' + cards + '</div>';
+  }
+
+  function rnViewHTML() {
+    if (!RN) return topNavHTML('skills') + '<div class="page"><div class="empty"><b>간호사 국시 준비 데이터를 불러오지 못했어요.</b></div></div>';
+    var tab = ui.rnTab;
+    if (['guide', 'practice', 'mock', 'wrong'].indexOf(tab) === -1) tab = 'guide';
+    var inner = tab === 'practice' ? rnPracticeHTML() : tab === 'mock' ? rnMockHTML() : tab === 'wrong' ? rnWrongHTML() : rnGuideHTML();
+    var tabs = [['guide', '시험 가이드'], ['practice', '과목별 연습'], ['mock', '실전 모의고사'], ['wrong', '오답노트']];
+    var wn = rnWrongCount('all');
+    return topNavHTML('skills') +
+      '<div class="page lpn-page rn-page" data-rn-tab="' + tab + '">' +
+        '<div class="lpn-head">' + modeSwitchHTML('rn') + '<p class="lpn-kicker rn-kicker">📋 간호사 국가시험 준비</p></div>' +
+        '<div class="lpn-tabs" role="tablist" aria-label="간호사 국시 준비 메뉴">' + tabs.map(function (t) {
+          var label = t[1];
+          if (t[0] === 'wrong' && wn) label = '오답노트 <b>' + wn + '</b>';
+          return '<button class="lpn-tab' + (tab === t[0] ? ' on' : '') + '" role="tab" aria-selected="' + (tab === t[0]) + '" data-act="rn-tab" data-tab="' + t[0] + '">' + label + '</button>';
+        }).join('') + '</div>' +
+        '<div class="lpn-body" id="rn-body">' + inner + '</div>' +
+      '</div>';
+  }
+
+  function rnStartPractice(subject, mode) {
+    var queue;
+    if (mode === 'wrong') {
+      var w = rnWrong(); var list = Object.keys(w).filter(function (k) { return subject === 'all' || w[k].s === subject; }).map(function (k) { return { s: w[k].s, i: w[k].i }; });
+      queue = shuffle(list);
+    } else {
+      queue = shuffle(rnBank(subject)).map(function (x) { return { s: x.s, i: x.i }; });
+    }
+    if (!queue.length) return;
+    rnSess.practice = { subject: subject === 'all' ? 'mixed' : subject, sourceSubject: subject, mode: mode || 'all', queue: queue, pos: 0, picked: null, correct: 0, done: false };
+    if (ui.rnTab !== 'practice') { ui.rnTab = 'practice'; setRnTabStorage(); }
+  }
+
+  function rnHandleClick(act, t) {
+    if (act === 'rn-tab') {
+      var nextTab = t.getAttribute('data-tab') || 'guide';
+      if (ui.rnTab !== nextTab && rnSess.mock && !rnSess.mock.submitted) { requestExit('rn-mock', { tab: nextTab }); return; }
+      ui.rnTab = nextTab; setRnTabStorage();
+      if (ui.rnTab !== 'practice') rnSess.practice = null;
+      if (ui.rnTab !== 'mock') rnSess.mock = null;
+      rerender(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'rn-subject') { ui.rnSubject = t.getAttribute('data-s') || 'adult'; setRnSubjectStorage(); rnSess.practice = null; rerender(); return; }
+    if (act === 'rn-practice-start') {
+      var s = t.getAttribute('data-s') || ui.rnSubject; var md = t.getAttribute('data-mode') || 'all';
+      rnStartPractice(s, md); rerender(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'rn-practice-exit') { rnSess.practice = null; rerender(); window.scrollTo(0, 0); return; }
+    if (act === 'rn-pick' && rnSess.practice && !rnSess.practice.done) {
+      var p = rnSess.practice; if (p.picked != null) return;
+      var cur = p.queue[p.pos]; var q = rnBank(cur.s)[cur.i].q; var pick = +t.getAttribute('data-i');
+      p.picked = pick;
+      var ok = pick === q.a;
+      var st = rnStats(); st.practice.answered++; if (ok) st.practice.correct++;
+      store.set('rn.stats', st); if (AUTH) AUTH.scheduleSync();
+      if (ok) { p.correct++; if (rnWrongRemove(rnWrongKey(cur.s, cur.i))) { st.wrongCleared = (+st.wrongCleared || 0) + 1; store.set('rn.stats', st); } markActivity(); }
+      else { rnWrongRecord(cur.s, cur.i, pick); }
+      rerender(); return;
+    }
+    if (act === 'rn-next' && rnSess.practice) {
+      var pp = rnSess.practice; if (pp.picked == null) return;
+      pp.picked = null;
+      if (pp.pos < pp.queue.length - 1) pp.pos++; else pp.done = true;
+      rerender(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'rn-mock-start') {
+      var items = rnBuildMock();
+      rnSess.mock = { items: items, pos: 0, answers: items.map(function () { return null; }), submitted: false, result: null, startedAt: Date.now() };
+      rerender(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'rn-mock-exit') {
+      if (rnSess.mock && !rnSess.mock.submitted) { requestExit('rn-mock', { view: 'rn-mock-exit' }); return; }
+      rnSess.mock = null; rerender(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'rn-mock-pick' && rnSess.mock && !rnSess.mock.submitted) {
+      rnSess.mock.answers[rnSess.mock.pos] = +t.getAttribute('data-i'); rerender(); return;
+    }
+    if (act === 'rn-mock-next' && rnSess.mock) { if (rnSess.mock.pos < rnSess.mock.items.length - 1) rnSess.mock.pos++; rerender(); window.scrollTo(0, 0); return; }
+    if (act === 'rn-mock-prev' && rnSess.mock) { if (rnSess.mock.pos > 0) rnSess.mock.pos--; rerender(); window.scrollTo(0, 0); return; }
+    if (act === 'rn-mock-submit' && rnSess.mock && !rnSess.mock.submitted) {
+      var m = rnSess.mock;
+      var answers = m.items.map(function (it, idx) { return { s: it.s, i: it.i, pick: m.answers[idx] }; });
+      var result = rnMockResult(answers);
+      m.answers = answers.map(function (a) { return a.pick; }); m.submitted = true; m.result = result;
+      result.wrong.forEach(function (w) { rnWrongRecord(w.s, w.i, w.pick); });
+      var hist = rnHistory();
+      hist.push({ at: result.at, score: result.score, total: result.total, pct: result.pct, equiv: result.equiv, pass: result.pass, subjects: Object.keys(result.subjects).reduce(function (o, k) { o[k] = result.subjects[k].correct; return o; }, {}) });
+      rnSaveHistory(hist);
+      var st2 = rnStats(); st2.mock = { runs: (st2.mock && st2.mock.runs || 0) + 1, best: Math.max((st2.mock && st2.mock.best) || 0, result.score), last: result.score, passCount: (st2.mock && st2.mock.passCount || 0) + (result.pass ? 1 : 0), lastAt: result.at };
+      store.set('rn.stats', st2); if (AUTH) AUTH.scheduleSync();
+      markActivity();
+      rerender(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'rn-wrong-remove') { rnWrongRemove(t.getAttribute('data-k')); rerender(); return; }
+    if (act === 'rn-wrong-redo') {
+      var k = t.getAttribute('data-k'); var w = rnWrong(); var x = w[k];
+      if (!x) return;
+      rnSess.practice = { subject: x.s, sourceSubject: x.s, mode: 'single', queue: [{ s: x.s, i: x.i }], pos: 0, picked: null, correct: 0, done: false };
+      ui.rnTab = 'practice'; setRnTabStorage(); rerender(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'rn-wrong-redo-all') { rnStartPractice('all', 'wrong'); rerender(); window.scrollTo(0, 0); return; }
   }
 
   /* ───────── ④-b 랜덤 OSCE 실전 모의시험 (ns.osce) ───────── */
@@ -2841,6 +3545,7 @@
           '<button class="btn block" data-act="osce-picker">다른 술기 선택</button>' +
           '<a class="btn block" href="#/record">기록 탭에서 보기</a>' +
         '</div>' +
+        (AD_SLOT && AD_SLOT.html ? AD_SLOT.html('resultBottom') : '') +
       '</div>' +
       '</div></div>';
   }
@@ -4027,6 +4732,20 @@
     var act = t.getAttribute('data-act');
     var r = route();
 
+    /* ── v1.0.0 모의고사 이탈 확인 모달 ── */
+    if (act === 'exit-confirm') { confirmExitAction(); return; }
+    if (act === 'exit-cancel') { ui.exitConfirm = null; rerender(); return; }
+    if (act === 'exit-backdrop') { if (e.target === t) { ui.exitConfirm = null; rerender(); } return; }
+    if (act === 'badge-view') { ui.badgeView = t.getAttribute('data-v') === 'all' ? 'all' : 'done'; rerender(); return; }
+    if (act === 'tut-grade') { ui.tutGrade = t.getAttribute('data-g') || ''; rerender(); return; }
+    if (act === 'open-scripts') {
+      var scId = +t.getAttribute('data-id') || (route().id || 0);
+      ui.taskTab = 'scripts'; try { sessionStorage.setItem('ns.taskTab', 'scripts'); } catch (err) {}
+      var targetHash = '#/s/' + scId + '/tasks';
+      if (location.hash === targetHash) { lastKey = ''; render(); window.scrollTo(0, 0); } else location.hash = targetHash;
+      return;
+    }
+
     /* ── v1.0.0 비밀번호 눈 모양 토글 · 튜토리얼 · 학년별 진도 ── */
     if (act === 'pw-toggle') {
       var pwi = t.parentNode ? t.parentNode.querySelector('input') : null;
@@ -4053,7 +4772,15 @@
     if (act === 'tut-next') { ui.tutStep = Math.min(TUT_SLIDES.length, (ui.tutStep || 0) + 1); rerender(); window.scrollTo(0, 0); return; }
     if (act === 'tut-prev') { ui.tutStep = Math.max(0, (ui.tutStep || 0) - 1); rerender(); window.scrollTo(0, 0); return; }
     if (act === 'tut-skip') { setTutorialDone(true); ui.tutStep = 0; if (location.hash && location.hash !== '#/') location.hash = '#/'; else { lastKey = ''; render(); } window.scrollTo(0, 0); return; }
-    if (act === 'tut-finish') { saveGrades(readGrades()); setTutorialDone(true); ui.tutStep = 0; if (location.hash && location.hash !== '#/') location.hash = '#/'; else { lastKey = ''; render(); } window.scrollTo(0, 0); return; }
+    if (act === 'tut-finish') {
+      var tg = normMyGrade(ui.tutGrade || readMyGrade());
+      saveGrades(readGrades());
+      if (tg) setMyGrade(tg);
+      ui.tutGrade = '';
+      setTutorialDone(true); ui.tutStep = 0;
+      if (location.hash && location.hash !== '#/') location.hash = '#/'; else { lastKey = ''; render(); }
+      window.scrollTo(0, 0); return;
+    }
     if (act === 'grades-save') { saveGrades(readGrades()); if (location.hash && location.hash !== '#/') location.hash = '#/'; else { lastKey = ''; render(); } window.scrollTo(0, 0); return; }
 
     /* ── v1.0.0 회원가입 게이트 · 계정 · 간호조무사 준비 ── */
@@ -4083,10 +4810,14 @@
     }
     if (act === 'account-edit-save' && AUTH) {
       var gv = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
-      var nm = gv('acc-edit-name').trim(), ag = gv('acc-edit-age').trim(), gd = gv('acc-edit-gender'), af = gv('acc-edit-aff');
+      var nm = gv('acc-edit-name').trim(), ag = gv('acc-edit-age').trim(), gd = gv('acc-edit-gender'), af = gv('acc-edit-aff'), grd = gv('acc-edit-grade');
       var ageN = ag ? parseInt(ag, 10) : null; if (ag && (!Number.isFinite(ageN) || ageN < 1 || ageN > 120)) ageN = null;
       var sp = AUTH.readSchoolPicker('acc');
-      AUTH.updateSurvey({ display_name: nm || null, age: ageN, gender: gd || null, affiliation_type: af || null, school_id: sp.school_id || null, school_name: sp.school_name || null, organization_name: sp.school_name || null, survey_consent: !!(nm || ag || gd || af || sp.school_id) }).then(function () { ui.accountModal = null; syncNursingTargets(); rerender(); });
+      var pcName = profCheck(nm); if (!pcName.ok) { if (AUTH.ui) { AUTH.ui.error = '이름 또는 닉네임: ' + pcName.message; } rerender(); return; }
+      if (sp.school_id === 'other') { var pcSch = profCheck(sp.school_name); if (!pcSch.ok) { if (AUTH.ui) { AUTH.ui.error = '학교/소속명: ' + pcSch.message; } rerender(); return; } }
+      if (AUTH.ui) AUTH.ui.error = '';
+      if (grd) { store.set('nursing.myGrade', grd); if (/^[1-4]$/.test(grd)) ui.grade = grd; else if (grd === 'other') ui.grade = 'all'; }
+      AUTH.updateSurvey({ display_name: nm || null, age: ageN, gender: gd || null, affiliation_type: af || null, grade: grd || null, school_id: sp.school_id || null, school_name: sp.school_name || null, organization_name: sp.school_name || null, survey_consent: !!(nm || ag || gd || af || sp.school_id || grd) }).then(function () { ui.accountModal = null; syncNursingTargets(); rerender(); });
       return;
     }
     /* ── v1.0.0 간호학과 이수시간 · 기준 (#/hours) ── */
@@ -4122,6 +4853,8 @@
       ui.hoursMsg = '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(cd)) { ui.hoursErr = '임상실습 날짜를 선택해 주세요.'; rerender(); return; }
       if (!(ch > 0) || ch > 24) { ui.hoursErr = '임상실습 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      var pcM = profCheck(cm); if (!pcM.ok) { ui.hoursErr = pcM.message; rerender(); return; }
+      var pcO = profCheck(co); if (!pcO.ok) { ui.hoursErr = pcO.message; rerender(); return; }
       ui.hoursErr = '';
       addEntry('nursing.clinical', { date: cd, area: ca, org: co, hours: Math.round(ch * 10) / 10, memo: cm });
       ui.hoursMsg = '임상실습 기록을 추가했어요.'; markActivity(); rerender(); return;
@@ -4135,12 +4868,15 @@
       ui.hoursMsg = '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(vd)) { ui.hoursErr = '봉사 날짜를 선택해 주세요.'; rerender(); return; }
       if (!(vh > 0) || vh > 24) { ui.hoursErr = '봉사시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      var pcV1 = profCheck(vo); if (!pcV1.ok) { ui.hoursErr = pcV1.message; rerender(); return; }
+      var pcV2 = profCheck(vm); if (!pcV2.ok) { ui.hoursErr = pcV2.message; rerender(); return; }
       ui.hoursErr = '';
       addEntry('nursing.volunteer', { date: vd, org: vo, hours: Math.round(vh * 10) / 10, memo: vm });
       ui.hoursMsg = '봉사시간 기록을 추가했어요.'; markActivity(); rerender(); return;
     }
     if (act === 'hours-del-volunteer') { deleteEntry('nursing.volunteer', t.getAttribute('data-id')); ui.hoursErr = ''; ui.hoursMsg = '봉사시간 기록을 삭제했어요.'; rerender(); return; }
     if (act && act.indexOf('lpn-') === 0) { lpnHandleClick(act, t); return; }
+    if (act && act.indexOf('rn-') === 0) { rnHandleClick(act, t); return; }
 
     /* 랜덤 OSCE 모의시험 */
     if (act === 'osce-start-skill' && r.view === 'osce') { osceStartSkill(+t.getAttribute('data-id')); render(); window.scrollTo(0, 0); return; }
@@ -4149,9 +4885,18 @@
     if (act === 'osce-chart' && osce) { osce.chartOpen = true; render(); return; }
     if (act === 'osce-chart-close' && osce) { osce.chartOpen = false; render(); return; }
     if (act === 'osce-chart-backdrop' && osce) { if (e.target === t) { osce.chartOpen = false; render(); } return; }
-    if (act === 'osce-picker') { osce = null; lab = null; stopOsceTicker(); render(); window.scrollTo(0, 0); return; }
-    if (act === 'osce-home') { location.hash = '#/'; return; }
-    if (act === 'osce-exit') { osce = null; lab = null; ui.labDrawer = null; stopOsceTicker(); render(); window.scrollTo(0, 0); return; }
+    if (act === 'osce-picker') {
+      if (osce && osce.stage === 'sim') { requestExit('osce', { hash: '#/osce', picker: true }); return; }
+      osce = null; lab = null; stopOsceTicker(); render(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'osce-home') {
+      if (osce && osce.stage === 'sim') { requestExit('osce', { hash: '#/' }); return; }
+      location.hash = '#/'; return;
+    }
+    if (act === 'osce-exit') {
+      if (osce && osce.stage === 'sim') { requestExit('osce', {}); return; }
+      osce = null; lab = null; ui.labDrawer = null; stopOsceTicker(); render(); window.scrollTo(0, 0); return;
+    }
     if (act === 'osce-next' && osce && osce.case) { var nextSkill = osce.case.skill, prevCaseId = osce.case.id; osceStartSkill(nextSkill, { prevId: prevCaseId }); render(); window.scrollTo(0, 0); return; }
     if (act === 'osce-from-lab') {
       var osid = +t.getAttribute('data-id');
@@ -4743,6 +5488,9 @@
   });
 
   document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'gate-email' && AUTH && AUTH.checkEmail) {
+      AUTH.checkEmail(e.target.value);
+    }
     var t = e.target && e.target.closest ? e.target.closest('[data-act="aseptic"]') : null;
     if (t && timer) timer.aseptic = !!t.checked;
     if (e.target && e.target.id === 'avatar-file' && AUTH) {
@@ -4816,6 +5564,15 @@
   });
 
   document.addEventListener('input', function (e) {
+    /* v1.0.0 — 회원가입 비밀번호 규칙(대문자·소문자·특수문자·8자 이상) 실시간 배지 */
+    if (e.target && e.target.id === 'gate-password' && AUTH && AUTH.pwChecks) {
+      var pcv = AUTH.pwChecks(e.target.value);
+      var ruleEls = document.querySelectorAll('#gate-pw-rules .pw-rule[data-rule]');
+      for (var ri = 0; ri < ruleEls.length; ri++) {
+        var rk = ruleEls[ri].getAttribute('data-rule');
+        ruleEls[ri].classList.toggle('ok', !!pcv[rk]);
+      }
+    }
     /* v1.0.0 — 회원가입 비밀번호 확인 실시간 일치 피드백 */
     if (e.target && (e.target.id === 'gate-password' || e.target.id === 'gate-password2')) {
       var pw1 = document.getElementById('gate-password');
@@ -4875,7 +5632,26 @@
     }
   });
 
-  window.addEventListener('hashchange', function () { ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {} render(); });
+  window.addEventListener('hashchange', function () {
+    ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {}
+    var newHash = location.hash || '#/';
+    var rn2 = route();
+    if (!ui.exitConfirm) {
+      if (osce && osce.case && osce.stage === 'sim' && rn2.view !== 'osce') {
+        try { history.replaceState(null, '', '#/osce'); } catch (e) {}
+        requestExit('osce', { hash: newHash }); return;
+      }
+      if (lpnSess.mock && !lpnSess.mock.submitted && rn2.view !== 'lpn') {
+        try { history.replaceState(null, '', '#/lpn'); } catch (e) {}
+        requestExit('lpn-mock', { hash: newHash }); return;
+      }
+      if (rnSess.mock && !rnSess.mock.submitted && rn2.view !== 'rn') {
+        try { history.replaceState(null, '', '#/rn'); } catch (e) {}
+        requestExit('rn-mock', { hash: newHash }); return;
+      }
+    }
+    render();
+  });
 
   var mq = window.matchMedia ? window.matchMedia('(min-width: 720px)') : null;
   function setWide() { if (mq && mq.matches) document.documentElement.setAttribute('data-wide', ''); else document.documentElement.removeAttribute('data-wide'); }
@@ -4900,7 +5676,7 @@
         report: timer.report ? { mode: timer.report.mode, score: timer.report.score, max: timer.report.max, pct: timer.report.pct, pass: timer.report.pass, missCore: timer.report.missCore, comment: timer.report.comment, at: timer.report.at } : null
       } : null;
     },
-    ttsInfo: function () { return { supported: tts.supported, idx: tts.idx, auto: tts.auto, speaking: tts.speaking, gap: tts.gap, skId: tts.skId, msg: tts.msg }; },
+    ttsInfo: function () { return { supported: tts.supported, hasAudio: tts.hasAudio, mode: tts.mode, hasAudioEl: !!tts.audioEl, audioSrc: tts.audioEl ? (tts.audioEl.src || '') : '', idx: tts.idx, auto: tts.auto, speaking: tts.speaking, gap: tts.gap, skId: tts.skId, msg: tts.msg, plays: ((store.get('tts.stats', null) || {}).plays) || 0 }; },
     memoInfo: function (id) { return readMemos(id || (route().id || 0)); },
     labJump: function (i) {
       if (!lab) return;
@@ -4945,8 +5721,37 @@
       var d = recordData();
       return { studied: d.studied, passedSkills: d.passedSkills, avgBest: d.avgBest, streak: d.streak, overall: d.overall,
         badges: d.badges.filter(function (b) { return b.ok; }).map(function (b) { return b.id; }),
+        badgeCount: d.badgeCount, badgeTotal: d.badges.length, badgeView: ui.badgeView,
         rows: d.rows.map(function (r) { return { id: r.sk.id, grade: r.grade, best: r.best, passCount: r.passCount, bestTimeSec: r.bestTimeSec }; }) };
     },
+    rnInfo: function () {
+      if (!RN) return null;
+      var counts = {}; Object.keys(RN.bank).forEach(function (k) { counts[k] = RN.bank[k].length; });
+      var p = rnSess.practice; var m = rnSess.mock;
+      return {
+        tab: ui.rnTab, subject: ui.rnSubject, counts: counts, total: Object.keys(counts).reduce(function (n, k) { return n + counts[k]; }, 0),
+        wrongCount: rnWrongCount('all'), wrong: rnWrong(), stats: rnStats(), history: rnHistory().length,
+        practice: p ? { subject: p.subject, pos: p.pos, total: p.queue.length, picked: p.picked, correct: p.correct, done: p.done } : null,
+        mock: m ? { pos: m.pos, total: m.items.length, answered: m.answers.filter(function (x) { return x != null; }).length, submitted: m.submitted, result: m.result ? { score: m.result.score, total: m.result.total, pct: m.result.pct, equiv: m.result.equiv, pass: m.result.pass, allSubjectsPass: m.result.allSubjectsPass, subjects: m.result.subjects } : null } : null,
+        guide: RN.guide ? { subjects: RN.guide.subjects.map(function (s) { return { id: s.id, name: s.name, count: s.count, min: s.min, mock: s.mock }; }), pass: RN.guide.pass, next: RN.guide.next } : null
+      };
+    },
+    rnMockAnswer: function (correctCounts) {
+      if (!rnSess.mock) return null;
+      var m = rnSess.mock; var seen = {};
+      m.items.forEach(function (it, idx) {
+        if (m.answers[idx] != null) return;
+        seen[it.s] = (seen[it.s] || 0);
+        var q = rnBank(it.s)[it.i].q;
+        var want = correctCounts && correctCounts[it.s] != null ? seen[it.s] < correctCounts[it.s] : true;
+        seen[it.s]++;
+        m.answers[idx] = want ? q.a : (q.a + 1) % 5;
+      });
+      render();
+      return m.answers.filter(function (x) { return x != null; }).length;
+    },
+    exitInfo: function () { return { confirm: ui.exitConfirm ? ui.exitConfirm.kind : null, modal: !!document.getElementById('exit-modal') }; },
+    ptrInfo: function () { var el = ptrEl(); return { active: ptr.active, dist: Math.round(ptr.dist), ready: ptr.ready, blocked: ptr.blocked, threshold: ptr.threshold, show: el.classList.contains('show'), readyCls: el.classList.contains('ready'), label: el.textContent, canPull: ptrCanPull() }; },
     tutorialInfo: function () {
       var rv = route().view;
       return { done: isTutorialDone(), view: rv, showing: !!(rv === 'tutorial' || (rv === 'home' && !isTutorialDone())), step: ui.tutStep || 0, totalSlides: TUT_SLIDES.length + 1, atGrades: (ui.tutStep || 0) >= TUT_SLIDES.length, gradeTab: ui.gradeTab, grade: ui.grade || 'all', grades: readGrades(), labels: GRADE_LABELS, visibleIds: filteredSkills().map(function (s) { return s.id; }) };
@@ -5000,7 +5805,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, version: '6.0.0', route: route };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.0.0', route: route };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
@@ -5010,7 +5815,17 @@
 
   if (AUTH) {
     AUTH.onChange = function () { render(); };
-    AUTH.onStudyPulled = function () { syncDerivedStudy(); };
+    AUTH.onStudyPulled = function () {
+      syncDerivedStudy();
+      /* 로그인한 계정의 본인 학년(profiles.grade)을 홈 퀵바 기본 포커스에 반영 */
+      try {
+        var pg = normMyGrade((AUTH.profileData() || {}).grade);
+        if (pg && !store.get('nursing.myGrade', '')) {
+          store.set('nursing.myGrade', pg);
+          if (pg === '1' || pg === '2' || pg === '3' || pg === '4') ui.grade = pg;
+        }
+      } catch (e) {}
+    };
     AUTH.init().then(function () {
       syncDerivedStudy();
       lastKey = '';

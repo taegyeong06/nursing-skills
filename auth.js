@@ -21,7 +21,8 @@
     onChange: null,
     onStudyPulled: null,
     persist: true,
-    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '', autoLogin: true, avatarBusy: false, avatarMsg: '', avatarErr: '' },
+    banned: null,
+    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '', autoLogin: true, avatarBusy: false, avatarMsg: '', avatarErr: '', emailMsg: '', emailExists: false },
     _refreshPromise: null
   };
 
@@ -123,7 +124,67 @@
   }
 
   /* ── 프로필(수요조사 컬럼만 — 이메일 컬럼은 API 권한 자체가 없음) ── */
-  var PROFILE_COLS = 'id,display_name,age,gender,affiliation_type,organization_name,school_id,school_name,avatar_url,survey_consent,privacy_agreed_at,created_at,study_data';
+  var PROFILE_COLS = 'id,display_name,age,gender,affiliation_type,organization_name,school_id,school_name,avatar_url,grade,is_banned,ban_reason,survey_consent,privacy_agreed_at,created_at,study_data';
+
+  var PW_RULE_MSG = '비밀번호는 영문 대문자·소문자·특수문자를 모두 포함한 8자리 이상으로 정해 주세요.';
+  var DUP_EMAIL_HINT = '이미 가입된 이메일입니다. 로그인하거나 비밀번호 재설정을 이용해 주세요.';
+  function pwChecks(pw) {
+    pw = String(pw || '');
+    return { len: pw.length >= 8, upper: /[A-Z]/.test(pw), lower: /[a-z]/.test(pw), special: /[^A-Za-z0-9]/.test(pw) };
+  }
+  A.pwChecks = pwChecks;
+  function pwRuleOk(pw) { var c = pwChecks(pw); return c.len && c.upper && c.lower && c.special; }
+  A.pwRuleOk = pwRuleOk;
+
+  function applyBanned(p) {
+    if (!p || p.is_banned !== true) return false;
+    A.banned = { reason: p.ban_reason || '', at: p.banned_at || null };
+    return true;
+  }
+  function handleBanned() {
+    if (!applyBanned(A.profile)) return false;
+    clearSession();
+    A.ui.mode = 'login'; A.ui.error = ''; A.ui.notice = '';
+    return true;
+  }
+  /* Cloudflare Pages Functions /api/record-ip — GitHub Pages 등 미들웨어가 없으면 조용히 무시(no-op) */
+  A.bannedMessage = function () {
+    var r = (A.banned && A.banned.reason) ? String(A.banned.reason) : '';
+    return '이용이 정지된 계정입니다.' + (r ? ' (사유: ' + r + ')' : '');
+  };
+  A.recordIp = function () {
+    if (!A.session || !A.session.access_token) return Promise.resolve(null);
+    /* GitHub Pages · 로컬 정적 서버에는 Edge 미들웨어(/api/record-ip)가 없으므로 네트워크 요청 없이 no-op */
+    try {
+      var hn = String(location.hostname || '');
+      if (location.protocol === 'file:' || /github\.io$/i.test(hn) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(hn)) return Promise.resolve(null);
+    } catch (e) { return Promise.resolve(null); }
+    try {
+      return fetch('/api/record-ip', { method: 'POST', headers: { 'Authorization': 'Bearer ' + A.session.access_token, 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r && r.ok ? r.json().catch(function () { return null; }) : null; })
+        .catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  };
+  A.checkEmail = function (email) {
+    email = String(email || '').trim();
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) { A.ui.emailExists = false; A.ui.emailMsg = ''; return Promise.resolve(false); }
+    return api('/rest/v1/rpc/check_email_exists', { method: 'POST', body: { p_email: email } })
+      .then(function (v) {
+        var exists = (v === true || v === 'true' || (v && v.exists === true));
+        A.ui.emailExists = exists;
+        A.ui.emailMsg = exists ? DUP_EMAIL_HINT : '';
+        updateEmailMsgDom();
+        return exists;
+      }).catch(function () { return false; });
+  };
+  function updateEmailMsgDom() {
+    var el = document.getElementById('gate-email-msg');
+    if (!el) return;
+    var msg = A.ui.emailMsg || '';
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+  A.updateEmailMsgDom = updateEmailMsgDom;
 
   function fetchProfile() {
     if (!A.session || !A.session.user || !A.session.user.id) return Promise.resolve(null);
@@ -132,6 +193,7 @@
     }).then(function (rows) {
       var p = Array.isArray(rows) && rows.length ? rows[0] : null;
       A.profile = p;
+      if (p && p.is_banned === true) A.banned = { reason: p.ban_reason || '', at: p.banned_at || null };
       if (A.persist) writeJSON(PROFILE_KEY, p); else writeJSON(PROFILE_KEY, null);
       return p;
     }).catch(function (e) { if (e && e.code === 'network') A.offline = true; return null; });
@@ -152,7 +214,7 @@
     var meta = A.session.user.user_metadata || {};
     var p = A.profile || {};
     var patch = {};
-    var mn = ['display_name', 'age', 'gender', 'affiliation_type', 'organization_name', 'school_id', 'school_name'];
+    var mn = ['display_name', 'age', 'gender', 'affiliation_type', 'organization_name', 'school_id', 'school_name', 'grade'];
     mn.forEach(function (k) {
       var curEmpty = (p[k] === null || p[k] === undefined || p[k] === '');
       var mv = meta[k];
@@ -176,7 +238,7 @@
     if (/email not confirmed/i.test(c) || /email_not_confirmed/i.test(c)) return '아직 이메일 인증이 끝나지 않았어요. 받은 편지함의 인증 메일을 눌러 주세요.';
     if (/user already registered/i.test(c) || /user_already_exists/i.test(c) || /email_exists/i.test(c)) return DUP_EMAIL_MSG;
     if (/over_email_send_rate_limit|rate limit/i.test(c)) return '인증 메일 발송 한도를 넘었어요. 이메일 서버의 시간당 발송 수가 적어요. 잠시 후 「인증 메일 다시 보내기」를 눌러 주세요.';
-    if (/password should be at least|weak_password/i.test(c)) return '비밀번호는 8자 이상으로 정해 주세요.';
+    if (/password should be at least|weak_password/i.test(c)) return PW_RULE_MSG;
     if (/unable to validate email|invalid email/i.test(c)) return '이메일 형식을 확인해 주세요.';
     return '요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.' + (err && err.status ? ' (' + err.status + ')' : '');
   }
@@ -221,7 +283,11 @@
           .catch(function (e) { if (e && e.code === 'network') A.offline = true; });
       }
       return fetchProfile();
-    }).then(function () { return applySignupMeta(); }).then(function () { return A.pullStudy(); }).then(function () { if (typeof A.onStudyPulled === 'function') { try { A.onStudyPulled(); } catch (e) {} } return A.state(); });
+    }).then(function () {
+      if (handleBanned()) return null;
+      A.recordIp();
+      return applySignupMeta();
+    }).then(function () { return A.pullStudy(); }).then(function () { if (typeof A.onStudyPulled === 'function') { try { A.onStudyPulled(); } catch (e) {} } return A.state(); });
   };
 
   A.state = function () { return { authed: !!A.session, session: A.session, profile: A.profile, offline: A.offline }; };
@@ -241,8 +307,12 @@
     A.ui.busy = true; A.ui.error = ''; A.ui.notice = ''; emit();
     return api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: password } })
       .then(function (d) {
-        saveSession(d, keep); A.ui.busy = false; A.ui.error = '';
-        return fetchProfile().then(function () { return applySignupMeta(); }).then(function () { return A.pullStudy(); }).then(function () { if (typeof A.onStudyPulled === 'function') { try { A.onStudyPulled(); } catch (e) {} } return { ok: true }; });
+        saveSession(d, keep); A.ui.busy = false; A.ui.error = ''; A.banned = null;
+        return fetchProfile().then(function () {
+          if (handleBanned()) return { ok: false, banned: true, error: A.bannedMessage() };
+          A.recordIp();
+          return applySignupMeta().then(function () { return A.pullStudy(); }).then(function () { if (typeof A.onStudyPulled === 'function') { try { A.onStudyPulled(); } catch (e) {} } return { ok: true }; });
+        });
       })
       .catch(function (e) { A.ui.busy = false; A.ui.error = friendlyError(e); return { ok: false, error: A.ui.error }; });
   };
@@ -256,6 +326,7 @@
         if (d && ((Array.isArray(d.identities) && d.identities.length === 0) || (d.user && Array.isArray(d.user.identities) && d.user.identities.length === 0) || d.error_code === 'user_already_exists' || d.msg === 'User already registered')) {
           A.ui.error = DUP_EMAIL_MSG;
           A.ui.notice = '';
+          A.ui.emailMsg = DUP_EMAIL_HINT; A.ui.emailExists = true;
           emit();
           return { ok: false, error: DUP_EMAIL_MSG, duplicate: true };
         }
@@ -270,7 +341,7 @@
       .catch(function (e) {
         A.ui.busy = false;
         var c = ((e && e.code) || '') + ' ' + ((e && e.message) || '');
-        if (/user already registered|user_already_exists|email_exists/i.test(c)) { A.ui.error = DUP_EMAIL_MSG; A.ui.notice = ''; return { ok: false, error: DUP_EMAIL_MSG, duplicate: true }; }
+        if (/user already registered|user_already_exists|email_exists/i.test(c)) { A.ui.error = DUP_EMAIL_MSG; A.ui.notice = ''; A.ui.emailMsg = DUP_EMAIL_HINT; A.ui.emailExists = true; return { ok: false, error: DUP_EMAIL_MSG, duplicate: true }; }
         A.ui.error = friendlyError(e);
         return { ok: false, error: A.ui.error };
       });
@@ -299,7 +370,7 @@
     var tok = A.session && tokenValid() ? A.session.access_token : null;
     var done = function () {
       try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('ns.') === 0) sessionStorage.removeItem(k); }); } catch (e) {}
-      clearSession(); A.ui.mode = 'login'; A.ui.error = ''; A.ui.notice = '로그아웃됐어요.'; emit();
+      clearSession(); A.banned = null; A.ui.mode = 'login'; A.ui.error = ''; A.ui.notice = '로그아웃됐어요.'; emit();
     };
     if (!tok) { done(); return Promise.resolve(); }
     return api('/auth/v1/logout', { method: 'POST', token: tok }).catch(function () {}).then(done);
@@ -425,7 +496,7 @@
   };
 
   /* ── 학습 데이터 DB 동기화 (profiles.study_data) ── */
-  var studyKeys = ['lpn.wrong', 'lpn.hours', 'lpn.stats', 'lpn.mockHistory', 'lpn.entries', 'nursing.clinical', 'nursing.volunteer', 'nursing.criteria', 'nursing.targets', 'nursing.grades', 'nursing.tutorial'];
+  var studyKeys = ['lpn.wrong', 'lpn.hours', 'lpn.stats', 'lpn.mockHistory', 'lpn.entries', 'rn.wrong', 'rn.stats', 'rn.mockHistory', 'nursing.clinical', 'nursing.volunteer', 'nursing.criteria', 'nursing.targets', 'nursing.grades', 'nursing.tutorial', 'nursing.myGrade', 'tts.stats'];
   var ENTRY_KEYS = { 'lpn.entries': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1 };
   var OBJ_KEYS = { 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.grades': 1, 'nursing.tutorial': 1 };
   function localStudy() {
@@ -459,7 +530,7 @@
     var out = Object.assign({}, local);
     if (remote && typeof remote === 'object') {
       Object.keys(remote).forEach(function (k) {
-        if (k === 'lpn.wrong' && remote[k] && typeof remote[k] === 'object') {
+        if ((k === 'lpn.wrong' || k === 'rn.wrong') && remote[k] && typeof remote[k] === 'object') {
           var merged = Object.assign({}, remote[k], out[k] || {});
           Object.keys(remote[k]).forEach(function (id) {
             if (!out[k] || !out[k][id]) merged[id] = remote[k][id];
@@ -537,6 +608,9 @@
   A.affLabel = function (v) { for (var i = 0; i < AFF.length; i++) if (AFF[i][0] === (v || '')) return AFF[i][1]; return '선택 안 함'; };
   A.genderLabel = function (v) { return v === 'female' ? '여성' : v === 'male' ? '남성' : '선택 안 함'; };
   A.AFF = AFF;
+  var MY_GRADES = [['', '선택 안 함'], ['1', '1학년'], ['2', '2학년'], ['3', '3학년'], ['4', '4학년'], ['other', '졸업·수험생·기타']];
+  A.MY_GRADES = MY_GRADES;
+  A.myGradeLabel = function (v) { for (var i = 0; i < MY_GRADES.length; i++) if (MY_GRADES[i][0] === (v || '')) return MY_GRADES[i][1]; return '미선택'; };
 
   /* ── v1.0.0 학교 검색 선택 (window.NS_SCHOOLS 31개교 + 기타 직접 입력) ── */
   A.schools = function () { var arr = window.NS_SCHOOLS; return Array.isArray(arr) ? arr : []; };
@@ -636,14 +710,17 @@
         '<ul><li><b>필수 항목</b> — 이메일·비밀번호: 회원 식별, 로그인, 본인 확인(이메일 인증), 서비스 제공 및 계정 관리.</li>' +
         '<li><b>필수 항목(가입 시)</b> — 학교명 또는 소속명: 본인 학교의 임상실습·봉사시간·핵심술기 기준 자동 적용 및 통계·서비스 개선에 이용합니다.</li>' +
         '<li><b>선택 항목(동의 시에만 입력)</b> — 이름(또는 닉네임), 나이, 성별, 직업 여부/소속 구분, 프로필 사진(아바타): 이용자 연령대·진로·소속 분포를 바탕으로 <b>간호학과·간호조무사 맞춤 학습 기능, 난이도 구성, 신규 콘텐츠 우선순위 등 서비스 개선</b> 목적으로만 이용합니다. 선택 항목은 동의한 경우에만 입력하며, 동의하지 않으면 입력하지 않고 가입할 수 있습니다.</li>' +
+        '<li><b>부적절 콘텐츠·이용 제한 관리</b> — 부적절한 프로필 사진·닉네임·학교명·메모 등 운영 관리와 서비스 보호를 위해 <b>프로필 사진·이름·학교명 및 접속 IP</b>가 관리자에 의해 확인·차단될 수 있습니다. 위반 계정은 이용이 정지되며 차단된 접속 IP는 접속이 제한됩니다.</li>' +
         '<li><b>이수시간·봉사시간 기록</b> — 이용자가 기록한 이수시간·봉사시간 및 학교 목표 기준(이메일 등 식별 정보 제외)은 통계·서비스 개선 및 관리자 관리용으로 저장됩니다.</li></ul>' +
         '<h3>2. 처리하는 개인정보의 항목</h3>' +
         '<table class="pv-table"><thead><tr><th>구분</th><th>항목</th><th>동의</th></tr></thead><tbody>' +
         '<tr><td>필수</td><td>이메일, 비밀번호(암호화 저장), 학교명 또는 소속명(31개교 검색 선택 또는 기타 직접 입력), 개인정보 수집·이용 동의 여부, 동의 시각</td><td>필수 동의</td></tr>' +
         '<tr><td>선택</td><td>이름(닉네임), 나이, 성별, 직업 여부/소속 구분(간호학과 재학 중 · 간호학과 입학 준비 고등학생 · 병원 취업(현직) · 기타), 프로필 사진(아바타) — 선택 동의를 체크한 경우에만 입력하며, 체크 시 해당 항목은 필수 입력입니다.</td><td>선택 동의 (미동의 시 입력칸 숨김)</td></tr>' +
         '<tr><td>이용 기록</td><td>이수시간·봉사시간 기록 및 학교 목표 기준(이메일 등 식별 정보 제외) — 통계·서비스 개선 및 관리자 관리용</td><td>이용자가 직접 기록한 경우</td></tr>' +
+        '<tr><td>필수(가입 시)</td><td>본인 학년(1~4학년 · 졸업·수험생·기타) — 학년별 진도·퀵바 기본 설정 및 통계·서비스 개선</td><td>필수 동의</td></tr>' +
+        '<tr><td>보안·운영</td><td>접속 IP 주소 — 부적절 이용 차단·이용 정지된 계정 및 IP의 접속 제한</td><td>서비스 이용 과정에서 자동 생성</td></tr>' +
         '</tbody></table>' +
-        '<p>수집 과정에서 IP 주소·접속 기록·기기 정보가 서비스 제공 및 보안을 위해 자동으로 생성될 수 있습니다. 선택 항목(이름·나이·성별·직업 여부)은 <b>선택 동의를 체크한 경우에만 입력</b>하며, 동의하지 않으면 입력하지 않고 회원가입과 모든 기능을 그대로 이용할 수 있습니다. 동의하지 않아도 어떠한 불이익도 없습니다(제22조 제3항·제4항).</p>' +
+        '<p>수집 과정에서 IP 주소·접속 기록·기기 정보가 서비스 제공 및 보안을 위해 자동으로 생성될 수 있습니다. <b>프로필 사진·이름(닉네임)·학교명 및 접속 IP는 부적절한 이미지·닉네임·스팸 등 운영 관리를 위해 관리자가 확인하고 해당 계정을 이용 정지하거나 접속 IP를 차단할 수 있습니다.</b> 선택 항목(이름·나이·성별·직업 여부)은 <b>선택 동의를 체크한 경우에만 입력</b>하며, 동의하지 않으면 입력하지 않고 회원가입과 모든 기능을 그대로 이용할 수 있습니다. 동의하지 않아도 어떠한 불이익도 없습니다(제22조 제3항·제4항).</p>' +
         '<h3>3. 개인정보의 보유 및 이용 기간</h3>' +
         '<p><b>회원 탈퇴 시 지체 없이 파기</b>합니다. 다만 관계 법령에 따라 보존해야 하는 경우 해당 기간 동안 보관 후 파기합니다. 선택 항목에 동의하지 않은 경우 해당 항목(이름·나이·성별·직업 여부)은 애초에 저장되지 않으며, 학교명·소속명은 필수 항목으로 수집됩니다.</p>' +
         '<h3>4. 개인정보의 파기 절차 및 방법</h3>' +
@@ -661,7 +738,7 @@
         '<h3>8. 동의를 거부할 권리</h3>' +
         '<p>필수 항목(이메일·비밀번호·학교/소속명)의 동의를 거부할 수 있으나 이 경우 회원가입이 제한됩니다. <b>선택 항목(이름·나이·성별·직업 여부)은 동의를 거부하거나 입력하지 않아도 회원가입 및 모든 기능 이용에 아무런 제한이 없으며, 동의를 체크한 경우에만 입력칸이 열리고 해당 항목을 모두 입력해야 합니다.</b></p>' +
         '<h3>9. 안전성 확보 조치</h3>' +
-        '<p>개인정보는 데이터베이스 행 수준 보안(RLS)으로 본인만 접근하도록 제한하고, 비밀번호는 단방향 해시로 저장하며, 이메일 인증을 거친 이용자만 로그인할 수 있습니다. 관리자도 <b>관리자 계정으로 인증된 경우에만</b> 수요조사 항목과 이수시간 통계를 볼 수 있고, 그 통계에는 <b>이메일 등 민감 정보가 전혀 포함되지 않습니다.</b></p>' +
+        '<p>개인정보는 데이터베이스 행 수준 보안(RLS)으로 본인만 접근하도록 제한하고, 비밀번호는 단방향 해시로 저장하며, 이메일 인증을 거친 이용자만 로그인할 수 있습니다. 관리자도 <b>관리자 계정으로 인증된 경우에만</b> 수요조사 항목과 이수시간 통계를 볼 수 있고, 그 통계에는 <b>이메일 등 민감 정보가 전혀 포함되지 않습니다.</b> 운영 관리를 위해 관리자는 <b>프로필 사진·이름·학교명·본인 학년·접속 IP·이용 정지 여부</b>를 확인할 수 있으며, 부적절한 경우 계정 이용 정지 및 접속 IP 차단 조치를 할 수 있습니다.</p>' +
         '<p class="small muted">수집된 선택 정보(연령대·진로·소속 분포)는 간호학과·간호조무사 맞춤 학습 기능, 난이도 구성, 신규 콘텐츠 우선순위 등 서비스 개선 목적에만 활용합니다.</p>' +
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
         '<p>운영: NurseMate</p>' +
@@ -688,7 +765,7 @@
     var dft = ui.draft || {};
     function sel(v, cur) { return v === cur ? ' selected' : ''; }
     var html = '<div class="gate-wrap" data-view="gate">' +
-      '<header class="gate-brand"><span class="gate-mark" aria-hidden="true">+</span><div><h1>NurseMate</h1><p>Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div></header>' +
+      '<header class="gate-brand"><img class="gate-logo" src="assets/logo-192.png" alt="NurseMate 로고" width="44" height="44"><div><h1>NurseMate</h1><p>Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div></header>' +
       '<section class="gate-hero">' +
         '<h2>이용자들의 수요를 조사하기 위해<br>회원가입을 받고 있어요</h2>' +
         '<p class="gate-why"><b>간단한 가입 후 바로 이용할 수 있어요.</b> 어떤 분들이 간호술과 간호조무사 국시를 준비하는지 알려주시면, 꼭 필요한 기능을 더 정확하게 만들 수 있어요. 핵심기본간호술·실습 시뮬레이터·OSCE·단어장·간호조무사 국시 문제은행을 이용할 수 있어요.</p>' +
@@ -705,7 +782,14 @@
       html += '<div class="gate-offline" role="alert"><b>보안 서버에 연결할 수 없어요</b><p>지금 Pickle 앱 안의 미니앱 화면으로 보고 있다면 외부 보안 서버(Supabase) 연결이 막혀 있을 수 있어요. 브라우저에서 <a href="https://nursemate.pages.dev" target="_blank" rel="noopener">nursemate.pages.dev</a> 를 열면 회원가입·로그인 후 모든 기능을 이용할 수 있어요.</p></div>';
     }
 
-    if (mode === 'verify') {
+    if (A.banned) {
+      html += '<section class="gate-card gate-banned" id="gate-banned" role="alert">' +
+        '<h3>🚫 이용이 정지된 계정입니다</h3>' +
+        '<p class="gate-verify-to" id="gate-banned-reason">' + (A.banned.reason ? '사유: ' + esc(A.banned.reason) : '계정 이용이 운영 정책에 따라 정지되었습니다.') + '</p>' +
+        '<p class="small muted">이의가 있으면 운영진에게 문의해 주세요.</p>' +
+        '<div class="gate-actions"><button class="btn primary block" data-act="auth-mode" data-mode="login">다른 계정으로 로그인</button></div>' +
+      '</section>';
+    } else if (mode === 'verify') {
       html += '<section class="gate-card" aria-live="polite">' +
         '<h3>📩 인증 메일을 보냈어요</h3>' +
         '<p class="gate-verify-to"><b>' + esc(ui.verifyEmail) + '</b></p>' +
@@ -739,13 +823,16 @@
         var curSchool = { id: dft.schoolId || '', name: dft.schoolName || '' };
         html += '<form class="gate-form" id="gate-signup-form" novalidate>' +
           '<label class="gate-field"><span>이메일 <em class="req">필수</em></span><input id="gate-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="example@email.com" value="' + esc(dft.email || '') + '" required></label>' +
-          '<label class="gate-field"><span>비밀번호 <em class="req">필수</em></span><span class="pw-wrap"><input id="gate-password" name="password" type="password" autocomplete="new-password" placeholder="8자 이상" minlength="8" required>' + pwToggleHTML('비밀번호 보기') + '</span></label>' +
+          '<p class="gate-field-msg err" id="gate-email-msg" role="alert"' + ((ui.emailMsg || ui.emailExists) ? '' : ' hidden') + '>' + esc(ui.emailMsg || DUP_EMAIL_HINT) + '</p>' +
+          '<label class="gate-field"><span>비밀번호 <em class="req">필수</em></span><span class="pw-wrap"><input id="gate-password" name="password" type="password" autocomplete="new-password" placeholder="대문자·소문자·특수문자 포함 8자 이상" minlength="8" required aria-describedby="gate-pw-rules">' + pwToggleHTML('비밀번호 보기') + '</span></label>' +
+          '<div class="gate-pw-rules" id="gate-pw-rules" aria-live="polite"><span class="pw-rule" data-rule="len">8자리 이상</span><span class="pw-rule" data-rule="upper">영문 대문자</span><span class="pw-rule" data-rule="lower">영문 소문자</span><span class="pw-rule" data-rule="special">특수문자</span></div>' +
           '<label class="gate-field"><span>비밀번호 확인 <em class="req">필수</em></span><span class="pw-wrap"><input id="gate-password2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" aria-describedby="gate-pw2-msg" required>' + pwToggleHTML('비밀번호 보기') + '</span></label>' +
           '<p class="gate-pw2-msg" id="gate-pw2-msg" role="status" aria-live="polite" hidden></p>' +
           '<label class="gate-check"><input type="checkbox" id="gate-consent-required"' + (dft.required ? ' checked' : '') + '><span><b>[필수]</b> 「개인정보 보호법」 제15조·제22조에 따라 <b>이메일·비밀번호·학교/소속명</b>의 수집·이용(회원 식별, 서비스 제공, 학교 기준·이수시간 통계 적용, 탈퇴 시 지체 없이 파기)에 동의합니다.</span></label>' +
           '<button type="button" class="link-btn gate-privacy-link" data-act="auth-privacy-open">📄 개인정보 처리방침 전문 보기</button>' +
           '<section class="gate-school-req" id="gate-school-req" aria-label="학교 · 소속 필수 입력">' +
             A.schoolPickerHTML('gate', curSchool, { required: true, label: '학교 · 소속', hint: '학교마다 임상실습·봉사시간·핵심술기 기준이 달라, 본인 학교를 선택하면 사이트 목표가 자동으로 맞춰집니다. 목록에 없는 학교나 고등학생·일반인·간호조무사 준비생은 기타 (직접 입력)을 눌러 학교/소속명을 적어 주세요. (필수)' }) +
+            '<label class="gate-field grade-select-field"><span>본인 학년 <em class="req">필수</em></span><select id="gate-grade" name="grade" required aria-label="본인 학년 선택"><option value="">선택해 주세요</option>' + MY_GRADES.filter(function (x) { return x[0]; }).map(function (x) { return '<option value="' + x[0] + '"' + sel(x[0], dft.grade) + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
           '</section>' +
           '<fieldset class="gate-optional">' +
             '<legend>선택 정보 <span>— 동의한 경우에만 입력해요</span></legend>' +
@@ -784,29 +871,33 @@
     var required = c('gate-consent-required');
     var optional = c('gate-consent-optional');
     var sp = A.readSchoolPicker('gate');
-    A.ui.draft = { email: email, name: g('gate-name'), ageRaw: g('gate-age'), gender: g('gate-gender'), aff: g('gate-affiliation'), schoolId: sp.school_id, schoolName: sp.school_name, required: required, optional: optional };
+    var grade = g('gate-grade');
+    A.ui.draft = { email: email, name: g('gate-name'), ageRaw: g('gate-age'), gender: g('gate-gender'), aff: g('gate-affiliation'), schoolId: sp.school_id, schoolName: sp.school_name, required: required, optional: optional, grade: grade };
     if (!email || !/^\S+@\S+\.\S+$/.test(email)) return { ok: false, error: '올바른 이메일 주소를 입력해 주세요.' };
-    if (pass.length < 8) return { ok: false, error: '비밀번호는 8자 이상으로 정해 주세요.' };
+    if (!pwRuleOk(pass)) return { ok: false, error: PW_RULE_MSG };
     if (pass !== pass2) return { ok: false, error: '비밀번호가 일치하지 않습니다. 다시 확인해 주세요.' };
     if (!required) return { ok: false, error: '[필수] 개인정보 수집·이용에 동의해 주세요. (필수 항목 동의 없이는 가입할 수 없어요)' };
     /* v1.0.0 — 학교·소속은 선택정보 동의와 무관하게 필수 */
     if (!sp.school_id) return { ok: false, error: '학교 · 소속은 필수 입력이에요. 31개교 중 본인 학교를 검색해 선택하거나, 목록에 없으면 기타 (직접 입력)으로 적어 주세요.' };
     if (sp.school_id === 'other' && !sp.school_name) return { ok: false, error: '기타를 선택하신 경우 학교/소속명을 직접 입력해 주세요. (필수)' };
     if (sp.school_id !== 'other' && !A.schoolById(sp.school_id)) return { ok: false, error: '학교를 목록에서 다시 선택해 주세요. (필수)' };
+    if (!/^(1|2|3|4|other)$/.test(grade)) return { ok: false, error: '본인 학년을 선택해 주세요. (필수)' };
+    if (sp.school_id === 'other' && window.NS_PROFANITY) { var pcS = window.NS_PROFANITY.check(sp.school_name); if (!pcS.ok) return { ok: false, error: '학교/소속명: ' + pcS.message }; }
     var meta = {};
     if (optional) {
       /* v1.0.0 — 선택정보 동의 시 이름·나이·성별·직업 여부는 모두 필수 */
       var name = g('gate-name').trim(); var ageRaw = g('gate-age').trim(); var gender = g('gate-gender'); var aff = g('gate-affiliation');
       var age = parseInt(ageRaw, 10);
       if (!name) return { ok: false, error: '선택 정보에 동의하셨다면 이름 또는 닉네임을 입력해 주세요. (필수)' };
+      if (window.NS_PROFANITY) { var pcN = window.NS_PROFANITY.check(name); if (!pcN.ok) return { ok: false, error: '이름 또는 닉네임: ' + pcN.message }; }
       if (!ageRaw || !Number.isFinite(age) || age < 1 || age > 120) return { ok: false, error: '선택 정보에 동의하셨다면 나이를 1~120 사이 숫자로 입력해 주세요. (필수)' };
       if (!gender) return { ok: false, error: '선택 정보에 동의하셨다면 성별을 선택해 주세요. (필수)' };
       if (!aff) return { ok: false, error: '선택 정보에 동의하셨다면 직업 여부 · 소속 구분을 선택해 주세요. (필수)' };
-      meta = { survey_consent: true, display_name: name, age: age, gender: gender, affiliation_type: aff };
+      meta = { survey_consent: true, display_name: name, age: age, gender: gender, affiliation_type: aff, grade: grade };
       meta.school_id = sp.school_id;
       if (sp.school_name) { meta.school_name = sp.school_name; meta.organization_name = sp.school_name; }
     } else {
-      meta = { survey_consent: false, school_id: sp.school_id, school_name: sp.school_name };
+      meta = { survey_consent: false, school_id: sp.school_id, school_name: sp.school_name, grade: grade };
       if (sp.school_name) meta.organization_name = sp.school_name;
     }
     return { ok: true, email: email, password: pass, meta: meta };
@@ -848,6 +939,7 @@
         '<div><dt>성별</dt><dd>' + A.genderLabel(p.gender) + '</dd></div>' +
         '<div><dt>소속 · 직업</dt><dd>' + esc(A.affLabel(p.affiliation_type)) + '</dd></div>' +
         '<div><dt>학교 · 병원</dt><dd id="acc-school">' + esc(schoolTxt || '미입력 (선택)') + '</dd></div>' +
+        '<div><dt>본인 학년</dt><dd id="acc-grade">' + esc(A.myGradeLabel(p.grade)) + '</dd></div>' +
         '<div><dt>수요조사 동의</dt><dd>' + (p.survey_consent ? '동의함' : '동의 안 함 (학습에는 제한 없음)') + '</dd></div>' +
       '</dl>' +
       '<div class="acc-actions"><button class="btn sm" data-act="account-edit" id="account-edit-btn">내 정보 수정</button><a class="btn sm" href="#/hours" id="acc-hours-link">이수시간 · 기준</a><button class="btn sm ghost" data-act="auth-logout" id="auth-logout-btn">로그아웃</button><button class="btn sm danger" data-act="account-delete" id="account-delete-btn">회원 탈퇴</button></div>' +
@@ -868,6 +960,7 @@
         '<label class="gate-field"><span>성별</span><select id="acc-edit-gender"><option value="">선택 안 함</option><option value="female"' + (p.gender === 'female' ? ' selected' : '') + '>여성</option><option value="male"' + (p.gender === 'male' ? ' selected' : '') + '>남성</option></select></label>' +
         '<label class="gate-field"><span>직업 여부 · 소속 구분</span><select id="acc-edit-aff">' + AFF.map(function (x) { return '<option value="' + x[0] + '"' + ((p.affiliation_type || '') === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
         A.schoolPickerHTML('acc', { id: p.school_id || '', name: (p.school_id === 'other' ? (p.school_name || '') : (p.school_id ? A.schoolLabel(p) : '')) }) +
+        '<label class="gate-field grade-select-field"><span>본인 학년</span><select id="acc-edit-grade" aria-label="본인 학년 선택">' + MY_GRADES.map(function (x) { return '<option value="' + x[0] + '"' + ((p.grade || '') === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
         '</div></div>' +
         '<div class="pv-foot"><button class="btn primary block" data-act="account-edit-save" id="account-edit-save">저장</button><button class="btn ghost block" data-act="account-modal-close">취소</button></div>' +
       '</div></div>';
