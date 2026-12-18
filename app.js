@@ -2377,7 +2377,7 @@
     var remain = Math.round(Math.max(0, target - val) * 10) / 10;
     var ok = val >= target;
     return '<div class="hour-row" data-hour-row="' + id + '" data-val="' + val + '" data-target="' + target + '">' +
-      '<div class="hour-top"><b>' + esc(label) + '</b><span class="hour-status' + (ok ? ' ok' : '') + '">' + (ok ? '✓ 충족' : '부족 ' + esc(fmtHours(remain))) + '</span></div>' +
+      '<div class="hour-top"><b>' + esc(label) + '</b><span class="hour-status' + (ok ? ' ok' : '') + '" title="' + (ok ? '기준 충족' : '부족 ' + esc(fmtHours(remain))) + '">' + (ok ? '✓ 충족' : '부족') + '</span></div>' +
       '<div class="hour-line"><span class="hour-num">' + esc(fmtHours(val)) + ' <small>/ ' + esc(fmtHours(target)) + '</small></span><span class="hour-pct">' + pct + '%</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
     '</div>';
