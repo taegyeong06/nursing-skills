@@ -1,4 +1,4 @@
-/* NurseMate v6.0 — Supabase Auth(REST) · 개인정보 보호법 동의 · 프로필/아바타 · 자동 로그인 · 학습데이터 동기화
+/* NurseMate v1.0.0 — Supabase Auth(REST) · 개인정보 보호법 동의 · 프로필/아바타 · 자동 로그인 · 학습데이터 동기화
    - 프론트엔드에는 anon(publishable) 공개 키만 사용합니다. service_role 키는 어디에도 없습니다.
    - 모든 요청은 HTTPS로 전송됩니다. */
 (function () {
@@ -6,6 +6,7 @@
 
   var SUPABASE_URL = 'https://neruqmiadrzlacgfhnhj.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_GQztSXpmge0mDgb9KAdrIw_QF3fqJU-';
+  var DUP_EMAIL_MSG = '이미 가입된 이메일입니다. 로그인 또는 비밀번호 재설정을 이용해 주세요.';
   var SESSION_KEY = 'ns.auth';
   var PROFILE_KEY = 'ns.profile';
   var AUTOLOGIN_KEY = 'ns.autologin';
@@ -145,7 +146,7 @@
   }
 
   /* 가입 시 metadata에 담아 둔 선택 정보를 profiles의 빈 항목에 채웁니다.
-     (v6.0 버그 수정: handle_new_user 트리거가 빈 프로필 행을 먼저 만들기 때문에 첫 로그인 때도 비어 있는 항목을 채워야 합니다.) */
+     (v1.0.0 버그 수정: handle_new_user 트리거가 빈 프로필 행을 먼저 만들기 때문에 첫 로그인 때도 비어 있는 항목을 채워야 합니다.) */
   function applySignupMeta() {
     if (!A.session || !A.session.user) return Promise.resolve();
     var meta = A.session.user.user_metadata || {};
@@ -173,7 +174,7 @@
     if (err && err.code === 'network') return '보안 서버(Supabase)에 연결하지 못했어요. 인터넷 연결을 확인하거나, Pickle 앱 미니앱 화면이라면 브라우저에서 nursemate.pages.dev 로 열어 주세요.';
     if (/invalid login credentials/i.test(c) || /invalid_credentials/i.test(c)) return '이메일 또는 비밀번호가 올바르지 않아요.';
     if (/email not confirmed/i.test(c) || /email_not_confirmed/i.test(c)) return '아직 이메일 인증이 끝나지 않았어요. 받은 편지함의 인증 메일을 눌러 주세요.';
-    if (/user already registered/i.test(c) || /user_already_exists/i.test(c)) return '이미 가입된 이메일이에요. 로그인하거나 인증 메일을 다시 받아 주세요.';
+    if (/user already registered/i.test(c) || /user_already_exists/i.test(c) || /email_exists/i.test(c)) return DUP_EMAIL_MSG;
     if (/over_email_send_rate_limit|rate limit/i.test(c)) return '인증 메일 발송 한도를 넘었어요. 이메일 서버의 시간당 발송 수가 적어요. 잠시 후 「인증 메일 다시 보내기」를 눌러 주세요.';
     if (/password should be at least|weak_password/i.test(c)) return '비밀번호는 8자 이상으로 정해 주세요.';
     if (/unable to validate email|invalid email/i.test(c)) return '이메일 형식을 확인해 주세요.';
@@ -251,6 +252,13 @@
     return api('/auth/v1/signup?redirect_to=' + encodeURIComponent(redirectTo()), { method: 'POST', body: { email: email, password: password, data: meta || {} } })
       .then(function (d) {
         A.ui.busy = false;
+        /* v1.0.0 — 중복 이메일 차단: Supabase는 보안상 이미 가입된 이메일에도 user.identities를 빈 배열로 돌려준다 */
+        if (d && ((Array.isArray(d.identities) && d.identities.length === 0) || (d.user && Array.isArray(d.user.identities) && d.user.identities.length === 0) || d.error_code === 'user_already_exists' || d.msg === 'User already registered')) {
+          A.ui.error = DUP_EMAIL_MSG;
+          A.ui.notice = '';
+          emit();
+          return { ok: false, error: DUP_EMAIL_MSG, duplicate: true };
+        }
         if (d && d.session && d.session.access_token) {
           saveSession(d, A.ui.autoLogin !== false);
           return fetchProfile().then(function () { return applySignupMeta(); }).then(function () { return { ok: true, confirmed: true }; });
@@ -259,7 +267,23 @@
         A.ui.notice = '가입 신청이 접수됐어요. ' + email + ' 로 보낸 인증 메일을 눌러 본인 확인을 마치면 로그인됩니다.';
         return { ok: true, confirmed: false };
       })
-      .catch(function (e) { A.ui.busy = false; A.ui.error = friendlyError(e); return { ok: false, error: A.ui.error }; });
+      .catch(function (e) {
+        A.ui.busy = false;
+        var c = ((e && e.code) || '') + ' ' + ((e && e.message) || '');
+        if (/user already registered|user_already_exists|email_exists/i.test(c)) { A.ui.error = DUP_EMAIL_MSG; A.ui.notice = ''; return { ok: false, error: DUP_EMAIL_MSG, duplicate: true }; }
+        A.ui.error = friendlyError(e);
+        return { ok: false, error: A.ui.error };
+      });
+  };
+
+  /* v1.0.0 — 비밀번호 재설정 메일 */
+  A.recover = function (email) {
+    email = (email || '').trim();
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) { A.ui.error = '이메일을 입력한 뒤 비밀번호 재설정을 눌러 주세요.'; emit(); return Promise.resolve({ ok: false }); }
+    A.ui.busy = true; A.ui.error = ''; A.ui.notice = ''; emit();
+    return api('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirectTo()), { method: 'POST', body: { email: email } })
+      .then(function () { A.ui.busy = false; A.ui.notice = '비밀번호 재설정 메일을 보냈어요. 받은편지함과 스팸함을 확인해 주세요.'; emit(); return { ok: true }; })
+      .catch(function (e) { A.ui.busy = false; A.ui.error = friendlyError(e); emit(); return { ok: false, error: A.ui.error }; });
   };
 
   A.resend = function (email) {
@@ -401,9 +425,9 @@
   };
 
   /* ── 학습 데이터 DB 동기화 (profiles.study_data) ── */
-  var studyKeys = ['lpn.wrong', 'lpn.hours', 'lpn.stats', 'lpn.mockHistory', 'lpn.entries', 'nursing.clinical', 'nursing.volunteer', 'nursing.criteria', 'nursing.targets'];
+  var studyKeys = ['lpn.wrong', 'lpn.hours', 'lpn.stats', 'lpn.mockHistory', 'lpn.entries', 'nursing.clinical', 'nursing.volunteer', 'nursing.criteria', 'nursing.targets', 'nursing.grades', 'nursing.tutorial'];
   var ENTRY_KEYS = { 'lpn.entries': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1 };
-  var OBJ_KEYS = { 'nursing.criteria': 1, 'nursing.targets': 1 };
+  var OBJ_KEYS = { 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.grades': 1, 'nursing.tutorial': 1 };
   function localStudy() {
     var out = {};
     studyKeys.forEach(function (k) { var v = readJSON('ns.' + k); if (v !== null) out[k] = v; });
@@ -514,7 +538,7 @@
   A.genderLabel = function (v) { return v === 'female' ? '여성' : v === 'male' ? '남성' : '선택 안 함'; };
   A.AFF = AFF;
 
-  /* ── v6.0 학교 검색 선택 (window.NS_SCHOOLS 31개교 + 기타 직접 입력) ── */
+  /* ── v1.0.0 학교 검색 선택 (window.NS_SCHOOLS 31개교 + 기타 직접 입력) ── */
   A.schools = function () { var arr = window.NS_SCHOOLS; return Array.isArray(arr) ? arr : []; };
   A.schoolById = function (id) {
     var arr = A.schools();
@@ -540,19 +564,23 @@
     html += '<button type="button" class="school-opt other' + (selectedId === 'other' ? ' on' : '') + '" role="option" data-school-pick="other" data-school-name=""><b>기타 (직접 입력)</b><small>목록에 없는 학교는 이름을 직접 적어요</small></button>';
     return html;
   };
-  A.schoolPickerHTML = function (prefix, cur) {
+  A.schoolPickerHTML = function (prefix, cur, opts) {
+    opts = opts || {};
     cur = cur || {};
     var sid = cur.id || '';
     var sname = cur.name || '';
     var isOther = sid === 'other';
     var hasSel = !!sid;
-    return '<div class="school-field gate-full" data-school-root="' + esc(prefix) + '">' +
-      '<span class="school-label">학교 <em class="opt">선택</em></span>' +
-      '<p class="school-hint">학교마다 임상실습·봉사시간·핵심술기 기준이 달라, 본인 학교를 선택하면 사이트 목표가 자동으로 맞춰집니다. (선택 사항)</p>' +
+    var reqLabel = opts.required ? ('<span class="school-label">' + (opts.label || '학교') + ' <em class="req">필수</em></span>') : '<span class="school-label">학교 <em class="opt">선택</em></span>';
+    var hint = opts.hint || '학교마다 임상실습·봉사시간·핵심술기 기준이 달라, 본인 학교를 선택하면 사이트 목표가 자동으로 맞춰집니다. (선택 사항)';
+    var emptyTxt = opts.required ? '아직 선택하지 않았어요 (필수)' : '아직 선택하지 않았어요 (전국 공통 기준 적용)';
+    return '<div class="school-field gate-full" data-school-root="' + esc(prefix) + '"' + (opts.required ? ' data-school-required="1"' : '') + '>' +
+      reqLabel +
+      '<p class="school-hint">' + esc(hint) + '</p>' +
       '<div class="school-picker">' +
         '<input type="hidden" id="' + esc(prefix) + '-school-id" data-school-id value="' + esc(sid) + '">' +
         '<input type="hidden" id="' + esc(prefix) + '-school-name" data-school-name value="' + esc(isOther ? '' : sname) + '">' +
-        '<div class="school-selected' + (hasSel ? ' on' : '') + '" data-school-selected>' + (hasSel ? ('<b>✓ ' + esc(isOther ? (sname || '기타 (직접 입력)') : sname) + '</b><button type="button" class="school-clear" data-school-clear aria-label="학교 선택 지우기">✕</button>') : '<span>아직 선택하지 않았어요 (전국 공통 기준 적용)</span>') + '</div>' +
+        '<div class="school-selected' + (hasSel ? ' on' : '') + '" data-school-selected>' + (hasSel ? ('<b>✓ ' + esc(isOther ? (sname || '기타 (직접 입력)') : sname) + '</b><button type="button" class="school-clear" data-school-clear aria-label="학교 선택 지우기">✕</button>') : '<span>' + emptyTxt + '</span>') + '</div>' +
         '<input id="' + esc(prefix) + '-school-search" data-school-search type="text" class="school-search" autocomplete="off" placeholder="학교 이름 검색 (예: 백석, 충북, 서울)" value="" aria-label="학교 검색" inputmode="search">' +
         '<div class="school-results" id="' + esc(prefix) + '-school-results" data-school-results role="listbox" hidden></div>' +
         '<input id="' + esc(prefix) + '-school-custom" data-school-custom type="text" class="school-custom" maxlength="60" autocomplete="off" placeholder="학교 이름 직접 입력 (예: 길동간호대학교)" value="' + esc(isOther ? sname : '') + '"' + (isOther ? '' : ' hidden') + ' aria-label="학교 이름 직접 입력">' +
@@ -591,7 +619,7 @@
     }
     if (selEl) {
       if (id) selEl.innerHTML = '<b>✓ ' + esc(id === 'other' ? '기타 (직접 입력)' : disp) + '</b><button type="button" class="school-clear" data-school-clear aria-label="학교 선택 지우기">✕</button>';
-      else selEl.innerHTML = '<span>아직 선택하지 않았어요 (전국 공통 기준 적용)</span>';
+      else selEl.innerHTML = '<span>' + (root.getAttribute('data-school-required') === '1' ? '아직 선택하지 않았어요 (필수)' : '아직 선택하지 않았어요 (전국 공통 기준 적용)') + '</span>';
       selEl.className = 'school-selected' + (id ? ' on' : '');
     }
     if (resEl) { resEl.hidden = true; resEl.innerHTML = ''; }
@@ -606,17 +634,18 @@
         '<p class="pv-lead">NurseMate(Nursing Skills & OSCE Studio · 간호술·OSCE·국가시험 통합 실습, 이하 "서비스")는 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법), 제30조(개인정보 처리방침의 수립 및 공개)에 따라 아래와 같이 개인정보를 처리합니다.</p>' +
         '<h3>1. 개인정보의 처리 목적 (제15조)</h3>' +
         '<ul><li><b>필수 항목</b> — 이메일·비밀번호: 회원 식별, 로그인, 본인 확인(이메일 인증), 서비스 제공 및 계정 관리.</li>' +
-        '<li><b>선택 항목</b> — 이름(또는 닉네임), 나이, 성별, 직업 여부/소속 구분, 학교명 또는 병원명, 프로필 사진(아바타): <b>이용자들의 수요를 조사</b>하고 더 필요한 기능을 정하기 위한 통계·서비스 개선 목적으로만 이용합니다.</li>' +
+        '<li><b>필수 항목(가입 시)</b> — 학교명 또는 소속명: 본인 학교의 임상실습·봉사시간·핵심술기 기준 자동 적용 및 통계·서비스 개선에 이용합니다.</li>' +
+        '<li><b>선택 항목(동의 시에만 입력)</b> — 이름(또는 닉네임), 나이, 성별, 직업 여부/소속 구분, 프로필 사진(아바타): 이용자 연령대·진로·소속 분포를 바탕으로 <b>간호학과·간호조무사 맞춤 학습 기능, 난이도 구성, 신규 콘텐츠 우선순위 등 서비스 개선</b> 목적으로만 이용합니다. 선택 항목은 동의한 경우에만 입력하며, 동의하지 않으면 입력하지 않고 가입할 수 있습니다.</li>' +
         '<li><b>이수시간·봉사시간 기록</b> — 이용자가 기록한 이수시간·봉사시간 및 학교 목표 기준(이메일 등 식별 정보 제외)은 통계·서비스 개선 및 관리자 관리용으로 저장됩니다.</li></ul>' +
         '<h3>2. 처리하는 개인정보의 항목</h3>' +
         '<table class="pv-table"><thead><tr><th>구분</th><th>항목</th><th>동의</th></tr></thead><tbody>' +
-        '<tr><td>필수</td><td>이메일, 비밀번호(암호화 저장), 개인정보 수집·이용 동의 여부, 동의 시각</td><td>필수 동의</td></tr>' +
-        '<tr><td>선택</td><td>이름(닉네임), 나이, 성별, 직업 여부/소속 구분(간호학과 재학 중 · 간호학과 입학 준비 고등학생 · 병원 취업(현직) · 기타), 학교명 또는 병원명, 프로필 사진(아바타)</td><td>선택 동의 (미동의 가능)</td></tr>' +
+        '<tr><td>필수</td><td>이메일, 비밀번호(암호화 저장), 학교명 또는 소속명(31개교 검색 선택 또는 기타 직접 입력), 개인정보 수집·이용 동의 여부, 동의 시각</td><td>필수 동의</td></tr>' +
+        '<tr><td>선택</td><td>이름(닉네임), 나이, 성별, 직업 여부/소속 구분(간호학과 재학 중 · 간호학과 입학 준비 고등학생 · 병원 취업(현직) · 기타), 프로필 사진(아바타) — 선택 동의를 체크한 경우에만 입력하며, 체크 시 해당 항목은 필수 입력입니다.</td><td>선택 동의 (미동의 시 입력칸 숨김)</td></tr>' +
         '<tr><td>이용 기록</td><td>이수시간·봉사시간 기록 및 학교 목표 기준(이메일 등 식별 정보 제외) — 통계·서비스 개선 및 관리자 관리용</td><td>이용자가 직접 기록한 경우</td></tr>' +
         '</tbody></table>' +
-        '<p>수집 과정에서 IP 주소·접속 기록·기기 정보가 서비스 제공 및 보안을 위해 자동으로 생성될 수 있습니다. 자유 선택 항목은 <b>작성하지 않아도 회원가입과 모든 기능을 그대로 이용</b>할 수 있으며, 동의하지 않아도 어떠한 불이익도 없습니다(제22조 제3항·제4항).</p>' +
+        '<p>수집 과정에서 IP 주소·접속 기록·기기 정보가 서비스 제공 및 보안을 위해 자동으로 생성될 수 있습니다. 선택 항목(이름·나이·성별·직업 여부)은 <b>선택 동의를 체크한 경우에만 입력</b>하며, 동의하지 않으면 입력하지 않고 회원가입과 모든 기능을 그대로 이용할 수 있습니다. 동의하지 않아도 어떠한 불이익도 없습니다(제22조 제3항·제4항).</p>' +
         '<h3>3. 개인정보의 보유 및 이용 기간</h3>' +
-        '<p><b>회원 탈퇴 시 지체 없이 파기</b>합니다. 다만 관계 법령에 따라 보존해야 하는 경우 해당 기간 동안 보관 후 파기합니다. 선택 항목에 동의하지 않은 경우 해당 항목은 애초에 저장되지 않습니다.</p>' +
+        '<p><b>회원 탈퇴 시 지체 없이 파기</b>합니다. 다만 관계 법령에 따라 보존해야 하는 경우 해당 기간 동안 보관 후 파기합니다. 선택 항목에 동의하지 않은 경우 해당 항목(이름·나이·성별·직업 여부)은 애초에 저장되지 않으며, 학교명·소속명은 필수 항목으로 수집됩니다.</p>' +
         '<h3>4. 개인정보의 파기 절차 및 방법</h3>' +
         '<p>탈퇴 요청 시 회원 계정과 프로필(선택 항목 포함), 학습 기록이 즉시 삭제됩니다. 전자적 파일은 복구할 수 없는 방법으로 삭제합니다.</p>' +
         '<h3>5. 개인정보의 제3자 제공</h3>' +
@@ -630,9 +659,10 @@
         '<h3>7. 정보주체의 권리·의무 및 행사 방법</h3>' +
         '<p>이용자는 언제든지 자신의 개인정보를 <b>열람·정정</b>하거나 <b>삭제(회원 탈퇴)</b> 및 처리 정지를 요구할 수 있습니다. 「기록」 탭의 계정 메뉴에서 직접 탈퇴할 수 있습니다.</p>' +
         '<h3>8. 동의를 거부할 권리</h3>' +
-        '<p>필수 항목의 동의를 거부할 수 있으나 이 경우 회원가입이 제한됩니다. <b>선택 항목은 동의를 거부하거나 입력하지 않아도 회원가입 및 모든 기능 이용에 아무런 제한이 없습니다.</b></p>' +
+        '<p>필수 항목(이메일·비밀번호·학교/소속명)의 동의를 거부할 수 있으나 이 경우 회원가입이 제한됩니다. <b>선택 항목(이름·나이·성별·직업 여부)은 동의를 거부하거나 입력하지 않아도 회원가입 및 모든 기능 이용에 아무런 제한이 없으며, 동의를 체크한 경우에만 입력칸이 열리고 해당 항목을 모두 입력해야 합니다.</b></p>' +
         '<h3>9. 안전성 확보 조치</h3>' +
         '<p>개인정보는 데이터베이스 행 수준 보안(RLS)으로 본인만 접근하도록 제한하고, 비밀번호는 단방향 해시로 저장하며, 이메일 인증을 거친 이용자만 로그인할 수 있습니다. 관리자도 <b>관리자 계정으로 인증된 경우에만</b> 수요조사 항목과 이수시간 통계를 볼 수 있고, 그 통계에는 <b>이메일 등 민감 정보가 전혀 포함되지 않습니다.</b></p>' +
+        '<p class="small muted">수집된 선택 정보(연령대·진로·소속 분포)는 간호학과·간호조무사 맞춤 학습 기능, 난이도 구성, 신규 콘텐츠 우선순위 등 서비스 개선 목적에만 활용합니다.</p>' +
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
         '<p>운영: NurseMate</p>' +
         '<h3>11. 처리방침의 변경</h3>' +
@@ -642,6 +672,15 @@
       '<div class="pv-foot"><button class="btn primary block" data-act="auth-privacy-close">확인했어요</button></div>' +
     '</div>';
   };
+
+  /* v1.0.0 — 비밀번호 보기/숨기기(눈 모양) 토글 */
+  function pwToggleHTML(label) {
+    return '<button type="button" class="pw-toggle" data-act="pw-toggle" aria-label="' + label + '" aria-pressed="false" title="' + label + '">' +
+      '<svg class="pw-ic pw-ic-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>' +
+      '<svg class="pw-ic pw-ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a17.6 17.6 0 01-3.3 4.2M6.5 6.9A17.4 17.4 0 002 12s3.6 7 10 7c1.6 0 3-.4 4.2-1"></path></svg>' +
+    '</button>';
+  }
+  A.pwToggleHTML = pwToggleHTML;
 
   A.gateHTML = function () {
     var ui = A.ui;
@@ -656,7 +695,7 @@
         '<div class="gate-trust" role="note" aria-label="개인정보 보호 안내">' +
           '<p class="gate-trust-title">🔐 보안 걱정 없이 쓰세요 — 정보를 나눠서 안전하게 관리해요</p>' +
           '<ul>' +
-            '<li><b>사이트 관리자가 직접 관리하는 정보</b> — 이용자가 <b>선택 동의하고 입력한 수요조사 항목(이름·나이·성별·학교/병원명·직업 여부)</b>만, 사이트 관리자가 <b>관리자 계정 인증을 거친 전용 대시보드</b>에서 수요조사와 서비스 개선 목적으로만 직접 관리합니다.</li>' +
+            '<li><b>사이트 관리자가 직접 관리하는 정보</b> — <b>학교/소속명(가입 필수)</b>과, 이용자가 <b>선택 동의하고 입력한 수요조사 항목(이름·나이·성별·직업 여부)</b>만, 사이트 관리자가 <b>관리자 계정 인증을 거친 전용 대시보드</b>에서 학교 기준 적용·통계·서비스 개선 목적으로만 직접 관리합니다.</li>' +
             '<li><b>서버 보안 업체가 분리 관리하는 정보</b> — <b>이메일·암호화된 비밀번호 등 계정 인증 정보</b>는 글로벌 클라우드 보안 인프라(<b>Supabase Auth</b>)에서 <b>전송 구간 암호화(HTTPS/TLS)</b>, <b>비밀번호 단방향 해시</b>, <b>행 단위 접근 제어(RLS)</b>로 안전하게 분리 보관·관리합니다. 관리자 화면으로 따로 옮겨지지 않고, <b>비밀번호 원문은 누구도 열람할 수 없습니다.</b></li>' +
           '</ul>' +
         '</div>' +
@@ -689,33 +728,37 @@
       if (mode === 'login') {
         html += '<form class="gate-form" id="gate-login-form" novalidate>' +
           '<label class="gate-field"><span>이메일</span><input id="gate-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="example@email.com" value="' + esc(ui.lastEmail || '') + '" required></label>' +
-          '<label class="gate-field"><span>비밀번호</span><input id="gate-password" name="password" type="password" autocomplete="current-password" placeholder="8자 이상" required></label>' +
+          '<label class="gate-field"><span>비밀번호</span><span class="pw-wrap"><input id="gate-password" name="password" type="password" autocomplete="current-password" placeholder="8자 이상" required>' + pwToggleHTML('비밀번호 보기') + '</span></label>' +
           '<label class="gate-check gate-autologin"><input type="checkbox" id="gate-autologin"' + (ui.autoLogin !== false ? ' checked' : '') + '><span><b>자동 로그인 (로그인 상태 유지)</b></span></label>' +
           '<button class="btn primary block gate-submit" type="submit" id="gate-login-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '로그인 중…' : '로그인') + '</button>' +
           '<p class="gate-small">계정이 없나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="signup">회원가입</button></p>' +
           '<button type="button" class="link-btn gate-resend" data-act="auth-resend" data-email="' + esc(ui.lastEmail || '') + '">인증 메일을 못 받았나요? 다시 보내기</button>' +
+          '<button type="button" class="link-btn gate-recover" data-act="auth-recover" id="gate-recover">비밀번호를 잊었나요? 재설정 메일 받기</button>' +
         '</form>';
       } else {
         var curSchool = { id: dft.schoolId || '', name: dft.schoolName || '' };
         html += '<form class="gate-form" id="gate-signup-form" novalidate>' +
           '<label class="gate-field"><span>이메일 <em class="req">필수</em></span><input id="gate-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="example@email.com" value="' + esc(dft.email || '') + '" required></label>' +
-          '<label class="gate-field"><span>비밀번호 <em class="req">필수</em></span><input id="gate-password" name="password" type="password" autocomplete="new-password" placeholder="8자 이상" minlength="8" required></label>' +
-          '<label class="gate-field"><span>비밀번호 확인 <em class="req">필수</em></span><input id="gate-password2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" required></label>' +
-          '<label class="gate-check"><input type="checkbox" id="gate-consent-required"' + (dft.required ? ' checked' : '') + '><span><b>[필수]</b> 「개인정보 보호법」 제15조·제22조에 따라 <b>이메일·비밀번호</b>의 수집·이용(회원 식별, 서비스 제공, 탈퇴 시 지체 없이 파기)에 동의합니다.</span></label>' +
+          '<label class="gate-field"><span>비밀번호 <em class="req">필수</em></span><span class="pw-wrap"><input id="gate-password" name="password" type="password" autocomplete="new-password" placeholder="8자 이상" minlength="8" required>' + pwToggleHTML('비밀번호 보기') + '</span></label>' +
+          '<label class="gate-field"><span>비밀번호 확인 <em class="req">필수</em></span><span class="pw-wrap"><input id="gate-password2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" aria-describedby="gate-pw2-msg" required>' + pwToggleHTML('비밀번호 보기') + '</span></label>' +
+          '<p class="gate-pw2-msg" id="gate-pw2-msg" role="status" aria-live="polite" hidden></p>' +
+          '<label class="gate-check"><input type="checkbox" id="gate-consent-required"' + (dft.required ? ' checked' : '') + '><span><b>[필수]</b> 「개인정보 보호법」 제15조·제22조에 따라 <b>이메일·비밀번호·학교/소속명</b>의 수집·이용(회원 식별, 서비스 제공, 학교 기준·이수시간 통계 적용, 탈퇴 시 지체 없이 파기)에 동의합니다.</span></label>' +
           '<button type="button" class="link-btn gate-privacy-link" data-act="auth-privacy-open">📄 개인정보 처리방침 전문 보기</button>' +
+          '<section class="gate-school-req" id="gate-school-req" aria-label="학교 · 소속 필수 입력">' +
+            A.schoolPickerHTML('gate', curSchool, { required: true, label: '학교 · 소속', hint: '학교마다 임상실습·봉사시간·핵심술기 기준이 달라, 본인 학교를 선택하면 사이트 목표가 자동으로 맞춰집니다. 목록에 없는 학교나 고등학생·일반인·간호조무사 준비생은 기타 (직접 입력)을 눌러 학교/소속명을 적어 주세요. (필수)' }) +
+          '</section>' +
           '<fieldset class="gate-optional">' +
-            '<legend>선택 정보 <span>— 전부 선택 사항이에요</span></legend>' +
-            '<p class="gate-opt-note">아래 항목은 <b>이용자 수요조사</b>를 위한 선택 사항이에요. <b>하나도 쓰지 않아도 회원가입과 모든 기능 이용에 아무런 문제가 없어요.</b></p>' +
-            '<label class="gate-check"><input type="checkbox" id="gate-consent-optional"' + (dft.optional ? ' checked' : '') + '><span><b>[선택]</b> 이름(닉네임)·나이·성별·직업 여부(소속)·학교명(또는 병원명)의 수집·이용(수요조사 및 서비스 개선)에 동의합니다. 동의하지 않아도 가입할 수 있어요.</span></label>' +
-            '<div class="gate-opt-grid">' +
-              '<label class="gate-field"><span>이름 또는 닉네임 <em class="opt">선택</em></span><input id="gate-name" name="display_name" type="text" maxlength="30" placeholder="예: 홍길동" autocomplete="off" value="' + esc(dft.name || '') + '"></label>' +
-              '<label class="gate-field"><span>나이 <em class="opt">선택</em></span><input id="gate-age" name="age" type="number" inputmode="numeric" min="1" max="120" placeholder="예: 18" autocomplete="off" value="' + esc(dft.ageRaw || '') + '"></label>' +
-              '<label class="gate-field"><span>성별 <em class="opt">선택</em></span><select id="gate-gender" name="gender"><option value="">선택 안 함</option><option value="female"' + sel('female', dft.gender) + '>여성</option><option value="male"' + sel('male', dft.gender) + '>남성</option></select></label>' +
-              '<label class="gate-field"><span>직업 여부 · 소속 구분 <em class="opt">선택</em></span><select id="gate-affiliation" name="affiliation_type">' +
-                AFF.map(function (x) { return '<option value="' + x[0] + '"' + sel(x[0], dft.aff) + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
-              A.schoolPickerHTML('gate', curSchool) +
+            '<legend>선택 정보 <span>— 동의한 경우에만 입력해요</span></legend>' +
+            '<label class="gate-check gate-opt-consent"><input type="checkbox" id="gate-consent-optional"' + (dft.optional ? ' checked' : '') + '><span><b>[선택]</b> 이름(닉네임)·나이·성별·직업 여부(소속)의 수집·이용에 동의합니다. <b>이용자 연령대·진로·소속 분포를 바탕으로 간호학과·간호조무사 맞춤 학습 기능, 난이도 구성, 신규 콘텐츠 우선순위 등 서비스 개선</b>을 위해 수집됩니다. 동의하지 않아도 가입할 수 있어요.</span></label>' +
+            '<p class="gate-opt-note" id="gate-opt-msg">' + (dft.optional ? '선택 정보에 동의하셨어요. 아래 항목을 모두 입력해 주세요. (필수)' : '체크하면 아래 선택 정보 입력칸이 열리고, 열린 항목은 모두 필수 입력이에요. 체크하지 않으면 입력 없이 가입할 수 있어요.') + '</p>' +
+            '<div class="gate-opt-grid" id="gate-opt-fields"' + (dft.optional ? '' : ' hidden') + '>' +
+              '<label class="gate-field"><span>이름 또는 닉네임 <em class="req">필수</em></span><input id="gate-name" name="display_name" type="text" maxlength="30" placeholder="예: 홍길동" autocomplete="off" value="' + esc(dft.name || '') + '"' + (dft.optional ? ' required' : ' disabled') + '></label>' +
+              '<label class="gate-field"><span>나이 <em class="req">필수</em></span><input id="gate-age" name="age" type="number" inputmode="numeric" min="1" max="120" placeholder="예: 18" autocomplete="off" value="' + esc(dft.ageRaw || '') + '"' + (dft.optional ? ' required' : ' disabled') + '></label>' +
+              '<label class="gate-field"><span>성별 <em class="req">필수</em></span><select id="gate-gender" name="gender"' + (dft.optional ? ' required' : ' disabled') + '><option value="">선택해 주세요</option><option value="female"' + sel('female', dft.gender) + '>여성</option><option value="male"' + sel('male', dft.gender) + '>남성</option></select></label>' +
+              '<label class="gate-field"><span>직업 여부 · 소속 구분 <em class="req">필수</em></span><select id="gate-affiliation" name="affiliation_type"' + (dft.optional ? ' required' : ' disabled') + '>' +
+                '<option value="">선택해 주세요</option>' + AFF.filter(function (x) { return x[0]; }).map(function (x) { return '<option value="' + x[0] + '"' + sel(x[0], dft.aff) + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
             '</div>' +
-            '<p class="gate-opt-note">병원에 다니는 분은 소속 병원을 <b>기타 (직접 입력)</b>으로 적어 주세요.</p>' +
+            '<p class="gate-opt-note" id="gate-opt-note2"' + (dft.optional ? '' : ' hidden') + '>병원에 다니는 분은 소속 구분에서 해당 항목을 선택해 주세요. 이름·나이·성별·직업 여부는 모두 필수 입력이에요.</p>' +
           '</fieldset>' +
           '<button class="btn primary block gate-submit" type="submit" id="gate-signup-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '가입하는 중…' : '회원가입') + '</button>' +
           '<p class="gate-small">이미 계정이 있나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="login">로그인</button></p>' +
@@ -724,7 +767,7 @@
       html += '</section>';
     }
 
-    html += '<footer class="gate-foot"><p>이용자 수요조사를 위해 최소한의 정보만 받아요</p><p class="small muted">선택 항목은 언제든 비워 두어도 괜찮아요 · 개인정보는 필요할 때만</p>' +
+    html += '<footer class="gate-foot"><p>이용자 수요조사를 위해 최소한의 정보만 받아요</p><p class="small muted">선택 정보는 동의 체크 시에만 필수 입력 · 개인정보는 필요할 때만</p>' +
       '<button class="link-btn" data-act="auth-privacy-open">개인정보 처리방침</button></footer>';
     if (ui.showPrivacy) html += '<div class="pv-backdrop" data-act="auth-privacy-backdrop">' + A.privacyHTML() + '</div>';
     html += '</div>';
@@ -744,24 +787,27 @@
     A.ui.draft = { email: email, name: g('gate-name'), ageRaw: g('gate-age'), gender: g('gate-gender'), aff: g('gate-affiliation'), schoolId: sp.school_id, schoolName: sp.school_name, required: required, optional: optional };
     if (!email || !/^\S+@\S+\.\S+$/.test(email)) return { ok: false, error: '올바른 이메일 주소를 입력해 주세요.' };
     if (pass.length < 8) return { ok: false, error: '비밀번호는 8자 이상으로 정해 주세요.' };
-    if (pass !== pass2) return { ok: false, error: '비밀번호와 비밀번호 확인이 서로 달라요.' };
+    if (pass !== pass2) return { ok: false, error: '비밀번호가 일치하지 않습니다. 다시 확인해 주세요.' };
     if (!required) return { ok: false, error: '[필수] 개인정보 수집·이용에 동의해 주세요. (필수 항목 동의 없이는 가입할 수 없어요)' };
+    /* v1.0.0 — 학교·소속은 선택정보 동의와 무관하게 필수 */
+    if (!sp.school_id) return { ok: false, error: '학교 · 소속은 필수 입력이에요. 31개교 중 본인 학교를 검색해 선택하거나, 목록에 없으면 기타 (직접 입력)으로 적어 주세요.' };
+    if (sp.school_id === 'other' && !sp.school_name) return { ok: false, error: '기타를 선택하신 경우 학교/소속명을 직접 입력해 주세요. (필수)' };
+    if (sp.school_id !== 'other' && !A.schoolById(sp.school_id)) return { ok: false, error: '학교를 목록에서 다시 선택해 주세요. (필수)' };
     var meta = {};
     if (optional) {
+      /* v1.0.0 — 선택정보 동의 시 이름·나이·성별·직업 여부는 모두 필수 */
       var name = g('gate-name').trim(); var ageRaw = g('gate-age').trim(); var gender = g('gate-gender'); var aff = g('gate-affiliation');
-      var age = ageRaw ? parseInt(ageRaw, 10) : null;
-      if (ageRaw && (!Number.isFinite(age) || age < 1 || age > 120)) return { ok: false, error: '나이는 1~120 사이 숫자로 입력하거나 비워 주세요.' };
-      meta = { survey_consent: true };
-      if (name) meta.display_name = name;
-      if (age) meta.age = age;
-      if (gender) meta.gender = gender;
-      if (aff) meta.affiliation_type = aff;
-      if (sp.school_id) {
-        meta.school_id = sp.school_id;
-        if (sp.school_name) { meta.school_name = sp.school_name; meta.organization_name = sp.school_name; }
-      }
+      var age = parseInt(ageRaw, 10);
+      if (!name) return { ok: false, error: '선택 정보에 동의하셨다면 이름 또는 닉네임을 입력해 주세요. (필수)' };
+      if (!ageRaw || !Number.isFinite(age) || age < 1 || age > 120) return { ok: false, error: '선택 정보에 동의하셨다면 나이를 1~120 사이 숫자로 입력해 주세요. (필수)' };
+      if (!gender) return { ok: false, error: '선택 정보에 동의하셨다면 성별을 선택해 주세요. (필수)' };
+      if (!aff) return { ok: false, error: '선택 정보에 동의하셨다면 직업 여부 · 소속 구분을 선택해 주세요. (필수)' };
+      meta = { survey_consent: true, display_name: name, age: age, gender: gender, affiliation_type: aff };
+      meta.school_id = sp.school_id;
+      if (sp.school_name) { meta.school_name = sp.school_name; meta.organization_name = sp.school_name; }
     } else {
-      meta = { survey_consent: false };
+      meta = { survey_consent: false, school_id: sp.school_id, school_name: sp.school_name };
+      if (sp.school_name) meta.organization_name = sp.school_name;
     }
     return { ok: true, email: email, password: pass, meta: meta };
   };

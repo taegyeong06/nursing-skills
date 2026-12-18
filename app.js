@@ -96,7 +96,7 @@
     return readEntries(key).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || ((b.at || 0) - (a.at || 0)); });
   }
 
-  /* ───────── v5.0 멀티 디바이스 감지 (phone | fold | tablet | desktop) ───────── */
+  /* ───────── v1.0.0 멀티 디바이스 감지 (phone | fold | tablet | desktop) ───────── */
   // 600px 미만: 스마트폰 / 600~839px: 아이폰 듀오·폴더블 펼침·듀얼스크린 / 840~1199px: 태블릿 / 1200px 이상: PC
   // 아이패드 UA이거나 터치 기기의 768px 이상 화면은 태블릿으로 분류합니다.
   function detectDevice() {
@@ -219,7 +219,10 @@
     lpnSubject: (function () { try { return sessionStorage.getItem('ns.lpnSubject') || 'basic'; } catch (e) { return 'basic'; } })(),
     accountModal: null,
     hoursMsg: '',
-    hoursErr: ''
+    hoursErr: '',
+    grade: 'all',
+    gradeTab: '1',
+    tutStep: 0
   };
   var lpnSess = { practice: null, mock: null, msg: '' };
   var quiz = null;   // { id, blocks, bi, answer, pool, graded, results }
@@ -236,10 +239,64 @@
   var lastKey = '';
   var app = document.getElementById('app');
 
+  /* ───────── v1.0.0 학년별 진도 · 튜토리얼 ───────── */
+  var GRADE_KEYS = ['1', '2', '3', '4'];
+  var GRADE_LABELS = { '1': '1학년', '2': '2학년', '3': '3학년', '4': '4학년' };
+  function normGrades(o) {
+    var out = { '1': [], '2': [], '3': [], '4': [], updatedAt: 0 };
+    if (o && typeof o === 'object') {
+      GRADE_KEYS.forEach(function (g) {
+        var arr = Array.isArray(o[g]) ? o[g] : [];
+        out[g] = arr.map(Number).filter(function (id, i, a) { return BY_ID[id] && a.indexOf(id) === i; });
+      });
+      out.updatedAt = typeof o.updatedAt === 'number' ? o.updatedAt : 0;
+    }
+    return out;
+  }
+  function readGrades() { return normGrades(store.get('nursing.grades', null)); }
+  function saveGrades(g) {
+    var n = normGrades(g); n.updatedAt = Date.now();
+    store.set('nursing.grades', n);
+    if (AUTH) AUTH.scheduleSync();
+    return n;
+  }
+  function gradeCount(g) { return (readGrades()[String(g)] || []).length; }
+  function isTutorialDone() { var t = store.get('nursing.tutorial', null); return !!(t && t.done); }
+  function setTutorialDone(v) {
+    var now = Date.now();
+    store.set('nursing.tutorial', { done: v !== false, at: now, updatedAt: now });
+    if (AUTH) AUTH.scheduleSync();
+  }
+  var TUT_SLIDES = [
+    { img: 'assets/tutorial/home.webp', alt: 'NurseMate 홈 화면', kick: '01 · 홈', title: '오늘의 연습은 홈에서 시작해요',
+      desc: '홈 상단의 학년별 퀵바에서 내가 정리한 술기만 골라 보고, 검색·즐겨찾기·난이도 필터로 원하는 술기를 빠르게 찾아요.',
+      pts: ['전체 | 1학년 | 2학년 | 3학년 | 4학년 — 내 진도만 모아 보기', '공식 핵심기본간호술 20종과 3·4학년 확장 임상 술기 10종', '카드를 누르면 체크리스트·타이머·실습·암기 4가지 모드'] },
+    { img: 'assets/tutorial/checklist.webp', alt: '체크리스트 화면', kick: '02 · 체크리스트', title: '단계별 체크리스트와 순서 맞추기',
+      desc: '실제 프로토콜 단계를 하나씩 체크하며 익혀요. 핵심(필수) 항목은 표시되어 있고, 틀린 부분은 바로 해설을 볼 수 있어요.',
+      pts: ['단계를 누르면 체크 저장 · 진도가 카드에 자동 반영', '🔀 순서 맞추기 퀴즈로 순서 암기 즉시 채점', '💬 환자 멘트 모음과 ✏️ 우리 학교 평가표 메모'] },
+    { img: 'assets/tutorial/timer.webp', alt: '실기 타이머 화면', kick: '03 · 타이머', title: '실기 타이머와 감독관 채점',
+      desc: '제한 시간 카운트다운 안에서 수행·감점을 기록하고, 감독관 채점(2인 1조) 모드로 친구와 서로 평가해 볼 수 있어요.',
+      pts: ['시작·일시정지·계속·리셋과 1분 미만 경고', '수행 / −1 감점 / 핵심 누락(실격) 과 무균술 위반 −2점', '최종 평가표와 합격 여부(80점 이상) 자동 계산'] },
+    { img: 'assets/tutorial/lab.webp', alt: '그래픽 실습 화면', kick: '04 · 그래픽 실습', title: '손으로 직접 하는 그래픽 실습',
+      desc: '물품을 쟁반에 담고, 소독·각도·주입 속도·폐기물 분리까지 그림 위에서 직접 조작하며 연습해요.',
+      pts: ['필요한 물품만 골라 담는 물품 준비 트레이', '손위생 HUD와 처방(투약카드) 확인', '확장 임상 술기도 실습 퀴즈로 연습'] },
+    { img: 'assets/tutorial/osce.webp', alt: '실전 모의시험 화면', kick: '05 · 랜덤 OSCE', title: '실전 모의시험 — 매번 다른 환자',
+      desc: '술기를 고르면 환자 이름·나이·성별·바이탈·처방 수치·돌발 상황이 매번 달라지는 실전 모의시험으로 연습해요.',
+      pts: ['공식 20종 × 10가지 임상 상황 = 200개 랜덤 케이스', '병실 그래픽·실시간 생체징후 모니터·EMR 차트', '돌발 상황 대응까지 채점해 80점 합격 성적표'] },
+    { img: 'assets/tutorial/hours.webp', alt: '간호학과 이수시간 화면', kick: '06 · 이수시간', title: '이수시간 · 졸업기준 트래커',
+      desc: '임상실습·봉사시간을 날짜별로 기록하면 자동으로 합산되어 내 학교 목표 기준과 비교해 보여 줘요.',
+      pts: ['학교 기준 자동 반영 · 기타 학교는 직접 설정', '임상실습 8개 영역 · 봉사시간 게이지', '기록은 로그인 계정과 자동 동기화'] },
+    { img: 'assets/tutorial/lpn.webp', alt: '간호조무사 국시 화면', kick: '07 · 간호조무사 국시', title: '간호조무사 국가시험 준비',
+      desc: '시험 가이드, 날짜별 이수시간(이론·병원급 실습·일반 실습) 자동 합산, 과목별 문제은행과 105문항 실전 모의고사까지 한 번에 준비해요.',
+      pts: ['기초간호학·보건간호학·공중보건학·실기 105문항', '과목별 40% 과락과 총점 60% 합격 자동 판정', '틀린 문제는 오답노트에 자동 저장'] }
+  ];
+
   /* ───────── 라우팅 ───────── */
   function route() {
     var h = (location.hash || '').replace(/^#\/?/, '');
     var p = h.split('/').filter(Boolean);
+    if (p[0] === 'tutorial') return { view: 'tutorial' };
+    if (p[0] === 'grades') return { view: 'grades' };
     if (p[0] === 's' && BY_ID[+p[1]]) {
       var m = p[2] || 'tasks';
       if (['tasks', 'timer', 'sim', 'cards'].indexOf(m) === -1) m = 'tasks';
@@ -263,7 +320,7 @@
   function render() {
     var r = route();
     detectDevice();
-    /* v5.0 — 회원가입/로그인 게이트: 인증 전에는 모든 기능을 가립니다 */
+    /* v1.0.0 — 회원가입/로그인 게이트: 인증 전에는 모든 기능을 가립니다 */
     if (AUTH && !AUTH.isAuthed()) {
       if (timer && timer.running) pauseTimer(true);
       if (tts.auto || tts.speaking) stopTTS(true);
@@ -279,6 +336,8 @@
     document.documentElement.dataset.authed = '1';
     var key = r.view + ':' + (r.id || '') + (r.mode ? ':' + r.mode : '');
     var changed = key !== lastKey;
+    var showTut = (r.view === 'home' && !isTutorialDone()) || r.view === 'tutorial';
+    if (changed && (r.view === 'tutorial' || (r.view === 'home' && showTut))) ui.tutStep = 0;
     var _ft = document.getElementById('lab-toast');
     if (_ft && _ft.classList.contains('float')) _ft.remove();
 
@@ -302,8 +361,10 @@
       if (tts.auto || tts.speaking) stopTTS(true);
     }
 
-    var focus = r.view === 'osce' || !!(r.view === 'skill' && r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[r.id]);
-    if (r.view === 'home') app.innerHTML = homeHTML();
+    var focus = showTut || r.view === 'grades' || r.view === 'osce' || !!(r.view === 'skill' && r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[r.id]);
+    if (showTut) app.innerHTML = tutorialHTML();
+    else if (r.view === 'grades') app.innerHTML = gradesViewHTML();
+    else if (r.view === 'home') app.innerHTML = homeHTML();
     else if (r.view === 'weak') app.innerHTML = weakHTML();
     else if (r.view === 'terms') app.innerHTML = termsHTML();
     else if (r.view === 'record') app.innerHTML = recordHTML();
@@ -312,7 +373,7 @@
     else if (r.view === 'hours') app.innerHTML = hoursViewHTML();
     else app.innerHTML = skillHTML(r);
 
-    document.documentElement.dataset.view = r.view;
+    document.documentElement.dataset.view = showTut ? 'tutorial' : r.view;
     if (focus) document.documentElement.setAttribute('data-focus', '1'); else document.documentElement.removeAttribute('data-focus');
     var tbe = document.getElementById('tabbar');
     if (tbe) {
@@ -369,7 +430,9 @@
 
   function filteredSkills() {
     var q = ui.q.trim().toLowerCase();
+    var gradeIds = (ui.grade && ui.grade !== 'all') ? (readGrades()[ui.grade] || []) : null;
     return ALL.filter(function (sk) {
+      if (gradeIds && gradeIds.indexOf(sk.id) === -1) return false;
       if (ui.filter === 'fav') { if (store.get('fav.' + sk.id, false) !== true) return false; }
       else if (ui.filter === '하' || ui.filter === '중' || ui.filter === '상') { if (sk.difficulty !== ui.filter) return false; }
       if (!q) return true;
@@ -378,29 +441,116 @@
     });
   }
 
+  function skillCardHTML(sk) {
+    var st = skillStat(sk);
+    var sub = st.done ? ('진도 ' + st.pct + '%') : '아직 학습 전';
+    if (st.sc) sub += ' · 최근 실기 ' + st.sc.pct + '점';
+    if (st.sim) sub += ' · 시뮬 ' + st.sim.best + '점';
+    if (st.weak) sub += ' · 취약 카드 ' + st.weak;
+    if (st.memo) sub += ' · 메모 ' + st.memo;
+    return '<article class="skill-card' + (sk.extra ? ' extra' : '') + '" data-act="open" data-id="' + sk.id + '" role="button" tabindex="0" aria-label="' + esc(sk.name) + ' 열기">' +
+      '<div class="badge b' + ((sk.id - 1) % 6) + '" aria-hidden="true">' + ART.skillBadge(sk.id) + '</div>' +
+      '<div class="body">' +
+        '<div class="card-top"><span class="num' + (sk.extra ? ' extra' : '') + '">' + (sk.extra ? '확장' : pad2(sk.id)) + '</span><span class="meta-txt">' + (sk.extra ? '확장 · ' : '') + sk.difficulty + ' · ' + sk.minutes + '분 · ' + sk.steps.length + '단계</span></div>' +
+        '<h3>' + esc(sk.name) + '</h3>' +
+        '<div class="bar"><i style="width:' + st.pct + '%"></i></div>' +
+        '<div class="sub">' + esc(sub) + '</div>' +
+      '</div>' +
+      '<button class="star-btn' + (st.fav ? ' on' : '') + '" data-act="fav" data-id="' + sk.id + '" aria-label="' + esc(sk.name) + ' 즐겨찾기" aria-pressed="' + (st.fav ? 'true' : 'false') + '">' + (st.fav ? '★' : '☆') + '</button>' +
+    '</article>';
+  }
+
   function listHTML() {
     var list = filteredSkills();
+    var gradeOn = !!(ui.grade && ui.grade !== 'all');
     if (!list.length) {
+      if (gradeOn && !(readGrades()[ui.grade] || []).length) {
+        return '<div class="empty grade-empty" id="grade-empty"><b>아직 배정한 술기가 없어요</b><p>' + GRADE_LABELS[ui.grade] + '에 배울 술기를 직접 선택해 정리해 보세요.</p><button class="btn primary sm" data-act="open-grades" id="grade-empty-btn">진도 설정하기</button></div>';
+      }
       return '<div class="empty"><img class="empty-art" src="assets/study.webp" alt="" width="640" height="360"><b>' + (ui.filter === 'fav' ? '아직 즐겨찾기한 술기가 없어요' : '조건에 맞는 술기가 없어요') + '</b><p>' + (ui.filter === 'fav' ? '카드 오른쪽 ☆를 눌러 모아 두세요.' : '검색어나 필터를 바꿔 보세요.') + '</p></div>';
     }
-    return '<div class="list">' + list.map(function (sk) {
-      var st = skillStat(sk);
-      var sub = st.done ? ('진도 ' + st.pct + '%') : '아직 학습 전';
-      if (st.sc) sub += ' · 최근 실기 ' + st.sc.pct + '점';
-      if (st.sim) sub += ' · 시뮬 ' + st.sim.best + '점';
-      if (st.weak) sub += ' · 취약 카드 ' + st.weak;
-      if (st.memo) sub += ' · 메모 ' + st.memo;
-      return '<article class="skill-card" data-act="open" data-id="' + sk.id + '" role="button" tabindex="0" aria-label="' + esc(sk.name) + ' 열기">' +
-        '<div class="badge b' + ((sk.id - 1) % 6) + '" aria-hidden="true">' + ART.skillBadge(sk.id) + '</div>' +
-        '<div class="body">' +
-          '<div class="card-top"><span class="num">' + pad2(sk.id) + '</span><span class="meta-txt">' + sk.difficulty + ' · ' + sk.minutes + '분 · ' + sk.steps.length + '단계</span></div>' +
-          '<h3>' + esc(sk.name) + '</h3>' +
-          '<div class="bar"><i style="width:' + st.pct + '%"></i></div>' +
-          '<div class="sub">' + esc(sub) + '</div>' +
-        '</div>' +
-        '<button class="star-btn' + (st.fav ? ' on' : '') + '" data-act="fav" data-id="' + sk.id + '" aria-label="' + esc(sk.name) + ' 즐겨찾기" aria-pressed="' + (st.fav ? 'true' : 'false') + '">' + (st.fav ? '★' : '☆') + '</button>' +
-      '</article>';
-    }).join('') + '</div>';
+    var off = list.filter(function (s) { return !s.extra; });
+    var ext = list.filter(function (s) { return s.extra; });
+    var html = '';
+    if (off.length) {
+      html += '<div class="list-head"><b>공식 핵심기본간호술</b><span>한국간호교육평가원 20종' + (gradeOn ? ' · ' + GRADE_LABELS[ui.grade] + ' 배정 ' + off.length + '개' : '') + '</span></div>' +
+        '<div class="list">' + off.map(skillCardHTML).join('') + '</div>';
+    }
+    if (ext.length) {
+      html += '<div class="list-head extra"><b>확장 임상 술기</b><span>3·4학년 전공·시뮬레이션 실습 10종' + (gradeOn ? ' · ' + GRADE_LABELS[ui.grade] + ' 배정 ' + ext.length + '개' : '') + '</span></div>' +
+        '<div class="list">' + ext.map(skillCardHTML).join('') + '</div>';
+    }
+    return html;
+  }
+
+  /* ───────── v1.0.0 튜토리얼 · 학년별 진도 선택 ───────── */
+  function gradePickerHTML(mode) {
+    var gr = readGrades();
+    var g = GRADE_KEYS.indexOf(String(ui.gradeTab)) !== -1 ? String(ui.gradeTab) : '1';
+    var sel = gr[g];
+    var tabs = GRADE_KEYS.map(function (k) {
+      return '<button class="grade-tab' + (k === g ? ' on' : '') + '" role="tab" aria-selected="' + (k === g) + '" data-act="grade-tab" data-g="' + k + '" id="grade-tab-' + k + '">' + GRADE_LABELS[k] + '<span class="gt-n">' + gr[k].length + '</span></button>';
+    }).join('');
+    function row(sk) {
+      var on = sel.indexOf(sk.id) !== -1;
+      return '<button class="grade-item' + (on ? ' picked' : '') + (sk.extra ? ' extra' : '') + '" type="button" role="checkbox" aria-checked="' + on + '" data-act="grade-toggle" data-g="' + g + '" data-id="' + sk.id + '">' +
+        '<span class="gi-check" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
+        '<span class="gi-body"><span class="gi-name">' + esc(sk.name) + '</span><span class="gi-meta">' + (sk.extra ? '확장 임상' : '공식 ' + pad2(sk.id)) + ' · ' + esc(sk.category || '') + ' · ' + esc(sk.difficulty) + ' · ' + sk.steps.length + '단계</span></span>' +
+      '</button>';
+    }
+    var off = ALL.filter(function (s) { return !s.extra; });
+    var ext = ALL.filter(function (s) { return s.extra; });
+    return '<section class="grade-pick" id="grade-picker" data-mode="' + (mode || '') + '">' +
+      '<div class="grade-intro"><span class="grade-kick">학년별 내 진도 선택</span>' +
+        '<h2>내가 배운 술기와 앞으로 배울 술기를<br>학년별로 직접 정리해요</h2>' +
+        '<p class="small muted">1·2·3·4학년 탭을 눌러가며 체크하세요. 공식 핵심기본간호술 20종과 확장 임상 술기 10종 모두 배정할 수 있고, 홈 퀵바에서 그 학년의 술기만 골라 연습할 수 있어요.</p></div>' +
+      '<div class="grade-tabs" role="tablist" aria-label="학년 선택">' + tabs + '</div>' +
+      '<div class="grade-panel" role="tabpanel" aria-label="' + GRADE_LABELS[g] + ' 술기 선택">' +
+        '<div class="grade-group-head"><b>공식 핵심기본간호술</b><span>한국간호교육평가원 20종</span></div>' +
+        '<div class="grade-list">' + off.map(row).join('') + '</div>' +
+        '<div class="grade-group-head extra"><b>확장 임상 술기</b><span>3·4학년 전공·시뮬레이션 실습 10종</span></div>' +
+        '<div class="grade-list">' + ext.map(row).join('') + '</div>' +
+      '</div>' +
+      '<p class="grade-note small muted" id="grade-note">' + GRADE_LABELS[g] + '에 ' + sel.length + '개 술기를 배정했어요. 같은 술기를 여러 학년에 겹쳐 배정해도 돼요.</p>' +
+    '</section>';
+  }
+
+  function tutorialHTML() {
+    var step = Math.max(0, Math.min(TUT_SLIDES.length, ui.tutStep || 0));
+    var isFinal = step >= TUT_SLIDES.length;
+    var total = TUT_SLIDES.length + 1;
+    var dots = '';
+    for (var i = 0; i < total; i++) dots += '<i class="' + (i === step ? 'on' : i < step ? 'done' : '') + '"></i>';
+    var body;
+    if (isFinal) {
+      body = '<div class="tut-slide final">' + gradePickerHTML('tutorial') + '</div>';
+    } else {
+      var s = TUT_SLIDES[step];
+      body = '<section class="tut-slide" data-slide="' + step + '">' +
+        '<span class="tut-kick">' + esc(s.kick) + '</span>' +
+        '<h1 class="tut-title">' + esc(s.title) + '</h1>' +
+        '<figure class="tut-shot"><img src="' + s.img + '" alt="' + esc(s.alt) + '" width="780" height="1688" loading="' + (step === 0 ? 'eager' : 'lazy') + '"></figure>' +
+        '<p class="tut-desc">' + esc(s.desc) + '</p>' +
+        '<ul class="tut-pts">' + s.pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
+      '</section>';
+    }
+    var foot = isFinal
+      ? '<div class="tut-foot"><button class="btn" data-act="tut-prev" id="tut-prev">← 이전</button><button class="btn primary" data-act="tut-finish" id="tut-start">시작하기</button></div>'
+      : '<div class="tut-foot"><button class="btn" data-act="tut-prev" id="tut-prev"' + (step === 0 ? ' disabled' : '') + '>← 이전</button><button class="btn primary" data-act="tut-next" id="tut-next">' + (step === TUT_SLIDES.length - 1 ? '학년별 진도 선택으로 →' : '다음 →') + '</button></div>';
+    return '<div class="focus-shell tut-shell"><div class="page tut-page">' +
+      '<header class="tut-top"><button class="icon-btn back" data-act="tut-skip" aria-label="튜토리얼 건너뛰고 홈으로">←</button>' +
+        '<div class="tut-progress"><span>사용법 튜토리얼 ' + (step + 1) + ' / ' + total + '</span><div class="tut-dots" aria-label="진행 ' + (step + 1) + ' / ' + total + '">' + dots + '</div></div>' +
+        '<button class="tut-skip-btn" data-act="tut-skip" id="tut-skip">건너뛰기</button></header>' +
+      body + foot + '</div></div>';
+  }
+
+  function gradesViewHTML() {
+    return '<div class="focus-shell tut-shell"><div class="page tut-page grades-page">' +
+      '<header class="tut-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a>' +
+        '<div class="tut-progress"><span>학년별 내 진도 설정</span></div><span class="tut-top-space"></span></header>' +
+      gradePickerHTML('grades') +
+      '<div class="tut-foot"><a class="btn" href="#/" id="grades-cancel">취소</a><button class="btn primary" data-act="grades-save" id="grades-save">저장하고 홈으로</button></div>' +
+    '</div></div>';
   }
 
   function homeHTML() {
@@ -417,8 +567,20 @@
         '<div class="home-mode">' + modeSwitchHTML('skills') + '</div>' +
         '<header class="top home-head">' +
           '<div class="home-brand"><h1>NurseMate</h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
-          (AUTH ? '<a class="home-user" href="#/record" id="home-user" aria-label="내 계정">' + AUTH.avatarHTML('sm') + '<span class="hu-name">' + esc(uname) + '</span></a>' : '') +
+          '<span class="home-tools">' +
+            (AUTH ? '<a class="home-user" href="#/record" id="home-user" aria-label="내 계정">' + AUTH.avatarHTML('sm') + '<span class="hu-name">' + esc(uname) + '</span></a>' : '') +
+            '<a class="help-link" href="#/tutorial" id="help-link" aria-label="사용법 도움말">? 도움말</a>' +
+          '</span>' +
         '</header>' +
+        (function () {
+          var qb = [['all', '전체'], ['1', '1학년'], ['2', '2학년'], ['3', '3학년'], ['4', '4학년']].map(function (g) {
+            var on = (ui.grade || 'all') === g[0];
+            var n = g[0] === 'all' ? ALL.length : gradeCount(g[0]);
+            return '<button class="qb-btn' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-act="grade-filter" data-g="' + g[0] + '" id="qb-' + g[0] + '">' + g[1] + (g[0] === 'all' ? '' : '<span class="qb-n">' + n + '</span>') + '</button>';
+          }).join('');
+          return '<nav class="quickbar" role="tablist" aria-label="학년별 퀵바">' + qb + '</nav>' +
+            '<div class="qb-edit-row"><span class="qb-hint" id="qb-hint">' + (ui.grade === 'all' ? '내 학년별 진도를 정리하면 퀵바로 모아 볼 수 있어요' : GRADE_LABELS[ui.grade] + '에 배정한 술기만 보고 있어요') + '</span><a class="qb-edit" href="#/grades" id="qb-edit">진도 설정</a></div>';
+        })() +
         '<section class="hero-card" aria-label="오늘의 연습">' +
           '<div class="hero-txt">' +
             '<span class="hero-kick">오늘도 하나씩</span>' +
@@ -445,6 +607,7 @@
           '<p>이 사이트는 한국간호교육평가원 <b>핵심기본간호술 평가항목 프로토콜 제4.1판(2017)</b>의 20항목을 기준으로 합니다. 항목명·난이도·제한 시간·단계별 수행항목·핵심(필수) 항목은 해당 프로토콜을 따랐습니다.</p>' +
           '<p>2022학년도 입학생부터는 핵심간호술이 18항목으로 개편되었습니다(수술 전·후 간호, 입원관리하기, 보호 장구 착용 및 폐기물관리가 빠지고 통증관리, 욕창관리 및 낙상예방간호, 배액관 관리가 포함). 학교와 입학 연도에 따라 적용 항목이 다르니 재학 중인 학교의 기준을 함께 확인하세요.</p>' +
           '<p>실기 감점·합격 기준(80점, 핵심 항목 누락 시 실격 등)은 학교별 평가표에 따라 달라질 수 있어, 이 연습장의 셀프 채점은 일반적인 대학 기준을 참고한 것입니다.</p>' +
+          '<p><b>확장 임상 술기 10종</b>은 공식 20항목과 구분되는 3·4학년 전공·시뮬레이션 실습 참고 자료이며, 홈 퀵바의 학년별 진도에서 공식 20종과 함께 배정할 수 있습니다.</p>' +
         '</div></details>' +
       '</div>';
     return html;
@@ -470,7 +633,7 @@
       '<div class="page skill-page">' +
         '<header class="skill-top">' +
           '<a class="icon-btn back" href="#/" aria-label="술기 목록으로">←</a>' +
-          '<h2>' + esc(sk.name) + '</h2>' +
+          '<h2>' + esc(sk.name) + (sk.extra ? ' <span class="extra-pill">확장</span>' : '') + '</h2>' +
           '<button class="star-btn' + (st.fav ? ' on' : '') + '" data-act="fav" data-id="' + sk.id + '" aria-label="즐겨찾기" aria-pressed="' + (st.fav ? 'true' : 'false') + '">' + (st.fav ? '★' : '☆') + '</button>' +
         '</header>' +
         '<nav class="modes" aria-label="학습 모드">' + modes.map(function (m) {
@@ -1673,7 +1836,7 @@
         '<div class="small muted">' + (d.overall === 'master' ? '대부분의 술기를 90점 이상으로 숙달했어요!' : d.overall === 'skilled' ? '10종 이상을 합격 수준으로 익혔어요.' : d.overall === 'familiar' ? '기본기를 익히는 중이에요. 계속 쌓아 보세요.' : d.overall === 'beginner' ? '첫 발걸음을 뗐어요. 체크리스트부터 차근차근!' : '학습을 시작하면 기록이 쌓여요.') + '</div></div>' +
       '</div>' +
       '<section class="stats" style="margin-top:10px" aria-label="학습 요약">' +
-        '<div class="stat"><div class="k">합격 술기</div><div class="v">' + d.passedSkills + '<small>/20</small></div><div class="d">학습한 술기 ' + d.studied + '종</div></div>' +
+        '<div class="stat"><div class="k">합격 술기</div><div class="v">' + d.passedSkills + '<small>/' + ALL.length + '</small></div><div class="d">학습한 술기 ' + d.studied + '종</div></div>' +
         '<div class="stat"><div class="k">평균 최고 점수</div><div class="v">' + (d.avgBest != null ? d.avgBest + '<small>점</small>' : '–') + '</div><div class="d">총 합격 ' + d.passTotal + '회</div></div>' +
         '<div class="stat"><div class="k">연속 학습</div><div class="v">' + d.streak + '<small>일</small></div><div class="d">학습한 날 ' + d.dayCount + '일</div></div>' +
       '</section>' +
@@ -1685,7 +1848,7 @@
         }).join('') + '</div>' +
       '</div>' +
       '<div class="card" style="margin-top:12px">' +
-        '<div class="hd"><h3>술기별 기록</h3><span class="small muted">20종 · 번호순</span></div>' +
+        '<div class="hd"><h3>술기별 기록</h3><span class="small muted">' + ALL.length + '종 · 번호순</span></div>' +
         '<div class="rec-list">' + d.rows.map(function (r) {
           var gm = r.grade ? GRADE_META[r.grade] : null;
           var parts = [];
@@ -1693,8 +1856,8 @@
           if (r.simBest != null) parts.push('시뮬 ' + r.simBest);
           if (r.labBest != null) parts.push('트레이 ' + r.labBest);
           if (r.quizBest != null) parts.push('순서퀴즈 ' + r.quizBest);
-          return '<a class="rec-row" href="#/s/' + r.sk.id + '/tasks">' +
-            '<span class="rec-num">' + pad2(r.sk.id) + '</span>' +
+          return '<a class="rec-row' + (r.sk.extra ? ' extra' : '') + '" href="#/s/' + r.sk.id + '/tasks">' +
+            '<span class="rec-num">' + (r.sk.extra ? '확장' : pad2(r.sk.id)) + '</span>' +
             '<span class="rec-main"><span class="rec-name">' + esc(r.sk.name) + '</span>' +
               '<span class="rec-meta">' + (parts.length ? parts.join(' · ') : '기록 없음') + ' · 최단 ' + fmtTimeSec(r.bestTimeSec) + ' · 합격 ' + r.passCount + '회</span>' +
               '<span class="bar rec-bar"><i style="width:' + (r.best != null ? r.best : 0) + '%"></i></span>' +
@@ -1705,7 +1868,9 @@
       '</div>' +
       '<div class="quick-grid" style="margin-top:12px">' +
         '<a class="quick-card" href="#/terms"><span class="qic" aria-hidden="true">🧠</span><span class="qt"><b>의학용어 단어장</b><span class="qs">오늘 복습 ' + termDueCount() + '장 · 외운 카드 ' + d.termsLearned + '장</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
-        '<a class="quick-card" href="#/"><span class="qic" aria-hidden="true">🩺</span><span class="qt"><b>술기 연습장으로</b><span class="qs">20종 체크리스트·타이머·실습·암기</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+        '<a class="quick-card" href="#/"><span class="qic" aria-hidden="true">🩺</span><span class="qt"><b>술기 연습장으로</b><span class="qs">' + ALL.length + '종 체크리스트·타이머·실습·암기</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+        '<a class="quick-card" href="#/tutorial" id="record-tutorial-link"><span class="qic" aria-hidden="true">📖</span><span class="qt"><b>사용법 튜토리얼 다시 보기</b><span class="qs">실제 화면 캡처로 사이트 사용법을 한눈에</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+        '<a class="quick-card" href="#/grades" id="record-grades-link"><span class="qic" aria-hidden="true">🎓</span><span class="qt"><b>학년별 내 진도 설정</b><span class="qs">1·2·3·4학년에 배울 술기를 직접 정리</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
       '</div>' +
       (AUTH ? AUTH.renderAccount() : '') +
       (AUTH ? AUTH.accountModalHTML(ui.accountModal) : '') +
@@ -1713,7 +1878,7 @@
     return html;
   }
 
-  /* ───────── v5.0 ⑤ 간호조무사 국가시험 준비 모듈 (lpn-data.js) ───────── */
+  /* ───────── v1.0.0 ⑤ 간호조무사 국가시험 준비 모듈 (lpn-data.js) ───────── */
   var LPN_CIRCLE = ['①', '②', '③', '④', '⑤'];
   function modeSwitchHTML(active) {
     return '<div class="mode-switch" role="tablist" aria-label="학습 모드 전환">' +
@@ -1755,7 +1920,7 @@
     if (!s || s === 'all') return Object.keys(w).length;
     return Object.keys(w).filter(function (k) { return w[k].s === s; }).length;
   }
-  /* ───────── v6.0 ⑥ 간호학과 이수시간 · 졸업기준 · 봉사시간 트래커 (#/hours) ───────── */
+  /* ───────── v1.0.0 ⑥ 간호학과 이수시간 · 졸업기준 · 봉사시간 트래커 (#/hours) ───────── */
   function hoursSchoolHTML() {
     var p = currentProfile();
     var s = schoolObj();
@@ -2419,7 +2584,7 @@
   function oscePickerHTML() {
     var saved = store.get('osce', null);
     var has = !!(saved && saved.runs);
-    var tiles = ALL.map(function (sk) {
+    var tiles = ALL.filter(function (sk) { return !OS || OS.countForSkill(sk.id) > 0; }).map(function (sk) {
       var rec = has && saved.bySkill ? saved.bySkill[sk.id] : null;
       var cases = OS ? OS.countForSkill(sk.id) : 0;
       return '<button class="osce-skill-card" data-act="osce-start-skill" data-id="' + sk.id + '" aria-label="' + esc(sk.name) + ' 랜덤 모의시험 시작">' +
@@ -3446,7 +3611,7 @@
     '</div></div>';
   }
 
-  /* v5.0 — 폴드·태블릿·PC 2단 분할 워크스페이스: 왼쪽에 체크리스트·대화 로그 상시 표시 */
+  /* v1.0.0 — 폴드·태블릿·PC 2단 분할 워크스페이스: 왼쪽에 체크리스트·대화 로그 상시 표시 */
   function labSideInfoHTML() {
     if (!lab) return '';
     var chk = lab.checklist || [];
@@ -3500,15 +3665,17 @@
         '<div class="prep-scroll">' +
           (!oc ? '<button class="osce-from-lab" data-act="osce-from-lab" data-id="' + sk.id + '"><span aria-hidden="true">🎲</span> 다른 상황(랜덤 케이스)으로 연습</button>' : '') +
           bubble + toastHtml +
-          '<section class="rx-banner">' +
-            '<span class="rx-banner-ic" aria-hidden="true">📋</span>' +
-            '<div class="rx-banner-tx"><span class="rx-banner-k">처방 · 상황' + (oc ? ' · 랜덤 케이스' : '') + '</span><p>' + esc(lab.rxText || data.rx) + '</p></div>' +
-            (oc ? '<span class="tag key">STEP 2</span>' : '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>') +
-          '</section>' +
-          '<section class="card lab-tray">' +
-            '<div class="hd"><h3>쟁반 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요 ' + data.supplies.length + '개</span></div>' +
-            trayHtml +
-          '</section>' +
+          '<div class="prep-left">' +
+            '<section class="rx-banner">' +
+              '<span class="rx-banner-ic" aria-hidden="true">📋</span>' +
+              '<div class="rx-banner-tx"><span class="rx-banner-k">처방 · 상황' + (oc ? ' · 랜덤 케이스' : '') + '</span><p>' + esc(lab.rxText || data.rx) + '</p></div>' +
+              (oc ? '<span class="tag key">STEP 2</span>' : '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>') +
+            '</section>' +
+            '<section class="card lab-tray">' +
+              '<div class="hd"><h3>쟁반 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요 ' + data.supplies.length + '개</span></div>' +
+              trayHtml +
+            '</section>' +
+          '</div>' +
           '<section class="card lab-store">' +
             '<div class="hd"><h3>물품 보관함</h3><span class="small muted">그림을 보고 필요한 물품만 담으세요</span></div>' +
             grid +
@@ -3860,11 +4027,44 @@
     var act = t.getAttribute('data-act');
     var r = route();
 
-    /* ── v5.0 회원가입 게이트 · 계정 · 간호조무사 준비 ── */
+    /* ── v1.0.0 비밀번호 눈 모양 토글 · 튜토리얼 · 학년별 진도 ── */
+    if (act === 'pw-toggle') {
+      var pwi = t.parentNode ? t.parentNode.querySelector('input') : null;
+      if (pwi) {
+        var showPw = pwi.type === 'password';
+        pwi.type = showPw ? 'text' : 'password';
+        t.classList.toggle('on', showPw);
+        t.setAttribute('aria-pressed', showPw ? 'true' : 'false');
+        var pwLbl = showPw ? '비밀번호 숨기기' : '비밀번호 보기';
+        t.setAttribute('aria-label', pwLbl); t.setAttribute('title', pwLbl);
+      }
+      return;
+    }
+    if (act === 'grade-filter') { ui.grade = t.getAttribute('data-g') || 'all'; render(); window.scrollTo(0, 0); return; }
+    if (act === 'grade-tab') { ui.gradeTab = t.getAttribute('data-g') || '1'; rerender(); return; }
+    if (act === 'grade-toggle') {
+      var gg = t.getAttribute('data-g') || ui.gradeTab; var gid = +t.getAttribute('data-id');
+      var gr = readGrades(); var arr = gr[gg] || []; var gix = arr.indexOf(gid);
+      if (gix === -1) arr.push(gid); else arr.splice(gix, 1);
+      gr[gg] = arr; saveGrades(gr); rerender(); return;
+    }
+    if (act === 'open-grades') { if (ui.grade && ui.grade !== 'all') ui.gradeTab = ui.grade; if (route().view === 'grades' || route().view === 'tutorial') rerender(); else location.hash = '#/grades'; return; }
+    if (act === 'open-tutorial') { if (route().view === 'tutorial') { ui.tutStep = 0; rerender(); } else location.hash = '#/tutorial'; return; }
+    if (act === 'tut-next') { ui.tutStep = Math.min(TUT_SLIDES.length, (ui.tutStep || 0) + 1); rerender(); window.scrollTo(0, 0); return; }
+    if (act === 'tut-prev') { ui.tutStep = Math.max(0, (ui.tutStep || 0) - 1); rerender(); window.scrollTo(0, 0); return; }
+    if (act === 'tut-skip') { setTutorialDone(true); ui.tutStep = 0; if (location.hash && location.hash !== '#/') location.hash = '#/'; else { lastKey = ''; render(); } window.scrollTo(0, 0); return; }
+    if (act === 'tut-finish') { saveGrades(readGrades()); setTutorialDone(true); ui.tutStep = 0; if (location.hash && location.hash !== '#/') location.hash = '#/'; else { lastKey = ''; render(); } window.scrollTo(0, 0); return; }
+    if (act === 'grades-save') { saveGrades(readGrades()); if (location.hash && location.hash !== '#/') location.hash = '#/'; else { lastKey = ''; render(); } window.scrollTo(0, 0); return; }
+
+    /* ── v1.0.0 회원가입 게이트 · 계정 · 간호조무사 준비 ── */
     if (act === 'auth-mode' && AUTH) { AUTH.setMode(t.getAttribute('data-mode')); return; }
     if (act === 'auth-privacy-open' && AUTH) { AUTH.openPrivacy(); return; }
     if (act === 'auth-privacy-close' && AUTH) { AUTH.closePrivacy(); return; }
     if (act === 'auth-privacy-backdrop' && AUTH) { if (e.target === t) AUTH.closePrivacy(); return; }
+    if (act === 'auth-recover' && AUTH) {
+      var rcEl = document.getElementById('gate-email');
+      AUTH.recover(rcEl ? rcEl.value.trim() : (AUTH.ui.lastEmail || '')); return;
+    }
     if (act === 'auth-resend' && AUTH) {
       var emEl = document.getElementById('gate-email');
       var em = t.getAttribute('data-email') || (emEl ? emEl.value.trim() : '') || AUTH.ui.verifyEmail || AUTH.ui.lastEmail || '';
@@ -3889,7 +4089,7 @@
       AUTH.updateSurvey({ display_name: nm || null, age: ageN, gender: gd || null, affiliation_type: af || null, school_id: sp.school_id || null, school_name: sp.school_name || null, organization_name: sp.school_name || null, survey_consent: !!(nm || ag || gd || af || sp.school_id) }).then(function () { ui.accountModal = null; syncNursingTargets(); rerender(); });
       return;
     }
-    /* ── v6.0 간호학과 이수시간 · 기준 (#/hours) ── */
+    /* ── v1.0.0 간호학과 이수시간 · 기준 (#/hours) ── */
     if (act === 'hours-school-save' && AUTH) {
       var hsp = AUTH.readSchoolPicker('hours');
       ui.hoursMsg = '';
@@ -3944,7 +4144,7 @@
 
     /* 랜덤 OSCE 모의시험 */
     if (act === 'osce-start-skill' && r.view === 'osce') { osceStartSkill(+t.getAttribute('data-id')); render(); window.scrollTo(0, 0); return; }
-    if (act === 'osce-random' && r.view === 'osce') { osceStartSkill(ALL[Math.floor(Math.random() * ALL.length)].id); render(); window.scrollTo(0, 0); return; }
+    if (act === 'osce-random' && r.view === 'osce') { var osPool = ALL.filter(function (sk) { return !OS || OS.countForSkill(sk.id) > 0; }); osceStartSkill(osPool[Math.floor(Math.random() * osPool.length)].id); render(); window.scrollTo(0, 0); return; }
     if (act === 'osce-begin' && osce) { osceBeginSim(); return; }
     if (act === 'osce-chart' && osce) { osce.chartOpen = true; render(); return; }
     if (act === 'osce-chart-close' && osce) { osce.chartOpen = false; render(); return; }
@@ -4578,14 +4778,63 @@
     if (form.id === 'gate-signup-form') {
       e.preventDefault();
       var d = AUTH.readSignupForm();
-      if (!d.ok) { AUTH.ui.error = d.error; AUTH.ui.busy = false; render(); return; }
+      if (!d.ok) {
+        /* 입력값(비밀번호 포함)을 지우지 않도록 폼 전체를 다시 그리지 않고 오류 안내만 즉시 교체 */
+        AUTH.ui.error = d.error; AUTH.ui.busy = false;
+        var errNote = form.parentNode ? form.parentNode.querySelector('.gate-note.err') : null;
+        if (!errNote) {
+          errNote = document.createElement('p'); errNote.className = 'gate-note err'; errNote.setAttribute('role', 'alert');
+          if (form.parentNode) form.parentNode.insertBefore(errNote, form);
+        }
+        errNote.textContent = d.error;
+        return;
+      }
       AUTH.ui.lastEmail = d.email;
       AUTH.signUp(d.email, d.password, d.meta).then(function (res) { lastKey = ''; render(); if (res && res.ok) window.scrollTo(0, 0); });
       return;
     }
   });
 
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'gate-consent-optional' && AUTH) {
+      var onOpt = !!e.target.checked;
+      var fields = document.getElementById('gate-opt-fields');
+      if (fields) {
+        fields.hidden = !onOpt;
+        ['gate-name', 'gate-age', 'gate-gender', 'gate-affiliation'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          if (onOpt) { el.disabled = false; el.setAttribute('required', 'required'); }
+          else { el.disabled = true; el.removeAttribute('required'); }
+        });
+      }
+      var optMsg = document.getElementById('gate-opt-msg');
+      if (optMsg) optMsg.textContent = onOpt ? '선택 정보에 동의하셨어요. 아래 항목을 모두 입력해 주세요. (필수)' : '체크하면 아래 선택 정보 입력칸이 열리고, 열린 항목은 모두 필수 입력이에요. 체크하지 않으면 입력 없이 가입할 수 있어요.';
+      var optNote2 = document.getElementById('gate-opt-note2'); if (optNote2) optNote2.hidden = !onOpt;
+      if (AUTH.ui) { AUTH.ui.draft = AUTH.ui.draft || {}; AUTH.ui.draft.optional = onOpt; }
+    }
+  });
+
   document.addEventListener('input', function (e) {
+    /* v1.0.0 — 회원가입 비밀번호 확인 실시간 일치 피드백 */
+    if (e.target && (e.target.id === 'gate-password' || e.target.id === 'gate-password2')) {
+      var pw1 = document.getElementById('gate-password');
+      var pw2 = document.getElementById('gate-password2');
+      var pwMsg = document.getElementById('gate-pw2-msg');
+      if (pw1 && pw2 && pwMsg) {
+        var v1 = pw1.value || '', v2 = pw2.value || '';
+        if (v2 && v1 !== v2) {
+          pwMsg.hidden = false; pwMsg.className = 'gate-pw2-msg err'; pwMsg.textContent = '비밀번호가 일치하지 않습니다. 다시 확인해 주세요.';
+          pw2.setAttribute('aria-invalid', 'true');
+        } else if (v1 && v2 && v1 === v2) {
+          pwMsg.hidden = false; pwMsg.className = 'gate-pw2-msg ok'; pwMsg.textContent = '비밀번호가 일치합니다.';
+          pw2.removeAttribute('aria-invalid');
+        } else {
+          pwMsg.hidden = true; pwMsg.className = 'gate-pw2-msg'; pwMsg.textContent = '';
+          pw2.removeAttribute('aria-invalid');
+        }
+      }
+    }
     if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-school-search') && AUTH) {
       var sroot = e.target.closest('[data-school-root]');
       if (sroot) {
@@ -4698,6 +4947,13 @@
         badges: d.badges.filter(function (b) { return b.ok; }).map(function (b) { return b.id; }),
         rows: d.rows.map(function (r) { return { id: r.sk.id, grade: r.grade, best: r.best, passCount: r.passCount, bestTimeSec: r.bestTimeSec }; }) };
     },
+    tutorialInfo: function () {
+      var rv = route().view;
+      return { done: isTutorialDone(), view: rv, showing: !!(rv === 'tutorial' || (rv === 'home' && !isTutorialDone())), step: ui.tutStep || 0, totalSlides: TUT_SLIDES.length + 1, atGrades: (ui.tutStep || 0) >= TUT_SLIDES.length, gradeTab: ui.gradeTab, grade: ui.grade || 'all', grades: readGrades(), labels: GRADE_LABELS, visibleIds: filteredSkills().map(function (s) { return s.id; }) };
+    },
+    gradesInfo: function () { return { grades: readGrades(), gradeFilter: ui.grade || 'all', tab: ui.gradeTab, visibleIds: filteredSkills().map(function (s) { return s.id; }) }; },
+    extraInfo: function () { return { total: ALL.length, official: ALL.filter(function (s) { return !s.extra; }).length, extra: ALL.filter(function (s) { return s.extra; }).map(function (s) { return s.id; }) }; },
+    skillInfo: function (id) { var sk = BY_ID[id]; return sk ? { id: sk.id, name: sk.name, extra: !!sk.extra, steps: sk.steps.length, core: sk.steps.filter(function (x) { return x.core; }).length, cards: (sk.cards || []).length, hasLab: !!LAB[sk.id], hasScenario: !!(sk.scenario && sk.scenario.stages) } : null; },
     deviceInfo: function () { return { device: document.documentElement.dataset.device || detectDevice(), width: window.innerWidth, height: window.innerHeight }; },
     authInfo: function () {
       return AUTH ? { authed: AUTH.isAuthed(), email: (AUTH.sessionUser() || {}).email || null, profile: AUTH.profileData(), offline: !!AUTH.offline, persist: !!AUTH.persist, sessionPersist: AUTH.session ? !!AUTH.session.persist : null, hasRefresh: !!(AUTH.session && AUTH.session.refresh_token), avatarMsg: AUTH.ui.avatarMsg || '', avatarErr: AUTH.ui.avatarErr || '', ui: { mode: AUTH.ui.mode, error: AUTH.ui.error, notice: AUTH.ui.notice, showPrivacy: !!AUTH.ui.showPrivacy, verifyEmail: AUTH.ui.verifyEmail, autoLogin: AUTH.ui.autoLogin !== false } } : null;

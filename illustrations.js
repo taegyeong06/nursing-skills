@@ -1,4 +1,4 @@
-/* NurseMate — v3.0 일러스트레이션 라이브러리 (의존성 없음)
+/* NurseMate — v1.0.0 일러스트레이션 라이브러리 (의존성 없음)
    NS_ART.skillBadge(id)   술기 20종 컬러 의료 아이콘 (48×48)
    NS_ART.itemIcon(name)   물품 보관함 아이콘 (키워드 → 32×32 라인 아이콘)
    NS_ART.itemIconKey(name) 아이콘 키 이름
@@ -107,7 +107,44 @@
        '<path d="M18 17q0 8 4 14l2 10M30 17q0 8-2 13" fill="none" stroke="' + C.teal + '" stroke-width="3.4" stroke-linecap="round"/>' +
        '<path d="M8 27q16 8 32 0" fill="none" stroke="' + C.orange + '" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="4 5"/>',
     20: '<path d="M24 41S7 31 7 19a8.6 8.6 0 0117-4.4A8.6 8.6 0 0141 19q0 12-17 22z" fill="' + C.coral + '"/>' +
-       '<path d="M26 14l-9 13h7.4l-2 11 9.6-14h-7.4z" fill="' + C.yellow + '"/>'
+       '<path d="M26 14l-9 13h7.4l-2 11 9.6-14h-7.4z" fill="' + C.yellow + '"/>',
+    21: '<rect x="6" y="11" width="36" height="25" rx="5" fill="' + C.mint + '" stroke="' + C.teal + '" stroke-width="2.4"/>' +
+       '<path d="M10 24h7l3-7 4 13 3-6h11" fill="none" stroke="' + C.coral + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+       '<rect x="18" y="38" width="12" height="3.5" rx="1.8" fill="' + C.teal + '"/>',
+    22: '<rect x="12" y="8" width="18" height="32" rx="5" fill="#fff" stroke="' + C.teal + '" stroke-width="2.4"/>' +
+       '<rect x="16" y="13" width="10" height="8" rx="2" fill="' + C.mint + '"/>' +
+       '<path d="M18 29h6M18 33h4" stroke="' + C.teal + '" stroke-width="1.8" stroke-linecap="round"/>' +
+       '<path d="M37 17c3.4 5.2 5.2 7.6 5.2 9.8a5.2 5.2 0 01-10.4 0c0-2.2 1.8-4.6 5.2-9.8z" fill="' + C.coral + '"/>',
+    23: '<g transform="rotate(-40 24 24)"><rect x="6" y="17" width="36" height="14" rx="7" fill="' + C.cream + '" stroke="' + C.orange + '" stroke-width="2.4"/>' +
+       '<rect x="19" y="19.5" width="10" height="9" rx="2" fill="' + C.orange + '" opacity=".45"/></g>' +
+       '<path d="M24 20v8M20 24h8" stroke="' + C.coral + '" stroke-width="2.6" stroke-linecap="round"/>',
+    24: '<path d="M14 8v15q0 13 12 17" fill="none" stroke="' + C.blue + '" stroke-width="3.2" stroke-linecap="round"/>' +
+       '<path d="M8 9h11" stroke="' + C.teal + '" stroke-width="3" stroke-linecap="round"/>' +
+       '<path d="M16 30q8-5 16 0-2 12-8 12t-8-12z" fill="' + C.cream + '" stroke="' + C.orange + '" stroke-width="2.2"/>' +
+       '<circle cx="24" cy="37" r="2.4" fill="' + C.orange + '"/>',
+    25: '<rect x="13" y="7" width="22" height="34" rx="8" fill="' + C.mint + '" stroke="' + C.teal + '" stroke-width="2.4"/>' +
+       '<path d="M20 7v11q0 4 4 4t4-4V7" fill="none" stroke="' + C.blue + '" stroke-width="2.4" stroke-linecap="round"/>' +
+       '<rect x="18" y="26" width="12" height="10" rx="3" fill="#fff" stroke="' + C.coral + '" stroke-width="2.2"/>' +
+       '<path d="M39 22h4v8h-4z" fill="' + C.yellow + '"/>',
+    26: '<rect x="8" y="18" width="18" height="22" rx="4" fill="' + C.mint + '" stroke="' + C.teal + '" stroke-width="2.4"/>' +
+       '<path d="M8 26h18" stroke="' + C.teal + '" stroke-width="2"/>' +
+       '<path d="M26 13q8 0 8 9v4" fill="none" stroke="' + C.blue + '" stroke-width="2.8" stroke-linecap="round"/>' +
+       '<circle cx="34" cy="10" r="2.4" fill="' + C.sky + '"/><circle cx="30" cy="6" r="1.8" fill="' + C.sky + '"/>' +
+       '<circle cx="17" cy="33" r="2.2" fill="' + C.coral + '"/>',
+    27: '<path d="M24 38S9 29 9 19a7.4 7.4 0 0114.4-2.4A7.4 7.4 0 0139 19q0 10-15 19z" fill="#FFE1E6" stroke="' + C.coral + '" stroke-width="2.4"/>' +
+       '<path d="M18 24h4l2-4 3 8 2-4h2" fill="none" stroke="' + C.teal + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+       '<path d="M38 30q5 3 4 9" fill="none" stroke="' + C.blue + '" stroke-width="2.4" stroke-linecap="round"/>',
+    28: '<circle cx="24" cy="18" r="10" fill="' + C.cream + '" stroke="' + C.orange + '" stroke-width="2.4"/>' +
+       '<path d="M18 15q3-2 5 0M25 15q2-2 5 0M21 22q3 2 6 0" fill="none" stroke="' + C.orange + '" stroke-width="2" stroke-linecap="round"/>' +
+       '<path d="M14 30q10-4 20 0l3 10q-13 5-26 0z" fill="' + C.mint + '" stroke="' + C.teal + '" stroke-width="2.4"/>' +
+       '<circle cx="24" cy="35" r="2.4" fill="' + C.teal + '"/>',
+    29: '<path d="M24 40S10 32 10 22a7 7 0 0114-2.2A7 7 0 0138 22q0 10-14 18z" fill="' + C.coral + '"/>' +
+       '<path d="M26 13l-8 12h6.4l-2 10 8.6-13h-6.4z" fill="' + C.yellow + '"/>' +
+       '<path d="M6 12l4 2M42 12l-4 2M7 8l3 2M41 8l-3 2" stroke="' + C.orange + '" stroke-width="2.2" stroke-linecap="round"/>',
+    30: '<path d="M8 30q10-8 22-4l10-6q3 2 1 5l-8 5q2 8-7 11-11 3-18-3z" fill="' + C.skin + '" stroke="' + C.skinLine + '" stroke-width="2"/>' +
+       '<g transform="rotate(18 30 13)"><rect x="27" y="4" width="7" height="12" rx="2" fill="' + C.blue + '"/>' +
+       '<rect x="31" y="4" width="6" height="13" rx="2" fill="#fff" stroke="' + C.sky + '" stroke-width="2"/></g>' +
+       '<path d="M12 35q8 4 16 1" fill="none" stroke="' + C.teal + '" stroke-width="2.2" stroke-linecap="round"/>'
   };
 
   function skillBadge(id) {
