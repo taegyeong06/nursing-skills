@@ -151,14 +151,14 @@
 
   /* ───────── 상단(PC) · 하단(모바일) 3탭 내비게이션 ───────── */
   function tabbarHTML(active) {
-    var items = [['skills', '#/', '술기'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
+    var items = [['skills', '#/', '홈'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
     return items.map(function (it) {
       var on = active === it[0];
       return '<a class="tb-item' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + ART.tabIcon(it[0]) + '<span>' + it[2] + '</span></a>';
     }).join('');
   }
   function topNavHTML(active) {
-    var items = [['skills', '#/', '술기'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
+    var items = [['skills', '#/', '홈'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
     return '<nav class="topnav" aria-label="주요 메뉴">' +
       '<a class="tn-brand" href="#/"><img class="tn-logo" src="assets/logo-64.png" alt="" width="28" height="28">NurseMate</a>' +
       '<div class="tn-links">' + items.map(function (it) {
@@ -219,6 +219,8 @@
     termsFilter: 'due',
     termsReveal: false,
     termsDraft: '',
+    termsAddOpen: false,
+    termsAddMsg: '',
     memoEdit: null,
     lpnTab: (function () { try { return sessionStorage.getItem('ns.lpnTab') || 'guide'; } catch (e) { return 'guide'; } })(),
     lpnSubject: (function () { try { return sessionStorage.getItem('ns.lpnSubject') || 'basic'; } catch (e) { return 'basic'; } })(),
@@ -302,7 +304,7 @@
   }
   var TUT_SLIDES = [
     { img: 'assets/tutorial/home.webp', alt: 'NurseMate 홈 화면', kick: '01 · 홈', title: '오늘의 연습은 홈에서 시작해요',
-      desc: '홈 상단의 학년별 퀵바에서 내가 정리한 술기만 골라 보고, 검색·즐겨찾기·난이도 필터로 원하는 술기를 빠르게 찾아요.',
+      desc: '홈 상단의 학년별 퀵바에서 내가 정리한 술기만 골라 보고, 검색·즐겨찾기·난이도 필터로 원하는 술기를 빠르게 찾아요. 맨 위 3탭에서 간호사 국시·간호조무사 국시로 바로 이동해요.',
       pts: ['전체 | 1학년 | 2학년 | 3학년 | 4학년 — 내 진도만 모아 보기', '공식 핵심기본간호술 20종과 3·4학년 확장 임상 술기 10종', '카드를 누르면 체크리스트·타이머·암기 3가지 모드'] },
     { img: 'assets/tutorial/checklist.webp', alt: '체크리스트 화면', kick: '02 · 체크리스트', title: '단계별 체크리스트와 순서 맞추기',
       desc: '실제 프로토콜 단계를 하나씩 체크하며 익혀요. 핵심(필수) 항목은 표시되어 있고, 틀린 부분은 바로 해설을 볼 수 있어요.',
@@ -310,14 +312,14 @@
     { img: 'assets/tutorial/timer.webp', alt: '실기 타이머 화면', kick: '03 · 타이머', title: '실기 타이머와 감독관 채점',
       desc: '제한 시간 카운트다운 안에서 수행·감점을 기록하고, 감독관 채점(2인 1조) 모드로 친구와 서로 평가해 볼 수 있어요.',
       pts: ['시작·일시정지·계속·리셋과 1분 미만 경고', '수행 / −1 감점 / 핵심 누락(실격) 과 무균술 위반 −2점', '최종 평가표와 합격 여부(80점 이상) 자동 계산'] },
-    { img: 'assets/tutorial/lab.webp', alt: '그래픽 실습 화면', kick: '04 · 그래픽 실습', title: '손으로 직접 하는 그래픽 실습',
-      desc: '실전 모의시험에 들어가면 물품을 쟁반에 담고, 소독·각도·주입 속도·폐기물 분리까지 그림 위에서 직접 조작하며 연습해요.',
-      pts: ['물품 준비 트레이와 처방(투약카드) 확인', '손위생 HUD와 확장 임상 술기 실습 퀴즈', '그래픽 실습은 랜덤 OSCE 실전 모의시험에 포함'] },
-    { img: 'assets/tutorial/osce.webp', alt: '실전 모의시험 화면', kick: '05 · 랜덤 OSCE', title: '실전 모의시험 — 매번 다른 환자',
-      desc: '술기를 고르면 환자 이름·나이·성별·바이탈·처방 수치·돌발 상황이 매번 달라지는 실전 모의시험으로 연습해요.',
-      pts: ['공식 20종 × 10가지 임상 상황 = 200개 랜덤 케이스', '병실 그래픽·실시간 생체징후 모니터·EMR 차트', '돌발 상황 대응까지 채점해 80점 합격 성적표'] },
+    { img: 'assets/tutorial/rn.webp', alt: '간호사 국시 화면', kick: '04 · 간호사 국시', title: '간호사 국시 — 가이드·연습·모의고사',
+      desc: '간호사 국시 탭에서는 제67회 기준 8과목 시험 가이드와 과목별 연습, 실전 모의고사, 오답노트를 한 번에 준비해요. 탭 상단에서 이수시간 · 졸업기준 트래커로도 바로 갈 수 있어요.',
+      pts: ['8과목 · 295문항 · 270분 가이드와 과목별 과락선(40%)', '과목별 연습 100문항 — 즉시 해설 · 오답노트 자동 저장', '실전 모의고사 50문항 · 295점 환산 합격 판정'] },
+    { img: 'assets/tutorial/osce.webp', alt: '실전 모의시험 화면', kick: '05 · OSCE 실전 모의시험', title: '실전 모의시험 — 매번 다른 환자',
+      desc: '술기를 고르면 환자 이름·나이·성별·바이탈·처방 수치·돌발 상황이 매번 달라지는 실전 모의시험으로 연습해요. 병실 그래픽 위에서 물품 준비·손위생·투약·폐기물 분리까지 직접 조작하는 그래픽 실습도 함께 진행돼요.',
+      pts: ['공식 20종 × 10가지 임상 상황 = 200개 랜덤 케이스', '그래픽 실습 — 물품 쟁반·손위생 HUD·투약·폐기물 분리', '돌발 상황 대응까지 채점해 80점 합격 성적표'] },
     { img: 'assets/tutorial/hours.webp', alt: '간호학과 이수시간 화면', kick: '06 · 이수시간', title: '이수시간 · 졸업기준 트래커',
-      desc: '임상실습·봉사시간을 날짜별로 기록하면 자동으로 합산되어 내 학교 목표 기준과 비교해 보여 줘요.',
+      desc: '간호사 국시 탭 상단의 [이수시간 · 졸업기준] 버튼이나 기록 > 내 계정에서 열 수 있어요. 임상실습·봉사시간을 날짜별로 기록하면 자동으로 합산되어 내 학교 목표 기준과 비교해 보여 줘요.',
       pts: ['학교 기준 자동 반영 · 기타 학교는 직접 설정', '임상실습 8개 영역 · 봉사시간 게이지', '기록은 로그인 계정과 자동 동기화'] },
     { img: 'assets/tutorial/lpn.webp', alt: '간호조무사 국시 화면', kick: '07 · 간호조무사 국시', title: '간호조무사 국가시험 준비',
       desc: '시험 가이드, 날짜별 이수시간(이론·병원급 실습·일반 실습) 자동 합산, 과목별 문제은행과 105문항 실전 모의고사까지 한 번에 준비해요.',
@@ -649,7 +651,7 @@
     return '<article class="skill-card' + (sk.extra ? ' extra' : '') + '" data-act="open" data-id="' + sk.id + '" role="button" tabindex="0" aria-label="' + esc(sk.name) + ' 열기">' +
       '<div class="badge b' + ((sk.id - 1) % 6) + '" aria-hidden="true">' + ART.skillBadge(sk.id) + '</div>' +
       '<div class="body">' +
-        '<div class="card-top"><span class="num' + (sk.extra ? ' extra' : '') + '">' + (sk.extra ? '확장' : pad2(sk.id)) + '</span><span class="meta-txt">' + (sk.extra ? '확장 · ' : '') + sk.difficulty + ' · ' + sk.minutes + '분 · ' + sk.steps.length + '단계</span></div>' +
+        '<div class="card-top"><span class="num' + (sk.extra ? ' extra' : '') + '">' + (sk.extra ? '확장' : pad2(sk.id)) + '</span><span class="meta-txt">' + sk.difficulty + ' · ' + sk.minutes + '분 · ' + sk.steps.length + '단계</span></div>' +
         '<h3>' + esc(sk.name) + '</h3>' +
         '<div class="bar"><i style="width:' + st.pct + '%"></i></div>' +
         '<div class="sub">' + esc(sub) + '</div>' +
@@ -758,9 +760,6 @@
     var filters = [['all', '전체'], ['fav', '★ 즐겨찾기'], ['하', '난이도 하'], ['중', '난이도 중'], ['상', '난이도 상']];
     var prof = currentProfile();
     var uname = (prof.display_name || '').trim() || '학습자';
-    var tgt = effectiveTargets();
-    var sname = (AUTH && AUTH.schoolLabel) ? AUTH.schoolLabel(prof) : '';
-    var hoursSub = (sname ? sname + ' · ' : '전국 공통 · ') + '임상 ' + tgt.clinical + 'h · 봉사 ' + tgt.volunteer + 'h · 핵심술기 ' + tgt.coreSkillPass + '점';
     var html = '' +
       topNavHTML('skills') +
       '<div class="page home">' +
@@ -790,8 +789,6 @@
           '</div>' +
           '<span class="hero-art"><img class="hero-img" src="assets/hero.webp" alt="환자를 돌보는 간호사 일러스트" width="960" height="540" loading="eager"></span>' +
         '</section>' +
-        '<a class="lpn-entry" href="#/lpn" id="lpn-entry"><span class="lpn-entry-ic" aria-hidden="true">🩺</span><span class="lpn-entry-tx"><b>간호조무사 국가시험 준비</b><span>시험 가이드 · 이수시간 트래커 · 105문항 실전 모의고사</span></span><span class="lpn-entry-go" aria-hidden="true">→</span></a>' +
-        '<a class="lpn-entry hours-entry" href="#/hours" id="hours-entry"><span class="lpn-entry-ic" aria-hidden="true">🎓</span><span class="lpn-entry-tx"><b>간호학과 이수시간 · 졸업기준</b><span id="hours-entry-sub">' + esc(hoursSub) + '</span></span><span class="lpn-entry-go" aria-hidden="true">→</span></a>' +
         '<div class="search-row">' +
           '<label class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
             '<input id="skill-search" type="search" inputmode="search" placeholder="술기 이름 검색 (예: 도뇨, 투약, 흡인)" value="' + esc(ui.q) + '" aria-label="술기 검색">' +
@@ -1938,7 +1935,7 @@
     var mastered = all.filter(function (c) { return srs[c.id] && srs[c.id].box >= 3; }).length;
     var customN = all.filter(function (c) { return c.custom; }).length;
     var streak = streakDays();
-    var chips = [['due', '오늘 복습 ' + dueAll.length], ['basic', '기본 덱 ' + (all.length - customN)], ['custom', '내 카드 ' + customN]].map(function (f) {
+    var chips = [['due', '오늘 복습'], ['basic', '기본 덱 ' + (all.length - customN)], ['custom', '내 카드 ' + customN]].map(function (f) {
       return '<button class="chip' + (filter === f[0] ? ' picked' : '') + '" data-act="terms-filter" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
     }).join('');
 
@@ -1964,7 +1961,7 @@
       html += '<div class="card term-card" id="term-card">' +
         '<div class="term-top"><span class="tag">' + esc(c.c || '기본') + '</span>' +
           '<span class="tag ' + (isNew ? 'warn' : 'key') + '">' + (isNew ? '새 카드' : '복습 · 박스 ' + (box + 1)) + '</span>' +
-          '<span class="term-left">남은 카드 ' + queue.length + '장</span></div>' +
+          '</div>' +
         '<div class="term-q" lang="ko">' + esc(c.t) + '</div>' +
         (!ui.termsReveal
           ? '<button class="btn primary block" data-act="terms-reveal">뜻 보기</button>'
@@ -1994,13 +1991,14 @@
         '</div>';
       }).join('') + '</div></details>';
 
-    html += '<div class="card terms-add-card" style="margin-top:12px">' +
-      '<div class="hd"><h3>내 카드 추가</h3><span class="small muted">내 카드 ' + customN + '장</span></div>' +
+    html += '<details class="card terms-add-card" id="terms-add-card" style="margin-top:12px"' + (ui.termsAddOpen ? ' open' : '') + '>' +
+      '<summary class="terms-add-sum"><h3>➕ 내 카드 추가</h3><span class="small muted">내 카드 ' + customN + '장</span></summary>' +
+      '<div class="terms-add-body">' +
       '<p class="small muted" style="margin-top:4px">한 줄에 하나씩 <b>용어 - 뜻</b> 형식으로 적어 주세요. 여러 개를 한 번에 붙여넣을 수 있어요.</p>' +
       '<textarea id="terms-add" class="terms-add" rows="3" placeholder="예: 무기폐 - 폐포에 공기가 없어 쪼그라든 상태">' + esc(ui.termsDraft) + '</textarea>' +
       '<div class="quiz-actions" style="margin-top:8px"><button class="btn primary sm" data-act="terms-add">카드 추가</button></div>' +
       '<p class="small muted" id="terms-add-state" style="margin-top:6px" role="status">' + esc(ui.termsAddMsg || '추가한 카드는 이 기기에 저장돼요.') + '</p>' +
-    '</div>';
+      '</div></details>';
 
     html += '<details class="footnote" style="margin-top:12px"><summary>망각곡선 간격 반복이란?</summary><div class="body">' +
       '<p>외운 것은 시간이 지나면 망각곡선처럼 점점 잊혀요. 잊을 때쯤 다시 떠올리면 더 천천히 잊게 됩니다.</p>' +
@@ -2012,6 +2010,10 @@
   }
 
   /* ───────── ⑥ 내 실습 기록 · 랭킹 대시보드 ───────── */
+  var BADGE_CATS = [
+    ['start', '시작 · 합격'], ['core', '핵심기본간호술'], ['extra', '확장 임상 술기'], ['osce', 'OSCE 모의시험'],
+    ['rn', '간호사 국시'], ['lpn', '간호조무사 국시'], ['hours', '이수시간 · 봉사'], ['terms', '단어장'], ['etc', '감독관 · 오디오 · 메모 · 학년 · 사진']
+  ];
   var GRADE_META = {
     master: { label: '👑 마스터', cls: 'g-master' },
     skilled: { label: '🥇 숙련', cls: 'g-skilled' },
@@ -2102,64 +2104,64 @@
     var avatarSet = !!(AUTH && AUTH.profileData && AUTH.profileData() && AUTH.profileData().avatar_url);
     var badges = [
       /* 시작·합격 */
-      { id: 'first', icon: '🌱', name: '첫 발걸음', desc: '첫 학습 활동을 시작했어요', ok: studied >= 1 },
-      { id: 'pass1', icon: '✅', name: '첫 합격', desc: '실기·모의 80점 이상 1회', ok: passTotal >= 1 || passedSkills >= 1 },
-      { id: 'perfect', icon: '💯', name: '만점 합격', desc: '100점 합격 1회', ok: perfect },
-      /* 핵심기본간호술 20종 완료・난이도 마스터 */
-      { id: 'core1', icon: '1️⃣', name: '공식 1종 완료', desc: '핵심기본간호술 1종 완료', ok: coreDone >= 1 },
-      { id: 'core3', icon: '🥉', name: '공식 3종 완료', desc: '핵심기본간호술 3종 완료', ok: coreDone >= 3 },
-      { id: 'core5', icon: '🎖', name: '공식 5종 완료', desc: '핵심기본간호술 5종 완료', ok: coreDone >= 5 },
-      { id: 'core10', icon: '🏅', name: '공식 10종 완료', desc: '핵심기본간호술 10종 완료', ok: coreDone >= 10 },
-      { id: 'core15', icon: '🥇', name: '공식 15종 완료', desc: '핵심기본간호술 15종 완료', ok: coreDone >= 15 },
-      { id: 'core20', icon: '👑', name: '공식 20종 완성', desc: '핵심기본간호술 20종 모두 완료', ok: coreDone >= 20 },
-      { id: 'diffLow', icon: '🟢', name: '난이도 하 마스터', desc: '난이도 하 공식 술기 모두 합격', ok: diffMastered('하') },
-      { id: 'diffMid', icon: '🟡', name: '난이도 중 마스터', desc: '난이도 중 공식 술기 모두 합격', ok: diffMastered('중') },
-      { id: 'diffHigh', icon: '🔴', name: '난이도 상 마스터', desc: '난이도 상 공식 술기 모두 합격', ok: diffMastered('상') },
+      { id: 'first', cat: 'start', icon: '🌱', name: '첫 발걸음', desc: '첫 학습 활동을 시작했어요', ok: studied >= 1 },
+      { id: 'pass1', cat: 'start', icon: '🎉', name: '첫 합격', desc: '실기·모의 80점 이상 1회', ok: passTotal >= 1 || passedSkills >= 1 },
+      { id: 'perfect', cat: 'start', icon: '💯', name: '만점 합격', desc: '100점 합격 1회', ok: perfect },
+      /* 핵심기본간호술 20종 완료·난이도 마스터 */
+      { id: 'core1', cat: 'core', icon: '1️⃣', name: '공식 1종 완료', desc: '핵심기본간호술 1종 완료', ok: coreDone >= 1 },
+      { id: 'core3', cat: 'core', icon: '🥉', name: '공식 3종 완료', desc: '핵심기본간호술 3종 완료', ok: coreDone >= 3 },
+      { id: 'core5', cat: 'core', icon: '🎖', name: '공식 5종 완료', desc: '핵심기본간호술 5종 완료', ok: coreDone >= 5 },
+      { id: 'core10', cat: 'core', icon: '🏅', name: '공식 10종 완료', desc: '핵심기본간호술 10종 완료', ok: coreDone >= 10 },
+      { id: 'core15', cat: 'core', icon: '🥈', name: '공식 15종 완료', desc: '핵심기본간호술 15종 완료', ok: coreDone >= 15 },
+      { id: 'core20', cat: 'core', icon: '👑', name: '공식 20종 완성', desc: '핵심기본간호술 20종 모두 완료', ok: coreDone >= 20 },
+      { id: 'diffLow', cat: 'core', icon: '🟢', name: '난이도 하 마스터', desc: '난이도 하 공식 술기 모두 합격', ok: diffMastered('하') },
+      { id: 'diffMid', cat: 'core', icon: '🟡', name: '난이도 중 마스터', desc: '난이도 중 공식 술기 모두 합격', ok: diffMastered('중') },
+      { id: 'diffHigh', cat: 'core', icon: '🔴', name: '난이도 상 마스터', desc: '난이도 상 공식 술기 모두 합격', ok: diffMastered('상') },
       /* 확장 임상 술기 */
-      { id: 'extra1', icon: '🧩', name: '확장 1종 완료', desc: '확장 임상 술기 1종 완료', ok: extraDone >= 1 },
-      { id: 'extra5', icon: '🧩', name: '확장 5종 완료', desc: '확장 임상 술기 5종 완료', ok: extraDone >= 5 },
-      { id: 'extra10', icon: '🧩', name: '확장 10종 완성', desc: '확장 임상 술기 10종 모두 완료', ok: extraDone >= 10 },
+      { id: 'extra1', cat: 'extra', icon: '🧩', name: '확장 1종 완료', desc: '확장 임상 술기 1종 완료', ok: extraDone >= 1 },
+      { id: 'extra5', cat: 'extra', icon: '🧰', name: '확장 5종 완료', desc: '확장 임상 술기 5종 완료', ok: extraDone >= 5 },
+      { id: 'extra10', cat: 'extra', icon: '🧪', name: '확장 10종 완성', desc: '확장 임상 술기 10종 모두 완료', ok: extraDone >= 10 },
       /* OSCE 모의시험 */
-      { id: 'oscFirst', icon: '🎲', name: 'OSCE 첫 응시', desc: '실전 모의시험 첫 응시', ok: oscRuns >= 1 },
-      { id: 'oscPass1', icon: '🥳', name: 'OSCE 첫 합격', desc: '실전 모의시험 80점 이상 첫 합격', ok: oscPass >= 1 },
-      { id: 'osc85', icon: '✨', name: 'OSCE 85점 돌파', desc: '실전 모의시험 85점 이상', ok: oscBest >= 85 },
-      { id: 'osc90', icon: '🌟', name: 'OSCE 90점 우수 합격', desc: '실전 모의시험 90점 이상', ok: oscBest >= 90 },
-      { id: 'osc95', icon: '💎', name: 'OSCE 95점', desc: '실전 모의시험 95점 이상', ok: oscBest >= 95 },
-      { id: 'osc100', icon: '🎯', name: 'OSCE 100점 만점', desc: '실전 모의시험 100점', ok: oscBest >= 100 },
-      { id: 'oscPass3', icon: '🔁', name: 'OSCE 3회 합격', desc: '실전 모의시험 누적 3회 합격', ok: oscPass >= 3 },
-      { id: 'oscPass5', icon: '🎟', name: 'OSCE 5회 합격', desc: '실전 모의시험 누적 5회 합격', ok: oscPass >= 5 },
-      { id: 'oscPass10', icon: '🏆', name: 'OSCE 10회 합격', desc: '실전 모의시험 누적 10회 합격', ok: oscPass >= 10 },
+      { id: 'oscFirst', cat: 'osce', icon: '🎲', name: 'OSCE 첫 응시', desc: '실전 모의시험 첫 응시', ok: oscRuns >= 1 },
+      { id: 'oscPass1', cat: 'osce', icon: '🥳', name: 'OSCE 첫 합격', desc: '실전 모의시험 80점 이상 첫 합격', ok: oscPass >= 1 },
+      { id: 'osc85', cat: 'osce', icon: '✨', name: 'OSCE 85점 돌파', desc: '실전 모의시험 85점 이상', ok: oscBest >= 85 },
+      { id: 'osc90', cat: 'osce', icon: '🌟', name: 'OSCE 90점 우수 합격', desc: '실전 모의시험 90점 이상', ok: oscBest >= 90 },
+      { id: 'osc95', cat: 'osce', icon: '💎', name: 'OSCE 95점', desc: '실전 모의시험 95점 이상', ok: oscBest >= 95 },
+      { id: 'osc100', cat: 'osce', icon: '🎯', name: 'OSCE 100점 만점', desc: '실전 모의시험 100점', ok: oscBest >= 100 },
+      { id: 'oscPass3', cat: 'osce', icon: '🔁', name: 'OSCE 3회 합격', desc: '실전 모의시험 누적 3회 합격', ok: oscPass >= 3 },
+      { id: 'oscPass5', cat: 'osce', icon: '🎟', name: 'OSCE 5회 합격', desc: '실전 모의시험 누적 5회 합격', ok: oscPass >= 5 },
+      { id: 'oscPass10', cat: 'osce', icon: '🏆', name: 'OSCE 10회 합격', desc: '실전 모의시험 누적 10회 합격', ok: oscPass >= 10 },
       /* 간호사 국시 */
-      { id: 'rnQ1', icon: '📖', name: 'RN 첫 문제', desc: '간호사 국시 문제 1개 풀이', ok: rnAns >= 1 },
-      { id: 'rnQ30', icon: '📗', name: 'RN 30문제', desc: '간호사 국시 누적 30문제', ok: rnAns >= 30 },
-      { id: 'rnQ60', icon: '📘', name: 'RN 60문제', desc: '간호사 국시 누적 60문제', ok: rnAns >= 60 },
-      { id: 'rnQ100', icon: '📚', name: 'RN 100문제', desc: '간호사 국시 누적 100문제', ok: rnAns >= 100 },
-      { id: 'rnMock1', icon: '📝', name: 'RN 모의고사 응시', desc: '간호사 국시 모의고사 첫 응시', ok: rnRuns >= 1 },
-      { id: 'rnPass', icon: '🎓', name: 'RN 모의고사 합격', desc: '과락 없이 합격선(60%) 돌파', ok: rnPassN >= 1 },
-      { id: 'rnReview', icon: '🔍', name: 'RN 오답 복습', desc: '간호사 국시 오답노트 복습 완료', ok: rnReview },
+      { id: 'rnQ1', cat: 'rn', icon: '📖', name: 'RN 첫 문제', desc: '간호사 국시 문제 1개 풀이', ok: rnAns >= 1 },
+      { id: 'rnQ30', cat: 'rn', icon: '📗', name: 'RN 30문제', desc: '간호사 국시 누적 30문제', ok: rnAns >= 30 },
+      { id: 'rnQ60', cat: 'rn', icon: '📘', name: 'RN 60문제', desc: '간호사 국시 누적 60문제', ok: rnAns >= 60 },
+      { id: 'rnQ100', cat: 'rn', icon: '📙', name: 'RN 100문제', desc: '간호사 국시 누적 100문제', ok: rnAns >= 100 },
+      { id: 'rnMock1', cat: 'rn', icon: '📋', name: 'RN 모의고사 응시', desc: '간호사 국시 모의고사 첫 응시', ok: rnRuns >= 1 },
+      { id: 'rnPass', cat: 'rn', icon: '🎓', name: 'RN 모의고사 합격', desc: '과락 없이 합격선(60%) 돌파', ok: rnPassN >= 1 },
+      { id: 'rnReview', cat: 'rn', icon: '🔍', name: 'RN 오답 복습', desc: '간호사 국시 오답노트 복습 완료', ok: rnReview },
       /* 간호조무사 국시 */
-      { id: 'lpnQ1', icon: '🩺', name: 'LPN 첫 문제', desc: '간호조무사 국시 문제 1개 풀이', ok: lpnAns >= 1 },
-      { id: 'lpnQ50', icon: '📗', name: 'LPN 50문제', desc: '간호조무사 국시 누적 50문제', ok: lpnAns >= 50 },
-      { id: 'lpnQ105', icon: '📚', name: 'LPN 105문제', desc: '간호조무사 국시 누적 105문제', ok: lpnAns >= 105 },
-      { id: 'lpnPass', icon: '🎓', name: 'LPN 모의고사 합격', desc: '간호조무사 국시 모의고사 합격', ok: lpnPassedN >= 1 },
-      { id: 'lpn1520', icon: '⏱', name: 'LPN 1,520시간 달성', desc: '이론 740h·실습 780h·병원급 400h 충족', ok: lpn1520Ok },
-      /* 이수시간・봉사 */
-      { id: 'clinicFirst', icon: '🏥', name: '임상실습 첫 기록', desc: '임상실습 시간 첫 기록', ok: readEntries('nursing.clinical').length >= 1 },
-      { id: 'clinic100', icon: '🏥', name: '임상실습 100h 돌파', desc: '임상실습 누적 100시간', ok: clinicTotal >= 100 },
-      { id: 'clinicGoal', icon: '✅', name: '임상실습 목표 달성', desc: '임상실습 목표 시간 100% 달성', ok: clinicTotal >= tgt.clinical },
-      { id: 'volGoal', icon: '🤲', name: '봉사시간 목표 달성', desc: '봉사시간 목표 100% 달성', ok: volTotal >= tgt.volunteer },
+      { id: 'lpnQ1', cat: 'lpn', icon: '🩺', name: 'LPN 첫 문제', desc: '간호조무사 국시 문제 1개 풀이', ok: lpnAns >= 1 },
+      { id: 'lpnQ50', cat: 'lpn', icon: '📔', name: 'LPN 50문제', desc: '간호조무사 국시 누적 50문제', ok: lpnAns >= 50 },
+      { id: 'lpnQ105', cat: 'lpn', icon: '📚', name: 'LPN 105문제', desc: '간호조무사 국시 누적 105문제', ok: lpnAns >= 105 },
+      { id: 'lpnPass', cat: 'lpn', icon: '🎊', name: 'LPN 모의고사 합격', desc: '간호조무사 국시 모의고사 합격', ok: lpnPassedN >= 1 },
+      { id: 'lpn1520', cat: 'lpn', icon: '⏱', name: 'LPN 1,520시간 달성', desc: '이론 740h·실습 780h·병원급 400h 충족', ok: lpn1520Ok },
+      /* 이수시간·봉사 */
+      { id: 'clinicFirst', cat: 'hours', icon: '🛏', name: '임상실습 첫 기록', desc: '임상실습 시간 첫 기록', ok: readEntries('nursing.clinical').length >= 1 },
+      { id: 'clinic100', cat: 'hours', icon: '🩹', name: '임상실습 100h 돌파', desc: '임상실습 누적 100시간', ok: clinicTotal >= 100 },
+      { id: 'clinicGoal', cat: 'hours', icon: '🚩', name: '임상실습 목표 달성', desc: '임상실습 목표 시간 100% 달성', ok: clinicTotal >= tgt.clinical },
+      { id: 'volGoal', cat: 'hours', icon: '🤲', name: '봉사시간 목표 달성', desc: '봉사시간 목표 100% 달성', ok: volTotal >= tgt.volunteer },
       /* 단어장 */
-      { id: 'terms10', icon: '📚', name: '용어 10개', desc: '의학용어 카드 10장 학습', ok: termsLearned >= 10 },
-      { id: 'terms80', icon: '🧠', name: '용어 80개', desc: '의학용어 카드 80장 학습', ok: termsLearned >= 80 },
-      /* 감독관・오디오・메모・학년・사진 */
-      { id: 'super1', icon: '🤝', name: '감독관 채점 1회', desc: '2인 1조 감독관 채점 기록', ok: supervisorCount >= 1 },
-      { id: 'super5', icon: '👥', name: '감독관 채점 5회', desc: '감독관 채점 5종 기록', ok: supervisorCount >= 5 },
-      { id: 'audio1', icon: '🔊', name: '환자 멘트 오디오 1회', desc: 'AI 음성으로 환자 멘트 1회 재생', ok: audioPlays >= 1 },
-      { id: 'audio5', icon: '🔊', name: '환자 멘트 오디오 5회', desc: 'AI 음성으로 환자 멘트 5회 재생', ok: audioPlays >= 5 },
-      { id: 'memo1', icon: '📝', name: '첫 메모', desc: '단계별 나만의 메모 1개', ok: memoTotal >= 1 },
-      { id: 'memo15', icon: '📝', name: '메모 15개', desc: '단계별 나만의 메모 15개', ok: memoTotal >= 15 },
-      { id: 'grades_done', icon: '🎓', name: '학년 진도 설정 완료', desc: '학년별 내 진도를 정리했어요', ok: gradesSet },
-      { id: 'avatar_done', icon: '🖼', name: '프로필 사진 완성', desc: '프로필 사진을 등록했어요', ok: avatarSet }
+      { id: 'terms10', cat: 'terms', icon: '🃏', name: '용어 10개', desc: '의학용어 카드 10장 학습', ok: termsLearned >= 10 },
+      { id: 'terms80', cat: 'terms', icon: '🧠', name: '용어 80개', desc: '의학용어 카드 80장 학습', ok: termsLearned >= 80 },
+      /* 감독관·오디오·메모·학년·사진 */
+      { id: 'super1', cat: 'etc', icon: '🤝', name: '감독관 채점 1회', desc: '2인 1조 감독관 채점 기록', ok: supervisorCount >= 1 },
+      { id: 'super5', cat: 'etc', icon: '👥', name: '감독관 채점 5회', desc: '감독관 채점 5종 기록', ok: supervisorCount >= 5 },
+      { id: 'audio1', cat: 'etc', icon: '🔉', name: '환자 멘트 오디오 1회', desc: 'AI 음성으로 환자 멘트 1회 재생', ok: audioPlays >= 1 },
+      { id: 'audio5', cat: 'etc', icon: '🔊', name: '환자 멘트 오디오 5회', desc: 'AI 음성으로 환자 멘트 5회 재생', ok: audioPlays >= 5 },
+      { id: 'memo1', cat: 'etc', icon: '📝', name: '첫 메모', desc: '단계별 나만의 메모 1개', ok: memoTotal >= 1 },
+      { id: 'memo15', cat: 'etc', icon: '📑', name: '메모 15개', desc: '단계별 나만의 메모 15개', ok: memoTotal >= 15 },
+      { id: 'grades_done', cat: 'etc', icon: '🗺', name: '학년 진도 설정 완료', desc: '학년별 내 진도를 정리했어요', ok: gradesSet },
+      { id: 'avatar_done', cat: 'etc', icon: '🖼', name: '프로필 사진 완성', desc: '프로필 사진을 등록했어요', ok: avatarSet }
     ];
     return { rows: rows, studied: studied, passedSkills: passedSkills, masterCount: masterCount, avgBest: avgBest, passTotal: passTotal, perfect: perfect, supervisor: supervisor, supervisorCount: supervisorCount, labDone: labDone, streak: streak, dayCount: studyDayCount(), termsLearned: termsLearned, termsMastered: termsMastered, overall: overall, badges: badges, badgeCount: badges.filter(function (b) { return b.ok; }).length };
   }
@@ -2190,8 +2192,15 @@
         (function () {
           var shown = d.badges.filter(function (b) { return ui.badgeView === 'all' || b.ok; });
           if (!shown.length) return '<div class="badge-empty" id="badge-empty">아직 달성한 배지가 없어요. <b>전체 보기</b>에서 50종 배지를 확인하고 하나씩 달성해 보세요!</div>';
-          return '<div class="badge-grid" id="badge-grid">' + shown.map(function (b) {
-            return '<div class="badge-item' + (b.ok ? ' on' : '') + '" data-badge="' + esc(b.id) + '" aria-label="' + esc(b.name) + (b.ok ? ' 획득' : ' 미획득') + '"><span class="bi" aria-hidden="true">' + b.icon + '</span><span class="bn">' + esc(b.name) + '</span><span class="bd">' + esc(b.desc) + '</span></div>';
+          return '<div class="badge-groups" id="badge-grid">' + BADGE_CATS.map(function (c) {
+            var list = shown.filter(function (b) { return b.cat === c[0]; });
+            if (!list.length) return '';
+            var okN = list.filter(function (b) { return b.ok; }).length;
+            return '<section class="badge-cat" data-badge-cat="' + c[0] + '">' +
+              '<div class="badge-cat-hd"><b>' + esc(c[1]) + '</b><span>' + okN + ' / ' + list.length + '</span></div>' +
+              '<div class="badge-grid">' + list.map(function (b) {
+                return '<div class="badge-item' + (b.ok ? ' on' : '') + '" data-badge="' + esc(b.id) + '" aria-label="' + esc(b.name) + (b.ok ? ' 획득' : ' 미획득') + '"><span class="bi" aria-hidden="true">' + b.icon + '</span><span class="bn">' + esc(b.name) + '</span><span class="bd">' + esc(b.desc) + '</span></div>';
+              }).join('') + '</div></section>';
           }).join('') + '</div>';
         })() +
       '</div>' +
@@ -2279,34 +2288,22 @@
     var curId = p.school_id || '';
     var curName = p.school_id === 'other' ? (p.school_name || '') : (s ? s.name : '');
     var crit = readCriteria();
-    var note;
-    if (s) {
-      note = '공식 기준: 임상실습 ' + (s.clinicalHours != null ? s.clinicalHours + 'h' : '미확인 → 전국 공통 1,000h') + ' · 봉사 ' + (s.volunteerHours != null ? s.volunteerHours + 'h' : '미확인 → 전국 공통 40h') + (s.coreSkillRule ? ' · 핵심술기: ' + s.coreSkillRule : '');
-    } else if (p.school_id === 'other') {
-      note = '기타(직접 입력) 학교: ' + (p.school_name || '이름 미입력') + ' — 아래 목표 기준을 직접 입력해 저장할 수 있어요.';
-    } else {
-      note = '학교 미선택 — 전국 공통 기준(임상실습 1,000h · 봉사 40h · 핵심술기 80점)을 적용 중이에요.';
-    }
     var srcLabel = t.source === 'custom' ? '직접 설정 기준' : (t.source === 'school' ? '학교 기준 적용' : '전국 공통 기준');
-    var schoolNow = s ? s.name : (p.school_id === 'other' ? (p.school_name || '기타 (직접 입력)') : '학교 미선택');
+    var who = s ? s.name : (p.school_id === 'other' ? (p.school_name || '기타 (직접 입력)') : '학교 미선택');
+    var tgtLine = '임상실습 ' + fmtHours(t.clinical) + ' · 봉사 ' + fmtHours(t.volunteer) + ' · 핵심술기 ' + t.coreSkillPass + '점';
     return '<section class="card hours-card" id="hours-school-card">' +
       '<div class="hd"><h3>🏫 우리 학교 기준</h3><span class="tag ' + (t.source === 'custom' ? 'warn' : 'key') + '" id="hours-target-source">' + srcLabel + '</span></div>' +
-      '<p class="hours-school-now" id="hours-school-name">' + esc(schoolNow) + '</p>' +
-      '<p class="lpn-lead" id="hours-school-note">' + esc(note) + '</p>' +
-      (AUTH && AUTH.schoolPickerHTML ? AUTH.schoolPickerHTML('hours', { id: curId, name: curName }) : '') +
+      '<p class="hours-status" id="hours-status"><b id="hours-school-name">' + esc(who) + '</b><span class="hours-status-t" id="hours-school-note">' + esc(tgtLine) + '</span></p>' +
+      (AUTH && AUTH.schoolPickerHTML ? AUTH.schoolPickerHTML('hours', { id: curId, name: curName }, { emptyText: '학교를 검색해 선택하세요' }) : '') +
       '<div class="hours-school-actions">' +
         '<button class="btn primary sm" data-act="hours-school-save" id="hours-school-save">이 학교로 저장</button>' +
         (s && s.sourceUrl ? '<a class="btn sm" href="' + esc(s.sourceUrl) + '" target="_blank" rel="noopener" id="hours-school-source">학교 기준 출처</a>' : '') +
       '</div>' +
-      (s ? '<div class="hours-targets">' +
-        '<div><span class="k">임상실습 목표</span><b>' + esc(fmtHours(t.clinical)) + '</b></div>' +
-        '<div><span class="k">봉사시간 목표</span><b>' + esc(fmtHours(t.volunteer)) + '</b></div>' +
-        '<div><span class="k">핵심술기 기준</span><b>' + esc(t.coreSkillPass) + '점</b></div>' +
-      '</div>' : '') +
       (s && s.gradExamRule ? '<details class="hours-grad"><summary>졸업 · 인증 기준 자세히 보기</summary><div class="body"><p>' + esc(s.gradExamRule) + '</p>' + (s.totalCredits ? '<p class="small muted">졸업학점: ' + esc(s.totalCredits) + '학점</p>' : '') + '<p class="small muted">근거: ' + esc(s.sourceYear || '') + '</p></div></details>' : '') +
-      '<div class="hours-criteria" id="hours-criteria">' +
-        '<h4 class="lpn-sub">✏️ 내 목표 기준 직접 입력</h4>' +
-        '<p class="small muted">기타(직접 입력) 학교이거나 학교별 기준과 다르게 설정하고 싶다면 아래 목표를 직접 적어 저장하세요.</p>' +
+      ((!s || crit) ? '<details class="hours-criteria" id="hours-criteria"' + (crit ? ' open' : '') + '>' +
+        '<summary class="hours-crit-sum">' + (s && crit ? '내 목표 기준 직접 입력 (적용 중)' : '학교가 목록에 없어요 (직접 입력)') + '</summary>' +
+        '<div class="hours-crit-body">' +
+        '<p class="small muted">학교별 기준과 다르게 설정하고 싶다면 아래 목표를 직접 적어 저장하세요.</p>' +
         '<div class="criteria-grid">' +
           '<label class="gate-field"><span>임상실습 목표 (시간)</span><input id="crit-clinical" type="number" inputmode="decimal" min="1" max="5000" step="1" value="' + esc(t.clinical) + '"></label>' +
           '<label class="gate-field"><span>봉사시간 목표 (시간)</span><input id="crit-volunteer" type="number" inputmode="decimal" min="1" max="2000" step="1" value="' + esc(t.volunteer) + '"></label>' +
@@ -2314,8 +2311,8 @@
         '</div>' +
         '<div class="lpn-actions"><button class="btn sm primary" data-act="hours-criteria-save" id="hours-criteria-save">기준 저장</button>' +
           (crit ? '<button class="btn sm ghost" data-act="hours-criteria-reset" id="hours-criteria-reset">학교 · 공통 기준으로 되돌리기</button>' : '') + '</div>' +
-        '<p class="small muted" id="hours-criteria-note">' + (crit ? '지금은 직접 입력한 기준을 적용 중이에요.' : '지금은 ' + (t.source === 'school' ? '선택한 학교의 기준' : '전국 공통 기준') + '을 적용 중이에요.') + '</p>' +
-      '</div>' +
+        '</div>' +
+      '</details>' : '') +
     '</section>';
   }
 
@@ -2333,8 +2330,8 @@
       return trackEntryRow({ id: e.id, date: e.date, tag: e.area || '기본', hours: e.hours, main: e.org || '', memo: e.memo || '', delAct: 'hours-del-clinical' });
     }).join('') : '<p class="track-empty small muted">아직 임상실습 기록이 없어요. 날짜 · 실습 영역 · 기관명 · 시간을 기록하면 자동으로 합산됩니다.</p>';
     return '<section class="card hours-card" id="clinical-tracker">' +
-      '<div class="hd"><h3>🏥 임상실습 시간 트래커</h3><span class="tag key" id="clinical-tag">' + esc(fmtHours(total)) + ' / ' + esc(fmtHours(t.clinical)) + '</span></div>' +
-      '<div class="hour-list">' + hourGaugeHTML('clinical', '임상실습 누계', total, t.clinical, '목표: ' + esc(fmtHours(t.clinical)) + ' (' + (t.source === 'custom' ? '직접 설정' : t.source === 'school' ? '학교 기준' : '전국 공통') + ')') + '</div>' +
+      '<div class="hd"><h3>🏥 임상실습 시간 트래커</h3></div>' +
+      '<div class="hour-list">' + hourGaugeHTML('clinical', '임상실습 누계', total, t.clinical) + '</div>' +
       '<div class="area-chips" aria-label="실습 영역별 시간">' + areaChips + '</div>' +
       '<div class="track-add" id="clinical-form">' +
         '<h4 class="lpn-sub">➕ 임상실습 기록 추가</h4>' +
@@ -2359,8 +2356,8 @@
       return trackEntryRow({ id: e.id, date: e.date, tag: '봉사', hours: e.hours, main: e.org || '', memo: e.memo || '', delAct: 'hours-del-volunteer' });
     }).join('') : '<p class="track-empty small muted">아직 봉사시간 기록이 없어요. 날짜 · 봉사기관/내용 · 시간을 기록하면 자동으로 합산됩니다.</p>';
     return '<section class="card hours-card" id="volunteer-tracker">' +
-      '<div class="hd"><h3>🤲 봉사시간 트래커</h3><span class="tag key" id="volunteer-tag">' + esc(fmtHours(total)) + ' / ' + esc(fmtHours(t.volunteer)) + '</span></div>' +
-      '<div class="hour-list">' + hourGaugeHTML('volunteer', '봉사시간 누계', total, t.volunteer, '목표: ' + esc(fmtHours(t.volunteer)) + ' (' + (t.source === 'custom' ? '직접 설정' : t.source === 'school' ? '학교 기준' : '전국 공통') + ')') + '</div>' +
+      '<div class="hd"><h3>🤲 봉사시간 트래커</h3></div>' +
+      '<div class="hour-list">' + hourGaugeHTML('volunteer', '봉사시간 누계', total, t.volunteer) + '</div>' +
       '<div class="track-add" id="volunteer-form">' +
         '<h4 class="lpn-sub">➕ 봉사시간 기록 추가</h4>' +
         '<div class="track-add-grid">' +
@@ -2375,7 +2372,7 @@
     '</section>';
   }
 
-  function hourGaugeHTML(id, label, val, target, note) {
+  function hourGaugeHTML(id, label, val, target) {
     var pct = target > 0 ? Math.min(100, Math.round(val / target * 100)) : 0;
     var remain = Math.round(Math.max(0, target - val) * 10) / 10;
     var ok = val >= target;
@@ -2383,7 +2380,6 @@
       '<div class="hour-top"><b>' + esc(label) + '</b><span class="hour-status' + (ok ? ' ok' : '') + '">' + (ok ? '✓ 충족' : '부족 ' + esc(fmtHours(remain))) + '</span></div>' +
       '<div class="hour-line"><span class="hour-num">' + esc(fmtHours(val)) + ' <small>/ ' + esc(fmtHours(target)) + '</small></span><span class="hour-pct">' + pct + '%</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      (note ? '<p class="small muted hour-note">' + note + '</p>' : '') +
     '</div>';
   }
 
@@ -2472,7 +2468,7 @@
       var remain = Math.round(Math.max(0, r.target - r.val) * 10) / 10;
       return '<div class="hour-row" data-hour-row="' + r.id + '" data-val="' + r.val + '" data-target="' + r.target + '">' +
         '<div class="hour-top"><b>' + r.label + '</b><span class="hour-status' + (r.ok ? ' ok' : '') + '">' + (r.ok ? '✓ 충족' : '부족 ' + fmtHours(remain)) + '</span></div>' +
-        '<div class="hour-line"><span class="hour-num">' + fmtHours(r.val) + ' <small>/ ' + r.target + '시간</small></span><span class="hour-pct">' + pct + '%</span></div>' +
+        '<div class="hour-line"><span class="hour-num">' + fmtHours(r.val) + ' <small>/ ' + Number(r.target).toLocaleString('en-US') + '시간</small></span><span class="hour-pct">' + pct + '%</span></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '</div>';
     }).join('');
@@ -2483,20 +2479,14 @@
     }).join('') : '<p class="track-empty small muted">아직 기록이 없어요. 날짜 · 구분 · 이수 시간을 입력해 추가하면 자동으로 합산됩니다.</p>';
     return '<section class="card lpn-guide-card" id="lpn-guide">' +
         '<div class="hd"><h3>📋 시험 가이드</h3><span class="tag key">CBT · 105문항 · 105분</span></div>' +
-        '<p class="lpn-lead">' + esc(g.summary) + '</p>' +
         '<table class="lpn-table" aria-label="시험 개요"><tbody>' + fmt + '</tbody></table>' +
         '<h4 class="lpn-sub">과목 · 문항 수 · 과목별 최소 점수</h4>' +
         '<table class="lpn-table lpn-subjects-table" aria-label="과목별 배점"><thead><tr><th>과목</th><th class="num">문항</th><th class="num">과락 기준</th></tr></thead><tbody>' + subs + '</tbody></table>' +
-        '<p class="small muted">합격 = 전 과목 총점 60% 이상(105점 만점 중 <b>63점 이상</b>) <b>그리고</b> 매 과목 만점의 40% 이상(기초 14 · 보건 6 · 공중보건 8 · 실기 14점).</p>' +
       '</section>' +
       '<section class="card lpn-hours-card" id="lpn-hours">' +
         '<div class="hd"><h3>⏱ 이수시간 트래커</h3><span class="tag ' + (allOk ? 'ok' : 'warn') + '" id="lpn-elig-tag">' + (allOk ? '응시자격 시간 충족' : '이수시간 입력 필요') + '</span></div>' +
-        '<p class="lpn-lead">응시자격은 지정 교육훈련기관에서 <b>이론 740시간 이상 + 실습 780시간 이상 = 1,520시간 이상</b>이며, 실습 780시간 안에 <b>병원급 의료기관 실습 400시간 이상</b>이 포함되어야 합니다. 날짜별 기록을 추가하면 자동으로 합산돼요.</p>' +
+        '<p class="lpn-lead">지정 교육훈련기관의 이수시간을 모두 채워야 응시할 수 있어요. 날짜별 기록을 추가하면 자동으로 합산돼요.</p>' +
         '<div class="hour-list">' + rows + '</div>' +
-        '<div class="hour-summary" id="lpn-elig-summary">' +
-          '<div><span class="k">총 이수 시간</span><b id="lpn-elig-total">' + fmtHours(totalVal) + '<small> / 1,520시간</small></b></div>' +
-          '<div class="hour-verdict ' + (allOk ? 'ok' : 'warn') + '">' + (allOk ? '✓ 국시 응시자격 이수시간을 모두 채웠어요' : '아직 부족해요 — 이론 ' + fmtHours(Math.max(0, 740 - h.theory)) + ' · 실습 ' + fmtHours(Math.max(0, 780 - h.practice)) + ' · 병원급 ' + fmtHours(Math.max(0, 400 - h.hospital))) + '</div>' +
-        '</div>' +
         '<div class="track-add" id="lpn-entry-form">' +
           '<h4 class="lpn-sub">➕ 날짜별 이수시간 기록</h4>' +
           '<div class="track-add-grid">' +
@@ -2677,7 +2667,7 @@
     var tab = ui.lpnTab;
     if (['guide', 'practice', 'mock', 'wrong'].indexOf(tab) === -1) tab = 'guide';
     var inner = tab === 'practice' ? lpnPracticeHTML() : tab === 'mock' ? lpnMockHTML() : tab === 'wrong' ? lpnWrongHTML() : lpnGuideHTML();
-    var tabs = [['guide', '시험 가이드'], ['practice', '과목별 연습'], ['mock', '실전 모의고사'], ['wrong', '오답노트']];
+    var tabs = [['guide', '시험 가이드'], ['practice', '과목별 연습'], ['mock', '모의고사'], ['wrong', '오답노트']];
     var wn = lpnWrongCount('all');
     return topNavHTML('skills') +
       '<div class="page lpn-page" data-lpn-tab="' + tab + '">' +
@@ -2845,7 +2835,9 @@
 
   function rnGuideHTML() {
     var g = RN.guide;
-    var fmt = g.format.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+    /* 중복 행 제거: 합격 기준·과목별 문항·과락선은 아래 스탯 카드/과목 표가, 2028 개편은 콜아웃이 담당 */
+    var RN_FMT_SKIP = { '합격 기준': 1, '과목별 문항': 1, '과목별 과락선': 1, '2028년도 제68회': 1 };
+    var fmt = g.format.filter(function (r) { return !RN_FMT_SKIP[r[0]]; }).map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
     var subs = g.subjects.map(function (s) {
       return '<tr data-rn-sub="' + s.id + '"><td><b>' + esc(s.name) + '</b><div class="small muted">' + esc(s.note) + '</div></td><td class="num">' + s.count + '문항</td><td class="num">' + s.min + '점↑</td></tr>';
     }).join('');
@@ -2853,7 +2845,6 @@
     g.subjects.forEach(function (s) { bankTotal += rnBank(s.id).length; });
     return '<section class="card lpn-guide-card" id="rn-guide">' +
         '<div class="hd"><h3>📋 시험 가이드</h3><span class="tag key">8과목 · 295문항 · 270분</span></div>' +
-        '<p class="lpn-lead">' + esc(g.summary) + '</p>' +
         '<div class="rn-pass-rule">' +
           '<div><span>총점 합격선 (60%)</span><b>' + g.pass.totalLine + '점 / ' + g.pass.total + '점</b></div>' +
           '<div><span>과목별 과락선 (40%)</span><b>매 과목 40% 이상</b></div>' +
@@ -2861,7 +2852,6 @@
         '<table class="lpn-table" aria-label="시험 개요"><tbody>' + fmt + '</tbody></table>' +
         '<h4 class="lpn-sub">과목 · 문항 수 · 과락선 (제67회 2027 기준)</h4>' +
         '<table class="lpn-table lpn-subjects-table" id="rn-subjects-table" aria-label="과목별 배점"><thead><tr><th>과목</th><th class="num">문항</th><th class="num">과락선</th></tr></thead><tbody>' + subs + '</tbody></table>' +
-        '<p class="small muted" style="margin-top:8px">합격 = 총점 60%(295점 만점 중 <b>177점 이상</b>) <b>그리고</b> 매 과목 만점의 40% 이상(성인 28 · 모성 14 · 아동 14 · 지역 14 · 정신 14 · 관리 14 · 기본 12 · 법규 8점).</p>' +
         '<div class="rn-guide-next"><b>🔔 ' + esc(g.next.year) + ' 개편 예고</b>' + esc(g.next.notice) + '</div>' +
         '<p class="small muted" style="margin-top:10px">자작 문제은행: 8과목 총 <b>' + bankTotal + '문항</b> 수록 · 출처: ' + g.sources.map(esc).join(' · ') + '</p>' +
       '</section>';
@@ -3044,11 +3034,11 @@
     var tab = ui.rnTab;
     if (['guide', 'practice', 'mock', 'wrong'].indexOf(tab) === -1) tab = 'guide';
     var inner = tab === 'practice' ? rnPracticeHTML() : tab === 'mock' ? rnMockHTML() : tab === 'wrong' ? rnWrongHTML() : rnGuideHTML();
-    var tabs = [['guide', '시험 가이드'], ['practice', '과목별 연습'], ['mock', '실전 모의고사'], ['wrong', '오답노트']];
+    var tabs = [['guide', '시험 가이드'], ['practice', '과목별 연습'], ['mock', '모의고사'], ['wrong', '오답노트']];
     var wn = rnWrongCount('all');
     return topNavHTML('skills') +
       '<div class="page lpn-page rn-page" data-rn-tab="' + tab + '">' +
-        '<div class="lpn-head">' + modeSwitchHTML('rn') + '<p class="lpn-kicker rn-kicker">📋 간호사 국가시험 준비</p></div>' +
+        '<div class="lpn-head">' + modeSwitchHTML('rn') + '<div class="rn-head-side"><p class="lpn-kicker rn-kicker">📋 간호사 국가시험 준비</p><a class="rn-hours-link" href="#/hours" id="rn-hours-entry"><span aria-hidden="true">🎓</span> 이수시간 · 졸업기준 <span aria-hidden="true">→</span></a></div></div>' +
         '<div class="lpn-tabs" role="tablist" aria-label="간호사 국시 준비 메뉴">' + tabs.map(function (t) {
           var label = t[1];
           if (t[0] === 'wrong' && wn) label = '오답노트 <b>' + wn + '</b>';
@@ -4827,6 +4817,7 @@
       if (!hsp.school_id) { ui.hoursErr = '학교를 검색해 목록에서 선택하거나 기타(직접 입력)을 눌러 적어 주세요.'; rerender(); window.scrollTo(0, 0); return; }
       if (hsp.school_id === 'other' && !hsp.school_name) { ui.hoursErr = '기타 학교 이름을 직접 입력해 주세요.'; rerender(); window.scrollTo(0, 0); return; }
       ui.hoursErr = ''; ui.hoursMsg = '';
+      if (hsp.school_id !== 'other') store.del('nursing.criteria');
       AUTH.updateSurvey({ school_id: hsp.school_id, school_name: hsp.school_name || null, organization_name: hsp.school_name || null, survey_consent: true }).then(function () { syncNursingTargets(); ui.hoursMsg = '학교 기준을 저장했어요.'; rerender(); });
       return;
     }
@@ -5465,6 +5456,7 @@
       var tta = document.getElementById('terms-add');
       var ttTxt = tta ? tta.value : '';
       var parsed = parseTermLines(ttTxt);
+      ui.termsAddOpen = true;
       if (!parsed.length) { ui.termsDraft = ttTxt; ui.termsAddMsg = '형식에 맞는 줄이 없어요. "용어 - 뜻"처럼 한 줄에 하나씩 적어 주세요.'; rerender(); return; }
       var curT = readCustomTerms();
       var stampT = Date.now();

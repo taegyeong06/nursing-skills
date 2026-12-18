@@ -396,7 +396,7 @@
   };
 
   A.updateSurvey = function (patch) {
-    return patchProfile(patch).then(function () { return fetchProfile(); }).catch(function () { return null; });
+    return patchProfile(patch).catch(function () { return null; });
   };
   A.fetchProfile = fetchProfile;
 
@@ -602,6 +602,7 @@
     ['', '선택 안 함'],
     ['nursing_student', '간호학과 재학 중'],
     ['highschool_prep', '간호학과 입학 준비 고등학생'],
+    ['lpn_prep', '간호조무사 과정·준비생'],
     ['hospital_staff', '병원 취업(현직)'],
     ['other', '기타']
   ];
@@ -647,8 +648,8 @@
     var hasSel = !!sid;
     var reqLabel = opts.required ? ('<span class="school-label">' + (opts.label || '학교') + ' <em class="req">필수</em></span>') : '<span class="school-label">학교 <em class="opt">선택</em></span>';
     var hint = opts.hint || '학교마다 임상실습·봉사시간·핵심술기 기준이 달라, 본인 학교를 선택하면 사이트 목표가 자동으로 맞춰집니다. (선택 사항)';
-    var emptyTxt = opts.required ? '아직 선택하지 않았어요 (필수)' : '아직 선택하지 않았어요 (전국 공통 기준 적용)';
-    return '<div class="school-field gate-full" data-school-root="' + esc(prefix) + '"' + (opts.required ? ' data-school-required="1"' : '') + '>' +
+    var emptyTxt = opts.emptyText || (opts.required ? '아직 선택하지 않았어요 (필수)' : '아직 선택하지 않았어요 (전국 공통 기준 적용)');
+    return '<div class="school-field gate-full" data-school-root="' + esc(prefix) + '" data-school-empty="' + esc(emptyTxt) + '"' + (opts.required ? ' data-school-required="1"' : '') + '>' +
       reqLabel +
       '<p class="school-hint">' + esc(hint) + '</p>' +
       '<div class="school-picker">' +
@@ -693,7 +694,7 @@
     }
     if (selEl) {
       if (id) selEl.innerHTML = '<b>✓ ' + esc(id === 'other' ? '기타 (직접 입력)' : disp) + '</b><button type="button" class="school-clear" data-school-clear aria-label="학교 선택 지우기">✕</button>';
-      else selEl.innerHTML = '<span>' + (root.getAttribute('data-school-required') === '1' ? '아직 선택하지 않았어요 (필수)' : '아직 선택하지 않았어요 (전국 공통 기준 적용)') + '</span>';
+      else selEl.innerHTML = '<span>' + (root.getAttribute('data-school-empty') || (root.getAttribute('data-school-required') === '1' ? '아직 선택하지 않았어요 (필수)' : '아직 선택하지 않았어요 (전국 공통 기준 적용)')) + '</span>';
       selEl.className = 'school-selected' + (id ? ' on' : '');
     }
     if (resEl) { resEl.hidden = true; resEl.innerHTML = ''; }
@@ -715,7 +716,7 @@
         '<h3>2. 처리하는 개인정보의 항목</h3>' +
         '<table class="pv-table"><thead><tr><th>구분</th><th>항목</th><th>동의</th></tr></thead><tbody>' +
         '<tr><td>필수</td><td>이메일, 비밀번호(암호화 저장), 학교명 또는 소속명(31개교 검색 선택 또는 기타 직접 입력), 개인정보 수집·이용 동의 여부, 동의 시각</td><td>필수 동의</td></tr>' +
-        '<tr><td>선택</td><td>이름(닉네임), 나이, 성별, 직업 여부/소속 구분(간호학과 재학 중 · 간호학과 입학 준비 고등학생 · 병원 취업(현직) · 기타), 프로필 사진(아바타) — 선택 동의를 체크한 경우에만 입력하며, 체크 시 해당 항목은 필수 입력입니다.</td><td>선택 동의 (미동의 시 입력칸 숨김)</td></tr>' +
+        '<tr><td>선택</td><td>이름(닉네임), 나이, 성별, 직업 여부/소속 구분(간호학과 재학 중 · 간호학과 입학 준비 고등학생 · 간호조무사 과정·준비생 · 병원 취업(현직) · 기타), 프로필 사진(아바타) — 선택 동의를 체크한 경우에만 입력하며, 체크 시 해당 항목은 필수 입력입니다.</td><td>선택 동의 (미동의 시 입력칸 숨김)</td></tr>' +
         '<tr><td>이용 기록</td><td>이수시간·봉사시간 기록 및 학교 목표 기준(이메일 등 식별 정보 제외) — 통계·서비스 개선 및 관리자 관리용</td><td>이용자가 직접 기록한 경우</td></tr>' +
         '<tr><td>필수(가입 시)</td><td>본인 학년(1~4학년 · 졸업·수험생·기타) — 학년별 진도·퀵바 기본 설정 및 통계·서비스 개선</td><td>필수 동의</td></tr>' +
         '<tr><td>보안·운영</td><td>접속 IP 주소 — 부적절 이용 차단·이용 정지된 계정 및 IP의 접속 제한</td><td>서비스 이용 과정에서 자동 생성</td></tr>' +
@@ -768,14 +769,14 @@
       '<header class="gate-brand"><img class="gate-logo" src="assets/logo-192.png" alt="NurseMate 로고" width="44" height="44"><div><h1>NurseMate</h1><p>Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div></header>' +
       '<section class="gate-hero">' +
         '<h2>이용자들의 수요를 조사하기 위해<br>회원가입을 받고 있어요</h2>' +
-        '<p class="gate-why"><b>간단한 가입 후 바로 이용할 수 있어요.</b> 어떤 분들이 간호술과 간호조무사 국시를 준비하는지 알려주시면, 꼭 필요한 기능을 더 정확하게 만들 수 있어요. 핵심기본간호술·실습 시뮬레이터·OSCE·단어장·간호조무사 국시 문제은행을 이용할 수 있어요.</p>' +
-        '<div class="gate-trust" role="note" aria-label="개인정보 보호 안내">' +
-          '<p class="gate-trust-title">🔐 보안 걱정 없이 쓰세요 — 정보를 나눠서 안전하게 관리해요</p>' +
-          '<ul>' +
+        '<p class="gate-why"><b>간단한 가입 후 바로 이용할 수 있어요.</b> 핵심기본간호술 3가지 모드(체크리스트·타이머·암기)와 OSCE 실전 모의시험 그래픽 실습, 간호사 국시·간호조무사 국시 문제은행, 의학용어 단어장, 이수시간 트래커를 이용할 수 있어요.</p>' +
+        '<details class="gate-trust" id="gate-trust" role="note" aria-label="개인정보 보호 안내">' +
+          '<summary class="gate-trust-title"><span>🔐 개인정보 안전하게 나눠서 관리해요</span><span class="gt-more"><span class="gt-show">자세히</span><span class="gt-hide">접기</span></span></summary>' +
+          '<div class="gate-trust-body"><ul>' +
             '<li><b>사이트 관리자가 직접 관리하는 정보</b> — <b>학교/소속명(가입 필수)</b>과, 이용자가 <b>선택 동의하고 입력한 수요조사 항목(이름·나이·성별·직업 여부)</b>만, 사이트 관리자가 <b>관리자 계정 인증을 거친 전용 대시보드</b>에서 학교 기준 적용·통계·서비스 개선 목적으로만 직접 관리합니다.</li>' +
             '<li><b>서버 보안 업체가 분리 관리하는 정보</b> — <b>이메일·암호화된 비밀번호 등 계정 인증 정보</b>는 글로벌 클라우드 보안 인프라(<b>Supabase Auth</b>)에서 <b>전송 구간 암호화(HTTPS/TLS)</b>, <b>비밀번호 단방향 해시</b>, <b>행 단위 접근 제어(RLS)</b>로 안전하게 분리 보관·관리합니다. 관리자 화면으로 따로 옮겨지지 않고, <b>비밀번호 원문은 누구도 열람할 수 없습니다.</b></li>' +
-          '</ul>' +
-        '</div>' +
+          '</ul></div>' +
+        '</details>' +
       '</section>';
 
     if (A.offline) {

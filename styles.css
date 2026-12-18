@@ -1408,6 +1408,20 @@ html[data-authed="0"] #app { min-height: 100dvh; }
 .gate-why { margin-top: 8px; font-size: 13px; line-height: 1.55; color: #2C4A48; }
 .gate-trust { margin-top: 11px; background: rgba(255,255,255,.78); border: 1px solid rgba(14,147,132,.22); border-radius: 16px; padding: 11px 12px; }
 .gate-trust-title { font-size: 12.5px; font-weight: 800; color: #0B5E56; margin-bottom: 5px; }
+
+/* v1.0.0 최종 정리 — 게이트 개인정보 안내 아코디언(기본 접힘, 1줄 요약 + 자세히) */
+details.gate-trust { padding: 0; }
+details.gate-trust > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; margin: 0; outline-offset: 2px; }
+details.gate-trust > summary::-webkit-details-marker { display: none; }
+details.gate-trust > summary .gt-more { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 26px; padding: 2px 9px; border-radius: 999px; background: rgba(14, 147, 132, .13); color: #0B5E56; font-size: 11px; font-weight: 800; white-space: nowrap; }
+details.gate-trust .gt-hide { display: none; }
+details.gate-trust[open] .gt-show { display: none; }
+details.gate-trust[open] .gt-hide { display: inline; }
+details.gate-trust[open] > summary { padding-bottom: 4px; }
+details.gate-trust .gate-trust-body { padding: 0 12px 11px; }
+@media (prefers-color-scheme: dark) {
+  details.gate-trust > summary .gt-more { background: rgba(94, 216, 198, .16); color: #7FE0BE; }
+}
 .gate-trust ul { margin: 0; padding-left: 17px; display: grid; gap: 5px; font-size: 11.8px; line-height: 1.5; color: #274A47; }
 .gate-trust b { color: #0B4C46; }
 .gate-offline { background: var(--warn-soft); color: var(--warn-ink); border-radius: 16px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; }
@@ -2073,4 +2087,73 @@ html[data-authed="1"] .seo-intro { display: none; }
   .seo-intro { padding-left: 14px; padding-right: 14px; font-size: 13px; }
   .seo-intro-inner { padding: 16px 14px; border-radius: 18px; }
   .seo-intro h2 { font-size: 16.5px; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v1.0.0 최종 정리 — 한글 낱글자 줄바꿈 방지 · RN 이수시간 링크 ·
+   이수시간 기준 아코디언 · 단어장 내 카드 아코디언 · 배지 카테고리
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 1) 한글 낱글자 줄바꿈 방지 (keep-all) — 좁은 화면에서 한 글자만 떨어지는 줄바꿈 제거 */
+body { word-break: keep-all; overflow-wrap: break-word; }
+.gate-verify-to, .acc-email, .acc-list dd, .seo-foot a, .te-main, .te-memo, .school-opt small { word-break: keep-all; overflow-wrap: anywhere; }
+.tut-title, .tut-desc, .tut-pts li, .lpn-lead, .lpn-table th, .lpn-table td, .gate-why, .rn-guide-next, .lpn-q, .lpn-opt, .osce-skill-card, .osce-name, .card h3, .hd h3 { word-break: keep-all; }
+
+/* 2) RN 탭 상단 — 이수시간 · 졸업기준 진입 링크 */
+.rn-head-side { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.rn-hours-link { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--key-soft); color: var(--key-ink); font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.rn-hours-link:active { transform: scale(.97); }
+html[data-device="tablet"] .rn-head-side, html[data-device="desktop"] .rn-head-side { justify-content: flex-end; }
+
+/* 3) #/hours — 상단 1줄 상태 표시 · 직접 입력 아코디언 */
+.hours-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 4px 2px 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.hours-status b { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
+.hours-status b::after { content: '·'; margin-left: 8px; color: var(--muted); font-weight: 700; }
+.hours-status-t { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.hours-criteria { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 2px; }
+.hours-crit-sum { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 4px 0; font-size: 12.5px; font-weight: 800; color: var(--key-ink); }
+.hours-crit-sum::-webkit-details-marker { display: none; }
+.hours-crit-sum::after { content: '▾'; font-size: 11px; color: var(--muted); transition: transform .15s ease; }
+.hours-criteria[open] .hours-crit-sum::after { transform: rotate(180deg); }
+.hours-crit-body { padding-top: 2px; display: flex; flex-direction: column; gap: 4px; }
+
+/* 4) 단어장 — 내 카드 추가 아코디언 */
+.terms-add-card { padding: 0; overflow: hidden; }
+.terms-add-sum { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 10px 16px; }
+.terms-add-sum::-webkit-details-marker { display: none; }
+.terms-add-sum h3 { margin: 0; font-size: 14px; font-weight: 800; }
+.terms-add-sum::after { content: '▾'; font-size: 11px; color: var(--muted); transition: transform .15s ease; }
+.terms-add-card[open] .terms-add-sum::after { transform: rotate(180deg); }
+.terms-add-card[open] .terms-add-sum { border-bottom: 1px solid var(--line); }
+.terms-add-body { padding: 4px 16px 16px; }
+
+/* 5) 배지 — 카테고리별 보기 */
+.badge-groups { display: flex; flex-direction: column; }
+.badge-cat-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 2px 0; }
+.badge-cat:first-child .badge-cat-hd { margin-top: 6px; }
+.badge-cat-hd b { font-size: 12.5px; font-weight: 800; color: var(--ink-2); letter-spacing: -.01em; }
+.badge-cat-hd span { font-size: 11px; font-weight: 700; color: var(--muted); }
+.badge-groups .badge-grid { margin-top: 6px; }
+
+/* 6) 간호사·간호조무사 서브탭 — 390/412px에서도 라벨 잘림 없이 한 줄에 */
+@media (max-width: 430px) {
+  .lpn-tab { font-size: 12px; padding-left: 2px; padding-right: 2px; letter-spacing: -.02em; }
+}
+@media (max-width: 360px) {
+  .lpn-tab { font-size: 11.2px; }
+}
+
+/* 7) 게이트 — 모바일 첫 화면에 로그인 버튼이 바로 보이도록 상단 여백 압축 */
+@media (max-width: 599px) {
+  .gate-wrap { gap: 10px; }
+  .gate-hero { padding: 12px 14px 11px; border-radius: 20px; }
+  .gate-hero h2 { margin-top: 4px; font-size: 17.5px; line-height: 1.3; }
+  .gate-why { margin-top: 6px; font-size: 12.5px; line-height: 1.5; }
+  .gate-brand p { font-size: 11.5px; }
+  .gate-card { padding: 14px; border-radius: 20px; }
+  .gate-tabs { margin-bottom: 10px; }
+  .gate-form { gap: 8px; }
+  .gate-field input, .gate-field select { height: 46px; }
+  .gate-field input, .gate-field select { font-size: 16px; }
 }
