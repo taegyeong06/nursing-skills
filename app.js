@@ -8,6 +8,9 @@
 
   var TOTAL_STEPS = ALL.reduce(function (n, s) { return n + s.steps.length; }, 0);
   var SCRIPTS = window.NS_SCRIPTS || {};
+  var TERMS = window.NS_TERMS || [];
+  var LAB = window.NS_LAB || {};
+  var LAB_POOL = window.NS_LAB_POOL || [];
 
   var store = {
     get: function (k, def) {
@@ -77,10 +80,15 @@
     q: '',
     taskTab: (function () { try { return sessionStorage.getItem('ns.taskTab') || 'list'; } catch (e) { return 'list'; } })(),
     superMode: (function () { try { return sessionStorage.getItem('ns.superMode') === '1'; } catch (e) { return false; } })(),
+    simTab: (function () { try { return sessionStorage.getItem('ns.simTab') === 'lab' ? 'lab' : 'scenario'; } catch (e) { return 'scenario'; } })(),
+    termsFilter: 'due',
+    termsReveal: false,
+    termsDraft: '',
     memoEdit: null
   };
   var quiz = null;   // { id, blocks, bi, answer, pool, graded, results }
   var sim = null;    // { id, idx, picks:[], done }
+  var lab = null;    // { id, items, tray, wrong, phase, stepIdx, ... }
   var cards = null;  // { id, filter, idx, flipped }
   var timer = null;  // { id, total, remain, running, endAt, tickId, started, finished, marks, notes, noteOpen, aseptic, sound, report }
   var tts = { supported: !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'), speaking: false, auto: false, idx: -1, gap: store.get('ttsGap', 5), skId: null, timer: null, safety: null, token: 0, msg: '' };
@@ -98,6 +106,8 @@
       return { view: 'skill', id: +p[1], mode: m };
     }
     if (p[0] === 'weak') return { view: 'weak' };
+    if (p[0] === 'terms') return { view: 'terms' };
+    if (p[0] === 'record') return { view: 'record' };
     return { view: 'home' };
   }
 
@@ -116,9 +126,11 @@
       if (timer && timer.running) pauseTimer(true);
       stopTTS(true);
       lastKey = key;
+      ui.termsReveal = false;
       if (r.view === 'skill') {
         if (!quiz || quiz.id !== r.id) resetQuiz(r.id);
         if (!sim || sim.id !== r.id) resetSim(r.id);
+        if (!lab || lab.id !== r.id) resetLab(r.id);
         if (!cards || cards.id !== r.id) resetCards(r.id);
         if (r.mode === 'timer' && (!timer || timer.id !== r.id)) initTimer(r.id);
       }
@@ -131,6 +143,8 @@
 
     if (r.view === 'home') app.innerHTML = homeHTML();
     else if (r.view === 'weak') app.innerHTML = weakHTML();
+    else if (r.view === 'terms') app.innerHTML = termsHTML();
+    else if (r.view === 'record') app.innerHTML = recordHTML();
     else app.innerHTML = skillHTML(r);
 
     document.documentElement.dataset.view = r.view;
@@ -230,6 +244,7 @@
         '<div class="stat"><div class="k">최근 실기 점수</div><div class="v">' + (hs.last ? hs.last.pct + '<small>점</small>' : '–') + '</div><div class="d">' + esc(lastTxt) + '</div></div>' +
         '<div class="stat"><div class="k">상황 시뮬레이션</div><div class="v">' + hs.sims + '<small>/20</small></div><div class="d">' + (hs.avg ? '실기 평균 ' + hs.avg + '점' : '첫 시험을 쳐 보세요') + '</div></div>' +
       '</section>' +
+      quickGridHTML() +
       '<div class="tools">' +
         '<label class="searchbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:0 0 18px;color:var(--faint)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg><input id="skill-search" type="search" inputmode="search" placeholder="술기 이름 검색 (예: 도뇨, 투약, 흡인)" value="' + esc(ui.q) + '" aria-label="술기 검색">' +
           (ui.q ? '<button class="icon-btn" data-act="clearq" aria-label="검색어 지우기" style="width:36px;height:36px;flex-basis:36px">×</button>' : '') +
@@ -610,6 +625,7 @@
     var best = prev && typeof prev.best === 'number' ? Math.max(prev.best, pct) : pct;
     store.set('quiz.' + quiz.id, { best: best, last: pct, at: Date.now() });
     quiz.best = best;
+    markActivity();
   }
 
   function quizHTML(sk) {
@@ -820,7 +836,18 @@
       elapsed: Math.max(0, elapsed), started: timer.started, doneCount: Object.keys(timer.marks).length,
       rated: rated, mode: sup ? 'supervisor' : 'self', at: Date.now(), comment: '', aseptic: !!timer.aseptic
     };
-    store.set('score.' + timer.id, { pct: pct, score: score, max: max, pass: pass, at: Date.now(), core: missCore.length, over: Math.round(overSec), mode: timer.report.mode });
+    var prevSc = store.get('score.' + timer.id, null) || {};
+    var passCount = (typeof prevSc.passCount === 'number' ? prevSc.passCount : (prevSc.pass ? 1 : 0)) + (pass ? 1 : 0);
+    var prevBest = typeof prevSc.best === 'number' ? prevSc.best : (typeof prevSc.pct === 'number' ? prevSc.pct : 0);
+    var elapsedSec = Math.max(0, Math.round(elapsed));
+    var bestTimeSec = typeof prevSc.bestTimeSec === 'number' ? prevSc.bestTimeSec : null;
+    if (pass && (bestTimeSec == null || elapsedSec < bestTimeSec)) bestTimeSec = elapsedSec;
+    store.set('score.' + timer.id, {
+      pct: pct, score: score, max: max, pass: pass, at: Date.now(), core: missCore.length, over: Math.round(overSec), mode: timer.report.mode,
+      comment: prevSc.comment || '', aseptic: !!timer.aseptic, elapsed: elapsedSec,
+      best: Math.max(prevBest, pct), passCount: passCount, bestTimeSec: bestTimeSec
+    });
+    markActivity();
   }
 
   function reportHTML(sk) {
@@ -1050,7 +1077,7 @@
   }
 
   /* ───────── ③ 상황 시뮬레이션 ───────── */
-  function resetSim(id) { sim = { id: id, idx: 0, picks: [], done: false }; }
+  function resetSim(id) { sim = { id: id, idx: 0, picks: [], done: false, _saved: false }; }
   function saveSim() {
     var sk = BY_ID[sim.id];
     var total = sk.scenario.stages.length;
@@ -1060,14 +1087,27 @@
     var prev = store.get('sim.' + sim.id, null);
     var best = prev && typeof prev.best === 'number' ? Math.max(prev.best, pct) : pct;
     store.set('sim.' + sim.id, { best: best, last: pct, at: Date.now() });
+    if (!sim._saved) { sim._saved = true; markActivity(); }
     return { correct: correct, total: total, pct: pct, best: best };
   }
 
+  /* 시뮬레이션 모드 = 상황 시나리오(객관식) + 실습 트레이(손으로 하는 실습) */
   function simHTML(sk, st) {
+    var tab = ui.simTab === 'lab' && LAB[sk.id] ? 'lab' : 'scenario';
+    var tabs = '<div class="subtabs simtabs" role="tablist" aria-label="시뮬레이션 방식">' +
+      '<button data-act="simtab" data-tab="scenario" class="' + (tab === 'scenario' ? 'on' : '') + '" role="tab" aria-selected="' + (tab === 'scenario' ? 'true' : 'false') + '">상황 시나리오</button>' +
+      '<button data-act="simtab" data-tab="lab" class="' + (tab === 'lab' ? 'on' : '') + '" role="tab" aria-selected="' + (tab === 'lab' ? 'true' : 'false') + '">실습 트레이</button>' +
+      '</div>';
+    return '<div class="panel stack">' +
+      '<div class="card" style="padding:10px">' + tabs + '</div>' +
+      (tab === 'lab' ? labHTML(sk) : scenarioHTML(sk, st)) +
+      '</div>';
+  }
+
+  function scenarioHTML(sk, st) {
     if (!sim || sim.id !== sk.id) resetSim(sk.id);
     var sc = sk.scenario, stages = sc.stages, n = stages.length;
-    var html = '<div class="panel stack">' +
-      '<div class="case"><div class="k">상황</div><p>' + esc(sc.case) + '</p></div>';
+    var html = '<div class="case"><div class="k">상황</div><p>' + esc(sc.case) + '</p></div>';
 
     if (sim.done) {
       var res = saveSim();
@@ -1085,8 +1125,7 @@
           '<p class="small muted" style="margin-top:4px">' + msg + '</p>' +
           '<div style="margin-top:10px">' + review + '</div>' +
           '<div class="quiz-actions" style="margin-top:12px"><button class="btn primary" data-act="sim-retry">다시 도전</button><a class="btn" href="#/s/' + sk.id + '/tasks">체크리스트로 복습</a></div>' +
-        '</div>' +
-      '</div>';
+        '</div>';
     }
 
     var i = sim.idx, stage = stages[i], picked = sim.picks[i];
@@ -1123,8 +1162,7 @@
         '<div class="simopts">' + optsHtml + '</div>' +
       '</div>' +
       fbHtml +
-      (answered ? '<div class="sim-next"><button class="btn primary" data-act="sim-next">' + (i === n - 1 ? '결과 보기' : '다음 단계 →') + '</button></div>' : '') +
-    '</div>';
+      (answered ? '<div class="sim-next"><button class="btn primary" data-act="sim-next">' + (i === n - 1 ? '결과 보기' : '다음 단계 →') + '</button></div>' : '');
   }
 
   /* ───────── ④ 암기 카드 ───────── */
@@ -1203,6 +1241,482 @@
     return html;
   }
 
+  /* ───────── 날짜 활동 기록 · 연속 학습일 (ns.days) ───────── */
+  function dateKey(d) { var t = d || new Date(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()); }
+  function readDays() { var o = store.get('days', {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+  function markActivity() {
+    var d = readDays(); var k = dateKey(); d[k] = (d[k] || 0) + 1;
+    var keys = Object.keys(d).sort();
+    if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(function (x) { delete d[x]; });
+    store.set('days', d);
+  }
+  function streakDays() {
+    var d = readDays(); var n = 0; var t = new Date();
+    if (!d[dateKey(t)]) t.setDate(t.getDate() - 1);
+    while (d[dateKey(t)]) { n++; t.setDate(t.getDate() - 1); }
+    return n;
+  }
+  function studyDayCount() { var d = readDays(); return Object.keys(d).filter(function (k) { return d[k] > 0; }).length; }
+
+  /* ───────── ⑤ 의학용어 망각곡선 단어장 (ns.terms.*) ───────── */
+  var TERM_MIN_MS = 10 * 60 * 1000;
+  var TERM_STEPS = [1, 3, 7, 14, 30, 60, 120]; // 박스별 다음 복습 간격(일)
+  function readCustomTerms() {
+    var arr = store.get('terms.custom', []);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function (x) { return x && typeof x.id === 'string' && typeof x.t === 'string' && x.t.trim() && typeof x.m === 'string' && x.m.trim(); });
+  }
+  function saveCustomTerms(arr) { if (arr && arr.length) store.set('terms.custom', arr); else store.del('terms.custom'); }
+  function allTerms() {
+    var base = TERMS.map(function (x) { return { id: x.id, t: x.t, m: x.m, c: x.c || '기본', custom: false }; });
+    var custom = readCustomTerms().map(function (x) { return { id: x.id, t: x.t, m: x.m, c: '내 카드', custom: true }; });
+    return base.concat(custom);
+  }
+  function readSRS() { var o = store.get('terms.srs', {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+  function isTermDue(id, now) { var s = readSRS()[id]; return !s || typeof s.due !== 'number' || s.due <= (now || Date.now()); }
+  function termNextBox(box, grade) {
+    if (grade === 'again') return 0;
+    if (grade === 'normal') return Math.min((box < 0 ? -1 : box) + 1, TERM_STEPS.length - 1);
+    return Math.min((box < 0 ? -1 : box) + 2, TERM_STEPS.length - 1);
+  }
+  function termIntervalText(box, grade) {
+    if (grade === 'again') return '10분 뒤';
+    return TERM_STEPS[termNextBox(box, grade)] + '일 뒤';
+  }
+  function termDueText(ts) {
+    var d = new Date(ts), now = new Date();
+    if (dateKey(d) === dateKey(now)) return '오늘 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    if (dateKey(d) === dateKey(new Date(now.getTime() + 86400000))) return '내일';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+  function termDueCount() { var now = Date.now(); return allTerms().filter(function (c) { return isTermDue(c.id, now); }).length; }
+  function termScope(filter) {
+    var all = allTerms();
+    if (filter === 'basic') return all.filter(function (c) { return !c.custom; });
+    if (filter === 'custom') return all.filter(function (c) { return c.custom; });
+    return all;
+  }
+  function termQueueFor(filter) {
+    var now = Date.now(), srs = readSRS();
+    return termScope(filter).filter(function (c) { return isTermDue(c.id, now); }).sort(function (a, b) {
+      var sa = srs[a.id], sb = srs[b.id];
+      return (sa && typeof sa.due === 'number' ? sa.due : 0) - (sb && typeof sb.due === 'number' ? sb.due : 0);
+    });
+  }
+  function gradeTerm(id, grade) {
+    var srs = readSRS();
+    var cur = srs[id] || null;
+    var box = termNextBox(cur ? (typeof cur.box === 'number' ? cur.box : 0) : -1, grade);
+    var now = Date.now();
+    var due = grade === 'again' ? now + TERM_MIN_MS : now + TERM_STEPS[box] * 86400000;
+    srs[id] = { box: box, due: due, reps: (cur && cur.reps ? cur.reps : 0) + 1, lapses: (cur && cur.lapses ? cur.lapses : 0) + (grade === 'again' ? 1 : 0), last: now, lastGrade: grade };
+    store.set('terms.srs', srs);
+    markActivity();
+    ui.termsReveal = false;
+    ui.termsMsg = grade === 'again' ? '헷갈림으로 저장했어요 · 10분 뒤 다시 나와요.' : (grade === 'normal' ? '보통으로 저장했어요 · ' + TERM_STEPS[box] + '일 뒤 다시 나와요.' : '완벽으로 저장했어요 · ' + TERM_STEPS[box] + '일 뒤 다시 나와요.');
+  }
+  function parseTermLines(txt) {
+    var out = [];
+    String(txt || '').split(/\r?\n/).forEach(function (line) {
+      var s = line.trim(); if (!s) return;
+      var m = s.match(/^(.+?)\s*(?:\t|\s[-–—:=]\s|[:：])\s*(.+)$/);
+      if (m && m[1].trim() && m[2].trim()) out.push({ t: m[1].trim().slice(0, 80), m: m[2].trim().slice(0, 220) });
+    });
+    return out;
+  }
+  function termsHTML() {
+    var all = allTerms(); var srs = readSRS(); var now = Date.now();
+    var filter = ui.termsFilter || 'due';
+    if (filter === 'custom' && !all.some(function (c) { return c.custom; })) filter = 'due';
+    var dueAll = all.filter(function (c) { return isTermDue(c.id, now); });
+    var scope = termScope(filter);
+    var queue = termQueueFor(filter);
+    var learned = all.filter(function (c) { return srs[c.id] && srs[c.id].reps > 0; }).length;
+    var mastered = all.filter(function (c) { return srs[c.id] && srs[c.id].box >= 3; }).length;
+    var customN = all.filter(function (c) { return c.custom; }).length;
+    var streak = streakDays();
+    var chips = [['due', '오늘 복습 ' + dueAll.length], ['basic', '기본 덱 ' + (all.length - customN)], ['custom', '내 카드 ' + customN]].map(function (f) {
+      return '<button class="chip' + (filter === f[0] ? ' picked' : '') + '" data-act="terms-filter" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
+    }).join('');
+
+    var html = '<header class="skill-top"><div class="row"><a class="icon-btn" href="#/" aria-label="홈으로">←</a><div class="grow"><div class="no">의학용어</div><h2>의학용어 단어장</h2></div></div>' +
+      '<p class="small muted" style="margin-top:8px">망각곡선에 맞춰 잊을 때쯤 다시 보여 줘요. 뜻을 먼저 떠올린 뒤 <b>뜻 보기</b>로 확인하고, 얼마나 기억났는지 골라 보세요.</p></header>' +
+      '<section class="stats" aria-label="단어장 요약">' +
+        '<div class="stat"><div class="k">오늘 복습</div><div class="v">' + dueAll.length + '<small>장</small></div><div class="d">전체 ' + all.length + '장</div></div>' +
+        '<div class="stat"><div class="k">외운 카드</div><div class="v">' + learned + '<small>/' + all.length + '</small></div><div class="d">박스 3 이상 ' + mastered + '장</div></div>' +
+        '<div class="stat"><div class="k">연속 학습</div><div class="v">' + streak + '<small>일</small></div><div class="d">' + (streak ? '오늘도 이어가는 중' : '오늘 한 장부터 시작') + '</div></div>' +
+      '</section>' +
+      '<div class="terms-chips" role="group" aria-label="단어장 범위">' + chips + '</div>' +
+      (ui.termsMsg ? '<div class="lab-toast" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '');
+
+    if (queue.length) {
+      var c = queue[0];
+      var st = srs[c.id];
+      var box = st && typeof st.box === 'number' ? st.box : -1;
+      var isNew = !st;
+      html += '<div class="card term-card" id="term-card">' +
+        '<div class="term-top"><span class="tag">' + esc(c.c || '기본') + '</span>' +
+          '<span class="tag ' + (isNew ? 'warn' : 'key') + '">' + (isNew ? '새 카드' : '복습 · 박스 ' + (box + 1)) + '</span>' +
+          '<span class="term-left">남은 카드 ' + queue.length + '장</span></div>' +
+        '<div class="term-q" lang="ko">' + esc(c.t) + '</div>' +
+        (!ui.termsReveal
+          ? '<button class="btn primary block" data-act="terms-reveal">뜻 보기</button>'
+          : '<div class="term-a" lang="ko">' + esc(c.m) + '</div>' +
+            '<div class="term-grades">' +
+              '<button class="grade-btn again" data-act="terms-grade" data-v="again"><b>헷갈림</b><span>10분 뒤</span></button>' +
+              '<button class="grade-btn normal" data-act="terms-grade" data-v="normal"><b>보통</b><span>' + termIntervalText(box, 'normal') + '</span></button>' +
+              '<button class="grade-btn easy" data-act="terms-grade" data-v="easy"><b>완벽</b><span>' + termIntervalText(box, 'easy') + '</span></button>' +
+            '</div>') +
+      '</div>';
+    } else {
+      var future = all.filter(function (x) { return !isTermDue(x.id, now) && srs[x.id]; }).map(function (x) { return srs[x.id].due; }).sort(function (a, b) { return a - b; })[0];
+      html += '<div class="card term-done"><div class="done-ic" aria-hidden="true">🎉</div>' +
+        '<h3>' + (filter === 'custom' && !customN ? '아직 내 카드가 없어요' : '오늘 복습을 모두 끝냈어요!') + '</h3>' +
+        '<p class="small muted" style="margin-top:4px">' + (future ? '다음 복습 예정: ' + termDueText(future) : '아래에서 내 카드를 추가해 보세요.') + '</p>' +
+        (scope.length ? '<p class="small muted">' + scope.length + '장 중 오늘 복습할 카드를 모두 봤어요.</p>' : '') +
+      '</div>';
+    }
+
+    html += '<details class="footnote term-list-wrap"><summary>전체 카드 목록 · ' + scope.length + '장</summary><div class="body term-list">' +
+      scope.map(function (x) {
+        var sx = srs[x.id];
+        var dueTxt = (sx && !isTermDue(x.id, now)) ? termDueText(sx.due) : '오늘 복습';
+        return '<div class="term-row"><div class="tr-main"><b>' + esc(x.t) + '</b><span>' + esc(x.m) + '</span></div>' +
+          '<span class="tag ' + (sx && sx.box >= 3 ? 'ok' : sx ? 'key' : '') + '">' + dueTxt + '</span>' +
+          (x.custom ? '<button class="icon-btn term-del" data-act="terms-del" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 카드 삭제">×</button>' : '') +
+        '</div>';
+      }).join('') + '</div></details>';
+
+    html += '<div class="card" style="margin-top:12px">' +
+      '<div class="hd"><h3>내 카드 추가</h3><span class="small muted">내 카드 ' + customN + '장</span></div>' +
+      '<p class="small muted" style="margin-top:4px">한 줄에 하나씩 <b>용어 - 뜻</b> 형식으로 적어 주세요. 여러 개를 한 번에 붙여넣을 수 있어요.</p>' +
+      '<textarea id="terms-add" class="terms-add" rows="3" placeholder="예: 무기폐 - 폐포에 공기가 없어 쪼그라든 상태">' + esc(ui.termsDraft) + '</textarea>' +
+      '<div class="quiz-actions" style="margin-top:8px"><button class="btn primary sm" data-act="terms-add">카드 추가</button></div>' +
+      '<p class="small muted" id="terms-add-state" style="margin-top:6px" role="status">' + esc(ui.termsAddMsg || '추가한 카드는 이 기기에 저장돼요.') + '</p>' +
+    '</div>';
+
+    html += '<details class="footnote" style="margin-top:12px"><summary>망각곡선 간격 반복이란?</summary><div class="body">' +
+      '<p>외운 것은 시간이 지나면 망각곡선처럼 점점 잊혀요. 잊을 때쯤 다시 떠올리면 더 천천히 잊게 됩니다.</p>' +
+      '<p>이 단어장은 카드를 <b>헷갈림(10분 뒤) · 보통(1→3→7→14→30→60→120일) · 완벽(한 단계 건너뛰기)</b>으로 평가하면 다음 복습일을 자동으로 계산해 이 기기의 저장소(localStorage)에 저장합니다.</p>' +
+    '</div></details>';
+
+    return html;
+  }
+
+  /* ───────── ⑥ 내 실습 기록 · 랭킹 대시보드 ───────── */
+  var GRADE_META = {
+    master: { label: '👑 마스터', cls: 'g-master' },
+    skilled: { label: '🥇 숙련', cls: 'g-skilled' },
+    familiar: { label: '🥈 능숙', cls: 'g-familiar' },
+    beginner: { label: '🌱 입문', cls: 'g-beginner' }
+  };
+  function fmtTimeSec(sec) { if (sec == null) return '–'; sec = Math.round(sec); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
+  function skillRecord(sk) {
+    var sc = store.get('score.' + sk.id, null) || null;
+    var qz = store.get('quiz.' + sk.id, null) || null;
+    var sm = store.get('sim.' + sk.id, null) || null;
+    var lb = store.get('lab.' + sk.id, null) || null;
+    var chk = readChecks(sk.id);
+    var timerBest = sc ? (typeof sc.best === 'number' ? sc.best : (typeof sc.pct === 'number' ? sc.pct : null)) : null;
+    var simBest = sm && typeof sm.best === 'number' ? sm.best : null;
+    var quizBest = qz && typeof qz.best === 'number' ? qz.best : null;
+    var labBest = lb && typeof lb.best === 'number' ? lb.best : null;
+    var vals = [timerBest, simBest, labBest].filter(function (v) { return typeof v === 'number'; });
+    var best = vals.length ? Math.max.apply(null, vals) : null;
+    var passCount = sc ? (typeof sc.passCount === 'number' ? sc.passCount : (sc.pass ? 1 : 0)) : 0;
+    if (lb && typeof lb.passCount === 'number') passCount += lb.passCount;
+    var times = [];
+    if (sc && typeof sc.bestTimeSec === 'number') times.push(sc.bestTimeSec);
+    else if (sc && typeof sc.elapsed === 'number' && sc.pass) times.push(sc.elapsed);
+    if (lb && typeof lb.bestTimeSec === 'number') times.push(lb.bestTimeSec);
+    var bestTimeSec = times.length ? Math.min.apply(null, times) : null;
+    var any = chk.length > 0 || !!sc || !!qz || !!sm || !!lb;
+    var grade = null;
+    if (any) {
+      if (best != null && best >= 95 && passCount > 0) grade = 'master';
+      else if (best != null && best >= 80) grade = 'skilled';
+      else if (best != null && best >= 60) grade = 'familiar';
+      else grade = 'beginner';
+    }
+    return { sk: sk, sc: sc, qz: qz, sm: sm, lb: lb, timerBest: timerBest, simBest: simBest, quizBest: quizBest, labBest: labBest, best: best, passCount: passCount, bestTimeSec: bestTimeSec, any: any, grade: grade, done: chk.length };
+  }
+  function recordData() {
+    var rows = ALL.map(skillRecord);
+    var studied = rows.filter(function (r) { return r.any; }).length;
+    var passedSkills = rows.filter(function (r) { return r.passCount > 0 || (r.best != null && r.best >= 80); }).length;
+    var masterCount = rows.filter(function (r) { return r.grade === 'master' || r.grade === 'skilled'; }).length;
+    var bestVals = rows.filter(function (r) { return r.best != null; }).map(function (r) { return r.best; });
+    var avgBest = bestVals.length ? Math.round(bestVals.reduce(function (a, b) { return a + b; }, 0) / bestVals.length) : null;
+    var passTotal = rows.reduce(function (n, r) { return n + r.passCount; }, 0);
+    var perfect = rows.some(function (r) { return r.timerBest === 100 || r.simBest === 100 || r.labBest === 100; });
+    var supervisor = rows.some(function (r) { return r.sc && r.sc.mode === 'supervisor'; });
+    var labDone = rows.filter(function (r) { return !!r.lb; }).length;
+    var streak = streakDays();
+    var srs = readSRS();
+    var termKeys = Object.keys(srs);
+    var termsLearned = termKeys.filter(function (k) { return srs[k] && srs[k].reps > 0; }).length;
+    var termsMastered = termKeys.filter(function (k) { return srs[k] && srs[k].box >= 3; }).length;
+    var overall = null;
+    if (studied) {
+      if (avgBest != null && avgBest >= 90 && passedSkills >= 15) overall = 'master';
+      else if (avgBest != null && avgBest >= 80 && passedSkills >= 10) overall = 'skilled';
+      else if (avgBest != null && avgBest >= 60) overall = 'familiar';
+      else overall = 'beginner';
+    }
+    var badges = [
+      { id: 'first', icon: '🌱', name: '첫 발걸음', desc: '첫 학습 활동을 시작했어요', ok: studied >= 1 },
+      { id: 'pass1', icon: '✅', name: '첫 합격', desc: '실기·트레이 80점 이상 1회', ok: passTotal >= 1 || passedSkills >= 1 },
+      { id: 'pass5', icon: '🏅', name: '5종 합격', desc: '5개 술기 80점 이상', ok: passedSkills >= 5 },
+      { id: 'pass10', icon: '🏆', name: '10종 합격', desc: '10개 술기 80점 이상', ok: passedSkills >= 10 },
+      { id: 'perfect', icon: '💯', name: '만점 합격', desc: '100점 합격 1회', ok: perfect },
+      { id: 'streak3', icon: '🔥', name: '3일 연속 학습', desc: '3일 연속으로 학습했어요', ok: streak >= 3 },
+      { id: 'terms20', icon: '📚', name: '용어 20개', desc: '의학용어 카드 20장 학습', ok: termsLearned >= 20 },
+      { id: 'termsMaster', icon: '🧠', name: '용어 마스터 10', desc: '박스 3 이상 카드 10장', ok: termsMastered >= 10 },
+      { id: 'tray1', icon: '🧤', name: '실습 트레이 완주', desc: '트레이 시뮬레이터 완료', ok: labDone >= 1 },
+      { id: 'super1', icon: '🤝', name: '감독관 채점', desc: '2인 1조 감독관 채점·코멘트 기록', ok: supervisor }
+    ];
+    return { rows: rows, studied: studied, passedSkills: passedSkills, masterCount: masterCount, avgBest: avgBest, passTotal: passTotal, perfect: perfect, supervisor: supervisor, labDone: labDone, streak: streak, dayCount: studyDayCount(), termsLearned: termsLearned, termsMastered: termsMastered, overall: overall, badges: badges };
+  }
+  function recordHTML() {
+    var d = recordData();
+    var om = d.overall ? GRADE_META[d.overall] : null;
+    var badgeOk = d.badges.filter(function (b) { return b.ok; }).length;
+    var html = '<header class="skill-top"><div class="row"><a class="icon-btn" href="#/" aria-label="홈으로">←</a><div class="grow"><div class="no">내 학습</div><h2>내 실습 기록 · 랭킹</h2></div></div>' +
+      '<p class="small muted" style="margin-top:8px">20종 술기의 최고 점수·최단 시간·합격 횟수와 연속 학습일, 배지를 한눈에 봐요. 이 기기에 저장된 기록으로 계산합니다.</p></header>' +
+      '<div class="card rec-hero" style="margin-top:14px">' +
+        '<div class="rec-grade-ic" aria-hidden="true">' + (d.overall === 'master' ? '👑' : d.overall === 'skilled' ? '🥇' : d.overall === 'familiar' ? '🥈' : d.overall === 'beginner' ? '🌱' : '🩺') + '</div>' +
+        '<div class="rec-hero-txt"><div class="k">종합 숙련도</div><div class="rec-grade-label" id="record-grade">' + (om ? om.label : '아직 기록 없음') + '</div>' +
+        '<div class="small muted">' + (d.overall === 'master' ? '대부분의 술기를 90점 이상으로 숙달했어요!' : d.overall === 'skilled' ? '10종 이상을 합격 수준으로 익혔어요.' : d.overall === 'familiar' ? '기본기를 익히는 중이에요. 계속 쌓아 보세요.' : d.overall === 'beginner' ? '첫 발걸음을 뗐어요. 체크리스트부터 차근차근!' : '학습을 시작하면 기록이 쌓여요.') + '</div></div>' +
+      '</div>' +
+      '<section class="stats" style="margin-top:10px" aria-label="학습 요약">' +
+        '<div class="stat"><div class="k">합격 술기</div><div class="v">' + d.passedSkills + '<small>/20</small></div><div class="d">학습한 술기 ' + d.studied + '종</div></div>' +
+        '<div class="stat"><div class="k">평균 최고 점수</div><div class="v">' + (d.avgBest != null ? d.avgBest + '<small>점</small>' : '–') + '</div><div class="d">총 합격 ' + d.passTotal + '회</div></div>' +
+        '<div class="stat"><div class="k">연속 학습</div><div class="v">' + d.streak + '<small>일</small></div><div class="d">학습한 날 ' + d.dayCount + '일</div></div>' +
+      '</section>' +
+      '<div class="card" style="margin-top:12px">' +
+        '<div class="hd"><h3>배지</h3><span class="small muted">' + badgeOk + ' / ' + d.badges.length + ' 획득</span></div>' +
+        '<div class="badge-grid">' + d.badges.map(function (b) {
+          return '<div class="badge-item' + (b.ok ? ' on' : '') + '" aria-label="' + esc(b.name) + (b.ok ? ' 획득' : ' 미획득') + '"><span class="bi" aria-hidden="true">' + b.icon + '</span><span class="bn">' + esc(b.name) + '</span><span class="bd">' + esc(b.desc) + '</span></div>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="card" style="margin-top:12px">' +
+        '<div class="hd"><h3>술기별 기록</h3><span class="small muted">20종 · 최고 점수순이 아닌 번호순</span></div>' +
+        '<div class="rec-list">' + d.rows.map(function (r) {
+          var gm = r.grade ? GRADE_META[r.grade] : null;
+          var parts = [];
+          if (r.timerBest != null) parts.push('실기 ' + r.timerBest);
+          if (r.simBest != null) parts.push('시뮬 ' + r.simBest);
+          if (r.labBest != null) parts.push('트레이 ' + r.labBest);
+          if (r.quizBest != null) parts.push('순서퀴즈 ' + r.quizBest);
+          return '<a class="rec-row" href="#/s/' + r.sk.id + '/tasks">' +
+            '<span class="rec-num">' + pad2(r.sk.id) + '</span>' +
+            '<span class="rec-main"><span class="rec-name">' + esc(r.sk.name) + '</span>' +
+              '<span class="rec-meta">' + (parts.length ? parts.join(' · ') : '기록 없음') + ' · 최단 ' + fmtTimeSec(r.bestTimeSec) + ' · 합격 ' + r.passCount + '회</span>' +
+              '<span class="bar rec-bar"><i style="width:' + (r.best != null ? r.best : 0) + '%"></i></span>' +
+            '</span>' +
+            '<span class="grade-badge ' + (gm ? gm.cls : 'g-none') + '">' + (gm ? gm.label : '미학습') + '</span>' +
+          '</a>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="quick-grid" style="margin-top:12px">' +
+        '<a class="quick-card" href="#/terms"><span class="qic" aria-hidden="true">🧠</span><span class="qt"><b>의학용어 단어장</b><span class="qs">오늘 복습 ' + termDueCount() + '장 · 외운 카드 ' + d.termsLearned + '장</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+        '<a class="quick-card" href="#/"><span class="qic" aria-hidden="true">📚</span><span class="qt"><b>술기 연습장으로</b><span class="qs">20종 체크리스트·타이머·시뮬레이션</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+      '</div>';
+    return html;
+  }
+  function quickGridHTML() {
+    var all = allTerms(); var srs = readSRS();
+    var learned = all.filter(function (c) { return srs[c.id] && srs[c.id].reps > 0; }).length;
+    var d = recordData();
+    var om = d.overall ? GRADE_META[d.overall] : null;
+    return '<div class="quick-grid">' +
+      '<a class="quick-card" href="#/terms" aria-label="의학용어 단어장 열기"><span class="qic" aria-hidden="true">🧠</span><span class="qt"><b>의학용어 단어장</b><span class="qs">오늘 복습 ' + termDueCount() + '장 · 외운 카드 ' + learned + '장</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+      '<a class="quick-card" href="#/record" aria-label="내 실습 기록과 랭킹 열기"><span class="qic" aria-hidden="true">📊</span><span class="qt"><b>내 실습 기록 · 랭킹</b><span class="qs">' + (om ? om.label + ' · ' : '') + '합격 ' + d.passedSkills + '/20 · 연속 ' + d.streak + '일</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+    '</div>';
+  }
+
+  /* ───────── ④ 실습 트레이 시뮬레이터 (ns.lab.<id>) ───────── */
+  function seededShuffle(arr, rnd) { var r = arr.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+  function resetLab(id) {
+    var data = LAB[id];
+    if (!data) { lab = null; return; }
+    var seed = id * 9301 + 49297;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var correct = data.supplies.map(function (n) { return { name: n, ok: true }; });
+    var pool = LAB_POOL.filter(function (n) {
+      return data.supplies.indexOf(n) === -1 && !data.supplies.some(function (s) { return s.indexOf(n) !== -1 || n.indexOf(s) !== -1; });
+    });
+    var distract = seededShuffle(pool, rnd).slice(0, 6).map(function (n) { return { name: n, ok: false }; });
+    var items = seededShuffle(correct.concat(distract), rnd);
+    lab = null;
+    lab = { id: id, items: items, tray: {}, wrong: {}, phase: 'prep', stepIdx: 0, graded: false, pick: null, numVal: '', order: [], orderPool: [], errors: [], score: 100, startAt: Date.now(), done: false, result: null, msg: '' };
+  }
+  function labEnterStep() {
+    if (!lab) return;
+    lab.graded = false; lab.pick = null; lab.numVal = ''; lab.order = []; lab.orderPool = [];
+    var data = LAB[lab.id];
+    var step = data && data.steps[lab.stepIdx];
+    if (step && step.type === 'order') {
+      lab.orderPool = step.items.map(function (_, i) { return i; });
+      for (var i = lab.orderPool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = lab.orderPool[i]; lab.orderPool[i] = lab.orderPool[j]; lab.orderPool[j] = t; }
+    }
+  }
+  function labTrayCount() { return lab ? Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).length : 0; }
+  function labAddError(kind, text, pts) { lab.errors.push({ kind: kind, text: text, pts: pts }); lab.score = Math.max(0, lab.score - pts); }
+  function ringHTML(pct, pass) {
+    var r = 40, c = 2 * Math.PI * r;
+    var off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
+    return '<div class="score-ring' + (pass ? '' : ' fail') + '">' +
+      '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="40" fill="none" stroke-width="9"></circle>' +
+      '<circle class="val" cx="50" cy="50" r="40" fill="none" stroke-width="9" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"></circle></svg>' +
+      '<div class="inner"><b>' + pct + '</b><span>점</span></div></div>';
+  }
+  function finishLab() {
+    if (!lab) return;
+    var elapsed = Math.max(1, Math.round((Date.now() - lab.startAt) / 1000));
+    var pct = Math.max(0, Math.min(100, lab.score));
+    var pass = pct >= 80;
+    var prev = store.get('lab.' + lab.id, null) || {};
+    var best = Math.max(typeof prev.best === 'number' ? prev.best : 0, pct);
+    var bestTimeSec = prev.bestTimeSec != null ? prev.bestTimeSec : null;
+    if (bestTimeSec == null || elapsed < bestTimeSec) bestTimeSec = elapsed;
+    var rec = {
+      best: best, last: pct, at: Date.now(), bestTimeSec: bestTimeSec,
+      runs: (typeof prev.runs === 'number' ? prev.runs : 0) + 1,
+      passCount: (typeof prev.passCount === 'number' ? prev.passCount : 0) + (pass ? 1 : 0)
+    };
+    store.set('lab.' + lab.id, rec);
+    lab.done = true; lab.phase = 'done';
+    lab.result = { pct: pct, pass: pass, elapsed: elapsed, best: best, errors: lab.errors.slice() };
+    markActivity();
+  }
+  function labResultHTML(sk) {
+    var rp = lab.result;
+    var errors = rp.errors || [];
+    return '<div class="card report lab-result" id="lab-result">' +
+      '<div class="report-hero">' + ringHTML(rp.pct, rp.pass) +
+        '<div class="txt"><div class="verdict ' + (rp.pass ? 'pass' : 'fail') + '">' + (rp.pass ? '실습 합격 (PASS)' : '재도전 (80점 미만)') + '</div>' +
+        '<div class="detail">' + rp.pct + ' / 100점 · ' + fmtTimeSec(rp.elapsed) + ' 소요 · 최고 ' + rp.best + '점</div></div>' +
+      '</div>' +
+      '<div class="kv">' +
+        '<div class="cell"><div class="k">점수</div><div class="v">' + rp.pct + ' / 100점</div></div>' +
+        '<div class="cell"><div class="k">실수</div><div class="v">' + errors.length + '건</div></div>' +
+        '<div class="cell"><div class="k">소요 시간</div><div class="v">' + fmtTimeSec(rp.elapsed) + '</div></div>' +
+        '<div class="cell"><div class="k">최고 기록</div><div class="v">' + rp.best + '점</div></div>' +
+      '</div>' +
+      '<h3 class="section-title" style="margin-top:16px">실수 기록 (' + errors.length + '개)</h3>' +
+      (errors.length ? '<div class="ded-list">' + errors.map(function (e) { return '<div class="ded-item"><div class="top"><span class="tag warn">실수</span><span class="pt">−' + e.pts + '점</span></div><div class="why">' + esc(e.text) + '</div></div>'; }).join('') + '</div>'
+        : '<p class="small muted" style="margin-top:8px">실수 없이 완벽하게 해냈어요!</p>') +
+      '<div class="quiz-actions" style="margin-top:14px">' +
+        '<button class="btn primary" data-act="lab-retry">다시 실습</button>' +
+        '<button class="btn" data-act="simtab" data-tab="scenario">상황 시나리오 보기</button>' +
+        '<a class="btn" href="#/s/' + sk.id + '/tasks">체크리스트로 복습</a>' +
+      '</div>' +
+    '</div>';
+  }
+  function labStepBodyHTML(step) {
+    var answered = lab.graded;
+    if (step.type === 'choice') {
+      var opts = step.opts.map(function (o, oi) {
+        var cls = 'simopt lab-opt';
+        if (answered) { if (o.ok) cls += ' correct'; else if (oi === lab.pick) cls += ' wrong'; else cls += ' dim'; }
+        return '<button class="' + cls + '" data-act="lab-opt" data-i="' + oi + '"' + (answered ? ' disabled' : '') + '>' +
+          '<span class="ltr">' + ['A', 'B', 'C', 'D', 'E'][oi] + '</span><span>' + esc(o.t) + '</span></button>';
+      }).join('');
+      var fb = '';
+      if (answered) {
+        var chosen = step.opts[lab.pick];
+        var okOpt = step.opts.filter(function (o) { return o.ok; })[0];
+        fb = chosen.ok
+          ? '<div class="lab-fb ok"><b>정답!</b> ' + esc(chosen.fb) + '</div>'
+          : '<div class="lab-fb bad"><b>오답 −2점</b> ' + esc(chosen.fb) + '<div class="ans"><b>정답: ' + esc(okOpt.t) + '</b><br>' + esc(okOpt.fb) + '</div></div>';
+      }
+      return '<div class="simopts lab-opts">' + opts + '</div>' + fb;
+    }
+    if (step.type === 'num') {
+      var correctNum = answered && Math.abs(lab.pick - step.answer) <= (step.tol || 0) + 1e-9;
+      var body = '<div class="lab-num-row"><input id="lab-num" type="number" inputmode="decimal" step="any" placeholder="숫자 입력" value="' + esc(lab.numVal) + '"' + (answered ? ' disabled' : '') + ' aria-label="답 입력"><span class="lab-unit">' + esc(step.unit || '') + '</span></div>' +
+        (!answered ? '<button class="btn primary block" data-act="lab-num-submit">확인</button>' : '');
+      var fbn = '';
+      if (answered) {
+        fbn = correctNum
+          ? '<div class="lab-fb ok"><b>정답!</b> ' + esc(step.fb) + '</div>'
+          : '<div class="lab-fb bad"><b>오답 −2점</b> 정답은 <b>' + esc(String(step.answer)) + ' ' + esc(step.unit || '') + '</b>입니다. ' + esc(step.fb) + '</div>';
+      }
+      return body + fbn;
+    }
+    if (step.type === 'order') {
+      var ans = '<div class="lab-ord-ans">' + (lab.order.length ? lab.order.map(function (idx, pos) {
+        var good = lab.graded ? idx === pos : null;
+        return '<div class="lab-ord-item' + (lab.graded ? (good ? ' ok' : ' bad') : '') + '"><span class="n">' + (pos + 1) + '</span><span class="t">' + esc(step.items[idx]) + '</span>' + (lab.graded ? '<span class="mk">' + (good ? '✓' : '✗') + '</span>' : '') + '</div>';
+      }).join('') : '<div class="placeholder">아래 보기에서 순서대로 눌러 보세요.</div>') + '</div>';
+      var poolHtml = '';
+      if (!answered) {
+        var left = lab.orderPool.filter(function (idx) { return lab.order.indexOf(idx) === -1; });
+        poolHtml = '<div class="quiz-pool lab-ord-pool">' + left.map(function (idx) {
+          return '<button class="pool-item" data-act="lab-ord-pick" data-i="' + idx + '"><span class="txt">' + esc(step.items[idx]) + '</span><span class="plus">+</span></button>';
+        }).join('') + '</div>' +
+        '<div class="quiz-actions">' +
+          (lab.order.length ? '<button class="btn sm" data-act="lab-ord-undo">마지막 빼기</button>' : '') +
+          '<button class="btn primary sm" data-act="lab-ord-submit"' + (lab.order.length === step.items.length ? '' : ' disabled') + '>순서 확인</button>' +
+        '</div>';
+      }
+      var fbo = '';
+      if (answered) {
+        var badN = lab.order.filter(function (idx, pos) { return idx !== pos; }).length;
+        fbo = '<div class="lab-fb ' + (badN ? 'bad' : 'ok') + '"><b>' + (badN ? '순서 오류 ' + badN + '곳 (−' + badN + '점)' : '정답!') + '</b> ' + esc(step.fb) +
+          '<div class="ans"><b>정답 순서</b><br>' + step.items.map(function (tx, i) { return (i + 1) + '. ' + esc(tx); }).join('<br>') + '</div></div>';
+      }
+      return ans + poolHtml + fbo;
+    }
+    return '';
+  }
+  function labHTML(sk) {
+    if (!lab || lab.id !== sk.id) resetLab(sk.id);
+    if (!lab) return '<div class="empty">이 술기의 실습 트레이 데이터가 아직 없어요.</div>';
+    if (lab.done && lab.result) return labResultHTML(sk);
+    var data = LAB[sk.id];
+    var total = data.steps.length;
+    var step = data.steps[lab.stepIdx];
+    var stepLabel = lab.phase === 'prep' ? '1 / ' + (total + 1) + ' · 물품 준비' : (lab.stepIdx + 2) + ' / ' + (total + 1) + ' · ' + (step.tag || '실습 단계');
+    var top = '<div class="card lab-top">' +
+      '<div class="hd"><h3>실습 트레이</h3><span class="tag key">' + esc(stepLabel) + '</span></div>' +
+      '<div class="rx"><span class="tag core">처방</span> ' + esc(data.rx) + '</div>' +
+      '<div class="lab-score-row"><div class="bar grow"><i style="width:' + lab.score + '%"></i></div><b class="lab-score' + (lab.score < 80 ? ' low' : '') + '">' + lab.score + '점</b></div>' +
+    '</div>' +
+    (lab.msg ? '<div class="lab-toast" role="status">' + esc(lab.msg) + '</div>' : '');
+
+    if (lab.phase === 'prep') {
+      var picked = Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).map(Number).sort(function (a, b) { return a - b; });
+      var trayHtml = '<div class="lab-tray-items">' + (picked.length
+        ? picked.map(function (i) { return '<span class="lab-tray-chip">' + esc(lab.items[i].name) + '</span>'; }).join('')
+        : '<span class="small muted">아직 담은 물품이 없어요. 보관함에서 필요한 물품만 눌러 담으세요.</span>') + '</div>';
+      var grid = '<div class="lab-grid">' + lab.items.map(function (it, i) {
+        var inTray = !!lab.tray[i]; var bad = !!lab.wrong[i];
+        return '<button class="lab-item' + (inTray ? ' picked' : '') + (bad ? ' wrong' : '') + '" data-act="lab-item" data-i="' + i + '" aria-pressed="' + (inTray ? 'true' : 'false') + '"' + (bad ? ' disabled' : '') + '>' +
+          '<span class="lic" aria-hidden="true">' + (inTray ? '✓' : bad ? '✗' : '＋') + '</span><span class="lnm">' + esc(it.name) + '</span></button>';
+      }).join('') + '</div>';
+      return top +
+        '<div class="card lab-tray">' +
+          '<div class="hd"><h3>트레이 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요한 물품만 골라 담으세요</span></div>' +
+          trayHtml +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="hd"><h3>물품 보관함</h3><span class="small muted">필요 ' + data.supplies.length + '개 · 아닌 물품은 −2점</span></div>' +
+          grid +
+        '</div>' +
+        '<div class="sticky-finish"><button class="btn primary block" data-act="lab-prep-done"' + (picked.length ? '' : ' disabled') + '>물품 준비 완료 · 실습 단계로 →</button></div>';
+    }
+
+    return top +
+      '<div class="card lab-step">' +
+        '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span><span class="small muted">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span></div>' +
+        '<div class="lab-q">' + esc(step.q) + '</div>' +
+        labStepBodyHTML(step) +
+      '</div>' +
+      (lab.graded ? '<div class="sticky-finish"><button class="btn primary block" data-act="lab-next">' + (lab.stepIdx === total - 1 ? '결과 보기' : '다음 단계 →') + '</button></div>' : '');
+  }
+
   /* ───────── 이벤트 ───────── */
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-act]') : null;
@@ -1239,6 +1753,7 @@
       if (p === -1) chk.push(i); else chk.splice(p, 1);
       chk.sort(function (a, b) { return a - b; });
       store.set('check.' + r.id, chk);
+      if (p === -1) markActivity();
       rerender();
       return;
     }
@@ -1413,6 +1928,136 @@
       return;
     }
     if (act === 'weak-toggle') { t.classList.toggle('open'); return; }
+
+    /* 시뮬레이션 방식 탭 (상황 시나리오 ↔ 실습 트레이) */
+    if (act === 'simtab' && r.view === 'skill') {
+      var stb = t.getAttribute('data-tab') === 'lab' ? 'lab' : 'scenario';
+      ui.simTab = stb;
+      try { sessionStorage.setItem('ns.simTab', stb); } catch (err) {}
+      if (stb === 'lab') resetLab(r.id);
+      rerender();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    /* 실습 트레이 */
+    if (act === 'lab-item' && lab && lab.phase === 'prep') {
+      var lii = +t.getAttribute('data-i');
+      var lit = lab.items[lii];
+      if (!lit || lab.wrong[lii]) return;
+      if (lit.ok) {
+        if (lab.tray[lii]) delete lab.tray[lii]; else lab.tray[lii] = true;
+        lab.msg = '';
+      } else {
+        lab.wrong[lii] = true;
+        labAddError('wrong-item', '필요 없는 물품: ' + lit.name, 2);
+        lab.msg = '이 술기에 필요 없는 물품이에요 — ' + lit.name + ' (−2점)';
+      }
+      rerender();
+      return;
+    }
+    if (act === 'lab-prep-done' && lab && lab.phase === 'prep') {
+      if (!labTrayCount()) return;
+      var lmiss = [];
+      lab.items.forEach(function (it, idx) {
+        if (it.ok && !lab.tray[idx]) { lmiss.push(it.name); labAddError('missing-item', '빠뜨린 물품: ' + it.name, 2); }
+      });
+      lab.phase = 'run'; lab.stepIdx = 0; labEnterStep();
+      lab.msg = lmiss.length ? '빠뜨린 물품 ' + lmiss.length + '개: ' + lmiss.join(', ') : '물품 준비 완료! 이제 실습 단계로 갑니다.';
+      rerender();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (act === 'lab-opt' && lab && lab.phase === 'run' && !lab.graded) {
+      var lstep = LAB[lab.id].steps[lab.stepIdx];
+      var loi = +t.getAttribute('data-i');
+      var lopt = lstep.opts[loi];
+      if (!lopt) return;
+      lab.pick = loi; lab.graded = true;
+      if (!lopt.ok) labAddError('choice', '선택 오류: ' + lopt.t, 2);
+      rerender();
+      return;
+    }
+    if (act === 'lab-num-submit' && lab && lab.phase === 'run' && !lab.graded) {
+      var lstepn = LAB[lab.id].steps[lab.stepIdx];
+      var linput = document.getElementById('lab-num');
+      var lraw = linput ? String(linput.value).replace(',', '.').trim() : '';
+      var lnum = parseFloat(lraw);
+      if (!lraw || isNaN(lnum)) { lab.msg = '숫자를 입력해 주세요.'; rerender(); return; }
+      lab.numVal = lraw; lab.pick = lnum; lab.graded = true;
+      if (Math.abs(lnum - lstepn.answer) > (lstepn.tol || 0) + 1e-9) {
+        labAddError('num', '수치 오답: 입력 ' + lraw + (lstepn.unit ? ' ' + lstepn.unit : '') + ' (정답 ' + lstepn.answer + (lstepn.unit ? ' ' + lstepn.unit : '') + ')', 2);
+      }
+      rerender();
+      return;
+    }
+    if (act === 'lab-ord-pick' && lab && lab.phase === 'run' && !lab.graded) {
+      var lpi = +t.getAttribute('data-i');
+      if (lab.order.indexOf(lpi) === -1) lab.order.push(lpi);
+      rerender();
+      return;
+    }
+    if (act === 'lab-ord-undo' && lab && lab.phase === 'run' && !lab.graded) { lab.order.pop(); rerender(); return; }
+    if (act === 'lab-ord-submit' && lab && lab.phase === 'run' && !lab.graded) {
+      var lstepo = LAB[lab.id].steps[lab.stepIdx];
+      if (lab.order.length !== lstepo.items.length) return;
+      lab.graded = true;
+      lab.order.forEach(function (idx, pos) {
+        if (idx !== pos) labAddError('order', '순서 오류: "' + lstepo.items[idx] + '"가 ' + (pos + 1) + '번째에 있음 (정답 ' + (idx + 1) + '번째)', 1);
+      });
+      rerender();
+      return;
+    }
+    if (act === 'lab-next' && lab && lab.phase === 'run' && lab.graded) {
+      var ldata = LAB[lab.id];
+      if (lab.stepIdx < ldata.steps.length - 1) { lab.stepIdx++; labEnterStep(); lab.msg = ''; }
+      else finishLab();
+      rerender();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (act === 'lab-retry' && lab) { resetLab(lab.id); rerender(); window.scrollTo(0, 0); return; }
+
+    /* 의학용어 단어장 */
+    if (act === 'terms-filter' && r.view === 'terms') {
+      ui.termsFilter = t.getAttribute('data-f') || 'due';
+      ui.termsReveal = false; ui.termsMsg = '';
+      rerender();
+      return;
+    }
+    if (act === 'terms-reveal' && r.view === 'terms') { ui.termsReveal = true; rerender(); return; }
+    if (act === 'terms-grade' && r.view === 'terms') {
+      var tgv = t.getAttribute('data-v');
+      var tq = termQueueFor(ui.termsFilter);
+      if (!tq.length) return;
+      gradeTerm(tq[0].id, tgv);
+      rerender();
+      return;
+    }
+    if (act === 'terms-add' && r.view === 'terms') {
+      var tta = document.getElementById('terms-add');
+      var ttTxt = tta ? tta.value : '';
+      var parsed = parseTermLines(ttTxt);
+      if (!parsed.length) { ui.termsDraft = ttTxt; ui.termsAddMsg = '형식에 맞는 줄이 없어요. "용어 - 뜻"처럼 한 줄에 하나씩 적어 주세요.'; rerender(); return; }
+      var curT = readCustomTerms();
+      var stampT = Date.now();
+      parsed.forEach(function (p, i) { curT.push({ id: 'u' + stampT + '_' + i, t: p.t, m: p.m }); });
+      saveCustomTerms(curT);
+      ui.termsDraft = '';
+      ui.termsAddMsg = parsed.length + '장의 카드를 추가했어요.';
+      ui.termsMsg = '카드 ' + parsed.length + '장을 추가했어요. 오늘 복습 목록에 들어갑니다.';
+      markActivity();
+      rerender();
+      return;
+    }
+    if (act === 'terms-del' && r.view === 'terms') {
+      var tdid = t.getAttribute('data-id');
+      saveCustomTerms(readCustomTerms().filter(function (x) { return x.id !== tdid; }));
+      var srs2 = readSRS(); if (srs2[tdid]) { delete srs2[tdid]; store.set('terms.srs', srs2); }
+      ui.termsAddMsg = '카드를 삭제했어요.';
+      rerender();
+      return;
+    }
   });
 
   document.addEventListener('change', function (e) {
@@ -1426,6 +2071,7 @@
       var lr = document.getElementById('list-region');
       if (lr) lr.innerHTML = listHTML();
     }
+    if (e.target && e.target.id === 'terms-add') ui.termsDraft = e.target.value;
     if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-note-input') && timer) {
       var nti = +e.target.getAttribute('data-note-input');
       timer.notes[nti] = e.target.value;
@@ -1472,9 +2118,28 @@
       } : null;
     },
     ttsInfo: function () { return { supported: tts.supported, idx: tts.idx, auto: tts.auto, speaking: tts.speaking, gap: tts.gap, skId: tts.skId, msg: tts.msg }; },
-    memoInfo: function (id) { return readMemos(id || (route().id || 0)); }
+    memoInfo: function (id) { return readMemos(id || (route().id || 0)); },
+    labInfo: function () {
+      return lab ? {
+        id: lab.id, phase: lab.phase, stepIdx: lab.stepIdx, score: lab.score, graded: lab.graded, done: lab.done,
+        tray: Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).map(Number),
+        wrong: Object.keys(lab.wrong).map(Number),
+        errors: lab.errors.slice(), result: lab.result,
+        items: lab.items.map(function (x) { return { name: x.name, ok: x.ok }; })
+      } : null;
+    },
+    termsInfo: function () {
+      var all = allTerms(); var srs = readSRS();
+      return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, srs: srs };
+    },
+    recordInfo: function () {
+      var d = recordData();
+      return { studied: d.studied, passedSkills: d.passedSkills, avgBest: d.avgBest, streak: d.streak, overall: d.overall,
+        badges: d.badges.filter(function (b) { return b.ok; }).map(function (b) { return b.id; }),
+        rows: d.rows.map(function (r) { return { id: r.sk.id, grade: r.grade, best: r.best, passCount: r.passCount, bestTimeSec: r.bestTimeSec }; }) };
+    }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, version: '1.1.0', route: route };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, version: '1.2.0', route: route };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
