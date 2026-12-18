@@ -2047,3 +2047,30 @@ kbd, code, .selectable { -webkit-user-select: text; user-select: text; }
 .ptr-indicator.loading { color: var(--key-ink); }
 .ptr-indicator.loading::before { content: '↻'; display: inline-block; animation: nsSpin .8s linear infinite; }
 @keyframes nsSpin { to { transform: rotate(360deg); } }
+
+/* 13) 검색엔진 색인용 하단 시맨틱 소개 섹션 (로그인 게이트에서만 표시 · 로그인 후 앱 화면에서는 숨김) */
+html[data-authed="1"] .seo-intro { display: none; }
+.seo-intro {
+  width: 100%; max-width: 720px; margin: 0 auto;
+  padding: 22px calc(18px + env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+  color: var(--ink-2); font-size: 13.5px; line-height: 1.7; box-sizing: border-box;
+}
+.seo-intro-inner {
+  background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+  padding: 20px 18px; box-shadow: var(--shadow-sm);
+}
+.seo-intro h2 { font-size: 18px; line-height: 1.35; letter-spacing: -.02em; color: var(--ink); margin: 0 0 10px; font-weight: 800; }
+.seo-intro h3 { font-size: 15px; line-height: 1.4; color: var(--ink); margin: 18px 0 6px; font-weight: 800; }
+.seo-intro p { margin: 0 0 8px; }
+.seo-lead { color: var(--ink-2); }
+.seo-intro strong { color: var(--ink); }
+.seo-list { margin: 6px 0 4px; padding-left: 22px; display: grid; gap: 2px; }
+.seo-list li { list-style: decimal; }
+.seo-faq p { margin: 0 0 9px; padding: 9px 11px; background: var(--fill); border-radius: 12px; }
+.seo-foot { margin: 14px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+.seo-foot a { color: var(--key-ink); font-weight: 800; text-decoration: none; word-break: break-all; }
+@media (max-width: 420px) {
+  .seo-intro { padding-left: 14px; padding-right: 14px; font-size: 13px; }
+  .seo-intro-inner { padding: 16px 14px; border-radius: 18px; }
+  .seo-intro h2 { font-size: 16.5px; }
+}
