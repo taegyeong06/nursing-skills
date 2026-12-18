@@ -2467,7 +2467,7 @@
       var pct = Math.min(100, Math.round(r.val / r.target * 100));
       var remain = Math.round(Math.max(0, r.target - r.val) * 10) / 10;
       return '<div class="hour-row" data-hour-row="' + r.id + '" data-val="' + r.val + '" data-target="' + r.target + '">' +
-        '<div class="hour-top"><b>' + r.label + '</b><span class="hour-status' + (r.ok ? ' ok' : '') + '">' + (r.ok ? '✓ 충족' : '부족 ' + fmtHours(remain)) + '</span></div>' +
+        '<div class="hour-top"><b>' + r.label + '</b><span class="hour-status' + (r.ok ? ' ok' : '') + '" title="' + (r.ok ? '기준 충족' : '부족 ' + fmtHours(remain)) + '">' + (r.ok ? '✓ 충족' : '부족') + '</span></div>' +
         '<div class="hour-line"><span class="hour-num">' + fmtHours(r.val) + ' <small>/ ' + Number(r.target).toLocaleString('en-US') + '시간</small></span><span class="hour-pct">' + pct + '%</span></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '</div>';
@@ -4226,9 +4226,6 @@
     var rem = oc ? osceRemainSec() : 0;
     return '<div class="sim-hud' + (oc ? ' osce-hud' : '') + '" id="sim-hud">' +
       (oc ? '<button class="hud-back" data-act="osce-exit" aria-label="모의시험 나가기">←</button>' : '<a class="hud-back" href="#/s/' + lab.id + '/tasks" aria-label="나가기">←</a>') +
-      '<button class="hud-btn hyg" data-act="hyg-open" data-m="soap" aria-label="물과 비누 손위생"><span class="hi" aria-hidden="true">🧼</span><b>비누</b></button>' +
-      '<button class="hud-btn hyg" data-act="hyg-open" data-m="gel" aria-label="손소독제 손위생"><span class="hi" aria-hidden="true">🧴</span><b>소독제</b></button>' +
-      '<span class="hud-hyg ' + (lab.hygiene ? 'ok' : 'bad') + '" id="hud-hyg" title="손위생 상태">' + (lab.hygiene ? '✓' : '✗') + '</span>' +
       '<span class="hud-gap"></span>' +
       (oc ? '<span class="osce-hud-clock' + (rem < 0 ? ' over' : rem <= 60 ? ' warn' : '') + '" id="osce-clock" title="OSCE 남은 시간">' + osceClockText(rem) + '</span>' : '') +
       '<b class="lab-score' + (lab.score < 80 ? ' low' : lab.score < 95 ? ' mid' : '') + '">' + lab.score + '점</b>' +
@@ -4238,6 +4235,23 @@
       (med ? '<button class="hud-btn ic rx' + (lab.rxChecked ? ' done' : '') + '" data-act="rx-open" aria-label="처방 확인">💊</button>' : '') +
       '<div class="hud-bar"><i style="width:' + lab.score + '%"></i></div>' +
       labDrawerHTML() +
+    '</div>' + labHygBarHTML();
+  }
+
+  /* ── 손위생 전용 액션 바 (모의고사·실습 화면 상단, 한눈에 보이는 큰 버튼 2개 + 상태 배지) ── */
+  function labHygBarHTML() {
+    var done = !!lab.hygiene;
+    var method = lab._hygMethod === 'soap' ? '손씻기' : '손세정';
+    return '<div class="hyg-bar ' + (done ? 'done' : 'need') + '" id="hyg-bar">' +
+      '<div class="hyg-state" id="hud-hyg" role="status" aria-live="polite">' +
+        '<span class="hyg-ic" aria-hidden="true">' + (done ? '✓' : '⚠') + '</span>' +
+        '<span class="hyg-tx"><b>' + (done ? method + ' 완료' : '손위생 필요') + '</b>' +
+          '<small>' + (done ? '깨끗한 손 — 이어서 진행하세요' : '환자·물품을 만지기 전에 먼저 하세요 · 미실시 −2점') + '</small></span>' +
+      '</div>' +
+      '<div class="hyg-acts">' +
+        '<button class="hyg-act soap" data-act="hyg-open" data-m="soap" aria-label="물과 비누로 손씻기"><span class="ha-ic" aria-hidden="true">🧼</span><span class="ha-tx"><b>물·비누 손씻기</b><small>흐르는 물 20초</small></span></button>' +
+        '<button class="hyg-act gel" data-act="hyg-open" data-m="gel" aria-label="알코올 손세정"><span class="ha-ic" aria-hidden="true">🧴</span><span class="ha-tx"><b>손세정 (알코올)</b><small>6단계 15초</small></span></button>' +
+      '</div>' +
     '</div>';
   }
   function labDrawerHTML() {

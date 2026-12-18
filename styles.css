@@ -694,6 +694,56 @@ html[data-focus] .sticky-finish { bottom: 0; padding-bottom: calc(12px + env(saf
 .hud-btn.ic.done { color: var(--ok); }
 .hud-btn:active { background: var(--fill-2); }
 .hud-hyg { flex: 0 0 auto; width: 17px; height: 17px; margin-left: 1px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 900; }
+/* 손위생 전용 액션 바 — 모의고사·실습 화면에서 한눈에 보이도록 */
+.hyg-bar {
+  position: sticky; top: 46px; z-index: 49;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px 8px;
+  margin: 0 0 9px; padding: 8px 9px;
+  border: 1.5px solid #F0B860; border-radius: 16px;
+  background: linear-gradient(180deg, #FFF7E8, #FFF1D9);
+  box-shadow: 0 6px 18px -12px rgba(180, 110, 10, .55);
+}
+.hyg-bar.done { border-color: #7FD6C6; background: linear-gradient(180deg, #EAFBF5, #DFF6EE); box-shadow: 0 6px 18px -12px rgba(14, 147, 132, .45); padding: 6px 9px; }
+.hyg-state { flex: 1 1 148px; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.hyg-ic { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 900; color: #fff; background: #E08A0B; box-shadow: 0 3px 8px -3px rgba(224, 138, 11, .8); }
+.hyg-bar.done .hyg-ic { background: var(--key); box-shadow: 0 3px 8px -3px rgba(14, 147, 132, .8); animation: hygPop .45s ease; }
+.hyg-tx { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.hyg-tx b { font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; color: #8A5300; }
+.hyg-tx small { font-size: 10.5px; font-weight: 700; color: #A6761F; }
+.hyg-bar.done .hyg-tx b { color: var(--key-ink); }
+.hyg-bar.done .hyg-tx small { color: #23836F; }
+.hyg-acts { flex: 1 1 100%; display: flex; gap: 7px; min-width: 0; }
+.hyg-act {
+  flex: 1 1 0; min-width: 0; min-height: 46px; padding: 6px 8px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 0; border-radius: 12px; color: #fff; font-weight: 900;
+  box-shadow: 0 4px 12px -8px rgba(0, 0, 0, .55);
+}
+.hyg-act .ha-ic { font-size: 18px; line-height: 1; }
+.hyg-act .ha-tx { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; min-width: 0; }
+.hyg-act .ha-tx b { font-size: 12.5px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; }
+.hyg-act .ha-tx small { font-size: 9.5px; font-weight: 700; opacity: .85; white-space: nowrap; }
+.hyg-act.soap { background: #1F73D6; }
+.hyg-act.gel { background: #0B8A78; }
+.hyg-act:active { transform: scale(.985); filter: brightness(1.06); }
+.hyg-bar.done .hyg-act { min-height: 44px; background: #fff; color: var(--key-ink); border: 1.5px solid #A9E2D5; box-shadow: none; }
+.hyg-bar.done .hyg-act .ha-ic { font-size: 15px; }
+.hyg-bar.done .hyg-act .ha-tx b { font-size: 11.5px; }
+.hyg-bar.done .hyg-act .ha-tx small { display: none; }
+@keyframes hygPop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@media (min-width: 560px) {
+  .hyg-state { flex: 1 1 auto; }
+  .hyg-acts { flex: 0 0 auto; width: auto; }
+  .hyg-act { min-width: 158px; }
+}
+@media (max-height: 480px) {
+  .hyg-bar { position: static; padding: 5px 8px; margin-bottom: 6px; flex-wrap: nowrap; gap: 6px; }
+  .hyg-tx small { display: none; }
+  .hyg-act { min-height: 44px; min-width: 146px; }
+  .hyg-bar.done .hyg-act { min-height: 44px; }
+}
+html[data-device="tablet"] .hyg-act, html[data-device="desktop"] .hyg-act { min-width: 172px; min-height: 50px; }
+
 .hud-hyg.ok { background: var(--ok-soft); color: var(--ok); }
 .hud-hyg.bad { background: #FDECEF; color: var(--danger); }
 .hud-gap { flex: 1 1 auto; min-width: 0; }
