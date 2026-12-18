@@ -1,4 +1,4 @@
-/* 핵심기본간호술 20 — 연습장 (순수 프론트엔드, 의존성 없음) */
+/* NurseMate — 연습장 (순수 프론트엔드, 의존성 없음) */
 (function () {
   'use strict';
 
@@ -74,7 +74,7 @@
   function topNavHTML(active) {
     var items = [['skills', '#/', '술기'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
     return '<nav class="topnav" aria-label="주요 메뉴">' +
-      '<a class="tn-brand" href="#/"><span class="tn-mark" aria-hidden="true">+</span>핵심기본간호술 <em>20</em></a>' +
+      '<a class="tn-brand" href="#/"><span class="tn-mark" aria-hidden="true">+</span>NurseMate</a>' +
       '<div class="tn-links">' + items.map(function (it) {
         var on = active === it[0];
         return '<a class="tn-link' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + it[2] + '</a>';
@@ -326,7 +326,7 @@
       '<div class="page home">' +
         '<div class="home-mode">' + modeSwitchHTML('skills') + '</div>' +
         '<header class="top home-head">' +
-          '<div class="home-brand"><h1>핵심기본간호술 <em>20</em></h1><p class="lead">제4.1판 프로토콜 · 실습·OSCE 대비</p></div>' +
+          '<div class="home-brand"><h1>NurseMate</h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
         '</header>' +
         '<section class="hero-card" aria-label="오늘의 연습">' +
           '<div class="hero-txt">' +
@@ -1625,7 +1625,7 @@
   var LPN_CIRCLE = ['①', '②', '③', '④', '⑤'];
   function modeSwitchHTML(active) {
     return '<div class="mode-switch" role="tablist" aria-label="학습 모드 전환">' +
-      '<a class="ms-link' + (active === 'skills' ? ' on' : '') + '" href="#/" role="tab" aria-selected="' + (active === 'skills') + '" data-mode="skills">핵심간호술 20</a>' +
+      '<a class="ms-link' + (active === 'skills' ? ' on' : '') + '" href="#/" role="tab" aria-selected="' + (active === 'skills') + '" data-mode="skills">핵심기본간호술</a>' +
       '<a class="ms-link' + (active === 'lpn' ? ' on' : '') + '" href="#/lpn" role="tab" aria-selected="' + (active === 'lpn') + '" data-mode="lpn">간호조무사 국시</a>' +
     '</div>';
   }

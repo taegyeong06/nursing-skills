@@ -1,4 +1,4 @@
-/* 핵심기본간호술 20 — v3.0 일러스트레이션 라이브러리 (의존성 없음)
+/* NurseMate — v3.0 일러스트레이션 라이브러리 (의존성 없음)
    NS_ART.skillBadge(id)   술기 20종 컬러 의료 아이콘 (48×48)
    NS_ART.itemIcon(name)   물품 보관함 아이콘 (키워드 → 32×32 라인 아이콘)
    NS_ART.itemIconKey(name) 아이콘 키 이름

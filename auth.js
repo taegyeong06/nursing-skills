@@ -142,7 +142,7 @@
     if (/invalid login credentials/i.test(c) || /invalid_credentials/i.test(c)) return '이메일 또는 비밀번호가 올바르지 않아요.';
     if (/email not confirmed/i.test(c) || /email_not_confirmed/i.test(c)) return '아직 이메일 인증이 끝나지 않았어요. 받은 편지함의 인증 메일을 눌러 주세요.';
     if (/user already registered/i.test(c) || /user_already_exists/i.test(c)) return '이미 가입된 이메일이에요. 로그인하거나 인증 메일을 다시 받아 주세요.';
-    if (/over_email_send_rate_limit|rate limit/i.test(c)) return '인증 메일 발송 한도를 넘었어요. 무료 요금제는 시간당 발송 수가 적어요. 잠시 후 「인증 메일 다시 보내기」를 눌러 주세요.';
+    if (/over_email_send_rate_limit|rate limit/i.test(c)) return '인증 메일 발송 한도를 넘었어요. 이메일 서버의 시간당 발송 수가 적어요. 잠시 후 「인증 메일 다시 보내기」를 눌러 주세요.';
     if (/password should be at least|weak_password/i.test(c)) return '비밀번호는 8자 이상으로 정해 주세요.';
     if (/unable to validate email|invalid email/i.test(c)) return '이메일 형식을 확인해 주세요.';
     return '요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.' + (err && err.status ? ' (' + err.status + ')' : '');
@@ -338,7 +338,7 @@
     return '<div class="pv-card" role="dialog" aria-modal="true" aria-labelledby="pv-title">' +
       '<div class="pv-head"><h2 id="pv-title">개인정보 처리방침</h2><button class="icon-btn" data-act="auth-privacy-close" aria-label="닫기">×</button></div>' +
       '<div class="pv-body">' +
-        '<p class="pv-lead">NurseMate(핵심기본간호술 20 · 간호조무사 국가시험 준비, 이하 "서비스")는 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법), 제30조(개인정보 처리방침의 수립 및 공개)에 따라 아래와 같이 개인정보를 처리합니다.</p>' +
+        '<p class="pv-lead">NurseMate(Nursing Skills & OSCE Studio · 간호술·OSCE·국가시험 통합 실습, 이하 "서비스")는 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법), 제30조(개인정보 처리방침의 수립 및 공개)에 따라 아래와 같이 개인정보를 처리합니다.</p>' +
         '<h3>1. 개인정보의 처리 목적 (제15조)</h3>' +
         '<ul><li><b>필수 항목</b> — 이메일·비밀번호: 회원 식별, 로그인, 본인 확인(이메일 인증), 서비스 제공 및 계정 관리.</li>' +
         '<li><b>선택 항목</b> — 이름(또는 닉네임), 나이, 성별, 직업 여부/소속 구분, 학교명 또는 병원명: <b>이용자들의 수요를 조사</b>하고 더 필요한 기능을 정하기 위한 통계·서비스 개선 목적으로만 이용합니다.</li></ul>' +
@@ -347,7 +347,7 @@
         '<tr><td>필수</td><td>이메일, 비밀번호(암호화 저장), 개인정보 수집·이용 동의 여부, 동의 시각</td><td>필수 동의</td></tr>' +
         '<tr><td>선택</td><td>이름(닉네임), 나이, 성별, 직업 여부/소속 구분(간호학과 재학 중 · 간호학과 입학 준비 고등학생 · 병원 취업(현직) · 기타), 학교명 또는 병원명</td><td>선택 동의 (미동의 가능)</td></tr>' +
         '</tbody></table>' +
-        '<p>수집 과정에서 IP 주소·접속 기록·기기 정보가 서비스 제공 및 보안을 위해 자동으로 생성될 수 있습니다. 자유 선택 항목은 <b>작성하지 않아도 회원가입과 모든 무료 기능을 그대로 이용</b>할 수 있으며, 동의하지 않아도 어떠한 불이익도 없습니다(제22조 제3항·제4항).</p>' +
+        '<p>수집 과정에서 IP 주소·접속 기록·기기 정보가 서비스 제공 및 보안을 위해 자동으로 생성될 수 있습니다. 자유 선택 항목은 <b>작성하지 않아도 회원가입과 모든 기능을 그대로 이용</b>할 수 있으며, 동의하지 않아도 어떠한 불이익도 없습니다(제22조 제3항·제4항).</p>' +
         '<h3>3. 개인정보의 보유 및 이용 기간</h3>' +
         '<p><b>회원 탈퇴 시 지체 없이 파기</b>합니다. 다만 관계 법령에 따라 보존해야 하는 경우 해당 기간 동안 보관 후 파기합니다. 선택 항목에 동의하지 않은 경우 해당 항목은 애초에 저장되지 않습니다.</p>' +
         '<h3>4. 개인정보의 파기 절차 및 방법</h3>' +
@@ -363,7 +363,7 @@
         '<h3>7. 정보주체의 권리·의무 및 행사 방법</h3>' +
         '<p>이용자는 언제든지 자신의 개인정보를 <b>열람·정정</b>하거나 <b>삭제(회원 탈퇴)</b> 및 처리 정지를 요구할 수 있습니다. 「기록」 탭의 계정 메뉴에서 직접 탈퇴할 수 있습니다.</p>' +
         '<h3>8. 동의를 거부할 권리</h3>' +
-        '<p>필수 항목의 동의를 거부할 수 있으나 이 경우 회원가입이 제한됩니다. <b>선택 항목은 동의를 거부하거나 입력하지 않아도 회원가입 및 모든 무료 기능 이용에 아무런 제한이 없습니다.</b></p>' +
+        '<p>필수 항목의 동의를 거부할 수 있으나 이 경우 회원가입이 제한됩니다. <b>선택 항목은 동의를 거부하거나 입력하지 않아도 회원가입 및 모든 기능 이용에 아무런 제한이 없습니다.</b></p>' +
         '<h3>9. 안전성 확보 조치</h3>' +
         '<p>개인정보는 데이터베이스 행 수준 보안(RLS)으로 본인만 접근하도록 제한하고, 비밀번호는 단방향 해시로 저장하며, 이메일 인증을 거친 이용자만 로그인할 수 있습니다. 관리자도 <b>관리자 계정(she68132@gmail.com)으로 인증된 경우에만</b> 수요조사 항목을 볼 수 있고, 그 통계에는 <b>이메일 등 민감 정보가 전혀 포함되지 않습니다.</b></p>' +
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
@@ -382,11 +382,10 @@
     var dft = ui.draft || {};
     function sel(v, cur) { return v === cur ? ' selected' : ''; }
     var html = '<div class="gate-wrap" data-view="gate">' +
-      '<header class="gate-brand"><span class="gate-mark" aria-hidden="true">+</span><div><h1>NurseMate</h1><p>핵심기본간호술 20 · 간호조무사 국가시험 준비</p></div></header>' +
+      '<header class="gate-brand"><span class="gate-mark" aria-hidden="true">+</span><div><h1>NurseMate</h1><p>Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div></header>' +
       '<section class="gate-hero">' +
-        '<span class="gate-free">100% 무료</span>' +
-        '<h2>모든 기능을 무료로 쓰려면<br>회원가입·로그인만 해 주세요</h2>' +
-        '<p class="gate-why"><b>회원가입이 필요한 이유는 “이용자들의 수요를 조사하기 위해서”</b>예요. 어떤 분들이 간호술과 간호조무사 국시를 준비하는지 알려주시면, 꼭 필요한 기능을 더 정확하게 만들 수 있어요. 간호술 20종·실습 시뮬레이터·OSCE·단어장·간호조무사 국시 문제은행까지 <b>전부 무료</b>입니다.</p>' +
+        '<h2>이용자들의 수요를 조사하기 위해<br>회원가입을 받고 있어요</h2>' +
+        '<p class="gate-why"><b>간단한 가입 후 바로 이용할 수 있어요.</b> 어떤 분들이 간호술과 간호조무사 국시를 준비하는지 알려주시면, 꼭 필요한 기능을 더 정확하게 만들 수 있어요. 핵심기본간호술·실습 시뮬레이터·OSCE·단어장·간호조무사 국시 문제은행을 이용할 수 있어요.</p>' +
         '<div class="gate-trust" role="note" aria-label="개인정보 보호 안내">' +
           '<p class="gate-trust-title">🔐 보안 걱정 없이 쓰세요 — 정보를 나눠서 안전하게 관리해요</p>' +
           '<ul>' +
@@ -397,14 +396,14 @@
       '</section>';
 
     if (A.offline) {
-      html += '<div class="gate-offline" role="alert"><b>보안 서버에 연결할 수 없어요</b><p>지금 Pickle 앱 안의 미니앱 화면으로 보고 있다면 외부 보안 서버(Supabase) 연결이 막혀 있을 수 있어요. 브라우저에서 <a href="https://nursemate.pages.dev" target="_blank" rel="noopener">nursemate.pages.dev</a> 를 열면 회원가입·로그인 후 모든 기능을 무료로 이용할 수 있어요.</p></div>';
+      html += '<div class="gate-offline" role="alert"><b>보안 서버에 연결할 수 없어요</b><p>지금 Pickle 앱 안의 미니앱 화면으로 보고 있다면 외부 보안 서버(Supabase) 연결이 막혀 있을 수 있어요. 브라우저에서 <a href="https://nursemate.pages.dev" target="_blank" rel="noopener">nursemate.pages.dev</a> 를 열면 회원가입·로그인 후 모든 기능을 이용할 수 있어요.</p></div>';
     }
 
     if (mode === 'verify') {
       html += '<section class="gate-card" aria-live="polite">' +
         '<h3>📩 인증 메일을 보냈어요</h3>' +
         '<p class="gate-verify-to"><b>' + esc(ui.verifyEmail) + '</b></p>' +
-        '<ol class="gate-help"><li>받은편지함에서 <b>NurseMate 인증 메일</b>을 열고 <b>인증 링크</b>를 눌러 주세요.</li><li>인증이 끝나면 이 화면에서 로그인하면 모든 기능이 열립니다.</li><li>메일이 안 보이면 스팸함을 확인해 주세요. 무료 요금제 이메일 서버는 <b>시간당 발송 수가 적어</b> 메일이 늦거나 한도에 걸릴 수 있어요.</li></ol>' +
+        '<ol class="gate-help"><li>받은편지함에서 <b>NurseMate 인증 메일</b>을 열고 <b>인증 링크</b>를 눌러 주세요.</li><li>인증이 끝나면 이 화면에서 로그인하면 모든 기능이 열립니다.</li><li>메일이 안 보이면 스팸함을 확인해 주세요. 이메일 서버의 <b>시간당 발송 수가 적어</b> 메일이 늦거나 한도에 걸릴 수 있어요.</li></ol>' +
         (ui.notice ? '<p class="gate-note ok">' + esc(ui.notice) + '</p>' : '') +
         (ui.error ? '<p class="gate-note err" role="alert">' + esc(ui.error) + '</p>' : '') +
         '<div class="gate-actions"><button class="btn primary block" data-act="auth-resend"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '보내는 중…' : '인증 메일 다시 보내기') + '</button>' +
@@ -425,7 +424,7 @@
           '<label class="gate-field"><span>이메일</span><input id="gate-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="example@email.com" value="' + esc(ui.lastEmail || '') + '" required></label>' +
           '<label class="gate-field"><span>비밀번호</span><input id="gate-password" name="password" type="password" autocomplete="current-password" placeholder="8자 이상" required></label>' +
           '<button class="btn primary block gate-submit" type="submit" id="gate-login-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '로그인 중…' : '로그인') + '</button>' +
-          '<p class="gate-small">계정이 없나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="signup">무료 회원가입</button></p>' +
+          '<p class="gate-small">계정이 없나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="signup">회원가입</button></p>' +
           '<button type="button" class="link-btn gate-resend" data-act="auth-resend" data-email="' + esc(ui.lastEmail || '') + '">인증 메일을 못 받았나요? 다시 보내기</button>' +
         '</form>';
       } else {
@@ -437,7 +436,7 @@
           '<button type="button" class="link-btn gate-privacy-link" data-act="auth-privacy-open">📄 개인정보 처리방침 전문 보기</button>' +
           '<fieldset class="gate-optional">' +
             '<legend>선택 정보 <span>— 전부 선택 사항이에요</span></legend>' +
-            '<p class="gate-opt-note">아래 항목은 <b>이용자 수요조사</b>를 위한 선택 사항이에요. <b>하나도 쓰지 않아도 회원가입과 모든 무료 기능 이용에 아무런 문제가 없어요.</b></p>' +
+            '<p class="gate-opt-note">아래 항목은 <b>이용자 수요조사</b>를 위한 선택 사항이에요. <b>하나도 쓰지 않아도 회원가입과 모든 기능 이용에 아무런 문제가 없어요.</b></p>' +
             '<label class="gate-check"><input type="checkbox" id="gate-consent-optional"' + (dft.optional ? ' checked' : '') + '><span><b>[선택]</b> 이름(닉네임)·나이·성별·직업 여부(소속)·학교명 또는 병원명의 수집·이용(수요조사 및 서비스 개선)에 동의합니다. 동의하지 않아도 가입할 수 있어요.</span></label>' +
             '<div class="gate-opt-grid">' +
               '<label class="gate-field"><span>이름 또는 닉네임 <em class="opt">선택</em></span><input id="gate-name" name="display_name" type="text" maxlength="30" placeholder="예: 태경 / 간호준비생" autocomplete="nickname" value="' + esc(dft.name || '') + '"></label>' +
@@ -448,14 +447,14 @@
               '<label class="gate-field gate-full"><span>학교명 또는 병원명 <em class="opt">선택</em></span><input id="gate-org" name="organization_name" type="text" maxlength="60" placeholder="예: OO고등학교 / OO대학교 간호학과 / OO병원" autocomplete="organization" value="' + esc(dft.org || '') + '"></label>' +
             '</div>' +
           '</fieldset>' +
-          '<button class="btn primary block gate-submit" type="submit" id="gate-signup-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '가입하는 중…' : '100% 무료로 회원가입') + '</button>' +
+          '<button class="btn primary block gate-submit" type="submit" id="gate-signup-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '가입하는 중…' : '회원가입') + '</button>' +
           '<p class="gate-small">이미 계정이 있나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="login">로그인</button></p>' +
         '</form>';
       }
       html += '</section>';
     }
 
-    html += '<footer class="gate-foot"><p>모든 기능 100% 무료 · 광고 없음 · 개인정보는 필요할 때만</p><p class="small muted">이용자 수요조사를 위해 최소한의 정보만 받아요. 선택 항목은 언제든 비워 두어도 괜찮아요.</p>' +
+    html += '<footer class="gate-foot"><p>이용자 수요조사를 위해 최소한의 정보만 받아요</p><p class="small muted">선택 항목은 언제든 비워 두어도 괜찮아요 · 개인정보는 필요할 때만</p>' +
       '<button class="link-btn" data-act="auth-privacy-open">개인정보 처리방침</button></footer>';
     if (ui.showPrivacy) html += '<div class="pv-backdrop" data-act="auth-privacy-backdrop">' + A.privacyHTML() + '</div>';
     html += '</div>';
@@ -497,7 +496,7 @@
     var s = A.session || {}; var u = s.user || {};
     var p = A.profile || {};
     return '<section class="card account-card" id="account-card">' +
-      '<div class="hd"><h3>내 계정</h3><span class="tag ok">100% 무료</span></div>' +
+      '<div class="hd"><h3>내 계정</h3><span class="tag ok">이용 중</span></div>' +
       '<p class="acc-email">' + esc(u.email || '') + '</p>' +
       '<dl class="acc-list">' +
         '<div><dt>이름</dt><dd>' + esc(p.display_name || '미입력 (선택)') + '</dd></div>' +
