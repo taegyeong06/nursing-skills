@@ -361,7 +361,7 @@
     };
   }
   T.push(ivTemplate('iv-dehydrated', '탈수·저혈압·수액', 'shock', [35, 78], '내과', { sys: [82, 96], dia: [48, 60], hr: [108, 128], rr: [20, 24], bt: [37.6, 38.3], spo2: [95, 98] }));
-  T.push(ivTemplate('iv-vomiting', '구토·탈수·수액', 'faint', [24, 68], '응급실', { sys: [96, 110], dia: [60, 70], hr: [96, 112], rr: [18, 22], bt: [36.8, 37.5], spo2: [96, 99] }, true));
+  T.push(ivTemplate('iv-vomiting', '구토·탈수·수액', 'faint', [24, 68], '응급실', { sys: [88, 102], dia: [50, 58], hr: [102, 118], rr: [20, 24], bt: [36.8, 37.6], spo2: [95, 98] }, true));
 
   /* 7. 수혈요법 */
   function transfusionTemplate(id, label, cond, age, ward, vSpec, emBuilder) {
