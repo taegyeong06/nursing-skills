@@ -111,6 +111,10 @@
   var cards = null;  // { id, filter, idx, flipped }
   var timer = null;  // { id, total, remain, running, endAt, tickId, started, finished, marks, notes, noteOpen, aseptic, sound, report }
   var tts = { supported: !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'), speaking: false, auto: false, idx: -1, gap: store.get('ttsGap', 5), skId: null, timer: null, safety: null, token: 0, msg: '' };
+  var OS = window.NS_OSCE || null; // 랜덤 OSCE 데이터
+  var osce = null;                 // { case, stage:'brief'|'sim'|'done', startAt, limitSec, report, chartOpen }
+  var osceTimerId = null;
+  var osceLastTplId = null;
 
   var lastKey = '';
   var app = document.getElementById('app');
@@ -127,6 +131,7 @@
     if (p[0] === 'weak') return { view: 'weak' };
     if (p[0] === 'terms') return { view: 'terms' };
     if (p[0] === 'record') return { view: 'record' };
+    if (p[0] === 'osce') return { view: 'osce' };
     return { view: 'home' };
   }
 
@@ -146,6 +151,7 @@
     if (changed) {
       if (timer && timer.running) pauseTimer(true);
       stopTTS(true);
+      if (r.view !== 'osce' && osce) { osce = null; lab = null; ui.labDrawer = null; }
       lastKey = key;
       ui.termsReveal = false;
       if (r.view === 'skill') {
@@ -162,11 +168,12 @@
       if (tts.auto || tts.speaking) stopTTS(true);
     }
 
-    var focus = !!(r.view === 'skill' && r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[r.id]);
+    var focus = r.view === 'osce' || !!(r.view === 'skill' && r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[r.id]);
     if (r.view === 'home') app.innerHTML = homeHTML();
     else if (r.view === 'weak') app.innerHTML = weakHTML();
     else if (r.view === 'terms') app.innerHTML = termsHTML();
     else if (r.view === 'record') app.innerHTML = recordHTML();
+    else if (r.view === 'osce') app.innerHTML = osceViewHTML();
     else app.innerHTML = skillHTML(r);
 
     document.documentElement.dataset.view = r.view;
@@ -179,6 +186,8 @@
     if (r.view === 'skill' && r.mode === 'timer') syncTimerUI();
     if (r.view === 'skill' && r.mode === 'tasks' && ui.taskTab === 'scripts') syncTTSUI();
     if (r.view === 'skill' && r.mode === 'sim' && ui.simTab === 'lab') { try { initGfxStep(); } catch (e) {} }
+    if (r.view === 'osce' && osce && osce.stage === 'sim') { try { initGfxStep(); } catch (e) {} }
+    syncOsceTicker();
     if (changed) window.scrollTo(0, 0);
   }
 
@@ -271,6 +280,7 @@
             '<span class="hero-kick">오늘도 하나씩</span>' +
             '<h2>실습처럼 연습하고<br>시험처럼 확인해요</h2>' +
             '<div class="hero-chips"><span class="hero-chip">진도 ' + hs.pct + '%</span><span class="hero-chip">취약 카드 ' + hs.weak + '</span></div>' +
+            '<a class="hero-cta" href="#/osce"><span aria-hidden="true">🎲</span> 실전 모의시험</a>' +
           '</div>' +
           '<span class="hero-art"><img class="hero-img" src="assets/hero.webp" alt="환자를 돌보는 간호사 일러스트" width="960" height="540" loading="eager"></span>' +
         '</section>' +
@@ -1521,6 +1531,7 @@
         '<div class="stat"><div class="k">평균 최고 점수</div><div class="v">' + (d.avgBest != null ? d.avgBest + '<small>점</small>' : '–') + '</div><div class="d">총 합격 ' + d.passTotal + '회</div></div>' +
         '<div class="stat"><div class="k">연속 학습</div><div class="v">' + d.streak + '<small>일</small></div><div class="d">학습한 날 ' + d.dayCount + '일</div></div>' +
       '</section>' +
+      osceRecordHTML() +
       '<div class="card" style="margin-top:12px">' +
         '<div class="hd"><h3>배지</h3><span class="small muted">' + badgeOk + ' / ' + d.badges.length + ' 획득</span></div>' +
         '<div class="badge-grid">' + d.badges.map(function (b) {
@@ -1554,13 +1565,428 @@
     return html;
   }
 
+  /* ───────── ④-b 랜덤 OSCE 실전 모의시험 (ns.osce) ───────── */
+  function osceActive() { return !!(osce && osce.case); }
+  function osceLabCase(id) { return (osce && osce.case && osce.stage === 'sim' && osce.case.skill === id) ? osce.case : null; }
+  function osceLimitStr(sec) { return fmtTimeSec(sec); }
+  function osceRemainSec() {
+    if (!osce) return 0;
+    if (!osce.startAt) return osce.limitSec;
+    var end = osce.finishedAt || Date.now();
+    return Math.round(osce.limitSec - (end - osce.startAt) / 1000);
+  }
+  function osceClockText(sec) {
+    var neg = sec < 0, a = Math.abs(Math.round(sec));
+    return (neg ? '+' : '') + pad2(Math.floor(a / 60)) + ':' + pad2(a % 60);
+  }
+  function stopOsceTicker() { if (osceTimerId) { clearInterval(osceTimerId); osceTimerId = null; } }
+  function syncOsceTicker() {
+    var on = route().view === 'osce' && osce && osce.stage === 'sim' && osce.startAt && !osce.finishedAt;
+    if (!on) { stopOsceTicker(); return; }
+    if (!osceTimerId) {
+      osceTimerId = setInterval(function () {
+        var el = document.getElementById('osce-clock');
+        if (!el) return;
+        var rem = osceRemainSec();
+        el.textContent = osceClockText(rem);
+        el.className = 'osce-hud-clock' + (rem < 0 ? ' over' : rem <= 60 ? ' warn' : '');
+      }, 500);
+    }
+  }
+  function osceStartSkill(skillId, opts) {
+    opts = opts || {};
+    if (!OS || !BY_ID[skillId]) return;
+    var c = OS.buildRandomForSkill(skillId, opts.prevId || null, Math.random);
+    if (!c) return;
+    osceLastTplId = c.id;
+    osce = { case: c, stage: 'brief', startAt: null, finishedAt: null, limitSec: Math.max(60, (BY_ID[skillId].minutes || 10) * 60), report: null, chartOpen: false };
+    lab = null; ui.labDrawer = null; stopOsceTicker();
+  }
+  function osceBeginSim() {
+    if (!osce || !osce.case) return;
+    osce.stage = 'sim'; osce.startAt = Date.now(); osce.finishedAt = null;
+    lab = null;
+    resetLab(osce.case.skill);
+    syncOsceTicker();
+    rerender();
+    window.scrollTo(0, 0);
+  }
+  function osceFinish() {
+    if (!osce || !lab || !osce.case) return;
+    var c = osce.case, sk = BY_ID[c.skill];
+    var errors = (lab.errors || []).slice();
+    var emergencyErr = errors.filter(function (e) { return e.kind === 'emergency'; });
+    var hygErr = errors.filter(function (e) { return e.kind === 'hygiene'; });
+    var supplyErr = errors.filter(function (e) { return e.kind === 'wrong-item' || e.kind === 'missing-item' || e.kind === 'rx' || e.kind === 'fluid'; });
+    var procErr = errors.filter(function (e) { return e.kind === 'choice' || e.kind === 'num' || e.kind === 'order' || e.kind === 'gfx'; });
+    var elapsedSec = Math.max(1, Math.round((Date.now() - osce.startAt) / 1000));
+    var over = elapsedSec > osce.limitSec;
+    var emergencyScore = emergencyErr.length ? 8 : 20;
+    var hygieneScore = lab.hygCount > 0 ? (hygErr.length ? 6 : 10) : 0;
+    var supplyScore = Math.max(0, 15 - 3 * supplyErr.length);
+    var procedureScore = Math.max(0, 45 - 3 * procErr.length);
+    var timeScore = over ? 5 : 10;
+    var total = emergencyScore + hygieneScore + supplyScore + procedureScore + timeScore;
+    var pass = total >= 80;
+    var em = c.emergency || null;
+    var emCorrect = em ? em.opts.filter(function (o) { return o.ok; })[0] : null;
+    var breakdown = [
+      { key: 'emergency', label: '돌발 상황 대응', got: emergencyScore, max: 20, note: emergencyErr.length ? '돌발 상황 오답' : '돌발 상황 정답' },
+      { key: 'hygiene', label: '손위생', got: hygieneScore, max: 10, note: hygieneScore === 10 ? '올바르게 수행' : hygieneScore === 6 ? '손위생 지연' : '손위생 누락' },
+      { key: 'supply', label: '물품·처방 확인', got: supplyScore, max: 15, note: supplyErr.length ? '오류 ' + supplyErr.length + '건' : '이상 없음' },
+      { key: 'procedure', label: '술기 수행·수치 대응', got: procedureScore, max: 45, note: procErr.length ? '오류 ' + procErr.length + '건' : '모든 단계 정확' },
+      { key: 'time', label: '제한시간 준수', got: timeScore, max: 10, note: over ? '제한시간 초과 −5점' : '제한시간 내 완료' }
+    ];
+    var report = {
+      score: total, pass: pass, at: Date.now(), elapsedSec: elapsedSec, limitSec: osce.limitSec, over: over,
+      skill: c.skill, skillName: sk ? sk.name : '', caseLabel: c.label, patient: c.patient, vitals: c.vitals, allergy: c.patient.allergy,
+      breakdown: breakdown, errors: errors, emergencyQuestion: em ? em.q : '', emergencyCorrect: emCorrect ? emCorrect.t : '', emergencyFb: emCorrect ? emCorrect.fb : '',
+      labScore: lab.score, verdict: pass ? '합격 (PASS)' : '불합격 (재도전)'
+    };
+    osce.stage = 'done'; osce.finishedAt = Date.now(); osce.report = report;
+    stopOsceTicker();
+    var prev = store.get('osce', null);
+    if (!prev || typeof prev !== 'object' || Array.isArray(prev)) prev = {};
+    var bySkill = prev.bySkill && typeof prev.bySkill === 'object' ? prev.bySkill : {};
+    var sr = bySkill[c.skill] || { best: 0, last: 0, runs: 0, passCount: 0, at: 0 };
+    var entry = { at: report.at, skill: c.skill, skillName: report.skillName, caseLabel: c.label, patientName: c.patient.name, score: total, pass: pass, elapsedSec: elapsedSec, limitSec: osce.limitSec };
+    var saved = {
+      best: Math.max(typeof prev.best === 'number' ? prev.best : 0, total),
+      last: total,
+      runs: (typeof prev.runs === 'number' ? prev.runs : 0) + 1,
+      passCount: (typeof prev.passCount === 'number' ? prev.passCount : 0) + (pass ? 1 : 0),
+      at: report.at,
+      bestTimeSec: (pass && (prev.bestTimeSec == null || elapsedSec < prev.bestTimeSec)) ? elapsedSec : (prev.bestTimeSec != null ? prev.bestTimeSec : null),
+      history: [entry].concat(Array.isArray(prev.history) ? prev.history : []).slice(0, 12),
+      bySkill: bySkill
+    };
+    bySkill[c.skill] = {
+      best: Math.max(typeof sr.best === 'number' ? sr.best : 0, total),
+      last: total, runs: (sr.runs || 0) + 1, passCount: (sr.passCount || 0) + (pass ? 1 : 0), at: report.at
+    };
+    store.set('osce', saved);
+    markActivity();
+  }
+
+  function osceRecordHTML() {
+    var o = store.get('osce', null);
+    var has = !!(o && typeof o === 'object' && o.runs);
+    var last = has && Array.isArray(o.history) && o.history[0] ? o.history[0] : null;
+    return '<section class="card osce-rec-card" aria-label="랜덤 OSCE 모의시험 기록">' +
+      '<div class="hd"><h3>🎲 실전 모의시험</h3><span class="small muted">' + (has ? '응시 ' + o.runs + '회' : '기록 없음') + '</span></div>' +
+      (has
+        ? '<div class="osce-rec-stats"><div><span>최고</span><b>' + o.best + '점</b></div><div><span>최근</span><b>' + o.last + '점</b></div><div><span>합격</span><b>' + (o.passCount || 0) + '회</b></div></div>' +
+          (last ? '<p class="osce-rec-last">최근 응시 · <b>' + esc(last.skillName) + '</b> · ' + esc(last.caseLabel) + ' (' + esc(last.patientName) + ') · ' + last.score + '점 ' + (last.pass ? '합격' : '불합격') + '</p>' : '')
+        : '<p class="small muted" style="margin-top:6px">술기를 고르면 매번 다른 환자·바이탈·처방으로 실전처럼 연습해요.</p>') +
+      '<a class="btn primary sm osce-rec-go" href="#/osce">🎲 ' + (has ? '다시 모의시험 보기' : '첫 모의시험 시작') + '</a>' +
+    '</section>';
+  }
+
+  function osceViewHTML() {
+    if (!osce || !osce.case) return oscePickerHTML();
+    if (osce.stage === 'done' && osce.report) return osceReportHTML();
+    if (osce.stage === 'sim') {
+      var sk = BY_ID[osce.case.skill];
+      if (!sk || !LAB[sk.id]) { osce.stage = 'brief'; return osceBriefHTML(); }
+      if (!lab || lab.id !== sk.id) resetLab(sk.id);
+      return '<div class="focus-shell osce-shell">' + labHTML(sk) + '</div>' + (osce.chartOpen ? osceChartModalHTML() : '');
+    }
+    return osceBriefHTML();
+  }
+
+  function osceTopbarHTML(title, step, rightHtml, backAct) {
+    return '<header class="osce-topbar">' +
+      '<button class="icon-btn back" data-act="' + (backAct || 'osce-picker') + '" aria-label="뒤로">←</button>' +
+      '<div class="osce-top-title"><b>' + esc(title) + '</b>' + (step ? '<span>' + esc(step) + '</span>' : '') + '</div>' +
+      '<div class="osce-top-right">' + (rightHtml || '<span class="osce-top-space"></span>') + '</div>' +
+    '</header>';
+  }
+  function osceStepbarHTML(step) {
+    var labels = ['상황', '실습', '성적표'];
+    return '<div class="osce-stepbar" aria-label="OSCE 진행 단계">' + labels.map(function (l, i) {
+      var cls = i + 1 < step ? 'done' : i + 1 === step ? 'on' : '';
+      return (i ? '<i class="' + cls + '"></i>' : '') + '<span class="' + cls + '">' + (i + 1) + ' ' + l + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function oscePickerHTML() {
+    var saved = store.get('osce', null);
+    var has = !!(saved && saved.runs);
+    var tiles = ALL.map(function (sk) {
+      var rec = has && saved.bySkill ? saved.bySkill[sk.id] : null;
+      var cases = OS ? OS.countForSkill(sk.id) : 0;
+      return '<button class="osce-skill-card" data-act="osce-start-skill" data-id="' + sk.id + '" aria-label="' + esc(sk.name) + ' 랜덤 모의시험 시작">' +
+        '<span class="osc-num">' + pad2(sk.id) + '</span>' +
+        '<span class="osc-body"><span class="osc-name">' + esc(sk.name) + '</span>' +
+        '<span class="osc-meta">' + (rec ? 'OSCE 최고 ' + rec.best + '점 · ' + rec.runs + '회' : '랜덤 케이스 ' + cases + '개') + '</span></span>' +
+        '<span class="osc-go" aria-hidden="true">→</span></button>';
+    }).join('');
+    return '<div class="focus-shell osce-shell"><div class="page osce-page osce-pick-page">' +
+      osceTopbarHTML('실전 모의시험', '', '<a class="osce-home-link" href="#/">홈</a>', 'osce-home') +
+      osceStepbarHTML(1) +
+      '<section class="osce-pick-hero">' +
+        '<div class="osce-pick-copy"><span class="osce-kicker">랜덤 임상 케이스</span>' +
+          '<h2>술기를 고르면<br>환자·상황이 매번 달라져요</h2>' +
+          '<p>병실·바이탈·처방 수치·알레르기·돌발 상황이 그래픽으로 주어집니다.</p></div>' +
+        '<button class="btn primary osce-random-btn" data-act="osce-random"><span aria-hidden="true">🎲</span> 랜덤 1종 뽑기</button>' +
+      '</section>' +
+      '<div class="osce-pick-head"><h3>시험 볼 술기 선택</h3><span class="small muted">20종 · 케이스 ' + (OS ? OS.count : 0) + '개</span></div>' +
+      '<div class="osce-skill-grid">' + tiles + '</div>' +
+      (has ? '<p class="osce-pick-foot">최근 모의시험 ' + saved.last + '점 · 합격 ' + (saved.passCount || 0) + '회 · <a href="#/record">기록 보기</a></p>' : '<p class="osce-pick-foot">합격 기준 80점 · 술기마다 여러 랜덤 임상 케이스</p>') +
+      '</div></div>';
+  }
+
+  function condBadgeMeta(cond) {
+    var map = {
+      fever: ['🌡', '발열·오한', 'cond-fever'], dyspnea: ['🫁', '호흡곤란', 'cond-dyspnea'], abdomen: ['🫃', '복부팽만·통증', 'cond-abdomen'],
+      pain: ['⚡', '통증', 'cond-pain'], faint: ['💫', '어지럼·쇠약', 'cond-faint'], shock: ['💧', '저혈압·탈수', 'cond-faint'], stable: ['🟢', '안정', 'cond-stable'],
+      isolation: ['😷', '격리 대상자', 'cond-isolation'], arrest: ['🚨', '심정지', 'cond-arrest'], postop: ['🩹', '수술 후', 'cond-postop'], neuro: ['🧠', '신경계 변화', 'cond-neuro']
+    };
+    return map[cond] || map.stable;
+  }
+
+  function osceRoomSVG(c) {
+    var cond = c.cond || 'stable', v = c.vitals, p = c.patient;
+    var shock = cond === 'shock', fever = cond === 'fever', dys = cond === 'dyspnea', abd = cond === 'abdomen' || cond === 'postop';
+    var pain = cond === 'pain' || cond === 'postop', faint = cond === 'faint' || cond === 'neuro' || shock, iso = cond === 'isolation', arrest = cond === 'arrest';
+    var face = fever ? '#F6B5A7' : dys ? '#DFC9CC' : faint ? '#EADDD1' : arrest ? '#DCE6E6' : '#F2D2B6';
+    var blanket = fever ? '#F6D7B8' : dys ? '#CFE1EC' : abd ? '#F3D7B3' : arrest ? '#D9E4E6' : '#D8EEE7';
+    var roomShort = String(p.room || '').split(' ').slice(-2).join(' ');
+    var art = '<svg viewBox="0 0 360 220" class="osce-room-svg" role="img" aria-label="' + esc(p.name) + ' 님의 병실 침상 및 상태 일러스트">' +
+      '<defs><linearGradient id="osce-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDF8F5"></stop><stop offset="1" stop-color="#DFF0EC"></stop></linearGradient>' +
+      '<linearGradient id="osce-bed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#EDF3F5"></stop></linearGradient></defs>' +
+      '<rect width="360" height="220" fill="url(#osce-wall)"></rect><rect y="170" width="360" height="50" fill="#D3E5E1"></rect>' +
+      '<path d="M0 170H360" stroke="#BED5D0" stroke-width="2"></path>' +
+      '<rect x="16" y="16" width="112" height="30" rx="10" fill="#FFFFFF" stroke="#D5E5E1"></rect>' +
+      '<text x="72" y="35" text-anchor="middle" font-size="11" font-weight="800" fill="#325753">' + esc(roomShort) + '</text>' +
+      /* 창문 */
+      '<rect x="144" y="18" width="76" height="50" rx="8" fill="#CFEAF4" stroke="#A9D4E2" stroke-width="2"></rect>' +
+      '<path d="M182 18v50M144 43h76" stroke="#FFFFFF" stroke-width="2" opacity=".8"></path>' +
+      /* 벽걸이 모니터 */
+      '<rect x="272" y="16" width="72" height="42" rx="7" fill="#102A32" stroke="#6E9AA4" stroke-width="2"></rect>' +
+      '<path d="M279 38h8l3-10 4 18 4-14 3 6h6l3-8 4 12 3-4h9" fill="none" stroke="' + (arrest ? '#FF6B7A' : '#5FE0B0') + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>' +
+      /* IV 폴대 */
+      (([6, 7, 13, 17].indexOf(c.skill) !== -1 || c.med) ? '<line x1="330" y1="62" x2="330" y2="186" stroke="#8FA9B5" stroke-width="4" stroke-linecap="round"></line>' +
+        '<path d="M322 66h16M314 186h32" stroke="#8FA9B5" stroke-width="3" stroke-linecap="round"></path>' +
+        '<rect x="318" y="72" width="24" height="34" rx="7" fill="#E7F5FB" stroke="#9BC7D8" stroke-width="2"></rect><rect x="321" y="86" width="18" height="17" rx="4" fill="#A8DBEC" opacity=".85"></rect>' : '') +
+      /* 침대 */
+      '<rect x="42" y="78" width="14" height="108" rx="6" fill="#B7C9D1"></rect>' +
+      '<rect x="52" y="118" width="256" height="58" rx="15" fill="url(#osce-bed)" stroke="#C4D7DD" stroke-width="2"></rect>' +
+      '<rect x="64" y="100" width="62" height="31" rx="14" fill="#FFFFFF" stroke="#D2E1E5" stroke-width="2"></rect>' +
+      '<rect x="56" y="176" width="10" height="26" rx="4" fill="#9FB4BE"></rect><rect x="294" y="176" width="10" height="26" rx="4" fill="#9FB4BE"></rect>' +
+      /* 환자 몸통/담요 */
+      (abd ? '<path d="M142 142 Q186 94 230 142 Q204 156 186 157 Q166 155 142 142Z" fill="' + blanket + '" stroke="#D6B186" stroke-width="2"></path>' +
+        '<path d="M160 135 Q186 112 212 135" fill="none" stroke="#C99A64" stroke-width="2" stroke-dasharray="5 4" opacity=".8"></path>' : '') +
+      '<path d="M128 128 Q168 112 210 118 Q264 122 300 142 L300 168 Q252 180 188 176 Q148 172 124 154 Z" fill="' + blanket + '" stroke="#BFD3D1" stroke-width="2"></path>' +
+      '<path d="M204 122 Q240 136 238 172" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".55"></path>' +
+      /* 베개 위 머리 */
+      '<ellipse cx="104" cy="122" rx="36" ry="30" fill="#FFFFFF" opacity=".7"></ellipse>' +
+      '<circle cx="108" cy="108" r="22" fill="' + face + '" stroke="#D39B7F" stroke-width="2"></circle>' +
+      '<path d="M90 100 Q107 82 126 98 Q118 90 106 91 Q96 92 90 100Z" fill="' + (p.sex === 'F' ? '#5B463F' : '#4A4B52') + '"></path>' +
+      /* 상태별 얼굴 */
+      (fever ? '<circle cx="99" cy="114" r="6" fill="#EE8B82" opacity=".8"></circle><circle cx="117" cy="114" r="6" fill="#EE8B82" opacity=".8"></circle>'+
+        '<path d="M99 107l7 3M117 107l-7 3" stroke="#7D4E45" stroke-width="2" stroke-linecap="round"></path>'+
+        '<ellipse cx="108" cy="122" rx="4" ry="5" fill="#9A514A"></ellipse>' : '') +
+      (dys ? '<path d="M98 107l8 4M118 107l-8 4" stroke="#6E5050" stroke-width="2" stroke-linecap="round"></path>'+
+        '<path d="M102 122q6 4 12 0" fill="none" stroke="#668BC4" stroke-width="3" stroke-linecap="round"></path>'+
+        '<path d="M96 118q-12 5-2 13q8 4 14-1" fill="none" stroke="#8BC5E5" stroke-width="2.2"></path>' : '') +
+      (abd || pain ? '<path d="M98 108l8 3M118 108l-8 3" stroke="#704B45" stroke-width="2" stroke-linecap="round"></path>'+
+        '<path d="M101 124q7-6 14 0" fill="none" stroke="#9A554D" stroke-width="2.2" stroke-linecap="round"></path>' : '') +
+      (faint ? '<path d="M98 111l7 7M105 111l-7 7M112 111l7 7M119 111l-7 7" stroke="#7B625D" stroke-width="1.8" stroke-linecap="round"></path>'+
+        '<path d="M103 126q5-3 10 0" fill="none" stroke="#9A6B65" stroke-width="2" stroke-linecap="round"></path>' : '') +
+      (arrest ? '<path d="M98 111l7 6M105 111l-7 6M112 111l7 6M119 111l-7 6" stroke="#607780" stroke-width="2" stroke-linecap="round"></path>'+
+        '<path d="M102 126h12" stroke="#668BC4" stroke-width="2.4" stroke-linecap="round"></path>' : '') +
+      (cond === 'stable' && !fever && !dys && !abd && !pain && !faint && !iso && !arrest ? '<circle cx="100" cy="113" r="2.2" fill="#4E5858"></circle><circle cx="116" cy="113" r="2.2" fill="#4E5858"></circle><path d="M102 121q6 5 12 0" fill="none" stroke="#9A5C52" stroke-width="2" stroke-linecap="round"></path>' : '') +
+      (iso ? '<path d="M96 114 Q108 105 120 114 L118 126 Q108 132 98 126Z" fill="#E7F4FA" stroke="#94BED0" stroke-width="1.8"></path>'+
+        '<path d="M96 114l-7-3M120 114l7-3" stroke="#94BED0" stroke-width="1.8"></path>' : '') +
+      /* 땀방울 */
+      ((fever || faint || abd || pain) ? '<path d="M88 96q-4 7 0 10q4-3 0-10Z" fill="#7BC3E6"></path><path d="M129 104q-3 6 0 8q3-2 0-8Z" fill="#7BC3E6" opacity=".8"></path>' : '') +
+      /* 오한 떨림 / 통증 / 호흡곤란 표시 */
+      (fever ? '<path d="M78 88q-6 10 0 20M138 92q6 9 0 18" fill="none" stroke="#E89B68" stroke-width="2.4" stroke-linecap="round" opacity=".8"></path>' : '') +
+      (pain ? '<path d="M240 90l10-10M250 104h14M240 116l10 9" stroke="#E5556E" stroke-width="3" stroke-linecap="round" opacity=".85"></path>' : '') +
+      (dys ? '<path d="M146 112q-7 8 0 16M156 108q-8 12 0 24" fill="none" stroke="#7EA7DC" stroke-width="2.4" stroke-linecap="round" opacity=".8"></path>' : '') +
+      (arrest ? '<rect x="64" y="150" width="214" height="18" rx="9" fill="#253D48"></rect><text x="171" y="163" text-anchor="middle" font-size="11" font-weight="800" fill="#D7ECF2">CPR BOARD</text>' : '') +
+      /* 상태 태그 */
+      '<g transform="translate(18,176)"><rect x="0" y="0" width="124" height="27" rx="13" fill="' + (fever ? '#FFF0E3' : dys ? '#E4F0FA' : abdomen_cond(c) ? '#FFF3DC' : arrest ? '#FFE1E6' : shock ? '#EEE9F7' : cond === 'neuro' ? '#E8EDFA' : '#E3F4EE') + '" stroke="#C8DDD8"></rect>'+
+        '<text x="62" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#315651">' + (fever ? '발열 · 오한' : dys ? '호흡곤란' : abdomen_cond(c) ? '복부팽만 · 통증' : shock ? '저혈압 · 탈수' : cond === 'neuro' ? '신경계 변화' : faint ? '어지럼 · 쇠약' : abortLabel(arrest)) + '</text></g>' +
+    '</svg>';
+    return art;
+  }
+  function abdomen_cond(c) { return c.cond === 'abdomen' || c.cond === 'postop'; }
+  function abortLabel(arrest) { return arrest ? '심정지 · CPR' : '안정'; }
+
+  function monTile(x, y, label, val, unit, alert, sub) {
+    return '<g><rect x="' + x + '" y="' + y + '" width="116" height="38" rx="8" fill="' + (alert ? '#3A1821' : '#0E2831') + '" stroke="' + (alert ? '#FF6B7A' : '#1E424E') + '" stroke-width="1.4"></rect>' +
+      '<text x="' + (x + 8) + '" y="' + (y + 12) + '" font-size="8.5" font-weight="800" fill="' + (alert ? '#FFB1BB' : '#8FB3BC') + '" letter-spacing=".04em">' + label + '</text>' +
+      '<text x="' + (x + 8) + '" y="' + (y + 30) + '" font-size="' + (String(val).length >= 7 ? 15 : 18) + '" font-weight="900" fill="' + (alert ? '#FF7C8B' : '#EAF7F5') + '" font-family="Pretendard, sans-serif">' + esc(val) + '</text>' +
+      (unit ? '<text x="' + (x + 108) + '" y="' + (y + 30) + '" text-anchor="end" font-size="8" font-weight="700" fill="' + (alert ? '#FFB1BB' : '#8FB3BC') + '">' + esc(unit) + '</text>' : '') +
+      (alert ? '<circle cx="' + (x + 107) + '" cy="' + (y + 10) + '" r="3" fill="#FF6B7A" class="mon-blink"></circle>' : '') +
+      (sub ? '<text x="' + (x + 8) + '" y="' + (y + 36) + '" font-size="7" fill="#6E919B">' + esc(sub) + '</text>' : '') + '</g>';
+  }
+  function ecgPath(off) {
+    var d = 'M' + off + ' 92 ';
+    for (var b = 0; b < 4; b++) {
+      var x = off + b * 90;
+      d += 'H' + (x + 16) + ' L' + (x + 21) + ' 92 L' + (x + 25) + ' 74 L' + (x + 30) + ' 106 L' + (x + 34) + ' 84 L' + (x + 39) + ' 92 H' + (x + 62) + ' Q' + (x + 69) + ' 80 ' + (x + 78) + ' 92 H' + (x + 90) + ' ';
+    }
+    return d;
+  }
+  function vitalMonitorHTML(c) {
+    var v = c.vitals, f = c.flags, p = c.patient;
+    var alerts = [f.bpHigh && '혈압 높음', f.bpLow && '혈압 낮음', f.hrHigh && '맥박 빠름', f.hrLow && '맥박 느림', f.rrHigh && '호흡 빠름', f.rrLow && '호흡 느림', f.btHigh && '발열', f.btLow && '저체온', f.spo2Low && 'SpO2 낮음', f.arrest && '무맥'].filter(Boolean);
+    var hrAlert = f.hrHigh || f.hrLow || f.arrest;
+    var spo2Alert = f.spo2Low || f.arrest;
+    var bpAlert = f.bpHigh || f.bpLow || f.arrest;
+    var rrAlert = f.rrHigh || f.rrLow || f.arrest;
+    var btAlert = f.btHigh || f.btLow;
+    var hrCol = f.arrest ? '#FF6B7A' : f.hrHigh ? '#FF7C8B' : f.hrLow ? '#F6C85F' : '#5FE0B0';
+    var trace = f.arrest ? '<path d="M12 92 H222" fill="none" stroke="#FF6B7A" stroke-width="2.2"></path>' : '<g class="osc-ecg-track"><path d="' + ecgPath(0) + '" fill="none" stroke="' + hrCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="' + ecgPath(360) + '" fill="none" stroke="' + hrCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></g>';
+    return '<div class="osce-monitor">' +
+      '<div class="osce-monitor-hd"><span class="mon-live"><i></i> LIVE MONITOR</span><span>' + esc(p.room.split(' ').slice(-2).join(' ')) + ' · ' + esc(p.name) + '</span></div>' +
+      '<svg viewBox="0 0 360 200" class="osce-monitor-svg" role="img" aria-label="실시간 생체징후 모니터: HR ' + v.hr + ', SpO2 ' + v.spo2 + ', 혈압 ' + v.sys + '/' + v.dia + ', 호흡 ' + v.rr + ', 체온 ' + v.bt + '">' +
+        '<defs><clipPath id="osce-ecg-clip"><rect x="12" y="64" width="210" height="60" rx="6"></rect></clipPath>' +
+        '<pattern id="osce-grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="#17353F" stroke-width=".6"></path></pattern></defs>' +
+        '<rect width="360" height="200" rx="18" fill="#07171E"></rect>' +
+        '<rect x="12" y="62" width="210" height="64" rx="7" fill="#0A2029" stroke="#1C3B46" stroke-width="1"></rect>' +
+        '<rect x="12" y="62" width="210" height="64" rx="7" fill="url(#osce-grid)" opacity=".85"></rect>' +
+        '<text x="16" y="23" font-size="9" font-weight="800" fill="#8FB3BC" letter-spacing=".08em">HEART RATE</text>' +
+        '<text x="16" y="52" font-size="30" font-weight="900" fill="' + hrCol + '" font-family="Pretendard, sans-serif">' + (f.arrest ? '—' : v.hr) + '</text>' +
+        '<text x="70" y="51" font-size="9" font-weight="700" fill="#8FB3BC">bpm</text>' +
+        '<text x="166" y="23" font-size="9" font-weight="800" fill="' + (f.arrest ? '#FF7C8B' : '#6FCFB5') + '" letter-spacing=".05em">' + (f.arrest ? 'ASYSTOLE' : 'ECG II') + '</text>' +
+        '<text x="166" y="38" font-size="8.5" fill="#6E919B">' + esc((alerts.length ? alerts[0] : '정상 리듬') + (alerts.length > 1 ? ' +' + (alerts.length - 1) : '')) + '</text>' +
+        '<g clip-path="url(#osce-ecg-clip)">' + trace + '</g>' +
+        '<text x="16" y="143" font-size="8.5" fill="#6E919B">' + (alerts.length ? '⚠ 이상 소견 ' + alerts.length + '개' : '✓ 안정 범위') + '</text>' +
+        monTile(234, 10, 'SpO₂', f.arrest ? '—' : v.spo2, '%', spo2Alert) +
+        monTile(234, 52, 'NIBP', f.arrest ? '—' : (v.sys + '/' + v.dia), 'mmHg', bpAlert) +
+        monTile(234, 94, 'RESP', f.arrest ? '—' : v.rr, '/min', rrAlert) +
+        monTile(234, 136, 'TEMP', v.bt.toFixed(1), '℃', btAlert) +
+        '<text x="122" y="184" text-anchor="middle" font-size="8" fill="#5F828D">실시간 파형 · 이상 수치 색상 경고</text>' +
+      '</svg>' +
+    '</div>';
+  }
+
+  function wristbandSVG(c) {
+    var p = c.patient;
+    var bars = '';
+    for (var i = 0; i < 34; i++) {
+      var w = (i % 4 === 0 ? 3 : i % 3 === 0 ? 2 : 1.2);
+      var x = 238 + i * 2.4;
+      bars += '<rect x="' + x.toFixed(1) + '" y="76" width="' + w + '" height="26" fill="#1E3A40"></rect>';
+    }
+    return '<svg viewBox="0 0 360 130" class="osce-wrist-svg" role="img" aria-label="환자 팔찌 ' + esc(p.name) + ' ' + esc(p.regNo) + '">' +
+      '<rect width="360" height="130" rx="18" fill="#EDF8F5"></rect>' +
+      '<path d="M24 28 Q180 6 336 28 L336 110 Q180 132 24 110 Z" fill="#FFFFFF" stroke="#BFD7D2" stroke-width="2"></path>' +
+      '<circle cx="48" cy="50" r="10" fill="none" stroke="#0E9384" stroke-width="3"></circle><circle cx="48" cy="50" r="4" fill="#0E9384"></circle>' +
+      '<text x="68" y="44" font-size="17" font-weight="900" fill="#123B3A">' + esc(p.name) + '</text>' +
+      '<text x="68" y="64" font-size="11" font-weight="700" fill="#4D6C67">' + (p.sex === 'F' ? '여' : '남') + ' · ' + p.age + '세 · ' + esc(p.room) + '</text>' +
+      '<text x="68" y="84" font-size="11.5" font-weight="800" fill="#0B7A6E">등록번호 ' + esc(p.regNo) + '</text>' +
+      '<rect x="30" y="96" width="300" height="18" rx="6" fill="' + (p.allergy !== '없음' ? '#FFE1E7' : '#E6F3EF') + '"></rect>' +
+      '<text x="180" y="109" text-anchor="middle" font-size="10" font-weight="800" fill="' + (p.allergy !== '없음' ? '#B03048' : '#2C6A5F') + '">' + (p.allergy !== '없음' ? '⚠ 알레르기: ' + esc(p.allergy) : '알레르기: 없음') + '</text>' +
+      bars + '</svg>';
+  }
+  function osceChartModalHTML() {
+    if (!osce || !osce.case || !osce.chartOpen) return '';
+    var c = osce.case, p = c.patient, v = c.vitals, emr = c.emr || {};
+    return '<div class="gfx-modal-wrap osce-chart-wrap" data-act="osce-chart-backdrop"><div class="gfx-modal osce-chart-modal" role="dialog" aria-modal="true" aria-label="환자 팔찌와 EMR 차트">' +
+      '<div class="gm-hd"><h3>🪪 환자 팔찌 · EMR 차트</h3><button class="icon-btn" data-act="osce-chart-close" aria-label="닫기">×</button></div>' +
+      wristbandSVG(c) +
+      '<div class="emr-sheet">' +
+        '<div class="emr-top"><b>전자 의무기록 요약</b><span>등록 ' + esc(p.regNo) + '</span></div>' +
+        '<div class="emr-row"><span>진단명</span><b>' + esc(emr.dx || '-') + '</b></div>' +
+        '<div class="emr-row"><span>주호소</span><b>' + esc(c.complaint || '-') + '</b></div>' +
+        '<div class="emr-row"><span>현재 상태</span><b>' + esc(c.story || '-') + '</b></div>' +
+        '<div class="emr-row"><span>처방·오더</span><b>' + esc(c.rxText || emr.order || '-') + '</b></div>' +
+        '<div class="emr-row' + (p.allergy !== '없음' ? ' emr-allergy' : '') + '"><span>알레르기</span><b>' + (p.allergy !== '없음' ? '⚠ ' + esc(p.allergy) : '없음') + '</b></div>' +
+        '<div class="emr-row"><span>특이사항</span><b>' + esc(emr.note || '-') + '</b></div>' +
+        '<div class="emr-row"><span>최근 바이탈</span><b>BP ' + (v.sys ? v.sys + '/' + v.dia : '—') + ' · HR ' + (v.hr || '—') + ' · RR ' + (v.rr || '—') + ' · BT ' + v.bt.toFixed(1) + '℃ · SpO₂ ' + (v.spo2 || '—') + '</b></div>' +
+      '</div></div></div>';
+  }
+
+  function osceBriefHTML() {
+    var c = osce.case, p = c.patient, v = c.vitals, bm = condBadgeMeta(c.cond), sk = BY_ID[c.skill];
+    var bubble = '<div class="osce-patient-say">' + ART.patientAvatar() +
+      '<div class="say-bubble"><b>' + esc(p.name) + ' · ' + p.age + '세' + (p.allergy !== '없음' ? ' · <span class="osce-allergy">⚠ ' + esc(p.allergy) + '</span>' : '') + '</b><span>' + esc(c.complaint) + '</span></div></div>';
+    return '<div class="focus-shell osce-shell"><div class="page osce-page osce-brief-page">' +
+      osceTopbarHTML('실전 모의시험', (sk ? sk.name : ''), '<span class="osce-limit-pill">⏱ ' + osceLimitStr(osce.limitSec) + '</span>', 'osce-picker') +
+      osceStepbarHTML(1) +
+      '<section class="osce-brief-head">' +
+        '<div><span class="osce-status-badge ' + bm[2] + '"><span aria-hidden="true">' + bm[0] + '</span> ' + bm[1] + '</span>' +
+        '<h2>' + esc(p.name) + ' <small>' + (p.sex === 'F' ? '여' : '남') + '/' + p.age + '세</small></h2>' +
+        '<p class="small muted">' + esc(p.room) + ' · 등록번호 ' + esc(p.regNo) + '</p></div>' +
+        '<div class="osce-case-pill"><span>랜덤 케이스</span><b>' + esc(c.label) + '</b></div>' +
+      '</section>' +
+      '<div class="osce-stage">' +
+        '<section class="osce-room-card" aria-label="병실 그래픽"><div class="osce-card-label"><span>병실 상황</span><span class="live-dot">● LIVE</span></div>' + osceRoomSVG(c) + '<div class="osce-room-caption">' + esc(c.story) + '</div></section>' +
+        '<section class="osce-monitor-card" aria-label="생체징후 모니터">' + vitalMonitorHTML(c) + '</section>' +
+      '</div>' +
+      bubble +
+      '<button class="osce-chart-card" data-act="osce-chart" aria-label="환자 팔찌와 EMR 차트 확대해서 보기">' +
+        '<span class="osce-chart-mini"><svg viewBox="0 0 64 44" aria-hidden="true"><rect x="2" y="8" width="60" height="28" rx="7" fill="#FFFFFF" stroke="#B9D4CF" stroke-width="2"></rect><circle cx="15" cy="22" r="5" fill="#0E9384"></circle><path d="M25 17h27M25 22h22M25 27h29" stroke="#9DB8B4" stroke-width="2" stroke-linecap="round"></path></svg></span>' +
+        '<span class="osce-chart-tx"><b>환자 팔찌 · EMR 차트</b><span>' + esc(p.name) + ' · ' + esc(p.regNo) + ' · ' + (p.allergy !== '없음' ? '알레르기 ' + esc(p.allergy) : '알레르기 없음') + '</span></span>' +
+        '<span class="osce-chart-go" aria-hidden="true">확대</span>' +
+      '</button>' +
+      '<div class="osce-brief-note">처방 수치와 돌발 상황은 실습 중 <b>실제 정답·판독값</b>에 반영됩니다. 제한시간은 실습 시작과 동시에 흐릅니다.</div>' +
+      '<div class="osce-bottom-bar"><button class="btn primary block" id="osce-begin" data-act="osce-begin">이 환자 상태와 처방을 확인하고 실습 시작 →</button></div>' +
+      '</div></div>' + osceChartModalHTML();
+  }
+
+  function osceReportHTML() {
+    var rp = osce.report, p = rp.patient, v = rp.vitals;
+    var rows = rp.breakdown.map(function (b) {
+      var pct = Math.round(b.got / b.max * 100);
+      return '<div class="osce-score-row"><div class="osr-top"><b>' + esc(b.label) + '</b><span>' + b.got + ' / ' + b.max + '점</span></div>' +
+        '<div class="bar"><i class="' + (pct < 60 ? 'bad' : '') + '" style="width:' + pct + '%"></i></div><span class="osr-note">' + esc(b.note) + '</span></div>';
+    }).join('');
+    var errors = rp.errors || [];
+    var dedHtml = errors.length ? '<div class="ded-list">' + errors.map(function (e) {
+      var k = e.kind === 'emergency' ? '돌발' : e.kind === 'hygiene' ? '손위생' : (e.kind === 'wrong-item' || e.kind === 'missing-item' || e.kind === 'rx') ? '물품' : '술기';
+      return '<div class="ded-item"><div class="top"><span class="tag warn">' + k + '</span><span class="pt">−' + e.pts + '점</span></div><div class="why">' + esc(e.text) + '</div></div>';
+    }).join('') + '</div>' : '<p class="small muted" style="margin-top:8px">실수 없이 조건에 맞게 해냈어요!</p>';
+    return '<div class="focus-shell osce-shell"><div class="page osce-page osce-report-page">' +
+      osceTopbarHTML('실전 모의시험 성적표', rp.skillName, '<span class="osce-limit-pill">⏱ ' + osceLimitStr(rp.elapsedSec) + '</span>', 'osce-picker') +
+      osceStepbarHTML(3) +
+      '<div class="card report osce-report" id="osce-report">' +
+        '<div class="report-hero">' + ringHTML(rp.score, rp.pass) +
+          '<div class="txt"><div class="verdict ' + (rp.pass ? 'pass' : 'fail') + '">' + rp.verdict + '</div>' +
+          '<div class="detail">' + rp.score + ' / 100점 · ' + fmtTimeSec(rp.elapsedSec) + ' 소요 · 제한 ' + fmtTimeSec(rp.limitSec) + '</div>' +
+          '<div class="small muted" style="margin-top:3px">합격 기준 80점 · 제한시간 초과 시 5점 감점</div></div>' +
+        '</div>' +
+        '<div class="osce-report-patient"><span class="osce-status-badge ' + condBadgeMeta(osce.case.cond)[2] + '">' + condBadgeMeta(osce.case.cond)[0] + ' ' + condBadgeMeta(osce.case.cond)[1] + '</span>' +
+          '<b>' + esc(p.name) + ' (' + (p.sex === 'F' ? '여' : '남') + '/' + p.age + ')</b><span>' + esc(p.room) + ' · ' + esc(osce.case.label) + '</span></div>' +
+        '<div class="kv">' +
+          '<div class="cell"><div class="k">응시 술기</div><div class="v">' + esc(rp.skillName) + '</div></div>' +
+          '<div class="cell"><div class="k">랜덤 조건</div><div class="v">' + esc(osce.case.label) + '</div></div>' +
+          '<div class="cell"><div class="k">알레르기</div><div class="v">' + (p.allergy !== '없음' ? '⚠ ' + esc(p.allergy) : '없음') + '</div></div>' +
+          '<div class="cell"><div class="k">최근 바이탈</div><div class="v">BP ' + (v.sys ? v.sys + '/' + v.dia : '—') + ' · HR ' + (v.hr || '—') + ' · SpO₂ ' + (v.spo2 || '—') + '</div></div>' +
+        '</div>' +
+        '<h3 class="section-title" style="margin-top:16px">채점 항목</h3>' +
+        '<div class="osce-score-rows">' + rows + '</div>' +
+        '<div class="osce-emergency-result"><div class="oer-hd"><span class="tag key">돌발 상황</span><b>' + esc(rp.emergencyQuestion) + '</b></div>' +
+          '<p>정답 · ' + esc(rp.emergencyCorrect) + '</p><p class="small muted">' + esc(rp.emergencyFb) + '</p></div>' +
+        '<h3 class="section-title" style="margin-top:16px">감점·실수 기록 (' + errors.length + '개)</h3>' + dedHtml +
+        '<div class="osce-report-actions">' +
+          '<button class="btn primary block" data-act="osce-next"><span aria-hidden="true">🎲</span> 다음 랜덤 환자 도전</button>' +
+          '<button class="btn block" data-act="osce-picker">다른 술기 선택</button>' +
+          '<a class="btn block" href="#/record">기록 탭에서 보기</a>' +
+        '</div>' +
+      '</div>' +
+      '</div></div>';
+  }
+
   /* ───────── ④ 그래픽 인터랙티브 실습 시뮬레이터 (ns.lab.<id>) ───────── */
   var GFX = window.NS_GFX || {};
   var MED = window.NS_MED || {};
   var HYG_STEPS = ['손바닥과 손바닥을 마주 대고 문지르기', '손등과 손바닥을 마주 대고 문지르기', '손바닥을 마주 대고 손깍지 끼고 문지르기', '손가락을 마주 잡고 문지르기', '엄지손가락을 다른 편 손바닥으로 돌려주며 문지르기', '손가락 끝을 반대편 손바닥에 놓고 문지르기'];
 
   function seededShuffle(arr, rnd) { var r = arr.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
-  function medOf(id) { return MED[id] || null; }
+  function medOf(id) {
+    var oc = osceLabCase(id);
+    if (oc) {
+      if (!MED[id]) return null;
+      return { fields: oc.rxFields || MED[id].fields, fluid: oc.fluid || MED[id].fluid };
+    }
+    return MED[id] || null;
+  }
   function patientSay(text) { if (!lab) return; lab.log.push({ who: 'patient', text: text }); if (lab.log.length > 40) lab.log.shift(); }
   function nurseSay(text) { if (!lab) return; lab.log.push({ who: 'nurse', text: text }); if (lab.log.length > 40) lab.log.shift(); }
   function lastPatientLine() {
@@ -1575,24 +2001,66 @@
   function labRunning() { return lab && lab.phase !== 'prep' && !lab.done; }
   function curStep() { return lab && lab.steps ? lab.steps[lab.stepIdx] : null; }
 
+  function cloneSteps(arr) { return JSON.parse(JSON.stringify(arr || [])); }
+  function applyOsceLabOverrides(steps, c) {
+    var ov = c.overrides || {};
+    steps.forEach(function (st) {
+      if (st.type === 'vitals_thermo' && ov.thermoTemp != null) {
+        st.temp = ov.thermoTemp;
+        st.fb = '액와 체온 ' + ov.thermoTemp + '℃ — ' + c.patient.name + ' 님의 현재 체온입니다. 표시음이 난 뒤 1~2분 더 두고 읽었어요.';
+      }
+      if (st.type === 'gauge_bp' && ov.bp) {
+        st.sys = ov.bp.sys; st.dia = ov.bp.dia;
+        st.fb = '혈압 ' + st.sys + '/' + st.dia + ' mmHg — 모니터의 현재 혈압과 일치하는지 확인하세요.';
+      }
+      if (st.type === 'hold' && st.variant === 'o2' && ov.o2) {
+        st.target = ov.o2.target.slice();
+        st.q = st.q.replace('분당 2L', '분당 ' + ov.o2.flow + 'L');
+        st.fb = '처방된 분당 ' + ov.o2.flow + 'L에 맞추었습니다. 유량계 눈금과 환자 반응을 확인합니다.';
+      }
+      if (st.type === 'hold' && st.variant === 'count' && ov.countFb) st.fb = ov.countFb;
+      if (st.type === 'num' && ov.num && ov.num.length) {
+        ov.num.forEach(function (p) {
+          if (st.tag === p.tag) {
+            st.q = p.q; st.answer = p.answer; st.tol = p.tol; st.unit = p.unit; st.fb = p.fb; if (p.hint) st.hint = p.hint;
+          }
+        });
+      }
+    });
+    if (c.emergency && c.emergency.opts) {
+      var correct = c.emergency.opts.filter(function (o) { return o.ok; })[0];
+      var emStep = {
+        type: 'choice', tag: '돌발 상황', q: c.emergency.q,
+        opts: c.emergency.opts.map(function (o) { return { t: o.t, fb: o.fb, ok: o.ok }; }),
+        fb: correct ? correct.fb : '', emergency: c.emergency.banner, pts: 5
+      };
+      var at = Math.min(2, Math.max(1, Math.floor(steps.length / 3)));
+      steps.splice(at, 0, emStep);
+    }
+    return steps;
+  }
   function resetLab(id) {
     var data = LAB[id];
     if (!data) { lab = null; return; }
+    var oc = osceLabCase(id);
+    var rename = (oc && oc.itemRenames) || {};
     var seed = id * 9301 + 49297;
     function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-    var correct = data.supplies.map(function (n) { return { name: n, ok: true }; });
+    var correct = data.supplies.map(function (n) { return { name: rename[n] || n, ok: true }; });
     var pool = LAB_POOL.filter(function (n) {
       return data.supplies.indexOf(n) === -1 && !data.supplies.some(function (s) { return s.indexOf(n) !== -1 || n.indexOf(s) !== -1; });
     });
     var distract = seededShuffle(pool, rnd).slice(0, 6).map(function (n) { return { name: n, ok: false }; });
     var items = seededShuffle(correct.concat(distract), rnd);
-    var steps = (GFX[id] || []).slice().concat(data.steps);
+    var steps = cloneSteps((GFX[id] || []).slice().concat(data.steps));
+    if (oc) steps = applyOsceLabOverrides(steps, oc);
     var med = medOf(id);
     lab = null;
     lab = {
       id: id, items: items, tray: {}, wrong: {}, phase: 'prep', stepIdx: 0, graded: false, pick: null, numVal: '',
       order: [], orderPool: [], errors: [], score: 100, startAt: Date.now(), done: false, result: null,
       msg: '', msgKind: 'info', steps: steps, total: steps.length,
+      rxText: oc ? oc.rxText : data.rx, osce: !!oc, oscePatient: oc ? oc.patient : null, osceCase: oc || null,
       hygiene: false, hygDeducted: false, hygCount: 0, hygOpen: null,
       rxOpen: false, rxDone: {}, rxChecked: !med,
       fluidOpen: null, fluidDone: {}, fluidChecked: {},
@@ -1601,8 +2069,9 @@
     lab.checklist.push({ k: 'hyg', t: '손위생 수행', state: 'todo' });
     if (med) lab.checklist.push({ k: 'rx', t: '처방(투약카드) 6항목 확인', state: 'todo' });
     steps.forEach(function (st, i) { lab.checklist.push({ k: 's' + i, t: st.tag || ('단계 ' + (i + 1)), state: 'todo' }); });
-    patientSay('간호사 선생님, 오늘 제가 받을 처치는 뭔가요?');
-    if (med) nurseSay('투약카드를 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.');
+    patientSay(oc ? oc.complaint : '간호사 선생님, 오늘 제가 받을 처치는 뭔가요?');
+    if (oc) nurseSay('처방과 알레르기를 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.');
+    else if (med) nurseSay('투약카드를 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.');
     else nurseSay('처방을 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.');
   }
 
@@ -1698,6 +2167,7 @@
     store.set('lab.' + lab.id, rec);
     lab.done = true; lab.phase = 'done';
     lab.result = { pct: pct, pass: pass, elapsed: elapsed, best: best, errors: lab.errors.slice() };
+    if (osceLabCase(lab.id)) osceFinish();
     markActivity();
   }
   function labResultHTML(sk) {
@@ -2129,15 +2599,17 @@
         return '<button class="' + cls + '" data-act="lab-opt" data-i="' + oi + '"' + (answered ? ' disabled' : '') + '>' +
           '<span class="ltr">' + ['A', 'B', 'C', 'D', 'E'][oi] + '</span><span>' + esc(o.t) + '</span></button>';
       }).join('');
+      var ptsC = step.pts || (step.emergency ? 5 : 2);
       var fb = '';
       if (answered) {
         var chosen = step.opts[lab.pick];
         var okOpt = step.opts.filter(function (o) { return o.ok; })[0];
         fb = chosen.ok
           ? '<div class="lab-fb ok"><b>정답!</b> ' + esc(chosen.fb) + '</div>'
-          : '<div class="lab-fb bad"><b>오답 −2점</b> ' + esc(chosen.fb) + '<div class="ans"><b>정답: ' + esc(okOpt.t) + '</b><br>' + esc(okOpt.fb) + '</div></div>';
+          : '<div class="lab-fb bad"><b>오답 −' + ptsC + '점</b> ' + esc(chosen.fb) + '<div class="ans"><b>정답: ' + esc(okOpt.t) + '</b><br>' + esc(okOpt.fb) + '</div></div>';
       }
-      return '<div class="simopts lab-opts">' + opts + '</div>' + fb;
+      var emerHtml = step.emergency ? '<div class="osce-emergency-banner"><b>🚨 돌발 상황</b><span>' + esc(step.emergency) + '</span></div>' : '';
+      return emerHtml + '<div class="simopts lab-opts">' + opts + '</div>' + fb;
     }
     if (step.type === 'num') {
       var correctNum = answered && Math.abs(lab.pick - step.answer) <= (step.tol || 0) + 1e-9;
@@ -2181,14 +2653,17 @@
   /* ── HUD(1줄 컴팩트 바) · 서랍 · 모달 ── */
   function labHudHTML() {
     var med = medOf(lab.id);
+    var oc = osceLabCase(lab.id);
     var doneC = lab.checklist.filter(function (c) { return c.state === 'ok'; }).length;
     var stepTxt = lab.phase === 'prep' ? '준비' : ((lab.stepIdx + 1) + '/' + lab.total);
-    return '<div class="sim-hud" id="sim-hud">' +
-      '<a class="hud-back" href="#/s/' + lab.id + '/tasks" aria-label="나가기">←</a>' +
+    var rem = oc ? osceRemainSec() : 0;
+    return '<div class="sim-hud' + (oc ? ' osce-hud' : '') + '" id="sim-hud">' +
+      (oc ? '<button class="hud-back" data-act="osce-exit" aria-label="모의시험 나가기">←</button>' : '<a class="hud-back" href="#/s/' + lab.id + '/tasks" aria-label="나가기">←</a>') +
       '<button class="hud-btn hyg" data-act="hyg-open" data-m="soap" aria-label="물과 비누 손위생"><span class="hi" aria-hidden="true">🧼</span><b>비누</b></button>' +
       '<button class="hud-btn hyg" data-act="hyg-open" data-m="gel" aria-label="손소독제 손위생"><span class="hi" aria-hidden="true">🧴</span><b>소독제</b></button>' +
       '<span class="hud-hyg ' + (lab.hygiene ? 'ok' : 'bad') + '" id="hud-hyg" title="손위생 상태">' + (lab.hygiene ? '✓' : '✗') + '</span>' +
       '<span class="hud-gap"></span>' +
+      (oc ? '<span class="osce-hud-clock' + (rem < 0 ? ' over' : rem <= 60 ? ' warn' : '') + '" id="osce-clock" title="OSCE 남은 시간">' + osceClockText(rem) + '</span>' : '') +
       '<b class="lab-score' + (lab.score < 80 ? ' low' : lab.score < 95 ? ' mid' : '') + '">' + lab.score + '점</b>' +
       '<span class="hud-step" title="진행 단계">' + esc(stepTxt) + '</span>' +
       '<button class="hud-btn ic" data-act="drawer" data-d="check" aria-expanded="' + (ui.labDrawer === 'check' ? 'true' : 'false') + '" aria-label="체크리스트 열기">✓<small>' + doneC + '</small></button>' +
@@ -2269,11 +2744,13 @@
     if (!lab) return '<div class="empty">이 술기의 실습 데이터가 아직 없어요.</div>';
     if (lab.done && lab.result) return '<div class="page lab-page done">' + labHudHTML() + '<div class="lab-result-wrap">' + labResultHTML(sk) + '</div></div>';
     var data = LAB[sk.id];
+    var oc = osceLabCase(sk.id);
     var total = lab.total;
     var step = lab.steps[lab.stepIdx];
 
     var patientLine = lastPatientLine();
-    var bubble = '<div class="lab-say">' + ART.patientAvatar() + '<div class="say-bubble"><b>대상자</b><span>' + esc(patientLine) + '</span></div></div>';
+    var sayTitle = oc ? (esc(oc.patient.name) + ' · ' + oc.patient.age + '세' + (oc.patient.allergy !== '없음' ? ' · <span class="osce-allergy">⚠ ' + esc(oc.patient.allergy) + '</span>' : '')) : '대상자';
+    var bubble = '<div class="lab-say">' + ART.patientAvatar() + '<div class="say-bubble"><b>' + sayTitle + '</b><span>' + esc(patientLine) + '</span></div></div>';
     var toastHtml = lab.msg ? '<div class="lab-toast ' + (lab.msgKind || 'info') + '" role="status">' + esc(lab.msg) + '</div>' : '';
     var modals = labHygModalHTML() + labRxModalHTML() + labFluidModalHTML();
 
@@ -2291,13 +2768,14 @@
         '</button>';
       }).join('') + '</div>';
       var prepDoneLabel = picked.length ? (picked.length + '개 담음 · 준비 완료 →') : '물품 준비 완료';
-      return '<div class="page lab-page prep">' + labHudHTML() +
+      return '<div class="page lab-page prep' + (oc ? ' in-osce' : '') + '">' + labHudHTML() +
         '<div class="prep-scroll">' +
+          (!oc ? '<button class="osce-from-lab" data-act="osce-from-lab" data-id="' + sk.id + '"><span aria-hidden="true">🎲</span> 다른 상황(랜덤 케이스)으로 연습</button>' : '') +
           bubble + toastHtml +
           '<section class="rx-banner">' +
             '<span class="rx-banner-ic" aria-hidden="true">📋</span>' +
-            '<div class="rx-banner-tx"><span class="rx-banner-k">처방 · 상황</span><p>' + esc(data.rx) + '</p></div>' +
-            '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>' +
+            '<div class="rx-banner-tx"><span class="rx-banner-k">처방 · 상황' + (oc ? ' · 랜덤 케이스' : '') + '</span><p>' + esc(lab.rxText || data.rx) + '</p></div>' +
+            (oc ? '<span class="tag key">STEP 2</span>' : '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>') +
           '</section>' +
           '<section class="card lab-tray">' +
             '<div class="hd"><h3>쟁반 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요 ' + data.supplies.length + '개</span></div>' +
@@ -2319,11 +2797,11 @@
       var stt = step.stages[lab.gfx.stage || 0] || step.stages[step.stages.length - 1];
       qText = (lab.gfx.stage ? (step.stages[lab.gfx.stage].prompt) : step.q) || stt.prompt;
     }
-    return '<div class="page lab-page run' + (isGfx ? ' is-gfx' : '') + '">' + labHudHTML() +
+    return '<div class="page lab-page run' + (isGfx ? ' is-gfx' : '') + (oc ? ' in-osce' : '') + '">' + labHudHTML() +
       '<div class="run-scroll">' +
         bubble + toastHtml +
         '<section class="card lab-step' + (isGfx ? ' gfx' : '') + '">' +
-          '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span><span class="small muted lab-step-no">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span><button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button></div>' +
+          '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span><span class="small muted lab-step-no">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span>' + (oc ? '' : '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>') + '</div>' +
           '<div class="lab-q">' + esc(qText || '') + '</div>' +
           '<div class="lab-stage-body">' + labStepBodyHTML(step) + '</div>' +
         '</section>' +
@@ -2628,6 +3106,26 @@
     if (!t) return;
     var act = t.getAttribute('data-act');
     var r = route();
+
+    /* 랜덤 OSCE 모의시험 */
+    if (act === 'osce-start-skill' && r.view === 'osce') { osceStartSkill(+t.getAttribute('data-id')); render(); window.scrollTo(0, 0); return; }
+    if (act === 'osce-random' && r.view === 'osce') { osceStartSkill(ALL[Math.floor(Math.random() * ALL.length)].id); render(); window.scrollTo(0, 0); return; }
+    if (act === 'osce-begin' && osce) { osceBeginSim(); return; }
+    if (act === 'osce-chart' && osce) { osce.chartOpen = true; render(); return; }
+    if (act === 'osce-chart-close' && osce) { osce.chartOpen = false; render(); return; }
+    if (act === 'osce-chart-backdrop' && osce) { if (e.target === t) { osce.chartOpen = false; render(); } return; }
+    if (act === 'osce-picker') { osce = null; lab = null; stopOsceTicker(); render(); window.scrollTo(0, 0); return; }
+    if (act === 'osce-home') { location.hash = '#/'; return; }
+    if (act === 'osce-exit') { osce = null; lab = null; ui.labDrawer = null; stopOsceTicker(); render(); window.scrollTo(0, 0); return; }
+    if (act === 'osce-next' && osce && osce.case) { var nextSkill = osce.case.skill, prevCaseId = osce.case.id; osceStartSkill(nextSkill, { prevId: prevCaseId }); render(); window.scrollTo(0, 0); return; }
+    if (act === 'osce-from-lab') {
+      var osid = +t.getAttribute('data-id');
+      osceStartSkill(osid);
+      if (location.hash === '#/osce') render(); else location.hash = '#/osce';
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (act === 'open-osce') { location.hash = '#/osce'; return; }
 
     if (act === 'open') { location.hash = '#/s/' + t.getAttribute('data-id') + '/tasks'; return; }
     if (act === 'open-weak') { location.hash = '#/weak'; return; }
@@ -2987,7 +3485,10 @@
       var lopt = lstep.opts[loi];
       if (!lopt) return;
       lab.pick = loi; lab.graded = true;
-      if (!lopt.ok) labAddError('choice', '선택 오류: ' + lopt.t, 2);
+      if (!lopt.ok) {
+        var lptsE = lstep.emergency ? (lstep.pts || 5) : 2;
+        labAddError(lstep.emergency ? 'emergency' : 'choice', (lstep.emergency ? '돌발 상황 오답: ' : '선택 오류: ') + lopt.t, lptsE);
+      }
       labCheck('s' + lab.stepIdx, lopt.ok ? 'ok' : 'fail');
       rerender();
       return;
@@ -3274,6 +3775,7 @@
     labInfo: function () {
       return lab ? {
         id: lab.id, phase: lab.phase, stepIdx: lab.stepIdx, total: lab.total, score: lab.score, graded: lab.graded, done: lab.done,
+        osce: !!lab.osce, rxText: lab.rxText || '', patient: lab.oscePatient || null,
         tray: Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).map(Number),
         wrong: Object.keys(lab.wrong).map(Number),
         errors: lab.errors.slice(), result: lab.result,
@@ -3283,11 +3785,22 @@
         drawer: ui.labDrawer || null,
         checklist: lab.checklist.map(function (c) { return { k: c.k, t: c.t, s: c.state }; }),
         log: lab.log.slice(),
-        steps: lab.steps.map(function (st) { return { type: st.type, tag: st.tag || '' }; }),
-        cur: (function () { var st = curStep(); return st ? { type: st.type, tag: st.tag || '' } : null; })(),
+        steps: lab.steps.map(function (st) { return { type: st.type, tag: st.tag || '', q: st.q || '', answer: st.answer, emergency: !!st.emergency }; }),
+        cur: (function () { var st = curStep(); return st ? { type: st.type, tag: st.tag || '', q: st.q || '', answer: st.answer, emergency: !!st.emergency } : null; })(),
         gfx: (function () { var g = lab.gfx || {}; return { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length }; })()
       } : null;
     },
+    osceInfo: function () {
+      return {
+        active: !!osce, stage: osce ? osce.stage : null, chartOpen: !!(osce && osce.chartOpen),
+        limitSec: osce ? osce.limitSec : null, remainSec: osce ? osceRemainSec() : null,
+        case: osce ? osce.case : null, report: osce ? osce.report : null,
+        saved: store.get('osce', null),
+        templateCount: OS ? OS.count : 0,
+        skillCounts: (function () { var o = {}; if (OS) ALL.forEach(function (s) { o[s.id] = OS.countForSkill(s.id); }); return o; })()
+      };
+    },
+    osceStart: function (skillId) { osceStartSkill(skillId); render(); window.scrollTo(0, 0); },
     termsInfo: function () {
       var all = allTerms(); var srs = readSRS();
       return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, srs: srs };
