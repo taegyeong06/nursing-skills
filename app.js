@@ -121,6 +121,8 @@
     var r = route();
     var key = r.view + ':' + (r.id || '') + (r.mode ? ':' + r.mode : '');
     var changed = key !== lastKey;
+    var _ft = document.getElementById('lab-toast');
+    if (_ft && _ft.classList.contains('float')) _ft.remove();
 
     if (changed) {
       if (timer && timer.running) pauseTimer(true);
@@ -150,6 +152,7 @@
     document.documentElement.dataset.view = r.view;
     if (r.view === 'skill' && r.mode === 'timer') syncTimerUI();
     if (r.view === 'skill' && r.mode === 'tasks' && ui.taskTab === 'scripts') syncTTSUI();
+    if (r.view === 'skill' && r.mode === 'sim' && ui.simTab === 'lab') { try { initGfxStep(); } catch (e) {} }
     if (changed) window.scrollTo(0, 0);
   }
 
@@ -210,13 +213,12 @@
     }
     return '<div class="list">' + list.map(function (sk) {
       var st = skillStat(sk);
-      var meta = '<span class="tag ' + diffClass(sk.difficulty) + '">난이도 ' + sk.difficulty + '</span>' +
-        '<span>' + sk.minutes + '분</span><span class="dot">·</span><span>' + sk.steps.length + '단계</span><span class="dot">·</span><span>필수 ' + coreCount(sk) + '</span>';
-      var sub = '진도 ' + st.pct + '%';
+      var meta = '<span class="meta-txt">난이도 ' + sk.difficulty + ' · ' + sk.minutes + '분 · ' + sk.steps.length + '단계</span>';
+      var sub = st.done ? ('진도 ' + st.pct + '%') : '아직 학습 전';
       if (st.sc) sub += ' · 최근 실기 ' + st.sc.pct + '점';
       if (st.sim) sub += ' · 시뮬 ' + st.sim.best + '점';
       if (st.weak) sub += ' · 취약 카드 ' + st.weak;
-      if (st.memo) sub += ' · 📝 메모 ' + st.memo;
+      if (st.memo) sub += ' · 메모 ' + st.memo;
       return '<article class="skill-card" data-act="open" data-id="' + sk.id + '" role="button" tabindex="0" aria-label="' + esc(sk.name) + ' 열기">' +
         '<div class="num">' + pad2(sk.id) + '</div>' +
         '<div class="body">' +
@@ -236,8 +238,7 @@
     var lastTxt = hs.last ? '최근 ' + hs.last.pct + '점 · ' + pad2(hs.last.id) + '번' : '아직 없음';
     var html = '' +
       '<header class="top">' +
-        '<div><h1>핵심기본간호술 20</h1><p class="lead">한국간호교육평가원 프로토콜(제4.1판) 20항목 · 실습·OSCE 대비</p></div>' +
-        '<span class="badge">간호학과 연습장</span>' +
+        '<div><h1>핵심기본간호술 20</h1><p class="lead">제4.1판 프로토콜 · 실습·OSCE 대비</p></div>' +
       '</header>' +
       '<section class="stats" aria-label="학습 요약">' +
         '<div class="stat"><div class="k">전체 진도</div><div class="v">' + hs.pct + '<small>%</small></div><div class="d">' + hs.done + ' / ' + hs.total + '단계</div></div>' +
@@ -285,11 +286,8 @@
           '<button class="star-btn' + (st.fav ? ' on' : '') + '" data-act="fav" data-id="' + sk.id + '" aria-label="즐겨찾기" aria-pressed="' + (st.fav ? 'true' : 'false') + '">' + (st.fav ? '★' : '☆') + '</button>' +
         '</div>' +
         '<div class="skill-meta">' +
-          '<span class="tag ' + diffClass(sk.difficulty) + '">난이도 ' + sk.difficulty + '</span>' +
-          '<span class="tag">제한 ' + sk.minutes + '분</span>' +
-          '<span class="tag">' + sk.steps.length + '단계</span>' +
-          '<span class="tag core">필수 ' + coreCount(sk) + '</span>' +
-          (sk.sub ? '<span class="tag">' + esc(sk.sub) + '</span>' : '') +
+          '<span class="meta-txt">난이도 ' + sk.difficulty + ' · ' + sk.minutes + '분 · ' + sk.steps.length + '단계 · 필수 ' + coreCount(sk) + '</span>' +
+          (sk.sub ? '<span class="meta-sub">' + esc(sk.sub) + '</span>' : '') +
         '</div>' +
         memoSummaryHTML(sk) +
       '</header>' +
@@ -307,10 +305,10 @@
       '<button data-act="tasktab" data-tab="scripts" class="' + (ui.taskTab === 'scripts' ? 'on' : '') + '" role="tab" aria-selected="' + (ui.taskTab === 'scripts' ? 'true' : 'false') + '">환자 멘트</button>' +
     '</div>';
     if (ui.taskTab === 'order') {
-      return '<div class="panel stack"><div class="card" style="padding:10px">' + tabs + '</div>' + quizHTML(sk) + '</div>';
+      return '<div class="panel stack">' + tabs + quizHTML(sk) + '</div>';
     }
     if (ui.taskTab === 'scripts') {
-      return '<div class="panel stack"><div class="card" style="padding:10px">' + tabs + '</div>' + scriptsHTML(sk) + '</div>';
+      return '<div class="panel stack">' + tabs + scriptsHTML(sk) + '</div>';
     }
 
     var chk = readChecks(sk.id);
@@ -348,34 +346,30 @@
 
     return '<div class="panel stack">' +
       '<div class="card">' +
-        '<div class="hd"><h3>진행률</h3><span class="small muted">' + st.done + ' / ' + st.total + '단계</span></div>' +
-        '<div class="bar" style="margin-top:10px" role="progressbar" aria-valuenow="' + st.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + st.pct + '%"></i></div>' +
-        (st.done ? '<div style="margin-top:8px;text-align:right"><button class="btn ghost sm" data-act="check-reset">체크 초기화</button></div>' : '') +
-        '<div style="margin-top:12px">' + tabs + '</div>' +
+        '<div class="hd"><h3>단계 체크리스트</h3><span class="small muted">' + st.done + ' / ' + st.total + '단계</span></div>' +
+        '<div class="bar" style="margin-top:8px" role="progressbar" aria-valuenow="' + st.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + st.pct + '%"></i></div>' +
+        (st.done ? '<div style="margin-top:6px;text-align:right"><button class="btn ghost sm" data-act="check-reset">체크 초기화</button></div>' : '') +
+        '<div style="margin-top:10px">' + tabs + '</div>' +
       '</div>' +
 
       '<div class="card">' +
-        '<h3 class="section-title">성취목표</h3>' +
-        '<ul class="goals" style="margin-top:8px">' + sk.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' +
+        '<div class="steps">' + stepsHtml + '</div>' +
+        '<p class="small muted" style="margin-top:10px">단계를 누르면 수행 완료로 체크돼요. 오른쪽 <b>✏️</b>로 우리 학교 포인트를 메모할 수 있어요.</p>' +
       '</div>' +
 
-      '<div class="card">' +
-        '<h3 class="section-title">필요 장비 · 물품</h3>' +
-        '<div class="chips" style="margin-top:8px">' + sk.supplies.map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>' +
-        '<h3 class="section-title" style="margin-top:16px">관련 선행지식</h3>' +
-        '<ul class="goals" style="margin-top:8px">' + sk.prior.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' +
-      '</div>' +
+      '<details class="card fold"><summary>성취목표 · 선행지식</summary><div class="fold-body">' +
+        '<ul class="goals">' + sk.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' +
+        '<h3 class="section-title" style="margin-top:12px">관련 선행지식</h3>' +
+        '<ul class="goals" style="margin-top:6px">' + sk.prior.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' +
+      '</div></details>' +
 
-      '<div class="card">' +
-        '<div class="hd"><h3>단계별 수행 체크리스트</h3><span class="tag core">필수 = 핵심 수행항목</span></div>' +
-        '<p class="small muted" style="margin-top:4px">단계를 탭하면 수행 완료로 체크됩니다. 단계 오른쪽 <b>✏️</b> 버튼으로 우리 학교 교수님 강조 포인트나 주의사항을 단계마다 메모해 둘 수 있어요.</p>' +
-        '<div class="steps" style="margin-top:12px">' + stepsHtml + '</div>' +
-      '</div>' +
+      '<details class="card fold"><summary>필요 장비 · 물품</summary><div class="fold-body">' +
+        '<div class="chips">' + sk.supplies.map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>' +
+      '</div></details>' +
 
-      '<div class="card">' +
-        '<h3 class="section-title">감점 포인트</h3>' +
-        '<ul class="deduct" style="margin-top:8px">' + sk.deductions.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' +
-      '</div>' +
+      '<details class="card fold"><summary>감점 포인트</summary><div class="fold-body">' +
+        '<ul class="deduct">' + sk.deductions.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' +
+      '</div></details>' +
     '</div>';
   }
 
@@ -1098,8 +1092,8 @@
       '<button data-act="simtab" data-tab="scenario" class="' + (tab === 'scenario' ? 'on' : '') + '" role="tab" aria-selected="' + (tab === 'scenario' ? 'true' : 'false') + '">상황 시나리오</button>' +
       '<button data-act="simtab" data-tab="lab" class="' + (tab === 'lab' ? 'on' : '') + '" role="tab" aria-selected="' + (tab === 'lab' ? 'true' : 'false') + '">실습 트레이</button>' +
       '</div>';
-    return '<div class="panel stack">' +
-      '<div class="card" style="padding:10px">' + tabs + '</div>' +
+    return '<div class="panel stack sim-panel">' +
+      tabs +
       (tab === 'lab' ? labHTML(sk) : scenarioHTML(sk, st)) +
       '</div>';
   }
@@ -1340,7 +1334,7 @@
     }).join('');
 
     var html = '<header class="skill-top"><div class="row"><a class="icon-btn" href="#/" aria-label="홈으로">←</a><div class="grow"><div class="no">의학용어</div><h2>의학용어 단어장</h2></div></div>' +
-      '<p class="small muted" style="margin-top:8px">망각곡선에 맞춰 잊을 때쯤 다시 보여 줘요. 뜻을 먼저 떠올린 뒤 <b>뜻 보기</b>로 확인하고, 얼마나 기억났는지 골라 보세요.</p></header>' +
+      '<p class="small muted" style="margin-top:6px">뜻을 떠올린 뒤 <b>뜻 보기</b> → 기억 정도를 고르면 다음 복습일이 정해져요.</p></header>' +
       '<section class="stats" aria-label="단어장 요약">' +
         '<div class="stat"><div class="k">오늘 복습</div><div class="v">' + dueAll.length + '<small>장</small></div><div class="d">전체 ' + all.length + '장</div></div>' +
         '<div class="stat"><div class="k">외운 카드</div><div class="v">' + learned + '<small>/' + all.length + '</small></div><div class="d">박스 3 이상 ' + mastered + '장</div></div>' +
@@ -1482,7 +1476,7 @@
     var om = d.overall ? GRADE_META[d.overall] : null;
     var badgeOk = d.badges.filter(function (b) { return b.ok; }).length;
     var html = '<header class="skill-top"><div class="row"><a class="icon-btn" href="#/" aria-label="홈으로">←</a><div class="grow"><div class="no">내 학습</div><h2>내 실습 기록 · 랭킹</h2></div></div>' +
-      '<p class="small muted" style="margin-top:8px">20종 술기의 최고 점수·최단 시간·합격 횟수와 연속 학습일, 배지를 한눈에 봐요. 이 기기에 저장된 기록으로 계산합니다.</p></header>' +
+      '<p class="small muted" style="margin-top:6px">이 기기에 저장된 최고 점수·최단 시간·합격 횟수·연속 학습일.</p></header>' +
       '<div class="card rec-hero" style="margin-top:14px">' +
         '<div class="rec-grade-ic" aria-hidden="true">' + (d.overall === 'master' ? '👑' : d.overall === 'skilled' ? '🥇' : d.overall === 'familiar' ? '🥈' : d.overall === 'beginner' ? '🌱' : '🩺') + '</div>' +
         '<div class="rec-hero-txt"><div class="k">종합 숙련도</div><div class="rec-grade-label" id="record-grade">' + (om ? om.label : '아직 기록 없음') + '</div>' +
@@ -1535,8 +1529,27 @@
     '</div>';
   }
 
-  /* ───────── ④ 실습 트레이 시뮬레이터 (ns.lab.<id>) ───────── */
+  /* ───────── ④ 그래픽 인터랙티브 실습 시뮬레이터 (ns.lab.<id>) ───────── */
+  var GFX = window.NS_GFX || {};
+  var MED = window.NS_MED || {};
+  var HYG_STEPS = ['손바닥과 손바닥을 마주 대고 문지르기', '손등과 손바닥을 마주 대고 문지르기', '손바닥을 마주 대고 손깍지 끼고 문지르기', '손가락을 마주 잡고 문지르기', '엄지손가락을 다른 편 손바닥으로 돌려주며 문지르기', '손가락 끝을 반대편 손바닥에 놓고 문지르기'];
+
   function seededShuffle(arr, rnd) { var r = arr.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+  function medOf(id) { return MED[id] || null; }
+  function patientSay(text) { if (!lab) return; lab.log.push({ who: 'patient', text: text }); if (lab.log.length > 40) lab.log.shift(); }
+  function nurseSay(text) { if (!lab) return; lab.log.push({ who: 'nurse', text: text }); if (lab.log.length > 40) lab.log.shift(); }
+  function lastPatientLine() {
+    if (!lab) return '';
+    for (var i = lab.log.length - 1; i >= 0; i--) if (lab.log[i].who === 'patient') return lab.log[i].text;
+    return '';
+  }
+  function labCheck(key, state) {
+    if (!lab) return;
+    for (var i = 0; i < lab.checklist.length; i++) if (lab.checklist[i].k === key) { lab.checklist[i].state = state; return; }
+  }
+  function labRunning() { return lab && lab.phase !== 'prep' && !lab.done; }
+  function curStep() { return lab && lab.steps ? lab.steps[lab.stepIdx] : null; }
+
   function resetLab(id) {
     var data = LAB[id];
     if (!data) { lab = null; return; }
@@ -1548,21 +1561,93 @@
     });
     var distract = seededShuffle(pool, rnd).slice(0, 6).map(function (n) { return { name: n, ok: false }; });
     var items = seededShuffle(correct.concat(distract), rnd);
+    var steps = (GFX[id] || []).slice().concat(data.steps);
+    var med = medOf(id);
     lab = null;
-    lab = { id: id, items: items, tray: {}, wrong: {}, phase: 'prep', stepIdx: 0, graded: false, pick: null, numVal: '', order: [], orderPool: [], errors: [], score: 100, startAt: Date.now(), done: false, result: null, msg: '' };
+    lab = {
+      id: id, items: items, tray: {}, wrong: {}, phase: 'prep', stepIdx: 0, graded: false, pick: null, numVal: '',
+      order: [], orderPool: [], errors: [], score: 100, startAt: Date.now(), done: false, result: null,
+      msg: '', msgKind: 'info', steps: steps, total: steps.length,
+      hygiene: false, hygDeducted: false, hygCount: 0, hygOpen: null,
+      rxOpen: false, rxDone: {}, rxChecked: !med,
+      fluidOpen: null, fluidDone: {}, fluidChecked: {},
+      log: [], checklist: [], gfx: {}, _toastT: null
+    };
+    lab.checklist.push({ k: 'hyg', t: '손위생 수행', state: 'todo' });
+    if (med) lab.checklist.push({ k: 'rx', t: '처방(투약카드) 6항목 확인', state: 'todo' });
+    steps.forEach(function (st, i) { lab.checklist.push({ k: 's' + i, t: st.tag || ('단계 ' + (i + 1)), state: 'todo' }); });
+    patientSay('간호사 선생님, 오늘 제가 받을 처치는 뭔가요?');
+    if (med) nurseSay('투약카드를 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.');
+    else nurseSay('처방을 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.');
   }
+
   function labEnterStep() {
     if (!lab) return;
     lab.graded = false; lab.pick = null; lab.numVal = ''; lab.order = []; lab.orderPool = [];
-    var data = LAB[lab.id];
-    var step = data && data.steps[lab.stepIdx];
+    lab.gfx = { stage: 0, note: '', ok: null, val: 0, phase: 'idle', angle: 45, depth: 0, opened: [], sel: null, sorted: {}, points: [], cov: 0, maxR: 0, dryEnd: 0, holding: false, inp: {} };
+    var step = curStep();
     if (step && step.type === 'order') {
       lab.orderPool = step.items.map(function (_, i) { return i; });
       for (var i = lab.orderPool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = lab.orderPool[i]; lab.orderPool[i] = lab.orderPool[j]; lab.orderPool[j] = t; }
     }
+    if (step && step.type === 'disinfect') { lab.gfx.phase = 'scrub'; }
   }
   function labTrayCount() { return lab ? Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).length : 0; }
   function labAddError(kind, text, pts) { lab.errors.push({ kind: kind, text: text, pts: pts }); lab.score = Math.max(0, lab.score - pts); }
+
+  function labToast(text, kind) {
+    if (!lab) return;
+    lab.msg = text; lab.msgKind = kind || 'info';
+    var inline = document.querySelector('.lab-toast:not(.float)');
+    if (inline) {
+      inline.textContent = text;
+      inline.className = 'lab-toast ' + (kind || 'info');
+      return;
+    }
+    var el = document.getElementById('lab-toast');
+    if (el && el.classList.contains('float')) el.remove();
+    el = document.createElement('div');
+    el.id = 'lab-toast'; el.setAttribute('role', 'status');
+    el.className = 'lab-toast float ' + (kind || 'info');
+    el.textContent = text;
+    document.body.appendChild(el);
+    if (lab._toastT) clearTimeout(lab._toastT);
+    lab._toastT = setTimeout(function () { var x = document.getElementById('lab-toast'); if (x && x.classList.contains('float')) x.remove(); }, 2600);
+  }
+  function syncScoreDom() {
+    if (!lab) return;
+    var sc = document.querySelector('.lab-score');
+    if (sc) { sc.textContent = lab.score + '점'; sc.className = 'lab-score' + (lab.score < 80 ? ' low' : lab.score < 95 ? ' mid' : ''); }
+    var bar = document.querySelector('.hud-bar > i');
+    if (bar) bar.style.width = lab.score + '%';
+    var hd = document.getElementById('hud-hyg');
+    if (hd) { hd.className = 'hud-hyg ' + (lab.hygiene ? 'ok' : 'bad'); hd.textContent = lab.hygiene ? '손위생 ✓' : '손위생 ✗'; }
+  }
+  function labTouch(what) {
+    if (!lab) return false;
+    if (lab.hygiene) return true;
+    if (!lab.hygDeducted) {
+      lab.hygDeducted = true;
+      labAddError('hygiene', '손위생 전에 ' + what + '을(를) 만짐', 2);
+      labCheck('hyg', 'fail');
+      labToast('⚠ 손위생 전에 ' + what + '을(를) 만졌어요 — −2점', 'warn');
+      syncScoreDom();
+    }
+    return false;
+  }
+
+  /* 손위생 완료 */
+  function hygieneDone() {
+    if (!lab) return;
+    lab.hygiene = true; lab.hygDeducted = false; lab.hygCount++;
+    lab.hygOpen = null; lab.hygPhase = 'rub'; lab.hygProg = 0;
+    labCheck('hyg', 'ok');
+    nurseSay(lab._hygMethod === 'gel' ? '손소독제로 손위생을 마쳤습니다.' : '물과 비누로 손위생을 마쳤습니다.');
+    patientSay('손이 깨끗해 보여서 좋아요.');
+    labToast('손위생 완료 — 깨끗한 손으로 시작합니다.', 'ok');
+    rerender();
+  }
+
   function ringHTML(pct, pass) {
     var r = 40, c = 2 * Math.PI * r;
     var off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
@@ -1614,6 +1699,329 @@
       '</div>' +
     '</div>';
   }
+
+  /* ── SVG 장면들 (viewBox 360×220) ── */
+  function zoneSvg(z, i) {
+    var cls = z.ok ? 'hz ok' : 'hz';
+    return '<g class="' + cls + '" data-act="gfx-hot" data-i="' + i + '" role="button" tabindex="0" aria-label="' + esc(z.label || '') + '">' +
+      '<circle class="hz-c" cx="' + z.x + '" cy="' + z.y + '" r="' + (z.r || 24) + '"></circle>' +
+      '<circle class="hz-d" cx="' + z.x + '" cy="' + z.y + '" r="5"></circle>' +
+      '<text x="' + z.x + '" y="' + (z.y + (z.r || 24) + 15) + '" text-anchor="middle" class="hz-t">' + esc(z.label || '') + '</text>' +
+    '</g>';
+  }
+  function gfxSceneSVG(name, zones) {
+    var art = '';
+    if (name === 'radial') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<rect x="16" y="108" width="150" height="52" rx="22" fill="#F4CDB6"/>' +
+        '<ellipse cx="190" cy="132" rx="46" ry="46" fill="#F4CDB6"/>' +
+        '<rect x="196" y="80" width="52" height="18" rx="9" fill="#F4CDB6"/>' +
+        '<rect x="230" y="108" width="72" height="14" rx="7" fill="#F4CDB6"/>' +
+        '<rect x="236" y="126" width="66" height="14" rx="7" fill="#F4CDB6"/>' +
+        '<rect x="230" y="144" width="64" height="14" rx="7" fill="#F4CDB6"/>' +
+        '<rect x="222" y="162" width="56" height="13" rx="6.5" fill="#F4CDB6"/>' +
+        '<text x="180" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">손목 안쪽(엄지손가락이 위쪽)</text>';
+    } else if (name === 'bp_arm') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<rect x="20" y="74" width="180" height="86" rx="40" fill="#F4CDB6"/>' +
+        '<rect x="150" y="80" width="176" height="74" rx="36" fill="#F4CDB6"/>' +
+        '<ellipse cx="200" cy="120" rx="30" ry="34" fill="#E9B69C" opacity=".55"/>' +
+        '<text x="200" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">팔 안쪽 · 손목(왼쪽) → 팔꿈치(오른쪽)</text>';
+    } else if (name === 'arm_ruler') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<rect x="40" y="70" width="270" height="84" rx="40" fill="#F4CDB6"/>' +
+        '<line x1="40" y1="172" x2="310" y2="172" stroke="#8A6A58" stroke-width="2"/>' +
+        (function () { var tk = ''; for (var c = 0; c <= 30; c += 2) { var x = 40 + c * 9; var h = c % 10 === 0 ? 12 : (c % 5 === 0 ? 9 : 5); tk += '<line x1="' + x + '" y1="172" x2="' + x + '" y2="' + (172 + h) + '" stroke="#8A6A58" stroke-width="1.4"/>'; if (c % 10 === 0) tk += '<text x="' + x + '" y="200" text-anchor="middle" font-size="11" fill="#8A6A58">' + c + '</text>'; } return tk; })() +
+        '<text x="175" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">손목 0cm ~ 팔꿈치 30cm (눌러서 위치 선택)</text>' +
+        '<text x="330" y="176" font-size="11" fill="#8A6A58">cm</text>';
+    } else if (name === 'arm_veins') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<rect x="40" y="64" width="270" height="92" rx="42" fill="#F4CDB6"/>' +
+        '<path d="M60 128 C110 118 140 120 180 112 S250 104 296 112" fill="none" stroke="#7FA8D9" stroke-width="6" stroke-linecap="round" opacity=".8"/>' +
+        '<path d="M236 96 C248 108 252 120 248 134" fill="none" stroke="#7FA8D9" stroke-width="5" stroke-linecap="round" opacity=".6"/>' +
+        '<path d="M60 138 C76 120 92 114 108 112" fill="none" stroke="#7FA8D9" stroke-width="5" stroke-linecap="round" opacity=".6"/>' +
+        '<text x="175" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">팔 안쪽 정맥 후보 4곳 — 천자할 정맥을 고르세요</text>';
+    } else if (name === 'glute') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<path d="M70 40 C170 30 310 50 322 130 C330 200 240 214 180 204 C110 194 60 150 70 40 Z" fill="#F4CDB6"/>' +
+        '<line x1="70" y1="124" x2="322" y2="120" stroke="#C99A80" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<line x1="196" y1="40" x2="196" y2="204" stroke="#C99A80" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<text x="180" y="24" text-anchor="middle" font-size="12" fill="#8A6A58">둔부(엉덩이) — 위쪽이 머리 방향</text>';
+    } else if (name === 'abdomen') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<ellipse cx="180" cy="120" rx="120" ry="86" fill="#F4CDB6"/>' +
+        '<circle cx="180" cy="150" r="10" fill="#D9A58C"/>' +
+        '<text x="180" y="34" text-anchor="middle" font-size="12" fill="#8A6A58">복부(배꼽 = 가운데 동그라미)</text>';
+    } else if (name === 'forearm_id') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<rect x="30" y="86" width="300" height="70" rx="34" fill="#F4CDB6"/>' +
+        '<ellipse cx="44" cy="120" rx="26" ry="40" fill="#F0C2A8"/>' +
+        '<ellipse cx="312" cy="120" rx="30" ry="44" fill="#F0C2A8"/>' +
+        '<text x="180" y="34" text-anchor="middle" font-size="12" fill="#8A6A58">전완 내측면 (손목=왼쪽, 팔꿈치=오른쪽)</text>';
+    } else if (name === 'bed') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#F3F6FA"/>' +
+        '<rect x="40" y="118" width="280" height="46" rx="10" fill="#DCE6F0"/>' +
+        '<rect x="40" y="92" width="60" height="30" rx="8" fill="#C6D4E2"/>' +
+        '<rect x="52" y="164" width="12" height="34" fill="#9FB2C6"/><rect x="296" y="164" width="12" height="34" fill="#9FB2C6"/>' +
+        '<rect x="30" y="96" width="10" height="70" rx="4" fill="#9FB2C6"/>' +
+        '<circle cx="52" cy="190" r="9" fill="#8A9DB2"/><circle cx="296" cy="190" r="9" fill="#8A9DB2"/>' +
+        '<text x="180" y="32" text-anchor="middle" font-size="12" fill="#5C6F84">병상 그림 — 낙상 예방 조치를 고르세요</text>';
+    } else if (name === 'finger') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<ellipse cx="120" cy="130" rx="70" ry="56" fill="#F4CDB6"/>' +
+        '<rect x="104" y="66" width="26" height="70" rx="13" fill="#F4CDB6"/>' +
+        '<rect x="170" y="90" width="92" height="22" rx="11" fill="#F4CDB6"/>' +
+        '<rect x="176" y="118" width="100" height="22" rx="11" fill="#F4CDB6"/>' +
+        '<rect x="170" y="146" width="88" height="20" rx="10" fill="#F4CDB6"/>' +
+        '<rect x="150" y="170" width="74" height="18" rx="9" fill="#F4CDB6"/>' +
+        '<text x="180" y="32" text-anchor="middle" font-size="12" fill="#8A6A58">손(손등 쪽) — 손가락이 오른쪽</text>';
+    } else if (name === 'chest') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<path d="M110 36 C150 20 250 20 280 46 C300 100 292 170 252 200 L148 200 C108 170 92 100 110 36 Z" fill="#F4CDB6"/>' +
+        '<line x1="196" y1="44" x2="196" y2="176" stroke="#C99A80" stroke-width="3" stroke-dasharray="7 5"/>' +
+        '<text x="180" y="18" text-anchor="middle" font-size="11" fill="#8A6A58">가슴(가슴뼈 = 가운데 점선)</text>';
+    } else if (name === 'face') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<ellipse cx="180" cy="122" rx="76" ry="92" fill="#F4CDB6"/>' +
+        '<ellipse cx="128" cy="120" rx="12" ry="20" fill="#F0C2A8"/><ellipse cx="232" cy="120" rx="12" ry="20" fill="#F0C2A8"/>' +
+        '<ellipse cx="156" cy="104" rx="7" ry="5" fill="#6B4A3A"/><ellipse cx="204" cy="104" rx="7" ry="5" fill="#6B4A3A"/>' +
+        '<ellipse cx="180" cy="150" rx="12" ry="9" fill="#C98F77"/>' +
+        '<path d="M160 186 Q180 198 200 186" fill="none" stroke="#C98F77" stroke-width="6" stroke-linecap="round"/>' +
+        '<text x="180" y="20" text-anchor="middle" font-size="11" fill="#8A6A58">얼굴 정면</text>';
+    } else if (name === 'aed') {
+      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<path d="M110 36 C150 20 250 20 280 46 C300 100 292 170 252 200 L148 200 C108 170 92 100 110 36 Z" fill="#F4CDB6"/>' +
+        '<rect x="150" y="70" width="22" height="30" rx="8" fill="#9FD3F0" opacity=".8"/>' +
+        '<rect x="236" y="120" width="22" height="30" rx="8" fill="#9FD3F0" opacity=".8"/>' +
+        '<text x="180" y="18" text-anchor="middle" font-size="11" fill="#8A6A58">가슴 — AED 전극 패드를 붙일 곳</text>';
+    }
+    return '<svg viewBox="0 0 360 220" class="gfx-svg scene" role="img" aria-label="' + esc(name) + '">' + art + (zones ? zones : '') + '</svg>';
+  }
+
+  /* ── 각 그래픽 단계 본문 ── */
+  function labGfxBodyHTML(step) {
+    var g = lab.gfx;
+    var out = '';
+    var fbHtml = '';
+    if (lab.graded) {
+      var okStep = g.ok !== false;
+      fbHtml = '<div class="lab-fb ' + (okStep ? 'ok' : 'bad') + '"><b>' + (okStep ? '성공!' : '확인 필요') + '</b> ' + esc(step.fb || '') + '</div>';
+    }
+    if (step.type === 'rx') {
+      var med = medOf(lab.id);
+      var fields = med ? med.fields : ['등록번호', '대상자명', '약명', '용량', '투여경로', '시간'];
+      var doneN = Object.keys(lab.rxDone).length;
+      var rows = fields.map(function (f, i) {
+        var on = !!lab.rxDone[i];
+        return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="rx-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="mk">' + (on ? '✓' : '○') + '</span><span>' + esc(f) + '</span></button>';
+      }).join('');
+      return '<div class="rx-card"><div class="rx-hd">투약·처방 카드 <span>' + doneN + ' / ' + fields.length + ' 확인</span></div>' + rows + '</div>' +
+        '<p class="gfx-hint">6항목을 모두 눌러 확인해야 처방 확인이 끝나요.</p>' +
+        (lab.graded ? fbHtml : '<div class="gfx-actions"><button class="btn primary block" data-act="rx-step-done"' + (doneN === fields.length && !lab.rxOpen ? '' : ' disabled') + '>처방 확인 완료</button></div>');
+    }
+    if (step.type === 'vitals_thermo') {
+      var doneT = g.phase === 'done';
+      var pct = Math.round((g.val || 0) * 100);
+      return '<div class="gfx-stage"><svg viewBox="0 0 320 180" class="gfx-svg" role="img" aria-label="전자 체온계">' +
+        '<rect x="0" y="0" width="320" height="180" rx="16" fill="#FBF3EC"/>' +
+        '<rect x="44" y="60" width="170" height="60" rx="30" fill="#FFFFFF" stroke="#C7D3DF" stroke-width="2"/>' +
+        '<rect x="60" y="76" width="86" height="28" rx="6" fill="#DFF3EE" stroke="#8FBFB7" stroke-width="1.5"/>' +
+        '<text x="103" y="96" text-anchor="middle" font-size="18" font-weight="800" fill="#0E6E66" id="thermo-read">' + (doneT ? esc(step.temp + '℃') : '--.-') + '</text>' +
+        '<rect x="210" y="82" width="70" height="16" rx="8" fill="#C7D3DF"/>' +
+        '<circle cx="214" cy="90" r="9" fill="#9FD3E8"/>' +
+        '<text x="160" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">액와 체온계 — 버튼을 누르고 있으면 측정</text>' +
+        '<rect x="34" y="146" width="252" height="12" rx="6" fill="#E5EBF0"/>' +
+        '<rect id="thermo-bar" x="34" y="146" width="' + Math.round(252 * (doneT ? 1 : (g.val || 0))) + '" height="12" rx="6" fill="#0E6E66"/>' +
+        '</svg></div>' +
+        (doneT ? '' : '<button class="gfx-hold-btn" data-hold="thermo" id="thermo-hold">누르고 있으면 체온 측정…</button>') +
+        (lab.graded ? fbHtml : '');
+    }
+    if (step.type === 'hotspot') {
+      var stages = step.stages || [step];
+      var si = g.stage || 0;
+      var stt = stages[si] || stages[stages.length - 1];
+      var kind = stt.kind || 'zones';
+      var zhtml = '';
+      if (kind === 'zones') {
+        zhtml = gfxSceneSVG(stt.scene, (stt.zones || []).map(zoneSvg).join(''));
+      } else {
+        zhtml = gfxSceneSVG(stt.scene, '');
+      }
+      var head = (stages.length > 1 && !lab.graded) ? '<div class="gfx-prompt">' + esc(stt.prompt) + '</div>' : '';
+      var note = (!lab.graded && g.note) ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'ok') + '">' + esc(g.note) + '</div>' : '';
+      var svgWrap = kind === 'ruler'
+        ? '<div class="gfx-stage gfx-ruler-wrap" data-act="gfx-ruler" role="button" tabindex="0" aria-label="팔 눈금 위에서 지혈대 위치 선택">' + zhtml + '</div>'
+        : '<div class="gfx-stage">' + zhtml + '</div>';
+      var hfb = fbHtml;
+      if (lab.graded && g.ok === false) {
+        hfb = '<div class="lab-fb bad"><b>확인 필요</b> ' + esc(g.note || '') + '<div class="ans"><b>정답 안내: </b>' + esc(step.fb || '') + '</div></div>';
+      }
+      return head + svgWrap + note + (lab.graded ? hfb : '');
+    }
+    if (step.type === 'hold') {
+      var v = g.val || 0;
+      var pctH = Math.max(0, Math.min(100, v / step.scaleMax * 100));
+      var tgtLo = step.target[0] / step.scaleMax * 100, tgtHi = step.target[1] / step.scaleMax * 100;
+      var doneH = g.phase === 'done';
+      var artH = '';
+      if (step.variant === 'drip') {
+        artH = '<rect x="128" y="12" width="64" height="120" rx="12" fill="#EAF4FB" stroke="#9CC3DE" stroke-width="2.5"/>' +
+          '<rect id="hold-fill" x="131" y="' + (129 - 114 * pctH / 100) + '" width="58" height="' + (114 * pctH / 100) + '" rx="8" fill="#7FC4E8" opacity=".85"/>' +
+          '<line x1="118" y1="72" x2="202" y2="72" stroke="#E07A5F" stroke-width="2" stroke-dasharray="6 4"/>' +
+          '<text x="210" y="76" font-size="11" fill="#B4532A">1/2 선</text>' +
+          '<rect x="150" y="132" width="20" height="34" fill="#D7E3EC"/>' +
+          '<text x="160" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#0E6E66" id="hold-val">' + Math.round(v) + '%</text>';
+      } else if (step.variant === 'balloon') {
+        artH = '<rect x="60" y="70" width="180" height="44" rx="12" fill="#FFFFFF" stroke="#9CC3DE" stroke-width="2.5"/>' +
+          '<rect id="hold-fill" x="64" y="74" width="' + (172 * pctH / 100) + '" height="36" rx="8" fill="#7FC4E8" opacity=".85"/>' +
+          '<rect x="240" y="84" width="24" height="16" rx="4" fill="#C7D3DF"/>' +
+          '<circle cx="280" cy="92" r="' + (8 + 20 * pctH / 100) + '" fill="#BFE3D3" stroke="#5FA98B" stroke-width="2"/>' +
+          '<text x="160" y="46" text-anchor="middle" font-size="12" fill="#8A6A58">10mL 주사기 — 누르고 있으면 풍선이 부풀어요</text>' +
+          '<text x="160" y="150" text-anchor="middle" font-size="13" font-weight="800" fill="#0E6E66" id="hold-val">' + Math.round(v) + '%</text>';
+      } else if (step.variant === 'o2') {
+        artH = '<rect x="140" y="20" width="80" height="140" rx="14" fill="#EAF4FB" stroke="#9CC3DE" stroke-width="2.5"/>' +
+          '<rect id="hold-fill" x="144" y="' + (156 - 132 * pctH / 100) + '" width="72" height="' + (132 * pctH / 100) + '" rx="8" fill="#7FC4E8" opacity=".85"/>' +
+          '<text x="260" y="90" font-size="12" fill="#5C6F84">처방 2 L/min</text>' +
+          '<text x="160" y="182" text-anchor="middle" font-size="13" font-weight="800" fill="#0E6E66" id="hold-val">' + v.toFixed(1) + ' L/min</text>';
+      } else if (step.variant === 'drain') {
+        artH = '<ellipse cx="160" cy="92" rx="70" ry="52" fill="#EAF4FB" stroke="#9CC3DE" stroke-width="2.5"/>' +
+          '<clipPath id="drainClip"><ellipse cx="160" cy="92" rx="66" ry="48"/></clipPath>' +
+          '<rect id="hold-fill" x="94" y="' + (140 - 96 * pctH / 100) + '" width="132" height="' + (96 * pctH / 100) + '" fill="#E8B96A" opacity=".8" clip-path="url(#drainClip)"/>' +
+          '<text x="160" y="176" text-anchor="middle" font-size="13" font-weight="800" fill="#0E6E66" id="hold-val">' + Math.round(v) + '%</text>';
+      } else {
+        // count / suction / cpr / tube : 원형 게이지
+        var rad = 62, circ = 2 * Math.PI * rad;
+        artH = '<circle cx="160" cy="92" r="' + rad + '" fill="none" stroke="#E5EBF0" stroke-width="14"/>' +
+          '<circle id="hold-fill" cx="160" cy="92" r="' + rad + '" fill="none" stroke="#0E6E66" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pctH / 100)).toFixed(1) + '" transform="rotate(-90 160 92)"/>' +
+          '<text x="160" y="90" text-anchor="middle" font-size="22" font-weight="800" fill="#101820" id="hold-val">' + (step.variant === 'count' || step.variant === 'suction' ? Math.round(v) + '초' : Math.round(v) + ' ' + (step.unit || '')) + '</text>' +
+          '<text x="160" y="114" text-anchor="middle" font-size="11" fill="#8A6A58">목표 ' + step.target[0] + '~' + step.target[1] + ' ' + esc(step.unit || '') + '</text>';
+      }
+      return '<div class="gfx-stage"><svg viewBox="0 0 320 190" class="gfx-svg" role="img" aria-label="게이지">' + artH + '</svg></div>' +
+        (lab.graded ? '' : '<button class="gfx-hold-btn" data-hold="gauge" id="gauge-hold">누르고 있으면 진행…</button>') +
+        ((!lab.graded && g.note) ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'info') + '">' + esc(g.note) + '</div>' : '') +
+        (lab.graded ? fbHtml : '<p class="gfx-hint">누르고 있는 동안 수치가 올라가요. 목표 구간에서 손을 떼세요.</p>');
+    }
+    if (step.type === 'gauge_bp') {
+      var rad2 = 74, circ2 = 2 * Math.PI * rad2;
+      var deg = function (p) { return -135 + (p / 300) * 270; };
+      var marks = '';
+      if (g.phase === 'done' || lab.graded) {
+        marks = '<line x1="130" y1="104" x2="162" y2="104" stroke="#E07A5F" stroke-width="3" transform="rotate(' + deg(step.sys) + ' 130 104)"/>' +
+          '<line x1="130" y1="104" x2="154" y2="104" stroke="#4E86C6" stroke-width="3" transform="rotate(' + deg(step.dia) + ' 130 104)"/>' +
+          '<text x="250" y="70" font-size="12" fill="#B4532A">수축기</text>' +
+          '<text x="250" y="94" font-size="12" fill="#4E86C6">이완기</text>';
+      }
+      var bodyBP = '<div class="gfx-stage"><svg viewBox="0 0 320 200" class="gfx-svg" role="img" aria-label="아네로이드 혈압계">' +
+        '<rect x="0" y="0" width="320" height="200" rx="16" fill="#F7F9FB"/>' +
+        '<circle cx="130" cy="104" r="84" fill="#FFFFFF" stroke="#C7D3DF" stroke-width="3"/>' +
+        '<circle cx="130" cy="104" r="' + rad2 + '" fill="none" stroke="#E5EBF0" stroke-width="2"/>' +
+        (function () { var t = ''; for (var p = 0; p <= 300; p += 20) { var a = deg(p) * Math.PI / 180; var x1 = 130 + Math.sin(a) * 66, y1 = 104 - Math.cos(a) * 66, x2 = 130 + Math.sin(a) * 76, y2 = 104 - Math.cos(a) * 76; t += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#7E8A96" stroke-width="' + (p % 60 === 0 ? 2.4 : 1.2) + '"/>'; if (p % 60 === 0) t += '<text x="' + (130 + Math.sin(a) * 52).toFixed(1) + '" y="' + (104 - Math.cos(a) * 52 + 4).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#7E8A96">' + p + '</text>'; } return t; })() +
+        marks +
+        '<line id="bp-needle" x1="130" y1="104" x2="130" y2="54" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" transform="rotate(-135 130 104)"/>' +
+        '<circle cx="130" cy="104" r="7" fill="#C0392B"/>' +
+        '<text x="250" y="140" font-size="11" fill="#7E8A96">mmHg</text>' +
+        '</svg></div>';
+      if (g.phase === 'idle' && !lab.graded) {
+        return bodyBP + '<button class="btn primary block" data-act="bp-start" id="bp-start">측정 시작 (커프 바람 빼기)</button>';
+      }
+      if (g.phase === 'measuring' && !lab.graded) {
+        return bodyBP + '<div class="gfx-note info" id="bp-live">바늘이 내려가는 동안 첫 소리(수축기)와 마지막 소리(이완기) 지점을 기억하세요…</div>';
+      }
+      if (lab.graded) return bodyBP + (g.ok === false && g.note ? '<div class="lab-fb bad"><b>확인 필요</b> ' + esc(g.note) + ' <div class="ans">' + esc(step.fb || '') + '</div></div>' : fbHtml);
+      return bodyBP + '<div class="gfx-note ok" id="bp-live">측정 완료! 눈금의 두 표시(수축기·이완기)를 읽어 입력하세요.</div>' +
+        '<div class="bp-inputs"><label>수축기 <input id="bp-sys" type="number" inputmode="numeric" placeholder="mmHg"> mmHg</label><label>이완기 <input id="bp-dia" type="number" inputmode="numeric" placeholder="mmHg"> mmHg</label></div>' +
+        '<button class="btn primary block" data-act="bp-confirm">확인</button>';
+    }
+    if (step.type === 'disinfect') {
+      var pts = g.points || [];
+      var trail = pts.map(function (p) { return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="16" fill="rgba(56,189,248,.32)"/>'; }).join('');
+      var pctD = Math.round((g.cov || 0) * 100);
+      var dry = g.phase === 'dry';
+      var doneD = g.phase === 'done';
+      var dryLeft = dry ? Math.max(0, Math.ceil((g.dryEnd - Date.now()) / 1000)) : 0;
+      return '<div class="gfx-stage"><svg id="gfx-disinfect" viewBox="0 0 300 300" class="gfx-svg touch-none" role="img" aria-label="원형 소독 캔버스">' +
+        '<rect x="0" y="0" width="300" height="300" rx="18" fill="#F6E3D6"/>' +
+        '<circle cx="150" cy="150" r="72" fill="none" stroke="#C7D3DF" stroke-width="2" stroke-dasharray="7 6"/>' +
+        '<circle cx="150" cy="150" r="45" fill="none" stroke="#C7D3DF" stroke-width="1.5" stroke-dasharray="4 5"/>' +
+        '<g id="disinfect-trail" pointer-events="none">' + trail + '</g>' +
+        (!doneD && !dry ? '<circle cx="150" cy="150" r="10" fill="#2563EB"/><circle cx="150" cy="150" r="18" fill="none" stroke="#2563EB" stroke-width="2" opacity=".5" class="pulse-dot"/>' : '') +
+        '<text x="150" y="282" text-anchor="middle" font-size="12" fill="#7A6152" id="disinfect-pct">덮은 면적 ' + pctD + '% · 지름 ' + ((g.maxR || 0) * 2 / 18).toFixed(1) + 'cm</text>' +
+        '</svg></div>' +
+        (doneD ? '' :
+          dry ? '<div class="gfx-note info" id="disinfect-dry">소독액 건조 중… <b id="dry-left">' + dryLeft + '</b>초 (문지르지 말고 기다리세요)</div>' :
+            '<p class="gfx-hint">파란 점에서 시작해 바깥쪽으로 원을 그리며 문지르세요. (목표 지름 5~8cm)</p>') +
+        (lab.graded ? fbHtml : '');
+    }
+    if (step.type === 'angle') {
+      var ang = g.angle == null ? 45 : g.angle, dep = g.depth || 0;
+      var len = 26 + dep * 1.15;
+      var a = ang * Math.PI / 180;
+      var tipX = 236 - len * Math.cos(a), tipY = 70 + len * Math.sin(a);
+      var mode = step.mode || 'iv';
+      var veinHtml = mode === 'iv' ? '<path d="M40 100 C110 96 150 104 236 100" stroke="#7FA8D9" stroke-width="9" fill="none" opacity=".75"/>' : '';
+      var wheal = (mode === 'id' && lab.graded && g.ok) ? '<ellipse cx="' + tipX.toFixed(1) + '" cy="' + (tipY - 4).toFixed(1) + '" rx="16" ry="8" fill="#F9D9C8" stroke="#D89C82" stroke-width="1.5"/>' : '';
+      var flash = (mode === 'iv' && lab.graded && g.ok) ? '<circle cx="' + tipX.toFixed(1) + '" cy="' + tipY.toFixed(1) + '" r="6" fill="#C0392B" opacity=".8"/>' : '';
+      return '<div class="gfx-stage"><svg viewBox="0 0 320 220" class="gfx-svg" id="gfx-angle-svg" role="img" aria-label="주사기 각도와 깊이">' +
+        '<rect x="0" y="0" width="320" height="220" rx="16" fill="#FBF3EC"/>' +
+        '<rect x="0" y="70" width="320" height="18" fill="#F1D2BF"/><rect x="0" y="88" width="320" height="44" fill="#F7C9B8"/>' +
+        '<rect x="0" y="132" width="320" height="48" fill="#FBE3C9"/><rect x="0" y="180" width="320" height="40" fill="#E79A8F"/>' +
+        '<text x="8" y="66" font-size="10" fill="#8A6A58">표피</text><text x="8" y="150" font-size="10" fill="#8A6A58">피하조직</text><text x="8" y="204" font-size="10" fill="#7C3F38">근육층</text>' +
+        veinHtml + wheal + flash +
+        '<g id="angle-needle" transform="translate(236,70) rotate(' + (-ang) + ')" pointer-events="none">' +
+          '<rect x="0" y="-9" width="70" height="18" rx="4" fill="#FFFFFF" stroke="#8FA3B8" stroke-width="2"/>' +
+          '<rect x="70" y="-4" width="26" height="8" rx="2" fill="#B8C7D6"/>' +
+          '<line x1="0" y1="0" x2="-' + len.toFixed(1) + '" y2="0" stroke="#4A5D73" stroke-width="3" stroke-linecap="round"/>' +
+        '</g>' +
+        '</svg></div>' +
+        (lab.graded ? '' :
+          '<div class="gfx-sliders">' +
+            '<label><span>각도 <output id="ang-out">' + ang + '°</output></span><input type="range" id="ang-range" min="0" max="90" step="1" value="' + ang + '" data-gfx="angle" aria-label="삽입 각도"></label>' +
+            '<label><span>깊이 <output id="dep-out">' + dep + '%</output></span><input type="range" id="dep-range" min="0" max="100" step="1" value="' + dep + '" data-gfx="depth" aria-label="삽입 깊이"></label>' +
+          '</div>' +
+          '<button class="btn primary block" data-act="gfx-angle-submit">삽입 확인</button>') +
+        (lab.graded ? (g.ok === false && g.note ? '<div class="lab-fb bad"><b>확인 필요</b> ' + esc(g.note) + '<div class="ans"><b>' + esc(step.fb || '') + '</b></div></div>' : fbHtml) : '');
+    }
+    if (step.type === 'drape') {
+      var opened = g.opened || [];
+      var flaps = ['far', 'left', 'right', 'near'];
+      var flapHtml = '';
+      for (var fi = 0; fi < 4; fi++) {
+        var isOpen = opened.indexOf(fi) !== -1;
+        var path = fi === 0 ? 'M70 30 L290 30 L270 84 L90 84 Z' : fi === 1 ? 'M70 30 L90 84 L90 180 L70 196 Z' : fi === 2 ? 'M290 30 L270 84 L270 180 L290 196 Z' : 'M70 196 L90 180 L270 180 L290 196 Z';
+        var labelPos = fi === 0 ? [180, 60] : fi === 1 ? [80, 118] : fi === 2 ? [280, 118] : [180, 192];
+        flapHtml += '<g class="drape-flap' + (isOpen ? ' open' : '') + '" data-act="gfx-drape" data-i="' + fi + '" role="button" tabindex="0" aria-label="멸균 포 귀퉁이 ' + (fi + 1) + '">' +
+          '<path d="' + path + '"></path>' +
+          '<text x="' + labelPos[0] + '" y="' + labelPos[1] + '" text-anchor="middle" font-size="11" class="drape-t">' + (isOpen ? '✓' : ['바깥쪽', '왼쪽', '오른쪽', '몸 쪽'][fi]) + '</text>' +
+        '</g>';
+      }
+      return '<div class="gfx-stage"><svg viewBox="0 0 360 220" class="gfx-svg" role="img" aria-label="멸균 포">' +
+        '<rect x="0" y="0" width="360" height="220" rx="16" fill="#F3F6FA"/>' +
+        '<rect x="90" y="84" width="180" height="96" rx="8" fill="#FFFFFF" stroke="#9FB2C6" stroke-width="2"/>' +
+        '<text x="180" y="136" text-anchor="middle" font-size="13" fill="#5C6F84">멸균 물품</text>' +
+        flapHtml + '</svg></div>' +
+        (lab.graded ? fbHtml : '<p class="gfx-hint">무균 순서(몸에서 먼 쪽 → 양옆 → 몸 쪽)대로 귀퉁이를 누르세요.</p>' + (g.note ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'ok') + '">' + esc(g.note) + '</div>' : ''));
+    }
+    if (step.type === 'waste') {
+      var items = step.items || [];
+      var sorted = g.sorted || {};
+      var rest = items.filter(function (it) { return !sorted[it.id]; });
+      var chipHtml = rest.map(function (it) {
+        return '<button class="waste-item' + (g.sel === it.id ? ' sel' : '') + '" data-act="waste-item" data-id="' + esc(it.id) + '" aria-pressed="' + (g.sel === it.id ? 'true' : 'false') + '">' + esc(it.label) + '</button>';
+      }).join('');
+      var binRows = function (kind) {
+        return items.filter(function (it) { return sorted[it.id] === kind; }).map(function (it) { return '<li>' + esc(it.label) + ' ✓</li>'; }).join('');
+      };
+      return '<div class="gfx-waste">' +
+        '<div class="waste-items" id="waste-items">' + (rest.length ? chipHtml : '<span class="small muted">모두 분류했어요</span>') + '</div>' +
+        '<div class="waste-bins">' +
+          '<button class="waste-bin sharp" data-act="waste-bin" data-bin="sharp" aria-label="손상성 폐기물함"><span class="wb-ic" aria-hidden="true">🩸</span><b>손상성 폐기물</b><span class="wb-sub">바늘·카테터·주사침</span><ul>' + binRows('sharp') + '</ul></button>' +
+          '<button class="waste-bin general" data-act="waste-bin" data-bin="general" aria-label="일반 의료폐기물함"><span class="wb-ic" aria-hidden="true">🧻</span><b>일반 의료폐기물</b><span class="wb-sub">솜·거즈·장갑·도뇨관</span><ul>' + binRows('general') + '</ul></button>' +
+        '</div></div>' +
+        (lab.graded ? fbHtml : '<p class="gfx-hint">폐기물을 누른 뒤 용기를 누르거나, 폐기물을 용기 위로 끌어다 놓으세요.</p>' + (g.note ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'ok') + '">' + esc(g.note) + '</div>' : ''));
+    }
+    return '';
+  }
+
   function labStepBodyHTML(step) {
     var answered = lab.graded;
     if (step.type === 'choice') {
@@ -1669,52 +2077,432 @@
       }
       return ans + poolHtml + fbo;
     }
-    return '';
+    return labGfxBodyHTML(step);
   }
+
+  /* ── HUD · 서랍 · 모달 ── */
+  function labHudHTML() {
+    var data = LAB[lab.id];
+    var med = medOf(lab.id);
+    var doneC = lab.checklist.filter(function (c) { return c.state === 'ok'; }).length;
+    var stepTxt = lab.phase === 'prep' ? '물품 준비' : ((lab.stepIdx + 1) + '/' + lab.total + ' · ' + (lab.steps[lab.stepIdx].tag || ''));
+    return '<div class="sim-hud" id="sim-hud">' +
+      '<div class="hud-row">' +
+        '<button class="hud-btn" data-act="hyg-open" data-m="soap" aria-label="물과 비누 손위생">🧼 비누</button>' +
+        '<button class="hud-btn" data-act="hyg-open" data-m="gel" aria-label="손소독제 손위생">🧴 소독제</button>' +
+        '<span class="hud-hyg ' + (lab.hygiene ? 'ok' : 'bad') + '" id="hud-hyg">' + (lab.hygiene ? '손위생 ✓' : '손위생 ✗') + '</span>' +
+        '<span class="grow"></span>' +
+        '<b class="lab-score' + (lab.score < 80 ? ' low' : lab.score < 95 ? ' mid' : '') + '">' + lab.score + '점</b>' +
+        '<button class="hud-btn ghost" data-act="drawer" data-d="check" aria-expanded="' + (ui.labDrawer === 'check' ? 'true' : 'false') + '" aria-label="체크리스트 열기">✓ ' + doneC + '/' + lab.checklist.length + '</button>' +
+        '<button class="hud-btn ghost" data-act="drawer" data-d="log" aria-expanded="' + (ui.labDrawer === 'log' ? 'true' : 'false') + '" aria-label="대화 로그 열기">💬 ' + lab.log.length + '</button>' +
+      '</div>' +
+      '<div class="hud-prog">' +
+        '<span class="hud-step">' + esc(stepTxt) + '</span>' +
+        '<div class="bar grow hud-bar"><i style="width:' + lab.score + '%"></i></div>' +
+        (med ? '<button class="hud-btn ghost' + (lab.rxChecked ? ' done' : '') + '" data-act="rx-open">💊 처방 ' + (lab.rxChecked ? '✓' : '') + '</button>' : '') +
+      '</div>' +
+      labDrawerHTML() +
+    '</div>';
+  }
+  function labDrawerHTML() {
+    if (!ui.labDrawer) return '';
+    if (ui.labDrawer === 'check') {
+      return '<div class="hud-drawer" id="hud-drawer"><ul class="chk-list">' + lab.checklist.map(function (c) {
+        var mk = c.state === 'ok' ? '✓' : c.state === 'fail' ? '✗' : '○';
+        return '<li class="chk ' + c.state + '"><span class="mk">' + mk + '</span><span>' + esc(c.t) + '</span></li>';
+      }).join('') + '</ul></div>';
+    }
+    return '<div class="hud-drawer" id="hud-drawer"><ul class="log-list">' + lab.log.map(function (l) {
+      return '<li class="log ' + l.who + '"><b>' + (l.who === 'patient' ? '대상자' : '간호사') + '</b> ' + esc(l.text) + '</li>';
+    }).join('') + '</ul></div>';
+  }
+  function labHygModalHTML() {
+    if (!lab.hygOpen) return '';
+    var isSoap = lab.hygOpen === 'soap';
+    var pct = Math.round((lab.hygProg || 0) * 100);
+    var stepI = Math.min(5, Math.floor((lab.hygProg || 0) * 6));
+    var r = 52, c = 2 * Math.PI * r;
+    var finished = lab.hygPhase === 'rinse';
+    return '<div class="gfx-modal-wrap" data-act="hyg-backdrop"><div class="gfx-modal" role="dialog" aria-modal="true" aria-label="' + (isSoap ? '물과 비누 손위생' : '손소독제 손위생') + '">' +
+      '<div class="gm-hd"><h3>' + (isSoap ? '물과 비누 손위생' : '손소독제 손위생') + '</h3><button class="icon-btn" data-act="hyg-close" aria-label="닫기">×</button></div>' +
+      (finished
+        ? '<div class="hyg-done"><p class="gfx-note ok">' + (isSoap ? '손이 다 말랐어요. 이제 물품과 환자를 만져도 돼요.' : '손소독제가 다 말랐어요.') + '</p>' +
+          '<button class="btn primary block" data-act="hyg-finish">' + (isSoap ? '헹구고 말리기' : '완료') + '</button></div>'
+        : '<div class="hyg-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + r + '" stroke="var(--fill-2)" stroke-width="8" fill="none"></circle>' +
+            '<circle id="hyg-ring-c" cx="60" cy="60" r="' + r + '" stroke="var(--key)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - (lab.hygProg || 0))).toFixed(1) + '" transform="rotate(-90 60 60)"></circle></svg>' +
+            '<b id="hyg-pct">' + pct + '%</b></div>' +
+          '<p class="hyg-step" id="hyg-step">' + (stepI + 1) + ' / 6 · ' + HYG_STEPS[stepI] + '</p>' +
+          (isSoap
+            ? '<button class="gfx-hold-btn" id="hyg-hold" data-hold="hyg">누르고 있는 동안 문지르기</button><p class="gfx-hint">손을 떼면 멈춰요. 6단계를 마칠 때까지 누르고 있으세요.</p>'
+            : '<button class="gfx-tap-btn" id="hyg-tap" data-act="hyg-tap">빠르게 연타해서 비비기</button><p class="gfx-hint">손바닥에 소독제를 받아 6단계를 문질러요.</p>')) +
+    '</div></div>';
+  }
+  function labRxModalHTML() {
+    if (!lab.rxOpen) return '';
+    var med = medOf(lab.id);
+    var fields = med ? med.fields : [];
+    var doneN = Object.keys(lab.rxDone).filter(function (k) { return lab.rxDone[k]; }).length;
+    return '<div class="gfx-modal-wrap" data-act="rx-backdrop"><div class="gfx-modal" role="dialog" aria-modal="true" aria-label="투약카드">' +
+      '<div class="gm-hd"><h3>투약·처방 카드</h3><button class="icon-btn" data-act="rx-close" aria-label="닫기">×</button></div>' +
+      '<p class="gfx-hint">6항목을 하나씩 눌러 처방을 확인하세요.</p>' +
+      '<div class="rx-card">' + fields.map(function (f, i) {
+        var on = !!lab.rxDone[i];
+        return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="rx-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="mk">' + (on ? '✓' : '○') + '</span><span>' + esc(f) + '</span></button>';
+      }).join('') + '</div>' +
+      '<button class="btn primary block" data-act="rx-confirm"' + (doneN === fields.length ? '' : ' disabled') + '>처방 확인 완료 (' + doneN + '/' + fields.length + ')</button>' +
+    '</div></div>';
+  }
+  function labFluidModalHTML() {
+    if (lab.fluidOpen == null) return '';
+    var med = medOf(lab.id);
+    var it = lab.items[lab.fluidOpen];
+    if (!med || !med.fluid || !it) return '';
+    var f = med.fluid;
+    var doneN = Object.keys(lab.fluidDone).filter(function (k) { return lab.fluidDone[k]; }).length;
+    return '<div class="gfx-modal-wrap" data-act="fluid-backdrop"><div class="gfx-modal" role="dialog" aria-modal="true" aria-label="수액·약물 점검">' +
+      '<div class="gm-hd"><h3>수액 · 약물 점검</h3><button class="icon-btn" data-act="fluid-close" aria-label="닫기">×</button></div>' +
+      '<p class="gm-sub"><b>' + esc(f.name) + '</b> · 유효기간 ' + esc(f.expiry) + '</p>' +
+      '<div class="rx-card">' + f.checks.map(function (ck, i) {
+        var on = !!lab.fluidDone[i];
+        return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="fluid-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="mk">' + (on ? '✓' : '○') + '</span><span>' + esc(ck) + '</span></button>';
+      }).join('') + '</div>' +
+      '<button class="btn primary block" data-act="fluid-confirm"' + (doneN === f.checks.length ? '' : ' disabled') + '>이상 없음 · 트레이에 담기</button>' +
+    '</div></div>';
+  }
+
   function labHTML(sk) {
     if (!lab || lab.id !== sk.id) resetLab(sk.id);
     if (!lab) return '<div class="empty">이 술기의 실습 트레이 데이터가 아직 없어요.</div>';
     if (lab.done && lab.result) return labResultHTML(sk);
     var data = LAB[sk.id];
-    var total = data.steps.length;
-    var step = data.steps[lab.stepIdx];
-    var stepLabel = lab.phase === 'prep' ? '1 / ' + (total + 1) + ' · 물품 준비' : (lab.stepIdx + 2) + ' / ' + (total + 1) + ' · ' + (step.tag || '실습 단계');
-    var top = '<div class="card lab-top">' +
-      '<div class="hd"><h3>실습 트레이</h3><span class="tag key">' + esc(stepLabel) + '</span></div>' +
-      '<div class="rx"><span class="tag core">처방</span> ' + esc(data.rx) + '</div>' +
-      '<div class="lab-score-row"><div class="bar grow"><i style="width:' + lab.score + '%"></i></div><b class="lab-score' + (lab.score < 80 ? ' low' : '') + '">' + lab.score + '점</b></div>' +
-    '</div>' +
-    (lab.msg ? '<div class="lab-toast" role="status">' + esc(lab.msg) + '</div>' : '');
+    var total = lab.total;
+    var step = lab.steps[lab.stepIdx];
+
+    var patientLine = lastPatientLine();
+    var bubble = '<div class="lab-say"><b>대상자</b><span>' + esc(patientLine) + '</span></div>';
+    var toastHtml = lab.msg ? '<div class="lab-toast ' + (lab.msgKind || 'info') + '" role="status">' + esc(lab.msg) + '</div>' : '';
+    var modals = labHygModalHTML() + labRxModalHTML() + labFluidModalHTML();
 
     if (lab.phase === 'prep') {
       var picked = Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).map(Number).sort(function (a, b) { return a - b; });
       var trayHtml = '<div class="lab-tray-items">' + (picked.length
         ? picked.map(function (i) { return '<span class="lab-tray-chip">' + esc(lab.items[i].name) + '</span>'; }).join('')
-        : '<span class="small muted">아직 담은 물품이 없어요. 보관함에서 필요한 물품만 눌러 담으세요.</span>') + '</div>';
+        : '<span class="small muted">보관함에서 필요한 물품을 눌러 담으세요.</span>') + '</div>';
       var grid = '<div class="lab-grid">' + lab.items.map(function (it, i) {
         var inTray = !!lab.tray[i]; var bad = !!lab.wrong[i];
         return '<button class="lab-item' + (inTray ? ' picked' : '') + (bad ? ' wrong' : '') + '" data-act="lab-item" data-i="' + i + '" aria-pressed="' + (inTray ? 'true' : 'false') + '"' + (bad ? ' disabled' : '') + '>' +
           '<span class="lic" aria-hidden="true">' + (inTray ? '✓' : bad ? '✗' : '＋') + '</span><span class="lnm">' + esc(it.name) + '</span></button>';
       }).join('') + '</div>';
-      return top +
+      var prepDoneLabel = picked.length ? (picked.length + '개 담음 · 준비 완료 →') : '물품 준비 완료';
+      return labHudHTML() + bubble + toastHtml +
+        '<div class="card lab-top"><div class="rx">' + esc(data.rx) + '</div></div>' +
         '<div class="card lab-tray">' +
-          '<div class="hd"><h3>트레이 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요한 물품만 골라 담으세요</span></div>' +
+          '<div class="hd"><h3>트레이 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요 ' + data.supplies.length + '개</span></div>' +
           trayHtml +
         '</div>' +
         '<div class="card">' +
-          '<div class="hd"><h3>물품 보관함</h3><span class="small muted">필요 ' + data.supplies.length + '개 · 아닌 물품은 −2점</span></div>' +
+          '<div class="hd"><h3>물품 보관함</h3><span class="small muted">오답 물품은 −2점</span></div>' +
           grid +
         '</div>' +
-        '<div class="sticky-finish"><button class="btn primary block" data-act="lab-prep-done"' + (picked.length ? '' : ' disabled') + '>물품 준비 완료 · 실습 단계로 →</button></div>';
+        '<div class="sticky-finish"><button class="btn primary block" data-act="lab-prep-done"' + (picked.length ? '' : ' disabled') + '>' + prepDoneLabel + '</button></div>' + modals;
     }
 
-    return top +
-      '<div class="card lab-step">' +
+    var gfxTypes = { rx: 1, vitals_thermo: 1, hotspot: 1, hold: 1, gauge_bp: 1, disinfect: 1, angle: 1, drape: 1, waste: 1 };
+    var isGfx = !!(step && gfxTypes[step.type]);
+    var qText = step ? step.q : '';
+    if (step && step.type === 'hotspot' && step.stages && !lab.graded) {
+      var stt = step.stages[lab.gfx.stage || 0] || step.stages[step.stages.length - 1];
+      qText = (lab.gfx.stage ? (step.stages[lab.gfx.stage].prompt) : step.q) || stt.prompt;
+    }
+    return labHudHTML() + bubble + toastHtml +
+      '<div class="card lab-step' + (isGfx ? ' gfx' : '') + '">' +
         '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span><span class="small muted">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span></div>' +
-        '<div class="lab-q">' + esc(step.q) + '</div>' +
+        '<div class="lab-q">' + esc(qText || '') + '</div>' +
         labStepBodyHTML(step) +
       '</div>' +
-      (lab.graded ? '<div class="sticky-finish"><button class="btn primary block" data-act="lab-next">' + (lab.stepIdx === total - 1 ? '결과 보기' : '다음 단계 →') + '</button></div>' : '');
+      (lab.graded ? '<div class="sticky-finish"><button class="btn primary block" data-act="lab-next">' + (lab.stepIdx === total - 1 ? '결과 보기' : '다음 단계 →') + '</button></div>' : '') + modals;
+  }
+
+  /* ── 그래픽 단계 포인터 바인딩 (렌더 후 호출) ── */
+  function bindHold(el, onTick, onEnd) {
+    if (!el) return;
+    var raf = null, last = 0, active = false;
+    function stop() {
+      if (!active) return;
+      active = false;
+      if (raf) cancelAnimationFrame(raf);
+      el.classList.remove('holding');
+      if (onEnd) onEnd();
+    }
+    function start(e) {
+      if (active) return;
+      active = true; last = performance.now(); el.classList.add('holding');
+      try { el.setPointerCapture(e.pointerId); } catch (er) {}
+      function loop(now) { if (!active) return; var dt = Math.max(0, now - last); last = now; if (onTick(dt) === false) { active = false; el.classList.remove('holding'); return; } if (active) raf = requestAnimationFrame(loop); }
+      raf = requestAnimationFrame(loop);
+    }
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); start(e); });
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointercancel', stop);
+    el.addEventListener('lostpointercapture', stop);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    el.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); });
+  }
+
+  function completeGfx(ok, note) {
+    lab.gfx.ok = !!ok;
+    lab.gfx.phase = 'done';
+    if (note !== undefined) lab.gfx.note = note || '';
+    lab.graded = true;
+    labCheck('s' + lab.stepIdx, ok ? 'ok' : 'fail');
+    if (ok) { patientSay(['좋아요, 잘하고 계세요.', '네, 편안해요.', '조금 시원하지만 괜찮아요.', '설명 들었어요.'][lab.stepIdx % 4]); }
+  }
+
+  function initGfxStep() {
+    if (!lab || lab.phase !== 'run' || lab.done) return;
+    var step = curStep();
+    if (!step) return;
+    // 손위생 모달 홀드(비누)
+    var hygHold = document.getElementById('hyg-hold');
+    if (hygHold && lab.hygOpen === 'soap' && lab.hygPhase !== 'rinse') {
+      lab.hygProg = lab.hygProg || 0;
+      var c = 2 * Math.PI * 52;
+      bindHold(hygHold, function (dt) {
+        if (lab.hygPhase === 'rinse' || !lab.hygOpen) return;
+        lab.hygProg = Math.min(1, (lab.hygProg || 0) + dt / 1800);
+        var rc = document.getElementById('hyg-ring-c'); if (rc) rc.setAttribute('stroke-dashoffset', (c * (1 - lab.hygProg)).toFixed(1));
+        var pc = document.getElementById('hyg-pct'); if (pc) pc.textContent = Math.round(lab.hygProg * 100) + '%';
+        var st = document.getElementById('hyg-step'); if (st) st.textContent = (Math.min(5, Math.floor(lab.hygProg * 6)) + 1) + ' / 6 · ' + HYG_STEPS[Math.min(5, Math.floor(lab.hygProg * 6))];
+        if (lab.hygProg >= 1) { lab.hygPhase = 'rinse'; rerender(); return false; }
+        return true;
+      }, function () {});
+      return;
+    }
+    if (lab.hygOpen) return; // 모달 열림 중에는 뒤 단계 바인딩 안 함
+    if (lab.graded) return;
+    if (step.type === 'vitals_thermo') {
+      var th = document.getElementById('thermo-hold');
+      if (th) {
+        var bar = document.getElementById('thermo-bar'), read = document.getElementById('thermo-read');
+        bindHold(th, function (dt) {
+          lab.gfx.val = Math.min(1, (lab.gfx.val || 0) + dt / 1300);
+          if (bar) bar.setAttribute('width', Math.round(252 * lab.gfx.val));
+          if (read) read.textContent = (lab.gfx.val < 1 ? '· · ·' : (step.temp + '℃'));
+          if (lab.gfx.val >= 1) {
+            labTouch('환자');
+            completeGfx(true);
+            rerender();
+            return false;
+          }
+          return true;
+        }, function () {});
+      }
+      return;
+    }
+    if (step.type === 'hold') {
+      var gh = document.getElementById('gauge-hold');
+      if (!gh) return;
+      var svg = gh.closest('.lab-step').querySelector('svg');
+      var valEl = document.getElementById('hold-val');
+      var fillEl = document.getElementById('hold-fill');
+      var touched = false;
+      var fmt = function (v) {
+        if (step.variant === 'count' || step.variant === 'suction') return Math.round(v) + '초';
+        if (step.variant === 'o2') return v.toFixed(1) + ' L/min';
+        if (step.variant === 'cpr') return Math.round(v) + '회/분';
+        return Math.round(v) + '%';
+      };
+      var paint = function () {
+        var v = lab.gfx.val;
+        var p = Math.max(0, Math.min(100, v / step.scaleMax * 100));
+        if (valEl) valEl.textContent = fmt(v);
+        if (fillEl) {
+          if (step.variant === 'drip') { fillEl.setAttribute('height', (114 * p / 100).toFixed(1)); fillEl.setAttribute('y', (129 - 114 * p / 100).toFixed(1)); }
+          else if (step.variant === 'o2') { fillEl.setAttribute('height', (132 * p / 100).toFixed(1)); fillEl.setAttribute('y', (156 - 132 * p / 100).toFixed(1)); }
+          else if (step.variant === 'drain') { fillEl.setAttribute('height', (96 * p / 100).toFixed(1)); fillEl.setAttribute('y', (140 - 96 * p / 100).toFixed(1)); }
+          else if (step.variant === 'balloon') { fillEl.setAttribute('width', (172 * p / 100).toFixed(1)); }
+          else { var c2 = 2 * Math.PI * 62; fillEl.setAttribute('stroke-dashoffset', (c2 * (1 - p / 100)).toFixed(1)); }
+        }
+      };
+      bindHold(gh, function (dt) {
+        if (!touched) { touched = true; labTouch('환자'); gh.classList.toggle('warn', !lab.hygiene); }
+        lab.gfx.val = Math.min(step.scaleMax, lab.gfx.val + step.rate * dt / 1000);
+        paint();
+      }, function () {
+        if (!touched) return;
+        var v = lab.gfx.val;
+        if (v >= step.target[0] && v <= step.target[1]) {
+          completeGfx(true);
+          rerender();
+        } else if (v > step.target[1]) {
+          lab.gfx.val = 0; lab.gfx.ok = false;
+          labToast('너무 많이(길게) 진행했어요 — 다시 조절하세요.', 'warn');
+          rerender();
+        } else if (v > 0) {
+          lab.gfx.ok = null;
+          labToast('아직 목표보다 적어요 — 조금 더 누르고 있으세요.', 'info');
+          paint();
+        }
+      });
+      return;
+    }
+    if (step.type === 'gauge_bp' && lab.gfx.phase === 'measuring') {
+      var needle = document.getElementById('bp-needle');
+      var live = document.getElementById('bp-live');
+      var t0 = performance.now(), dur = 2100, markedS = false, markedD = false;
+      function frame(now) {
+        if (!lab || lab.graded || lab.stepIdx !== lab._animStep || !needle || !document.body.contains(needle)) return;
+        var k = Math.min(1, (now - t0) / dur);
+        var p = 220 * (1 - k);
+        needle.setAttribute('transform', 'rotate(' + (-135 + (p / 300) * 270).toFixed(1) + ' 130 104)');
+        if (!markedS && p <= step.sys) { markedS = true; if (live) live.textContent = '🔊 첫 소리(수찰기) — 이 지점을 기억하세요!'; }
+        if (!markedD && p <= step.dia) { markedD = true; if (live) live.textContent = '🔇 소리가 사라짐(이완기) — 이 지점을 기억하세요!'; }
+        if (k < 1) requestAnimationFrame(frame);
+        else { lab.gfx.phase = 'done'; rerender(); }
+      }
+      lab._animStep = lab.stepIdx;
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (step.type === 'disinfect') {
+      var sv = document.getElementById('gfx-disinfect');
+      if (!sv) return;
+      if (lab.gfx.phase === 'dry') {
+        var endAt = lab.gfx.dryEnd;
+        var tick = function () {
+          var el = document.getElementById('dry-left');
+          var left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+          if (el) el.textContent = left;
+          if (!lab || lab.done || lab.stepIdx !== lab._dryStep || !document.getElementById('gfx-disinfect')) return;
+          if (Date.now() >= endAt) { completeGfx(true); rerender(); }
+          else lab._dryT = setTimeout(tick, 200);
+        };
+        lab._dryStep = lab.stepIdx;
+        if (lab._dryT) clearTimeout(lab._dryT);
+        lab._dryT = setTimeout(tick, 200);
+        return;
+      }
+      if (lab.gfx.phase !== 'scrub') return;
+      // 커버리지 격자 (반지름 72 안)
+      var GR = 72, cell = 12, grid = [];
+      for (var gx = -GR; gx <= GR; gx += cell) for (var gy = -GR; gy <= GR; gy += cell) if (gx * gx + gy * gy <= GR * GR) grid.push([gx, gy]);
+      var trail = document.getElementById('disinfect-trail');
+      var pctEl = document.getElementById('disinfect-pct');
+      var dragging = false, touched = false;
+      function toSvg(e) {
+        var r = sv.getBoundingClientRect();
+        return { x: (e.clientX - r.left) / r.width * 300, y: (e.clientY - r.top) / r.height * 300 };
+      }
+      function addPoint(pt) {
+        var dx = pt.x - 150, dy = pt.y - 150;
+        var rr = Math.hypot(dx, dy);
+        if (rr > 84) return;
+        var last = lab.gfx.points[lab.gfx.points.length - 1];
+        if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 5) return;
+        lab.gfx.points.push({ x: pt.x, y: pt.y });
+        if (rr > lab.gfx.maxR) lab.gfx.maxR = rr;
+        if (trail) { var c3 = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c3.setAttribute('cx', pt.x.toFixed(1)); c3.setAttribute('cy', pt.y.toFixed(1)); c3.setAttribute('r', '16'); c3.setAttribute('fill', 'rgba(56,189,248,.32)'); trail.appendChild(c3); }
+        var vis = 0;
+        for (var i = 0; i < grid.length; i++) {
+          var px = grid[i][0], py = grid[i][1];
+          for (var j = lab.gfx.points.length - 1; j >= 0 && j >= lab.gfx.points.length - 60; j--) {
+            var q = lab.gfx.points[j];
+            if (Math.hypot(q.x - 150 - px, q.y - 150 - py) <= 17) { vis++; break; }
+          }
+        }
+        lab.gfx.cov = vis / grid.length;
+        if (pctEl) pctEl.textContent = '덮은 면적 ' + Math.round(lab.gfx.cov * 100) + '% · 지름 ' + (lab.gfx.maxR * 2 / 18).toFixed(1) + 'cm';
+        if (lab.gfx.cov >= 0.7 && lab.gfx.maxR >= 45) {
+          if (step.dry === false) { completeGfx(true); rerender(); return; }
+          lab.gfx.phase = 'dry'; lab.gfx.dryEnd = Date.now() + 3000;
+          rerender();
+        }
+      }
+      sv.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        if (!touched) { touched = true; labTouch('환자'); }
+        dragging = true; try { sv.setPointerCapture(e.pointerId); } catch (er) {}
+        addPoint(toSvg(e));
+      });
+      sv.addEventListener('pointermove', function (e) { if (!dragging) return; addPoint(toSvg(e)); });
+      var up = function () { dragging = false; };
+      sv.addEventListener('pointerup', up);
+      sv.addEventListener('pointercancel', up);
+      sv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      return;
+    }
+    if (step.type === 'angle') {
+      var ar = document.getElementById('ang-range'), dr = document.getElementById('dep-range');
+      if (!ar || !dr) return;
+      var needleG = document.getElementById('angle-needle');
+      var paintA = function () {
+        var ang = +ar.value, dep = +dr.value;
+        lab.gfx.angle = ang; lab.gfx.depth = dep;
+        var out1 = document.getElementById('ang-out'), out2 = document.getElementById('dep-out');
+        if (out1) out1.textContent = ang + '°'; if (out2) out2.textContent = dep + '%';
+        var len = 26 + dep * 1.15;
+        if (needleG) needleG.setAttribute('transform', 'translate(236,70) rotate(' + (-ang) + ')');
+        var ln = needleG ? needleG.querySelector('line') : null;
+        if (ln) { ln.setAttribute('x2', (-len).toFixed(1)); }
+      };
+      ar.addEventListener('input', paintA);
+      dr.addEventListener('input', paintA);
+      return;
+    }
+    if (step.type === 'waste') {
+      var els = document.querySelectorAll('.waste-item');
+      els.forEach(function (el) {
+        var start = null, ghost = null, moved = false;
+        el.addEventListener('pointerdown', function (e) {
+          start = { x: e.clientX, y: e.clientY }; moved = false;
+          try { el.setPointerCapture(e.pointerId); } catch (er) {}
+          ghost = el.cloneNode(true); ghost.className = 'waste-item ghost'; ghost.style.cssText = 'position:fixed;left:' + (e.clientX - 30) + 'px;top:' + (e.clientY - 16) + 'px;pointer-events:none;z-index:99;opacity:.85;';
+          document.body.appendChild(ghost);
+        });
+        el.addEventListener('pointermove', function (e) {
+          if (!start || !ghost) return;
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) moved = true;
+          ghost.style.left = (e.clientX - 30) + 'px'; ghost.style.top = (e.clientY - 16) + 'px';
+        });
+        var endDrag = function (e) {
+          if (!start) return;
+          if (ghost) { ghost.remove(); ghost = null; }
+          start = null;
+          if (!moved) return;
+          var t = document.elementFromPoint(e.clientX, e.clientY);
+          var bin = t && t.closest ? t.closest('[data-bin]') : null;
+          if (bin) { lab._dragEndAt = Date.now(); labGfxWasteSort(el.getAttribute('data-id'), bin.getAttribute('data-bin')); }
+        };
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', function () { if (ghost) { ghost.remove(); ghost = null; } start = null; });
+      });
+      return;
+    }
+  }
+
+  function labGfxWasteSort(id, bin) {
+    var step = curStep();
+    if (!step || step.type !== 'waste' || lab.graded) return;
+    var it = (step.items || []).filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    labTouch('물품');
+    lab.gfx.sel = null;
+    if (it.kind === bin) {
+      lab.gfx.sorted[id] = bin; lab.gfx.note = it.label + ' → ' + (bin === 'sharp' ? '손상성 폐기물' : '일반 의료폐기물') + ' ✓';
+      lab.gfx.ok = true;
+      var left = (step.items || []).filter(function (x) { return !lab.gfx.sorted[x.id]; });
+      if (!left.length) {
+        completeGfx(true);
+        lab.hygiene = false; // 폐기물 처리 후 손위생 필요
+      }
+      rerender();
+    } else {
+      labAddError('gfx', '폐기물 분류 오류: ' + it.label + ' → ' + (bin === 'sharp' ? '손상성' : '일반'), 2);
+      lab.gfx.note = it.label + '은(는) ' + (it.kind === 'sharp' ? '손상성' : '일반 의료') + ' 폐기물이에요 (−2점)';
+      lab.gfx.ok = false;
+      labToast(lab.gfx.note, 'warn');
+      rerender();
+    }
   }
 
   /* ───────── 이벤트 ───────── */
@@ -1940,54 +2728,165 @@
       return;
     }
 
-    /* 실습 트레이 */
+    /* 실습 시뮬레이터 — HUD · 손위생 · 처방/점검 모달 */
+    if (act === 'drawer' && lab) {
+      var dd = t.getAttribute('data-d');
+      ui.labDrawer = (ui.labDrawer === dd) ? null : dd;
+      rerender();
+      return;
+    }
+    if (act === 'hyg-open' && lab) {
+      lab.hygOpen = t.getAttribute('data-m') === 'soap' ? 'soap' : 'gel';
+      lab._hygMethod = lab.hygOpen;
+      lab.hygPhase = 'rub'; lab.hygProg = 0;
+      rerender();
+      return;
+    }
+    if (act === 'hyg-close' && lab) { lab.hygOpen = null; rerender(); return; }
+    if (act === 'hyg-backdrop' && lab) { if (e.target === t) { lab.hygOpen = null; rerender(); } return; }
+    if (act === 'hyg-tap' && lab && lab.hygOpen === 'gel') {
+      if (lab.hygPhase === 'rinse') return;
+      lab.hygProg = Math.min(1, (lab.hygProg || 0) + 0.13);
+      var c = 2 * Math.PI * 52;
+      var rc = document.getElementById('hyg-ring-c'); if (rc) rc.setAttribute('stroke-dashoffset', (c * (1 - lab.hygProg)).toFixed(1));
+      var pc = document.getElementById('hyg-pct'); if (pc) pc.textContent = Math.round(lab.hygProg * 100) + '%';
+      var st = document.getElementById('hyg-step'); if (st) st.textContent = (Math.min(5, Math.floor(lab.hygProg * 6)) + 1) + ' / 6 · ' + HYG_STEPS[Math.min(5, Math.floor(lab.hygProg * 6))];
+      if (lab.hygProg >= 1) { lab.hygPhase = 'rinse'; rerender(); }
+      return;
+    }
+    if (act === 'hyg-finish' && lab) { hygieneDone(); return; }
+    if (act === 'rx-open' && lab) { lab.rxOpen = true; rerender(); return; }
+    if (act === 'rx-close' && lab) { lab.rxOpen = false; rerender(); return; }
+    if (act === 'rx-backdrop' && lab) { if (e.target === t) { lab.rxOpen = false; rerender(); } return; }
+    if (act === 'rx-tap' && lab) {
+      var rxi = +t.getAttribute('data-i');
+      lab.rxDone[rxi] = !lab.rxDone[rxi];
+      rerender();
+      return;
+    }
+    if (act === 'rx-confirm' && lab) {
+      var med = medOf(lab.id);
+      var rf = med ? med.fields : [];
+      var allRx = rf.every(function (_, i) { return lab.rxDone[i]; });
+      if (!allRx) return;
+      lab.rxChecked = true; lab.rxOpen = false;
+      labCheck('rx', 'ok');
+      nurseSay('투약카드 6항목을 모두 확인했습니다.');
+      labToast('처방 확인 완료 — 6항목이 모두 일치합니다.', 'ok');
+      rerender();
+      return;
+    }
+    if (act === 'rx-step-done' && lab) {
+      var med2 = medOf(lab.id);
+      var rf2 = med2 ? med2.fields : [];
+      if (!rf2.every(function (_, i) { return lab.rxDone[i]; })) return;
+      lab.rxChecked = true; labCheck('rx', 'ok');
+      completeGfx(true);
+      rerender();
+      return;
+    }
+    if (act === 'fluid-close' && lab) { lab.fluidOpen = null; rerender(); return; }
+    if (act === 'fluid-backdrop' && lab) { if (e.target === t) { lab.fluidOpen = null; rerender(); } return; }
+    if (act === 'fluid-tap' && lab) {
+      var fdi = +t.getAttribute('data-i');
+      lab.fluidDone[fdi] = !lab.fluidDone[fdi];
+      rerender();
+      return;
+    }
+    if (act === 'fluid-confirm' && lab) {
+      var fmed = medOf(lab.id);
+      if (!fmed || !fmed.fluid || lab.fluidOpen == null) return;
+      var fok = fmed.fluid.checks.every(function (_, i) { return lab.fluidDone[i]; });
+      if (!fok) return;
+      var fidx = lab.fluidOpen;
+      lab.fluidChecked[fidx] = true; lab.tray[fidx] = true; lab.fluidOpen = null;
+      lab.msg = ''; lab.msgKind = 'info';
+      nurseSay(fmed.fluid.name + '의 유효기간·이물질·누수를 확인하고 트레이에 담았습니다.');
+      rerender();
+      return;
+    }
+
+    /* 실습 트레이 — 물품 준비 */
     if (act === 'lab-item' && lab && lab.phase === 'prep') {
       var lii = +t.getAttribute('data-i');
       var lit = lab.items[lii];
       if (!lit || lab.wrong[lii]) return;
       if (lit.ok) {
-        if (lab.tray[lii]) delete lab.tray[lii]; else lab.tray[lii] = true;
-        lab.msg = '';
+        var lmed = medOf(lab.id);
+        if (lab.tray[lii]) {
+          delete lab.tray[lii]; lab.msg = ''; rerender(); return;
+        }
+        var wasDedH = lab.hygDeducted;
+        labTouch('물품');
+        var warnH = (!wasDedH && lab.hygDeducted);
+        if (lmed && lmed.fluid && lit.name === lmed.fluid.name && !lab.fluidChecked[lii]) {
+          lab.fluidOpen = lii; lab.fluidDone = {};
+          rerender();
+          return;
+        }
+        lab.tray[lii] = true;
+        lab.msg = (warnH ? '⚠ 손위생 전에 물품을 만졌어요 — −2점 · ' : '') + lit.name + '을(를) 트레이에 담았어요.';
+        lab.msgKind = warnH ? 'warn' : 'info';
       } else {
+        var wasDedW = lab.hygDeducted;
+        labTouch('물품');
+        var warnW = (!wasDedW && lab.hygDeducted);
         lab.wrong[lii] = true;
         labAddError('wrong-item', '필요 없는 물품: ' + lit.name, 2);
-        lab.msg = '이 술기에 필요 없는 물품이에요 — ' + lit.name + ' (−2점)';
+        lab.msg = (warnW ? '⚠ 손위생 전에 물품을 만졌어요 — −2점 · ' : '') + '이 술기에 필요 없는 물품이에요 — ' + lit.name + ' (−2점)';
+        lab.msgKind = 'warn';
       }
       rerender();
       return;
     }
     if (act === 'lab-prep-done' && lab && lab.phase === 'prep') {
       if (!labTrayCount()) return;
+      var lmedp = medOf(lab.id);
+      if (lmedp && !lab.rxChecked) {
+        labAddError('rx', '처방 확인(투약카드 6항목) 없이 물품 준비를 마침', 2);
+        labCheck('rx', 'fail');
+      }
       var lmiss = [];
       lab.items.forEach(function (it, idx) {
         if (it.ok && !lab.tray[idx]) { lmiss.push(it.name); labAddError('missing-item', '빠뜨린 물품: ' + it.name, 2); }
       });
       lab.phase = 'run'; lab.stepIdx = 0; labEnterStep();
-      lab.msg = lmiss.length ? '빠뜨린 물품 ' + lmiss.length + '개: ' + lmiss.join(', ') : '물품 준비 완료! 이제 실습 단계로 갑니다.';
+      if (!lab.hygiene) {
+        lab.msg = '손위생을 하지 않은 채 환자를 만지면 −2점! 상단 🧼 비누·🧴 소독제 버튼으로 먼저 손위생을 하세요.';
+        lab.msgKind = 'warn';
+      } else {
+        lab.msg = lmiss.length ? '빠뜨린 물품 ' + lmiss.length + '개: ' + lmiss.join(', ') : '물품 준비 완료! 이제 실습 단계로 갑니다.';
+        lab.msgKind = lmiss.length ? 'warn' : 'ok';
+      }
       rerender();
       window.scrollTo(0, 0);
       return;
     }
+
+    /* 실습 트레이 — 지식 단계(선택·수치·순서) */
     if (act === 'lab-opt' && lab && lab.phase === 'run' && !lab.graded) {
-      var lstep = LAB[lab.id].steps[lab.stepIdx];
+      var lstep = curStep();
       var loi = +t.getAttribute('data-i');
       var lopt = lstep.opts[loi];
       if (!lopt) return;
       lab.pick = loi; lab.graded = true;
       if (!lopt.ok) labAddError('choice', '선택 오류: ' + lopt.t, 2);
+      labCheck('s' + lab.stepIdx, lopt.ok ? 'ok' : 'fail');
       rerender();
       return;
     }
     if (act === 'lab-num-submit' && lab && lab.phase === 'run' && !lab.graded) {
-      var lstepn = LAB[lab.id].steps[lab.stepIdx];
+      var lstepn = curStep();
       var linput = document.getElementById('lab-num');
       var lraw = linput ? String(linput.value).replace(',', '.').trim() : '';
       var lnum = parseFloat(lraw);
-      if (!lraw || isNaN(lnum)) { lab.msg = '숫자를 입력해 주세요.'; rerender(); return; }
+      if (!lraw || isNaN(lnum)) { lab.msg = '숫자를 입력해 주세요.'; lab.msgKind = 'warn'; rerender(); return; }
       lab.numVal = lraw; lab.pick = lnum; lab.graded = true;
-      if (Math.abs(lnum - lstepn.answer) > (lstepn.tol || 0) + 1e-9) {
+      var numOk = Math.abs(lnum - lstepn.answer) <= (lstepn.tol || 0) + 1e-9;
+      if (!numOk) {
         labAddError('num', '수치 오답: 입력 ' + lraw + (lstepn.unit ? ' ' + lstepn.unit : '') + ' (정답 ' + lstepn.answer + (lstepn.unit ? ' ' + lstepn.unit : '') + ')', 2);
       }
+      labCheck('s' + lab.stepIdx, numOk ? 'ok' : 'fail');
       rerender();
       return;
     }
@@ -1999,25 +2898,155 @@
     }
     if (act === 'lab-ord-undo' && lab && lab.phase === 'run' && !lab.graded) { lab.order.pop(); rerender(); return; }
     if (act === 'lab-ord-submit' && lab && lab.phase === 'run' && !lab.graded) {
-      var lstepo = LAB[lab.id].steps[lab.stepIdx];
+      var lstepo = curStep();
       if (lab.order.length !== lstepo.items.length) return;
       lab.graded = true;
+      var badO = 0;
       lab.order.forEach(function (idx, pos) {
-        if (idx !== pos) labAddError('order', '순서 오류: "' + lstepo.items[idx] + '"가 ' + (pos + 1) + '번째에 있음 (정답 ' + (idx + 1) + '번째)', 1);
+        if (idx !== pos) { badO++; labAddError('order', '순서 오류: "' + lstepo.items[idx] + '"가 ' + (pos + 1) + '번째에 있음 (정답 ' + (idx + 1) + '번째)', 1); }
       });
+      labCheck('s' + lab.stepIdx, badO ? 'fail' : 'ok');
       rerender();
       return;
     }
     if (act === 'lab-next' && lab && lab.phase === 'run' && lab.graded) {
-      var ldata = LAB[lab.id];
-      if (lab.stepIdx < ldata.steps.length - 1) { lab.stepIdx++; labEnterStep(); lab.msg = ''; }
+      if (lab.stepIdx < lab.steps.length - 1) { lab.stepIdx++; labEnterStep(); lab.msg = ''; lab.msgKind = 'info'; ui.labDrawer = null; }
       else finishLab();
       rerender();
       window.scrollTo(0, 0);
       return;
     }
-    if (act === 'lab-retry' && lab) { resetLab(lab.id); rerender(); window.scrollTo(0, 0); return; }
+    if (act === 'lab-retry' && lab) { resetLab(lab.id); ui.labDrawer = null; rerender(); window.scrollTo(0, 0); return; }
 
+    /* 실습 트레이 — 그래픽 인터랙션 (SVG 좌표 클릭 · 각도 · 멸균 포 · 폐기물 · 혈압계) */
+    if (act === 'gfx-hot' && lab && lab.phase === 'run' && !lab.graded) {
+      var hstep = curStep();
+      if (!hstep || hstep.type !== 'hotspot') return;
+      var stages = hstep.stages || [hstep];
+      var si = lab.gfx.stage || 0;
+      var st = stages[si];
+      var zi = +t.getAttribute('data-i');
+      var z = (st.zones || [])[zi];
+      if (!z) return;
+      labTouch('환자');
+      if (!lab.gfx.stageOk) lab.gfx.stageOk = true;
+      if (!z.ok) { labAddError('gfx', '부위 선택 오류: ' + z.label, stages[si].penalty || hstep.penalty || 2); lab.gfx.stageOk = false; }
+      if (si < stages.length - 1) {
+        lab.gfx.stage = si + 1;
+        lab.gfx.note = (z.ok ? '✓ ' : '✗ −' + (st.penalty || 2) + '점 ') + z.fb;
+        rerender();
+      } else {
+        lab.gfx.note = z.ok ? '' : z.fb;
+        completeGfx(!!lab.gfx.stageOk);
+        rerender();
+      }
+      return;
+    }
+    if (act === 'gfx-ruler' && lab && lab.phase === 'run' && !lab.graded) {
+      var rstep = curStep();
+      if (!rstep || rstep.type !== 'hotspot') return;
+      var rstages = rstep.stages || [rstep];
+      var rsi = lab.gfx.stage || 0;
+      var rst = rstages[rsi];
+      if ((rst.kind || 'zones') !== 'ruler') return;
+      var svgR = t.querySelector('svg');
+      if (!svgR) return;
+      var rect = svgR.getBoundingClientRect();
+      var xv = (e.clientX - rect.left) / rect.width * 360;
+      var cm = Math.max(0, Math.min(30, (xv - 40) / 270 * 30));
+      labTouch('환자');
+      if (!lab.gfx.stageOk) lab.gfx.stageOk = true;
+      var okR = cm >= rst.cmMin && cm <= rst.cmMax;
+      if (!okR) { labAddError('gfx', '지혈대 위치 ' + cm.toFixed(1) + 'cm (정답 ' + rst.cmMin + '~' + rst.cmMax + 'cm)', rst.penalty || 5); lab.gfx.stageOk = false; }
+      if (rsi < rstages.length - 1) {
+        lab.gfx.stage = rsi + 1;
+        lab.gfx.note = okR ? ('✓ ' + cm.toFixed(1) + 'cm — ' + rst.fb) : ('✗ 약 ' + cm.toFixed(1) + 'cm — ' + rst.fb + ' (−' + (rst.penalty || 5) + '점)');
+        rerender();
+      } else {
+        completeGfx(!!lab.gfx.stageOk);
+        rerender();
+      }
+      return;
+    }
+    if (act === 'gfx-angle-submit' && lab && lab.phase === 'run' && !lab.graded) {
+      var astep = curStep();
+      if (!astep || astep.type !== 'angle') return;
+      labTouch('환자');
+      var angV = lab.gfx.angle == null ? 45 : lab.gfx.angle;
+      var depV = lab.gfx.depth || 0;
+      var angOk = angV >= astep.angMin && angV <= astep.angMax;
+      var depOk = depV >= astep.depMin && depV <= astep.depMax;
+      if (angOk && depOk) {
+        completeGfx(true);
+      } else {
+        var why = !angOk ? ('각도 ' + angV + '° — ' + astep.angHint) : ('깊이 ' + depV + '% — ' + astep.depHint);
+        labAddError('gfx', '주사 각도·깊이 오류: 각도 ' + angV + '°, 깊이 ' + depV + '% (정답 ' + astep.angMin + '~' + astep.angMax + '°, ' + astep.depMin + '~' + astep.depMax + '%)', 2);
+        lab.gfx.note = why;
+        completeGfx(false);
+      }
+      rerender();
+      return;
+    }
+    if (act === 'gfx-drape' && lab && lab.phase === 'run' && !lab.graded) {
+      var dstep = curStep();
+      if (!dstep || dstep.type !== 'drape') return;
+      var di = +t.getAttribute('data-i');
+      var opened = lab.gfx.opened || [];
+      if (opened.indexOf(di) !== -1) return;
+      labTouch('환자');
+      var expect = opened.length;
+      if (di === expect) {
+        opened.push(di); lab.gfx.opened = opened;
+        lab.gfx.note = ['바깥쪽(몸에서 먼 쪽) 펼침 ✓', '왼쪽 펼침 ✓', '오른쪽 펼침 ✓', '몸 쪽 펼침 ✓'][di];
+        lab.gfx.ok = true;
+        if (opened.length === 4) completeGfx(true);
+      } else {
+        labAddError('gfx', '멸균 포 무균 순서 오류: ' + ['바깥쪽', '왼쪽', '오른쪽', '몸 쪽'][di] + ' 귀퉁이를 먼저 열음', 2);
+        lab.gfx.note = '무균 순서는 몸에서 먼 쪽 → 양옆 → 몸 쪽 이에요. (−2점)';
+        lab.gfx.ok = false;
+      }
+      rerender();
+      return;
+    }
+    if (act === 'waste-item' && lab && lab.phase === 'run' && !lab.graded) {
+      if (lab._dragEndAt && Date.now() - lab._dragEndAt < 150) return;
+      var wid = t.getAttribute('data-id');
+      lab.gfx.sel = (lab.gfx.sel === wid) ? null : wid;
+      rerender();
+      return;
+    }
+    if (act === 'waste-bin' && lab && lab.phase === 'run' && !lab.graded) {
+      var wstep = curStep();
+      if (!wstep || wstep.type !== 'waste') return;
+      if (!lab.gfx.sel) { lab.gfx.note = '먼저 분류할 폐기물을 누르세요.'; lab.gfx.ok = false; rerender(); return; }
+      labGfxWasteSort(lab.gfx.sel, t.getAttribute('data-bin'));
+      return;
+    }
+    if (act === 'bp-start' && lab && lab.phase === 'run' && !lab.graded) {
+      var bstep = curStep();
+      if (!bstep || bstep.type !== 'gauge_bp') return;
+      labTouch('환자');
+      lab.gfx.phase = 'measuring';
+      rerender();
+      return;
+    }
+    if (act === 'bp-confirm' && lab && lab.phase === 'run' && !lab.graded) {
+      var bstep2 = curStep();
+      if (!bstep2 || bstep2.type !== 'gauge_bp') return;
+      var syi = document.getElementById('bp-sys'), diai = document.getElementById('bp-dia');
+      var sv = parseFloat(syi ? syi.value : ''), dv = parseFloat(diai ? diai.value : '');
+      if (isNaN(sv) || isNaN(dv)) { labToast('수축기·이완기 혈압을 모두 입력해 주세요.', 'warn'); rerender(); return; }
+      var bpOk = Math.abs(sv - bstep2.sys) <= 2 && Math.abs(dv - bstep2.dia) <= 2;
+      if (bpOk) {
+        completeGfx(true);
+      } else {
+        labAddError('gfx', '혈압 판독 오류: 입력 ' + sv + '/' + dv + ' (정답 ' + bstep2.sys + '/' + bstep2.dia + ')', 2);
+        lab.gfx.note = '정답은 ' + bstep2.sys + '/' + bstep2.dia + ' mmHg 입니다.';
+        completeGfx(false);
+      }
+      rerender();
+      return;
+    }
     /* 의학용어 단어장 */
     if (act === 'terms-filter' && r.view === 'terms') {
       ui.termsFilter = t.getAttribute('data-f') || 'due';
@@ -2119,13 +3148,27 @@
     },
     ttsInfo: function () { return { supported: tts.supported, idx: tts.idx, auto: tts.auto, speaking: tts.speaking, gap: tts.gap, skId: tts.skId, msg: tts.msg }; },
     memoInfo: function (id) { return readMemos(id || (route().id || 0)); },
+    labJump: function (i) {
+      if (!lab) return;
+      lab.phase = 'run'; lab.stepIdx = Math.max(0, Math.min(lab.steps.length - 1, i));
+      labEnterStep(); lab.msg = ''; lab.msgKind = 'info';
+      render();
+    },
     labInfo: function () {
       return lab ? {
-        id: lab.id, phase: lab.phase, stepIdx: lab.stepIdx, score: lab.score, graded: lab.graded, done: lab.done,
+        id: lab.id, phase: lab.phase, stepIdx: lab.stepIdx, total: lab.total, score: lab.score, graded: lab.graded, done: lab.done,
         tray: Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).map(Number),
         wrong: Object.keys(lab.wrong).map(Number),
         errors: lab.errors.slice(), result: lab.result,
-        items: lab.items.map(function (x) { return { name: x.name, ok: x.ok }; })
+        items: lab.items.map(function (x) { return { name: x.name, ok: x.ok }; }),
+        hygiene: lab.hygiene, hygCount: lab.hygCount, hygOpen: lab.hygOpen, hygPhase: lab.hygPhase, hygProg: lab.hygProg,
+        rxChecked: lab.rxChecked, rxOpen: lab.rxOpen, fluidOpen: lab.fluidOpen,
+        drawer: ui.labDrawer || null,
+        checklist: lab.checklist.map(function (c) { return { k: c.k, t: c.t, s: c.state }; }),
+        log: lab.log.slice(),
+        steps: lab.steps.map(function (st) { return { type: st.type, tag: st.tag || '' }; }),
+        cur: (function () { var st = curStep(); return st ? { type: st.type, tag: st.tag || '' } : null; })(),
+        gfx: (function () { var g = lab.gfx || {}; return { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length }; })()
       } : null;
     },
     termsInfo: function () {
