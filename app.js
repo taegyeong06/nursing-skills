@@ -11,6 +11,7 @@
   var TERMS = window.NS_TERMS || [];
   var LAB = window.NS_LAB || {};
   var LAB_POOL = window.NS_LAB_POOL || [];
+  var ART = window.NS_ART || {};
 
   var store = {
     get: function (k, def) {
@@ -33,6 +34,24 @@
   }
   function diffClass(d) { return d === '하' ? 'diff-low' : d === '중' ? 'diff-mid' : 'diff-high'; }
   function coreCount(sk) { return sk.steps.filter(function (x) { return x.core; }).length; }
+
+  /* ───────── 상단(PC) · 하단(모바일) 3탭 내비게이션 ───────── */
+  function tabbarHTML(active) {
+    var items = [['skills', '#/', '술기'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
+    return items.map(function (it) {
+      var on = active === it[0];
+      return '<a class="tb-item' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + ART.tabIcon(it[0]) + '<span>' + it[2] + '</span></a>';
+    }).join('');
+  }
+  function topNavHTML(active) {
+    var items = [['skills', '#/', '술기'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
+    return '<nav class="topnav" aria-label="주요 메뉴">' +
+      '<a class="tn-brand" href="#/"><span class="tn-mark" aria-hidden="true">+</span>핵심기본간호술 <em>20</em></a>' +
+      '<div class="tn-links">' + items.map(function (it) {
+        var on = active === it[0];
+        return '<a class="tn-link' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + it[2] + '</a>';
+      }).join('') + '</div></nav>';
+  }
 
   /* ───────── 우리 학교 평가표 맞춤 메모 (ns.memo.<id>) ───────── */
   function readMemos(id) {
@@ -80,7 +99,7 @@
     q: '',
     taskTab: (function () { try { return sessionStorage.getItem('ns.taskTab') || 'list'; } catch (e) { return 'list'; } })(),
     superMode: (function () { try { return sessionStorage.getItem('ns.superMode') === '1'; } catch (e) { return false; } })(),
-    simTab: (function () { try { return sessionStorage.getItem('ns.simTab') === 'lab' ? 'lab' : 'scenario'; } catch (e) { return 'scenario'; } })(),
+    simTab: (function () { try { return sessionStorage.getItem('ns.simTab') === 'scenario' ? 'scenario' : 'lab'; } catch (e) { return 'lab'; } })(),
     termsFilter: 'due',
     termsReveal: false,
     termsDraft: '',
@@ -143,6 +162,7 @@
       if (tts.auto || tts.speaking) stopTTS(true);
     }
 
+    var focus = !!(r.view === 'skill' && r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[r.id]);
     if (r.view === 'home') app.innerHTML = homeHTML();
     else if (r.view === 'weak') app.innerHTML = weakHTML();
     else if (r.view === 'terms') app.innerHTML = termsHTML();
@@ -150,6 +170,12 @@
     else app.innerHTML = skillHTML(r);
 
     document.documentElement.dataset.view = r.view;
+    if (focus) document.documentElement.setAttribute('data-focus', '1'); else document.documentElement.removeAttribute('data-focus');
+    var tbe = document.getElementById('tabbar');
+    if (tbe) {
+      var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : 'skills';
+      tbe.innerHTML = tabbarHTML(active);
+    }
     if (r.view === 'skill' && r.mode === 'timer') syncTimerUI();
     if (r.view === 'skill' && r.mode === 'tasks' && ui.taskTab === 'scripts') syncTTSUI();
     if (r.view === 'skill' && r.mode === 'sim' && ui.simTab === 'lab') { try { initGfxStep(); } catch (e) {} }
@@ -209,21 +235,20 @@
   function listHTML() {
     var list = filteredSkills();
     if (!list.length) {
-      return '<div class="empty">' + (ui.filter === 'fav' ? '아직 즐겨찾기한 술기가 없어요. 카드 오른쪽 ☆를 눌러 모아 두세요.' : '조건에 맞는 술기가 없어요. 검색어나 필터를 바꿔 보세요.') + '</div>';
+      return '<div class="empty"><img class="empty-art" src="assets/study.webp" alt="" width="640" height="360"><b>' + (ui.filter === 'fav' ? '아직 즐겨찾기한 술기가 없어요' : '조건에 맞는 술기가 없어요') + '</b><p>' + (ui.filter === 'fav' ? '카드 오른쪽 ☆를 눌러 모아 두세요.' : '검색어나 필터를 바꿔 보세요.') + '</p></div>';
     }
     return '<div class="list">' + list.map(function (sk) {
       var st = skillStat(sk);
-      var meta = '<span class="meta-txt">난이도 ' + sk.difficulty + ' · ' + sk.minutes + '분 · ' + sk.steps.length + '단계</span>';
       var sub = st.done ? ('진도 ' + st.pct + '%') : '아직 학습 전';
       if (st.sc) sub += ' · 최근 실기 ' + st.sc.pct + '점';
       if (st.sim) sub += ' · 시뮬 ' + st.sim.best + '점';
       if (st.weak) sub += ' · 취약 카드 ' + st.weak;
       if (st.memo) sub += ' · 메모 ' + st.memo;
       return '<article class="skill-card" data-act="open" data-id="' + sk.id + '" role="button" tabindex="0" aria-label="' + esc(sk.name) + ' 열기">' +
-        '<div class="num">' + pad2(sk.id) + '</div>' +
+        '<div class="badge b' + ((sk.id - 1) % 6) + '" aria-hidden="true">' + ART.skillBadge(sk.id) + '</div>' +
         '<div class="body">' +
+          '<div class="card-top"><span class="num">' + pad2(sk.id) + '</span><span class="meta-txt">' + sk.difficulty + ' · ' + sk.minutes + '분 · ' + sk.steps.length + '단계</span></div>' +
           '<h3>' + esc(sk.name) + '</h3>' +
-          '<div class="meta">' + meta + '</div>' +
           '<div class="bar"><i style="width:' + st.pct + '%"></i></div>' +
           '<div class="sub">' + esc(sub) + '</div>' +
         '</div>' +
@@ -235,32 +260,37 @@
   function homeHTML() {
     var hs = homeStats();
     var filters = [['all', '전체'], ['fav', '★ 즐겨찾기'], ['하', '난이도 하'], ['중', '난이도 중'], ['상', '난이도 상']];
-    var lastTxt = hs.last ? '최근 ' + hs.last.pct + '점 · ' + pad2(hs.last.id) + '번' : '아직 없음';
     var html = '' +
-      '<header class="top">' +
-        '<div><h1>핵심기본간호술 20</h1><p class="lead">제4.1판 프로토콜 · 실습·OSCE 대비</p></div>' +
-      '</header>' +
-      '<section class="stats" aria-label="학습 요약">' +
-        '<div class="stat"><div class="k">전체 진도</div><div class="v">' + hs.pct + '<small>%</small></div><div class="d">' + hs.done + ' / ' + hs.total + '단계</div></div>' +
-        '<div class="stat"><div class="k">최근 실기 점수</div><div class="v">' + (hs.last ? hs.last.pct + '<small>점</small>' : '–') + '</div><div class="d">' + esc(lastTxt) + '</div></div>' +
-        '<div class="stat"><div class="k">상황 시뮬레이션</div><div class="v">' + hs.sims + '<small>/20</small></div><div class="d">' + (hs.avg ? '실기 평균 ' + hs.avg + '점' : '첫 시험을 쳐 보세요') + '</div></div>' +
-      '</section>' +
-      quickGridHTML() +
-      '<div class="tools">' +
-        '<label class="searchbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:0 0 18px;color:var(--faint)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg><input id="skill-search" type="search" inputmode="search" placeholder="술기 이름 검색 (예: 도뇨, 투약, 흡인)" value="' + esc(ui.q) + '" aria-label="술기 검색">' +
-          (ui.q ? '<button class="icon-btn" data-act="clearq" aria-label="검색어 지우기" style="width:36px;height:36px;flex-basis:36px">×</button>' : '') +
-        '</label>' +
+      topNavHTML('skills') +
+      '<div class="page home">' +
+        '<header class="top home-head">' +
+          '<div class="home-brand"><h1>핵심기본간호술 <em>20</em></h1><p class="lead">제4.1판 프로토콜 · 실습·OSCE 대비</p></div>' +
+        '</header>' +
+        '<section class="hero-card" aria-label="오늘의 연습">' +
+          '<div class="hero-txt">' +
+            '<span class="hero-kick">오늘도 하나씩</span>' +
+            '<h2>실습처럼 연습하고<br>시험처럼 확인해요</h2>' +
+            '<div class="hero-chips"><span class="hero-chip">진도 ' + hs.pct + '%</span><span class="hero-chip">취약 카드 ' + hs.weak + '</span></div>' +
+          '</div>' +
+          '<span class="hero-art"><img class="hero-img" src="assets/hero.webp" alt="환자를 돌보는 간호사 일러스트" width="960" height="540" loading="eager"></span>' +
+        '</section>' +
+        '<div class="search-row">' +
+          '<label class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
+            '<input id="skill-search" type="search" inputmode="search" placeholder="술기 이름 검색 (예: 도뇨, 투약, 흡인)" value="' + esc(ui.q) + '" aria-label="술기 검색">' +
+            (ui.q ? '<button class="icon-btn search-clear" data-act="clearq" aria-label="검색어 지우기">×</button>' : '') +
+          '</label>' +
+        '</div>' +
         '<div class="filter-row" role="tablist" aria-label="술기 필터">' + filters.map(function (f) {
           return '<button class="chip' + (ui.filter === f[0] ? ' picked' : '') + '" data-act="filter" data-f="' + f[0] + '" role="tab" aria-selected="' + (ui.filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
         }).join('') + '</div>' +
-      '</div>' +
-      (hs.weak > 0 ? '<button class="weak-banner" data-act="open-weak"><span><span class="t">취약 카드 ' + hs.weak + '장 모아 보기</span><span class="s" style="display:block">헷갈려요로 표시한 카드만 다시 봅니다</span></span><span class="go">모아보기 →</span></button>' : '') +
-      '<div id="list-region">' + listHTML() + '</div>' +
-      '<details class="footnote"><summary>참고 · 20항목(제4.1판)과 18항목 개정 안내</summary><div class="body">' +
-        '<p>이 사이트는 한국간호교육평가원 <b>핵심기본간호술 평가항목 프로토콜 제4.1판(2017)</b>의 20항목을 기준으로 합니다. 항목명·난이도·제한 시간·단계별 수행항목·핵심(필수) 항목은 해당 프로토콜을 따랐습니다.</p>' +
-        '<p>2022학년도 입학생부터는 핵심간호술이 18항목으로 개편되었습니다(수술 전·후 간호, 입원관리하기, 보호 장구 착용 및 폐기물관리가 빠지고 통증관리, 욕창관리 및 낙상예방간호, 배액관 관리가 포함). 학교와 입학 연도에 따라 적용 항목이 다르니 재학 중인 학교의 기준을 함께 확인하세요.</p>' +
-        '<p>실기 감점·합격 기준(80점, 핵심 항목 누락 시 실격 등)은 학교별 평가표에 따라 달라질 수 있어, 이 연습장의 셀프 채점은 일반적인 대학 기준을 참고한 것입니다.</p>' +
-      '</div></details>';
+        (hs.weak > 0 ? '<button class="weak-banner" data-act="open-weak"><span class="wb-ic" aria-hidden="true">📌</span><span class="wb-t">취약 카드 ' + hs.weak + '장 모아 보기</span><span class="wb-go" aria-hidden="true">→</span></button>' : '') +
+        '<div id="list-region">' + listHTML() + '</div>' +
+        '<details class="footnote"><summary>참고 · 20항목(제4.1판)과 18항목 개정 안내</summary><div class="body">' +
+          '<p>이 사이트는 한국간호교육평가원 <b>핵심기본간호술 평가항목 프로토콜 제4.1판(2017)</b>의 20항목을 기준으로 합니다. 항목명·난이도·제한 시간·단계별 수행항목·핵심(필수) 항목은 해당 프로토콜을 따랐습니다.</p>' +
+          '<p>2022학년도 입학생부터는 핵심간호술이 18항목으로 개편되었습니다(수술 전·후 간호, 입원관리하기, 보호 장구 착용 및 폐기물관리가 빠지고 통증관리, 욕창관리 및 낙상예방간호, 배액관 관리가 포함). 학교와 입학 연도에 따라 적용 항목이 다르니 재학 중인 학교의 기준을 함께 확인하세요.</p>' +
+          '<p>실기 감점·합격 기준(80점, 핵심 항목 누락 시 실격 등)은 학교별 평가표에 따라 달라질 수 있어, 이 연습장의 셀프 채점은 일반적인 대학 기준을 참고한 것입니다.</p>' +
+        '</div></details>' +
+      '</div>';
     return html;
   }
 
@@ -268,7 +298,11 @@
   function skillHTML(r) {
     var sk = BY_ID[r.id];
     var st = skillStat(sk);
-    var modes = [['tasks', '체크리스트'], ['timer', '타이머'], ['sim', '시뮬레이션'], ['cards', '암기카드']];
+    // 실습(그래픽 시뮬레이터)은 헤더·모드탭을 숨긴 풀스크린 집중 모드로!
+    if (r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[sk.id]) {
+      return '<div class="focus-shell">' + labHTML(sk) + '</div>';
+    }
+    var modes = [['tasks', '체크리스트'], ['timer', '타이머'], ['sim', '실습'], ['cards', '암기']];
     var body = '';
     if (r.mode === 'tasks') body = tasksHTML(sk, st);
     else if (r.mode === 'timer') body = timerHTML(sk, st);
@@ -276,39 +310,31 @@
     else body = cardsHTML(sk, st);
 
     return '' +
-      '<header class="skill-top">' +
-        '<div class="row">' +
-          '<a class="icon-btn" href="#/" aria-label="술기 목록으로">←</a>' +
-          '<div class="grow">' +
-            '<div class="no">핵심기본간호술 ' + pad2(sk.id) + ' · ' + esc(sk.category || '') + '</div>' +
-            '<h2>' + esc(sk.name) + '</h2>' +
-          '</div>' +
+      topNavHTML('skills') +
+      '<div class="page skill-page">' +
+        '<header class="skill-top">' +
+          '<a class="icon-btn back" href="#/" aria-label="술기 목록으로">←</a>' +
+          '<h2>' + esc(sk.name) + '</h2>' +
           '<button class="star-btn' + (st.fav ? ' on' : '') + '" data-act="fav" data-id="' + sk.id + '" aria-label="즐겨찾기" aria-pressed="' + (st.fav ? 'true' : 'false') + '">' + (st.fav ? '★' : '☆') + '</button>' +
-        '</div>' +
-        '<div class="skill-meta">' +
-          '<span class="meta-txt">난이도 ' + sk.difficulty + ' · ' + sk.minutes + '분 · ' + sk.steps.length + '단계 · 필수 ' + coreCount(sk) + '</span>' +
-          (sk.sub ? '<span class="meta-sub">' + esc(sk.sub) + '</span>' : '') +
-        '</div>' +
-        memoSummaryHTML(sk) +
-      '</header>' +
-      '<nav class="modes" aria-label="학습 모드"><div class="modes-in">' + modes.map(function (m) {
-        return '<a href="#/s/' + sk.id + '/' + m[0] + '" class="' + (r.mode === m[0] ? 'on' : '') + '"' + (r.mode === m[0] ? ' aria-current="page"' : '') + '>' + m[1] + '</a>';
-      }).join('') + '</div></nav>' +
-      '<div class="skill-body">' + body + '</div>';
+        '</header>' +
+        '<nav class="modes" aria-label="학습 모드">' + modes.map(function (m) {
+          return '<a href="#/s/' + sk.id + '/' + m[0] + '" class="' + (r.mode === m[0] ? 'on' : '') + '"' + (r.mode === m[0] ? ' aria-current="page"' : '') + '>' + m[1] + '</a>';
+        }).join('') + '</nav>' +
+        '<div class="skill-body">' + body + '</div>' +
+      '</div>';
   }
 
   /* ───────── ① 체크리스트 ───────── */
   function tasksHTML(sk, st) {
-    var tabs = '<div class="subtabs three" role="tablist" aria-label="체크리스트 · 순서 퀴즈 · 환자 멘트">' +
-      '<button data-act="tasktab" data-tab="list" class="' + (ui.taskTab === 'list' ? 'on' : '') + '" role="tab" aria-selected="' + (ui.taskTab === 'list' ? 'true' : 'false') + '">단계 체크리스트</button>' +
-      '<button data-act="tasktab" data-tab="order" class="' + (ui.taskTab === 'order' ? 'on' : '') + '" role="tab" aria-selected="' + (ui.taskTab === 'order' ? 'true' : 'false') + '">순서 맞추기</button>' +
-      '<button data-act="tasktab" data-tab="scripts" class="' + (ui.taskTab === 'scripts' ? 'on' : '') + '" role="tab" aria-selected="' + (ui.taskTab === 'scripts' ? 'true' : 'false') + '">환자 멘트</button>' +
-    '</div>';
     if (ui.taskTab === 'order') {
-      return '<div class="panel stack">' + tabs + quizHTML(sk) + '</div>';
+      return '<div class="panel stack">' +
+        '<div class="subhead"><button class="backlink" data-act="tasktab" data-tab="list">← 체크리스트</button><span class="subhead-t">순서 맞추기</span></div>' +
+        quizHTML(sk) + '</div>';
     }
     if (ui.taskTab === 'scripts') {
-      return '<div class="panel stack">' + tabs + scriptsHTML(sk) + '</div>';
+      return '<div class="panel stack">' +
+        '<div class="subhead"><button class="backlink" data-act="tasktab" data-tab="list">← 체크리스트</button><span class="subhead-t">환자 멘트</span></div>' +
+        scriptsHTML(sk) + '</div>';
     }
 
     var chk = readChecks(sk.id);
@@ -345,17 +371,21 @@
     }).join('');
 
     return '<div class="panel stack">' +
-      '<div class="card">' +
-        '<div class="hd"><h3>단계 체크리스트</h3><span class="small muted">' + st.done + ' / ' + st.total + '단계</span></div>' +
-        '<div class="bar" style="margin-top:8px" role="progressbar" aria-valuenow="' + st.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + st.pct + '%"></i></div>' +
-        (st.done ? '<div style="margin-top:6px;text-align:right"><button class="btn ghost sm" data-act="check-reset">체크 초기화</button></div>' : '') +
-        '<div style="margin-top:10px">' + tabs + '</div>' +
-      '</div>' +
+      '<section class="card chk-head">' +
+        '<div class="chk-top"><h3>단계 체크리스트</h3><span class="chk-count"><b>' + st.done + '</b> / ' + st.total + '단계</span></div>' +
+        '<div class="bar" role="progressbar" aria-valuenow="' + st.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + st.pct + '%"></i></div>' +
+        '<div class="chk-tools">' +
+          '<button class="tool-btn" data-act="tasktab" data-tab="order"><span aria-hidden="true">🔀</span>순서 맞추기</button>' +
+          '<button class="tool-btn" data-act="tasktab" data-tab="scripts"><span aria-hidden="true">💬</span>환자 멘트</button>' +
+          (st.done ? '<button class="tool-btn ghost" data-act="check-reset">체크 초기화</button>' : '') +
+        '</div>' +
+        memoSummaryHTML(sk) +
+      '</section>' +
 
-      '<div class="card">' +
+      '<section class="card steps-card">' +
         '<div class="steps">' + stepsHtml + '</div>' +
-        '<p class="small muted" style="margin-top:10px">단계를 누르면 수행 완료로 체크돼요. 오른쪽 <b>✏️</b>로 우리 학교 포인트를 메모할 수 있어요.</p>' +
-      '</div>' +
+        '<p class="small muted steps-hint">단계를 누르면 수행 완료로 체크돼요. 오른쪽 <b>✏️</b>로 우리 학교 포인트를 메모할 수 있어요.</p>' +
+      '</section>' +
 
       '<details class="card fold"><summary>성취목표 · 선행지식</summary><div class="fold-body">' +
         '<ul class="goals">' + sk.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' +
@@ -1085,17 +1115,13 @@
     return { correct: correct, total: total, pct: pct, best: best };
   }
 
-  /* 시뮬레이션 모드 = 상황 시나리오(객관식) + 실습 트레이(손으로 하는 실습) */
+  /* 실습 모드 = 그래픽 시뮬레이터(기본) + 작은 보조 버튼 '상황 퀴즈'(객관식 시나리오) */
   function simHTML(sk, st) {
-    var tab = ui.simTab === 'lab' && LAB[sk.id] ? 'lab' : 'scenario';
-    var tabs = '<div class="subtabs simtabs" role="tablist" aria-label="시뮬레이션 방식">' +
-      '<button data-act="simtab" data-tab="scenario" class="' + (tab === 'scenario' ? 'on' : '') + '" role="tab" aria-selected="' + (tab === 'scenario' ? 'true' : 'false') + '">상황 시나리오</button>' +
-      '<button data-act="simtab" data-tab="lab" class="' + (tab === 'lab' ? 'on' : '') + '" role="tab" aria-selected="' + (tab === 'lab' ? 'true' : 'false') + '">실습 트레이</button>' +
-      '</div>';
+    var tab = (ui.simTab === 'scenario' && sk.scenario) ? 'scenario' : 'lab';
+    if (tab === 'lab') return labHTML(sk);
     return '<div class="panel stack sim-panel">' +
-      tabs +
-      (tab === 'lab' ? labHTML(sk) : scenarioHTML(sk, st)) +
-      '</div>';
+      '<div class="subhead"><button class="backlink" data-act="simtab" data-tab="lab">← 실습으로 돌아가기</button><span class="subhead-t">상황 퀴즈</span></div>' +
+      scenarioHTML(sk, st) + '</div>';
   }
 
   function scenarioHTML(sk, st) {
@@ -1219,19 +1245,21 @@
       var wk = readWeak(sk.id);
       if (wk.length) { groups.push({ sk: sk, wk: wk }); total += wk.length; }
     });
-    var html = '<header class="skill-top"><div class="row"><a class="icon-btn" href="#/" aria-label="홈으로">←</a><div class="grow"><div class="no">암기 카드</div><h2>취약 카드 모아보기</h2></div></div>' +
-      '<p class="small muted" style="margin-top:8px">' + (total ? '헷갈려요로 표시한 카드 ' + total + '장입니다. 카드를 탭하면 답이 펼쳐져요.' : '아직 표시한 취약 카드가 없어요.') + '</p></header>';
+    var html = topNavHTML('skills') +
+      '<div class="page weak-page">' +
+      '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>취약 카드 모아보기</h2><span class="top-space"></span></header>' +
+      '<p class="small muted page-sub">' + (total ? '헷갈려요로 표시한 카드 ' + total + '장입니다. 카드를 탭하면 답이 펼쳐져요.' : '아직 표시한 취약 카드가 없어요.') + '</p></div>';
     if (!total) {
-      return html + '<div class="empty">술기 화면의 <b>암기카드</b> 탭에서 카드 아래 <b>헷갈려요</b>를 누르면 여기에 모여요.</div>';
+      return html + '<div class="empty"><img class="empty-art" src="assets/study.webp" alt="" width="640" height="360"><b>아직 취약 카드가 없어요</b><p>술기 화면의 <b>암기</b> 탭에서 카드 아래 <b>헷갈려요</b>를 누르면 여기에 모여요.</p></div>';
     }
-    html += groups.map(function (g) {
+    html += '<div class="page weak-page-list">' + groups.map(function (g) {
       return '<section class="weak-group"><h3>' + pad2(g.sk.id) + '. ' + esc(g.sk.name) + ' <a class="small" style="color:var(--key-ink);font-weight:700" href="#/s/' + g.sk.id + '/cards">카드 보기 →</a></h3>' +
         g.wk.map(function (ci) {
           var c = g.sk.cards[ci];
           if (!c) return '';
           return '<button class="weak-card" data-act="weak-toggle"><span class="ftag">' + esc(c.tag || '암기') + '</span><div class="q">' + esc(c.q) + '</div><div class="a">' + esc(c.a) + '</div></button>';
         }).join('') + '</section>';
-    }).join('');
+    }).join('') + '</div>';
     return html;
   }
 
@@ -1333,15 +1361,19 @@
       return '<button class="chip' + (filter === f[0] ? ' picked' : '') + '" data-act="terms-filter" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
     }).join('');
 
-    var html = '<header class="skill-top"><div class="row"><a class="icon-btn" href="#/" aria-label="홈으로">←</a><div class="grow"><div class="no">의학용어</div><h2>의학용어 단어장</h2></div></div>' +
-      '<p class="small muted" style="margin-top:6px">뜻을 떠올린 뒤 <b>뜻 보기</b> → 기억 정도를 고르면 다음 복습일이 정해져요.</p></header>' +
-      '<section class="stats" aria-label="단어장 요약">' +
-        '<div class="stat"><div class="k">오늘 복습</div><div class="v">' + dueAll.length + '<small>장</small></div><div class="d">전체 ' + all.length + '장</div></div>' +
-        '<div class="stat"><div class="k">외운 카드</div><div class="v">' + learned + '<small>/' + all.length + '</small></div><div class="d">박스 3 이상 ' + mastered + '장</div></div>' +
-        '<div class="stat"><div class="k">연속 학습</div><div class="v">' + streak + '<small>일</small></div><div class="d">' + (streak ? '오늘도 이어가는 중' : '오늘 한 장부터 시작') + '</div></div>' +
+    var html = topNavHTML('terms') +
+      '<div class="page terms-page">' +
+      '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>의학용어 단어장</h2><span class="top-space"></span></header>' +
+      '<section class="mini-hero terms-hero" aria-label="단어장 요약">' +
+        '<span class="mini-hero-art"><img class="mini-hero-img" src="assets/study.webp" alt="" width="640" height="360"></span>' +
+        '<div class="mini-hero-tx">' +
+          '<span class="hero-kick">망각곡선 단어장</span>' +
+          '<h3>뜻을 떠올린 뒤<br>기억 정도를 골라요</h3>' +
+          '<div class="mini-stats"><span><b>' + dueAll.length + '</b> 오늘 복습</span><span><b>' + learned + '</b> 외운 카드</span><span><b>' + streak + '</b> 연속 일</span></div>' +
+        '</div>' +
       '</section>' +
       '<div class="terms-chips" role="group" aria-label="단어장 범위">' + chips + '</div>' +
-      (ui.termsMsg ? '<div class="lab-toast" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '');
+      (ui.termsMsg ? '<div class="lab-toast ' + 'info' + '" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '');
 
     if (queue.length) {
       var c = queue[0];
@@ -1364,7 +1396,7 @@
       '</div>';
     } else {
       var future = all.filter(function (x) { return !isTermDue(x.id, now) && srs[x.id]; }).map(function (x) { return srs[x.id].due; }).sort(function (a, b) { return a - b; })[0];
-      html += '<div class="card term-done"><div class="done-ic" aria-hidden="true">🎉</div>' +
+      html += '<div class="card term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
         '<h3>' + (filter === 'custom' && !customN ? '아직 내 카드가 없어요' : '오늘 복습을 모두 끝냈어요!') + '</h3>' +
         '<p class="small muted" style="margin-top:4px">' + (future ? '다음 복습 예정: ' + termDueText(future) : '아래에서 내 카드를 추가해 보세요.') + '</p>' +
         (scope.length ? '<p class="small muted">' + scope.length + '장 중 오늘 복습할 카드를 모두 봤어요.</p>' : '') +
@@ -1381,7 +1413,7 @@
         '</div>';
       }).join('') + '</div></details>';
 
-    html += '<div class="card" style="margin-top:12px">' +
+    html += '<div class="card terms-add-card" style="margin-top:12px">' +
       '<div class="hd"><h3>내 카드 추가</h3><span class="small muted">내 카드 ' + customN + '장</span></div>' +
       '<p class="small muted" style="margin-top:4px">한 줄에 하나씩 <b>용어 - 뜻</b> 형식으로 적어 주세요. 여러 개를 한 번에 붙여넣을 수 있어요.</p>' +
       '<textarea id="terms-add" class="terms-add" rows="3" placeholder="예: 무기폐 - 폐포에 공기가 없어 쪼그라든 상태">' + esc(ui.termsDraft) + '</textarea>' +
@@ -1392,7 +1424,8 @@
     html += '<details class="footnote" style="margin-top:12px"><summary>망각곡선 간격 반복이란?</summary><div class="body">' +
       '<p>외운 것은 시간이 지나면 망각곡선처럼 점점 잊혀요. 잊을 때쯤 다시 떠올리면 더 천천히 잊게 됩니다.</p>' +
       '<p>이 단어장은 카드를 <b>헷갈림(10분 뒤) · 보통(1→3→7→14→30→60→120일) · 완벽(한 단계 건너뛰기)</b>으로 평가하면 다음 복습일을 자동으로 계산해 이 기기의 저장소(localStorage)에 저장합니다.</p>' +
-    '</div></details>';
+    '</div></details>' +
+    '</div>';
 
     return html;
   }
@@ -1475,10 +1508,11 @@
     var d = recordData();
     var om = d.overall ? GRADE_META[d.overall] : null;
     var badgeOk = d.badges.filter(function (b) { return b.ok; }).length;
-    var html = '<header class="skill-top"><div class="row"><a class="icon-btn" href="#/" aria-label="홈으로">←</a><div class="grow"><div class="no">내 학습</div><h2>내 실습 기록 · 랭킹</h2></div></div>' +
-      '<p class="small muted" style="margin-top:6px">이 기기에 저장된 최고 점수·최단 시간·합격 횟수·연속 학습일.</p></header>' +
-      '<div class="card rec-hero" style="margin-top:14px">' +
-        '<div class="rec-grade-ic" aria-hidden="true">' + (d.overall === 'master' ? '👑' : d.overall === 'skilled' ? '🥇' : d.overall === 'familiar' ? '🥈' : d.overall === 'beginner' ? '🌱' : '🩺') + '</div>' +
+    var html = topNavHTML('record') +
+      '<div class="page record-page">' +
+      '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>내 실습 기록</h2><span class="top-space"></span></header>' +
+      '<div class="card rec-hero" style="margin-top:6px">' +
+        '<span class="rec-hero-art"><img class="rec-hero-img" src="assets/record.webp" alt="" width="640" height="480"></span>' +
         '<div class="rec-hero-txt"><div class="k">종합 숙련도</div><div class="rec-grade-label" id="record-grade">' + (om ? om.label : '아직 기록 없음') + '</div>' +
         '<div class="small muted">' + (d.overall === 'master' ? '대부분의 술기를 90점 이상으로 숙달했어요!' : d.overall === 'skilled' ? '10종 이상을 합격 수준으로 익혔어요.' : d.overall === 'familiar' ? '기본기를 익히는 중이에요. 계속 쌓아 보세요.' : d.overall === 'beginner' ? '첫 발걸음을 뗐어요. 체크리스트부터 차근차근!' : '학습을 시작하면 기록이 쌓여요.') + '</div></div>' +
       '</div>' +
@@ -1494,7 +1528,7 @@
         }).join('') + '</div>' +
       '</div>' +
       '<div class="card" style="margin-top:12px">' +
-        '<div class="hd"><h3>술기별 기록</h3><span class="small muted">20종 · 최고 점수순이 아닌 번호순</span></div>' +
+        '<div class="hd"><h3>술기별 기록</h3><span class="small muted">20종 · 번호순</span></div>' +
         '<div class="rec-list">' + d.rows.map(function (r) {
           var gm = r.grade ? GRADE_META[r.grade] : null;
           var parts = [];
@@ -1514,19 +1548,10 @@
       '</div>' +
       '<div class="quick-grid" style="margin-top:12px">' +
         '<a class="quick-card" href="#/terms"><span class="qic" aria-hidden="true">🧠</span><span class="qt"><b>의학용어 단어장</b><span class="qs">오늘 복습 ' + termDueCount() + '장 · 외운 카드 ' + d.termsLearned + '장</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
-        '<a class="quick-card" href="#/"><span class="qic" aria-hidden="true">📚</span><span class="qt"><b>술기 연습장으로</b><span class="qs">20종 체크리스트·타이머·시뮬레이션</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+        '<a class="quick-card" href="#/"><span class="qic" aria-hidden="true">🩺</span><span class="qt"><b>술기 연습장으로</b><span class="qs">20종 체크리스트·타이머·실습·암기</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+      '</div>' +
       '</div>';
     return html;
-  }
-  function quickGridHTML() {
-    var all = allTerms(); var srs = readSRS();
-    var learned = all.filter(function (c) { return srs[c.id] && srs[c.id].reps > 0; }).length;
-    var d = recordData();
-    var om = d.overall ? GRADE_META[d.overall] : null;
-    return '<div class="quick-grid">' +
-      '<a class="quick-card" href="#/terms" aria-label="의학용어 단어장 열기"><span class="qic" aria-hidden="true">🧠</span><span class="qt"><b>의학용어 단어장</b><span class="qs">오늘 복습 ' + termDueCount() + '장 · 외운 카드 ' + learned + '장</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
-      '<a class="quick-card" href="#/record" aria-label="내 실습 기록과 랭킹 열기"><span class="qic" aria-hidden="true">📊</span><span class="qt"><b>내 실습 기록 · 랭킹</b><span class="qs">' + (om ? om.label + ' · ' : '') + '합격 ' + d.passedSkills + '/20 · 연속 ' + d.streak + '일</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
-    '</div>';
   }
 
   /* ───────── ④ 그래픽 인터랙티브 실습 시뮬레이터 (ns.lab.<id>) ───────── */
@@ -1694,114 +1719,67 @@
         : '<p class="small muted" style="margin-top:8px">실수 없이 완벽하게 해냈어요!</p>') +
       '<div class="quiz-actions" style="margin-top:14px">' +
         '<button class="btn primary" data-act="lab-retry">다시 실습</button>' +
-        '<button class="btn" data-act="simtab" data-tab="scenario">상황 시나리오 보기</button>' +
+        '<button class="btn" data-act="simtab" data-tab="scenario">상황 퀴즈 보기</button>' +
         '<a class="btn" href="#/s/' + sk.id + '/tasks">체크리스트로 복습</a>' +
       '</div>' +
     '</div>';
   }
 
-  /* ── SVG 장면들 (viewBox 360×220) ── */
+  /* ── SVG 장면들 (viewBox 360×220) — 일러스트는 illustrations.js(NS_ART) ── */
+  var HZ_LETTERS = 'ABCDEFGH';
   function zoneSvg(z, i) {
     var cls = z.ok ? 'hz ok' : 'hz';
-    return '<g class="' + cls + '" data-act="gfx-hot" data-i="' + i + '" role="button" tabindex="0" aria-label="' + esc(z.label || '') + '">' +
-      '<circle class="hz-c" cx="' + z.x + '" cy="' + z.y + '" r="' + (z.r || 24) + '"></circle>' +
+    var rr = z.r || 24;
+    var letter = HZ_LETTERS.charAt(i) || String(i + 1);
+    return '<g class="' + cls + '" data-act="gfx-hot" data-i="' + i + '" role="button" tabindex="0" aria-label="' + esc((letter ? letter + ' · ' : '') + (z.label || '')) + '">' +
+      '<circle class="hz-halo" cx="' + z.x + '" cy="' + z.y + '" r="' + (rr + 5) + '"></circle>' +
+      '<circle class="hz-c" cx="' + z.x + '" cy="' + z.y + '" r="' + rr + '"></circle>' +
       '<circle class="hz-d" cx="' + z.x + '" cy="' + z.y + '" r="5"></circle>' +
-      '<text x="' + z.x + '" y="' + (z.y + (z.r || 24) + 15) + '" text-anchor="middle" class="hz-t">' + esc(z.label || '') + '</text>' +
+      '<g class="hz-badge" transform="translate(' + z.x + ',' + Math.max(14, z.y - rr - 4) + ')"><rect x="-10" y="-10" width="20" height="20" rx="10"></rect><text y="4" text-anchor="middle">' + letter + '</text></g>' +
     '</g>';
   }
+  function zoneLegendHTML(zones) {
+    if (!zones || !zones.length) return '';
+    return '<div class="hz-legend">' + zones.map(function (z, i) {
+      return '<span class="hz-lg"><b>' + (HZ_LETTERS.charAt(i) || (i + 1)) + '</b>' + esc(z.label || '') + '</span>';
+    }).join('') + '</div>';
+  }
   function gfxSceneSVG(name, zones) {
-    var art = '';
-    if (name === 'radial') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<rect x="16" y="108" width="150" height="52" rx="22" fill="#F4CDB6"/>' +
-        '<ellipse cx="190" cy="132" rx="46" ry="46" fill="#F4CDB6"/>' +
-        '<rect x="196" y="80" width="52" height="18" rx="9" fill="#F4CDB6"/>' +
-        '<rect x="230" y="108" width="72" height="14" rx="7" fill="#F4CDB6"/>' +
-        '<rect x="236" y="126" width="66" height="14" rx="7" fill="#F4CDB6"/>' +
-        '<rect x="230" y="144" width="64" height="14" rx="7" fill="#F4CDB6"/>' +
-        '<rect x="222" y="162" width="56" height="13" rx="6.5" fill="#F4CDB6"/>' +
-        '<text x="180" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">손목 안쪽(엄지손가락이 위쪽)</text>';
-    } else if (name === 'bp_arm') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<rect x="20" y="74" width="180" height="86" rx="40" fill="#F4CDB6"/>' +
-        '<rect x="150" y="80" width="176" height="74" rx="36" fill="#F4CDB6"/>' +
-        '<ellipse cx="200" cy="120" rx="30" ry="34" fill="#E9B69C" opacity=".55"/>' +
-        '<text x="200" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">팔 안쪽 · 손목(왼쪽) → 팔꿈치(오른쪽)</text>';
-    } else if (name === 'arm_ruler') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<rect x="40" y="70" width="270" height="84" rx="40" fill="#F4CDB6"/>' +
-        '<line x1="40" y1="172" x2="310" y2="172" stroke="#8A6A58" stroke-width="2"/>' +
-        (function () { var tk = ''; for (var c = 0; c <= 30; c += 2) { var x = 40 + c * 9; var h = c % 10 === 0 ? 12 : (c % 5 === 0 ? 9 : 5); tk += '<line x1="' + x + '" y1="172" x2="' + x + '" y2="' + (172 + h) + '" stroke="#8A6A58" stroke-width="1.4"/>'; if (c % 10 === 0) tk += '<text x="' + x + '" y="200" text-anchor="middle" font-size="11" fill="#8A6A58">' + c + '</text>'; } return tk; })() +
-        '<text x="175" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">손목 0cm ~ 팔꿈치 30cm (눌러서 위치 선택)</text>' +
-        '<text x="330" y="176" font-size="11" fill="#8A6A58">cm</text>';
-    } else if (name === 'arm_veins') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<rect x="40" y="64" width="270" height="92" rx="42" fill="#F4CDB6"/>' +
-        '<path d="M60 128 C110 118 140 120 180 112 S250 104 296 112" fill="none" stroke="#7FA8D9" stroke-width="6" stroke-linecap="round" opacity=".8"/>' +
-        '<path d="M236 96 C248 108 252 120 248 134" fill="none" stroke="#7FA8D9" stroke-width="5" stroke-linecap="round" opacity=".6"/>' +
-        '<path d="M60 138 C76 120 92 114 108 112" fill="none" stroke="#7FA8D9" stroke-width="5" stroke-linecap="round" opacity=".6"/>' +
-        '<text x="175" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">팔 안쪽 정맥 후보 4곳 — 천자할 정맥을 고르세요</text>';
-    } else if (name === 'glute') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<path d="M70 40 C170 30 310 50 322 130 C330 200 240 214 180 204 C110 194 60 150 70 40 Z" fill="#F4CDB6"/>' +
-        '<line x1="70" y1="124" x2="322" y2="120" stroke="#C99A80" stroke-width="2" stroke-dasharray="6 5"/>' +
-        '<line x1="196" y1="40" x2="196" y2="204" stroke="#C99A80" stroke-width="2" stroke-dasharray="6 5"/>' +
-        '<text x="180" y="24" text-anchor="middle" font-size="12" fill="#8A6A58">둔부(엉덩이) — 위쪽이 머리 방향</text>';
-    } else if (name === 'abdomen') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<ellipse cx="180" cy="120" rx="120" ry="86" fill="#F4CDB6"/>' +
-        '<circle cx="180" cy="150" r="10" fill="#D9A58C"/>' +
-        '<text x="180" y="34" text-anchor="middle" font-size="12" fill="#8A6A58">복부(배꼽 = 가운데 동그라미)</text>';
-    } else if (name === 'forearm_id') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<rect x="30" y="86" width="300" height="70" rx="34" fill="#F4CDB6"/>' +
-        '<ellipse cx="44" cy="120" rx="26" ry="40" fill="#F0C2A8"/>' +
-        '<ellipse cx="312" cy="120" rx="30" ry="44" fill="#F0C2A8"/>' +
-        '<text x="180" y="34" text-anchor="middle" font-size="12" fill="#8A6A58">전완 내측면 (손목=왼쪽, 팔꿈치=오른쪽)</text>';
-    } else if (name === 'bed') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#F3F6FA"/>' +
-        '<rect x="40" y="118" width="280" height="46" rx="10" fill="#DCE6F0"/>' +
-        '<rect x="40" y="92" width="60" height="30" rx="8" fill="#C6D4E2"/>' +
-        '<rect x="52" y="164" width="12" height="34" fill="#9FB2C6"/><rect x="296" y="164" width="12" height="34" fill="#9FB2C6"/>' +
-        '<rect x="30" y="96" width="10" height="70" rx="4" fill="#9FB2C6"/>' +
-        '<circle cx="52" cy="190" r="9" fill="#8A9DB2"/><circle cx="296" cy="190" r="9" fill="#8A9DB2"/>' +
-        '<text x="180" y="32" text-anchor="middle" font-size="12" fill="#5C6F84">병상 그림 — 낙상 예방 조치를 고르세요</text>';
-    } else if (name === 'finger') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<ellipse cx="120" cy="130" rx="70" ry="56" fill="#F4CDB6"/>' +
-        '<rect x="104" y="66" width="26" height="70" rx="13" fill="#F4CDB6"/>' +
-        '<rect x="170" y="90" width="92" height="22" rx="11" fill="#F4CDB6"/>' +
-        '<rect x="176" y="118" width="100" height="22" rx="11" fill="#F4CDB6"/>' +
-        '<rect x="170" y="146" width="88" height="20" rx="10" fill="#F4CDB6"/>' +
-        '<rect x="150" y="170" width="74" height="18" rx="9" fill="#F4CDB6"/>' +
-        '<text x="180" y="32" text-anchor="middle" font-size="12" fill="#8A6A58">손(손등 쪽) — 손가락이 오른쪽</text>';
-    } else if (name === 'chest') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<path d="M110 36 C150 20 250 20 280 46 C300 100 292 170 252 200 L148 200 C108 170 92 100 110 36 Z" fill="#F4CDB6"/>' +
-        '<line x1="196" y1="44" x2="196" y2="176" stroke="#C99A80" stroke-width="3" stroke-dasharray="7 5"/>' +
-        '<text x="180" y="18" text-anchor="middle" font-size="11" fill="#8A6A58">가슴(가슴뼈 = 가운데 점선)</text>';
-    } else if (name === 'face') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<ellipse cx="180" cy="122" rx="76" ry="92" fill="#F4CDB6"/>' +
-        '<ellipse cx="128" cy="120" rx="12" ry="20" fill="#F0C2A8"/><ellipse cx="232" cy="120" rx="12" ry="20" fill="#F0C2A8"/>' +
-        '<ellipse cx="156" cy="104" rx="7" ry="5" fill="#6B4A3A"/><ellipse cx="204" cy="104" rx="7" ry="5" fill="#6B4A3A"/>' +
-        '<ellipse cx="180" cy="150" rx="12" ry="9" fill="#C98F77"/>' +
-        '<path d="M160 186 Q180 198 200 186" fill="none" stroke="#C98F77" stroke-width="6" stroke-linecap="round"/>' +
-        '<text x="180" y="20" text-anchor="middle" font-size="11" fill="#8A6A58">얼굴 정면</text>';
-    } else if (name === 'aed') {
-      art = '<rect x="0" y="0" width="360" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<path d="M110 36 C150 20 250 20 280 46 C300 100 292 170 252 200 L148 200 C108 170 92 100 110 36 Z" fill="#F4CDB6"/>' +
-        '<rect x="150" y="70" width="22" height="30" rx="8" fill="#9FD3F0" opacity=".8"/>' +
-        '<rect x="236" y="120" width="22" height="30" rx="8" fill="#9FD3F0" opacity=".8"/>' +
-        '<text x="180" y="18" text-anchor="middle" font-size="11" fill="#8A6A58">가슴 — AED 전극 패드를 붙일 곳</text>';
-    }
+    var art = ART.scene(name);
     return '<svg viewBox="0 0 360 220" class="gfx-svg scene" role="img" aria-label="' + esc(name) + '">' + art + (zones ? zones : '') + '</svg>';
+  }
+
+  /* ── 홀드 게이지 장식 아이콘 ── */
+  function holdDecor(variant) {
+    if (variant === 'count') {
+      return '<g transform="translate(226,44)"><path d="M32 40S12 28 12 15a10.5 10.5 0 0119.4-5.6A10.5 10.5 0 0152 15c0 13-20 25-20 25z" fill="#F7C9C9" stroke="#E5556E" stroke-width="2.6"/>' +
+        '<path d="M4 26h10l5-9 6 16 5-11 3 4h10" fill="none" stroke="#E5556E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    }
+    if (variant === 'suction') {
+      return '<g transform="translate(224,46)"><rect x="6" y="2" width="22" height="14" rx="4" fill="#9CC3DE"/>' +
+        '<path d="M28 9q20 2 24 18t22 20" fill="none" stroke="#0E9384" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="74" cy="47" r="5" fill="#E5556E"/>' +
+        '<path d="M10 24q-6 4-2 10M22 24q6 4 2 10" fill="none" stroke="#7EC8E3" stroke-width="2.6" stroke-linecap="round"/></g>';
+    }
+    if (variant === 'cpr') {
+      return '<g transform="translate(224,44)"><path d="M32 42S12 30 12 17a10.5 10.5 0 0119.4-5.6A10.5 10.5 0 0152 17c0 13-20 25-20 25z" fill="#F7C9C9" stroke="#E5556E" stroke-width="2.6"/>' +
+        '<path d="M32 12v6M32 30v6M20 23h8M36 23h8" stroke="#E5556E" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M6 4l6 6M58 4l-6 6" stroke="#F4A340" stroke-width="3" stroke-linecap="round"/></g>';
+    }
+    if (variant === 'tube') {
+      return '<g transform="translate(222,50)"><rect x="6" y="16" width="44" height="18" rx="4" fill="#fff" stroke="#8FA9BD" stroke-width="2.4"/>' +
+        '<rect x="10" y="20" width="22" height="10" rx="2" fill="#F4C98A"/>' +
+        '<line x1="50" y1="25" x2="66" y2="25" stroke="#8FA9BD" stroke-width="3" stroke-linecap="round"/>' +
+        '<line x1="6" y1="25" x2="-6" y2="25" stroke="#8FA9BD" stroke-width="3" stroke-linecap="round"/>' +
+        '<line x1="-8" y1="15" x2="-8" y2="35" stroke="#8FA9BD" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M16 16v-5M24 16v-5M32 16v-5M40 16v-5" stroke="#8FA9BD" stroke-width="1.6"/></g>';
+    }
+    return '';
   }
 
   /* ── 각 그래픽 단계 본문 ── */
   function labGfxBodyHTML(step) {
     var g = lab.gfx;
-    var out = '';
     var fbHtml = '';
     if (lab.graded) {
       var okStep = g.ok !== false;
@@ -1810,30 +1788,36 @@
     if (step.type === 'rx') {
       var med = medOf(lab.id);
       var fields = med ? med.fields : ['등록번호', '대상자명', '약명', '용량', '투여경로', '시간'];
-      var doneN = Object.keys(lab.rxDone).length;
+      var doneN = fields.filter(function (_, i) { return !!lab.rxDone[i]; }).length;
       var rows = fields.map(function (f, i) {
         var on = !!lab.rxDone[i];
-        return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="rx-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="mk">' + (on ? '✓' : '○') + '</span><span>' + esc(f) + '</span></button>';
+        return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="rx-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="rx-icwrap">' + ART.rxFieldIcon(i) + '</span><span class="rx-txt">' + esc(f) + '</span><span class="mk">' + (on ? '✓' : '') + '</span></button>';
       }).join('');
-      return '<div class="rx-card"><div class="rx-hd">투약·처방 카드 <span>' + doneN + ' / ' + fields.length + ' 확인</span></div>' + rows + '</div>' +
+      return '<div class="rx-card"><div class="rx-hd"><b>투약·처방 카드</b><span>' + doneN + ' / ' + fields.length + ' 확인</span></div>' + rows + '</div>' +
         '<p class="gfx-hint">6항목을 모두 눌러 확인해야 처방 확인이 끝나요.</p>' +
         (lab.graded ? fbHtml : '<div class="gfx-actions"><button class="btn primary block" data-act="rx-step-done"' + (doneN === fields.length && !lab.rxOpen ? '' : ' disabled') + '>처방 확인 완료</button></div>');
     }
     if (step.type === 'vitals_thermo') {
       var doneT = g.phase === 'done';
-      var pct = Math.round((g.val || 0) * 100);
-      return '<div class="gfx-stage"><svg viewBox="0 0 320 180" class="gfx-svg" role="img" aria-label="전자 체온계">' +
-        '<rect x="0" y="0" width="320" height="180" rx="16" fill="#FBF3EC"/>' +
-        '<rect x="44" y="60" width="170" height="60" rx="30" fill="#FFFFFF" stroke="#C7D3DF" stroke-width="2"/>' +
-        '<rect x="60" y="76" width="86" height="28" rx="6" fill="#DFF3EE" stroke="#8FBFB7" stroke-width="1.5"/>' +
-        '<text x="103" y="96" text-anchor="middle" font-size="18" font-weight="800" fill="#0E6E66" id="thermo-read">' + (doneT ? esc(step.temp + '℃') : '--.-') + '</text>' +
-        '<rect x="210" y="82" width="70" height="16" rx="8" fill="#C7D3DF"/>' +
-        '<circle cx="214" cy="90" r="9" fill="#9FD3E8"/>' +
-        '<text x="160" y="30" text-anchor="middle" font-size="12" fill="#8A6A58">액와 체온계 — 버튼을 누르고 있으면 측정</text>' +
-        '<rect x="34" y="146" width="252" height="12" rx="6" fill="#E5EBF0"/>' +
-        '<rect id="thermo-bar" x="34" y="146" width="' + Math.round(252 * (doneT ? 1 : (g.val || 0))) + '" height="12" rx="6" fill="#0E6E66"/>' +
+      return '<div class="gfx-stage gfx-thermo"><svg viewBox="0 0 320 190" class="gfx-svg" role="img" aria-label="전자 체온계">' +
+        '<defs><linearGradient id="tgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#E4EFF3"></stop></linearGradient></defs>' +
+        '<rect x="0" y="0" width="320" height="190" rx="18" fill="#EFF8F6"></rect>' +
+
+        '<rect x="36" y="64" width="196" height="62" rx="31" fill="#FFFFFF" stroke="#BFD0DD" stroke-width="2.5"></rect>' +
+        '<rect x="36" y="64" width="196" height="62" rx="31" fill="url(#tgrad)" opacity=".55"></rect>' +
+        '<rect x="52" y="78" width="112" height="34" rx="8" fill="#DDF3EE" stroke="#8FBFB7" stroke-width="1.6"></rect>' +
+        '<text x="108" y="103" text-anchor="middle" font-size="22" font-weight="800" fill="#0C6E63" id="thermo-read">' + (doneT ? esc(step.temp + '℃') : '--.-') + '</text>' +
+        '<circle cx="188" cy="95" r="12" fill="#0E9384"></circle><circle cx="188" cy="95" r="5" fill="#7EDCCB"></circle>' +
+        '<rect x="230" y="86" width="56" height="18" rx="9" fill="#D7E2EA" stroke="#BFD0DD" stroke-width="1.5"></rect>' +
+        '<circle cx="288" cy="95" r="11" fill="#A9D9E8" stroke="#7FB8D0" stroke-width="2"></circle>' +
+        '<circle cx="288" cy="95" r="4" fill="#FFFFFF" opacity=".8"></circle>' +
+        '<text x="160" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#4C6B66">액와(겨드랑이) 전자 체온계</text>' +
+        '<text x="160" y="52" text-anchor="middle" font-size="11" fill="#7E9A95">' + (doneT ? '측정 완료 · 표시음 후 1~2분 더 두어요' : '버튼을 누르고 있으면 측정해요') + '</text>' +
+        '<rect x="34" y="158" width="252" height="12" rx="6" fill="#DCEAE7"></rect>' +
+        '<rect id="thermo-bar" x="34" y="158" width="' + Math.round(252 * (doneT ? 1 : (g.val || 0))) + '" height="12" rx="6" fill="#0E9384"></rect>' +
         '</svg></div>' +
-        (doneT ? '' : '<button class="gfx-hold-btn" data-hold="thermo" id="thermo-hold">누르고 있으면 체온 측정…</button>') +
+        (doneT ? '' : '<button class="gfx-hold-btn" data-hold="thermo" id="thermo-hold"><span class="hold-ic" aria-hidden="true">👆</span>누르고 있으면 체온 측정…</button>') +
         (lab.graded ? fbHtml : '');
     }
     if (step.type === 'hotspot') {
@@ -1842,12 +1826,17 @@
       var stt = stages[si] || stages[stages.length - 1];
       var kind = stt.kind || 'zones';
       var zhtml = '';
+      var legendHtml = '';
       if (kind === 'zones') {
         zhtml = gfxSceneSVG(stt.scene, (stt.zones || []).map(zoneSvg).join(''));
+        legendHtml = lab.graded ? '' : zoneLegendHTML(stt.zones);
       } else {
         zhtml = gfxSceneSVG(stt.scene, '');
       }
-      var head = (stages.length > 1 && !lab.graded) ? '<div class="gfx-prompt">' + esc(stt.prompt) + '</div>' : '';
+      var dots = stages.length > 1 ? '<div class="gfx-steps-dots" aria-hidden="true">' + stages.map(function (_, di) {
+        return '<i class="' + (di < si ? 'done' : di === si ? 'now' : '') + '"></i>';
+      }).join('') + '</div>' : '';
+      var head = ((stages.length > 1 && !lab.graded) ? '<div class="gfx-prompt">' + esc(stt.prompt) + '</div>' : '');
       var note = (!lab.graded && g.note) ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'ok') + '">' + esc(g.note) + '</div>' : '';
       var svgWrap = kind === 'ruler'
         ? '<div class="gfx-stage gfx-ruler-wrap" data-act="gfx-ruler" role="button" tabindex="0" aria-label="팔 눈금 위에서 지혈대 위치 선택">' + zhtml + '</div>'
@@ -1856,70 +1845,121 @@
       if (lab.graded && g.ok === false) {
         hfb = '<div class="lab-fb bad"><b>확인 필요</b> ' + esc(g.note || '') + '<div class="ans"><b>정답 안내: </b>' + esc(step.fb || '') + '</div></div>';
       }
-      return head + svgWrap + note + (lab.graded ? hfb : '');
+      return head + svgWrap + legendHtml + dots + note + (lab.graded ? hfb : '');
     }
     if (step.type === 'hold') {
       var v = g.val || 0;
       var pctH = Math.max(0, Math.min(100, v / step.scaleMax * 100));
-      var tgtLo = step.target[0] / step.scaleMax * 100, tgtHi = step.target[1] / step.scaleMax * 100;
       var doneH = g.phase === 'done';
       var artH = '';
       if (step.variant === 'drip') {
-        artH = '<rect x="128" y="12" width="64" height="120" rx="12" fill="#EAF4FB" stroke="#9CC3DE" stroke-width="2.5"/>' +
-          '<rect id="hold-fill" x="131" y="' + (129 - 114 * pctH / 100) + '" width="58" height="' + (114 * pctH / 100) + '" rx="8" fill="#7FC4E8" opacity=".85"/>' +
-          '<line x1="118" y1="72" x2="202" y2="72" stroke="#E07A5F" stroke-width="2" stroke-dasharray="6 4"/>' +
-          '<text x="210" y="76" font-size="11" fill="#B4532A">1/2 선</text>' +
-          '<rect x="150" y="132" width="20" height="34" fill="#D7E3EC"/>' +
-          '<text x="160" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#0E6E66" id="hold-val">' + Math.round(v) + '%</text>';
+        artH = '<rect x="0" y="0" width="320" height="200" rx="18" fill="#EFF7FC"/>' +
+          '<line x1="160" y1="2" x2="160" y2="10" stroke="#7E9AB0" stroke-width="3" stroke-linecap="round"/>' +
+          '<rect x="114" y="10" width="92" height="58" rx="12" fill="#E8F4FB" stroke="#8CB9D6" stroke-width="2.5"/>' +
+          '<rect x="119" y="28" width="82" height="36" rx="8" fill="#9BD4EF" opacity=".85"/>' +
+          '<rect x="132" y="20" width="22" height="4" rx="2" fill="#5E93B4" opacity=".5"/>' +
+          '<text x="160" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#2C6A8A">수액백</text>' +
+          '<path d="M160 68v10" stroke="#8CB9D6" stroke-width="3"/>' +
+          '<rect x="132" y="78" width="56" height="92" rx="12" fill="#FFFFFF" stroke="#8CB9D6" stroke-width="2.5"/>' +
+          '<rect id="hold-fill" x="135" y="' + (167 - 88 * pctH / 100).toFixed(1) + '" width="50" height="' + (88 * pctH / 100).toFixed(1) + '" rx="6" fill="#7FC4E8" opacity=".9"/>' +
+          '<line x1="110" y1="126" x2="210" y2="126" stroke="#E07A5F" stroke-width="2" stroke-dasharray="6 4"/>' +
+          '<text x="104" y="130" text-anchor="end" font-size="11" font-weight="700" fill="#B4532A">1/2 선</text>' +
+          '<path d="M160 170v30" stroke="#8CB9D6" stroke-width="3"/>' +
+          '<rect x="148" y="178" width="24" height="13" rx="4" fill="#F4A340"/><circle cx="160" cy="184.5" r="3.4" fill="#FFFFFF"/>' +
+          '<text x="44" y="186" font-size="10" fill="#6C8AA0">롤러 조절기</text>' +
+          '<text x="264" y="112" text-anchor="middle" font-size="22" font-weight="800" fill="#0E6E66" id="hold-val">' + Math.round(v) + '%</text>' +
+          '<text x="264" y="132" text-anchor="middle" font-size="10" fill="#7E9AB0">목표 ' + step.target[0] + '~' + step.target[1] + '%</text>';
       } else if (step.variant === 'balloon') {
-        artH = '<rect x="60" y="70" width="180" height="44" rx="12" fill="#FFFFFF" stroke="#9CC3DE" stroke-width="2.5"/>' +
-          '<rect id="hold-fill" x="64" y="74" width="' + (172 * pctH / 100) + '" height="36" rx="8" fill="#7FC4E8" opacity=".85"/>' +
-          '<rect x="240" y="84" width="24" height="16" rx="4" fill="#C7D3DF"/>' +
-          '<circle cx="280" cy="92" r="' + (8 + 20 * pctH / 100) + '" fill="#BFE3D3" stroke="#5FA98B" stroke-width="2"/>' +
-          '<text x="160" y="46" text-anchor="middle" font-size="12" fill="#8A6A58">10mL 주사기 — 누르고 있으면 풍선이 부풀어요</text>' +
-          '<text x="160" y="150" text-anchor="middle" font-size="13" font-weight="800" fill="#0E6E66" id="hold-val">' + Math.round(v) + '%</text>';
+        var tk = '';
+        for (var k = 0; k <= 10; k++) { var xx = 44 + 160 * k / 10; tk += '<line x1="' + xx + '" y1="82" x2="' + xx + '" y2="' + (k % 5 === 0 ? 92 : 88) + '" stroke="#8FA9BD" stroke-width="1.4"/>'; }
+        artH = '<rect x="0" y="0" width="320" height="200" rx="18" fill="#EFF8F6"/>' +
+          '<text x="160" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#4C6B66">10mL 주사기 · 풍선(카테터) 부풀리기</text>' +
+          '<rect x="40" y="82" width="168" height="44" rx="10" fill="#FFFFFF" stroke="#8FA9BD" stroke-width="2.5"/>' +
+          '<rect id="hold-fill" x="44" y="86" width="' + (160 * pctH / 100).toFixed(1) + '" height="36" rx="6" fill="#8FD3C7" opacity=".9"/>' + tk +
+          '<text x="42" y="144" font-size="10" fill="#7E9AB0">0</text><text x="192" y="144" font-size="10" fill="#7E9AB0">10mL</text>' +
+          '<rect x="14" y="98" width="26" height="12" rx="3" fill="#C7D3DF"/><rect x="4" y="84" width="10" height="40" rx="4" fill="#9FB2C6"/>' +
+          '<rect x="208" y="96" width="24" height="16" rx="4" fill="#C7D3DF"/>' +
+          '<path d="M232 104h22" stroke="#7FB8D0" stroke-width="4" stroke-linecap="round"/>' +
+          '<circle id="hold-balloon" cx="278" cy="104" r="' + (10 + 24 * pctH / 100).toFixed(1) + '" fill="#BFE8DA" stroke="#4FAE8F" stroke-width="2.4" fill-opacity=".85"/>' +
+          '<circle cx="270" cy="96" r="5" fill="#FFFFFF" opacity=".5"/>' +
+          '<text x="160" y="176" text-anchor="middle" font-size="20" font-weight="800" fill="#0E6E66" id="hold-val">' + Math.round(v) + '%</text>' +
+          '<text x="160" y="194" text-anchor="middle" font-size="10" fill="#7E9AB0">목표 ' + step.target[0] + '~' + step.target[1] + '%</text>';
       } else if (step.variant === 'o2') {
-        artH = '<rect x="140" y="20" width="80" height="140" rx="14" fill="#EAF4FB" stroke="#9CC3DE" stroke-width="2.5"/>' +
-          '<rect id="hold-fill" x="144" y="' + (156 - 132 * pctH / 100) + '" width="72" height="' + (132 * pctH / 100) + '" rx="8" fill="#7FC4E8" opacity=".85"/>' +
-          '<text x="260" y="90" font-size="12" fill="#5C6F84">처방 2 L/min</text>' +
-          '<text x="160" y="182" text-anchor="middle" font-size="13" font-weight="800" fill="#0E6E66" id="hold-val">' + v.toFixed(1) + ' L/min</text>';
+        var tks = '';
+        for (var q = 0; q <= 5; q++) { var yy = 109 - 84 * q / 5; tks += '<line x1="166" y1="' + yy + '" x2="178" y2="' + yy + '" stroke="#7E9AB0" stroke-width="1.5"/><text x="182" y="' + (yy + 4) + '" font-size="10" fill="#7E9AB0">' + q + '</text>'; }
+        artH = '<rect x="0" y="0" width="320" height="200" rx="18" fill="#EEF8FB"/>' +
+          '<rect x="122" y="12" width="84" height="112" rx="14" fill="#FFFFFF" stroke="#8CB9D6" stroke-width="2.5"/>' +
+          '<rect x="140" y="22" width="22" height="92" rx="11" fill="#E3F1F8" stroke="#9CC3DE" stroke-width="1.6"/>' +
+          '<rect id="hold-fill" x="143" y="' + (109 - 84 * pctH / 100).toFixed(1) + '" width="16" height="' + (84 * pctH / 100).toFixed(1) + '" rx="7" fill="#5BB6E6" opacity=".9"/>' +
+          '<circle id="hold-ball" cx="151" cy="' + (109 - 84 * pctH / 100).toFixed(1) + '" r="6" fill="#E5556E"/>' + tks +
+          '<text x="164" y="136" text-anchor="middle" font-size="9.5" fill="#7E9AB0">L/min 유량계</text>' +
+          '<path d="M228 104h64a8 8 0 018 8v58a10 10 0 01-10 10h-60a10 10 0 01-10-10v-58a8 8 0 018-8z" fill="#F4FAFD" stroke="#8CB9D6" stroke-width="2.2"/>' +
+          '<rect x="230" y="134" width="68" height="38" rx="6" fill="#9BD4EF" opacity=".55"/>' +
+          '<rect x="240" y="94" width="40" height="12" rx="5" fill="#8CB9D6"/>' +
+          '<text x="264" y="156" text-anchor="middle" font-size="9.5" fill="#2C6A8A">습윤병</text>' +
+          '<text x="264" y="46" text-anchor="middle" font-size="19" font-weight="800" fill="#0E6E66" id="hold-val">' + v.toFixed(1) + ' L/min</text>' +
+          '<text x="264" y="64" text-anchor="middle" font-size="10" fill="#7E9AB0">처방 2 L/min</text>';
       } else if (step.variant === 'drain') {
-        artH = '<ellipse cx="160" cy="92" rx="70" ry="52" fill="#EAF4FB" stroke="#9CC3DE" stroke-width="2.5"/>' +
-          '<clipPath id="drainClip"><ellipse cx="160" cy="92" rx="66" ry="48"/></clipPath>' +
-          '<rect id="hold-fill" x="94" y="' + (140 - 96 * pctH / 100) + '" width="132" height="' + (96 * pctH / 100) + '" fill="#E8B96A" opacity=".8" clip-path="url(#drainClip)"/>' +
-          '<text x="160" y="176" text-anchor="middle" font-size="13" font-weight="800" fill="#0E6E66" id="hold-val">' + Math.round(v) + '%</text>';
+        artH = '<rect x="0" y="0" width="320" height="200" rx="18" fill="#EFF8F6"/>' +
+          '<text x="160" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#4C6B66">배액통(Hemovac) · 누르고 있어 압력 만들기</text>' +
+          '<path d="M160 30v14" stroke="#8FA9BD" stroke-width="5" stroke-linecap="round"/>' +
+          '<rect x="146" y="42" width="28" height="14" rx="4" fill="#9FB2C6"/>' +
+          '<ellipse cx="160" cy="100" rx="72" ry="54" fill="#F4FAFD" stroke="#8CB9D6" stroke-width="2.5"/>' +
+          '<clipPath id="drainClip"><ellipse cx="160" cy="100" rx="66" ry="48"/></clipPath>' +
+          '<rect id="hold-fill" x="94" y="' + (148 - 96 * pctH / 100).toFixed(1) + '" width="132" height="' + (96 * pctH / 100).toFixed(1) + '" fill="#E8B96A" opacity=".8" clip-path="url(#drainClip)"/>' +
+          '<path d="M112 84q48-16 96 0M112 116q48 16 96 0" fill="none" stroke="#BFD8E6" stroke-width="1.6"/>' +
+          '<text x="160" y="184" text-anchor="middle" font-size="18" font-weight="800" fill="#0E6E66" id="hold-val">' + Math.round(v) + '%</text>' +
+          '<text x="160" y="198" text-anchor="middle" font-size="10" fill="#7E9AB0">목표 80~100%</text>';
       } else {
-        // count / suction / cpr / tube : 원형 게이지
         var rad = 62, circ = 2 * Math.PI * rad;
-        artH = '<circle cx="160" cy="92" r="' + rad + '" fill="none" stroke="#E5EBF0" stroke-width="14"/>' +
-          '<circle id="hold-fill" cx="160" cy="92" r="' + rad + '" fill="none" stroke="#0E6E66" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pctH / 100)).toFixed(1) + '" transform="rotate(-90 160 92)"/>' +
-          '<text x="160" y="90" text-anchor="middle" font-size="22" font-weight="800" fill="#101820" id="hold-val">' + (step.variant === 'count' || step.variant === 'suction' ? Math.round(v) + '초' : Math.round(v) + ' ' + (step.unit || '')) + '</text>' +
-          '<text x="160" y="114" text-anchor="middle" font-size="11" fill="#8A6A58">목표 ' + step.target[0] + '~' + step.target[1] + ' ' + esc(step.unit || '') + '</text>';
+        var unitTxt = (step.variant === 'count' || step.variant === 'suction') ? '초' : (step.variant === 'cpr' ? '회/분' : (step.unit || ''));
+        artH = '<rect x="0" y="0" width="320" height="200" rx="18" fill="#EFF8F6"/>' +
+          '<circle cx="136" cy="100" r="' + rad + '" fill="none" stroke="#DDECE8" stroke-width="14"/>' +
+          '<circle id="hold-fill" cx="136" cy="100" r="' + rad + '" fill="none" stroke="#0E9384" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pctH / 100)).toFixed(1) + '" transform="rotate(-90 136 100)"/>' +
+          '<text x="136" y="100" text-anchor="middle" font-size="24" font-weight="800" fill="#123B3A" id="hold-val">' + Math.round(v) + unitTxt + '</text>' +
+          '<text x="136" y="122" text-anchor="middle" font-size="10.5" fill="#7E9AB0">목표 ' + step.target[0] + '~' + step.target[1] + ' ' + esc(step.unit || '') + '</text>' +
+          holdDecor(step.variant);
       }
-      return '<div class="gfx-stage"><svg viewBox="0 0 320 190" class="gfx-svg" role="img" aria-label="게이지">' + artH + '</svg></div>' +
-        (lab.graded ? '' : '<button class="gfx-hold-btn" data-hold="gauge" id="gauge-hold">누르고 있으면 진행…</button>') +
+      return '<div class="gfx-stage"><svg viewBox="0 0 320 200" class="gfx-svg" role="img" aria-label="게이지">' + artH + '</svg></div>' +
+        (lab.graded ? '' : '<button class="gfx-hold-btn" data-hold="gauge" id="gauge-hold"><span class="hold-ic" aria-hidden="true">👆</span>누르고 있으면 진행…</button>') +
         ((!lab.graded && g.note) ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'info') + '">' + esc(g.note) + '</div>' : '') +
         (lab.graded ? fbHtml : '<p class="gfx-hint">누르고 있는 동안 수치가 올라가요. 목표 구간에서 손을 떼세요.</p>');
     }
     if (step.type === 'gauge_bp') {
-      var rad2 = 74, circ2 = 2 * Math.PI * rad2;
+      var rad2 = 74;
       var deg = function (p) { return -135 + (p / 300) * 270; };
       var marks = '';
       if (g.phase === 'done' || lab.graded) {
         marks = '<line x1="130" y1="104" x2="162" y2="104" stroke="#E07A5F" stroke-width="3" transform="rotate(' + deg(step.sys) + ' 130 104)"/>' +
           '<line x1="130" y1="104" x2="154" y2="104" stroke="#4E86C6" stroke-width="3" transform="rotate(' + deg(step.dia) + ' 130 104)"/>' +
-          '<text x="250" y="70" font-size="12" fill="#B4532A">수축기</text>' +
-          '<text x="250" y="94" font-size="12" fill="#4E86C6">이완기</text>';
+          '<text x="216" y="52" font-size="12" font-weight="700" fill="#B4532A">수축기</text>' +
+          '<text x="216" y="72" font-size="12" font-weight="700" fill="#4E86C6">이완기</text>';
       }
       var bodyBP = '<div class="gfx-stage"><svg viewBox="0 0 320 200" class="gfx-svg" role="img" aria-label="아네로이드 혈압계">' +
-        '<rect x="0" y="0" width="320" height="200" rx="16" fill="#F7F9FB"/>' +
-        '<circle cx="130" cy="104" r="84" fill="#FFFFFF" stroke="#C7D3DF" stroke-width="3"/>' +
+        '<rect x="0" y="0" width="320" height="200" rx="18" fill="#F6FAFD"/>' +
+        '<circle cx="130" cy="104" r="88" fill="#E4EDF3" stroke="#C3D2DF" stroke-width="3"/>' +
+        '<circle cx="130" cy="104" r="82" fill="#FFFFFF" stroke="#C7D3DF" stroke-width="2"/>' +
         '<circle cx="130" cy="104" r="' + rad2 + '" fill="none" stroke="#E5EBF0" stroke-width="2"/>' +
-        (function () { var t = ''; for (var p = 0; p <= 300; p += 20) { var a = deg(p) * Math.PI / 180; var x1 = 130 + Math.sin(a) * 66, y1 = 104 - Math.cos(a) * 66, x2 = 130 + Math.sin(a) * 76, y2 = 104 - Math.cos(a) * 76; t += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#7E8A96" stroke-width="' + (p % 60 === 0 ? 2.4 : 1.2) + '"/>'; if (p % 60 === 0) t += '<text x="' + (130 + Math.sin(a) * 52).toFixed(1) + '" y="' + (104 - Math.cos(a) * 52 + 4).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#7E8A96">' + p + '</text>'; } return t; })() +
+        (function () {
+          var t = '';
+          for (var p = 0; p <= 300; p += 20) {
+            var a = deg(p) * Math.PI / 180;
+            var x1 = 130 + Math.sin(a) * 66, y1 = 104 - Math.cos(a) * 66, x2 = 130 + Math.sin(a) * 76, y2 = 104 - Math.cos(a) * 76;
+            t += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#7E8A96" stroke-width="' + (p % 60 === 0 ? 2.4 : 1.2) + '"/>';
+            if (p % 60 === 0) t += '<text x="' + (130 + Math.sin(a) * 52).toFixed(1) + '" y="' + (104 - Math.cos(a) * 52 + 4).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#7E8A96">' + p + '</text>';
+          }
+          return t;
+        })() +
         marks +
-        '<line id="bp-needle" x1="130" y1="104" x2="130" y2="54" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" transform="rotate(-135 130 104)"/>' +
-        '<circle cx="130" cy="104" r="7" fill="#C0392B"/>' +
-        '<text x="250" y="140" font-size="11" fill="#7E8A96">mmHg</text>' +
+        '<line id="bp-needle" x1="130" y1="104" x2="130" y2="50" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" transform="rotate(-135 130 104)"/>' +
+        '<circle cx="130" cy="104" r="8" fill="#C0392B"/><circle cx="130" cy="104" r="3" fill="#FFFFFF"/>' +
+        '<text x="192" y="36" font-size="10" fill="#7E8A96">mmHg</text>' +
+        /* cuff + bulb */
+        '<rect x="230" y="96" width="78" height="46" rx="12" fill="#DCE9F4" stroke="#9CC3DE" stroke-width="2.2"/>' +
+        '<path d="M238 108h62M238 119h62M238 130h62" stroke="#B7D0E2" stroke-width="2"/>' +
+        '<path d="M246 142q8 28 30 28q16 0 16-14" fill="none" stroke="#6B7F94" stroke-width="3" stroke-linecap="round"/>' +
+        '<ellipse cx="292" cy="160" rx="11" ry="14" fill="#F4A340" stroke="#C9812A" stroke-width="2"/>' +
+        '<text x="270" y="88" text-anchor="middle" font-size="10" fill="#7E8A96">커프 · 벌브</text>' +
         '</svg></div>';
       if (g.phase === 'idle' && !lab.graded) {
         return bodyBP + '<button class="btn primary block" data-act="bp-start" id="bp-start">측정 시작 (커프 바람 빼기)</button>';
@@ -1929,26 +1969,35 @@
       }
       if (lab.graded) return bodyBP + (g.ok === false && g.note ? '<div class="lab-fb bad"><b>확인 필요</b> ' + esc(g.note) + ' <div class="ans">' + esc(step.fb || '') + '</div></div>' : fbHtml);
       return bodyBP + '<div class="gfx-note ok" id="bp-live">측정 완료! 눈금의 두 표시(수축기·이완기)를 읽어 입력하세요.</div>' +
-        '<div class="bp-inputs"><label>수축기 <input id="bp-sys" type="number" inputmode="numeric" placeholder="mmHg"> mmHg</label><label>이완기 <input id="bp-dia" type="number" inputmode="numeric" placeholder="mmHg"> mmHg</label></div>' +
+        '<div class="bp-inputs"><label><span class="bp-k">수축기</span><span class="bp-in"><input id="bp-sys" type="number" inputmode="numeric" placeholder="0"><em>mmHg</em></span></label><label><span class="bp-k">이완기</span><span class="bp-in"><input id="bp-dia" type="number" inputmode="numeric" placeholder="0"><em>mmHg</em></span></label></div>' +
         '<button class="btn primary block" data-act="bp-confirm">확인</button>';
     }
     if (step.type === 'disinfect') {
       var pts = g.points || [];
-      var trail = pts.map(function (p) { return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="16" fill="rgba(56,189,248,.32)"/>'; }).join('');
+      var trail = pts.map(function (p) { return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="16" fill="rgba(56,189,248,.3)"/>'; }).join('');
       var pctD = Math.round((g.cov || 0) * 100);
       var dry = g.phase === 'dry';
       var doneD = g.phase === 'done';
       var dryLeft = dry ? Math.max(0, Math.ceil((g.dryEnd - Date.now()) / 1000)) : 0;
-      return '<div class="gfx-stage"><svg id="gfx-disinfect" viewBox="0 0 300 300" class="gfx-svg touch-none" role="img" aria-label="원형 소독 캔버스">' +
-        '<rect x="0" y="0" width="300" height="300" rx="18" fill="#F6E3D6"/>' +
-        '<circle cx="150" cy="150" r="72" fill="none" stroke="#C7D3DF" stroke-width="2" stroke-dasharray="7 6"/>' +
-        '<circle cx="150" cy="150" r="45" fill="none" stroke="#C7D3DF" stroke-width="1.5" stroke-dasharray="4 5"/>' +
+      var hairs = '';
+      for (var hi = 0; hi < 26; hi++) {
+        var ha = (hi * 47) % 360 * Math.PI / 180, hr = 96 + (hi * 13) % 38;
+        var hx = 150 + Math.cos(ha) * hr, hy = 150 + Math.sin(ha) * hr;
+        hairs += '<path d="M' + hx.toFixed(0) + ' ' + hy.toFixed(0) + 'l' + (Math.cos(ha) * 8).toFixed(1) + ' ' + (Math.sin(ha) * 8).toFixed(1) + '" stroke="#C99A80" stroke-width="1.2" opacity=".38"/>';
+      }
+      return '<div class="gfx-stage gfx-disinfect-stage"><svg id="gfx-disinfect" viewBox="0 0 300 300" class="gfx-svg touch-none" role="img" aria-label="원형 소독 캔버스">' +
+        '<defs><radialGradient id="skingrad" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#FBEBDD"></stop><stop offset="1" stop-color="#F1D4BF"></stop></radialGradient></defs>' +
+        '<rect x="0" y="0" width="300" height="300" rx="22" fill="url(#skingrad)"/>' + hairs +
+        '<circle cx="150" cy="150" r="90" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".7"/>' +
+        '<circle cx="150" cy="150" r="72" fill="none" stroke="#B58E76" stroke-width="2" stroke-dasharray="7 6"/>' +
+        '<circle cx="150" cy="150" r="45" fill="none" stroke="#B58E76" stroke-width="1.5" stroke-dasharray="4 5"/>' +
         '<g id="disinfect-trail" pointer-events="none">' + trail + '</g>' +
-        (!doneD && !dry ? '<circle cx="150" cy="150" r="10" fill="#2563EB"/><circle cx="150" cy="150" r="18" fill="none" stroke="#2563EB" stroke-width="2" opacity=".5" class="pulse-dot"/>' : '') +
-        '<text x="150" y="282" text-anchor="middle" font-size="12" fill="#7A6152" id="disinfect-pct">덮은 면적 ' + pctD + '% · 지름 ' + ((g.maxR || 0) * 2 / 18).toFixed(1) + 'cm</text>' +
+        (!doneD && !dry ? '<circle cx="150" cy="150" r="10" fill="#2563EB"/><circle cx="150" cy="150" r="20" fill="none" stroke="#2563EB" stroke-width="2" opacity=".5" class="pulse-dot"/>' : '') +
+        '<text x="150" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#7A6152" id="disinfect-pct">덮은 면적 ' + pctD + '% · 지름 ' + ((g.maxR || 0) * 2 / 18).toFixed(1) + 'cm</text>' +
+        (doneD ? '<g><circle cx="150" cy="150" r="30" fill="#0E9384"/><path d="M134 150l12 12 20-24" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' : '') +
         '</svg></div>' +
         (doneD ? '' :
-          dry ? '<div class="gfx-note info" id="disinfect-dry">소독액 건조 중… <b id="dry-left">' + dryLeft + '</b>초 (문지르지 말고 기다리세요)</div>' :
+          dry ? '<div class="gfx-note info" id="disinfect-dry">💨 소독액 건조 중… <b id="dry-left">' + dryLeft + '</b>초 (문지르지 말고 기다리세요)</div>' :
             '<p class="gfx-hint">파란 점에서 시작해 바깥쪽으로 원을 그리며 문지르세요. (목표 지름 5~8cm)</p>') +
         (lab.graded ? fbHtml : '');
     }
@@ -1958,19 +2007,64 @@
       var a = ang * Math.PI / 180;
       var tipX = 236 - len * Math.cos(a), tipY = 70 + len * Math.sin(a);
       var mode = step.mode || 'iv';
-      var veinHtml = mode === 'iv' ? '<path d="M40 100 C110 96 150 104 236 100" stroke="#7FA8D9" stroke-width="9" fill="none" opacity=".75"/>' : '';
-      var wheal = (mode === 'id' && lab.graded && g.ok) ? '<ellipse cx="' + tipX.toFixed(1) + '" cy="' + (tipY - 4).toFixed(1) + '" rx="16" ry="8" fill="#F9D9C8" stroke="#D89C82" stroke-width="1.5"/>' : '';
-      var flash = (mode === 'iv' && lab.graded && g.ok) ? '<circle cx="' + tipX.toFixed(1) + '" cy="' + tipY.toFixed(1) + '" r="6" fill="#C0392B" opacity=".8"/>' : '';
-      return '<div class="gfx-stage"><svg viewBox="0 0 320 220" class="gfx-svg" id="gfx-angle-svg" role="img" aria-label="주사기 각도와 깊이">' +
-        '<rect x="0" y="0" width="320" height="220" rx="16" fill="#FBF3EC"/>' +
-        '<rect x="0" y="70" width="320" height="18" fill="#F1D2BF"/><rect x="0" y="88" width="320" height="44" fill="#F7C9B8"/>' +
-        '<rect x="0" y="132" width="320" height="48" fill="#FBE3C9"/><rect x="0" y="180" width="320" height="40" fill="#E79A8F"/>' +
-        '<text x="8" y="66" font-size="10" fill="#8A6A58">표피</text><text x="8" y="150" font-size="10" fill="#8A6A58">피하조직</text><text x="8" y="204" font-size="10" fill="#7C3F38">근육층</text>' +
-        veinHtml + wheal + flash +
+      var isCath = mode === 'cath';
+      var hubCol = mode === 'im' ? '#F4A340' : mode === 'id' ? '#E5556E' : mode === 'sc' ? '#4A90D9' : mode === 'cath' ? '#F4A340' : '#5BB98C';
+      var liqCol = mode === 'im' ? '#F7C873' : mode === 'sc' ? '#9BD4EF' : mode === 'id' ? '#F4B8C0' : mode === 'cath' ? '#BFE8DA' : '#8FD3C7';
+      var grad = '';
+      for (var gi = 1; gi <= 8; gi++) grad += '<line x1="' + (8 + gi * 10) + '" y1="-9" x2="' + (8 + gi * 10) + '" y2="' + (gi % 2 === 0 ? -2 : -4) + '" stroke="#9FB2C6" stroke-width="1.3"/>';
+      var skinArt = '';
+      if (isCath) {
+        skinArt = '<rect x="0" y="0" width="320" height="220" rx="18" fill="#FDF1F4"/>' +
+          '<path d="M40 200Q48 132 100 108Q160 82 214 110Q244 128 256 170Q260 196 250 210L60 212Z" fill="#F8E3E0" opacity=".8"/>' +
+          '<path d="M52 182Q60 138 102 118Q156 94 204 120Q228 134 238 164" fill="none" stroke="#E8BFC0" stroke-width="8" stroke-linecap="round" opacity=".7"/>' +
+          /* urethra channel */
+          '<path d="M110 168Q150 136 236 70Q280 38 320 20" fill="none" stroke="#F6C9B0" stroke-width="22" stroke-linecap="round"/>' +
+          '<path d="M110 168Q150 136 236 70Q280 38 320 20" fill="none" stroke="#F3BEA2" stroke-width="9" stroke-linecap="round"/>' +
+          /* bladder */
+          '<path d="M44 150Q36 96 92 82Q158 68 180 112Q194 144 168 176Q134 200 84 194Q50 186 44 150Z" fill="#F8D7C4" stroke="#DE9F84" stroke-width="2.5"/>' +
+          '<path d="M62 150Q60 112 100 102Q148 94 162 124Q170 148 150 166Q120 180 86 174Q64 168 62 150Z" fill="#FBE3A0" opacity=".85"/>' +
+          '<text x="108" y="150" text-anchor="middle" font-size="13" font-weight="800" fill="#9A6B2E">방광</text>' +
+          '<text x="274" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#A0604E" transform="rotate(-36 274 92)">요도</text>' +
+          '<path d="M60 98Q70 66 108 56" fill="none" stroke="#E8BFC0" stroke-width="7" stroke-linecap="round" opacity=".8"/>';
+      } else {
+        var veinY = mode === 'iv' ? 108 : 0;
+        skinArt = '<rect x="0" y="0" width="320" height="220" rx="18" fill="#FDF6EF"/>' +
+          '<rect x="0" y="70" width="320" height="18" fill="#F7D3BF"/>' +
+          '<rect x="0" y="88" width="320" height="32" fill="#F3B6A3"/>' +
+          '<rect x="0" y="120" width="320" height="58" fill="#FBE2C4"/>' +
+          '<rect x="0" y="178" width="320" height="42" fill="#E58D86"/>' +
+          '<path d="M0 70h320" stroke="#E8A98F" stroke-width="2"/>' +
+          '<path d="M0 88Q40 85 80 88T160 88T240 88T320 88" fill="none" stroke="#E39A88" stroke-width="1.5" opacity=".8"/>' +
+          '<path d="M0 120Q40 123 80 120T160 120T240 120T320 120" fill="none" stroke="#E6B48E" stroke-width="1.5" opacity=".8"/>' +
+          '<path d="M0 178Q40 174 80 178T160 178T240 178T320 178" fill="none" stroke="#C9736C" stroke-width="1.8" opacity=".8"/>' +
+          /* fat droplets */
+          '<g fill="#F6CE9F" opacity=".8"><circle cx="36" cy="140" r="7"/><circle cx="78" cy="158" r="6"/><circle cx="120" cy="138" r="7"/><circle cx="170" cy="160" r="6"/><circle cx="220" cy="140" r="7"/><circle cx="272" cy="158" r="6"/><circle cx="300" cy="136" r="5"/></g>' +
+          /* muscle striations */
+          '<g stroke="#D2766F" stroke-width="1.6" opacity=".7"><path d="M10 190h60M90 190h60M170 190h60M250 190h60M30 204h60M110 204h60M190 204h60M270 204h40"/></g>' +
+          /* hair on skin */
+          '<g stroke="#B98A70" stroke-width="1.4" stroke-linecap="round" opacity=".65"><path d="M26 70l-3-9M62 70l2-8M104 70l-2-9M150 70l3-8M190 70l-2-9M282 70l2-8M306 70l-2-7"/></g>' +
+          (mode === 'iv' ? '<path d="M10 112C70 100 120 114 170 108S280 98 320 110" fill="none" stroke="#6B9FD9" stroke-width="9" stroke-linecap="round" opacity=".85"/><path d="M10 112C70 100 120 114 170 108S280 98 320 110" fill="none" stroke="#9CC4EC" stroke-width="3" stroke-linecap="round" opacity=".8"/>' : '') +
+          '<text x="8" y="84" font-size="10" font-weight="700" fill="#9A6B52">표피</text>' +
+          '<text x="8" y="108" font-size="10" font-weight="700" fill="#9A5F52">진피</text>' +
+          '<text x="8" y="152" font-size="10" font-weight="700" fill="#9A7438">피하조직</text>' +
+          '<text x="8" y="202" font-size="10" font-weight="700" fill="#FBE3D5">근육층</text>';
+      }
+      var wheal = (mode === 'id' && lab.graded && g.ok) ? '<g class="gfx-wheal"><ellipse cx="' + tipX.toFixed(1) + '" cy="' + (tipY - 3).toFixed(1) + '" rx="24" ry="11" fill="#F9D3C0" stroke="#D08F72" stroke-width="1.8"/><ellipse cx="' + (tipX - 4).toFixed(1) + '" cy="' + (tipY - 6).toFixed(1) + '" rx="9" ry="4" fill="#FDE7DA" opacity=".9"/><text x="' + tipX.toFixed(1) + '" y="' + (tipY - 18).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#A85B3E">팽진 5~6mm</text></g>' : '';
+      var flash = (mode === 'iv' && lab.graded && g.ok) ? '<g><circle cx="' + tipX.toFixed(1) + '" cy="' + tipY.toFixed(1) + '" r="8" fill="#D6453D" opacity=".9"/><path d="M' + (tipX - 26).toFixed(1) + ' ' + (tipY - 6).toFixed(1) + 'q10 -10 22 6" fill="none" stroke="#D6453D" stroke-width="2.4" stroke-linecap="round"/><text x="' + (tipX - 10).toFixed(1) + '" y="' + (tipY - 24).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#B23B34">혈액 역류 ✓</text></g>' : '';
+      var units = isCath ? '' : '<line x1="0" y1="-9" x2="0" y2="9" stroke="#8FA3B8" stroke-width="2"/>';
+      return '<div class="gfx-stage"><svg viewBox="0 0 320 220" class="gfx-svg" id="gfx-angle-svg" role="img" aria-label="' + (isCath ? '도뇨관 삽입 방향' : '주사기 각도와 깊이') + '">' +
+        skinArt + wheal + flash +
         '<g id="angle-needle" transform="translate(236,70) rotate(' + (-ang) + ')" pointer-events="none">' +
-          '<rect x="0" y="-9" width="70" height="18" rx="4" fill="#FFFFFF" stroke="#8FA3B8" stroke-width="2"/>' +
-          '<rect x="70" y="-4" width="26" height="8" rx="2" fill="#B8C7D6"/>' +
-          '<line x1="0" y1="0" x2="-' + len.toFixed(1) + '" y2="0" stroke="#4A5D73" stroke-width="3" stroke-linecap="round"/>' +
+          '<rect x="92" y="-4" width="34" height="8" rx="2" fill="#B8C7D6"/>' +
+          '<rect x="118" y="-13" width="9" height="26" rx="3.5" fill="#8FA3B8"/>' +
+          '<rect x="0" y="-10" width="94" height="20" rx="4" fill="#FFFFFF" stroke="#8FA3B8" stroke-width="2"/>' +
+          '<rect x="7" y="-6.5" width="52" height="13" rx="3" fill="' + liqCol + '"/>' +
+          grad +
+          '<rect x="-3" y="-16" width="6" height="32" rx="3" fill="#C7D3DF"/>' +
+          '<line id="angle-shaft" x1="0" y1="0" x2="-' + len.toFixed(1) + '" y2="0" stroke="#5E7388" stroke-width="3" stroke-linecap="round"/>' +
+          '<g id="angle-tip" transform="translate(-' + len.toFixed(1) + ',0)"><path d="M0 0L7 -2.4L7 1.2Z" fill="#3E5164"/></g>' +
+          '<path id="angle-hub" d="M0 -5L-14 -3.2L-14 3.2L0 5Z" fill="' + hubCol + '"/>' +
+          units +
         '</g>' +
         '</svg></div>' +
         (lab.graded ? '' :
@@ -1983,7 +2077,6 @@
     }
     if (step.type === 'drape') {
       var opened = g.opened || [];
-      var flaps = ['far', 'left', 'right', 'near'];
       var flapHtml = '';
       for (var fi = 0; fi < 4; fi++) {
         var isOpen = opened.indexOf(fi) !== -1;
@@ -1995,9 +2088,14 @@
         '</g>';
       }
       return '<div class="gfx-stage"><svg viewBox="0 0 360 220" class="gfx-svg" role="img" aria-label="멸균 포">' +
-        '<rect x="0" y="0" width="360" height="220" rx="16" fill="#F3F6FA"/>' +
-        '<rect x="90" y="84" width="180" height="96" rx="8" fill="#FFFFFF" stroke="#9FB2C6" stroke-width="2"/>' +
-        '<text x="180" y="136" text-anchor="middle" font-size="13" fill="#5C6F84">멸균 물품</text>' +
+        '<defs><linearGradient id="drapebg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF3F8"></stop><stop offset="1" stop-color="#DCEAF2"></stop></linearGradient></defs>' +
+        '<rect x="0" y="0" width="360" height="220" rx="18" fill="url(#drapebg)"/>' +
+        '<ellipse cx="180" cy="206" rx="130" ry="10" fill="#C4D6E2" opacity=".5"/>' +
+        '<rect x="86" y="80" width="188" height="104" rx="10" fill="#FFFFFF" stroke="#9FB2C6" stroke-width="2"/>' +
+        '<rect x="104" y="98" width="56" height="30" rx="6" fill="#E6F1F8" stroke="#B7CBDD" stroke-width="1.6"/>' +
+        '<rect x="176" y="104" width="58" height="50" rx="6" fill="#F7E3D0" stroke="#D9B9A0" stroke-width="1.6"/>' +
+        '<circle cx="196" cy="122" r="9" fill="#9CC4E4" opacity=".8"/><circle cx="214" cy="136" r="9" fill="#9CC4E4" opacity=".8"/>' +
+        '<text x="180" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#5C6F84">멸균 물품</text>' +
         flapHtml + '</svg></div>' +
         (lab.graded ? fbHtml : '<p class="gfx-hint">무균 순서(몸에서 먼 쪽 → 양옆 → 몸 쪽)대로 귀퉁이를 누르세요.</p>' + (g.note ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'ok') + '">' + esc(g.note) + '</div>' : ''));
     }
@@ -2006,7 +2104,7 @@
       var sorted = g.sorted || {};
       var rest = items.filter(function (it) { return !sorted[it.id]; });
       var chipHtml = rest.map(function (it) {
-        return '<button class="waste-item' + (g.sel === it.id ? ' sel' : '') + '" data-act="waste-item" data-id="' + esc(it.id) + '" aria-pressed="' + (g.sel === it.id ? 'true' : 'false') + '">' + esc(it.label) + '</button>';
+        return '<button class="waste-item' + (g.sel === it.id ? ' sel' : '') + '" data-act="waste-item" data-id="' + esc(it.id) + '" aria-pressed="' + (g.sel === it.id ? 'true' : 'false') + '">' + ART.itemIcon(it.label) + '<span>' + esc(it.label) + '</span></button>';
       }).join('');
       var binRows = function (kind) {
         return items.filter(function (it) { return sorted[it.id] === kind; }).map(function (it) { return '<li>' + esc(it.label) + ' ✓</li>'; }).join('');
@@ -2014,8 +2112,8 @@
       return '<div class="gfx-waste">' +
         '<div class="waste-items" id="waste-items">' + (rest.length ? chipHtml : '<span class="small muted">모두 분류했어요</span>') + '</div>' +
         '<div class="waste-bins">' +
-          '<button class="waste-bin sharp" data-act="waste-bin" data-bin="sharp" aria-label="손상성 폐기물함"><span class="wb-ic" aria-hidden="true">🩸</span><b>손상성 폐기물</b><span class="wb-sub">바늘·카테터·주사침</span><ul>' + binRows('sharp') + '</ul></button>' +
-          '<button class="waste-bin general" data-act="waste-bin" data-bin="general" aria-label="일반 의료폐기물함"><span class="wb-ic" aria-hidden="true">🧻</span><b>일반 의료폐기물</b><span class="wb-sub">솜·거즈·장갑·도뇨관</span><ul>' + binRows('general') + '</ul></button>' +
+          '<button class="waste-bin sharp" data-act="waste-bin" data-bin="sharp" aria-label="손상성 폐기물함"><span class="wb-ic" aria-hidden="true">' + ART.itemIcon('손상성 폐기물 용기') + '</span><b>손상성 폐기물</b><span class="wb-sub">바늘·카테터·주사침</span><ul>' + binRows('sharp') + '</ul></button>' +
+          '<button class="waste-bin general" data-act="waste-bin" data-bin="general" aria-label="일반 의료폐기물함"><span class="wb-ic" aria-hidden="true">' + ART.itemIcon('일반 의료폐기물 용기') + '</span><b>일반 의료폐기물</b><span class="wb-sub">솜·거즈·장갑·도뇨관</span><ul>' + binRows('general') + '</ul></button>' +
         '</div></div>' +
         (lab.graded ? fbHtml : '<p class="gfx-hint">폐기물을 누른 뒤 용기를 누르거나, 폐기물을 용기 위로 끌어다 놓으세요.</p>' + (g.note ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'ok') + '">' + esc(g.note) + '</div>' : ''));
     }
@@ -2080,27 +2178,23 @@
     return labGfxBodyHTML(step);
   }
 
-  /* ── HUD · 서랍 · 모달 ── */
+  /* ── HUD(1줄 컴팩트 바) · 서랍 · 모달 ── */
   function labHudHTML() {
-    var data = LAB[lab.id];
     var med = medOf(lab.id);
     var doneC = lab.checklist.filter(function (c) { return c.state === 'ok'; }).length;
-    var stepTxt = lab.phase === 'prep' ? '물품 준비' : ((lab.stepIdx + 1) + '/' + lab.total + ' · ' + (lab.steps[lab.stepIdx].tag || ''));
+    var stepTxt = lab.phase === 'prep' ? '준비' : ((lab.stepIdx + 1) + '/' + lab.total);
     return '<div class="sim-hud" id="sim-hud">' +
-      '<div class="hud-row">' +
-        '<button class="hud-btn" data-act="hyg-open" data-m="soap" aria-label="물과 비누 손위생">🧼 비누</button>' +
-        '<button class="hud-btn" data-act="hyg-open" data-m="gel" aria-label="손소독제 손위생">🧴 소독제</button>' +
-        '<span class="hud-hyg ' + (lab.hygiene ? 'ok' : 'bad') + '" id="hud-hyg">' + (lab.hygiene ? '손위생 ✓' : '손위생 ✗') + '</span>' +
-        '<span class="grow"></span>' +
-        '<b class="lab-score' + (lab.score < 80 ? ' low' : lab.score < 95 ? ' mid' : '') + '">' + lab.score + '점</b>' +
-        '<button class="hud-btn ghost" data-act="drawer" data-d="check" aria-expanded="' + (ui.labDrawer === 'check' ? 'true' : 'false') + '" aria-label="체크리스트 열기">✓ ' + doneC + '/' + lab.checklist.length + '</button>' +
-        '<button class="hud-btn ghost" data-act="drawer" data-d="log" aria-expanded="' + (ui.labDrawer === 'log' ? 'true' : 'false') + '" aria-label="대화 로그 열기">💬 ' + lab.log.length + '</button>' +
-      '</div>' +
-      '<div class="hud-prog">' +
-        '<span class="hud-step">' + esc(stepTxt) + '</span>' +
-        '<div class="bar grow hud-bar"><i style="width:' + lab.score + '%"></i></div>' +
-        (med ? '<button class="hud-btn ghost' + (lab.rxChecked ? ' done' : '') + '" data-act="rx-open">💊 처방 ' + (lab.rxChecked ? '✓' : '') + '</button>' : '') +
-      '</div>' +
+      '<a class="hud-back" href="#/s/' + lab.id + '/tasks" aria-label="나가기">←</a>' +
+      '<button class="hud-btn hyg" data-act="hyg-open" data-m="soap" aria-label="물과 비누 손위생"><span class="hi" aria-hidden="true">🧼</span><b>비누</b></button>' +
+      '<button class="hud-btn hyg" data-act="hyg-open" data-m="gel" aria-label="손소독제 손위생"><span class="hi" aria-hidden="true">🧴</span><b>소독제</b></button>' +
+      '<span class="hud-hyg ' + (lab.hygiene ? 'ok' : 'bad') + '" id="hud-hyg" title="손위생 상태">' + (lab.hygiene ? '✓' : '✗') + '</span>' +
+      '<span class="hud-gap"></span>' +
+      '<b class="lab-score' + (lab.score < 80 ? ' low' : lab.score < 95 ? ' mid' : '') + '">' + lab.score + '점</b>' +
+      '<span class="hud-step" title="진행 단계">' + esc(stepTxt) + '</span>' +
+      '<button class="hud-btn ic" data-act="drawer" data-d="check" aria-expanded="' + (ui.labDrawer === 'check' ? 'true' : 'false') + '" aria-label="체크리스트 열기">✓<small>' + doneC + '</small></button>' +
+      '<button class="hud-btn ic" data-act="drawer" data-d="log" aria-expanded="' + (ui.labDrawer === 'log' ? 'true' : 'false') + '" aria-label="대화 로그 열기">💬<small>' + lab.log.length + '</small></button>' +
+      (med ? '<button class="hud-btn ic rx' + (lab.rxChecked ? ' done' : '') + '" data-act="rx-open" aria-label="처방 확인">💊</button>' : '') +
+      '<div class="hud-bar"><i style="width:' + lab.score + '%"></i></div>' +
       labDrawerHTML() +
     '</div>';
   }
@@ -2113,7 +2207,7 @@
       }).join('') + '</ul></div>';
     }
     return '<div class="hud-drawer" id="hud-drawer"><ul class="log-list">' + lab.log.map(function (l) {
-      return '<li class="log ' + l.who + '"><b>' + (l.who === 'patient' ? '대상자' : '간호사') + '</b> ' + esc(l.text) + '</li>';
+      return '<li class="log ' + l.who + '"><span class="log-av" aria-hidden="true">' + (l.who === 'patient' ? '🙋' : '👩‍⚕️') + '</span><span><b>' + (l.who === 'patient' ? '대상자' : '간호사') + '</b> ' + esc(l.text) + '</span></li>';
     }).join('') + '</ul></div>';
   }
   function labHygModalHTML() {
@@ -2124,7 +2218,7 @@
     var r = 52, c = 2 * Math.PI * r;
     var finished = lab.hygPhase === 'rinse';
     return '<div class="gfx-modal-wrap" data-act="hyg-backdrop"><div class="gfx-modal" role="dialog" aria-modal="true" aria-label="' + (isSoap ? '물과 비누 손위생' : '손소독제 손위생') + '">' +
-      '<div class="gm-hd"><h3>' + (isSoap ? '물과 비누 손위생' : '손소독제 손위생') + '</h3><button class="icon-btn" data-act="hyg-close" aria-label="닫기">×</button></div>' +
+      '<div class="gm-hd"><h3>' + (isSoap ? '🧼 물과 비누 손위생' : '🧴 손소독제 손위생') + '</h3><button class="icon-btn" data-act="hyg-close" aria-label="닫기">×</button></div>' +
       (finished
         ? '<div class="hyg-done"><p class="gfx-note ok">' + (isSoap ? '손이 다 말랐어요. 이제 물품과 환자를 만져도 돼요.' : '손소독제가 다 말랐어요.') + '</p>' +
           '<button class="btn primary block" data-act="hyg-finish">' + (isSoap ? '헹구고 말리기' : '완료') + '</button></div>'
@@ -2133,7 +2227,7 @@
             '<b id="hyg-pct">' + pct + '%</b></div>' +
           '<p class="hyg-step" id="hyg-step">' + (stepI + 1) + ' / 6 · ' + HYG_STEPS[stepI] + '</p>' +
           (isSoap
-            ? '<button class="gfx-hold-btn" id="hyg-hold" data-hold="hyg">누르고 있는 동안 문지르기</button><p class="gfx-hint">손을 떼면 멈춰요. 6단계를 마칠 때까지 누르고 있으세요.</p>'
+            ? '<button class="gfx-hold-btn" id="hyg-hold" data-hold="hyg"><span class="hold-ic" aria-hidden="true">👆</span>누르고 있는 동안 문지르기</button><p class="gfx-hint">손을 떼면 멈춰요. 6단계를 마칠 때까지 누르고 있으세요.</p>'
             : '<button class="gfx-tap-btn" id="hyg-tap" data-act="hyg-tap">빠르게 연타해서 비비기</button><p class="gfx-hint">손바닥에 소독제를 받아 6단계를 문질러요.</p>')) +
     '</div></div>';
   }
@@ -2141,13 +2235,13 @@
     if (!lab.rxOpen) return '';
     var med = medOf(lab.id);
     var fields = med ? med.fields : [];
-    var doneN = Object.keys(lab.rxDone).filter(function (k) { return lab.rxDone[k]; }).length;
+    var doneN = fields.filter(function (_, i) { return !!lab.rxDone[i]; }).length;
     return '<div class="gfx-modal-wrap" data-act="rx-backdrop"><div class="gfx-modal" role="dialog" aria-modal="true" aria-label="투약카드">' +
-      '<div class="gm-hd"><h3>투약·처방 카드</h3><button class="icon-btn" data-act="rx-close" aria-label="닫기">×</button></div>' +
+      '<div class="gm-hd"><h3>💊 투약·처방 카드</h3><button class="icon-btn" data-act="rx-close" aria-label="닫기">×</button></div>' +
       '<p class="gfx-hint">6항목을 하나씩 눌러 처방을 확인하세요.</p>' +
       '<div class="rx-card">' + fields.map(function (f, i) {
         var on = !!lab.rxDone[i];
-        return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="rx-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="mk">' + (on ? '✓' : '○') + '</span><span>' + esc(f) + '</span></button>';
+        return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="rx-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="rx-icwrap">' + ART.rxFieldIcon(i) + '</span><span class="rx-txt">' + esc(f) + '</span><span class="mk">' + (on ? '✓' : '') + '</span></button>';
       }).join('') + '</div>' +
       '<button class="btn primary block" data-act="rx-confirm"' + (doneN === fields.length ? '' : ' disabled') + '>처방 확인 완료 (' + doneN + '/' + fields.length + ')</button>' +
     '</div></div>';
@@ -2158,13 +2252,13 @@
     var it = lab.items[lab.fluidOpen];
     if (!med || !med.fluid || !it) return '';
     var f = med.fluid;
-    var doneN = Object.keys(lab.fluidDone).filter(function (k) { return lab.fluidDone[k]; }).length;
+    var doneN = f.checks.filter(function (_, i) { return !!lab.fluidDone[i]; }).length;
     return '<div class="gfx-modal-wrap" data-act="fluid-backdrop"><div class="gfx-modal" role="dialog" aria-modal="true" aria-label="수액·약물 점검">' +
-      '<div class="gm-hd"><h3>수액 · 약물 점검</h3><button class="icon-btn" data-act="fluid-close" aria-label="닫기">×</button></div>' +
+      '<div class="gm-hd"><h3>💧 수액 · 약물 점검</h3><button class="icon-btn" data-act="fluid-close" aria-label="닫기">×</button></div>' +
       '<p class="gm-sub"><b>' + esc(f.name) + '</b> · 유효기간 ' + esc(f.expiry) + '</p>' +
       '<div class="rx-card">' + f.checks.map(function (ck, i) {
         var on = !!lab.fluidDone[i];
-        return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="fluid-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="mk">' + (on ? '✓' : '○') + '</span><span>' + esc(ck) + '</span></button>';
+        return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="fluid-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="rx-icwrap">' + ART.rxFieldIcon(i === 0 ? 5 : i === 1 ? 2 : 3) + '</span><span class="rx-txt">' + esc(ck) + '</span><span class="mk">' + (on ? '✓' : '') + '</span></button>';
       }).join('') + '</div>' +
       '<button class="btn primary block" data-act="fluid-confirm"' + (doneN === f.checks.length ? '' : ' disabled') + '>이상 없음 · 트레이에 담기</button>' +
     '</div></div>';
@@ -2172,39 +2266,50 @@
 
   function labHTML(sk) {
     if (!lab || lab.id !== sk.id) resetLab(sk.id);
-    if (!lab) return '<div class="empty">이 술기의 실습 트레이 데이터가 아직 없어요.</div>';
-    if (lab.done && lab.result) return labResultHTML(sk);
+    if (!lab) return '<div class="empty">이 술기의 실습 데이터가 아직 없어요.</div>';
+    if (lab.done && lab.result) return '<div class="page lab-page done">' + labHudHTML() + '<div class="lab-result-wrap">' + labResultHTML(sk) + '</div></div>';
     var data = LAB[sk.id];
     var total = lab.total;
     var step = lab.steps[lab.stepIdx];
 
     var patientLine = lastPatientLine();
-    var bubble = '<div class="lab-say"><b>대상자</b><span>' + esc(patientLine) + '</span></div>';
+    var bubble = '<div class="lab-say">' + ART.patientAvatar() + '<div class="say-bubble"><b>대상자</b><span>' + esc(patientLine) + '</span></div></div>';
     var toastHtml = lab.msg ? '<div class="lab-toast ' + (lab.msgKind || 'info') + '" role="status">' + esc(lab.msg) + '</div>' : '';
     var modals = labHygModalHTML() + labRxModalHTML() + labFluidModalHTML();
 
     if (lab.phase === 'prep') {
       var picked = Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).map(Number).sort(function (a, b) { return a - b; });
       var trayHtml = '<div class="lab-tray-items">' + (picked.length
-        ? picked.map(function (i) { return '<span class="lab-tray-chip">' + esc(lab.items[i].name) + '</span>'; }).join('')
-        : '<span class="small muted">보관함에서 필요한 물품을 눌러 담으세요.</span>') + '</div>';
+        ? picked.map(function (i) { return '<span class="lab-tray-chip">' + ART.itemIcon(lab.items[i].name) + '<span>' + esc(lab.items[i].name) + '</span></span>'; }).join('')
+        : '<span class="small muted tray-empty">보관함에서 필요한 물품을 눌러 쟁반에 담으세요.</span>') + '</div>';
       var grid = '<div class="lab-grid">' + lab.items.map(function (it, i) {
         var inTray = !!lab.tray[i]; var bad = !!lab.wrong[i];
         return '<button class="lab-item' + (inTray ? ' picked' : '') + (bad ? ' wrong' : '') + '" data-act="lab-item" data-i="' + i + '" aria-pressed="' + (inTray ? 'true' : 'false') + '"' + (bad ? ' disabled' : '') + '>' +
-          '<span class="lic" aria-hidden="true">' + (inTray ? '✓' : bad ? '✗' : '＋') + '</span><span class="lnm">' + esc(it.name) + '</span></button>';
+          '<span class="lic" aria-hidden="true">' + ART.itemIcon(it.name) + '</span>' +
+          '<span class="lnm">' + esc(it.name) + '</span>' +
+          '<span class="lstate" aria-hidden="true">' + (inTray ? '✓' : bad ? '✗' : '＋') + '</span>' +
+        '</button>';
       }).join('') + '</div>';
       var prepDoneLabel = picked.length ? (picked.length + '개 담음 · 준비 완료 →') : '물품 준비 완료';
-      return labHudHTML() + bubble + toastHtml +
-        '<div class="card lab-top"><div class="rx">' + esc(data.rx) + '</div></div>' +
-        '<div class="card lab-tray">' +
-          '<div class="hd"><h3>트레이 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요 ' + data.supplies.length + '개</span></div>' +
-          trayHtml +
+      return '<div class="page lab-page prep">' + labHudHTML() +
+        '<div class="prep-scroll">' +
+          bubble + toastHtml +
+          '<section class="rx-banner">' +
+            '<span class="rx-banner-ic" aria-hidden="true">📋</span>' +
+            '<div class="rx-banner-tx"><span class="rx-banner-k">처방 · 상황</span><p>' + esc(data.rx) + '</p></div>' +
+            '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>' +
+          '</section>' +
+          '<section class="card lab-tray">' +
+            '<div class="hd"><h3>쟁반 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요 ' + data.supplies.length + '개</span></div>' +
+            trayHtml +
+          '</section>' +
+          '<section class="card lab-store">' +
+            '<div class="hd"><h3>물품 보관함</h3><span class="small muted">그림을 보고 필요한 물품만 담으세요</span></div>' +
+            grid +
+          '</section>' +
         '</div>' +
-        '<div class="card">' +
-          '<div class="hd"><h3>물품 보관함</h3><span class="small muted">오답 물품은 −2점</span></div>' +
-          grid +
-        '</div>' +
-        '<div class="sticky-finish"><button class="btn primary block" data-act="lab-prep-done"' + (picked.length ? '' : ' disabled') + '>' + prepDoneLabel + '</button></div>' + modals;
+        '<div class="sticky-finish"><button class="btn primary block" data-act="lab-prep-done"' + (picked.length ? '' : ' disabled') + '>' + prepDoneLabel + '</button></div>' +
+        modals + '</div>';
     }
 
     var gfxTypes = { rx: 1, vitals_thermo: 1, hotspot: 1, hold: 1, gauge_bp: 1, disinfect: 1, angle: 1, drape: 1, waste: 1 };
@@ -2214,13 +2319,17 @@
       var stt = step.stages[lab.gfx.stage || 0] || step.stages[step.stages.length - 1];
       qText = (lab.gfx.stage ? (step.stages[lab.gfx.stage].prompt) : step.q) || stt.prompt;
     }
-    return labHudHTML() + bubble + toastHtml +
-      '<div class="card lab-step' + (isGfx ? ' gfx' : '') + '">' +
-        '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span><span class="small muted">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span></div>' +
-        '<div class="lab-q">' + esc(qText || '') + '</div>' +
-        labStepBodyHTML(step) +
+    return '<div class="page lab-page run' + (isGfx ? ' is-gfx' : '') + '">' + labHudHTML() +
+      '<div class="run-scroll">' +
+        bubble + toastHtml +
+        '<section class="card lab-step' + (isGfx ? ' gfx' : '') + '">' +
+          '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span><span class="small muted lab-step-no">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span><button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button></div>' +
+          '<div class="lab-q">' + esc(qText || '') + '</div>' +
+          '<div class="lab-stage-body">' + labStepBodyHTML(step) + '</div>' +
+        '</section>' +
       '</div>' +
-      (lab.graded ? '<div class="sticky-finish"><button class="btn primary block" data-act="lab-next">' + (lab.stepIdx === total - 1 ? '결과 보기' : '다음 단계 →') + '</button></div>' : '') + modals;
+      (lab.graded ? '<div class="sticky-finish"><button class="btn primary block" data-act="lab-next">' + (lab.stepIdx === total - 1 ? '결과 보기' : '다음 단계 →') + '</button></div>' : '') +
+      modals + '</div>';
   }
 
   /* ── 그래픽 단계 포인터 바인딩 (렌더 후 호출) ── */
@@ -2317,11 +2426,17 @@
         var p = Math.max(0, Math.min(100, v / step.scaleMax * 100));
         if (valEl) valEl.textContent = fmt(v);
         if (fillEl) {
-          if (step.variant === 'drip') { fillEl.setAttribute('height', (114 * p / 100).toFixed(1)); fillEl.setAttribute('y', (129 - 114 * p / 100).toFixed(1)); }
-          else if (step.variant === 'o2') { fillEl.setAttribute('height', (132 * p / 100).toFixed(1)); fillEl.setAttribute('y', (156 - 132 * p / 100).toFixed(1)); }
-          else if (step.variant === 'drain') { fillEl.setAttribute('height', (96 * p / 100).toFixed(1)); fillEl.setAttribute('y', (140 - 96 * p / 100).toFixed(1)); }
-          else if (step.variant === 'balloon') { fillEl.setAttribute('width', (172 * p / 100).toFixed(1)); }
-          else { var c2 = 2 * Math.PI * 62; fillEl.setAttribute('stroke-dashoffset', (c2 * (1 - p / 100)).toFixed(1)); }
+          if (step.variant === 'drip') { fillEl.setAttribute('height', (88 * p / 100).toFixed(1)); fillEl.setAttribute('y', (167 - 88 * p / 100).toFixed(1)); }
+          else if (step.variant === 'o2') {
+            fillEl.setAttribute('height', (84 * p / 100).toFixed(1)); fillEl.setAttribute('y', (109 - 84 * p / 100).toFixed(1));
+            var hb = document.getElementById('hold-ball'); if (hb) hb.setAttribute('cy', (109 - 84 * p / 100).toFixed(1));
+          }
+          else if (step.variant === 'drain') { fillEl.setAttribute('height', (96 * p / 100).toFixed(1)); fillEl.setAttribute('y', (148 - 96 * p / 100).toFixed(1)); }
+          else if (step.variant === 'balloon') {
+            fillEl.setAttribute('width', (160 * p / 100).toFixed(1));
+            var bl = document.getElementById('hold-balloon'); if (bl) bl.setAttribute('r', (10 + 24 * p / 100).toFixed(1));
+          }
+          else { var r0 = +fillEl.getAttribute('r') || 62; var c2 = 2 * Math.PI * r0; fillEl.setAttribute('stroke-dashoffset', (c2 * (1 - p / 100)).toFixed(1)); }
         }
       };
       bindHold(gh, function (dt) {
@@ -2442,8 +2557,10 @@
         if (out1) out1.textContent = ang + '°'; if (out2) out2.textContent = dep + '%';
         var len = 26 + dep * 1.15;
         if (needleG) needleG.setAttribute('transform', 'translate(236,70) rotate(' + (-ang) + ')');
-        var ln = needleG ? needleG.querySelector('line') : null;
+        var ln = document.getElementById('angle-shaft');
         if (ln) { ln.setAttribute('x2', (-len).toFixed(1)); }
+        var tipG = document.getElementById('angle-tip');
+        if (tipG) tipG.setAttribute('transform', 'translate(' + (-len).toFixed(1) + ',0)');
       };
       ar.addEventListener('input', paintA);
       dr.addEventListener('input', paintA);
@@ -3121,7 +3238,7 @@
     }
   });
 
-  window.addEventListener('hashchange', function () { lastKey = lastKey; render(); });
+  window.addEventListener('hashchange', function () { ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {} render(); });
 
   var mq = window.matchMedia ? window.matchMedia('(min-width: 720px)') : null;
   function setWide() { if (mq && mq.matches) document.documentElement.setAttribute('data-wide', ''); else document.documentElement.removeAttribute('data-wide'); }
