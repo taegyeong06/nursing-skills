@@ -1,4 +1,4 @@
-/* NurseMate v5.0 — Supabase Auth(REST) · 개인정보 보호법 동의 · 수요조사 프로필
+/* NurseMate v6.0 — Supabase Auth(REST) · 개인정보 보호법 동의 · 프로필/아바타 · 자동 로그인 · 학습데이터 동기화
    - 프론트엔드에는 anon(publishable) 공개 키만 사용합니다. service_role 키는 어디에도 없습니다.
    - 모든 요청은 HTTPS로 전송됩니다. */
 (function () {
@@ -8,6 +8,8 @@
   var SUPABASE_ANON_KEY = 'sb_publishable_GQztSXpmge0mDgb9KAdrIw_QF3fqJU-';
   var SESSION_KEY = 'ns.auth';
   var PROFILE_KEY = 'ns.profile';
+  var AUTOLOGIN_KEY = 'ns.autologin';
+  var AVATAR_BUCKET = 'avatars';
   var HOUR = 3600;
 
   var A = {
@@ -16,7 +18,9 @@
     offline: false,
     initError: '',
     onChange: null,
-    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '' },
+    onStudyPulled: null,
+    persist: true,
+    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '', autoLogin: true, avatarBusy: false, avatarMsg: '', avatarErr: '' },
     _refreshPromise: null
   };
 
@@ -28,6 +32,10 @@
   function emit() { if (typeof A.onChange === 'function') { try { A.onChange(); } catch (e) {} } }
   function readJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function writeJSON(k, v) { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function readSessionJSON(k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function writeSessionJSON(k, v) { try { if (v === null || v === undefined) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function autoLoginPref() { try { return localStorage.getItem(AUTOLOGIN_KEY) !== '0'; } catch (e) { return true; } }
+  function setAutoLoginPref(v) { try { localStorage.setItem(AUTOLOGIN_KEY, v ? '1' : '0'); } catch (e) {} }
 
   function redirectTo() {
     var u = location.origin + location.pathname;
@@ -65,27 +73,44 @@
       });
   }
 
-  function saveSession(raw) {
+  /* 자동 로그인: 체크 시 localStorage(브라우저를 닫아도 유지), 해제 시 sessionStorage(탭을 닫으면 종료) */
+  function saveSession(raw, persist) {
     if (!raw || !raw.access_token) return null;
     var now = Math.floor(Date.now() / 1000);
+    var keep = (typeof persist === 'boolean') ? persist : A.persist;
+    A.persist = keep;
+    var prevUser = (A.session && A.session.user) || null;
     var s = {
       access_token: raw.access_token,
       refresh_token: raw.refresh_token || (A.session && A.session.refresh_token) || '',
       expires_at: raw.expires_at || (now + (raw.expires_in || HOUR)),
-      user: raw.user || (A.session && A.session.user) || null
+      user: raw.user || prevUser,
+      persist: keep
     };
     A.session = s;
-    writeJSON(SESSION_KEY, s);
+    if (keep) {
+      writeJSON(SESSION_KEY, s);
+      writeSessionJSON(SESSION_KEY, null);
+      if (s.user) writeJSON(PROFILE_KEY, A.profile);
+    } else {
+      writeJSON(SESSION_KEY, null);
+      writeSessionJSON(SESSION_KEY, s);
+    }
     return s;
   }
-  function clearSession() { A.session = null; A.profile = null; writeJSON(SESSION_KEY, null); writeJSON(PROFILE_KEY, null); }
+  function clearSession() {
+    A.session = null; A.profile = null;
+    writeJSON(SESSION_KEY, null); writeJSON(PROFILE_KEY, null);
+    writeSessionJSON(SESSION_KEY, null);
+  }
   function tokenValid() { return !!(A.session && A.session.access_token && (A.session.expires_at || 0) > Math.floor(Date.now() / 1000) + 30); }
 
   function refreshSession() {
     if (!A.session || !A.session.refresh_token) return Promise.reject(new Error('no refresh token'));
     if (A._refreshPromise) return A._refreshPromise;
+    var keep = !!A.persist;
     A._refreshPromise = api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: A.session.refresh_token } })
-      .then(function (d) { A._refreshPromise = null; if (!d || !d.access_token) throw new Error('refresh failed'); return saveSession(d); })
+      .then(function (d) { A._refreshPromise = null; if (!d || !d.access_token) throw new Error('refresh failed'); return saveSession(d, keep); })
       .catch(function (e) { A._refreshPromise = null; throw e; });
     return A._refreshPromise;
   }
@@ -97,7 +122,7 @@
   }
 
   /* ── 프로필(수요조사 컬럼만 — 이메일 컬럼은 API 권한 자체가 없음) ── */
-  var PROFILE_COLS = 'id,display_name,age,gender,affiliation_type,organization_name,survey_consent,privacy_agreed_at,created_at,study_data';
+  var PROFILE_COLS = 'id,display_name,age,gender,affiliation_type,organization_name,school_id,school_name,avatar_url,survey_consent,privacy_agreed_at,created_at,study_data';
 
   function fetchProfile() {
     if (!A.session || !A.session.user || !A.session.user.id) return Promise.resolve(null);
@@ -106,7 +131,7 @@
     }).then(function (rows) {
       var p = Array.isArray(rows) && rows.length ? rows[0] : null;
       A.profile = p;
-      writeJSON(PROFILE_KEY, p);
+      if (A.persist) writeJSON(PROFILE_KEY, p); else writeJSON(PROFILE_KEY, null);
       return p;
     }).catch(function (e) { if (e && e.code === 'network') A.offline = true; return null; });
   }
@@ -119,21 +144,28 @@
     }).then(function () { return fetchProfile(); });
   }
 
-  /* 가입 시 metadata에 담아 둔 선택 정보를 첫 로그인 때 profiles에 채웁니다. */
+  /* 가입 시 metadata에 담아 둔 선택 정보를 profiles의 빈 항목에 채웁니다.
+     (v6.0 버그 수정: handle_new_user 트리거가 빈 프로필 행을 먼저 만들기 때문에 첫 로그인 때도 비어 있는 항목을 채워야 합니다.) */
   function applySignupMeta() {
     if (!A.session || !A.session.user) return Promise.resolve();
     var meta = A.session.user.user_metadata || {};
+    var p = A.profile || {};
     var patch = {};
+    var mn = ['display_name', 'age', 'gender', 'affiliation_type', 'organization_name', 'school_id', 'school_name'];
+    mn.forEach(function (k) {
+      var curEmpty = (p[k] === null || p[k] === undefined || p[k] === '');
+      var mv = meta[k];
+      if (curEmpty && mv !== null && mv !== undefined && mv !== '') patch[k] = mv;
+    });
+    if (!p.survey_consent && typeof meta.survey_consent === 'boolean' && meta.survey_consent) patch.survey_consent = true;
+    if (!Object.keys(patch).length) return Promise.resolve();
     if (!A.profile) {
-      if (meta.display_name) patch.display_name = meta.display_name;
-      if (meta.age) patch.age = meta.age;
-      if (meta.gender) patch.gender = meta.gender;
-      if (meta.affiliation_type) patch.affiliation_type = meta.affiliation_type;
-      if (meta.organization_name) patch.organization_name = meta.organization_name;
-      if (typeof meta.survey_consent === 'boolean') patch.survey_consent = meta.survey_consent;
-      if (Object.keys(patch).length) return patchProfile(patch).then(function () { return fetchProfile(); }).catch(function () {});
+      // 프로필 행이 아예 없을 때는 본인 id로 새로 만듭니다.
+      return ensureToken().then(function (tok) {
+        return api('/rest/v1/profiles', { method: 'POST', token: tok, headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: Object.assign({ id: A.session.user.id }, patch) });
+      }).then(function () { return fetchProfile(); }).catch(function () {});
     }
-    return Promise.resolve();
+    return patchProfile(patch).then(function () { return fetchProfile(); }).catch(function () {});
   }
 
   function friendlyError(err) {
@@ -151,6 +183,7 @@
   /* ── 공개 메서드 ── */
   A.init = function () {
     A.offline = false; A.initError = '';
+    A.ui.autoLogin = autoLoginPref();
     // 1) 이메일 인증 링크로 돌아온 토큰(#access_token=...) 처리
     var rawHash = (location.hash || '').replace(/^#/, '');
     if (/access_token=/.test(rawHash) && !/^\//.test(rawHash)) {
@@ -158,7 +191,7 @@
       rawHash.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
       if (params.access_token) {
         var now = Math.floor(Date.now() / 1000);
-        saveSession({ access_token: params.access_token, refresh_token: params.refresh_token, expires_at: now + (+params.expires_in || HOUR), user: null });
+        saveSession({ access_token: params.access_token, refresh_token: params.refresh_token, expires_at: now + (+params.expires_in || HOUR), user: null }, true);
         A._pendingTokenUser = true;
         try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch (e) { location.hash = '#/'; }
       }
@@ -167,8 +200,15 @@
       A.ui.error = '이메일 인증 링크가 만료되었거나 이미 사용되었어요. 다시 로그인하거나 인증 메일을 다시 받아 주세요.';
       try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch (e) {}
     }
+    // 자동 로그인: localStorage(유지) → sessionStorage(탭 유지) 순서로 세션을 찾습니다.
     var saved = readJSON(SESSION_KEY);
-    if (saved && saved.access_token) { A.session = saved; A.profile = readJSON(PROFILE_KEY); }
+    if (saved && saved.access_token) {
+      A.persist = true;
+    } else {
+      saved = readSessionJSON(SESSION_KEY);
+      if (saved && saved.access_token) A.persist = false;
+    }
+    if (saved && saved.access_token) { A.session = saved; A.profile = A.persist ? readJSON(PROFILE_KEY) : null; }
     if (!A.session) return Promise.resolve(A.state());
     var p = tokenValid() ? Promise.resolve() : refreshSession().catch(function (e) { if (e && e.code === 'network') A.offline = true; else clearSession(); });
     return p.then(function () {
@@ -180,7 +220,7 @@
           .catch(function (e) { if (e && e.code === 'network') A.offline = true; });
       }
       return fetchProfile();
-    }).then(function () { return applySignupMeta(); }).then(function () { return A.pullStudy(); }).then(function () { return A.state(); });
+    }).then(function () { return applySignupMeta(); }).then(function () { return A.pullStudy(); }).then(function () { if (typeof A.onStudyPulled === 'function') { try { A.onStudyPulled(); } catch (e) {} } return A.state(); });
   };
 
   A.state = function () { return { authed: !!A.session, session: A.session, profile: A.profile, offline: A.offline }; };
@@ -192,12 +232,16 @@
   A.openPrivacy = function () { A.ui.showPrivacy = true; emit(); };
   A.closePrivacy = function () { A.ui.showPrivacy = false; emit(); };
 
-  A.signIn = function (email, password) {
+  A.signIn = function (email, password, autoLogin) {
+    var keep = autoLogin !== false;
+    A.ui.autoLogin = keep;
+    setAutoLoginPref(keep);
+    A.persist = keep;
     A.ui.busy = true; A.ui.error = ''; A.ui.notice = ''; emit();
     return api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: password } })
       .then(function (d) {
-        saveSession(d); A.ui.busy = false; A.ui.error = '';
-        return fetchProfile().then(function () { return applySignupMeta(); }).then(function () { return A.pullStudy(); }).then(function () { return { ok: true }; });
+        saveSession(d, keep); A.ui.busy = false; A.ui.error = '';
+        return fetchProfile().then(function () { return applySignupMeta(); }).then(function () { return A.pullStudy(); }).then(function () { if (typeof A.onStudyPulled === 'function') { try { A.onStudyPulled(); } catch (e) {} } return { ok: true }; });
       })
       .catch(function (e) { A.ui.busy = false; A.ui.error = friendlyError(e); return { ok: false, error: A.ui.error }; });
   };
@@ -208,7 +252,7 @@
       .then(function (d) {
         A.ui.busy = false;
         if (d && d.session && d.session.access_token) {
-          saveSession(d);
+          saveSession(d, A.ui.autoLogin !== false);
           return fetchProfile().then(function () { return applySignupMeta(); }).then(function () { return { ok: true, confirmed: true }; });
         }
         A.ui.mode = 'verify'; A.ui.verifyEmail = email; A.ui.verifyKind = 'signup'; A.ui.draft = null;
@@ -229,17 +273,26 @@
 
   A.logout = function () {
     var tok = A.session && tokenValid() ? A.session.access_token : null;
-    var done = function () { clearSession(); A.ui.mode = 'login'; A.ui.error = ''; A.ui.notice = '로그아웃됐어요.'; emit(); };
+    var done = function () {
+      try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('ns.') === 0) sessionStorage.removeItem(k); }); } catch (e) {}
+      clearSession(); A.ui.mode = 'login'; A.ui.error = ''; A.ui.notice = '로그아웃됐어요.'; emit();
+    };
     if (!tok) { done(); return Promise.resolve(); }
     return api('/auth/v1/logout', { method: 'POST', token: tok }).catch(function () {}).then(done);
   };
 
   A.deleteAccount = function () {
     return ensureToken().then(function (tok) {
-      return api('/rest/v1/rpc/delete_my_account', { method: 'POST', token: tok, headers: { 'Prefer': 'return=minimal' }, body: {} });
+      // 프로필 사진(Storage)도 함께 정리합니다(실패해도 탈퇴는 계속).
+      return deleteAvatarObjects(tok).catch(function () {}).then(function () {
+        return api('/rest/v1/rpc/delete_my_account', { method: 'POST', token: tok, headers: { 'Prefer': 'return=minimal' }, body: {} });
+      });
     }).then(function () {
       try {
-        Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ns.') === 0) localStorage.removeItem(k); });
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ns.') === 0 && k !== AUTOLOGIN_KEY) localStorage.removeItem(k); });
+      } catch (e) {}
+      try {
+        Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('ns.') === 0) sessionStorage.removeItem(k); });
       } catch (e) {}
       clearSession(); A.ui.mode = 'login'; A.ui.notice = '회원 탈퇴가 완료됐어요. 저장된 학습 기록과 프로필이 삭제됐습니다.'; A.ui.error = '';
       emit();
@@ -248,15 +301,135 @@
   };
 
   A.updateSurvey = function (patch) {
-    return patchProfile(patch).then(function () { return A.fetchProfile(); }).catch(function () { return null; });
+    return patchProfile(patch).then(function () { return fetchProfile(); }).catch(function () { return null; });
+  };
+  A.fetchProfile = fetchProfile;
+
+  /* ── 프로필 사진(아바타): 256×256 리사이즈(WebP/JPEG ≤ 80KB) → Supabase Storage avatars/{uid}/ ── */
+  function avatarPathFromUrl(url) {
+    if (!url) return '';
+    var m = String(url).match(/\/storage\/v1\/object\/public\/avatars\/([^?]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function deleteAvatarObjects(tok, paths) {
+    if (!A.session || !A.session.user || !A.session.user.id) return Promise.resolve();
+    var uid = A.session.user.id;
+    var list = (paths && paths.length) ? paths.slice() : [];
+    if (!list.length) {
+      var cur = avatarPathFromUrl(A.profile && A.profile.avatar_url);
+      if (cur) list = [cur];
+    }
+    if (!list.length) return Promise.resolve();
+    return Promise.all(list.map(function (p) {
+      if (!p || p.indexOf(uid + '/') !== 0) return null;
+      return fetch(SUPABASE_URL + '/storage/v1/object/' + AVATAR_BUCKET + '/' + p, {
+        method: 'DELETE', headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + tok }
+      }).catch(function () {});
+    }));
+  }
+  function resizeAvatar(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type || '')) { reject(new Error('이미지 파일만 올릴 수 있어요.')); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var size = 256;
+          var side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+          var sx = ((img.naturalWidth || img.width) - side) / 2, sy = ((img.naturalHeight || img.height) - side) / 2;
+          var cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          URL.revokeObjectURL(url);
+          var tries = [['image/webp', 0.82], ['image/webp', 0.65], ['image/webp', 0.5], ['image/jpeg', 0.72], ['image/jpeg', 0.5]];
+          var idx = 0;
+          function attempt() {
+            var t = tries[idx] || tries[tries.length - 1];
+            cv.toBlob(function (blob) {
+              if (!blob) { reject(new Error('사진을 처리하지 못했어요.')); return; }
+              if (blob.size > 80 * 1024 && idx < tries.length - 1) { idx++; attempt(); return; }
+              resolve(blob);
+            }, t[0], t[1]);
+          }
+          attempt();
+        } catch (err) { URL.revokeObjectURL(url); reject(err); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('이미지를 읽지 못했어요.')); };
+      img.src = url;
+    });
+  }
+  A.uploadAvatar = function (file) {
+    if (!A.session || !A.session.user || !A.session.user.id) return Promise.resolve({ ok: false, error: '로그인이 필요해요.' });
+    A.ui.avatarBusy = true; A.ui.avatarMsg = ''; A.ui.avatarErr = ''; emit();
+    var uid = A.session.user.id;
+    return resizeAvatar(file).then(function (blob) {
+      var type = blob.type || 'image/webp';
+      var ext = type === 'image/png' ? 'png' : (type === 'image/jpeg' ? 'jpg' : 'webp');
+      var path = uid + '/avatar.' + ext;
+      var oldPath = avatarPathFromUrl(A.profile && A.profile.avatar_url);
+      var oldToDelete = (oldPath && oldPath !== path) ? [oldPath] : [];
+      return ensureToken().then(function (tok) {
+        return deleteAvatarObjects(tok, oldToDelete).then(function () {
+          return fetch(SUPABASE_URL + '/storage/v1/object/' + AVATAR_BUCKET + '/' + path, {
+            method: 'POST',
+            headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + tok, 'Content-Type': type, 'x-upsert': 'true', 'cache-control': '3600' },
+            body: blob
+          }).then(function (res) {
+            if (!res.ok) return res.text().then(function (t) { throw new Error('사진 업로드 실패 (' + res.status + ') ' + t.slice(0, 100)); });
+            var url = SUPABASE_URL + '/storage/v1/object/public/' + AVATAR_BUCKET + '/' + path + '?v=' + Date.now();
+            return patchProfile({ avatar_url: url });
+          });
+        });
+      });
+    }).then(function () {
+      A.ui.avatarBusy = false; A.ui.avatarMsg = '프로필 사진을 저장했어요.'; emit(); return { ok: true };
+    }).catch(function (e) {
+      A.ui.avatarBusy = false; A.ui.avatarErr = (e && e.message) || '사진을 저장하지 못했어요.'; emit(); return { ok: false, error: A.ui.avatarErr };
+    });
+  };
+  A.deleteAvatar = function () {
+    if (!A.session || !A.session.user || !A.session.user.id) return Promise.resolve({ ok: false });
+    A.ui.avatarBusy = true; A.ui.avatarMsg = ''; A.ui.avatarErr = ''; emit();
+    return ensureToken().then(function (tok) {
+      return deleteAvatarObjects(tok).then(function () { return patchProfile({ avatar_url: null }); });
+    }).then(function () {
+      A.ui.avatarBusy = false; A.ui.avatarMsg = '프로필 사진을 삭제했어요.'; emit(); return { ok: true };
+    }).catch(function (e) {
+      A.ui.avatarBusy = false; A.ui.avatarErr = (e && e.message) || '사진을 삭제하지 못했어요.'; emit(); return { ok: false };
+    });
   };
 
   /* ── 학습 데이터 DB 동기화 (profiles.study_data) ── */
-  var studyKeys = ['lpn.wrong', 'lpn.hours', 'lpn.stats', 'lpn.mockHistory'];
+  var studyKeys = ['lpn.wrong', 'lpn.hours', 'lpn.stats', 'lpn.mockHistory', 'lpn.entries', 'nursing.clinical', 'nursing.volunteer', 'nursing.criteria', 'nursing.targets'];
+  var ENTRY_KEYS = { 'lpn.entries': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1 };
+  var OBJ_KEYS = { 'nursing.criteria': 1, 'nursing.targets': 1 };
   function localStudy() {
     var out = {};
     studyKeys.forEach(function (k) { var v = readJSON('ns.' + k); if (v !== null) out[k] = v; });
     return out;
+  }
+  function mergeEntryList(a, b) {
+    var map = {};
+    function put(arr) {
+      (Array.isArray(arr) ? arr : []).forEach(function (e) {
+        if (!e || !e.id) return;
+        var prev = map[e.id];
+        if (!prev) { map[e.id] = e; return; }
+        var prevDel = !!prev.del, eDel = !!e.del;
+        if (prevDel || eDel) map[e.id] = ((e.delAt || 0) >= (prev.delAt || 0)) ? e : prev;
+        else map[e.id] = ((e.upd || e.at || 0) >= (prev.upd || prev.at || 0)) ? e : prev;
+      });
+    }
+    put(b); put(a);
+    var out = Object.keys(map).map(function (k) { return map[k]; });
+    out.sort(function (x, y) { return String(x.date || '').localeCompare(String(y.date || '')) || ((x.at || 0) - (y.at || 0)); });
+    return out.slice(-400);
+  }
+  function newerObj(a, b) {
+    var ta = a && a.updatedAt ? a.updatedAt : 0, tb = b && b.updatedAt ? b.updatedAt : 0;
+    if (!a) return b; if (!b) return a;
+    return ta >= tb ? a : b;
   }
   function mergeStudy(local, remote) {
     var out = Object.assign({}, local);
@@ -270,8 +443,15 @@
           });
           out[k] = merged;
         } else if (k === 'lpn.hours' && remote[k] && typeof remote[k] === 'object') {
-          var lh = out[k] || {}; var rh = remote[k];
-          out[k] = { theory: Math.max(lh.theory || 0, rh.theory || 0), practice: Math.max(lh.practice || 0, rh.practice || 0), hospital: Math.max(lh.hospital || 0, rh.hospital || 0) };
+          // lpn.entries가 있으면 항목에서 합산하므로 여기서는 항목이 없을 때만 씁니다(앱에서 재계산).
+          if (!out['lpn.entries'] && !remote['lpn.entries']) {
+            var lh = out[k] || {}; var rh = remote[k];
+            out[k] = { theory: Math.max(lh.theory || 0, rh.theory || 0), practice: Math.max(lh.practice || 0, rh.practice || 0), hospital: Math.max(lh.hospital || 0, rh.hospital || 0) };
+          } else if (out[k] === undefined) { out[k] = remote[k]; }
+        } else if (ENTRY_KEYS[k]) {
+          out[k] = mergeEntryList(out[k], remote[k]);
+        } else if (OBJ_KEYS[k]) {
+          out[k] = newerObj(out[k], remote[k]);
         } else if (Array.isArray(remote[k])) {
           var arr = (out[k] || []).slice();
           remote[k].forEach(function (x) { var s = JSON.stringify(x); if (!arr.some(function (y) { return JSON.stringify(y) === s; })) arr.push(x); });
@@ -334,6 +514,91 @@
   A.genderLabel = function (v) { return v === 'female' ? '여성' : v === 'male' ? '남성' : '선택 안 함'; };
   A.AFF = AFF;
 
+  /* ── v6.0 학교 검색 선택 (window.NS_SCHOOLS 31개교 + 기타 직접 입력) ── */
+  A.schools = function () { var arr = window.NS_SCHOOLS; return Array.isArray(arr) ? arr : []; };
+  A.schoolById = function (id) {
+    var arr = A.schools();
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  };
+  A.schoolLabel = function (p) {
+    p = p || {};
+    if (p.school_id && p.school_id !== 'other') { var s = A.schoolById(p.school_id); if (s) return s.name; }
+    if (p.school_name) return p.school_name;
+    return p.organization_name || '';
+  };
+  A.schoolResultsHTML = function (query, selectedId) {
+    var q = String(query || '').replace(/\s+/g, '').toLowerCase();
+    var arr = A.schools().filter(function (s) {
+      if (!q) return true;
+      return (s.name + ' ' + (s.region || '')).replace(/\s+/g, '').toLowerCase().indexOf(q) !== -1;
+    });
+    var html = arr.map(function (s) {
+      return '<button type="button" class="school-opt' + (selectedId === s.id ? ' on' : '') + '" role="option" data-school-pick="' + esc(s.id) + '" data-school-name="' + esc(s.name) + '"><b>' + esc(s.name) + '</b><small>' + esc(s.region || '') + '</small></button>';
+    }).join('');
+    if (!arr.length) html = '<p class="school-none">일치하는 학교가 없어요. 아래 <b>기타 (직접 입력)</b>을 눌러 학교 이름을 적어 주세요.</p>';
+    html += '<button type="button" class="school-opt other' + (selectedId === 'other' ? ' on' : '') + '" role="option" data-school-pick="other" data-school-name=""><b>기타 (직접 입력)</b><small>목록에 없는 학교는 이름을 직접 적어요</small></button>';
+    return html;
+  };
+  A.schoolPickerHTML = function (prefix, cur) {
+    cur = cur || {};
+    var sid = cur.id || '';
+    var sname = cur.name || '';
+    var isOther = sid === 'other';
+    var hasSel = !!sid;
+    return '<div class="school-field gate-full" data-school-root="' + esc(prefix) + '">' +
+      '<span class="school-label">학교 <em class="opt">선택</em></span>' +
+      '<p class="school-hint">학교마다 임상실습·봉사시간·핵심술기 기준이 달라, 본인 학교를 선택하면 사이트 목표가 자동으로 맞춰집니다. (선택 사항)</p>' +
+      '<div class="school-picker">' +
+        '<input type="hidden" id="' + esc(prefix) + '-school-id" data-school-id value="' + esc(sid) + '">' +
+        '<input type="hidden" id="' + esc(prefix) + '-school-name" data-school-name value="' + esc(isOther ? '' : sname) + '">' +
+        '<div class="school-selected' + (hasSel ? ' on' : '') + '" data-school-selected>' + (hasSel ? ('<b>✓ ' + esc(isOther ? (sname || '기타 (직접 입력)') : sname) + '</b><button type="button" class="school-clear" data-school-clear aria-label="학교 선택 지우기">✕</button>') : '<span>아직 선택하지 않았어요 (전국 공통 기준 적용)</span>') + '</div>' +
+        '<input id="' + esc(prefix) + '-school-search" data-school-search type="text" class="school-search" autocomplete="off" placeholder="학교 이름 검색 (예: 백석, 충북, 서울)" value="" aria-label="학교 검색" inputmode="search">' +
+        '<div class="school-results" id="' + esc(prefix) + '-school-results" data-school-results role="listbox" hidden></div>' +
+        '<input id="' + esc(prefix) + '-school-custom" data-school-custom type="text" class="school-custom" maxlength="60" autocomplete="off" placeholder="학교 이름 직접 입력 (예: 길동간호대학교)" value="' + esc(isOther ? sname : '') + '"' + (isOther ? '' : ' hidden') + ' aria-label="학교 이름 직접 입력">' +
+      '</div>' +
+    '</div>';
+  };
+  A.readSchoolPicker = function (prefix) {
+    var root = document.querySelector('[data-school-root="' + prefix + '"]');
+    if (!root) return { school_id: '', school_name: '' };
+    var idEl = root.querySelector('[data-school-id]');
+    var nameEl = root.querySelector('[data-school-name]');
+    var customEl = root.querySelector('[data-school-custom]');
+    var id = idEl ? idEl.value : '';
+    var name = nameEl ? nameEl.value : '';
+    if (id === 'other') name = customEl ? customEl.value.trim() : '';
+    else if (id) { var s = A.schoolById(id); if (s) name = s.name; }
+    else name = '';
+    return { school_id: id || '', school_name: name || '' };
+  };
+  A.setSchoolSelection = function (prefix, id, name) {
+    var root = document.querySelector('[data-school-root="' + prefix + '"]');
+    if (!root) return;
+    var idEl = root.querySelector('[data-school-id]');
+    var nameEl = root.querySelector('[data-school-name]');
+    var customEl = root.querySelector('[data-school-custom]');
+    var selEl = root.querySelector('[data-school-selected]');
+    var resEl = root.querySelector('[data-school-results]');
+    var searchEl = root.querySelector('[data-school-search]');
+    var s = id && id !== 'other' ? A.schoolById(id) : null;
+    var disp = id === 'other' ? '' : (s ? s.name : (name || ''));
+    if (idEl) idEl.value = id || '';
+    if (nameEl) nameEl.value = disp;
+    if (customEl) {
+      if (id === 'other') { customEl.hidden = false; if (name != null && name !== '') customEl.value = name; }
+      else { customEl.hidden = true; customEl.value = ''; }
+    }
+    if (selEl) {
+      if (id) selEl.innerHTML = '<b>✓ ' + esc(id === 'other' ? '기타 (직접 입력)' : disp) + '</b><button type="button" class="school-clear" data-school-clear aria-label="학교 선택 지우기">✕</button>';
+      else selEl.innerHTML = '<span>아직 선택하지 않았어요 (전국 공통 기준 적용)</span>';
+      selEl.className = 'school-selected' + (id ? ' on' : '');
+    }
+    if (resEl) { resEl.hidden = true; resEl.innerHTML = ''; }
+    if (searchEl) searchEl.value = '';
+    if (id === 'other' && customEl) { try { customEl.focus(); } catch (e) {} }
+  };
+
   A.privacyHTML = function () {
     return '<div class="pv-card" role="dialog" aria-modal="true" aria-labelledby="pv-title">' +
       '<div class="pv-head"><h2 id="pv-title">개인정보 처리방침</h2><button class="icon-btn" data-act="auth-privacy-close" aria-label="닫기">×</button></div>' +
@@ -341,11 +606,13 @@
         '<p class="pv-lead">NurseMate(Nursing Skills & OSCE Studio · 간호술·OSCE·국가시험 통합 실습, 이하 "서비스")는 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법), 제30조(개인정보 처리방침의 수립 및 공개)에 따라 아래와 같이 개인정보를 처리합니다.</p>' +
         '<h3>1. 개인정보의 처리 목적 (제15조)</h3>' +
         '<ul><li><b>필수 항목</b> — 이메일·비밀번호: 회원 식별, 로그인, 본인 확인(이메일 인증), 서비스 제공 및 계정 관리.</li>' +
-        '<li><b>선택 항목</b> — 이름(또는 닉네임), 나이, 성별, 직업 여부/소속 구분, 학교명 또는 병원명: <b>이용자들의 수요를 조사</b>하고 더 필요한 기능을 정하기 위한 통계·서비스 개선 목적으로만 이용합니다.</li></ul>' +
+        '<li><b>선택 항목</b> — 이름(또는 닉네임), 나이, 성별, 직업 여부/소속 구분, 학교명 또는 병원명, 프로필 사진(아바타): <b>이용자들의 수요를 조사</b>하고 더 필요한 기능을 정하기 위한 통계·서비스 개선 목적으로만 이용합니다.</li>' +
+        '<li><b>이수시간·봉사시간 기록</b> — 이용자가 기록한 이수시간·봉사시간 및 학교 목표 기준(이메일 등 식별 정보 제외)은 통계·서비스 개선 및 관리자 관리용으로 저장됩니다.</li></ul>' +
         '<h3>2. 처리하는 개인정보의 항목</h3>' +
         '<table class="pv-table"><thead><tr><th>구분</th><th>항목</th><th>동의</th></tr></thead><tbody>' +
         '<tr><td>필수</td><td>이메일, 비밀번호(암호화 저장), 개인정보 수집·이용 동의 여부, 동의 시각</td><td>필수 동의</td></tr>' +
-        '<tr><td>선택</td><td>이름(닉네임), 나이, 성별, 직업 여부/소속 구분(간호학과 재학 중 · 간호학과 입학 준비 고등학생 · 병원 취업(현직) · 기타), 학교명 또는 병원명</td><td>선택 동의 (미동의 가능)</td></tr>' +
+        '<tr><td>선택</td><td>이름(닉네임), 나이, 성별, 직업 여부/소속 구분(간호학과 재학 중 · 간호학과 입학 준비 고등학생 · 병원 취업(현직) · 기타), 학교명 또는 병원명, 프로필 사진(아바타)</td><td>선택 동의 (미동의 가능)</td></tr>' +
+        '<tr><td>이용 기록</td><td>이수시간·봉사시간 기록 및 학교 목표 기준(이메일 등 식별 정보 제외) — 통계·서비스 개선 및 관리자 관리용</td><td>이용자가 직접 기록한 경우</td></tr>' +
         '</tbody></table>' +
         '<p>수집 과정에서 IP 주소·접속 기록·기기 정보가 서비스 제공 및 보안을 위해 자동으로 생성될 수 있습니다. 자유 선택 항목은 <b>작성하지 않아도 회원가입과 모든 기능을 그대로 이용</b>할 수 있으며, 동의하지 않아도 어떠한 불이익도 없습니다(제22조 제3항·제4항).</p>' +
         '<h3>3. 개인정보의 보유 및 이용 기간</h3>' +
@@ -355,9 +622,9 @@
         '<h3>5. 개인정보의 제3자 제공</h3>' +
         '<p>서비스는 이용자의 개인정보를 제3자에게 판매하거나 제공하지 않습니다. 다만 법령에 따라 요구되는 경우는 예외로 합니다.</p>' +
         '<h3>6. 개인정보 처리의 위탁 및 분리 보관 (제30조)</h3>' +
-        '<p>데이터베이스 및 이메일 인증을 위해 <b>Supabase</b>(글로벌 클라우드 보안 인프라)에 처리를 위탁하며, 모든 통신은 <b>HTTPS/TLS</b>로 암호화됩니다. 프론트엔드에는 공개(anon) 키만 사용하고 관리자 전용 키(service_role)는 노출하지 않습니다.</p>' +
+        '<p>데이터베이스 및 이메일 인증, 프로필 사진 보관을 위해 <b>Supabase</b>(글로벌 클라우드 보안 인프라)에 처리를 위탁하며, 모든 통신은 <b>HTTPS/TLS</b>로 암호화됩니다. 프론트엔드에는 공개(anon) 키만 사용하고 관리자 전용 키(service_role)는 노출하지 않습니다. 프로필 사진은 <b>Supabase Storage</b>의 본인 계정 전용 폴더에 저장되며 본인만 업로드·수정·삭제할 수 있습니다.</p>' +
         '<table class="pv-table"><thead><tr><th>구분</th><th>무엇을 관리하나요</th><th>누가 · 어떻게 관리하나요</th></tr></thead><tbody>' +
-        '<tr><td><b>사이트 관리자 직접 관리</b></td><td>이용자가 <b>선택 동의</b>하여 입력한 수요조사 항목만 — 이름(닉네임), 나이, 성별, 직업 여부/소속 구분, 학교명 또는 병원명</td><td>사이트 관리자가 <b>관리자 계정 인증을 거친 관리자 전용 대시보드</b>에서 수요조사·서비스 개선 목적으로만 직접 관리합니다. 이메일과 비밀번호는 이 화면에 전달되지 않습니다.</td></tr>' +
+        '<tr><td><b>사이트 관리자 직접 관리</b></td><td>이용자가 <b>선택 동의</b>하여 입력한 수요조사 항목만 — 이름(닉네임), 나이, 성별, 직업 여부/소속 구분, 학교명 또는 병원명 — 과 <b>이수시간·봉사시간 기록 및 학교 목표 기준(이메일 등 식별 정보 제외)</b></td><td>사이트 관리자가 <b>관리자 계정 인증을 거친 관리자 전용 대시보드</b>에서 수요조사·서비스 개선·통계 관리 목적으로만 직접 관리합니다. 이메일·비밀번호·프로필 사진은 이 화면에 전달되지 않습니다.</td></tr>' +
         '<tr><td><b>서버 보안 업체 분리 관리</b></td><td>이메일, 암호화된 비밀번호 등 계정 인증 정보</td><td><b>Supabase Auth</b>(글로벌 클라우드 보안 인프라)에서 <b>전송 구간 암호화(HTTPS/TLS)</b>, <b>비밀번호 단방향 해시</b>(원문 복원 불가), <b>행 단위 접근 제어(RLS)</b>로 분리 보관·관리합니다. 관리자 화면으로 이관되지 않으며 <b>비밀번호 원문은 운영자와 관리자를 포함해 누구도 열람할 수 없습니다.</b></td></tr>' +
         '</tbody></table>' +
         '<h3>7. 정보주체의 권리·의무 및 행사 방법</h3>' +
@@ -365,9 +632,9 @@
         '<h3>8. 동의를 거부할 권리</h3>' +
         '<p>필수 항목의 동의를 거부할 수 있으나 이 경우 회원가입이 제한됩니다. <b>선택 항목은 동의를 거부하거나 입력하지 않아도 회원가입 및 모든 기능 이용에 아무런 제한이 없습니다.</b></p>' +
         '<h3>9. 안전성 확보 조치</h3>' +
-        '<p>개인정보는 데이터베이스 행 수준 보안(RLS)으로 본인만 접근하도록 제한하고, 비밀번호는 단방향 해시로 저장하며, 이메일 인증을 거친 이용자만 로그인할 수 있습니다. 관리자도 <b>관리자 계정(she68132@gmail.com)으로 인증된 경우에만</b> 수요조사 항목을 볼 수 있고, 그 통계에는 <b>이메일 등 민감 정보가 전혀 포함되지 않습니다.</b></p>' +
+        '<p>개인정보는 데이터베이스 행 수준 보안(RLS)으로 본인만 접근하도록 제한하고, 비밀번호는 단방향 해시로 저장하며, 이메일 인증을 거친 이용자만 로그인할 수 있습니다. 관리자도 <b>관리자 계정으로 인증된 경우에만</b> 수요조사 항목과 이수시간 통계를 볼 수 있고, 그 통계에는 <b>이메일 등 민감 정보가 전혀 포함되지 않습니다.</b></p>' +
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
-        '<p>운영: NurseMate · 문의: she68132@gmail.com</p>' +
+        '<p>운영: NurseMate</p>' +
         '<h3>11. 처리방침의 변경</h3>' +
         '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일.</p>' +
         '<p class="small muted">근거 법령: 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법 — 필수/선택 분리), 제30조(개인정보 처리방침).</p>' +
@@ -423,11 +690,13 @@
         html += '<form class="gate-form" id="gate-login-form" novalidate>' +
           '<label class="gate-field"><span>이메일</span><input id="gate-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="example@email.com" value="' + esc(ui.lastEmail || '') + '" required></label>' +
           '<label class="gate-field"><span>비밀번호</span><input id="gate-password" name="password" type="password" autocomplete="current-password" placeholder="8자 이상" required></label>' +
+          '<label class="gate-check gate-autologin"><input type="checkbox" id="gate-autologin"' + (ui.autoLogin !== false ? ' checked' : '') + '><span><b>자동 로그인 (로그인 상태 유지)</b></span></label>' +
           '<button class="btn primary block gate-submit" type="submit" id="gate-login-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '로그인 중…' : '로그인') + '</button>' +
           '<p class="gate-small">계정이 없나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="signup">회원가입</button></p>' +
           '<button type="button" class="link-btn gate-resend" data-act="auth-resend" data-email="' + esc(ui.lastEmail || '') + '">인증 메일을 못 받았나요? 다시 보내기</button>' +
         '</form>';
       } else {
+        var curSchool = { id: dft.schoolId || '', name: dft.schoolName || '' };
         html += '<form class="gate-form" id="gate-signup-form" novalidate>' +
           '<label class="gate-field"><span>이메일 <em class="req">필수</em></span><input id="gate-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="example@email.com" value="' + esc(dft.email || '') + '" required></label>' +
           '<label class="gate-field"><span>비밀번호 <em class="req">필수</em></span><input id="gate-password" name="password" type="password" autocomplete="new-password" placeholder="8자 이상" minlength="8" required></label>' +
@@ -437,15 +706,16 @@
           '<fieldset class="gate-optional">' +
             '<legend>선택 정보 <span>— 전부 선택 사항이에요</span></legend>' +
             '<p class="gate-opt-note">아래 항목은 <b>이용자 수요조사</b>를 위한 선택 사항이에요. <b>하나도 쓰지 않아도 회원가입과 모든 기능 이용에 아무런 문제가 없어요.</b></p>' +
-            '<label class="gate-check"><input type="checkbox" id="gate-consent-optional"' + (dft.optional ? ' checked' : '') + '><span><b>[선택]</b> 이름(닉네임)·나이·성별·직업 여부(소속)·학교명 또는 병원명의 수집·이용(수요조사 및 서비스 개선)에 동의합니다. 동의하지 않아도 가입할 수 있어요.</span></label>' +
+            '<label class="gate-check"><input type="checkbox" id="gate-consent-optional"' + (dft.optional ? ' checked' : '') + '><span><b>[선택]</b> 이름(닉네임)·나이·성별·직업 여부(소속)·학교명(또는 병원명)의 수집·이용(수요조사 및 서비스 개선)에 동의합니다. 동의하지 않아도 가입할 수 있어요.</span></label>' +
             '<div class="gate-opt-grid">' +
-              '<label class="gate-field"><span>이름 또는 닉네임 <em class="opt">선택</em></span><input id="gate-name" name="display_name" type="text" maxlength="30" placeholder="예: 태경 / 간호준비생" autocomplete="nickname" value="' + esc(dft.name || '') + '"></label>' +
+              '<label class="gate-field"><span>이름 또는 닉네임 <em class="opt">선택</em></span><input id="gate-name" name="display_name" type="text" maxlength="30" placeholder="예: 홍길동" autocomplete="off" value="' + esc(dft.name || '') + '"></label>' +
               '<label class="gate-field"><span>나이 <em class="opt">선택</em></span><input id="gate-age" name="age" type="number" inputmode="numeric" min="1" max="120" placeholder="예: 18" autocomplete="off" value="' + esc(dft.ageRaw || '') + '"></label>' +
               '<label class="gate-field"><span>성별 <em class="opt">선택</em></span><select id="gate-gender" name="gender"><option value="">선택 안 함</option><option value="female"' + sel('female', dft.gender) + '>여성</option><option value="male"' + sel('male', dft.gender) + '>남성</option></select></label>' +
               '<label class="gate-field"><span>직업 여부 · 소속 구분 <em class="opt">선택</em></span><select id="gate-affiliation" name="affiliation_type">' +
                 AFF.map(function (x) { return '<option value="' + x[0] + '"' + sel(x[0], dft.aff) + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
-              '<label class="gate-field gate-full"><span>학교명 또는 병원명 <em class="opt">선택</em></span><input id="gate-org" name="organization_name" type="text" maxlength="60" placeholder="예: OO고등학교 / OO대학교 간호학과 / OO병원" autocomplete="organization" value="' + esc(dft.org || '') + '"></label>' +
+              A.schoolPickerHTML('gate', curSchool) +
             '</div>' +
+            '<p class="gate-opt-note">병원에 다니는 분은 소속 병원을 <b>기타 (직접 입력)</b>으로 적어 주세요.</p>' +
           '</fieldset>' +
           '<button class="btn primary block gate-submit" type="submit" id="gate-signup-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '가입하는 중…' : '회원가입') + '</button>' +
           '<p class="gate-small">이미 계정이 있나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="login">로그인</button></p>' +
@@ -470,14 +740,15 @@
     var pass2 = g('gate-password2');
     var required = c('gate-consent-required');
     var optional = c('gate-consent-optional');
-    A.ui.draft = { email: email, name: g('gate-name'), ageRaw: g('gate-age'), gender: g('gate-gender'), aff: g('gate-affiliation'), org: g('gate-org'), required: required, optional: optional };
+    var sp = A.readSchoolPicker('gate');
+    A.ui.draft = { email: email, name: g('gate-name'), ageRaw: g('gate-age'), gender: g('gate-gender'), aff: g('gate-affiliation'), schoolId: sp.school_id, schoolName: sp.school_name, required: required, optional: optional };
     if (!email || !/^\S+@\S+\.\S+$/.test(email)) return { ok: false, error: '올바른 이메일 주소를 입력해 주세요.' };
     if (pass.length < 8) return { ok: false, error: '비밀번호는 8자 이상으로 정해 주세요.' };
     if (pass !== pass2) return { ok: false, error: '비밀번호와 비밀번호 확인이 서로 달라요.' };
     if (!required) return { ok: false, error: '[필수] 개인정보 수집·이용에 동의해 주세요. (필수 항목 동의 없이는 가입할 수 없어요)' };
     var meta = {};
     if (optional) {
-      var name = g('gate-name').trim(); var ageRaw = g('gate-age').trim(); var gender = g('gate-gender'); var aff = g('gate-affiliation'); var org = g('gate-org').trim();
+      var name = g('gate-name').trim(); var ageRaw = g('gate-age').trim(); var gender = g('gate-gender'); var aff = g('gate-affiliation');
       var age = ageRaw ? parseInt(ageRaw, 10) : null;
       if (ageRaw && (!Number.isFinite(age) || age < 1 || age > 120)) return { ok: false, error: '나이는 1~120 사이 숫자로 입력하거나 비워 주세요.' };
       meta = { survey_consent: true };
@@ -485,29 +756,56 @@
       if (age) meta.age = age;
       if (gender) meta.gender = gender;
       if (aff) meta.affiliation_type = aff;
-      if (org) meta.organization_name = org;
+      if (sp.school_id) {
+        meta.school_id = sp.school_id;
+        if (sp.school_name) { meta.school_name = sp.school_name; meta.organization_name = sp.school_name; }
+      }
     } else {
       meta = { survey_consent: false };
     }
     return { ok: true, email: email, password: pass, meta: meta };
   };
 
+  function avatarInner(p) {
+    p = p || {};
+    if (p.avatar_url) return '<img src="' + esc(p.avatar_url) + '" alt="프로필 사진" width="64" height="64">';
+    var nm = String(p.display_name || '').trim();
+    return '<span aria-hidden="true">' + esc(nm ? nm.slice(0, 1) : '간') + '</span>';
+  }
+  A.avatarInner = avatarInner;
+  A.avatarHTML = function (size) {
+    var p = A.profile || {};
+    return '<span class="avatar avatar-' + (size || 'md') + (p.avatar_url ? ' has-img' : '') + '" data-avatar>' + avatarInner(p) + '</span>';
+  };
+
   A.renderAccount = function () {
     var s = A.session || {}; var u = s.user || {};
     var p = A.profile || {};
+    var av = !!p.avatar_url;
+    var schoolTxt = A.schoolLabel(p);
     return '<section class="card account-card" id="account-card">' +
-      '<div class="hd"><h3>내 계정</h3><span class="tag ok">이용 중</span></div>' +
-      '<p class="acc-email">' + esc(u.email || '') + '</p>' +
+      '<div class="acc-top">' +
+        '<div class="acc-avatar" id="account-avatar">' + avatarInner(p) + '</div>' +
+        '<div class="acc-top-tx"><div class="hd"><h3>내 계정</h3><span class="tag ok">이용 중</span></div>' +
+        '<p class="acc-email">' + esc(u.email || '') + '</p></div>' +
+      '</div>' +
+      '<div class="acc-avatar-row">' +
+        '<label class="btn sm acc-avatar-btn' + (A.ui.avatarBusy ? ' disabled' : '') + '">' + (av ? '프로필 사진 변경' : '프로필 사진 올리기') + '<input type="file" id="avatar-file" accept="image/*" data-avatar-input hidden' + (A.ui.avatarBusy ? ' disabled' : '') + '></label>' +
+        (av ? '<button class="btn sm ghost" data-act="avatar-delete" id="avatar-delete-btn"' + (A.ui.avatarBusy ? ' disabled' : '') + '>사진 삭제</button>' : '') +
+      '</div>' +
+      (A.ui.avatarBusy ? '<p class="acc-avatar-msg" id="avatar-msg">사진을 처리하는 중…</p>' : '') +
+      (A.ui.avatarMsg ? '<p class="acc-avatar-msg ok" id="avatar-msg" role="status">' + esc(A.ui.avatarMsg) + '</p>' : '') +
+      (A.ui.avatarErr ? '<p class="acc-avatar-msg err" id="avatar-err" role="alert">' + esc(A.ui.avatarErr) + '</p>' : '') +
       '<dl class="acc-list">' +
         '<div><dt>이름</dt><dd>' + esc(p.display_name || '미입력 (선택)') + '</dd></div>' +
         '<div><dt>나이</dt><dd>' + (p.age ? esc(p.age) + '세' : '미입력 (선택)') + '</dd></div>' +
         '<div><dt>성별</dt><dd>' + A.genderLabel(p.gender) + '</dd></div>' +
         '<div><dt>소속 · 직업</dt><dd>' + esc(A.affLabel(p.affiliation_type)) + '</dd></div>' +
-        '<div><dt>학교 · 병원</dt><dd>' + esc(p.organization_name || '미입력 (선택)') + '</dd></div>' +
+        '<div><dt>학교 · 병원</dt><dd id="acc-school">' + esc(schoolTxt || '미입력 (선택)') + '</dd></div>' +
         '<div><dt>수요조사 동의</dt><dd>' + (p.survey_consent ? '동의함' : '동의 안 함 (학습에는 제한 없음)') + '</dd></div>' +
       '</dl>' +
-      '<div class="acc-actions"><button class="btn sm" data-act="account-edit" id="account-edit-btn">선택 정보 수정</button><button class="btn sm ghost" data-act="auth-logout" id="auth-logout-btn">로그아웃</button><button class="btn sm danger" data-act="account-delete" id="account-delete-btn">회원 탈퇴</button></div>' +
-      '<p class="small muted acc-note">회원 탈퇴 시 계정과 저장된 학습 기록·프로필이 즉시 삭제됩니다.</p>' +
+      '<div class="acc-actions"><button class="btn sm" data-act="account-edit" id="account-edit-btn">내 정보 수정</button><a class="btn sm" href="#/hours" id="acc-hours-link">이수시간 · 기준</a><button class="btn sm ghost" data-act="auth-logout" id="auth-logout-btn">로그아웃</button><button class="btn sm danger" data-act="account-delete" id="account-delete-btn">회원 탈퇴</button></div>' +
+      '<p class="small muted acc-note">회원 탈퇴 시 계정과 저장된 학습 기록·프로필·프로필 사진이 즉시 삭제됩니다.</p>' +
     '</section>';
   };
 
@@ -516,16 +814,16 @@
     var p = A.profile || {};
     if (modal === 'edit') {
       return '<div class="pv-backdrop" data-act="account-modal-backdrop"><div class="pv-card" role="dialog" aria-modal="true" aria-labelledby="acc-edit-title">' +
-        '<div class="pv-head"><h2 id="acc-edit-title">선택 정보 수정</h2><button class="icon-btn" data-act="account-modal-close" aria-label="닫기">×</button></div>' +
-        '<div class="pv-body"><p class="small muted">선택 항목은 비워 두어도 됩니다. 저장하면 수요조사에 반영돼요.</p>' +
+        '<div class="pv-head"><h2 id="acc-edit-title">내 정보 수정</h2><button class="icon-btn" data-act="account-modal-close" aria-label="닫기">×</button></div>' +
+        '<div class="pv-body"><p class="small muted">선택 항목은 비워 두어도 됩니다. 저장하면 수요조사와 사이트 목표 기준에 반영돼요.</p>' +
         '<div class="gate-opt-grid">' +
-        '<label class="gate-field"><span>이름 또는 닉네임</span><input id="acc-edit-name" type="text" maxlength="30" value="' + esc(p.display_name || '') + '"></label>' +
+        '<label class="gate-field"><span>이름 또는 닉네임</span><input id="acc-edit-name" type="text" maxlength="30" placeholder="예: 홍길동" autocomplete="off" value="' + esc(p.display_name || '') + '"></label>' +
         '<label class="gate-field"><span>나이</span><input id="acc-edit-age" type="number" min="1" max="120" value="' + esc(p.age || '') + '"></label>' +
         '<label class="gate-field"><span>성별</span><select id="acc-edit-gender"><option value="">선택 안 함</option><option value="female"' + (p.gender === 'female' ? ' selected' : '') + '>여성</option><option value="male"' + (p.gender === 'male' ? ' selected' : '') + '>남성</option></select></label>' +
         '<label class="gate-field"><span>직업 여부 · 소속 구분</span><select id="acc-edit-aff">' + AFF.map(function (x) { return '<option value="' + x[0] + '"' + ((p.affiliation_type || '') === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
-        '<label class="gate-field gate-full"><span>학교명 또는 병원명</span><input id="acc-edit-org" type="text" maxlength="60" value="' + esc(p.organization_name || '') + '"></label>' +
+        A.schoolPickerHTML('acc', { id: p.school_id || '', name: (p.school_id === 'other' ? (p.school_name || '') : (p.school_id ? A.schoolLabel(p) : '')) }) +
         '</div></div>' +
-        '<div class="pv-foot"><button class="btn primary block" data-act="account-edit-save">저장</button><button class="btn ghost block" data-act="account-modal-close">취소</button></div>' +
+        '<div class="pv-foot"><button class="btn primary block" data-act="account-edit-save" id="account-edit-save">저장</button><button class="btn ghost block" data-act="account-modal-close">취소</button></div>' +
       '</div></div>';
     }
     if (modal === 'delete') {

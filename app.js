@@ -14,6 +14,87 @@
   var ART = window.NS_ART || {};
   var LPN = window.NS_LPN || null;
   var AUTH = window.NS_AUTH || null;
+  var SCHOOLS = Array.isArray(window.NS_SCHOOLS) ? window.NS_SCHOOLS : [];
+  var DEFAULT_TARGETS = { clinical: 1000, volunteer: 40, coreSkillPass: 80 };
+  var CLINICAL_AREAS = ['성인', '여성', '아동', '정신', '지역사회', '간호관리', '노인', '기본'];
+  var LPN_KINDS = [['theory', '이론'], ['hospital', '병원급 실습'], ['practice', '일반 실습']];
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function currentProfile() { return (AUTH && AUTH.profileData && AUTH.profileData()) || {}; }
+  function schoolObj() {
+    var p = currentProfile();
+    if (!p.school_id || p.school_id === 'other') return null;
+    for (var i = 0; i < SCHOOLS.length; i++) if (SCHOOLS[i].id === p.school_id) return SCHOOLS[i];
+    return null;
+  }
+  function parseCoreRule(rule) {
+    if (!rule) return null;
+    var m = String(rule).match(/(\d{2,3})\s*점/);
+    return m ? parseInt(m[1], 10) : null;
+  }
+  function schoolDefaults() {
+    var s = schoolObj();
+    return {
+      clinical: (s && typeof s.clinicalHours === 'number') ? s.clinicalHours : DEFAULT_TARGETS.clinical,
+      volunteer: (s && typeof s.volunteerHours === 'number') ? s.volunteerHours : DEFAULT_TARGETS.volunteer,
+      coreSkillPass: parseCoreRule(s && s.coreSkillRule) || DEFAULT_TARGETS.coreSkillPass,
+      school: s
+    };
+  }
+  function readCriteria() {
+    var c = store.get('nursing.criteria', null);
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
+    var out = {};
+    if (typeof c.clinicalTarget === 'number' && c.clinicalTarget > 0) out.clinicalTarget = c.clinicalTarget;
+    if (typeof c.volunteerTarget === 'number' && c.volunteerTarget > 0) out.volunteerTarget = c.volunteerTarget;
+    if (typeof c.coreSkillPass === 'number' && c.coreSkillPass > 0) out.coreSkillPass = c.coreSkillPass;
+    if (!Object.keys(out).length) return null;
+    out.updatedAt = c.updatedAt || 0;
+    return out;
+  }
+  function effectiveTargets() {
+    var d = schoolDefaults(); var c = readCriteria() || {};
+    var custom = (typeof c.clinicalTarget === 'number' || typeof c.volunteerTarget === 'number' || typeof c.coreSkillPass === 'number');
+    return {
+      clinical: typeof c.clinicalTarget === 'number' ? c.clinicalTarget : d.clinical,
+      volunteer: typeof c.volunteerTarget === 'number' ? c.volunteerTarget : d.volunteer,
+      coreSkillPass: typeof c.coreSkillPass === 'number' ? c.coreSkillPass : d.coreSkillPass,
+      source: custom ? 'custom' : (d.school ? 'school' : 'default'),
+      school: d.school
+    };
+  }
+  function syncNursingTargets() {
+    if (!AUTH || !AUTH.isAuthed || !AUTH.isAuthed()) return;
+    var t = effectiveTargets(); var p = currentProfile();
+    var cur = store.get('nursing.targets', null) || {};
+    var sname = AUTH.schoolLabel ? AUTH.schoolLabel(p) : '';
+    var next = { clinicalTarget: t.clinical, volunteerTarget: t.volunteer, coreSkillPass: t.coreSkillPass, source: t.source, schoolId: p.school_id || '', schoolName: sname, updatedAt: cur.updatedAt || 0 };
+    if (cur.clinicalTarget !== next.clinicalTarget || cur.volunteerTarget !== next.volunteerTarget || cur.coreSkillPass !== next.coreSkillPass || cur.source !== next.source || cur.schoolId !== next.schoolId || cur.schoolName !== next.schoolName) {
+      next.updatedAt = Date.now();
+      store.set('nursing.targets', next);
+      if (AUTH) AUTH.scheduleSync();
+    }
+  }
+  function allEntriesRaw(key) { var arr = store.get(key, []); return Array.isArray(arr) ? arr : []; }
+  function readEntries(key) { return allEntriesRaw(key).filter(function (e) { return e && typeof e === 'object' && !e.del; }); }
+  function addEntry(key, entry) {
+    var arr = allEntriesRaw(key);
+    entry.id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    entry.at = Date.now(); entry.upd = Date.now();
+    arr.push(entry);
+    store.set(key, arr.slice(-400));
+    if (AUTH) AUTH.scheduleSync();
+  }
+  function deleteEntry(key, id) {
+    var arr = allEntriesRaw(key);
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id) { arr[i].del = true; arr[i].delAt = Date.now(); arr[i].upd = Date.now(); break; }
+    store.set(key, arr.slice(-400));
+    if (AUTH) AUTH.scheduleSync();
+  }
+  function sumHours(list) { return Math.round(list.reduce(function (n, e) { return n + (parseFloat(e.hours) || 0); }, 0) * 10) / 10; }
+  function fmtHours(n) { var v = Math.round((+n || 0) * 10) / 10; return (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(1)) + 'h'; }
+  function sortedEntries(key) {
+    return readEntries(key).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || ((b.at || 0) - (a.at || 0)); });
+  }
 
   /* ───────── v5.0 멀티 디바이스 감지 (phone | fold | tablet | desktop) ───────── */
   // 600px 미만: 스마트폰 / 600~839px: 아이폰 듀오·폴더블 펼침·듀얼스크린 / 840~1199px: 태블릿 / 1200px 이상: PC
@@ -136,7 +217,9 @@
     memoEdit: null,
     lpnTab: (function () { try { return sessionStorage.getItem('ns.lpnTab') || 'guide'; } catch (e) { return 'guide'; } })(),
     lpnSubject: (function () { try { return sessionStorage.getItem('ns.lpnSubject') || 'basic'; } catch (e) { return 'basic'; } })(),
-    accountModal: null
+    accountModal: null,
+    hoursMsg: '',
+    hoursErr: ''
   };
   var lpnSess = { practice: null, mock: null, msg: '' };
   var quiz = null;   // { id, blocks, bi, answer, pool, graded, results }
@@ -167,6 +250,7 @@
     if (p[0] === 'record') return { view: 'record' };
     if (p[0] === 'osce') return { view: 'osce' };
     if (p[0] === 'lpn') return { view: 'lpn' };
+    if (p[0] === 'hours') return { view: 'hours' };
     return { view: 'home' };
   }
 
@@ -225,6 +309,7 @@
     else if (r.view === 'record') app.innerHTML = recordHTML();
     else if (r.view === 'osce') app.innerHTML = osceViewHTML();
     else if (r.view === 'lpn') app.innerHTML = lpnViewHTML();
+    else if (r.view === 'hours') app.innerHTML = hoursViewHTML();
     else app.innerHTML = skillHTML(r);
 
     document.documentElement.dataset.view = r.view;
@@ -321,12 +406,18 @@
   function homeHTML() {
     var hs = homeStats();
     var filters = [['all', '전체'], ['fav', '★ 즐겨찾기'], ['하', '난이도 하'], ['중', '난이도 중'], ['상', '난이도 상']];
+    var prof = currentProfile();
+    var uname = (prof.display_name || '').trim() || '학습자';
+    var tgt = effectiveTargets();
+    var sname = (AUTH && AUTH.schoolLabel) ? AUTH.schoolLabel(prof) : '';
+    var hoursSub = (sname ? sname + ' · ' : '전국 공통 · ') + '임상 ' + tgt.clinical + 'h · 봉사 ' + tgt.volunteer + 'h · 핵심술기 ' + tgt.coreSkillPass + '점';
     var html = '' +
       topNavHTML('skills') +
       '<div class="page home">' +
         '<div class="home-mode">' + modeSwitchHTML('skills') + '</div>' +
         '<header class="top home-head">' +
           '<div class="home-brand"><h1>NurseMate</h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
+          (AUTH ? '<a class="home-user" href="#/record" id="home-user" aria-label="내 계정">' + AUTH.avatarHTML('sm') + '<span class="hu-name">' + esc(uname) + '</span></a>' : '') +
         '</header>' +
         '<section class="hero-card" aria-label="오늘의 연습">' +
           '<div class="hero-txt">' +
@@ -338,6 +429,7 @@
           '<span class="hero-art"><img class="hero-img" src="assets/hero.webp" alt="환자를 돌보는 간호사 일러스트" width="960" height="540" loading="eager"></span>' +
         '</section>' +
         '<a class="lpn-entry" href="#/lpn" id="lpn-entry"><span class="lpn-entry-ic" aria-hidden="true">🩺</span><span class="lpn-entry-tx"><b>간호조무사 국가시험 준비</b><span>시험 가이드 · 이수시간 트래커 · 105문항 실전 모의고사</span></span><span class="lpn-entry-go" aria-hidden="true">→</span></a>' +
+        '<a class="lpn-entry hours-entry" href="#/hours" id="hours-entry"><span class="lpn-entry-ic" aria-hidden="true">🎓</span><span class="lpn-entry-tx"><b>간호학과 이수시간 · 졸업기준</b><span id="hours-entry-sub">' + esc(hoursSub) + '</span></span><span class="lpn-entry-go" aria-hidden="true">→</span></a>' +
         '<div class="search-row">' +
           '<label class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
             '<input id="skill-search" type="search" inputmode="search" placeholder="술기 이름 검색 (예: 도뇨, 투약, 흡인)" value="' + esc(ui.q) + '" aria-label="술기 검색">' +
@@ -1663,12 +1755,165 @@
     if (!s || s === 'all') return Object.keys(w).length;
     return Object.keys(w).filter(function (k) { return w[k].s === s; }).length;
   }
+  /* ───────── v6.0 ⑥ 간호학과 이수시간 · 졸업기준 · 봉사시간 트래커 (#/hours) ───────── */
+  function hoursSchoolHTML() {
+    var p = currentProfile();
+    var s = schoolObj();
+    var t = effectiveTargets();
+    var curId = p.school_id || '';
+    var curName = p.school_id === 'other' ? (p.school_name || '') : (s ? s.name : '');
+    var crit = readCriteria();
+    var note;
+    if (s) {
+      note = '공식 기준: 임상실습 ' + (s.clinicalHours != null ? s.clinicalHours + 'h' : '미확인 → 전국 공통 1,000h') + ' · 봉사 ' + (s.volunteerHours != null ? s.volunteerHours + 'h' : '미확인 → 전국 공통 40h') + (s.coreSkillRule ? ' · 핵심술기: ' + s.coreSkillRule : '');
+    } else if (p.school_id === 'other') {
+      note = '기타(직접 입력) 학교: ' + (p.school_name || '이름 미입력') + ' — 아래 목표 기준을 직접 입력해 저장할 수 있어요.';
+    } else {
+      note = '학교 미선택 — 전국 공통 기준(임상실습 1,000h · 봉사 40h · 핵심술기 80점)을 적용 중이에요.';
+    }
+    var srcLabel = t.source === 'custom' ? '직접 설정 기준' : (t.source === 'school' ? '학교 기준 적용' : '전국 공통 기준');
+    var schoolNow = s ? s.name : (p.school_id === 'other' ? (p.school_name || '기타 (직접 입력)') : '학교 미선택');
+    return '<section class="card hours-card" id="hours-school-card">' +
+      '<div class="hd"><h3>🏫 우리 학교 기준</h3><span class="tag ' + (t.source === 'custom' ? 'warn' : 'key') + '" id="hours-target-source">' + srcLabel + '</span></div>' +
+      '<p class="hours-school-now" id="hours-school-name">' + esc(schoolNow) + '</p>' +
+      '<p class="lpn-lead" id="hours-school-note">' + esc(note) + '</p>' +
+      (AUTH && AUTH.schoolPickerHTML ? AUTH.schoolPickerHTML('hours', { id: curId, name: curName }) : '') +
+      '<div class="hours-school-actions">' +
+        '<button class="btn primary sm" data-act="hours-school-save" id="hours-school-save">이 학교로 저장</button>' +
+        (s && s.sourceUrl ? '<a class="btn sm" href="' + esc(s.sourceUrl) + '" target="_blank" rel="noopener" id="hours-school-source">학교 기준 출처</a>' : '') +
+      '</div>' +
+      (s ? '<div class="hours-targets">' +
+        '<div><span class="k">임상실습 목표</span><b>' + esc(fmtHours(t.clinical)) + '</b></div>' +
+        '<div><span class="k">봉사시간 목표</span><b>' + esc(fmtHours(t.volunteer)) + '</b></div>' +
+        '<div><span class="k">핵심술기 기준</span><b>' + esc(t.coreSkillPass) + '점</b></div>' +
+      '</div>' : '') +
+      (s && s.gradExamRule ? '<details class="hours-grad"><summary>졸업 · 인증 기준 자세히 보기</summary><div class="body"><p>' + esc(s.gradExamRule) + '</p>' + (s.totalCredits ? '<p class="small muted">졸업학점: ' + esc(s.totalCredits) + '학점</p>' : '') + '<p class="small muted">근거: ' + esc(s.sourceYear || '') + '</p></div></details>' : '') +
+      '<div class="hours-criteria" id="hours-criteria">' +
+        '<h4 class="lpn-sub">✏️ 내 목표 기준 직접 입력</h4>' +
+        '<p class="small muted">기타(직접 입력) 학교이거나 학교별 기준과 다르게 설정하고 싶다면 아래 목표를 직접 적어 저장하세요.</p>' +
+        '<div class="criteria-grid">' +
+          '<label class="gate-field"><span>임상실습 목표 (시간)</span><input id="crit-clinical" type="number" inputmode="decimal" min="1" max="5000" step="1" value="' + esc(t.clinical) + '"></label>' +
+          '<label class="gate-field"><span>봉사시간 목표 (시간)</span><input id="crit-volunteer" type="number" inputmode="decimal" min="1" max="2000" step="1" value="' + esc(t.volunteer) + '"></label>' +
+          '<label class="gate-field"><span>핵심술기 합격 기준 (점)</span><input id="crit-core" type="number" inputmode="numeric" min="1" max="100" step="1" value="' + esc(t.coreSkillPass) + '"></label>' +
+        '</div>' +
+        '<div class="lpn-actions"><button class="btn sm primary" data-act="hours-criteria-save" id="hours-criteria-save">기준 저장</button>' +
+          (crit ? '<button class="btn sm ghost" data-act="hours-criteria-reset" id="hours-criteria-reset">학교 · 공통 기준으로 되돌리기</button>' : '') + '</div>' +
+        '<p class="small muted" id="hours-criteria-note">' + (crit ? '지금은 직접 입력한 기준을 적용 중이에요.' : '지금은 ' + (t.source === 'school' ? '선택한 학교의 기준' : '전국 공통 기준') + '을 적용 중이에요.') + '</p>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function clinicalTrackerHTML() {
+    var entries = sortedEntries('nursing.clinical');
+    var t = effectiveTargets();
+    var total = sumHours(entries);
+    var byArea = {}; CLINICAL_AREAS.forEach(function (a) { byArea[a] = 0; });
+    entries.forEach(function (e) { var a = e.area || '기본'; byArea[a] = (byArea[a] || 0) + (parseFloat(e.hours) || 0); });
+    var areaChips = CLINICAL_AREAS.map(function (a) {
+      var v = Math.round((byArea[a] || 0) * 10) / 10;
+      return '<span class="area-chip' + (v > 0 ? ' on' : '') + '">' + esc(a) + ' <b>' + esc(fmtHours(v)) + '</b></span>';
+    }).join('');
+    var list = entries.length ? entries.map(function (e) {
+      return trackEntryRow({ id: e.id, date: e.date, tag: e.area || '기본', hours: e.hours, main: e.org || '', memo: e.memo || '', delAct: 'hours-del-clinical' });
+    }).join('') : '<p class="track-empty small muted">아직 임상실습 기록이 없어요. 날짜 · 실습 영역 · 기관명 · 시간을 기록하면 자동으로 합산됩니다.</p>';
+    return '<section class="card hours-card" id="clinical-tracker">' +
+      '<div class="hd"><h3>🏥 임상실습 시간 트래커</h3><span class="tag key" id="clinical-tag">' + esc(fmtHours(total)) + ' / ' + esc(fmtHours(t.clinical)) + '</span></div>' +
+      '<div class="hour-list">' + hourGaugeHTML('clinical', '임상실습 누계', total, t.clinical, '목표: ' + esc(fmtHours(t.clinical)) + ' (' + (t.source === 'custom' ? '직접 설정' : t.source === 'school' ? '학교 기준' : '전국 공통') + ')') + '</div>' +
+      '<div class="area-chips" aria-label="실습 영역별 시간">' + areaChips + '</div>' +
+      '<div class="track-add" id="clinical-form">' +
+        '<h4 class="lpn-sub">➕ 임상실습 기록 추가</h4>' +
+        '<div class="track-add-grid">' +
+          '<label class="gate-field"><span>날짜</span><input id="clinical-date" type="date" value="' + todayStr() + '" aria-label="임상실습 날짜"></label>' +
+          '<label class="gate-field"><span>실습 영역</span><select id="clinical-area" aria-label="실습 영역">' + CLINICAL_AREAS.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="gate-field"><span>기관명</span><input id="clinical-org" type="text" maxlength="60" placeholder="예: 길동대학교병원" aria-label="실습 기관명"></label>' +
+          '<label class="gate-field"><span>시간 (h)</span><input id="clinical-hours" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" placeholder="예: 6.5" aria-label="임상실습 시간"></label>' +
+          '<label class="gate-field track-memo"><span>메모 (선택)</span><input id="clinical-memo" type="text" maxlength="60" placeholder="예: 내과 병동 오전 실습" aria-label="임상실습 메모"></label>' +
+        '</div>' +
+        '<button class="btn primary block sm" data-act="hours-add-clinical" id="hours-add-clinical">+ 임상실습 기록 추가</button>' +
+      '</div>' +
+      '<div class="track-list" id="clinical-list">' + list + '</div>' +
+    '</section>';
+  }
+
+  function volunteerTrackerHTML() {
+    var entries = sortedEntries('nursing.volunteer');
+    var t = effectiveTargets();
+    var total = sumHours(entries);
+    var list = entries.length ? entries.map(function (e) {
+      return trackEntryRow({ id: e.id, date: e.date, tag: '봉사', hours: e.hours, main: e.org || '', memo: e.memo || '', delAct: 'hours-del-volunteer' });
+    }).join('') : '<p class="track-empty small muted">아직 봉사시간 기록이 없어요. 날짜 · 봉사기관/내용 · 시간을 기록하면 자동으로 합산됩니다.</p>';
+    return '<section class="card hours-card" id="volunteer-tracker">' +
+      '<div class="hd"><h3>🤲 봉사시간 트래커</h3><span class="tag key" id="volunteer-tag">' + esc(fmtHours(total)) + ' / ' + esc(fmtHours(t.volunteer)) + '</span></div>' +
+      '<div class="hour-list">' + hourGaugeHTML('volunteer', '봉사시간 누계', total, t.volunteer, '목표: ' + esc(fmtHours(t.volunteer)) + ' (' + (t.source === 'custom' ? '직접 설정' : t.source === 'school' ? '학교 기준' : '전국 공통') + ')') + '</div>' +
+      '<div class="track-add" id="volunteer-form">' +
+        '<h4 class="lpn-sub">➕ 봉사시간 기록 추가</h4>' +
+        '<div class="track-add-grid">' +
+          '<label class="gate-field"><span>날짜</span><input id="volunteer-date" type="date" value="' + todayStr() + '" aria-label="봉사 날짜"></label>' +
+          '<label class="gate-field"><span>봉사기관 · 내용</span><input id="volunteer-org" type="text" maxlength="60" placeholder="예: 길동지역 복지관 급식 봉사" aria-label="봉사기관 및 내용"></label>' +
+          '<label class="gate-field"><span>시간 (h)</span><input id="volunteer-hours" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" placeholder="예: 2" aria-label="봉사 시간"></label>' +
+          '<label class="gate-field track-memo"><span>메모 (선택)</span><input id="volunteer-memo" type="text" maxlength="60" placeholder="예: 주말 오전" aria-label="봉사 메모"></label>' +
+        '</div>' +
+        '<button class="btn primary block sm" data-act="hours-add-volunteer" id="hours-add-volunteer">+ 봉사시간 기록 추가</button>' +
+      '</div>' +
+      '<div class="track-list" id="volunteer-list">' + list + '</div>' +
+    '</section>';
+  }
+
+  function hourGaugeHTML(id, label, val, target, note) {
+    var pct = target > 0 ? Math.min(100, Math.round(val / target * 100)) : 0;
+    var remain = Math.round(Math.max(0, target - val) * 10) / 10;
+    var ok = val >= target;
+    return '<div class="hour-row" data-hour-row="' + id + '" data-val="' + val + '" data-target="' + target + '">' +
+      '<div class="hour-top"><b>' + esc(label) + '</b><span class="hour-status' + (ok ? ' ok' : '') + '">' + (ok ? '✓ 충족' : '부족 ' + esc(fmtHours(remain))) + '</span></div>' +
+      '<div class="hour-line"><span class="hour-num">' + esc(fmtHours(val)) + ' <small>/ ' + esc(fmtHours(target)) + '</small></span><span class="hour-pct">' + pct + '%</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      (note ? '<p class="small muted hour-note">' + note + '</p>' : '') +
+    '</div>';
+  }
+
+  function hoursViewHTML() {
+    syncNursingTargets();
+    return topNavHTML('skills') +
+      '<div class="page hours-page" id="hours-page">' +
+        '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>간호학과 이수시간 · 졸업기준</h2><span class="top-space"></span></header>' +
+        (ui.hoursErr ? '<p class="track-msg err" id="hours-err" role="alert">' + esc(ui.hoursErr) + '</p>' : '') +
+        (ui.hoursMsg ? '<p class="track-msg ok" id="hours-msg" role="status">' + esc(ui.hoursMsg) + '</p>' : '') +
+        hoursSchoolHTML() +
+        clinicalTrackerHTML() +
+        volunteerTrackerHTML() +
+        '<p class="small muted hours-foot">모든 기록과 목표 기준은 이 기기(localStorage)에 저장되고 로그인한 계정의 학습 데이터(profiles.study_data)로 자동 동기화됩니다.</p>' +
+      '</div>';
+  }
+
+  function computeLpnHoursFromEntries() {
+    var es = readEntries('lpn.entries');
+    var theory = 0, practice = 0, hospital = 0;
+    es.forEach(function (e) {
+      var h = parseFloat(e.hours) || 0;
+      if (e.kind === 'theory') theory += h;
+      else if (e.kind === 'hospital') { practice += h; hospital += h; }
+      else if (e.kind === 'practice') practice += h;
+    });
+    return { theory: Math.round(theory * 10) / 10, practice: Math.round(practice * 10) / 10, hospital: Math.round(hospital * 10) / 10 };
+  }
+  function lpnHasEntries() { return readEntries('lpn.entries').length > 0; }
   function lpnHours() {
+    if (lpnHasEntries()) {
+      var c = computeLpnHoursFromEntries();
+      return { theory: Math.max(0, c.theory), practice: Math.max(0, c.practice), hospital: Math.max(0, c.hospital) };
+    }
     var o = store.get('lpn.hours', null);
     if (!o || typeof o !== 'object') o = {};
     return { theory: Math.max(0, +o.theory || 0), practice: Math.max(0, +o.practice || 0), hospital: Math.max(0, +o.hospital || 0) };
   }
   function lpnSaveHours(o) { store.set('lpn.hours', o); if (AUTH) AUTH.scheduleSync(); }
+  function syncLpnDerived() {
+    if (lpnHasEntries()) { var c = computeLpnHoursFromEntries(); store.set('lpn.hours', c); }
+  }
+  function syncDerivedStudy() {
+    try { syncLpnDerived(); } catch (e) {}
+    try { syncNursingTargets(); } catch (e) {}
+  }
   function lpnStats() {
     var o = store.get('lpn.stats', null);
     if (!o || typeof o !== 'object') o = {};
@@ -1681,6 +1926,16 @@
   }
   function lpnSaveHistory(arr) { store.set('lpn.mockHistory', arr.slice(-30)); if (AUTH) AUTH.scheduleSync(); }
 
+  function trackEntryRow(opts) {
+    return '<div class="track-entry" data-entry-id="' + esc(opts.id) + '">' +
+      '<div class="te-top"><span class="te-date">' + esc(opts.date || '') + '</span>' + (opts.tag ? '<span class="tag">' + esc(opts.tag) + '</span>' : '') +
+      '<b class="te-hours">' + esc(fmtHours(opts.hours)) + '</b>' +
+      '<button class="te-del" data-act="' + esc(opts.delAct) + '" data-id="' + esc(opts.id) + '" aria-label="기록 삭제">✕</button></div>' +
+      (opts.main ? '<p class="te-main">' + esc(opts.main) + '</p>' : '') +
+      (opts.memo ? '<p class="small muted te-memo">' + esc(opts.memo) + '</p>' : '') +
+    '</div>';
+  }
+
   function lpnGuideHTML() {
     var g = LPN.guide;
     var fmt = g.format.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
@@ -1688,21 +1943,28 @@
       return '<tr><td><b>' + esc(s.name) + '</b><div class="small muted">' + esc(s.note) + '</div></td><td class="num">' + s.count + '문항</td><td class="num">' + s.min + '점 이상</td></tr>';
     }).join('');
     var h = lpnHours();
+    var totalVal = Math.round((h.theory + h.practice) * 10) / 10;
     var tOk = h.theory >= 740, pOk = h.practice >= 780, hOk = h.hospital >= 400;
     var allOk = tOk && pOk && hOk;
     var rows = [
       { id: 'theory', label: '이론교육', target: 740, val: h.theory, ok: tOk },
-      { id: 'practice', label: '실습교육', target: 780, val: h.practice, ok: pOk },
-      { id: 'hospital', label: '그중 병원급 의료기관 실습', target: 400, val: h.hospital, ok: hOk }
+      { id: 'practice', label: '실습교육 (병원급 실습 포함)', target: 780, val: h.practice, ok: pOk },
+      { id: 'hospital', label: '그중 병원급 의료기관 실습', target: 400, val: h.hospital, ok: hOk },
+      { id: 'total', label: '총 이수시간 (이론 + 실습)', target: 1520, val: totalVal, ok: allOk }
     ].map(function (r) {
       var pct = Math.min(100, Math.round(r.val / r.target * 100));
-      var remain = Math.max(0, r.target - r.val);
-      return '<div class="hour-row" data-hour-row="' + r.id + '">' +
-        '<div class="hour-top"><label for="hour-' + r.id + '"><b>' + r.label + '</b></label><span class="hour-status ' + (r.ok ? 'ok' : '') + '">' + (r.ok ? '✓ 충족' : '부족 ' + remain + 'h') + '</span></div>' +
-        '<div class="hour-input"><input id="hour-' + r.id + '" type="number" inputmode="numeric" min="0" max="3000" step="1" data-hour="' + r.id + '" value="' + r.val + '" aria-label="' + r.label + ' 이수 시간"><span>/ ' + r.target + '시간</span></div>' +
+      var remain = Math.round(Math.max(0, r.target - r.val) * 10) / 10;
+      return '<div class="hour-row" data-hour-row="' + r.id + '" data-val="' + r.val + '" data-target="' + r.target + '">' +
+        '<div class="hour-top"><b>' + r.label + '</b><span class="hour-status' + (r.ok ? ' ok' : '') + '">' + (r.ok ? '✓ 충족' : '부족 ' + fmtHours(remain)) + '</span></div>' +
+        '<div class="hour-line"><span class="hour-num">' + fmtHours(r.val) + ' <small>/ ' + r.target + '시간</small></span><span class="hour-pct">' + pct + '%</span></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '</div>';
     }).join('');
+    var entries = sortedEntries('lpn.entries');
+    var kindLabel = {}; LPN_KINDS.forEach(function (k) { kindLabel[k[0]] = k[1]; });
+    var entryList = entries.length ? entries.map(function (e) {
+      return trackEntryRow({ id: e.id, date: e.date, tag: kindLabel[e.kind] || e.kind || '이론', hours: e.hours, main: e.memo || '', delAct: 'lpn-del-entry' });
+    }).join('') : '<p class="track-empty small muted">아직 기록이 없어요. 날짜 · 구분 · 이수 시간을 입력해 추가하면 자동으로 합산됩니다.</p>';
     return '<section class="card lpn-guide-card" id="lpn-guide">' +
         '<div class="hd"><h3>📋 시험 가이드</h3><span class="tag key">CBT · 105문항 · 105분</span></div>' +
         '<p class="lpn-lead">' + esc(g.summary) + '</p>' +
@@ -1713,12 +1975,24 @@
       '</section>' +
       '<section class="card lpn-hours-card" id="lpn-hours">' +
         '<div class="hd"><h3>⏱ 이수시간 트래커</h3><span class="tag ' + (allOk ? 'ok' : 'warn') + '" id="lpn-elig-tag">' + (allOk ? '응시자격 시간 충족' : '이수시간 입력 필요') + '</span></div>' +
-        '<p class="lpn-lead">응시자격은 지정 교육훈련기관에서 <b>이론 740시간 이상 + 실습 780시간 이상 = 1,520시간 이상</b>이며, 실습 780시간 안에 <b>병원급 의료기관 실습 400시간 이상</b>이 포함되어야 합니다.</p>' +
+        '<p class="lpn-lead">응시자격은 지정 교육훈련기관에서 <b>이론 740시간 이상 + 실습 780시간 이상 = 1,520시간 이상</b>이며, 실습 780시간 안에 <b>병원급 의료기관 실습 400시간 이상</b>이 포함되어야 합니다. 날짜별 기록을 추가하면 자동으로 합산돼요.</p>' +
         '<div class="hour-list">' + rows + '</div>' +
         '<div class="hour-summary" id="lpn-elig-summary">' +
-          '<div><span class="k">총 이수 시간</span><b>' + (h.theory + h.practice) + '<small> / 1,520시간</small></b></div>' +
-          '<div class="hour-verdict ' + (allOk ? 'ok' : 'warn') + '">' + (allOk ? '✓ 국시 응시자격 이수시간을 모두 채웠어요' : '아직 부족해요 — 이론 ' + Math.max(0, 740 - h.theory) + 'h · 실습 ' + Math.max(0, 780 - h.practice) + 'h · 병원급 ' + Math.max(0, 400 - h.hospital) + 'h') + '</div>' +
+          '<div><span class="k">총 이수 시간</span><b id="lpn-elig-total">' + fmtHours(totalVal) + '<small> / 1,520시간</small></b></div>' +
+          '<div class="hour-verdict ' + (allOk ? 'ok' : 'warn') + '">' + (allOk ? '✓ 국시 응시자격 이수시간을 모두 채웠어요' : '아직 부족해요 — 이론 ' + fmtHours(Math.max(0, 740 - h.theory)) + ' · 실습 ' + fmtHours(Math.max(0, 780 - h.practice)) + ' · 병원급 ' + fmtHours(Math.max(0, 400 - h.hospital))) + '</div>' +
         '</div>' +
+        '<div class="track-add" id="lpn-entry-form">' +
+          '<h4 class="lpn-sub">➕ 날짜별 이수시간 기록</h4>' +
+          '<div class="track-add-grid">' +
+            '<label class="gate-field"><span>날짜</span><input id="lpn-entry-date" type="date" value="' + todayStr() + '" aria-label="이수 날짜"></label>' +
+            '<label class="gate-field"><span>구분</span><select id="lpn-entry-kind" aria-label="이수 구분">' + LPN_KINDS.map(function (k) { return '<option value="' + k[0] + '">' + esc(k[1]) + '</option>'; }).join('') + '</select></label>' +
+            '<label class="gate-field"><span>이수 시간 (h)</span><input id="lpn-entry-hours" type="number" inputmode="decimal" min="0.5" max="1000" step="0.5" placeholder="예: 4.5" aria-label="이수 시간"></label>' +
+            '<label class="gate-field track-memo"><span>메모 (선택)</span><input id="lpn-entry-memo" type="text" maxlength="60" placeholder="예: 기본간호학 이론 1주차" aria-label="메모"></label>' +
+          '</div>' +
+          (lpnSess.msg ? '<p class="track-msg err" role="alert">' + esc(lpnSess.msg) + '</p>' : '') +
+          '<button class="btn primary block sm" data-act="lpn-add-entry" id="lpn-add-entry">+ 기록 추가</button>' +
+        '</div>' +
+        '<div class="track-list" id="lpn-entry-list">' + entryList + '</div>' +
         '<ul class="lpn-notes">' + g.eligibility.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' +
         '<p class="small muted">출처: ' + g.sources.map(esc).join(' · ') + '</p>' +
       '</section>';
@@ -1979,6 +2253,23 @@
       ui.lpnTab = 'practice'; setLpnTabStorage(); rerender(); window.scrollTo(0, 0); return;
     }
     if (act === 'lpn-wrong-redo-all') { lpnStartPractice('all', 'wrong'); rerender(); window.scrollTo(0, 0); return; }
+    if (act === 'lpn-add-entry') {
+      var ldate = ((document.getElementById('lpn-entry-date') || {}).value || '').trim();
+      var lkind = ((document.getElementById('lpn-entry-kind') || {}).value || 'theory');
+      var lhours = parseFloat((document.getElementById('lpn-entry-hours') || {}).value);
+      var lmemo = ((document.getElementById('lpn-entry-memo') || {}).value || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ldate)) { lpnSess.msg = '이수 날짜를 선택해 주세요.'; rerender(); return; }
+      if (!(lhours > 0) || lhours > 1000) { lpnSess.msg = '이수 시간은 0.5~1000시간 사이로 입력해 주세요.'; rerender(); return; }
+      lpnSess.msg = '';
+      addEntry('lpn.entries', { date: ldate, kind: lkind, hours: Math.round(lhours * 10) / 10, memo: lmemo });
+      lpnSaveHours(computeLpnHoursFromEntries());
+      markActivity(); rerender(); return;
+    }
+    if (act === 'lpn-del-entry') {
+      deleteEntry('lpn.entries', t.getAttribute('data-id'));
+      lpnSaveHours(computeLpnHoursFromEntries());
+      lpnSess.msg = ''; rerender(); return;
+    }
   }
 
   /* ───────── ④-b 랜덤 OSCE 실전 모의시험 (ns.osce) ───────── */
@@ -3539,8 +3830,33 @@
 
   /* ───────── 이벤트 ───────── */
   document.addEventListener('click', function (e) {
+    var spick = e.target.closest ? e.target.closest('[data-school-pick]') : null;
+    if (spick && AUTH) {
+      var sroot = spick.closest('[data-school-root]');
+      if (sroot) {
+        var sprefix = sroot.getAttribute('data-school-root');
+        AUTH.setSchoolSelection(sprefix, spick.getAttribute('data-school-pick') || '', spick.getAttribute('data-school-name') || '');
+        if (sprefix === 'gate' && AUTH.ui.draft) {
+          AUTH.ui.draft.schoolId = spick.getAttribute('data-school-pick') || '';
+          AUTH.ui.draft.schoolName = spick.getAttribute('data-school-pick') === 'other' ? '' : (spick.getAttribute('data-school-name') || '');
+        }
+      }
+      return;
+    }
+    var sclear = e.target.closest ? e.target.closest('[data-school-clear]') : null;
+    if (sclear && AUTH) {
+      var sroot2 = sclear.closest('[data-school-root]');
+      if (sroot2) AUTH.setSchoolSelection(sroot2.getAttribute('data-school-root'), '', '');
+      return;
+    }
     var t = e.target.closest ? e.target.closest('[data-act]') : null;
-    if (!t) return;
+    if (!t) {
+      if (!(e.target.closest && e.target.closest('[data-school-root]'))) {
+        var openRes = document.querySelectorAll('[data-school-results]');
+        for (var ori = 0; ori < openRes.length; ori++) openRes[ori].hidden = true;
+      }
+      return;
+    }
     var act = t.getAttribute('data-act');
     var r = route();
 
@@ -3556,6 +3872,7 @@
       AUTH.resend(em); return;
     }
     if (act === 'auth-logout' && AUTH) { AUTH.logout(); return; }
+    if (act === 'avatar-delete' && AUTH) { AUTH.deleteAvatar().then(function () { rerender(); }); return; }
     if (act === 'account-edit' && AUTH) { ui.accountModal = 'edit'; render(); return; }
     if (act === 'account-delete' && AUTH) { ui.accountModal = 'delete'; render(); return; }
     if (act === 'account-modal-close') { ui.accountModal = null; rerender(); return; }
@@ -3566,11 +3883,63 @@
     }
     if (act === 'account-edit-save' && AUTH) {
       var gv = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
-      var nm = gv('acc-edit-name').trim(), ag = gv('acc-edit-age').trim(), gd = gv('acc-edit-gender'), af = gv('acc-edit-aff'), og = gv('acc-edit-org').trim();
+      var nm = gv('acc-edit-name').trim(), ag = gv('acc-edit-age').trim(), gd = gv('acc-edit-gender'), af = gv('acc-edit-aff');
       var ageN = ag ? parseInt(ag, 10) : null; if (ag && (!Number.isFinite(ageN) || ageN < 1 || ageN > 120)) ageN = null;
-      AUTH.updateSurvey({ display_name: nm || null, age: ageN, gender: gd || null, affiliation_type: af || null, organization_name: og || null, survey_consent: !!(nm || ag || gd || af || og) || !!(AUTH.profileData() && AUTH.profileData().survey_consent) }).then(function () { ui.accountModal = null; rerender(); });
+      var sp = AUTH.readSchoolPicker('acc');
+      AUTH.updateSurvey({ display_name: nm || null, age: ageN, gender: gd || null, affiliation_type: af || null, school_id: sp.school_id || null, school_name: sp.school_name || null, organization_name: sp.school_name || null, survey_consent: !!(nm || ag || gd || af || sp.school_id) }).then(function () { ui.accountModal = null; syncNursingTargets(); rerender(); });
       return;
     }
+    /* ── v6.0 간호학과 이수시간 · 기준 (#/hours) ── */
+    if (act === 'hours-school-save' && AUTH) {
+      var hsp = AUTH.readSchoolPicker('hours');
+      ui.hoursMsg = '';
+      if (!hsp.school_id) { ui.hoursErr = '학교를 검색해 목록에서 선택하거나 기타(직접 입력)을 눌러 적어 주세요.'; rerender(); window.scrollTo(0, 0); return; }
+      if (hsp.school_id === 'other' && !hsp.school_name) { ui.hoursErr = '기타 학교 이름을 직접 입력해 주세요.'; rerender(); window.scrollTo(0, 0); return; }
+      ui.hoursErr = ''; ui.hoursMsg = '';
+      AUTH.updateSurvey({ school_id: hsp.school_id, school_name: hsp.school_name || null, organization_name: hsp.school_name || null, survey_consent: true }).then(function () { syncNursingTargets(); ui.hoursMsg = '학교 기준을 저장했어요.'; rerender(); });
+      return;
+    }
+    if (act === 'hours-criteria-save') {
+      var c1 = parseFloat((document.getElementById('crit-clinical') || {}).value);
+      var c2 = parseFloat((document.getElementById('crit-volunteer') || {}).value);
+      var c3 = parseInt((document.getElementById('crit-core') || {}).value, 10);
+      ui.hoursMsg = '';
+      if (!(c1 > 0) || !(c2 > 0) || !(c3 > 0 && c3 <= 100)) { ui.hoursErr = '목표는 1 이상 숫자로 입력해 주세요. (핵심술기 기준은 1~100점)'; rerender(); window.scrollTo(0, 0); return; }
+      ui.hoursErr = '';
+      store.set('nursing.criteria', { clinicalTarget: Math.round(c1 * 10) / 10, volunteerTarget: Math.round(c2 * 10) / 10, coreSkillPass: c3, updatedAt: Date.now() });
+      syncNursingTargets(); if (AUTH) AUTH.scheduleSync(); ui.hoursMsg = '내 목표 기준을 저장했어요.'; rerender(); return;
+    }
+    if (act === 'hours-criteria-reset') {
+      store.del('nursing.criteria'); syncNursingTargets(); if (AUTH) AUTH.scheduleSync();
+      ui.hoursErr = ''; ui.hoursMsg = '학교 · 공통 기준으로 되돌렸어요.'; rerender(); return;
+    }
+    if (act === 'hours-add-clinical') {
+      var cd = ((document.getElementById('clinical-date') || {}).value || '').trim();
+      var ca = ((document.getElementById('clinical-area') || {}).value || '기본');
+      var co = ((document.getElementById('clinical-org') || {}).value || '').trim();
+      var ch = parseFloat((document.getElementById('clinical-hours') || {}).value);
+      var cm = ((document.getElementById('clinical-memo') || {}).value || '').trim();
+      ui.hoursMsg = '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cd)) { ui.hoursErr = '임상실습 날짜를 선택해 주세요.'; rerender(); return; }
+      if (!(ch > 0) || ch > 24) { ui.hoursErr = '임상실습 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      ui.hoursErr = '';
+      addEntry('nursing.clinical', { date: cd, area: ca, org: co, hours: Math.round(ch * 10) / 10, memo: cm });
+      ui.hoursMsg = '임상실습 기록을 추가했어요.'; markActivity(); rerender(); return;
+    }
+    if (act === 'hours-del-clinical') { deleteEntry('nursing.clinical', t.getAttribute('data-id')); ui.hoursErr = ''; ui.hoursMsg = '임상실습 기록을 삭제했어요.'; rerender(); return; }
+    if (act === 'hours-add-volunteer') {
+      var vd = ((document.getElementById('volunteer-date') || {}).value || '').trim();
+      var vo = ((document.getElementById('volunteer-org') || {}).value || '').trim();
+      var vh = parseFloat((document.getElementById('volunteer-hours') || {}).value);
+      var vm = ((document.getElementById('volunteer-memo') || {}).value || '').trim();
+      ui.hoursMsg = '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(vd)) { ui.hoursErr = '봉사 날짜를 선택해 주세요.'; rerender(); return; }
+      if (!(vh > 0) || vh > 24) { ui.hoursErr = '봉사시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      ui.hoursErr = '';
+      addEntry('nursing.volunteer', { date: vd, org: vo, hours: Math.round(vh * 10) / 10, memo: vm });
+      ui.hoursMsg = '봉사시간 기록을 추가했어요.'; markActivity(); rerender(); return;
+    }
+    if (act === 'hours-del-volunteer') { deleteEntry('nursing.volunteer', t.getAttribute('data-id')); ui.hoursErr = ''; ui.hoursMsg = '봉사시간 기록을 삭제했어요.'; rerender(); return; }
     if (act && act.indexOf('lpn-') === 0) { lpnHandleClick(act, t); return; }
 
     /* 랜덤 OSCE 모의시험 */
@@ -4176,6 +4545,14 @@
   document.addEventListener('change', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[data-act="aseptic"]') : null;
     if (t && timer) timer.aseptic = !!t.checked;
+    if (e.target && e.target.id === 'avatar-file' && AUTH) {
+      var afiles = e.target.files;
+      if (afiles && afiles[0]) {
+        var file = afiles[0];
+        AUTH.uploadAvatar(file).then(function () { rerender(); });
+      }
+      return;
+    }
     if (e.target && e.target.getAttribute && e.target.getAttribute('data-hour')) {
       var hk = e.target.getAttribute('data-hour');
       var hv = Math.max(0, Math.min(3000, parseInt(e.target.value, 10) || 0));
@@ -4192,8 +4569,10 @@
       var le = document.getElementById('gate-email'); var lp = document.getElementById('gate-password');
       var lem = le ? le.value.trim() : ''; var lpw = lp ? lp.value : '';
       if (!lem || !lpw) { AUTH.ui.error = '이메일과 비밀번호를 모두 입력해 주세요.'; render(); return; }
+      var autoEl = document.getElementById('gate-autologin');
+      var autoLogin = autoEl ? !!autoEl.checked : true;
       AUTH.ui.lastEmail = lem;
-      AUTH.signIn(lem, lpw).then(function (res) { lastKey = ''; render(); if (res && res.ok) window.scrollTo(0, 0); });
+      AUTH.signIn(lem, lpw, autoLogin).then(function (res) { lastKey = ''; render(); if (res && res.ok) window.scrollTo(0, 0); });
       return;
     }
     if (form.id === 'gate-signup-form') {
@@ -4207,6 +4586,20 @@
   });
 
   document.addEventListener('input', function (e) {
+    if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-school-search') && AUTH) {
+      var sroot = e.target.closest('[data-school-root]');
+      if (sroot) {
+        var sres = sroot.querySelector('[data-school-results]');
+        var sidEl = sroot.querySelector('[data-school-id]');
+        if (sres) {
+          sres.innerHTML = AUTH.schoolResultsHTML(e.target.value, sidEl ? sidEl.value : '');
+          sres.hidden = false;
+        }
+        if (sroot.getAttribute('data-school-root') === 'gate' && AUTH.ui.draft) {
+          AUTH.ui.draft.schoolSearch = e.target.value;
+        }
+      }
+    }
     if (e.target && e.target.id === 'skill-search') {
       ui.q = e.target.value;
       var lr = document.getElementById('list-region');
@@ -4307,7 +4700,23 @@
     },
     deviceInfo: function () { return { device: document.documentElement.dataset.device || detectDevice(), width: window.innerWidth, height: window.innerHeight }; },
     authInfo: function () {
-      return AUTH ? { authed: AUTH.isAuthed(), email: (AUTH.sessionUser() || {}).email || null, profile: AUTH.profileData(), offline: !!AUTH.offline, ui: { mode: AUTH.ui.mode, error: AUTH.ui.error, notice: AUTH.ui.notice, showPrivacy: !!AUTH.ui.showPrivacy, verifyEmail: AUTH.ui.verifyEmail } } : null;
+      return AUTH ? { authed: AUTH.isAuthed(), email: (AUTH.sessionUser() || {}).email || null, profile: AUTH.profileData(), offline: !!AUTH.offline, persist: !!AUTH.persist, sessionPersist: AUTH.session ? !!AUTH.session.persist : null, hasRefresh: !!(AUTH.session && AUTH.session.refresh_token), avatarMsg: AUTH.ui.avatarMsg || '', avatarErr: AUTH.ui.avatarErr || '', ui: { mode: AUTH.ui.mode, error: AUTH.ui.error, notice: AUTH.ui.notice, showPrivacy: !!AUTH.ui.showPrivacy, verifyEmail: AUTH.ui.verifyEmail, autoLogin: AUTH.ui.autoLogin !== false } } : null;
+    },
+    hoursInfo: function () {
+      var t = effectiveTargets(); var prof = currentProfile();
+      return {
+        school: schoolObj() ? schoolObj().name : (prof.school_id === 'other' ? (prof.school_name || '') : ''),
+        schoolId: prof.school_id || '', schoolName: AUTH && AUTH.schoolLabel ? AUTH.schoolLabel(prof) : '',
+        targets: { clinical: t.clinical, volunteer: t.volunteer, coreSkillPass: t.coreSkillPass, source: t.source },
+        criteria: readCriteria(),
+        clinical: sortedEntries('nursing.clinical'),
+        volunteer: sortedEntries('nursing.volunteer'),
+        clinicalTotal: sumHours(readEntries('nursing.clinical')),
+        volunteerTotal: sumHours(readEntries('nursing.volunteer')),
+        targetsRaw: store.get('nursing.targets', null),
+        schoolCount: SCHOOLS.length,
+        err: ui.hoursErr || '', msg: ui.hoursMsg || ''
+      };
     },
     lpnInfo: function () {
       if (!LPN) return null;
@@ -4315,7 +4724,7 @@
       var p = lpnSess.practice; var m = lpnSess.mock;
       return {
         tab: ui.lpnTab, subject: ui.lpnSubject, counts: counts, wrongCount: lpnWrongCount('all'), wrong: lpnWrong(),
-        hours: lpnHours(), stats: lpnStats(), history: lpnHistory().length,
+        hours: lpnHours(), entries: sortedEntries('lpn.entries'), msg: lpnSess.msg || '', stats: lpnStats(), history: lpnHistory().length,
         practice: p ? { subject: p.subject, pos: p.pos, total: p.queue.length, picked: p.picked, correct: p.correct, done: p.done } : null,
         mock: m ? { pos: m.pos, total: m.items.length, answered: m.answers.filter(function (x) { return x != null; }).length, submitted: m.submitted, result: m.result ? { score: m.result.score, total: m.result.total, pct: m.result.pct, pass: m.result.pass, passScore: m.result.passScore, allSubjectsPass: m.result.allSubjectsPass, subjects: m.result.subjects } : null } : null
       };
@@ -4335,7 +4744,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, version: '5.0.0', route: route };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, version: '6.0.0', route: route };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
@@ -4345,11 +4754,14 @@
 
   if (AUTH) {
     AUTH.onChange = function () { render(); };
+    AUTH.onStudyPulled = function () { syncDerivedStudy(); };
     AUTH.init().then(function () {
+      syncDerivedStudy();
       lastKey = '';
       render();
       document.documentElement.dataset.ready = '1';
     }).catch(function () {
+      syncDerivedStudy();
       lastKey = '';
       render();
       document.documentElement.dataset.ready = '1';

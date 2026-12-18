@@ -1,6 +1,39 @@
-# NurseMate — Nursing Skills & OSCE Studio (v5.0)
+# NurseMate — Nursing Skills & OSCE Studio (v6.0)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 술기를 연습하고, **간호조무사 국가시험**까지 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 화면이 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
+
+## v6.0 — 학교 기준·이수시간 트래커 · 프로필/아바타 · 자동 로그인 · 미인증 회원 차단
+
+### 1) 인증·자동 로그인·버그 수정
+- 로그인 화면에 **자동 로그인(로그인 상태 유지)** 체크박스(기본 ON) — 체크 시 `localStorage`에 Supabase `access_token`+`refresh_token`을 저장해 재방문·새로고침 때 만료 토큰을 `refresh_token`으로 자동 갱신, 해제 시 `sessionStorage`에만 유지해 탭을 닫으면 로그아웃됩니다. 관리자 미니앱도 동일하게 `refresh_token` 기반 자동 로그인(기본 ON).
+- 가입 직후 트리거가 만든 빈 프로필 행 때문에 가입 시 입력한 선택 정보(이름·나이·성별·소속·학교)가 반영되지 않던 문제를 수정(`applySignupMeta`). `AUTH.updateSurvey()` 의 `fetchProfile` 참조 오류도 수정.
+- Supabase `admin_member_survey()` 에 `auth.users.email_confirmed_at IS NOT NULL` 조건을 추가해 **이메일 인증을 마친 회원만** 관리자 대시보드에 집계됩니다. 테스트용 미인증/불필요 계정은 정리했습니다.
+- 회원가입·처리방침·예시 문구에서 개인 이메일·실명을 없애고 `홍길동`·`example@email.com` 같은 가상 예시만 사용합니다.
+
+### 2) 프로필 수정 · 프로필 사진(아바타)
+- `기록` 탭 계정 카드에서 이름(닉네임)·나이·성별·직업 여부/소속 구분·학교를 언제든 수정할 수 있습니다.
+- 프로필 사진 업로드·변경·삭제: 브라우저에서 256×256 WebP/JPEG(≤ 80KB)로 리사이즈 후 **Supabase Storage `avatars` 버킷**(`avatars/{uid}/avatar.*`)에 업로드하고 `profiles.avatar_url`에 저장합니다. Storage RLS는 `auth.uid()::text = (storage.foldername(name))[1]` 로 **본인 폴더만** 업로드·수정·삭제할 수 있고, 홈 헤더와 계정 카드에 표시됩니다(관리자 미니앱에는 사진·이메일 미노출).
+
+### 3) 검색형 학교 선택 (31개교) · 기타 직접 입력 · 자동 기준 반영
+- `schools-data.js` (`window.NS_SCHOOLS` 31개교)를 로드해 회원가입·정보 수정·이수시간 화면에서 **학교 이름을 실시간 검색해 선택**합니다. 목록에 없으면 **기타 (직접 입력)** 으로 학교 이름을 직접 적습니다.
+- 선택한 학교 기준이 간호학과 이수시간·졸업기준 화면(`#/hours`)에 자동 반영: 백석대학교 → 임상실습 1,080h · 봉사 60h · 핵심술기 80점+. 미확인(`null`) 항목은 전국 공통 기준(임상 1,000h · 봉사 40h · 핵심술기 80점)을 적용합니다.
+- **기타 학교 또는 기준 커스텀이 필요한 학생**은 `#/hours` 화면에서 임상실습 목표 시간·봉사시간 목표 시간·핵심술기 합격 기준 점수를 직접 입력·저장하고, 학교/공통 기준으로 되돌릴 수 있습니다(`ns.nursing.criteria`, `ns.nursing.targets`).
+
+### 4) 날짜별 이수시간 · 봉사시간 자동 합산 트래커
+- **간호조무사 국시 (`#/lpn`)**: 총합 숫자 입력을 날짜 + 구분(이론 / 병원급 실습 / 일반 실습) + 이수 시간 + 메모 기록으로 개편. 추가·삭제 시 자동 합산되어 이론 740h / 실습 780h(병원급 400h 포함) / 총 1,520h 게이지가 채워집니다(`ns.lpn.entries`, `ns.lpn.hours`).
+- **간호학과 (`#/hours`)**: 임상실습 트래커(날짜 · 실습 영역 8종 · 기관명 · 시간 · 메모)와 봉사시간 트래커(날짜 · 봉사기관/내용 · 시간 · 메모) — 자동 합산과 학교/직접 목표 게이지를 표시하고 `profiles.study_data`로 동기화합니다. 삭제 기록은 톰스톤으로 처리해 다른 기기와 병합해도 되살아나지 않습니다.
+
+### 5) 이수시간 통계 · 관리자 미니앱 두 번째 탭
+- 개인정보 처리방침에 **“이용자가 기록한 이수시간·봉사시간 및 학교 목표 기준(이메일 등 식별 정보 제외)은 통계·서비스 개선 및 관리자 관리용으로 저장됩니다.”** 문구를 추가하고, 프로필 사진(Storage) 보관·권한 안내도 함께 보완했습니다.
+- Supabase `admin_study_summary()` RPC(관리자 이메일 claim + `email_confirmed_at IS NOT NULL` 조건, 이메일·비밀번호·사진 제외) 추가.
+- 관리자 미니앱(`apps/nursemate-admin/`)에 **`회원 · 수요조사` / `이수시간 · 학교 통계`** 두 탭: 학교별(31개교 + 기타 직접 입력) 분포, 기타 학교 직접 입력 기준 모아보기, 간호학과(임상실습/봉사)·간호조무사(이론/실습/병원급) 학생별 이수시간 표 · 검색 · 필터 · CSV 내보내기, 15초 자동 폴링, 자동 로그인.
+- `profiles` 테이블에 `avatar_url, school_id, school_name` 컬럼 추가(컬럼 단위 권한 부여, `email` SELECT 권한은 계속 제외).
+
+### 검증 (v6.0)
+- `tests/nursing_skills_e2e.py` — 로컬 E2E(모바일·폴드·태블릿·PC, 콘솔 오류 0·가로 넘침 0) + v6 기능(자동 로그인/토큰 갱신, 프로필 수정, 아바타 업로드/삭제, 31개 학교 검색·기타 직접 입력·커스텀 기준, 날짜별 이수시간·봉사시간 합산, 개인정보 미노출 검사)
+- `tests/nursemate_admin_e2e.py` — 관리자 백엔드 보안 + 두 탭 UI + 자동 로그인/토큰 갱신 검증
+
+---
 
 ## v5.0 — 멀티 디바이스 호환성 · 간호조무사 국시 · 회원가입/개인정보 보호 · 보안 DB
 
@@ -23,7 +56,7 @@
 - **필수 동의**(이메일·비밀번호 — 회원 식별·서비스 제공, 탈퇴 시 지체 없이 파기)와 **선택 동의**(이름·나이·성별·직업 여부/소속 구분·학교명 또는 병원명 — 수요조사·서비스 개선)를 분리(개인정보 보호법 제15조·제22조·제30조). 선택 항목은 하나도 입력/동의하지 않아도 가입·이용 가능.
 - **개인정보 처리방침 전문 모달**과 보안 안내: 선택 동의한 수요조사 항목만 사이트 관리자가 관리자 계정 인증을 거친 전용 대시보드에서 관리하고, 이메일·암호화된 비밀번호 등 계정 인증 정보는 Supabase Auth(HTTPS/TLS, 비밀번호 단방향 해시, 행 단위 접근 제어 RLS)에서 분리 보관합니다.
 - Supabase Auth 이메일 인증(Confirm email) + 인증 메일 재발송 버튼 + 발송 한도 안내. Custom SMTP(Brevo) 연결로 한국어 인증/비밀번호 재설정 메일 템플릿 적용.
-- `profiles` 테이블: `id, email, affiliation_type, organization_name, display_name, age, gender, survey_consent, privacy_agreed_at, created_at, study_data`. RLS는 본인(`auth.uid() = id`)만 CRUD, 관리자(`auth.jwt()->>'email' = 'she68132@gmail.com'`)만 `admin_member_survey()` 함수로 이메일을 제외한 수요조사 컬럼을 조회. 이메일 컬럼은 API 권한에서 제외. 회원 탈퇴(`delete_my_account()` RPC)로 계정·프로필 즉시 삭제. 프론트엔드에는 publishable(anon) 키만 사용(service_role 키 없음).
+- `profiles` 테이블: `id, email, affiliation_type, organization_name, display_name, age, gender, school_id, school_name, avatar_url, survey_consent, privacy_agreed_at, created_at, study_data`. RLS는 본인(`auth.uid() = id`)만 CRUD, 관리자(관리자 이메일 claim)만 `admin_member_survey()` · `admin_study_summary()` 함수로 이메일을 제외한 수요조사·이수시간 요약을 조회. 이메일 컬럼은 API 권한에서 제외. 회원 탈퇴(`delete_my_account()` RPC)로 계정·프로필 즉시 삭제. 프론트엔드에는 publishable(anon) 키만 사용(service_role 키 없음).
 
 ### 4) 관리자 미니앱 (`apps/nursemate-admin/`)
 - 관리자 전용 **NurseMate 회원 관리** 미니앱(별도 미니앱 ID). 관리자 계정으로 로그인하면 수요조사 항목(이름·나이·성별·직업 여부·학교/병원명·가입일) 자동 폴링(15초), 통계·차트·검색/필터·CSV 내보내기. 이메일 등 민감 정보는 조회/표시하지 않습니다.
