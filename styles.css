@@ -1333,8 +1333,8 @@ html[data-device="tablet"] .hyg-act, html[data-device="desktop"] .hyg-act { min-
   box-shadow: var(--shadow-sm);
 }
 .osce-from-lab:active { transform: scale(.99); }
-.osce-hud { gap: 2px; }
-.osce-hud .hud-step { display: none; }
+.osce-hud { gap: 3px; }
+.osce-hud .hud-step { display: inline-flex; align-items: center; height: 24px; padding: 0 6px; }
 .osce-hud .hud-btn.hyg { padding: 0 6px; }
 .osce-hud .hud-btn.hyg b { display: none; }
 .osce-hud-clock { flex: 0 0 auto; padding: 4px 6px; border-radius: 8px; background: var(--key-soft); color: var(--key-ink); font-size: 11px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -3823,3 +3823,49 @@ html[data-tabbar="1"] #site-footer-host { padding-bottom: calc(74px + env(safe-a
 html[data-tabbar="0"] #site-footer-host { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 html[data-authed="0"] #site-footer-host { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 #site-footer-host:empty { padding-bottom: 0 !important; }
+
+/* ═════════════════════════════════════════════════════════════════
+   v1.0.0 — OSCE 실전 모의시험 무경고 진행 · 최종 성적표 일괄 공개
+   ═════════════════════════════════════════════════════════════════ */
+/* 진행 중 손위생 액션 바: 경고 배지·문구 없이 버튼만, 실시 후엔 조용히 '실시함' */
+.hyg-bar.osce-quiet { border-color: var(--border, #E5E8EB); background: var(--card, #fff); box-shadow: var(--shadow-sm); }
+.hyg-bar.osce-quiet:not(.done) { justify-content: flex-end; padding: 6px 9px; }
+.hyg-bar.osce-quiet.done { border-color: #7FD6C6; background: linear-gradient(180deg, #EAFBF5, #DFF6EE); box-shadow: none; padding: 6px 9px; }
+.hyg-bar.osce-quiet .hyg-state { flex: 0 1 auto; }
+.hyg-bar.osce-quiet .hyg-ic { width: 22px; height: 22px; font-size: 12px; background: var(--key); box-shadow: none; animation: none; }
+.hyg-bar.osce-quiet .hyg-tx b { font-size: 12.5px; color: var(--key-ink); }
+.hyg-bar.osce-quiet.done .hyg-act { min-height: 40px; background: #fff; color: var(--key-ink); border: 1.5px solid #A9E2D5; box-shadow: none; }
+.hyg-bar.osce-quiet.done .hyg-act .ha-ic { font-size: 15px; }
+.hyg-bar.osce-quiet.done .hyg-act .ha-tx b { font-size: 11.5px; }
+.hyg-bar.osce-quiet.done .hyg-act .ha-tx small { display: none; }
+html[data-theme="dark"] .hyg-bar.osce-quiet { border-color: #2B3138; background: var(--surface, #1B1D21); box-shadow: none; }
+html[data-theme="dark"] .hyg-bar.osce-quiet.done { border-color: #1F6B57; background: linear-gradient(180deg, #11291F, #0F241C); }
+html[data-theme="dark"] .hyg-bar.osce-quiet .hyg-tx b { color: #6FE3C2; }
+html[data-theme="dark"] .hyg-bar.osce-quiet.done .hyg-act { background: var(--surface, #1B1D21); color: var(--ok-ink); border-color: #1F6B57; }
+
+/* 진행 중 선택 상태(정오 표시 없이 '선택됨'만) */
+.simopt.chosen { border-color: var(--key); background: var(--key-soft); }
+.simopt.chosen .ltr { background: var(--key); color: #fff; }
+html[data-theme="dark"] .simopt.chosen { border-color: var(--key); background: var(--key-soft); }
+html[data-theme="dark"] .simopt.chosen .ltr { background: var(--key); color: #fff; }
+
+/* 진행 중 잘못 고른 물품은 경고색 없이 조용히 흐리게 제외 */
+.lab-item.skipped { opacity: .42; filter: grayscale(.5); }
+.lab-item.skipped .lstate { background: var(--fill); color: var(--faint); }
+
+/* 최종 성적표 — 감점 요인 목록 카드 */
+.osce-ded-count { margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--danger); }
+.osce-ded-sum { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: var(--danger-soft); color: var(--danger-ink); }
+.osce-ded-sum span { font-size: 11.5px; font-weight: 700; }
+.osce-ded-sum b { font-size: 16px; font-weight: 900; color: var(--danger); letter-spacing: -.02em; }
+.osce-ded-sum .osce-ded-formula { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--ink-2); }
+.osce-ded-item .top { align-items: center; }
+.osce-ded-item .ded-title { font-size: 12.8px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+.osce-ded-item .ded-stage { margin-top: 5px; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.osce-ded-empty { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 14px 14px; border-radius: 14px; background: var(--ok-soft); color: var(--ok-ink); font-size: 13px; font-weight: 800; }
+.osce-ded-empty span { font-size: 18px; }
+html[data-theme="dark"] .osce-ded-sum { background: #3A1E24; color: #FFB4BE; }
+html[data-theme="dark"] .osce-ded-sum b { color: #FF8E9E; }
+html[data-theme="dark"] .osce-ded-sum .osce-ded-formula { color: #D7DCE2; }
+html[data-theme="dark"] .osce-ded-item .ded-title { color: #F2F4F6; }
+html[data-theme="dark"] .osce-ded-empty { background: #14332A; color: #7EE3C4; }
