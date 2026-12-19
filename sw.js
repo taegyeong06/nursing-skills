@@ -7,7 +7,7 @@
    ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요. */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v1.0.0-2026-12-20-pill-mfds-logo3';
+var SW_VERSION = 'rnloom-pwa-v1.0.0-2026-12-20-pill-mfds-logo4';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;

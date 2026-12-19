@@ -3580,8 +3580,8 @@ html.is-standalone .tut-foot { padding-bottom: calc(14px + env(safe-area-inset-b
 .sf-sns-btn.is-soon { opacity: .82; }
 .sf-sns-btn svg { flex: 0 0 auto; display: block; }
 .sf-sns-instagram svg { color: #E1306C; }
-.sf-sns-x svg { color: #111111; }
-html[data-theme="dark"] .sf-sns-x svg { color: #F2F4F6; }
+.sf-sns-threads svg { color: #111111; }
+html[data-theme="dark"] .sf-sns-threads svg { color: #F2F4F6; }
 .sf-sns-nm { line-height: 1; }
 .sf-ver { margin: 2px 0 0; font-size: 11.5px; font-weight: 700; color: var(--text-muted); letter-spacing: -.01em; }
 .sf-ver b { color: var(--text-2); font-weight: 800; }
