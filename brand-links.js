@@ -3,7 +3,7 @@
    - 비워 둔(빈 문자열) 채널은 클릭 시 "공식 채널 오픈 준비 중이에요" 안내가 표시됩니다.
    - 예: instagram: 'https://www.instagram.com/rnloom_official/' */
 window.NS_BRAND_LINKS = {
-  instagram: '',
+  instagram: 'https://www.instagram.com/rnloom_official',
   youtube: '',
   x: '',
   naverBlog: ''

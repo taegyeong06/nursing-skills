@@ -731,7 +731,7 @@
           return '<article class="pill-official-item' + (i === 0 ? ' top' : '') + '" data-official-seq="' + esc(it.itemSeq || '') + '">' +
             '<div class="pill-ai-cand-hd"><span class="pill-ai-rank">🏥 식약처 공식 ' + (i + 1) + '</span>' + (matchedImp ? '<span class="pill-official-badge">각인 일치</span>' : '<span class="pill-official-badge soft">검색 결과</span>') + '</div>' +
             '<b class="pill-ai-cand-name">' + esc(it.name || '') + '</b>' +
-            '<span class="pill-ai-cand-ing">' + esc(it.maker || '') + (it.ingredient ? ' · 성분 ' + esc(it.ingredient) : '') + '</span>' +
+            '<span class="pill-ai-cand-ing">' + esc(it.maker || '') + (it.ingredient ? ' · ' + (it.ingredientSource === 'ai' ? '성분(참고) ' : '성분 ') + esc(it.ingredient) : '') + '</span>' +
             (imps.length ? '<span class="pill-ai-cand-tags">' + imps.join('') + '</span>' : '') +
             (it.effect ? '<p class="pill-ai-line"><b>효능</b> ' + esc(it.effect) + '</p>' : '') +
             (it.usage ? '<p class="pill-ai-line"><b>용법</b> ' + esc(it.usage) + '</p>' : '') +

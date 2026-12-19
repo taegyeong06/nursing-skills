@@ -224,6 +224,12 @@ function collectImprintTokens(out) {
   out2.sort((a, b) => normImprintToken(b).length - normImprintToken(a).length);
   return out2.slice(0, 4);
 }
+function coreProductName(s) {
+  return String(s || '').toLowerCase().replace(/\(.*?\)/g, '')
+    .replace(/\d+(\.\d+)?\s*(mg|mcg|밀리그램|밀리그람|마이크로그램|마이크로그람|그램|그람|iu|ml)/gi, '')
+    .replace(/[^0-9a-z가-힣]/g, '');
+}
+
 async function mfdsIdentifyLookup(out) {
   const tokens = collectImprintTokens(out);
   let items = [];
@@ -258,6 +264,21 @@ async function mfdsIdentifyLookup(out) {
     url: it.url || itemDetailUrl(it.itemSeq),
     effect: it.effect || '', usage: it.usage || '', caution: it.caution || ''
   }, it));
+  /* 식약처 목록의 짧은 제품명에 성분 표기가 없으면, AI가 같은 제품으로 지목한 후보의 성분을 참고용으로 붙임(ingredientSource:'ai') */
+  const candsForIng = (out && Array.isArray(out.candidates)) ? out.candidates : [];
+  if (candsForIng.length) {
+    items = items.map((it) => {
+      if (it.ingredient) return it;
+      const on = coreProductName(it.name);
+      for (const c of candsForIng) {
+        const cn = coreProductName(c && c.name);
+        if (cn.length >= 3 && on.length >= 3 && (on.indexOf(cn) !== -1 || cn.indexOf(on) !== -1) && c && c.ingredient) {
+          return Object.assign({}, it, { ingredient: String(c.ingredient), ingredientSource: 'ai' });
+        }
+      }
+      return it;
+    });
+  }
   return {
     source: 'mfds',
     sourceName: '식품의약품안전처 의약품안전나라 의약품식별표시검색',
