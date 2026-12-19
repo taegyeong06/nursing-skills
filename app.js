@@ -247,7 +247,7 @@
   var lab = null;    // { id, items, tray, wrong, phase, stepIdx, ... }
   var cards = null;  // { id, filter, idx, flipped }
   var timer = null;  // { id, total, remain, running, endAt, tickId, started, finished, marks, notes, noteOpen, aseptic, sound, report }
-  var tts = { supported: !!(typeof window.Audio === 'function' || (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')), hasAudio: (typeof window.Audio === 'function'), speaking: false, auto: false, idx: -1, gap: store.get('ttsGap', 5), skId: null, timer: null, safety: null, token: 0, msg: '', audioEl: null, mode: '' };
+  var tts = { supported: !!(typeof window.Audio === 'function' || (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')), hasAudio: (typeof window.Audio === 'function'), speaking: false, auto: false, idx: -1, gap: store.get('ttsGap', 5), skId: null, timer: null, safety: null, token: 0, msg: '', audioEl: null, mode: '', audioCreates: 0 };
   var OS = window.NS_OSCE || null; // 랜덤 OSCE 데이터
   var osce = null;                 // { case, stage:'brief'|'sim'|'done', startAt, limitSec, report, chartOpen }
   var osceTimerId = null;
@@ -953,11 +953,32 @@
   function ttsCancelSpeech() {
     try { if (window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel(); } catch (e) {}
   }
-  function ttsStopAudio() {
-    if (tts.audioEl) {
-      try { tts.audioEl.onended = null; tts.audioEl.onerror = null; tts.audioEl.pause(); tts.audioEl.currentTime = 0; } catch (e) {}
-      tts.audioEl = null;
+  /* v1.0.0 — iOS Safari 대응: 앱 전체에서 HTMLAudioElement 한 개만 만들어 계속 재사용합니다.
+     최초 재생(사용자 탭)에서 이 엘리먼트로 play()를 실행해 오디오 세션을 unlock한 뒤에는
+     자동 진행의 다음 멘트에서도 새 Audio를 만들지 않고 같은 엘리먼트의 src만 바꿔 이어서 재생합니다.
+     (매 멘트 new Audio(...).play()를 ended 이후에 호출하면 iOS가 NotAllowedError로 막아
+      단계만 넘어가고 소리가 나지 않던 버그의 원인) */
+  function ttsAudio() {
+    if (!tts.hasAudio) return null;
+    if (!tts.audioEl) {
+      try {
+        var el = new window.Audio();
+        el.preload = 'auto';
+        if (el.setAttribute) el.setAttribute('playsinline', '');
+        tts.audioEl = el;
+        tts.audioCreates++;
+      } catch (e) { tts.audioEl = null; tts.hasAudio = false; }
     }
+    return tts.audioEl;
+  }
+  function ttsStopAudio() {
+    var el = tts.audioEl; /* 엘리먼트는 버리지 않고 계속 재사용 */
+    if (!el) return;
+    try {
+      el.onended = null; el.onerror = null; el.onloadedmetadata = null; el.onplaying = null;
+      el.pause();
+      if (el.currentTime) el.currentTime = 0;
+    } catch (e) {}
   }
   function audioPathFor(text) {
     if (!text || !AUDIO_MAP) return '';
@@ -971,14 +992,14 @@
     st.plays = (+st.plays || 0) + 1; st.updatedAt = Date.now();
     store.set('tts.stats', st);
   }
-  function ttsSpeakSpeech(cue, done) {
+  function ttsSpeakSpeech(cue, done, onFail) {
     var u = new window.SpeechSynthesisUtterance(cue.t);
     u.lang = 'ko-KR';
     u.rate = 0.95; u.pitch = 1; u.volume = 1;
     var v = ttsVoice();
     if (v) u.voice = v;
     u.onend = done;
-    u.onerror = done;
+    u.onerror = function (ev) { if (onFail) onFail(ev); else done(); };
     window.speechSynthesis.speak(u);
   }
   function ttsSpeak(sk, idx, onDone) {
@@ -992,39 +1013,67 @@
     tts.idx = idx;
     tts.skId = sk.id;
     tts.speaking = true;
-    var finished = false;
+    tts.mode = '';
+    var finished = false, fellBack = false;
+    function alive() { return !finished && myToken === tts.token; }
+    function setSafety(ms) {
+      if (tts.safety) { clearTimeout(tts.safety); tts.safety = null; }
+      tts.safety = setTimeout(done, ms);
+    }
     function done() {
-      if (finished || myToken !== tts.token) return;
+      if (!alive()) return;
       finished = true;
       if (tts.safety) { clearTimeout(tts.safety); tts.safety = null; }
       tts.speaking = false;
       syncTTSUI();
       if (typeof onDone === 'function') onDone();
     }
-    function fallback() {
-      if (finished || myToken !== tts.token) return;
-      var hasSynth = !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function');
-      if (!hasSynth) { done(); return; }
-      tts.mode = 'speech';
-      try { ttsSpeakSpeech(cue, done); } catch (e) { done(); return; }
-      tts.safety = setTimeout(done, ttsEstimateMs(cue.t));
+    /* MP3도 Web Speech도 재생하지 못한 경우: 단계만 조용히 넘어가지 않고 자동 진행을 멈추고 상태를 알림 */
+    function noSound() {
+      if (!alive()) return;
+      finished = true;
+      ttsClearTimers();
+      tts.speaking = false;
+      tts.auto = false;
+      tts.mode = '';
+      tts.msg = '음성을 재생하지 못했어요. 화면을 한 번 누른 뒤 다시 재생해 주세요.';
       syncTTSUI();
     }
-    /* v1.0.0: 환자 안내 멘트 AI 음성(MP3) 우선 재생 → 없을 때만 speechSynthesis 폴백 */
+    function fallback() {
+      if (!alive() || fellBack) return;
+      fellBack = true;
+      ttsStopAudio();
+      var hasSynth = !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function');
+      if (!hasSynth) { noSound(); return; }
+      tts.mode = 'speech';
+      try { ttsSpeakSpeech(cue, done, function () { noSound(); }); } catch (e) { noSound(); return; }
+      setSafety(ttsEstimateMs(cue.t));
+      syncTTSUI();
+    }
+    /* v1.0.0: 환자 안내 멘트 AI 음성(MP3) 우선 재생 → 없을 때만 speechSynthesis 폴백.
+       같은 단일 오디오 엘리먼트의 src만 바꿔 재생하므로 ended 이후 자동 진행도 iOS에서 계속 재생됩니다. */
     var mp3 = tts.hasAudio ? audioPathFor(cue.t) : '';
-    if (mp3) {
+    var el = mp3 ? ttsAudio() : null;
+    if (el) {
       tts.mode = 'audio';
-      var a = null;
       try {
-        a = new window.Audio(mp3);
-        tts.audioEl = a;
-        a.onended = done;
-        a.onerror = fallback;
-        var pr = a.play();
-        if (pr && typeof pr.then === 'function') pr.then(function () {}, fallback);
-        /* MP3 길이를 알 수 없거나 재생이 막힌 환경에서도 멈추지 않도록 넉넉한 안전 시간 후 넘어감 */
-        tts.safety = setTimeout(done, Math.max(ttsEstimateMs(cue.t), 20000));
-        ttsMarkPlayed();
+        el.onended = done;
+        el.onerror = function () { fallback(); };
+        el.onloadedmetadata = function () {
+          /* 실제 길이를 알면 안전 타이머를 그 길이 + 여유로 다시 맞춤(긴 멘트가 중간에 잘리지 않게) */
+          if (!alive()) return;
+          var d = Number(el.duration);
+          if (isFinite(d) && d > 0) setSafety(Math.max(4000, d * 1000 + 5000));
+        };
+        el.src = mp3;
+        var pr = el.play();
+        if (pr && typeof pr.then === 'function') {
+          pr.then(function () { if (alive()) ttsMarkPlayed(); }, function () { fallback(); });
+        } else {
+          ttsMarkPlayed();
+        }
+        /* 메타데이터를 아직 못 읽은 환경(가짜 Audio·느린 네트워크)에서도 멈추지 않도록 넉넉한 안전 시간 */
+        setSafety(Math.max(ttsEstimateMs(cue.t), 20000));
         syncTTSUI();
         return true;
       } catch (e) {
@@ -1032,15 +1081,7 @@
       }
     }
     if (!tts.supported) { syncTTSUI(); return false; }
-    tts.mode = 'speech';
-    try {
-      ttsSpeakSpeech(cue, done);
-    } catch (e) {
-      done();
-      return true;
-    }
-    tts.safety = setTimeout(done, ttsEstimateMs(cue.t));
-    syncTTSUI();
+    fallback();
     return true;
   }
   function stopTTS(silent) {
@@ -3690,8 +3731,9 @@
     if (sc) { sc.textContent = lab.score + '점'; sc.className = 'lab-score' + (lab.score < 80 ? ' low' : lab.score < 95 ? ' mid' : ''); }
     var bar = document.querySelector('.hud-bar > i');
     if (bar) bar.style.width = lab.score + '%';
-    var hd = document.getElementById('hud-hyg');
-    if (hd) { hd.className = 'hud-hyg ' + (lab.hygiene ? 'ok' : 'bad'); hd.textContent = lab.hygiene ? '손위생 ✓' : '손위생 ✗'; }
+    /* 손위생 배지(#hud-hyg)는 hyg-bar 안의 상태 카드(hyg-state)라 여기서 덮어쓰지 않는다.
+       (예전 HUD 점 표시 시절 코드가 새 배지의 마크업을 지우고 '손위생 ✗' 글자만
+        남겨, 손위생 전에 환자·물품을 만지는 순간 액션 바 배지가 깨지던 버그) */
   }
   function labTouch(what) {
     if (!lab) return false;
@@ -4458,26 +4500,34 @@
     if (ok) { patientSay(['좋아요, 잘하고 계세요.', '네, 편안해요.', '조금 시원하지만 괜찮아요.', '설명 들었어요.'][lab.stepIdx % 4]); }
   }
 
+  /* 손위생 모달의 물·비누 '누르고 있는 동안 문지르기' 홀드 바인딩.
+     준비(prep)·진행(run) 단계 모두에서 모달이 열려 있으면 동작해야 한다.
+     (예전에는 prepare 단계에서 initGfxStep이 lab.phase !== 'run'으로 조기 반환해
+      홀드 버튼이 아무 반응이 없어 '물·비누 손씻기'가 작동하지 않았음) */
+  function bindHygHold() {
+    var hygHold = document.getElementById('hyg-hold');
+    if (!hygHold || !lab || lab.hygOpen !== 'soap' || lab.hygPhase === 'rinse') return false;
+    lab.hygProg = lab.hygProg || 0;
+    var c = 2 * Math.PI * 52;
+    bindHold(hygHold, function (dt) {
+      if (!lab || lab.hygPhase === 'rinse' || lab.hygOpen !== 'soap') return false;
+      lab.hygProg = Math.min(1, (lab.hygProg || 0) + dt / 1800);
+      var rc = document.getElementById('hyg-ring-c'); if (rc) rc.setAttribute('stroke-dashoffset', (c * (1 - lab.hygProg)).toFixed(1));
+      var pc = document.getElementById('hyg-pct'); if (pc) pc.textContent = Math.round(lab.hygProg * 100) + '%';
+      var st = document.getElementById('hyg-step'); if (st) st.textContent = (Math.min(5, Math.floor(lab.hygProg * 6)) + 1) + ' / 6 · ' + HYG_STEPS[Math.min(5, Math.floor(lab.hygProg * 6))];
+      if (lab.hygProg >= 1) { lab.hygPhase = 'rinse'; rerender(); return false; }
+      return true;
+    }, function () {});
+    return true;
+  }
+
   function initGfxStep() {
-    if (!lab || lab.phase !== 'run' || lab.done) return;
+    if (!lab || lab.done) return;
+    // 손위생 모달 홀드(비누) — 단계(phase)와 관계없이 최우선 바인딩
+    if (bindHygHold()) return;
+    if (lab.phase !== 'run') return;
     var step = curStep();
     if (!step) return;
-    // 손위생 모달 홀드(비누)
-    var hygHold = document.getElementById('hyg-hold');
-    if (hygHold && lab.hygOpen === 'soap' && lab.hygPhase !== 'rinse') {
-      lab.hygProg = lab.hygProg || 0;
-      var c = 2 * Math.PI * 52;
-      bindHold(hygHold, function (dt) {
-        if (lab.hygPhase === 'rinse' || !lab.hygOpen) return;
-        lab.hygProg = Math.min(1, (lab.hygProg || 0) + dt / 1800);
-        var rc = document.getElementById('hyg-ring-c'); if (rc) rc.setAttribute('stroke-dashoffset', (c * (1 - lab.hygProg)).toFixed(1));
-        var pc = document.getElementById('hyg-pct'); if (pc) pc.textContent = Math.round(lab.hygProg * 100) + '%';
-        var st = document.getElementById('hyg-step'); if (st) st.textContent = (Math.min(5, Math.floor(lab.hygProg * 6)) + 1) + ' / 6 · ' + HYG_STEPS[Math.min(5, Math.floor(lab.hygProg * 6))];
-        if (lab.hygProg >= 1) { lab.hygPhase = 'rinse'; rerender(); return false; }
-        return true;
-      }, function () {});
-      return;
-    }
     if (lab.hygOpen) return; // 모달 열림 중에는 뒤 단계 바인딩 안 함
     if (lab.graded) return;
     if (step.type === 'vitals_thermo') {
@@ -5696,7 +5746,7 @@
         report: timer.report ? { mode: timer.report.mode, score: timer.report.score, max: timer.report.max, pct: timer.report.pct, pass: timer.report.pass, missCore: timer.report.missCore, comment: timer.report.comment, at: timer.report.at } : null
       } : null;
     },
-    ttsInfo: function () { return { supported: tts.supported, hasAudio: tts.hasAudio, mode: tts.mode, hasAudioEl: !!tts.audioEl, audioSrc: tts.audioEl ? (tts.audioEl.src || '') : '', idx: tts.idx, auto: tts.auto, speaking: tts.speaking, gap: tts.gap, skId: tts.skId, msg: tts.msg, plays: ((store.get('tts.stats', null) || {}).plays) || 0 }; },
+    ttsInfo: function () { var a = tts.audioEl; return { supported: tts.supported, hasAudio: tts.hasAudio, mode: tts.mode, hasAudioEl: !!a, audioSrc: a ? (a.src || '') : '', idx: tts.idx, auto: tts.auto, speaking: tts.speaking, gap: tts.gap, skId: tts.skId, msg: tts.msg, plays: ((store.get('tts.stats', null) || {}).plays) || 0, audioCreates: tts.audioCreates, audioPaused: a ? !!a.paused : null, audioTime: a ? (+a.currentTime || 0) : null, audioDuration: a && isFinite(a.duration) && a.duration > 0 ? a.duration : null, audioEnded: a ? !!a.ended : null, audioReady: a ? (a.readyState || 0) : null }; },
     memoInfo: function (id) { return readMemos(id || (route().id || 0)); },
     labJump: function (i) {
       if (!lab) return;

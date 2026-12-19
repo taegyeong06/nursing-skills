@@ -118,3 +118,9 @@ LD_LIBRARY_PATH=/workspace/.deps/usr/lib/x86_64-linux-gnu python3 tests/nursing_
 - **튜토리얼 스크린샷**: `assets/tutorial/*.webp` 7장(home·checklist·timer·rn·osce·hours·lpn)을 새 Toss 스타일 UI로 재촬영해 교체했습니다.
 - **관리자 미니앱(`apps/nursemate-admin/`)**: 같은 Toss 토큰·타이포·1px 구분선·라이트/다크 모드로 전면 개편하고 헤더에 동일한 `화면 테마` 토글을 추가했습니다. 도넛(소속 구분) 팔레트도 새 팔레트로 정리해 다크 모드 대비를 확보했고, 1024px 회원 표 조치 열 최적화는 그대로 유지했습니다.
 - **유지 항목**: 버전 표기 `v1.0.0`, SEO 메타(`google-site-verification`, `naver-site-verification`), 모든 기능·라우트·로직·문구는 변경 없이 유지했습니다. 새 파일 `theme.js` 가 추가되었습니다.
+
+## 2026-12-19 🔊 환자 멘트 연속 자동 재생 · 🧼 손위생 버그 수정
+
+- **환자 안내 멘트 연속 자동 재생(iOS Safari)**: 멘트마다 `new Audio()`를 새로 만들어 `ended` 뒤 `.play()`를 호출하면 iOS Safari가 사용자 제스처 밖 재생을 `NotAllowedError`로 막아, 단계만 넘어가고 소리가 나지 않던 문제를 고쳤습니다. 앱 전역에서 **단일 `HTMLAudioElement` 1개만 생성해 재사용**하고(첫 탭에서 unlock → 이후 `ended` 뒤에도 같은 엘리먼트의 `src`만 바꿔 `play()`), `loadedmetadata`로 읽은 실제 길이에 맞춰 안전 타이머를 조정합니다. MP3 재생이 거부되거나 파일이 없는 환경(미니앱 등)에서는 `speechSynthesis`로 폴백하고, 둘 다 재생할 수 없으면 자동 진행을 멈추고 안내 문구를 표시합니다(무음으로 헛돌지 않음). 체크리스트의 `환자 멘트` 화면과 암기 탭 `환자 안내 멘트 듣기` 경로가 같은 코드를 씁니다.
+- **손위생(물·비누 손씻기)**: 준비(prep) 화면에서 `initGfxStep`이 `lab.phase !== 'run'`으로 조기 반환해 손위생 모달의 `누르고 있는 동안 문지르기` 홀드가 반응하지 않던 버그를 고쳤습니다(홀드를 단계와 무관하게 최우선 바인딩). 또 점수 갱신(`syncScoreDom`)이 새 손위생 상태 배지(`#hud-hyg`)의 마크업을 덮어써 `손위생 ✗`로 바꾸던 코드를 제거했습니다.
+- **E2E 추가**: `T1~T20`(iOS 정책 시뮬레이터 · 실제 MP3 재생 `paused=false` · `currentTime>0` · `ended` 후 다음 트랙 실제 재생 · speech 폴백 · 무음 차단 안내), `H1~H11`(OSCE·일반 실습 준비/진행 화면에서 물·비누 홀드 → 헹구고 말리기 → `✓ 손씻기 완료` · 손세정 → `✓ 손세정 완료` · −2점 반영 · 배지 유지), `F6b`(오디오 맵 MP3 207개 파일 실존 확인).
