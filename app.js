@@ -487,94 +487,6 @@
     render(); window.scrollTo(0, 0);
   }
 
-  /* ───────── v1.0.0 커스텀 Pull-to-Refresh (당겨서 새로고침) ───────── */
-  var ptr = { active: false, startY: 0, dist: 0, ready: false, blocked: true, threshold: 65 };
-  function ptrEl() {
-    var el = document.getElementById('ptr-indicator');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'ptr-indicator'; el.className = 'ptr-indicator'; el.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(el);
-    }
-    return el;
-  }
-  function ptrBlocked(target) {
-    if (ui.exitConfirm) return true;
-    /* OSCE 실전 모의시험·국시 모의고사 진행 중 보호 */
-    if (osce && osce.case && (osce.stage === 'brief' || osce.stage === 'sim')) return true;
-    if (lpnSess.mock && !lpnSess.mock.submitted) return true;
-    if (rnSess.mock && !rnSess.mock.submitted) return true;
-    if (timer && timer.running) return true;
-    /* 모달·차단 화면 */
-    if (document.querySelector('.pv-backdrop, .modal-wrap, .exit-modal-wrap, .gfx-modal-wrap')) return true;
-    /* 그래픽 실습/캔버스 드래그 영역 제외 */
-    if (target && target.closest && target.closest('.gfx-stage, .lab-grid, .lab-page, .gfx-modal, .gfx-modal-wrap, svg, canvas, .prep-scroll, [data-no-ptr]')) return true;
-    return false;
-  }
-  function ptrCanPull() {
-    var r = route();
-    return tabbarVisibleFor(r, false);
-  }
-  function ptrPaint() {
-    var el = ptrEl();
-    var dist = ptr.dist;
-    var vis = Math.max(0, Math.min(48, dist));
-    el.classList.add('show');
-    el.classList.toggle('ready', ptr.ready);
-    el.style.transform = 'translateY(' + (vis - 48) + 'px)';
-    el.style.opacity = String(Math.min(1, dist / 40));
-    el.textContent = ptr.ready ? '↻ 놓으면 새로고침' : '↓ 당겨서 새로고침';
-  }
-  function ptrReset() {
-    ptr.active = false; ptr.ready = false; ptr.dist = 0;
-    var el = ptrEl();
-    el.classList.remove('show', 'ready', 'loading');
-    el.style.transform = ''; el.style.opacity = ''; el.textContent = '';
-  }
-  function ptrStart(y, target) {
-    ptr.active = false; ptr.ready = false; ptr.dist = 0;
-    ptr.startY = y;
-    ptr.blocked = (window.scrollY > 2) || !ptrCanPull() || ptrBlocked(target);
-  }
-  function ptrMove(y) {
-    if (ptr.blocked) return false;
-    var dy = y - ptr.startY;
-    if (dy <= 0) { if (ptr.active) ptrReset(); return false; }
-    if (window.scrollY > 2) { if (ptr.active) ptrReset(); return false; }
-    ptr.active = true;
-    ptr.dist = dy;
-    ptr.ready = dy >= ptr.threshold;
-    ptrPaint();
-    return true;
-  }
-  function ptrEnd() {
-    if (!ptr.active) return;
-    var fire = ptr.ready && !ptr.blocked;
-    if (fire) { ptrTriggerRefresh(); return; }
-    ptrReset();
-  }
-  function ptrTriggerRefresh() {
-    ptr.active = false; ptr.ready = false;
-    var el = ptrEl();
-    el.textContent = '↻ 새로고침 중…';
-    el.classList.remove('ready'); el.classList.add('show', 'loading');
-    el.style.transform = 'translateY(0)'; el.style.opacity = '1';
-    try { if (AUTH && AUTH.flushSync) AUTH.flushSync(); } catch (e) {}
-    try { if (AUTH && AUTH.recordIp) AUTH.recordIp(); } catch (e) {}
-    setTimeout(function () { try { location.reload(); } catch (e) {} }, 280);
-  }
-  document.addEventListener('touchstart', function (e) {
-    if (!e.touches || e.touches.length !== 1) { ptr.blocked = true; return; }
-    ptrStart(e.touches[0].clientY, e.target);
-  }, { passive: true });
-  document.addEventListener('touchmove', function (e) {
-    if (!e.touches || e.touches.length !== 1) return;
-    var engaged = ptrMove(e.touches[0].clientY);
-    if (engaged && e.cancelable) { try { e.preventDefault(); } catch (err) {} }
-  }, { passive: false });
-  document.addEventListener('touchend', function () { ptrEnd(); }, { passive: true });
-  document.addEventListener('touchcancel', function () { if (ptr.active) ptrReset(); }, { passive: true });
-
   /* ───────── 라우팅 ───────── */
   function route() {
     var h = (location.hash || '').replace(/^#\/?/, '');
@@ -5251,24 +5163,50 @@
     }
     if (act === 'auth-logout' && AUTH) { AUTH.logout(); return; }
     if (act === 'avatar-delete' && AUTH) { AUTH.deleteAvatar().then(function () { rerender(); }); return; }
-    if (act === 'account-edit' && AUTH) { ui.accountModal = 'edit'; render(); return; }
+    if (act === 'account-edit' && AUTH) { ui.accountModal = 'edit'; if (AUTH.ui) { AUTH.ui.accountErr = ''; AUTH.ui.accountMsg = ''; AUTH.ui.accountBusy = false; } render(); return; }
     if (act === 'account-delete' && AUTH) { ui.accountModal = 'delete'; render(); return; }
-    if (act === 'account-modal-close') { ui.accountModal = null; rerender(); return; }
-    if (act === 'account-modal-backdrop') { if (e.target === t) { ui.accountModal = null; rerender(); } return; }
+    if (act === 'account-modal-close') { ui.accountModal = null; if (AUTH && AUTH.ui) { AUTH.ui.accountErr = ''; AUTH.ui.accountBusy = false; } rerender(); return; }
+    if (act === 'account-modal-backdrop') { if (e.target === t) { ui.accountModal = null; if (AUTH && AUTH.ui) { AUTH.ui.accountErr = ''; AUTH.ui.accountBusy = false; } rerender(); } return; }
     if (act === 'account-delete-confirm' && AUTH) {
       AUTH.deleteAccount().then(function () { ui.accountModal = null; lastKey = ''; render(); });
       return;
     }
     if (act === 'account-edit-save' && AUTH) {
+      /* v10.6 — 내 정보 수정 저장: 검증 오류는 모달 안에 바로 표시하고 입력값을 보존하며,
+         성공하면 모달을 닫고 계정 카드에 저장 완료 안내를 띄웁니다. 실패하면 모달을 열어 둔 채 사유를 보여줍니다. */
+      if (AUTH.ui && AUTH.ui.accountBusy) return;
       var gv = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+      var saveBtn = document.getElementById('account-edit-save');
+      var showAccErr = function (msg) {
+        if (AUTH.ui) AUTH.ui.accountErr = msg;
+        var em = document.getElementById('acc-edit-msg');
+        if (em) { em.textContent = msg; em.hidden = false; }
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '저장'; }
+      };
       var nm = gv('acc-edit-name').trim(), ag = gv('acc-edit-age').trim(), gd = gv('acc-edit-gender'), af = gv('acc-edit-aff'), grd = gv('acc-edit-grade');
-      var ageN = ag ? parseInt(ag, 10) : null; if (ag && (!Number.isFinite(ageN) || ageN < 1 || ageN > 120)) ageN = null;
       var sp = AUTH.readSchoolPicker('acc');
-      var pcName = profCheck(nm); if (!pcName.ok) { if (AUTH.ui) { AUTH.ui.error = '이름 또는 닉네임: ' + pcName.message; } rerender(); return; }
-      if (sp.school_id === 'other') { var pcSch = profCheck(sp.school_name); if (!pcSch.ok) { if (AUTH.ui) { AUTH.ui.error = '학교/소속명: ' + pcSch.message; } rerender(); return; } }
-      if (AUTH.ui) AUTH.ui.error = '';
+      if (nm.length > 30) { showAccErr('이름 또는 닉네임은 30자 이하로 입력해 주세요.'); return; }
+      var pcName = profCheck(nm); if (!pcName.ok) { showAccErr('이름 또는 닉네임: ' + pcName.message); return; }
+      if (sp.school_id === 'other') {
+        if (!sp.school_name) { showAccErr('기타 (직접 입력)을 선택한 경우 학교·병원(소속)명을 입력해 주세요.'); return; }
+        var pcSch = profCheck(sp.school_name); if (!pcSch.ok) { showAccErr('학교·병원(소속)명: ' + pcSch.message); return; }
+      }
+      var ageN = null;
+      if (ag) { ageN = parseInt(ag, 10); if (!Number.isFinite(ageN) || ageN < 1 || ageN > 120) { showAccErr('나이를 1~120 사이 숫자로 입력해 주세요.'); return; } }
+      if (AUTH.ui) { AUTH.ui.accountErr = ''; AUTH.ui.accountMsg = ''; AUTH.ui.accountBusy = true; }
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '저장 중…'; }
+      var curP = currentProfile();
+      var consent = !!(curP.survey_consent || nm || ag || gd || grd);
       if (grd) { store.set('nursing.myGrade', grd); if (/^[1-4]$/.test(grd)) ui.grade = grd; else if (grd === 'other') ui.grade = 'all'; }
-      AUTH.updateSurvey({ display_name: nm || null, age: ageN, gender: gd || null, affiliation_type: af || null, grade: grd || null, school_id: sp.school_id || null, school_name: sp.school_name || null, organization_name: sp.school_name || null, survey_consent: !!(nm || ag || gd || af || sp.school_id || grd) }).then(function () { ui.accountModal = null; syncNursingTargets(); rerender(); });
+      AUTH.updateSurvey({ display_name: nm || null, age: ageN, gender: gd || null, affiliation_type: af || null, grade: grd || null, school_id: sp.school_id || null, school_name: sp.school_name || null, organization_name: sp.school_name || null, survey_consent: consent }).then(function (res) {
+        if (AUTH.ui) AUTH.ui.accountBusy = false;
+        if (res && res.ok) {
+          if (AUTH.ui) { AUTH.ui.accountErr = ''; AUTH.ui.accountMsg = '내 정보를 저장했어요.'; }
+          ui.accountModal = null; syncNursingTargets(); rerender();
+        } else {
+          showAccErr((res && res.error) || '저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        }
+      });
       return;
     }
     /* ── v1.0.0 간호학과 이수시간 · 기준 (#/hours) ── */
@@ -6252,7 +6190,6 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     },
     exitInfo: function () { return { confirm: ui.exitConfirm ? ui.exitConfirm.kind : null, modal: !!document.getElementById('exit-modal') }; },
-    ptrInfo: function () { var el = ptrEl(); return { active: ptr.active, dist: Math.round(ptr.dist), ready: ptr.ready, blocked: ptr.blocked, threshold: ptr.threshold, show: el.classList.contains('show'), readyCls: el.classList.contains('ready'), label: el.textContent, canPull: ptrCanPull() }; },
     tutorialInfo: function () {
       var rv = route().view;
       return { done: isTutorialDone(), view: rv, showing: !!(rv === 'tutorial' || (rv === 'home' && !isTutorialDone())), step: ui.tutStep || 0, totalSlides: TUT_SLIDES.length + 1, atGrades: (ui.tutStep || 0) >= TUT_SLIDES.length, gradeTab: ui.gradeTab, grade: ui.grade || 'all', grades: readGrades(), labels: GRADE_LABELS, visibleIds: filteredSkills().map(function (s) { return s.id; }) };

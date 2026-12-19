@@ -1424,7 +1424,7 @@ body { min-height: 100vh; min-height: 100dvh; overscroll-behavior-y: contain; }
 input, select, textarea { font-size: 16px; }
 .searchbox input, .memo-editor textarea, .sup-note-edit textarea, .eval-comment textarea, .lab-num-row input, .bp-inputs input { font-size: 16px; }
 
-/* 드래그 소독·홀드 게이지·각도 슬라이더 — 스크롤·당겨서 새로고침 간섭 차단 */
+/* 드래그 소독·홀드 게이지·각도 슬라이더 — 드래그 중 스크롤 간섭 차단 */
 .gfx-stage, .gfx-svg, .gfx-stage *, .gfx-hotspots, .gfx-disc, .gfx-ring, [data-hold], .gfx-hold-btn, .gfx-sliders, .gfx-sliders input[type=range] {
   touch-action: none;
 }
@@ -1589,6 +1589,7 @@ details.gate-trust .gate-trust-body { padding: 0 12px 11px; }
 .pv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
 .pv-head h2 { font-size: 18px; font-weight: 800; }
 .pv-body { padding: 12px 16px 14px; overflow-y: auto; font-size: 12.8px; line-height: 1.6; color: var(--ink-2); display: flex; flex-direction: column; gap: 7px; }
+.pv-body > * { flex: 0 0 auto; } /* 폴더블·듀오 가로처럼 높이가 낮은 화면에서 본문 자식이 찌그러지지 않고 .pv-body가 스크롤되게 */
 .pv-body h3 { font-size: 13.5px; font-weight: 800; color: var(--ink); margin-top: 6px; }
 .pv-body ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .pv-body b { color: var(--ink); }
@@ -1606,6 +1607,8 @@ details.gate-trust .gate-trust-body { padding: 0 12px 11px; }
 .acc-list dd { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--ink); word-break: break-all; }
 .acc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .acc-note { margin-top: 8px; }
+.acc-save-msg { margin: 10px 0 0; font-size: 12.5px; font-weight: 800; color: var(--ok); }
+.acc-edit-msg { margin: 2px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--danger-soft, var(--fill)); }
 
 /* 4) 간호조무사 국시 모듈 */
 .mode-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 15px; background: var(--fill); max-width: 100%; }
@@ -2154,24 +2157,6 @@ kbd, code, .selectable { -webkit-user-select: text; user-select: text; }
   .mode-switch .ms-link { font-size: 11.5px; padding-left: 2px; padding-right: 2px; }
   .lpn-tab { font-size: 11.5px; }
 }
-
-/* 12) 커스텀 Pull-to-Refresh 인디케이터 */
-.ptr-indicator {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 180; height: 48px;
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  background: var(--card); color: var(--ink-2); border-bottom: 1px solid var(--line);
-  font-size: 13px; font-weight: 800; letter-spacing: -.01em;
-  box-shadow: 0 8px 22px -12px rgba(18, 48, 46, .35);
-  transform: translateY(-48px); opacity: 0; pointer-events: none;
-  transition: transform .2s ease, opacity .2s ease, color .15s ease, background .15s ease;
-  padding-top: env(safe-area-inset-top);
-  height: calc(48px + env(safe-area-inset-top));
-}
-.ptr-indicator.show { transition: none; }
-.ptr-indicator.ready { color: var(--key-ink); background: var(--key-soft); border-bottom-color: color-mix(in srgb, var(--key) 30%, transparent); }
-.ptr-indicator.loading { color: var(--key-ink); }
-.ptr-indicator.loading::before { content: '↻'; display: inline-block; animation: nsSpin .8s linear infinite; }
-@keyframes nsSpin { to { transform: rotate(360deg); } }
 
 /* 13) 검색엔진 색인용 하단 시맨틱 소개 섹션 (로그인 게이트에서만 표시 · 로그인 후 앱 화면에서는 숨김) */
 html[data-authed="1"] .seo-intro { display: none; }
@@ -2889,8 +2874,6 @@ details.card.fold { box-shadow: none; }
 .mygrade-btn.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 .empty { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: none; }
 .weak-banner .wb-go { color: var(--warn-ink); }
-.ptr-indicator { background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
-.ptr-indicator.ready { background: var(--accent-soft); color: var(--accent-ink); }
 
 .exit-modal { background: var(--surface); border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
 .exit-modal .em-actions .btn.danger { background: var(--danger); color: #FFFFFF; }
@@ -2951,7 +2934,6 @@ html[data-theme="dark"] .grade-tabs { background: linear-gradient(to bottom, var
 html[data-theme="dark"] .sticky-finish,
 html[data-theme="dark"] .osce-bottom-bar { background: linear-gradient(to top, var(--bg) 64%, transparent); }
 html[data-theme="dark"] .tut-top { background: linear-gradient(to bottom, var(--bg) 72%, transparent); }
-html[data-theme="dark"] .pull-refresh, html[data-theme="dark"] .ptr-indicator { background: var(--surface); }
 html[data-theme="dark"] input[type="date"] { color-scheme: dark; }
 html[data-theme="dark"] .gate-pw2-msg.ok { color: var(--ok-ink); }
 html[data-theme="dark"] .gate-pw2-msg.err,
@@ -3264,6 +3246,9 @@ html[data-theme="dark"] .osce-brief-shell > .osce-bottom-bar { background: var(-
 .cm-sheet-hd { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px 6px 18px; }
 .cm-sheet-hd h3 { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
 .cm-sheet-bd { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+/* 시트 본문 자식은 절대 찌그러지지 않게 — 폴더블·듀오 가로처럼 높이가 낮은 화면에서 .cm-chips(overflow-x:auto)가
+   flex-shrink로 0px까지 납작해지며 제목 입력칸과 겹치던 문제 차단. 넘치면 .cm-sheet-bd가 스크롤된다. */
+.cm-sheet-bd > * { flex: 0 0 auto; }
 .cm-sheet-ft { flex: 0 0 auto; display: flex; gap: 8px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--surface); }
 .cm-sheet-ft .btn { flex: 1 1 0; justify-content: center; }
 .cm-confirm { max-width: 420px; }

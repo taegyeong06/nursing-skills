@@ -22,7 +22,7 @@
     onStudyPulled: null,
     persist: true,
     banned: null,
-    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '', autoLogin: true, avatarBusy: false, avatarMsg: '', avatarErr: '', emailMsg: '', emailExists: false },
+    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '', autoLogin: true, avatarBusy: false, avatarMsg: '', avatarErr: '', emailMsg: '', emailExists: false, accountErr: '', accountMsg: '', accountBusy: false },
     _refreshPromise: null
   };
 
@@ -395,8 +395,18 @@
     }).catch(function (e) { A.ui.error = friendlyError(e); emit(); return { ok: false, error: A.ui.error }; });
   };
 
+  /* v10.6 — 저장 성공/실패를 호출한 쪽이 알 수 있게 결과 객체({ ok, profile | error })를 돌려줍니다.
+     (기존에는 오류를 삼켜서 실패해도 화면이 조용히 닫히곤 했습니다.) */
   A.updateSurvey = function (patch) {
-    return patchProfile(patch).catch(function () { return null; });
+    if (!A.session || !A.session.user || !A.session.user.id) return Promise.resolve({ ok: false, error: '로그인이 필요해요.' });
+    return ensureToken().then(function (tok) {
+      return api('/rest/v1/profiles?id=eq.' + encodeURIComponent(A.session.user.id), { method: 'PATCH', token: tok, body: patch, headers: { 'Prefer': 'return=minimal' } });
+    }).then(function () {
+      return fetchProfile().then(function (p) { return { ok: true, profile: p }; });
+    }).catch(function (e) {
+      if (e && e.code === 'network') A.offline = true;
+      return { ok: false, error: friendlyError(e) };
+    });
   };
   A.fetchProfile = fetchProfile;
 
@@ -795,7 +805,8 @@
     var sname = cur.name || '';
     var isOther = sid === 'other';
     var hasSel = !!sid;
-    var reqLabel = opts.required ? ('<span class="school-label">' + (opts.label || '학교') + ' <em class="req">필수</em></span>') : '<span class="school-label">학교 <em class="opt">선택</em></span>';
+    var schoolLbl = opts.label || '학교';
+    var reqLabel = opts.required ? ('<span class="school-label">' + schoolLbl + ' <em class="req">필수</em></span>') : '<span class="school-label">' + schoolLbl + ' <em class="opt">선택</em></span>';
     var hint = opts.hint || '임상실습 이수시간은 전국 공통 1,080시간 고정이고, 봉사시간·핵심술기 기준은 학교마다 달라요. 본인 학교를 선택하면 목표가 자동으로 맞춰집니다. (선택 사항)';
     var emptyTxt = opts.emptyText || (opts.required ? '아직 선택하지 않았어요 (필수)' : '아직 선택하지 않았어요 (전국 공통 기준 적용)');
     return '<div class="school-field gate-full" data-school-root="' + esc(prefix) + '" data-school-empty="' + esc(emptyTxt) + '"' + (opts.required ? ' data-school-required="1"' : '') + '>' +
@@ -1094,6 +1105,7 @@
         '<div><dt>수요조사 동의</dt><dd>' + (p.survey_consent ? '동의함' : '동의 안 함 (학습에는 제한 없음)') + '</dd></div>' +
       '</dl>' +
       '<div class="acc-actions"><button class="btn sm" data-act="account-edit" id="account-edit-btn">내 정보 수정</button><a class="btn sm" href="#/hours" id="acc-hours-link">이수시간 · 기준</a><button class="btn sm ghost" data-act="auth-logout" id="auth-logout-btn">로그아웃</button><button class="btn sm danger" data-act="account-delete" id="account-delete-btn">회원 탈퇴</button></div>' +
+      (A.ui.accountMsg ? '<p class="acc-avatar-msg ok acc-save-msg" id="account-save-msg" role="status">✓ ' + esc(A.ui.accountMsg) + '</p>' : '') +
       '<p class="small muted acc-note">회원 탈퇴 시 계정과 저장된 학습 기록·프로필·프로필 사진이 즉시 삭제됩니다.</p>' +
     '</section>';
   };
@@ -1102,6 +1114,14 @@
     if (!modal) return '';
     var p = A.profile || {};
     if (modal === 'edit') {
+      /* v10.6 — 기존 학교/병원(소속) 값 불러오기.
+         school_id가 없고 organization_name/school_name만 저장된 계정(예: 운영자 'Rnloom 운영팀')도
+         '기타 (직접 입력)'으로 현재 값이 보이게 해, 저장할 때 정보가 지워지지 않도록 합니다. */
+      var curSchoolId = p.school_id || '';
+      var curSchoolName = '';
+      if (curSchoolId === 'other') curSchoolName = p.school_name || p.organization_name || '';
+      else if (curSchoolId) curSchoolName = A.schoolLabel(p);
+      else if (p.school_name || p.organization_name) { curSchoolId = 'other'; curSchoolName = p.school_name || p.organization_name || ''; }
       return '<div class="pv-backdrop" data-act="account-modal-backdrop"><div class="pv-card" role="dialog" aria-modal="true" aria-labelledby="acc-edit-title">' +
         '<div class="pv-head"><h2 id="acc-edit-title">내 정보 수정</h2><button class="icon-btn" data-act="account-modal-close" aria-label="닫기">×</button></div>' +
         '<div class="pv-body"><p class="small muted">선택 항목은 비워 두어도 됩니다. 저장하면 수요조사와 사이트 목표 기준에 반영돼요.</p>' +
@@ -1110,10 +1130,12 @@
         '<label class="gate-field"><span>나이</span><input id="acc-edit-age" type="number" min="1" max="120" value="' + esc(p.age || '') + '"></label>' +
         '<label class="gate-field"><span>성별</span><select id="acc-edit-gender"><option value="">선택 안 함</option><option value="female"' + (p.gender === 'female' ? ' selected' : '') + '>여성</option><option value="male"' + (p.gender === 'male' ? ' selected' : '') + '>남성</option></select></label>' +
         '<label class="gate-field"><span>직업 여부 · 소속 구분</span><select id="acc-edit-aff">' + AFF.map(function (x) { return '<option value="' + x[0] + '"' + ((p.affiliation_type || '') === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
-        A.schoolPickerHTML('acc', { id: p.school_id || '', name: (p.school_id === 'other' ? (p.school_name || '') : (p.school_id ? A.schoolLabel(p) : '')) }) +
+        A.schoolPickerHTML('acc', { id: curSchoolId, name: curSchoolName }, { label: '학교 · 병원(소속)', hint: '학생은 본인 학교를 검색해 선택하거나 기타 (직접 입력)으로 적어 주세요. 병원·기관 등 소속명도 기타 (직접 입력)으로 적을 수 있어요. (선택 사항)' }) +
         '<label class="gate-field grade-select-field"><span>본인 학년</span><select id="acc-edit-grade" aria-label="본인 학년 선택">' + MY_GRADES.map(function (x) { return '<option value="' + x[0] + '"' + ((p.grade || '') === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
-        '</div></div>' +
-        '<div class="pv-foot"><button class="btn primary block" data-act="account-edit-save" id="account-edit-save">저장</button><button class="btn ghost block" data-act="account-modal-close">취소</button></div>' +
+        '</div>' +
+        '<p class="cm-msg err acc-edit-msg" id="acc-edit-msg" role="alert"' + (A.ui.accountErr ? '' : ' hidden') + '>' + esc(A.ui.accountErr || '') + '</p>' +
+        '</div>' +
+        '<div class="pv-foot"><button class="btn primary block" data-act="account-edit-save" id="account-edit-save"' + (A.ui.accountBusy ? ' disabled' : '') + '>' + (A.ui.accountBusy ? '저장 중…' : '저장') + '</button><button class="btn ghost block" data-act="account-modal-close">취소</button></div>' +
       '</div></div>';
     }
     if (modal === 'delete') {
