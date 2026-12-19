@@ -15,9 +15,11 @@
     return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (fill || '#E5556E') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="1.2"' : '') + '/>';
   }
 
-  /* ── 1. 해부학 오버레이·신규 장면 (NS_ART.scene 에서 사용) ── */
+  /* ── 1. 해부학 오버레이·신규 장면 (NS_ART.scene 에서 사용) ──
+     v1.2.1 — 모든 무대에서 안내 문구(<text>)를 제거하고 도형·해부 표식만 남겼습니다.
+     (핫스팟 원 A/B/C/D·범례와 글씨가 겹치지 않도록 라벨은 문제 지문(q)·범례(hz-legend)가 담당) */
   window.NS_ART_SCENE_EXTRA = {
-    /* 둔부: 복면(위바깥쪽) 사분면·복전둔부 삼각형·좌골신경 주행·PSIS/대전자 */
+    /* 둔부: 복면(위바깥쪽) 사분면·복전둔부 삼각형·좌골신경 주행 */
     glute: '<g class="anat-glute">' +
       L(190, 40, 190, 200, '#8B7BD8', 1.4, '5 4') +
       L(62, 96, 196, 96, '#8B7BD8', 1.2, '4 4') +
@@ -25,158 +27,167 @@
       '<path d="M196 92 L150 96 L128 132 Z" fill="#E5556E" opacity=".16" stroke="#E5556E" stroke-width="1.3" stroke-dasharray="4 3"/>' +
       '<path d="M214 120 C226 146 242 174 262 196" fill="none" stroke="#C0504D" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="2 4" opacity=".85"/>' +
       C(242, 96, 4, '#3E9C74') + C(196, 96, 4, '#8B7BD8') + C(266, 138, 4, '#4A90D9') +
-      T(250, 84, '복면(위바깥쪽)', '#1E6B52', 8.5) +
-      T(150, 76, '복전둔부', '#5B4AA8', 8.5) +
-      T(286, 142, '대전자', '#2F6BA8', 8, 'start') +
-      T(236, 186, '좌골신경', '#B23B34', 8.5, 'end') +
-      T(160, 54, '장골능', '#4A3A78', 8, 'middle') +
       '</g>',
-    /* 전완·팔 정맥: 요측피정맥·척측피정맥·정중주피정맥 표식 */
+    /* 전완·팔 정맥: 요측피정맥·척측피정맥·정중주피정맥 표식 + 지혈대 위치 눈금 */
     arm_veins: '<g class="anat-arm-veins">' +
       '<path d="M86 120 C132 106 190 100 262 88" fill="none" stroke="#2F6BA8" stroke-width="1.4" stroke-dasharray="3 4"/>' +
       '<path d="M96 144 C150 152 214 140 286 150" fill="none" stroke="#2F6BA8" stroke-width="1.4" stroke-dasharray="3 4"/>' +
-      T(210, 84, '요측피정맥(엄지쪽)', '#2F6BA8', 8) +
-      T(120, 168, '척측피정맥(새끼쪽)', '#2F6BA8', 8) +
-      T(272, 124, '팔오금', '#6E5A50', 8, 'middle') +
-      (function () { var s = ''; for (var i = 0; i < 10; i++) { s += L(92 + i * 4, 84, 92 + i * 4, 96, '#4A90D9', 1.2); } return s + T(122, 80, '지혈대 위치: 손목 12~15cm 위', '#2F6BA8', 8, 'start'); })() +
+      (function () { var s = ''; for (var i = 0; i < 10; i++) { s += L(92 + i * 4, 84, 92 + i * 4, 96, '#4A90D9', 1.2); } return s; })() +
       '</g>',
-    /* 정맥 천자(arm_bp 다음 stage) */
-    arm: '<g class="anat-arm-ruler">' + T(180, 30, '지혈대는 손목에서 12~15cm 위(팔오금 아래)', '#2F6BA8', 9) + '</g>',
+    /* 정맥 천자(arm_bp 다음 stage) — 지혈대 위치 구간 표시 */
+    arm: '<g class="anat-arm-ruler">' +
+      '<rect x="92" y="82" width="42" height="14" rx="7" fill="#4A90D9" opacity=".18" stroke="#4A90D9" stroke-width="1.2" stroke-dasharray="3 3"/>' +
+      '</g>',
     /* 혈압: 상완동맥·커프 하연 2~3cm 표식 */
     bp_arm: '<g class="anat-bp">' +
       '<path d="M236 96 C232 116 232 134 236 150" fill="none" stroke="#C0504D" stroke-width="3" stroke-dasharray="3 3" opacity=".8"/>' +
       C(236, 104, 3.6, '#C0504D') +
-      T(248, 100, '상완동맥', '#B23B34', 8.5, 'start') +
       L(206, 120, 266, 120, '#4A90D9', 1.5, '4 3') +
-      T(268, 134, '커프 하연: 팔오금 2~3cm 위', '#2F6BA8', 8, 'start') +
-      T(150, 178, '청진기 판막은 상완동맥 위, 팔은 심장 높이', '#4A3A78', 8, 'middle') +
       '</g>',
     /* 피내: 전완 내측·10~15°·5~6mm 팽진 눈금 */
     forearm_id: '<g class="anat-id">' +
       L(150, 108, 150, 142, '#E5556E', 1.2) + L(190, 108, 190, 142, '#E5556E', 1.2) +
       L(147, 116, 153, 116, '#E5556E', 1.2) + L(187, 116, 193, 116, '#E5556E', 1.2) +
-      T(170, 104, '팽진 5~6mm', '#B23B34', 8.5) +
-      T(170, 158, '전완 내측면 중간 · 10~15° · 베벨 위', '#5B4AA8', 8) +
-      T(70, 164, '손목(피함)', '#8A6A5C', 7.5) + T(300, 164, '팔오금(피함)', '#8A6A5C', 7.5) +
       '</g>',
-    /* 복부: 배꼽 5cm 이격 원·윤번제 부위 */
+    /* 복부: 배꼽 5cm 이격 원(구역 표시는 점선 원으로만) */
     abdomen: '<g class="anat-abdomen">' +
-      T(180, 100, '배꼽 5cm 이상 이격', '#1E6B52', 8) +
-      T(112, 118, '복부①', '#2F6BA8', 8) + T(250, 118, '복부②', '#2F6BA8', 8) +
-      T(104, 164, '복부③', '#2F6BA8', 8) + T(256, 164, '복부④', '#2F6BA8', 8) +
+      '<circle cx="180" cy="124" r="52" fill="none" stroke="#3E9C74" stroke-width="1.6" stroke-dasharray="6 5" opacity=".8"/>' +
       '</g>',
-    /* 흉부: 흉골각·4번째 늑간·V1~V6·AED 패드 */
+    /* 흉부: 흉골각·V1~V6·흉골 하반부 표식(점만) */
     chest: '<g class="anat-chest">' +
-      C(194, 82, 4, '#8B7BD8') + T(206, 84, '흉골각(Louis각)→4번째 늑간', '#5B4AA8', 8, 'start') +
-      C(150, 122, 4, '#E5556E') + T(138, 118, 'V1', '#B23B34', 7.5, 'end') +
-      C(168, 128, 4, '#E5556E') + T(168, 144, 'V2', '#B23B34', 7.5) +
-      C(190, 134, 4, '#E5556E') + T(190, 150, 'V3', '#B23B34', 7.5) +
-      C(206, 126, 4, '#E5556E') + T(216, 122, 'V4', '#B23B34', 7.5, 'start') +
-      C(232, 132, 4, '#E5556E') + T(242, 148, 'V5', '#B23B34', 7.5, 'start') +
-      C(256, 140, 4, '#E5556E') + T(268, 152, 'V6', '#B23B34', 7.5, 'start') +
-      C(214, 170, 5, '#E5556E') + T(214, 190, '흉골 하반부(압박)', '#B23B34', 8) +
+      C(194, 82, 4, '#8B7BD8') +
+      C(150, 122, 4, '#E5556E') + C(168, 128, 4, '#E5556E') + C(190, 134, 4, '#E5556E') +
+      C(206, 126, 4, '#E5556E') + C(232, 132, 4, '#E5556E') + C(256, 140, 4, '#E5556E') +
+      C(214, 170, 5, '#E5556E') +
       '</g>',
-    /* AED 패드 위치 */
+    /* AED 패드 위치(패드 그림만) */
     aed: '<g class="anat-aed">' +
       '<rect x="118" y="86" width="34" height="24" rx="6" fill="#4A90D9" opacity=".22" stroke="#2F6BA8" stroke-width="1.4"/>' +
-      T(135, 102, '우측 쇄골하', '#2F6BA8', 7.5) +
       '<rect x="236" y="140" width="34" height="24" rx="6" fill="#4A90D9" opacity=".22" stroke="#2F6BA8" stroke-width="1.4"/>' +
-      T(253, 156, '좌측 겨드랑이', '#2F6BA8', 7.5) +
       '</g>',
-    /* 신규 장면 1: 12유도 ECG 흉부 유도 */
+    /* 신규 장면 1: 12유도 ECG 흉부 유도 — 전극 점만 표시 */
     ecg_chest: '<g class="scene-ecg-chest">' +
       '<rect x="0" y="0" width="360" height="220" rx="18" fill="#FDF6EF"/>' +
       '<path d="M150 24Q180 34 210 24L214 46Q268 54 292 84Q306 120 298 168Q292 198 262 206L98 206Q68 198 62 168Q54 120 68 84Q92 54 146 46Z" fill="#F6C9B0"/>' +
       L(194, 54, 194, 176, '#C99A80', 2, '6 5') +
-      C(146, 118, 7, '#E5556E') + T(130, 112, 'V1', '#B23B34', 9, 'end') +
-      C(170, 128, 7, '#E5556E') + T(170, 148, 'V2', '#B23B34', 9) +
-      C(194, 134, 7, '#E5556E') + T(194, 154, 'V3', '#B23B34', 9) +
-      C(212, 124, 7, '#E5556E') + T(228, 120, 'V4', '#B23B34', 9, 'start') +
-      C(236, 134, 7, '#E5556E') + T(250, 150, 'V5', '#B23B34', 9, 'start') +
-      C(258, 146, 7, '#E5556E') + T(272, 160, 'V6', '#B23B34', 9, 'start') +
-      C(194, 76, 5, '#8B7BD8') + T(208, 78, '흉골각→제2늑간→제4늑간', '#5B4AA8', 8, 'start') +
-      T(180, 26, 'V1 흉골우연 4늑간 · V2 흉골좌연 4늑간 · V4 좌쇄골중선 5늑간', '#4A3A78', 8) +
+      L(146, 118, 170, 128, '#C99A80', 1.2, '3 3') + L(170, 128, 194, 134, '#C99A80', 1.2, '3 3') +
+      L(194, 134, 212, 124, '#C99A80', 1.2, '3 3') + L(212, 124, 258, 146, '#C99A80', 1.2, '3 3') +
+      C(146, 118, 7, '#E5556E') + C(170, 128, 7, '#E5556E') + C(194, 134, 7, '#E5556E') +
+      C(212, 124, 7, '#E5556E') + C(236, 134, 7, '#E5556E') + C(258, 146, 7, '#E5556E') +
+      C(194, 76, 5, '#8B7BD8') +
       '</g>',
-    /* 신규 장면 2: 사지 유도 위치 */
+    /* 신규 장면 2: 사지 유도 위치 — 상체 실루엣 + 전극 점만 표시 */
     ecg_limb: '<g class="scene-ecg-limb">' +
       '<rect x="0" y="0" width="360" height="220" rx="18" fill="#F0F8F6"/>' +
       '<path d="M150 24Q180 34 210 24L236 50L248 98L236 108L216 62L206 60L206 126L152 126L152 60L140 62L120 108L108 98L122 50Z" fill="#F6C9B0" opacity=".9"/>' +
-      '<rect x="92" y="170" width="176" height="36" rx="12" fill="#FFFFFF" stroke="#BFD0DD" stroke-width="1.5"/>' +
-      T(180, 192, 'RA 흰 · LA 검정 · RL 초록 · LL 빨강', '#245A57', 9) +
-      C(144, 54, 9, '#FFFFFF', '#8FA6BC') + T(144, 40, 'RA', '#334', 9) +
-      C(216, 54, 9, '#333333', '#8FA6BC') + T(216, 40, 'LA', '#334', 9) +
-      C(238, 134, 9, '#2E9C74', '#8FA6BC') + T(262, 136, 'LL', '#334', 9) +
-      C(122, 134, 9, '#2E9C74', '#8FA6BC') + T(96, 136, 'RL', '#334', 9) +
-      T(180, 16, '사지 유도: RA·LA 쇄골 아래 · RL·LL 하복부(몸통 가까이)', '#245A57', 8.5) +
+      '<rect x="140" y="126" width="78" height="66" rx="14" fill="#F6C9B0" opacity=".9"/>' +
+      C(144, 54, 9, '#FFFFFF', '#8FA6BC') + C(216, 54, 9, '#333333', '#8FA6BC') +
+      C(238, 150, 9, '#2E9C74', '#8FA6BC') + C(122, 150, 9, '#2E9C74', '#8FA6BC') +
       '</g>',
-    /* 신규 장면 3: 욕창 드레싱(천골) */
+    /* 신규 장면 3: 욕창 드레싱(천골) — 욕창 병변만 표시 */
     wound_sacrum: '<g class="scene-wound">' +
       '<rect x="0" y="0" width="360" height="220" rx="18" fill="#FDF6EF"/>' +
       '<path d="M40 120 Q90 70 180 74 Q270 70 320 120 L320 190 Q180 206 40 190 Z" fill="#F6C9B0"/>' +
       '<ellipse cx="180" cy="140" rx="36" ry="26" fill="#F2A4A4" opacity=".7" stroke="#C0504D" stroke-width="2"/>' +
       '<ellipse cx="180" cy="140" rx="16" ry="11" fill="#FBDFCE" stroke="#C0504D" stroke-width="1.5"/>' +
-      T(180, 112, '천골부 욕창: 크기·깊이·바닥색·삼출물·주변 피부 사정', '#8A3B36', 8.5) +
-      T(180, 208, '압력 재분산: 2시간마다 체위 변경 · 발꿈치 부양', '#5B4AA8', 8) +
+      '<path d="M152 160 Q180 172 208 160" fill="none" stroke="#DE9F84" stroke-width="2" opacity=".5"/>' +
       '</g>',
-    /* 신규 장면 4: CVC 삽입 부위 */
+    /* 신규 장면 4: CVC 삽입 부위 — 카테터·삽입부만 표시 */
     cvc_site: '<g class="scene-cvc">' +
       '<rect x="0" y="0" width="360" height="220" rx="18" fill="#F0F8F6"/>' +
       '<path d="M96 26 Q180 18 264 26 L284 60 Q312 108 314 154 Q314 196 270 208 Q180 214 90 208 Q46 196 46 154 Q48 108 76 60 Z" fill="#F6C9B0"/>' +
+      '<path d="M96 26 Q180 18 264 26" fill="none" stroke="#E3A98C" stroke-width="2" opacity=".6"/>' +
       L(202, 52, 202, 114, '#4A90D9', 3) + C(202, 120, 8, '#E5556E', '#FFFFFF') +
-      T(216, 78, '클로르헥시딘 중심→바깥(10cm)', '#2F6BA8', 8, 'start') +
-      T(216, 96, '완전히 건조 후 투명 드레싱', '#2F6BA8', 8, 'start') +
-      T(180, 150, '허브·연결부: scrub the hub 15초 이상', '#5B4AA8', 8.5) +
-      T(180, 170, '투명 폴리우레탄 7일 · 거즈 2일 · 젖으면 즉시', '#4A3A78', 8) +
+      '<rect x="186" y="94" width="32" height="14" rx="4" fill="#FFFFFF" stroke="#8CB9D6" stroke-width="1.6"/>' +
+      '<circle cx="202" cy="140" r="5" fill="none" stroke="#C9A58B" stroke-width="1.6"/>' +
+      '<path d="M52 120 Q54 160 70 186" fill="none" stroke="#DE9F84" stroke-width="1.6" opacity=".5"/>' +
       '</g>',
-    /* 신규 장면 5: 흉관 배액통 */
+    /* 신규 장면 5: 흉관 배액통 — 기구 그림만 */
     chest_drain: '<g class="scene-chest-drain">' +
       '<rect x="0" y="0" width="360" height="220" rx="18" fill="#F0F8F6"/>' +
       '<rect x="58" y="30" width="88" height="70" rx="12" fill="#FFFFFF" stroke="#8CB9D6" stroke-width="2"/>' +
-      T(102, 60, '흉부', '#2C6A8A', 10) + T(102, 76, '가슴 높이', '#6C8AA0', 8) +
+      '<path d="M76 60 Q102 48 128 60 M76 78 Q102 68 128 78" fill="none" stroke="#DE9F84" stroke-width="2" opacity=".55"/>' +
       '<path d="M120 100 Q160 128 176 150" fill="none" stroke="#8CB9D6" stroke-width="3"/>' +
       '<rect x="150" y="140" width="120" height="66" rx="10" fill="#FFFFFF" stroke="#8CB9D6" stroke-width="2"/>' +
       '<rect x="156" y="164" width="108" height="36" rx="4" fill="#BFE6DB"/>' +
-      T(210, 158, '배액통: 가슴보다 60~90cm 낮게', '#2C6A8A', 8) +
-      L(156, 182, 264, 182, '#4A90D9', 1.2, '3 3') + T(210, 196, '수봉 20cmH2O', '#2F6BA8', 8) +
+      L(156, 182, 264, 182, '#4A90D9', 1.2, '3 3') +
       '<rect x="282" y="60" width="56" height="104" rx="8" fill="#FFFFFF" stroke="#8CB9D6" stroke-width="2"/>' +
-      L(290, 92, 330, 92, '#E5556E', 1.4, '4 3') + T(310, 84, '수봉 높이', '#B23B34', 7.5) +
+      L(290, 92, 330, 92, '#E5556E', 1.4, '4 3') +
       '<rect x="288" y="96" width="44" height="60" rx="4" fill="#BFE6DB" opacity=".8"/>' +
-      T(310, 180, '물기둥 출렁임', '#245A57', 8) +
       '</g>',
-    /* 신규 장면 6: 레오폴드·태아 등부 */
+    /* 신규 장면 6: 레오폴드·태아 등부 — 임산부 복부+태아 등부만 */
     abdomen_leopold: '<g class="scene-leopold">' +
       '<rect x="0" y="0" width="360" height="220" rx="18" fill="#FDF6EF"/>' +
       '<ellipse cx="180" cy="118" rx="98" ry="86" fill="#F6C9B0"/>' +
       '<ellipse cx="180" cy="120" rx="12" ry="10" fill="#DDA187"/>' +
       '<ellipse cx="150" cy="150" rx="26" ry="34" fill="#BFE6DB" opacity=".75" stroke="#3E9C74" stroke-width="1.5" transform="rotate(-18 150 150)"/>' +
-      T(150, 152, '태아 등부', '#1E6B52', 8.5) +
-      C(146, 164, 6, '#E5556E') + T(120, 184, '청진 최적 부위', '#B23B34', 8) +
-      T(180, 22, '레오폴드 1~4단계로 태위·태향 확인 · 좌측 측위', '#4A3A78', 8.5) +
-      T(180, 210, '태아심박 정상 110~160회/분 · 변동성 6~25회/분', '#245A57', 8) +
+      C(146, 164, 6, '#E5556E') +
+      '<path d="M126 76 Q180 58 236 76" fill="none" stroke="#DE9F84" stroke-width="2" opacity=".5"/>' +
       '</g>',
-    /* 신규 장면 7: 신생아 */
+    /* 신규 장면 7: 신생아 — v1.2.1 전면 재제작 (방사 보온대 + 신생아 전신 + 모자 + 기저귀·제대 클램프 + 발목 신원 팔찌) */
     newborn: '<g class="scene-newborn">' +
-      '<rect x="0" y="0" width="360" height="220" rx="18" fill="#FFF9F2"/>' +
-      '<rect x="60" y="118" width="240" height="70" rx="18" fill="#FFFFFF" stroke="#C6D4E2" stroke-width="2"/>' +
-      '<circle cx="180" cy="104" r="36" fill="#F6C9B0"/>' +
-      '<path d="M150 92 Q180 70 210 92 Q196 84 180 88 Q164 84 150 92Z" fill="#6B5B55"/>' +
-      C(168, 104, 4, '#4A3A34') + C(192, 104, 4, '#4A3A34') +
-      '<path d="M168 118 q12 8 24 0" fill="none" stroke="#C98770" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<path d="M168 146 q12 16 24 0" fill="none" stroke="#C0504D" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3"/>' +
-      T(180, 168, '제대: 청결·건조 · 발적·악취 시 보고', '#8A3B36', 8.5) +
-      T(180, 34, '방사 보온대 · 모자·담요 · 체온 36.5~37.5℃', '#245A57', 9) +
-      T(180, 52, '호흡 30~60회/분 · 심박 110~160회/분', '#4A3A78', 8) +
+      '<rect x="0" y="0" width="360" height="220" rx="18" fill="#F2F8FD"/>' +
+      '<ellipse cx="180" cy="208" rx="150" ry="6" fill="#DCE6F0" opacity=".6"/>' +
+      /* 방사 보온대: 위쪽 히터 캐노피·가열등·복사열 + 오른쪽 지지대 */
+      '<rect x="58" y="14" width="264" height="18" rx="9" fill="#DCE7F2" stroke="#B7CBDD" stroke-width="1.6"/>' +
+      '<rect x="128" y="30" width="112" height="10" rx="5" fill="#F4A340"/>' +
+      '<ellipse cx="184" cy="45" rx="70" ry="7" fill="#F7D9A8" opacity=".55"/>' +
+      '<path d="M146 48v12M170 48v16M194 48v16M218 48v12" stroke="#F4C98A" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>' +
+      '<circle cx="304" cy="23" r="4" fill="#7FB8E0"/>' +
+      /* 보온대 매트리스·받침·바퀴 */
+      '<rect x="44" y="150" width="264" height="26" rx="11" fill="#FFFFFF" stroke="#C6D4E2" stroke-width="2"/>' +
+      '<rect x="52" y="153" width="248" height="7" rx="3.5" fill="#EAF4FB"/>' +
+      '<rect x="44" y="172" width="264" height="10" rx="5" fill="#B7C9DA" opacity=".55"/>' +
+      '<rect x="78" y="182" width="9" height="14" rx="3" fill="#9FB2C6"/>' +
+      '<rect x="274" y="182" width="9" height="14" rx="3" fill="#9FB2C6"/>' +
+      '<circle cx="82.5" cy="199" r="6.5" fill="#8A9DB2"/><circle cx="82.5" cy="199" r="2.4" fill="#5C6F84"/>' +
+      '<circle cx="278.5" cy="199" r="6.5" fill="#8A9DB2"/><circle cx="278.5" cy="199" r="2.4" fill="#5C6F84"/>' +
+      /* 피부 온도 프로브(배 위 노란 센서) */
+      '<circle cx="154" cy="129" r="4.2" fill="#F7D96B" stroke="#D9A62B" stroke-width="1.2"/>' +
+      '<path d="M156 125 Q176 106 214 100 Q262 94 296 100" fill="none" stroke="#B7C9DA" stroke-width="2" opacity=".9"/>' +
+      /* 신생아: 양쪽 다리(굽힌 자세) + 발 */
+      '<path d="M238 133 Q262 124 278 136" fill="none" stroke="#F6C9B0" stroke-width="11" stroke-linecap="round"/>' +
+      '<ellipse cx="282" cy="138" rx="9" ry="6" fill="#F6C9B0" stroke="#E3A98C" stroke-width="1.1"/>' +
+      '<path d="M242 147 Q262 153 280 149" fill="none" stroke="#F6C9B0" stroke-width="11" stroke-linecap="round"/>' +
+      '<ellipse cx="290" cy="149" rx="9" ry="6" fill="#F6C9B0" stroke="#E3A98C" stroke-width="1.1"/>' +
+      /* 발목 신원확인 팔찌(흰 밴드 + 빨간 테두리 + 이름표) */
+      '<rect x="272.5" y="141" width="7" height="16" rx="2.6" fill="#FFFFFF" stroke="#E5556E" stroke-width="1.6" transform="rotate(-8 276 149)"/>' +
+      '<path d="M280 150 l8.5 3 l-2.6 6.4 l-8 -2.4 z" fill="#FDECEE" stroke="#E5556E" stroke-width="1.2"/>' +
+      '<path d="M281.5 154 h3.6 M281 156.6 h3" stroke="#E5556E" stroke-width="1.1" stroke-linecap="round"/>' +
+      /* 몸통(피부) + 배 하이라이트 + 팔 */
+      '<path d="M96 128 Q112 117 138 118 Q170 119 198 130 L200 150 L96 150 Z" fill="#F6C9B0"/>' +
+      '<ellipse cx="160" cy="139" rx="20" ry="7" fill="#FBDDCA" opacity=".55"/>' +
+      '<path d="M114 134 Q136 129 160 135" fill="none" stroke="#F6C9B0" stroke-width="10" stroke-linecap="round"/>' +
+      '<circle cx="163" cy="136" r="5.2" fill="#F6C9B0" stroke="#E3A98C" stroke-width="1"/>' +
+      /* 기저귀 */
+      '<path d="M198 126 L242 131 Q247 142 240 154 L200 154 Z" fill="#FFFFFF" stroke="#C6D4E2" stroke-width="1.6"/>' +
+      '<path d="M198 127 L241 132" stroke="#9FD6E6" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M204 153 Q214 144 229 151" fill="none" stroke="#C6D4E2" stroke-width="1.6"/>' +
+      /* 제대(배꼽) 결찰 부위 + 제대 클램프 */
+      '<circle cx="186" cy="140" r="5.6" fill="#F2B7A2" stroke="#C0504D" stroke-width="1.6"/>' +
+      '<path d="M188 142 q5 3 8 8" fill="none" stroke="#C0504D" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<rect x="195" y="147" width="13" height="6.5" rx="2.2" fill="#8FC3E8" stroke="#4A90D9" stroke-width="1.1" transform="rotate(24 201.5 150)"/>' +
+      /* 머리·얼굴·모자 */
+      '<circle cx="78" cy="129" r="20" fill="#F6C9B0"/>' +
+      '<circle cx="99" cy="131" r="3.8" fill="#EDB094"/>' +
+      '<path d="M57 128 Q57 105 78 104 Q99 105 99 128 Q89 121 78 121 Q67 121 57 128 Z" fill="#9CC3E8" stroke="#5D93D4" stroke-width="1.6"/>' +
+      '<path d="M58 126 Q78 116 98 126" fill="none" stroke="#FFFFFF" stroke-width="3.2" opacity=".9"/>' +
+      '<circle cx="78" cy="102" r="4.6" fill="#F4A340" stroke="#D9861E" stroke-width="1.2"/>' +
+      '<path d="M68 131 q4 3 8 0 M80 131 q4 3 8 0" stroke="#6B5B55" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="78.5" cy="135" r="1.6" fill="#D9967B"/>' +
+      '<path d="M73 139.5 q5.5 4 11 0" stroke="#C0504D" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="67" cy="137" r="3.4" fill="#F2A98E" opacity=".55"/><circle cx="90" cy="137" r="3.4" fill="#F2A98E" opacity=".55"/>' +
       '</g>',
-    /* 신규 장면 8: 여성 외요도구 소독 순서 */
+    /* 신규 장면 8: 여성 외요도구 소독 순서 — 해부 구조만(번호·안내 문구 제거) */
     perineum: '<g class="scene-perineum">' +
       '<rect x="0" y="0" width="360" height="220" rx="18" fill="#FDF6EF"/>' +
       '<ellipse cx="180" cy="118" rx="110" ry="92" fill="#F6C9B0"/>' +
-      '<circle cx="180" cy="58" r="9" fill="#DDA187"/>' + T(230, 46, '① 위(음핵 쪽)', '#245A57', 8.5, 'start') +
+      '<circle cx="180" cy="58" r="9" fill="#DDA187"/>' +
       '<path d="M148 92 Q140 130 158 162 M212 92 Q220 130 202 162" fill="none" stroke="#C98770" stroke-width="3" stroke-linecap="round"/>' +
-      T(120, 96, '② 소음순(바깥→안쪽)', '#245A57', 8, 'end') +
-      '<ellipse cx="180" cy="116" rx="7" ry="5" fill="#C0504D"/>' + T(205, 114, '③ 외요도구(먼 쪽→가까운 쪽)', '#B23B34', 8, 'start') +
-      '<ellipse cx="180" cy="152" rx="10" ry="12" fill="#E8A38D"/>' + T(210, 168, '④ 질구 → ⑤ 항문(가까운 쪽)', '#245A57', 8, 'start') +
-      T(180, 206, '소독 순서: 위→아래 · 먼쪽→가까운쪽 · 솜은 한 번씩 새것', '#4A3A78', 8.5) +
+      '<ellipse cx="180" cy="116" rx="7" ry="5" fill="#C0504D"/>' +
+      '<ellipse cx="180" cy="152" rx="10" ry="12" fill="#E8A38D"/>' +
+      '<circle cx="180" cy="182" r="9" fill="#DDA187" opacity=".85"/>' +
+      '<path d="M180 62 V178" stroke="#E8C7B5" stroke-width="1.4" stroke-dasharray="4 5" opacity=".7"/>' +
       '</g>'
   };
 
@@ -208,7 +219,7 @@
         { x: 150, y: 104, r: 22, ok: true, label: '복전둔부(ASIS·장골능 삼각형)', fb: '복전둔부는 전상장골극(ASIS)과 장골능, 대전자 사이 삼각형 중앙으로 좌골신경·대혈관이 없어 가장 안전합니다.' },
         { x: 200, y: 150, r: 26, label: '둔부 한가운데', fb: '한가운데는 좌골신경이 지나가 손상(족하수·이상감각)을 줄 수 있습니다.' },
         { x: 250, y: 176, r: 24, label: '아래쪽(하외측)', fb: '아래쪽은 좌골신경과 상둔동맥·큰 혈관이 있어 피합니다.' },
-        { x: 132, y: 92, r: 24, label: '안쪽 위(내상측)', fb: '안쪽은 혈관·신경이 많아 부적절합니다.' }
+        { x: 116, y: 76, r: 18, label: '안쪽 위(내상측)', fb: '안쪽은 혈관·신경이 많아 부적절합니다.' }
       ];
       hs.fb = '복면(위바깥쪽) 또는 복전둔부(ASIS·장골능 삼각형) — 좌골신경을 피하는 안전한 부위입니다.';
     }
@@ -288,8 +299,8 @@
       { kind: 'zones', scene: 'perineum', prompt: '첫 번째로 소독할 부위를 누르세요. (위→아래, 먼쪽→가까운 쪽)', penalty: 2,
         zones: [
           { x: 180, y: 58, r: 22, ok: true, label: '① 위(음핵 쪽)', fb: '소독은 가장 위(음핵 쪽)에서 시작해 아래로 내려갑니다.' },
-          { x: 180, y: 152, r: 22, label: '④ 질구', fb: '질구는 외요도구 다음, 항문 직전입니다.' },
-          { x: 180, y: 188, r: 22, label: '⑤ 항문(가장 가까움)', fb: '항문은 가장 오염된 부위로 마지막에 닦습니다.' }
+          { x: 180, y: 152, r: 16, label: '④ 질구', fb: '질구는 외요도구 다음, 항문 직전입니다.' },
+          { x: 180, y: 188, r: 16, label: '⑤ 항문(가장 가까움)', fb: '항문은 가장 오염된 부위로 마지막에 닦습니다.' }
         ], fb: '위→아래 방향의 시작은 음핵 쪽입니다.' },
       { kind: 'zones', scene: 'perineum', prompt: '외요도구와 질구·항문 중 다음 순서의 부위를 누르세요. (먼 쪽→가까운 쪽)', penalty: 2,
         zones: [
@@ -333,7 +344,7 @@
           zones: [
             { x: 212, y: 124, r: 20, ok: true, label: 'V4 좌쇄골중선 5늑간', fb: 'V4는 좌측 쇄골중선(쇄골 가운데 수직선)과 5번째 늑간이 만나는 곳입니다.' },
             { x: 170, y: 128, r: 18, label: 'V2 흉골 좌연 4늑간', fb: 'V2 위치입니다.' },
-            { x: 236, y: 134, r: 18, label: 'V5 좌전액와선 5늑간', fb: 'V5 위치입니다.' }
+            { x: 248, y: 140, r: 15, label: 'V5 좌전액와선 5늑간', fb: 'V5 위치입니다.' }
           ], fb: 'V4는 좌측 쇄골중선 5번째 늑간 — V2와 V4 중간이 V3입니다.' }
       ],
       fb: 'V1·V2=흉골 좌우 4늑간, V3=V2·V4 중간, V4=좌쇄골중선 5늑간, V5=좌전액와선 5늑간, V6=좌중액와선 5늑간.' },
@@ -382,7 +393,7 @@
       zones: [
         { x: 180, y: 132, r: 16, ok: true, label: '콧구멍 바닥(비중격 하연 따라)', fb: '비중격을 따라 코안 바닥 방향으로 수평에 가깝게 부드럽게 삽입합니다.' },
         { x: 180, y: 96, r: 16, label: '콧대 위쪽(비강 상부)', fb: '위쪽으로 밀면 비갑개 손상·출혈이 생깁니다.' },
-        { x: 180, y: 160, r: 16, label: '입(구강)', fb: '비위관은 코를 통해 삽입합니다.' }
+        { x: 180, y: 162, r: 13, label: '입(구강)', fb: '비위관은 코를 통해 삽입합니다.' }
       ],
       fb: '비중격을 따라 코안 바닥으로 수평에 가깝게 삽입하고, 인두부에서 연하 시 함께 진행합니다.' },
     { type: 'hotspot', tag: '위관 고정 3점', scene: 'face', patient: true, penalty: 2,
@@ -403,7 +414,7 @@
       zones: [
         { x: 202, y: 120, r: 20, ok: true, label: '삽입부 발적·농성 삼출물·압통', fb: '발적·부종·압통·농성 삼출물은 CLABSI를 시사해 배양·보고가 필요합니다.' },
         { x: 202, y: 78, r: 18, label: '카테터 길이 표시', fb: '삽입 길이 확인은 이탈 조기 발견을 위한 정기 사정입니다.' },
-        { x: 180, y: 150, r: 18, label: '허브 소독', fb: '허브 소독은 예방 행위입니다.' }
+        { x: 176, y: 156, r: 16, label: '허브 소독', fb: '허브 소독은 예방 행위입니다.' }
       ],
       fb: '발열·오한·삽입부 발적·농성 삼출물은 CLABSI 징후로 혈액배양·보고가 필요합니다.' }
   ];
@@ -440,9 +451,9 @@
     { type: 'hotspot', tag: '신생아 제대 관리', scene: 'newborn', patient: true, penalty: 2,
       q: '그림에서 제대 부위를 누르세요. (청결·건조 유지, 기저귀는 제대 아래로)',
       zones: [
-        { x: 180, y: 150, r: 22, ok: true, label: '제대 부위', fb: '제대는 청결·건조하게 유지하고 발적·악취·농성 분비물이 있으면 제대염으로 보고합니다.' },
-        { x: 180, y: 104, r: 18, label: '얼굴(황달·청색증 관찰)', fb: '얼굴·공막은 황달과 청색증을 관찰하는 부위입니다.' },
-        { x: 180, y: 34, r: 18, label: '모자·보온', fb: '모자와 담요로 체온을 유지합니다.' }
+        { x: 186, y: 141, r: 16, ok: true, label: '제대 부위', fb: '제대는 청결·건조하게 유지하고 발적·악취·농성 분비물이 있으면 제대염으로 보고합니다.' },
+        { x: 79, y: 133, r: 15, label: '얼굴(황달·청색증 관찰)', fb: '얼굴·공막은 황달과 청색증을 관찰하는 부위입니다.' },
+        { x: 58, y: 106, r: 12, label: '모자·보온', fb: '모자와 담요로 체온을 유지합니다.' }
       ],
       fb: '제대: 청결·건조, 기저귀를 제대 아래로 접어 덮지 않게 합니다. 호흡 30~60·심박 110~160회/분.' }
   ];

@@ -156,7 +156,7 @@ h1, h2, h3, h4, p { margin: 0; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 [hidden] { display: none !important; }
 
 #app {
@@ -697,7 +697,7 @@ html[data-focus] .sticky-finish { bottom: 0; padding-bottom: calc(12px + env(saf
 .grade-btn.easy { background: var(--key-soft); color: var(--key-ink); }
 .grade-btn:active { transform: scale(.97); }
 .term-done { margin-top: 10px; text-align: center; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.done-art { width: 150px; border-radius: 16px; margin-bottom: 6px; }
+.done-art { width: 150px; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 16px; margin-bottom: 6px; }
 .term-done h3 { font-size: 17px; font-weight: 800; }
 .term-list-wrap { margin-top: 12px; }
 .term-list { max-height: 360px; overflow-y: auto; }
@@ -4703,3 +4703,92 @@ html[data-theme="dark"] .chart-topbar { background: var(--bg); }
 .gfx-slider-val { text-align: center; font-size: 15px; font-weight: 800; color: var(--accent-ink); }
 @media (min-width: 720px) { .gfx-modal-wrap { align-items: center; } .gfx-modal { border-radius: 24px; } .terms-sort-modal { max-width: 420px; } }
 html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
+
+/* ───────────────────────── v1.2.1: 단어장 통합 목록 · 전체 한 번에 표시 · 플랫폼 호환성 ───────────────────────── */
+/* (1) 전체 목록은 페이지 스크롤을 그대로 사용 — 내부 360px 스크롤 상자 제거 */
+.terms-page .term-list { max-height: none; overflow: visible; }
+.terms-list-panel, .terms-list-panel .term-list { width: 100%; max-width: 100%; }
+/* (2) 4,109장을 한 번에 렌더링해도 화면 밖 행은 레이아웃·페인트를 건너뛰어 모바일 Safari에서도 부드럽게 */
+.terms-page .term-list > .term-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+.terms-page .term-list > .term-row.known { contain-intrinsic-size: auto 96px; }
+@supports not (content-visibility: auto) {
+  .terms-page .term-list > .term-row { contain: layout style; }
+}
+/* (3) 행 내부 배치 — 제목·발음·과목 태그는 tr-head 안에서 자연스럽게 줄바꿈, 오른쪽 버튼은 고정 폭 */
+.terms-page .term-row { align-items: flex-start; gap: 8px; min-width: 0; }
+.terms-page .term-row .tr-main { flex: 1 1 auto; min-width: 0; }
+.terms-page .tr-head { align-items: center; gap: 5px 6px; row-gap: 4px; min-width: 0; }
+.terms-page .tr-head .tr-term { min-width: 0; overflow-wrap: anywhere; word-break: break-word; line-height: 1.35; }
+.terms-page .tr-head .tr-speak { margin-right: 1px; }
+.terms-page .tr-head .term-subj { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.terms-page .term-row > .tr-mark,
+.terms-page .term-row > .tr-wrong-rm { flex: 0 0 auto; white-space: nowrap; }
+.terms-page .term-row .tag.warn { flex: 0 0 auto; }
+.terms-page .tr-mean, .terms-page .tr-et, .terms-page .tr-ex { overflow-wrap: anywhere; word-break: keep-all; }
+.terms-top-wrap { display: flex; justify-content: center; padding: 14px 0 2px; }
+.terms-top-btn { min-height: 40px; font-size: 12.5px; }
+.terms-page .terms-subhead { min-width: 0; }
+.terms-page .terms-subhead-tx b { overflow-wrap: anywhere; }
+.terms-page .terms-tabs .tchip { scroll-snap-align: start; }
+.terms-page .terms-tabs, .terms-page .terms-chips { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+/* (4) 태블릿·PC: 넓은 화면에서 단어 목록을 2~3열 그리드로 배치해 스크롤 길이를 줄임 */
+@media (min-width: 720px) {
+  .terms-page .terms-list-panel .term-list {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px; align-items: start;
+  }
+  .terms-page .terms-list-panel .term-list > .term-row { border-bottom: 1px solid var(--line); }
+  .terms-page .terms-subhead-tx b { font-size: 16px; }
+  .terms-page .terms-subtabs { max-width: 560px; }
+  .terms-page .terms-toolbar { max-width: 760px; }
+  .terms-page .terms-add-card { max-width: 760px; }
+}
+@media (min-width: 1180px) {
+  .terms-page .terms-list-panel .term-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 22px; }
+}
+/* (5) 좁은 화면·가로모드 폰 보정 */
+@media (max-width: 420px) {
+  .terms-page .term-row { gap: 6px; padding: 9px 0; }
+  .terms-page .term-row .tr-mark, .terms-page .term-row .tr-wrong-rm { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+  .terms-page .terms-subhead-tx b { font-size: 14px; }
+  .terms-page .terms-speak-status { flex-basis: 100%; margin-left: 0; }
+  /* 3탭 라벨이 좁은 폰에서 두 줄로 접히지 않도록 한 줄 고정 */
+  .terms-page .terms-subtabs { gap: 4px; padding: 3px; }
+  .terms-page .terms-subtab { font-size: 12px; gap: 3px; padding: 4px 3px; white-space: nowrap; min-width: 0; }
+  .terms-page .terms-subtab .tst-n { font-size: 9.5px; padding: 1px 5px; }
+  .terms-page .terms-chips .chip { padding: 6px 11px; font-size: 12px; }
+  .terms-page .terms-toolbar .btn.sm { padding-left: 11px; padding-right: 11px; font-size: 12.5px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .terms-page .mini-hero { min-height: 104px; }
+  .terms-page .mini-hero-art { min-height: 104px; }
+  .terms-page .mini-hero-tx { padding-top: 10px; padding-bottom: 10px; }
+  .terms-page .terms-hero-n { display: inline-flex; }
+  .terms-page .done-art { width: 128px; }
+  .terms-page .terms-tabs { margin-top: 6px; }
+  .terms-page .terms-subtabs { margin: 6px 0; }
+  .terms-page .term-done { padding: 14px 16px; }
+  .terms-page .gfx-modal-wrap { align-items: center; padding: 12px; }
+  .terms-page .terms-sort-modal { max-height: calc(100dvh - 24px); }
+}
+/* (6) 태블릿(768~1024) 가로/세로: 히어로·탭·목록 폭 안정화 */
+@media (min-width: 720px) and (max-width: 1024px) {
+  .terms-page .mini-hero-tx { padding-right: 12px; }
+  .terms-page .terms-searchbox { max-width: 720px; }
+}
+
+/* ───────────────────────── v1.2.1: 침상 각도 슬라이더(경구투약·수술 전 심호흡 체위) 회전 모션 ───────────────────────── */
+.gfx-bed-svg { touch-action: pan-y; }
+#bed-back {
+  transform-box: view-box;
+  transform-origin: 178px 136px;
+  transition: transform .14s cubic-bezier(.22, .8, .24, 1);
+  will-change: transform;
+}
+#gfx-slider.gfx-slider-range { accent-color: var(--key); height: 34px; }
+@media (prefers-reduced-motion: reduce) {
+  #bed-back { transition: none; }
+}
