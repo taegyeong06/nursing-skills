@@ -726,7 +726,7 @@
 
   var lastView = '';
   var lastSkillId = null;
-  /* v1.1.1 — 스크롤 위치 보존(아이폰 Safari 스크롤 맨 위 튐 버그 수정)
+  /* v1.1.2 — 스크롤 위치 보존(아이폰 Safari 스크롤 맨 위 튐 버그 수정)
      render()가 app.innerHTML를 통째로 바꾸면 window 스크롤뿐 아니라 .lab-scroll·.osce-brief-page·.gfx-modal 같은
      내부 스크롤 컨테이너의 scrollTop도 0으로 재생성된다. 렌더 전에 캡처해 같은 화면이면 그대로 복원한다. */
   var SCROLL_KEEP = '.lab-scroll, .osce-brief-page, .gfx-modal, .term-list, .hud-drawer, .school-results, .cm-sheet-bd, .settings-pop, .grade-panel';
@@ -844,7 +844,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v1.1.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v1.1.2 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -3087,7 +3087,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.1.1 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.1.2 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -4259,7 +4259,13 @@
     var elapsedSec = Math.max(1, Math.round((Date.now() - osce.startAt) / 1000));
     var over = elapsedSec > osce.limitSec;
     var emergencyScore = emergencyErr.length ? 8 : 20;
-    var hygieneScore = lab.hygCount > 0 ? (hygErr.length ? 6 : 10) : 0;
+    /* v1.1.2 — 손위생 10점: 미실시 −10 · 손위생 전 접촉(지연) −4 · 물·비누 손씻기 6단계 순서 오류 1회당 −2(최대 −6).
+       orderErrors(카드를 잘못된 순서로 누른 횟수)도 시험 점수에 포함한다. */
+    var hygOrderN = (lab.orderErrors || []).length;
+    var hygLatePts = (lab.hygCount > 0 && hygErr.length) ? 4 : 0;
+    var hygOrderPts = (lab.hygCount > 0 && hygOrderN > 0) ? Math.min(6, hygOrderN * 2) : 0;
+    if (hygLatePts + hygOrderPts > 10) hygOrderPts = 10 - hygLatePts;
+    var hygieneScore = lab.hygCount > 0 ? (10 - hygLatePts - hygOrderPts) : 0;
     var supplyScore = Math.max(0, 15 - 3 * supplyErr.length);
     var procedureScore = Math.max(0, 45 - 3 * procErr.length);
     var timeScore = over ? 5 : 10;
@@ -4269,7 +4275,7 @@
     var emCorrect = em ? em.opts.filter(function (o) { return o.ok; })[0] : null;
     var breakdown = [
       { key: 'emergency', label: '시나리오 상황 대응', got: emergencyScore, max: 20, note: emergencyErr.length ? '시술 중 반응 오류' : '시술 중 반응 정확' },
-      { key: 'hygiene', label: '손위생', got: hygieneScore, max: 10, note: hygieneScore === 10 ? '올바르게 수행' : hygieneScore === 6 ? '손위생 지연' : '손위생 누락' },
+      { key: 'hygiene', label: '손위생', got: hygieneScore, max: 10, note: hygieneScore === 10 ? '올바르게 수행' : (lab.hygCount === 0 ? '손위생 누락' : [hygLatePts ? '손위생 지연' : '', hygOrderN ? '손씻기 순서 오류 ' + hygOrderN + '회' : ''].filter(Boolean).join(' · ')) },
       { key: 'supply', label: '물품·처방 확인', got: supplyScore, max: 15, note: supplyErr.length ? '오류 ' + supplyErr.length + '건' : '이상 없음' },
       { key: 'procedure', label: '술기 수행·시나리오 판단', got: procedureScore, max: 45, note: procErr.length ? '오류 ' + procErr.length + '건' : '모든 단계 정확' },
       { key: 'time', label: '제한시간 준수', got: timeScore, max: 10, note: over ? '제한시간 초과 −5점' : '제한시간 내 완료' }
@@ -4298,12 +4304,23 @@
       deductions.push({ item: item, points: pts, reason: e.text, stage: e.stage || '', category: cat, kind: e.kind });
     });
     if (hygieneScore < 10) {
-      var hygLoss = 10 - hygieneScore;
-      var hygItem = lab.hygCount > 0 ? '손위생 지연' : '손위생 누락';
-      var hygReason = hygieneScore === 6
-        ? (hygErr[0] ? hygErr[0].text : '손위생 전에 환자·물품을 먼저 만짐') + ' — 손위생을 뒤늦게 시행함'
-        : (hygErr.length ? hygErr[0].text + ' · 손위생을 시행하지 않음' : '환자·물품을 만지기 전에 손위생을 시행하지 않음');
-      deductions.push({ item: hygItem, points: hygLoss, reason: hygReason, stage: (hygErr[0] && hygErr[0].stage) || '손위생', category: '손위생', kind: 'hygiene' });
+      if (lab.hygCount === 0) {
+        /* 손위생을 아예 마치지 않음 — 손위생 10점 전액 감점(순서 오류가 있었다면 사유에 함께 표기) */
+        var missReason = (hygErr.length ? hygErr[0].text + ' · 손위생을 시행하지 않음' : '환자·물품을 만지기 전에 손위생을 시행하지 않음') +
+          (hygOrderN ? ' · 손씻기 6단계 순서 오류 ' + hygOrderN + '회' : '');
+        deductions.push({ item: '손위생 누락', points: 10, reason: missReason, stage: (hygErr[0] && hygErr[0].stage) || '손위생', category: '손위생', kind: 'hygiene' });
+      } else {
+        if (hygLatePts > 0) {
+          deductions.push({ item: '손위생 지연', points: hygLatePts, reason: (hygErr[0] ? hygErr[0].text : '손위생 전에 환자·물품을 먼저 만짐') + ' — 손위생을 뒤늦게 시행함', stage: (hygErr[0] && hygErr[0].stage) || '손위생', category: '손위생', kind: 'hygiene' });
+        }
+        if (hygOrderPts > 0) {
+          deductions.push({
+            item: '손씻기 6단계 순서 오류', points: hygOrderPts,
+            reason: '손씻기 6단계 순서 오류 ' + hygOrderN + '회 — 차례가 아닌 카드를 ' + hygOrderN + '회 선택함' + (hygOrderN > 3 ? ' (손위생 순서 감점 상한 −6점 적용)' : ' (1회당 −2점)'),
+            stage: '손위생 · 물·비누 손씻기', category: '손위생', kind: 'hygiene-order'
+          });
+        }
+      }
     }
     if (over) {
       deductions.push({
@@ -4742,6 +4759,19 @@
   var GFX = window.NS_GFX || {};
   var MED = window.NS_MED || {};
   var HYG_STEPS = ['손바닥과 손바닥을 마주 대고 문지르기', '손등과 손바닥을 마주 대고 문지르기', '손바닥을 마주 대고 손깍지 끼고 문지르기', '손가락을 마주 잡고 문지르기', '엄지손가락을 다른 편 손바닥으로 돌려주며 문지르기', '손가락 끝을 반대편 손바닥에 놓고 문지르기'];
+  /* v1.1.2 — 물·비누 손씻기 6단계 카드 배치: 열 때마다 Fisher-Yates 셔플, 직전 배치와 같으면 다시 섞는다 */
+  function hygShuffleOrder(prev) {
+    var order, i, j, t, tries;
+    for (tries = 0; tries < 6; tries++) {
+      order = [0, 1, 2, 3, 4, 5];
+      for (i = order.length - 1; i > 0; i--) {
+        j = Math.floor(Math.random() * (i + 1));
+        t = order[i]; order[i] = order[j]; order[j] = t;
+      }
+      if (!prev || prev.join(',') !== order.join(',')) break;
+    }
+    return order;
+  }
 
   function seededShuffle(arr, rnd) { var r = arr.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
   function medOf(id) {
@@ -4767,7 +4797,7 @@
   function curStep() { return lab && lab.steps ? lab.steps[lab.stepIdx] : null; }
 
   function cloneSteps(arr) { return JSON.parse(JSON.stringify(arr || [])); }
-  /* ── v1.1.1: 환자 상태(알레르기·연령·바이탈·복용약 등) 맞춤 물품·처치 분기 — 30종 전 술기 공통 ── */
+  /* ── v1.1.2: 환자 상태(알레르기·연령·바이탈·복용약 등) 맞춤 물품·처치 분기 — 30종 전 술기 공통 ── */
   function caseMods(c) { return (c && c.scenario && c.scenario.mods) ? c.scenario.mods : []; }
   function nonLatexGloveName(nm) {
     if (nm.indexOf('멸균') !== -1) return '멸균 비라텍스(니트릴) 장갑';
@@ -4949,7 +4979,7 @@
       var at = Math.min(2, Math.max(1, Math.floor(steps.length / 3)));
       steps.splice(at, 0, emStep);
     }
-    /* 랜덤 임상 시나리오(v1.1.1 확장):
+    /* 랜덤 임상 시나리오(v1.1.2 확장):
        ① 환자 사정·대화 → ② 환자 확인·설명 대사(상태 맞춤) → ③ 기본 술기 + 시술 중 반응(mid)
        → ④ 랜덤 돌발 이벤트(event) + 환자 맞춤 처치(cond) → ⑤ 보고·간호기록 */
     if (scn) {
@@ -5015,7 +5045,7 @@
     });
     var distract = seededShuffle(pool, rnd).slice(0, 6).map(function (n) { return { name: n, ok: false }; });
     if (oc) {
-      /* v1.1.1 — 함정 물품 중 환자 조건에 해당하는 것(라텍스 장갑 등)에도 맞춤 감점 사유를 붙인다 */
+      /* v1.1.2 — 함정 물품 중 환자 조건에 해당하는 것(라텍스 장갑 등)에도 맞춤 감점 사유를 붙인다 */
       var dmods = caseMods(oc);
       distract.forEach(function (d) {
         if (dmods.indexOf('latex') !== -1 && /장갑/.test(d.name)) d.customErr = { text: '라텍스 알레르기 환자에게 라텍스 장갑을 준비함', dedItem: '라텍스 장갑 준비 오류' };
@@ -5034,6 +5064,7 @@
       msg: '', msgKind: 'info', steps: steps, total: steps.length,
       rxText: oc ? oc.rxText : data.rx, osce: !!oc, oscePatient: oc ? oc.patient : null, osceCase: oc || null,
       hygiene: false, hygDeducted: false, hygCount: 0, hygOpen: null,
+      hygOrder: null, orderErrors: [], hygWrongN: 0,
       rxOpen: false, rxDone: {}, rxChecked: !med,
       fluidOpen: null, fluidDone: {}, fluidChecked: {},
       log: [], checklist: [], gfx: {}, _toastT: null
@@ -5708,7 +5739,7 @@
       return '<li class="log ' + l.who + '"><span class="log-av" aria-hidden="true">' + (l.who === 'patient' ? '🙋' : '👩‍⚕️') + '</span><span><b>' + (l.who === 'patient' ? '대상자' : '간호사') + '</b> ' + esc(l.text) + '</span></li>';
     }).join('') + '</ul></div>';
   }
-  /* ── v1.1.1: 물·비누 손씻기 6단계 손 동작 SVG 일러스트 (해부학 비율의 다섯 손가락·손바닥·손목·손톱·음영) ── */
+  /* ── v1.1.2: 물·비누 손씻기 6단계 손 동작 SVG 일러스트 (해부학 비율의 다섯 손가락·손바닥·손목·손톱·음영) ── */
   var HH_DEFS = '<defs>' +
     '<linearGradient id="hhSg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBDE"/><stop offset=".55" stop-color="#FBD3BA"/><stop offset="1" stop-color="#EDB291"/></linearGradient>' +
     '<linearGradient id="hhBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6CBAF"/><stop offset="1" stop-color="#DE9F7B"/></linearGradient>' +
@@ -5862,9 +5893,9 @@
       var order = lab.hygOrder || [0, 1, 2, 3, 4, 5];
       var cards = order.map(function (si) {
         var isDone = done.indexOf(si) !== -1;
-        var isNow = si === stepI;
-        return '<button class="hyg-card' + (isDone ? ' done' : isNow ? ' now' : '') + '" data-act="hyg-step" data-i="' + si + '"' + (isDone ? ' disabled' : '') + ' aria-pressed="' + (isDone ? 'true' : 'false') + '">' +
-          '<span class="hc-n">' + (isDone ? '✓' : (si + 1)) + '</span>' +
+        /* v1.1.2 — 6개 카드 자체에는 순서 번호를 표시하지 않는다(완료한 카드만 ✓). 배치 순서는 모달을 열 때마다 랜덤 */
+        return '<button class="hyg-card' + (isDone ? ' done' : '') + '" data-act="hyg-step" data-i="' + si + '"' + (isDone ? ' disabled' : '') + ' aria-pressed="' + (isDone ? 'true' : 'false') + '">' +
+          '<span class="hc-n" aria-hidden="true">' + (isDone ? '✓' : '') + '</span>' +
           '<span class="hc-t">' + esc(HYG_STEPS[si]) + '</span>' +
           '</button>';
       }).join('');
@@ -5873,7 +5904,7 @@
         '<div class="hyg-progress-dots" aria-hidden="true">' + [0, 1, 2, 3, 4, 5].map(function (k) { return '<i class="' + (done.indexOf(k) !== -1 ? 'on' : k === stepI ? 'cur' : '') + '"></i>'; }).join('') + '</div>' +
         '<div class="hyg-cards" role="group" aria-label="손씻기 6단계를 순서대로 선택">' + cards + '</div>' +
         (lab.hygMsg ? '<p class="hyg-msg" role="status">' + esc(lab.hygMsg) + '</p>' : '') +
-        '<p class="gfx-hint">①→⑥ 올바른 순서대로 카드를 눌러요. 6단계를 마치면 흐르는 물에 헹구기로 넘어가요.</p>';
+        '<p class="gfx-hint">섞여 있는 카드를 손씻기 올바른 순서대로 눌러요. 6단계를 마치면 흐르는 물에 헹구기로 넘어가요.</p>';
     } else if (lab.hygPhase === 'rinse') {
       body = '<div class="hyg-done"><p class="gfx-note ok">손소독제가 다 말랐어요.</p><button class="btn primary block" data-act="hyg-finish">완료</button></div>';
     } else {
@@ -6067,7 +6098,7 @@
     var sc = document.getElementById('hyg-rinse-scene'); if (sc) sc.style.setProperty('--wash', prog.toFixed(3));
     var btn = document.getElementById('hyg-rinse'); if (btn) btn.classList.toggle('washing', prog > 0);
   }
-  /* 손위생 모달 바인딩(v1.1.1):
+  /* 손위생 모달 바인딩(v1.1.2):
      · 물·비누(soap) 1~6단계는 카드 클릭(data-act="hyg-step")으로 진행 → 6단계가 끝나면 7단계 '흐르는 물에 헹구기' 화면으로 전환
      · 7단계 헹구기는 #hyg-rinse 버튼을 꾹 누르고 있는 동안(약 2.2초) 물줄기·거품이 씻겨 내려가고 100%가 되면 손씻기 완료
      · 손소독제(gel)는 기존 연타(#hyg-tap) 방식 유지
@@ -6919,9 +6950,8 @@
       lab._hygMethod = lab.hygOpen;
       lab.hygPhase = 'rub'; lab.hygProg = 0;
       lab.hygStep = 0; lab.hygDoneSteps = []; lab.hygMsg = ''; lab.hygWrongN = 0;
-      var ho = [0, 1, 2, 3, 4, 5];
-      for (var hi = ho.length - 1; hi > 0; hi--) { var hj = Math.floor(Math.random() * (hi + 1)); var ht = ho[hi]; ho[hi] = ho[hj]; ho[hj] = ht; }
-      lab.hygOrder = ho;
+      /* v1.1.2 — 모달을 열 때마다 6개 카드의 배치를 Fisher-Yates로 새로 섞는다(직전 배치와 다르게) */
+      lab.hygOrder = hygShuffleOrder(lab.hygOrder);
       rerender();
       return;
     }
@@ -6938,9 +6968,13 @@
         if (lab.hygStep >= 6) { lab.hygPhase = 'rinse'; lab.hygProg = 0; lab.hygMsg = ''; }
         rerender();
       } else if (hdone.indexOf(hsi) === -1) {
-        /* 틀린 순서 — 중복 감점을 막기 위해 앞의 2회만 내부 기록(무경고: 화면에 점수·오답 표시 없음) */
+        /* 틀린 순서(v1.1.2) — 무경고 원칙 유지: 화면에 점수·오답을 알리지 않고 내부 orderErrors에만 기록.
+           진행은 하지 않으며 다음에 눌러야 할 단계 안내 문구만 보여 준다. 최종 성적표에서 손위생 감점으로 공개된다. */
+        if (!lab.orderErrors) lab.orderErrors = [];
+        lab.orderErrors.push({ before: (lab.hygStep || 0) + 1, tried: hsi + 1, at: Date.now() });
         lab.hygWrongN = (lab.hygWrongN || 0) + 1;
-        if (lab.hygWrongN <= 2) labAddError('hygiene', '손씻기 6단계 순서 오류: ' + ((lab.hygStep || 0) + 1) + '단계 전에 ' + (hsi + 1) + '단계를 시도함', 2, { item: '손위생 순서 오류', stage: '손위생' });
+        /* 연습 HUD 점수에도 반영: 1회당 2점, 최대 3회(−6점)까지 — OSCE 성적표의 손위생 순서 오류 감점과 같은 상한 */
+        if (lab.orderErrors.length <= 3) lab.score = Math.max(0, lab.score - 2);
         lab.hygMsg = '차례대로 ' + ((lab.hygStep || 0) + 1) + '단계부터 진행하세요.';
         rerender();
       }
@@ -7036,7 +7070,7 @@
         lab.wrong[lii] = true;
         var lce = lit.customErr || null;
         if (lce) {
-          /* v1.1.1 — 환자 조건 맞춤 함정 물품(라텍스 장갑·포비돈 요오드·성인용 규격 등): 조용히 기록 후 성적표에서 사유 공개 */
+          /* v1.1.2 — 환자 조건 맞춤 함정 물품(라텍스 장갑·포비돈 요오드·성인용 규격 등): 조용히 기록 후 성적표에서 사유 공개 */
           labAddError('wrong-item', lce.text, 3, { item: lce.dedItem || '환자 맞춤 물품 오류', dedItem: lce.dedItem || '', stage: '물품 준비', category: '물품·처방 확인' });
           if (osceQuietMode()) { lab.msg = ''; lab.msgKind = 'info'; }
           else { lab.msg = (warnW ? '⚠ 손위생 전에 물품을 만졌어요 — −2점 · ' : '') + lce.text + ' (−3점)'; lab.msgKind = 'warn'; }
@@ -7601,6 +7635,7 @@
         errors: lab.errors.slice(), result: lab.result,
         items: lab.items.map(function (x) { return { name: x.name, ok: x.ok }; }),
         hygiene: lab.hygiene, hygCount: lab.hygCount, hygOpen: lab.hygOpen, hygPhase: lab.hygPhase, hygProg: lab.hygProg, hygStep: lab.hygStep || 0, hygDoneSteps: lab.hygDoneSteps || [],
+        hygOrder: (lab.hygOrder || []).slice(), orderErrors: (lab.orderErrors || []).slice(), hygOrderErrors: (lab.orderErrors || []).length, hygWrongN: lab.hygWrongN || 0,
         rxChecked: lab.rxChecked, rxOpen: lab.rxOpen, fluidOpen: lab.fluidOpen,
         drawer: ui.labDrawer || null,
         checklist: lab.checklist.map(function (c) { return { k: c.k, t: c.t, s: c.state }; }),
@@ -7751,7 +7786,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.1.1', route: route, rerender: rerender };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.1.2', route: route, rerender: rerender };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

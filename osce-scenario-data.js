@@ -1,4 +1,4 @@
-/* Rnloom v1.1.1 — OSCE 랜덤 임상 시나리오(스토리형) 데이터 & 엔진
+/* Rnloom v1.1.2 — OSCE 랜덤 임상 시나리오(스토리형) 데이터 & 엔진
    · 술기 30종 전부에 4가지 임상 스토리 아크를 랜덤 배정합니다.
      A 안정·협조형 / B 알레르기·처방 불일치·금기 발견형(보류·보고 판단) /
      C 시술 중 급성 이상반응형(즉시 중단·응급 처치) / D 고령·불안·보호자·의사소통 난이도형
@@ -1997,7 +1997,7 @@
       c.fluid = { name: patch.fluidName, expiry: (c.fluid && c.fluid.expiry) || '2027.08.31', checks: (c.fluid && c.fluid.checks && c.fluid.checks.length === 3) ? c.fluid.checks : ['유효기간 확인', '이물질·혼탁 없음', '누수·파손 없음'] };
     }
   }
-  /* ── v1.1.1: 환자 상태 모디파이어 · 맞춤 대사(talk) · 랜덤 돌발 이벤트(event) — 30종 전 술기 공통 ── */
+  /* ── v1.1.2: 환자 상태 모디파이어 · 맞춤 대사(talk) · 랜덤 돌발 이벤트(event) — 30종 전 술기 공통 ── */
   var MOD_META = {
     latex: { label: '라텍스 알레르기', clue: '라텍스 알레르기(접촉 시 두드러기) — 라텍스 프리 장갑·용품 사용' },
     iodine: { label: '요오드 알레르기', clue: '요오드 알레르기 — 포비돈 요오드 대신 클로르헥시딘 소독' },
@@ -2182,7 +2182,7 @@
     c.complaint = scn.first;
     applyPatch(c, raw.patch);
     c.emr = c.emr || {};
-    /* v1.1.1 — 환자 상태 모디파이어(알레르기·연령·바이탈·복용약·금식 등) + 맞춤 대사·랜덤 돌발 이벤트 */
+    /* v1.1.2 — 환자 상태 모디파이어(알레르기·연령·바이탈·복용약·금식 등) + 맞춤 대사·랜덤 돌발 이벤트 */
     var mods = computeMods(c, rng);
     scn.mods = mods;
     scn.modLabels = mods.map(function (x) { return MOD_META[x].label; });

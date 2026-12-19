@@ -1016,7 +1016,7 @@ html[data-device="tablet"] .hyg-act, html[data-device="desktop"] .hyg-act { min-
 .hyg-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 25px; font-weight: 800; color: var(--key-ink); }
 .hyg-step { text-align: center; font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 12px; min-height: 40px; line-height: 1.45; }
 .hyg-done { display: grid; gap: 10px; padding: 8px 0 4px; }
-/* v1.1.1 — 물·비누 손씻기 6단계 카드 + 손 동작 SVG + 흐르는 물 헹구기 그래픽 */
+/* v1.1.2 — 물·비누 손씻기 6단계 카드 + 손 동작 SVG + 흐르는 물 헹구기 그래픽 */
 .hyg-modal { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
 .hyg-hand-art { width: 100%; max-width: 248px; margin: 2px auto 6px; border-radius: 18px; background: linear-gradient(180deg, #EAF6FF, #F7FBFF); border: 1px solid var(--border); padding: 6px 8px; }
 html[data-theme="dark"] .hyg-hand-art { background: linear-gradient(180deg, #16273B, #16202E); }
@@ -1055,8 +1055,6 @@ html[data-theme="dark"] .hyg-basin { fill: #102A40; stroke: #255273; }
 .hyg-card:active { transform: scale(.98); }
 .hyg-card .hc-n { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--text-2); font-size: 11px; font-weight: 800; }
 .hyg-card .hc-t { flex: 1 1 auto; min-width: 0; }
-.hyg-card.now { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
-.hyg-card.now .hc-n { background: var(--accent); color: #fff; }
 .hyg-card.done { border-color: var(--ok); background: var(--ok-soft); color: var(--ok-ink); opacity: 1; }
 .hyg-card.done .hc-n { background: var(--ok); color: #fff; }
 .hyg-msg { margin: 2px 0 6px; padding: 8px 10px; border-radius: 11px; background: var(--fill); color: var(--text-2); font-size: 12px; font-weight: 700; text-align: center; }
