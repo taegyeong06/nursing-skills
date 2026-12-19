@@ -517,6 +517,8 @@
     termsDraft: '',
     termsAddOpen: false,
     termsAddMsg: '',
+    termsListLimit: 60,
+    termsListOpen: false,
     memoEdit: null,
     lpnTab: (function () { try { return sessionStorage.getItem('ns.lpnTab') || 'guide'; } catch (e) { return 'guide'; } })(),
     lpnSubject: (function () { try { return sessionStorage.getItem('ns.lpnSubject') || 'basic'; } catch (e) { return 'basic'; } })(),
@@ -2493,16 +2495,25 @@
     }
 
     var listTotal = searchScope.length;
-    html += '<details class="footnote term-list-wrap" id="terms-list-wrap"><summary>전체 카드 목록 · ' + listTotal + '장</summary><div class="body term-list">';
+    var listLimit = Math.max(60, parseInt(ui.termsListLimit, 10) || 60);
+    var listShown = searchScope.slice(0, listLimit);
+    var listMore = listTotal - listShown.length;
+    html += '<details class="footnote term-list-wrap" id="terms-list-wrap"' + (ui.termsListOpen ? ' open' : '') + '><summary>전체 카드 목록 · ' + listTotal + '장' + (listTotal > listShown.length ? ' <span class="small muted">(처음 ' + listShown.length + '장 표시)</span>' : '') + '</summary><div class="body term-list">';
     if (!listTotal) html += '<p class="small muted">표시할 카드가 없어요.</p>';
     else if (subject === 'all' && !(q && String(q).trim())) {
       TERM_SUBJECTS.forEach(function (sub) {
         if (sub.id === 'all') return;
-        var group = searchScope.filter(function (x) { return (x.custom ? 'custom' : x.s) === sub.id; });
+        var allGroup = searchScope.filter(function (x) { return (x.custom ? 'custom' : x.s) === sub.id; });
+        if (!allGroup.length) return;
+        var group = listShown.filter(function (x) { return (x.custom ? 'custom' : x.s) === sub.id; });
         if (!group.length) return;
-        html += '<div class="term-group"><div class="term-group-h"><span>' + esc((sub.icon ? sub.icon + ' ' : '') + sub.name) + '</span><span class="small muted">' + group.length + '장</span></div>' + termListRowsHTML(group) + '</div>';
+        html += '<div class="term-group" data-term-group="' + esc(sub.id) + '"><div class="term-group-h"><span>' + esc((sub.icon ? sub.icon + ' ' : '') + sub.name) + '</span><span class="small muted">' + group.length + '장' + (allGroup.length > group.length ? ' / 전체 ' + allGroup.length + '장' : '') + '</span></div>' + termListRowsHTML(group) + '</div>';
       });
-    } else html += termListRowsHTML(searchScope);
+    } else html += termListRowsHTML(listShown);
+    if (listMore > 0) {
+      html += '<div class="term-more-wrap" id="term-more-wrap"><button type="button" class="btn block term-more" data-act="terms-more" id="terms-more">더 보기 · 다음 ' + Math.min(60, listMore) + '장 (현재 ' + listShown.length + ' / ' + listTotal + '장)</button>' +
+        '<p class="small muted term-more-tx">한 번에 60장씩 가볍게 불러와요. 검색하면 과목 전체에서 바로 찾아요.</p></div>';
+    }
     html += '</div></details>';
 
     html += '<details class="card terms-add-card" id="terms-add-card" style="margin-top:12px"' + (ui.termsAddOpen ? ' open' : '') + '>' +
@@ -6705,12 +6716,14 @@
     if (act === 'terms-subject' && r.view === 'terms') {
       ui.termsSubject = t.getAttribute('data-s') || 'all';
       ui.termsReveal = false; ui.termsMsg = '';
+      ui.termsListLimit = 60; ui.termsListOpen = false;
       rerender();
       return;
     }
     if (act === 'terms-mode' && r.view === 'terms') {
       ui.termsMode = t.getAttribute('data-m') === 'all' ? 'all' : 'due';
       ui.termsReveal = false; ui.termsMsg = '';
+      ui.termsListLimit = 60; ui.termsListOpen = false;
       rerender();
       return;
     }
@@ -6718,6 +6731,7 @@
       ui.termsQ = '';
       ui.termsReveal = false;
       ui.termsMsg = '';
+      ui.termsListLimit = 60; ui.termsListOpen = false;
       rerender();
       return;
     }
@@ -6729,7 +6743,15 @@
       else { ui.termsMode = 'due'; }
       ui.termsFilter = tfv;
       ui.termsReveal = false; ui.termsMsg = '';
+      ui.termsListLimit = 60; ui.termsListOpen = false;
       rerender();
+      return;
+    }
+    if (act === 'terms-more' && r.view === 'terms') {
+      var moreLim = Math.max(60, parseInt(ui.termsListLimit, 10) || 60) + 60;
+      ui.termsListLimit = moreLim; ui.termsListOpen = true;
+      var tmore = document.getElementById('terms-region');
+      if (tmore) tmore.innerHTML = termsRegionHTML(); else rerender();
       return;
     }
     if (act === 'terms-reveal' && r.view === 'terms') { ui.termsReveal = true; rerender(); return; }
@@ -6908,6 +6930,7 @@
     if (e.target && e.target.id === 'terms-search') {
       ui.termsQ = e.target.value;
       ui.termsReveal = false;
+      ui.termsListLimit = 60; ui.termsListOpen = false;
       var treg = document.getElementById('terms-region');
       if (treg) treg.innerHTML = termsRegionHTML();
     }
@@ -7041,7 +7064,7 @@
       var subj = ui.termsSubject || 'all', mode = ui.termsMode === 'all' ? 'all' : 'due', tq0 = ui.termsQ || '';
       var sc0 = termScope(subj);
       var tcounts = termSubjectCounts(all);
-      return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, mode: mode, subject: subj, q: tq0, scope: sc0.filter(function (c) { return termMatches(c, tq0); }).length, scopeTotal: sc0.length, dueScope: sc0.filter(function (c) { return isTermDue(c.id); }).length, queue: termQueue(subj, mode, tq0).length, counts: tcounts, subjects: TERM_SUBJECTS.map(function (x) { return { id: x.id, name: x.name, count: tcounts[x.id] || 0 }; }), srs: srs };
+      return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, mode: mode, subject: subj, q: tq0, scope: sc0.filter(function (c) { return termMatches(c, tq0); }).length, scopeTotal: sc0.length, dueScope: sc0.filter(function (c) { return isTermDue(c.id); }).length, queue: termQueue(subj, mode, tq0).length, counts: tcounts, subjects: TERM_SUBJECTS.map(function (x) { return { id: x.id, name: x.name, count: tcounts[x.id] || 0 }; }), listLimit: Math.max(60, parseInt(ui.termsListLimit, 10) || 60), listOpen: !!ui.termsListOpen, srs: srs };
     },
     recordInfo: function () {
       var d = recordData();
