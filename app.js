@@ -519,6 +519,15 @@
     termsAddMsg: '',
     termsListLimit: 60,
     termsListOpen: false,
+    termsTab: 'list',
+    termsSort: 'default',
+    termsSortOpen: false,
+    termsHideMean: false,
+    termsRevealed: {},
+    termsShuffleTick: 0,
+    termsListFilter: 'all',
+    termsQuiz: null,
+    termsLastSpoken: null,
     memoEdit: null,
     lpnTab: (function () { try { return sessionStorage.getItem('ns.lpnTab') || 'guide'; } catch (e) { return 'guide'; } })(),
     lpnSubject: (function () { try { return sessionStorage.getItem('ns.lpnSubject') || 'basic'; } catch (e) { return 'basic'; } })(),
@@ -844,7 +853,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v1.1.2 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v1.2.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -2503,90 +2512,137 @@
         '</div>';
     }).join('');
   }
-  /* 검색어·과목·모드가 바뀌면 다시 그리는 영역 (검색 입력칸은 바깥에 두어 포커스 유지) */
-  function termsRegionHTML() {
-    var all = allTerms(); var srs = readSRS(); var now = Date.now();
-    var subject = ui.termsSubject || 'all';
-    var mode = ui.termsMode === 'all' ? 'all' : 'due';
-    var q = ui.termsQ || '';
-    var scope = termScope(subject);
-    var searchScope = scope.filter(function (c) { return termMatches(c, q); });
-    var queue = termQueue(subject, mode, q);
-    var customN = all.filter(function (c) { return c.custom; }).length;
-    var html = '';
-
-    html += (ui.termsMsg ? '<div class="lab-toast info" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '');
-    if (q && String(q).trim()) {
-      html += '<p class="small muted terms-qinfo" id="terms-qinfo" role="status">“' + esc(String(q).trim()) + '” 검색 결과 · ' + searchScope.length + '장' +
-        ' <button type="button" class="terms-clearq" data-act="terms-clearq" id="terms-clearq">검색어 지우기</button></p>';
-    }
-
-    if (queue.length) {
-      var c = queue[0];
-      var st = srs[c.id];
-      var box = st && typeof st.box === 'number' ? st.box : -1;
-      var isNew = !st;
-      var pos = mode === 'all' ? '<span class="term-left">전체 카드 ' + (queue.length ? 1 : 0) + ' / ' + queue.length + '</span>' : '';
-      html += '<div class="card term-card" id="term-card" data-term-id="' + esc(c.id) + '" data-term-subject="' + esc(c.s) + '">' +
-        '<div class="term-top"><span class="tag term-subj">' + esc(termSubjectLabel(c.s)) + '</span><span class="tag">' + esc(c.c || '기본') + '</span>' +
-          '<span class="tag ' + (isNew ? 'warn' : 'key') + '">' + (isNew ? '새 카드' : (mode === 'all' ? '학습 ' + (box + 1) + '박스' : '복습 · 박스 ' + (box + 1))) + '</span>' +
-          pos +
-          '</div>' +
-        '<div class="term-q" lang="ko">' + esc(c.t) + '</div>' +
-        (!ui.termsReveal
-          ? '<button class="btn primary block" data-act="terms-reveal" id="terms-reveal">뜻 보기</button>'
-          : '<div class="term-a" lang="ko"><p class="term-mean">' + esc(c.m) + '</p>' + termMetaHTML(c) + '</div>' +
-            '<div class="term-grades">' +
-              '<button class="grade-btn again" data-act="terms-grade" data-v="again"><b>헷갈림</b><span>10분 뒤</span></button>' +
-              '<button class="grade-btn normal" data-act="terms-grade" data-v="normal"><b>보통</b><span>' + termIntervalText(box, 'normal') + '</span></button>' +
-              '<button class="grade-btn easy" data-act="terms-grade" data-v="easy"><b>완벽</b><span>' + termIntervalText(box, 'easy') + '</span></button>' +
-            '</div>') +
-      '</div>';
-    } else {
-      var future = scope.filter(function (x) { return !isTermDue(x.id, now) && srs[x.id]; }).map(function (x) { return srs[x.id].due; }).sort(function (a, b) { return a - b; })[0];
-      if (!scope.length) {
-        html += '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
-          '<h3>' + (subject === 'custom' ? '아직 내 단어가 없어요' : '이 과목에는 아직 단어가 없어요') + '</h3>' +
-          '<p class="small muted" style="margin-top:4px">' + (subject === 'custom' ? '아래 ➕ 내 카드 추가에서 나만의 용어를 더해 보세요.' : '다른 과목 탭을 골라 보세요.') + '</p></div>';
-      } else if (q && String(q).trim() && !searchScope.length) {
-        html += '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
-          '<h3>검색 결과가 없어요</h3><p class="small muted" style="margin-top:4px">“' + esc(String(q).trim()) + '”에 맞는 용어가 없어요. 다른 검색어를 입력해 보세요.</p>' +
-          '<button type="button" class="btn sm" data-act="terms-clearq" id="terms-clearq2">검색어 지우기</button></div>';
-      } else if (mode === 'all') {
-        html += '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
-          '<h3>모든 카드를 확인했어요!</h3><p class="small muted" style="margin-top:4px">' + (future ? '다음 복습 예정: ' + termDueText(future) : '오늘 복습할 카드는 모두 끝났어요.') + '</p></div>';
-      } else {
-        html += '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
-          '<h3>오늘 복습을 모두 끝냈어요!</h3>' +
-          '<p class="small muted" style="margin-top:4px">' + (future ? '다음 복습 예정: ' + termDueText(future) : '아래에서 내 카드를 추가해 보세요.') + '</p>' +
-          '<p class="small muted">' + scope.length + '장 중 오늘 복습할 카드를 모두 봤어요.</p>' +
-          '<button type="button" class="btn sm primary" data-act="terms-mode" data-m="all" id="terms-see-all">' + esc(termSubjectMeta(subject).name) + ' 전체 카드 ' + searchScope.length + '장 보기</button></div>';
+  /* ───────── v1.2.0 단어장: 과목별 목록 허브 · 과목 상세(단어 목록·퀴즈·오답 노트) ───────── */
+  var TERM_SORTS = [
+    ['default', '기본 순서'], ['az', '알파벳순 (A→Z)'], ['za', '알파벳 역순 (Z→A)'],
+    ['ko', '한글 가나다순'], ['rand', '랜덤 섞기'], ['unlearned', '미암기 우선']
+  ];
+  function termSortLabel(v) { for (var i = 0; i < TERM_SORTS.length; i++) if (TERM_SORTS[i][0] === v) return TERM_SORTS[i][1]; return TERM_SORTS[0][1]; }
+  function termWrongIds() { var a = store.get('terms.wrong', []); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; }
+  function termWrongSet() { var o = {}; termWrongIds().forEach(function (id) { o[id] = 1; }); return o; }
+  function markTermWrong(id) { var a = termWrongIds(); if (a.indexOf(id) === -1) { a.unshift(id); store.set('terms.wrong', a.slice(0, 500)); } }
+  function unmarkTermWrong(id) { store.set('terms.wrong', termWrongIds().filter(function (x) { return x !== id; })); }
+  function termIsKnown(id, srs) { var s = (srs || readSRS())[id]; return !!(s && ((typeof s.box === 'number' && s.box >= 1) || s.lastGrade === 'easy' || s.lastGrade === 'normal')); }
+  function termMasteryPct(list, srs) {
+    if (!list.length) return 0;
+    var m = 0, rr = srs || readSRS();
+    list.forEach(function (c) { if (rr[c.id] && rr[c.id].box >= 3) m++; });
+    return Math.round(m / list.length * 100);
+  }
+  function termLearnPct(list, srs) {
+    if (!list.length) return 0;
+    var l = 0, rr = srs || readSRS();
+    list.forEach(function (c) { if (rr[c.id] && rr[c.id].reps > 0) l++; });
+    return Math.round(l / list.length * 100);
+  }
+  function termSpeakText(c) {
+    if (!c) return '';
+    var t = String(c.t || '');
+    var m = t.match(/\(([^)]*[A-Za-z][^)]*)\)/);
+    if (m) return m[1].replace(/\//g, ' ').trim();
+    var latin = (t.match(/[A-Za-z]/g) || []).length;
+    if (latin >= 2) return t.replace(/\([^)]*[가-힣][^)]*\)/g, ' ').replace(/[^\x00-\x7F]/g, ' ').replace(/\s+/g, ' ').trim();
+    return c.pr ? String(c.pr) : t;
+  }
+  function termSpeak(c) {
+    if (!c) return false;
+    var text = termSpeakText(c);
+    var latin = (text.match(/[A-Za-z]/g) || []).length >= 2;
+    ui.termsLastSpoken = { id: c.id, text: text, lang: latin ? 'en-US' : 'ko-KR', at: Date.now() };
+    var st = document.getElementById('terms-speak-status');
+    if (st) st.textContent = '🔊 ' + text;
+    try {
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        window.speechSynthesis.cancel();
+        var u = new window.SpeechSynthesisUtterance(text);
+        u.lang = latin ? 'en-US' : 'ko-KR';
+        u.rate = 0.92;
+        try {
+          var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          if (latin) { var ev = vs.filter(function (v) { return /^en/i.test(v.lang); })[0]; if (ev) u.voice = ev; }
+          else { var kv = vs.filter(function (v) { return /^ko/i.test(v.lang); })[0]; if (kv) u.voice = kv; }
+        } catch (e2) {}
+        window.speechSynthesis.speak(u);
       }
-    }
-
-    var listTotal = searchScope.length;
-    var listLimit = Math.max(60, parseInt(ui.termsListLimit, 10) || 60);
-    var listShown = searchScope.slice(0, listLimit);
-    var listMore = listTotal - listShown.length;
-    html += '<details class="footnote term-list-wrap" id="terms-list-wrap"' + (ui.termsListOpen ? ' open' : '') + '><summary>전체 카드 목록 · ' + listTotal + '장' + (listTotal > listShown.length ? ' <span class="small muted">(처음 ' + listShown.length + '장 표시)</span>' : '') + '</summary><div class="body term-list">';
-    if (!listTotal) html += '<p class="small muted">표시할 카드가 없어요.</p>';
-    else if (subject === 'all' && !(q && String(q).trim())) {
-      TERM_SUBJECTS.forEach(function (sub) {
-        if (sub.id === 'all') return;
-        var allGroup = searchScope.filter(function (x) { return (x.custom ? 'custom' : x.s) === sub.id; });
-        if (!allGroup.length) return;
-        var group = listShown.filter(function (x) { return (x.custom ? 'custom' : x.s) === sub.id; });
-        if (!group.length) return;
-        html += '<div class="term-group" data-term-group="' + esc(sub.id) + '"><div class="term-group-h"><span>' + esc((sub.icon ? sub.icon + ' ' : '') + sub.name) + '</span><span class="small muted">' + group.length + '장' + (allGroup.length > group.length ? ' / 전체 ' + allGroup.length + '장' : '') + '</span></div>' + termListRowsHTML(group) + '</div>';
+    } catch (e) {}
+    return true;
+  }
+  function termSeededShuffle(list, seedStr) {
+    var seed = 2166136261;
+    for (var i = 0; i < seedStr.length; i++) { seed ^= seedStr.charCodeAt(i); seed = Math.imul(seed, 16777619); }
+    seed = seed >>> 0;
+    function rnd() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
+    var a = list.slice();
+    for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(rnd() * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; }
+    return a;
+  }
+  function sortTerms(list, sort) {
+    var srs = readSRS(), arr = list.slice();
+    if (sort === 'az') arr.sort(function (a, b) { return String(a.t).toLowerCase().localeCompare(String(b.t).toLowerCase()); });
+    else if (sort === 'za') arr.sort(function (a, b) { return String(b.t).toLowerCase().localeCompare(String(a.t).toLowerCase()); });
+    else if (sort === 'ko') arr.sort(function (a, b) { return String(a.m).localeCompare(String(b.m), 'ko'); });
+    else if (sort === 'rand') arr = termSeededShuffle(arr, (ui.termsSubject || 'all') + ':' + (ui.termsShuffleTick || 0));
+    else if (sort === 'unlearned') {
+      arr.sort(function (a, b) {
+        var sa = srs[a.id], sb = srs[b.id];
+        var ka = (sa && sa.box >= 1) ? 1 : 0, kb = (sb && sb.box >= 1) ? 1 : 0;
+        if (ka !== kb) return ka - kb;
+        var la = sa && sa.last ? sa.last : 0, lb = sb && sb.last ? sb.last : 0;
+        return la - lb;
       });
-    } else html += termListRowsHTML(listShown);
-    if (listMore > 0) {
-      html += '<div class="term-more-wrap" id="term-more-wrap"><button type="button" class="btn block term-more" data-act="terms-more" id="terms-more">더 보기 · 다음 ' + Math.min(60, listMore) + '장 (현재 ' + listShown.length + ' / ' + listTotal + '장)</button>' +
-        '<p class="small muted term-more-tx">한 번에 60장씩 가볍게 불러와요. 검색하면 과목 전체에서 바로 찾아요.</p></div>';
     }
-    html += '</div></details>';
-
-    html += '<details class="card terms-add-card" id="terms-add-card" style="margin-top:12px"' + (ui.termsAddOpen ? ' open' : '') + '>' +
+    return arr;
+  }
+  function termListFiltered(subject, q) {
+    var list = termScope(subject).filter(function (c) { return termMatches(c, q); });
+    var f = ui.termsListFilter || 'all';
+    var srs = readSRS(), ws = termWrongSet();
+    if (f === 'known') list = list.filter(function (c) { return termIsKnown(c.id, srs); });
+    else if (f === 'unknown') list = list.filter(function (c) { return !termIsKnown(c.id, srs); });
+    else if (f === 'wrong') list = list.filter(function (c) { return !!ws[c.id]; });
+    return list;
+  }
+  function termSpeakBtnHTML(c, extraCls) {
+    return '<button type="button" class="tr-speak' + (extraCls ? ' ' + extraCls : '') + '" data-act="terms-speak" data-id="' + esc(c.id) + '" aria-label="' + esc(c.t) + ' 발음 듣기" title="발음 듣기">🔊</button>';
+  }
+  function termRowHTML(x, opts) {
+    opts = opts || {};
+    var srs = opts.srs || readSRS(), ws = opts.ws || termWrongSet();
+    var known = termIsKnown(x.id, srs);
+    var wrong = !!ws[x.id];
+    var collapsed = !!(ui.termsHideMean && !(ui.termsRevealed && ui.termsRevealed[x.id]));
+    var showSub = !!opts.showSub;
+    var row = '<div class="term-row' + (known ? ' known' : '') + (wrong ? ' wrong' : '') + '" data-term-id="' + esc(x.id) + '" data-term-subject="' + esc(x.s) + '">' +
+      '<div class="tr-main">' +
+        '<div class="tr-head"><b class="tr-term">' + esc(x.t) + '</b>' + termSpeakBtnHTML(x) + '</div>' +
+        (collapsed
+          ? '<button type="button" class="tr-mean tr-mean-hidden" data-act="terms-row-reveal" data-id="' + esc(x.id) + '">뜻 보기 · 탭해서 확인</button>'
+          : '<span class="tr-mean">' + esc(x.m) + '</span>') +
+        (x.et ? '<small class="tr-et">어원 · ' + esc(x.et) + '</small>' : '') +
+        (x.ex ? '<small class="tr-ex">임상 · ' + esc(x.ex) + '</small>' : '') +
+      '</div>' +
+      (showSub ? '<span class="tag term-subj">' + esc(termSubjectLabel(x.s)) + '</span>' : '') +
+      (wrong ? '<span class="tag warn tr-wrong-badge">오답</span>' : '') +
+      (opts.wrongNote
+        ? '<button type="button" class="btn sm tr-wrong-rm" data-act="terms-wrong-remove" data-id="' + esc(x.id) + '">오답 해제</button>'
+        : '<button type="button" class="btn sm tr-mark' + (known ? ' on' : '') + '" data-act="terms-mark" data-id="' + esc(x.id) + '" data-v="' + (known ? 'unknown' : 'known') + '" aria-pressed="' + (known ? 'true' : 'false') + '">' + (known ? '✓ 외웠어요' : '외웠어요') + '</button>') +
+      (x.custom ? '<button class="icon-btn term-del" data-act="terms-del" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 카드 삭제">×</button>' : '') +
+    '</div>';
+    return row;
+  }
+  function termsSortModalHTML() {
+    if (!ui.termsSortOpen) return '';
+    var opts = TERM_SORTS.map(function (s) {
+      var on = (ui.termsSort || 'default') === s[0];
+      return '<button type="button" class="sort-opt' + (on ? ' on' : '') + '" data-act="terms-sort-set" data-v="' + s[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '" id="terms-sort-opt-' + s[0] + '"><span>' + esc(s[1]) + '</span>' + (on ? '<b aria-hidden="true">✓</b>' : '') + '</button>';
+    }).join('');
+    return '<div class="gfx-modal-wrap terms-sort-wrap" data-act="terms-sort-backdrop"><div class="gfx-modal terms-sort-modal" id="terms-sort-modal" data-sig="terms-sort" role="dialog" aria-modal="true" aria-label="정렬 기준 선택">' +
+      '<div class="gm-hd"><h3>정렬 기준</h3><button class="icon-btn" id="terms-sort-close" data-act="terms-sort-close" aria-label="닫기">×</button></div>' +
+      '<p class="gfx-hint">단어 목록을 정렬할 방식을 선택하세요.</p>' +
+      '<div class="terms-sort-opts">' + opts + '</div></div></div>';
+  }
+  function termsAddCardHTML(customN) {
+    return '<details class="card terms-add-card" id="terms-add-card" style="margin-top:12px"' + (ui.termsAddOpen ? ' open' : '') + '>' +
       '<summary class="terms-add-sum"><h3>➕ 내 카드 추가</h3><span class="small muted">내 카드 ' + customN + '장</span></summary>' +
       '<div class="terms-add-body">' +
       '<p class="small muted" style="margin-top:4px">한 줄에 하나씩 <b>용어 - 뜻</b> 형식으로 적어 주세요. 여러 개를 한 번에 붙여넣을 수 있어요. 추가한 카드는 <b>내 단어</b> 탭에 저장돼요.</p>' +
@@ -2594,17 +2650,209 @@
       '<div class="quiz-actions" style="margin-top:8px"><button class="btn primary sm" data-act="terms-add">카드 추가</button></div>' +
       '<p class="small muted" id="terms-add-state" style="margin-top:6px" role="status">' + esc(ui.termsAddMsg || '추가한 카드는 이 기기에 저장돼요.') + '</p>' +
       '</div></details>';
+  }
+  function termsHubHTML(all, srs, now) {
+    var wrong = termWrongSet();
+    var cards = TERM_SUBJECTS.filter(function (s) { return s.id !== 'all'; }).map(function (s) {
+      var sc = termScope(s.id);
+      var mastered = termMasteryPct(sc, srs), learned = termLearnPct(sc, srs);
+      var wc = 0, d = 0;
+      sc.forEach(function (c) { if (wrong[c.id]) wc++; if (isTermDue(c.id, now)) d++; });
+      return '<button type="button" class="terms-subj-card" data-act="terms-subject" data-s="' + esc(s.id) + '" id="terms-subjcard-' + esc(s.id) + '" aria-label="' + esc(s.name) + ' 과목 상세 보기">' +
+        '<span class="tsc-top"><span class="tsc-ic" aria-hidden="true">' + esc(s.icon || '📚') + '</span>' +
+          '<span class="tsc-tx"><b>' + esc(s.name) + '</b><small>' + esc(s.desc || '') + '</small></span>' +
+          '<span class="tsc-go" aria-hidden="true">→</span></span>' +
+        '<span class="tsc-stats"><span class="tsc-n"><b>' + sc.length + '</b> 단어</span>' +
+          '<span class="tsc-master">암기율 <b>' + mastered + '%</b></span>' +
+          '<span class="tsc-wrong' + (wc ? ' has' : '') + '">오답 <b>' + wc + '</b></span></span>' +
+        '<span class="tsc-bar" aria-hidden="true"><i style="width:' + mastered + '%"></i></span>' +
+        '<span class="tsc-prog small muted">외운 카드 ' + Math.round(learned) + '% · 오늘 복습 ' + d + '장</span>' +
+      '</button>';
+    }).join('');
+    return '<section class="terms-hub" id="terms-hub" aria-label="과목별 단어 목록">' +
+      '<div class="terms-hub-hd"><h3>과목별 목록</h3><span class="small muted">과목을 누르면 단어 목록 · 퀴즈 · 오답 노트가 열려요</span></div>' +
+      '<div class="terms-subj-grid">' + cards + '</div></section>';
+  }
+  function termsQuizHTML(subject) {
+    var qz = ui.termsQuiz;
+    if (!qz || qz.subject !== subject) {
+      var sc = termScope(subject);
+      return '<section class="card terms-quiz-intro" id="terms-quiz-intro"><div class="tqi-art" aria-hidden="true">🧠</div>' +
+        '<h3>' + esc(termSubjectMeta(subject).name) + ' 4지선다 퀴즈</h3>' +
+        '<p class="small muted">이 과목 단어 ' + sc.length + '개에서 무작위로 <b>10문제</b>를 출제합니다. 뜻 맞추기와 영문(용어) 맞추기가 섞여 나오며, 틀린 단어는 자동으로 <b>오답 노트</b>에 저장돼요.</p>' +
+        '<button type="button" class="btn primary block" data-act="terms-quiz-start" id="terms-quiz-start">퀴즈 시작 · 10문제</button></section>';
+    }
+    if (qz.error) {
+      return '<section class="card terms-quiz-intro" id="terms-quiz-intro"><h3>퀴즈를 시작할 수 없어요</h3><p class="small muted">' + esc(qz.error) + '</p><button type="button" class="btn primary block" data-act="terms-quiz-start" id="terms-quiz-start">다시 시도</button></section>';
+    }
+    if (qz.done) {
+      var wrongItems = qz.items.filter(function (it) { return qz.wrongIds.indexOf(it.id) !== -1; });
+      var wlist = wrongItems.map(function (it) {
+        var c = allTerms().filter(function (x) { return x.id === it.id; })[0] || { id: it.id, t: it.term, m: it.mean, s: subject };
+        return '<li class="quiz-wrong-item"><div class="qwi-tx"><b>' + esc(it.term) + '</b><span>' + esc(it.mean) + '</span></div>' + termSpeakBtnHTML(c) + '</li>';
+      }).join('');
+      return '<section class="card terms-quiz-result" id="terms-quiz-result">' +
+        '<div class="tqr-score"><b>' + qz.correct + '<small> / ' + qz.items.length + '</small></b><span>' + Math.round(qz.correct / qz.items.length * 100) + '% 정답</span></div>' +
+        (wlist ? '<h4 class="tqr-h">오답 정리 · ' + wrongItems.length + '개 <span class="small muted">(오답 노트에 자동 저장됨)</span></h4><ul class="quiz-wrong-list" id="terms-quiz-wronglist">' + wlist + '</ul>'
+          : '<p class="gfx-note ok">모든 문제를 맞혔어요! 완벽해요 ✨</p>') +
+        '<div class="quiz-actions">' +
+          '<button type="button" class="btn primary" data-act="terms-quiz-retry" id="terms-quiz-retry">새 퀴즈 풀기</button>' +
+          (wrongItems.length ? '<button type="button" class="btn" data-act="terms-quiz-wrongstart" id="terms-quiz-wrongretry">오답만 다시 풀기</button>' : '') +
+          '<button type="button" class="btn" data-act="terms-tab" data-t="wrong" id="terms-go-wrong">오답 노트 보기 (' + termWrongIds().length + ')</button>' +
+        '</div></section>';
+    }
+    var it = qz.items[qz.idx];
+    var answered = it.pick != null;
+    var optsHtml = it.opts.map(function (o, oi) {
+      var cls = 'quiz-opt';
+      if (answered) { if (o.ok) cls += ' correct'; else if (oi === it.pick) cls += ' wrong'; else cls += ' dim'; }
+      return '<button type="button" class="' + cls + '" data-act="terms-quiz-pick" data-i="' + oi + '"' + (answered ? ' disabled' : '') + '><span class="qo-n">' + ['A', 'B', 'C', 'D'][oi] + '</span><span>' + esc(o.t) + '</span></button>';
+    }).join('');
+    var wrongSoFar = qz.wrongIds.map(function (id) { var c = allTerms().filter(function (x) { return x.id === id; })[0]; return c ? { id: c.id, t: c.t, m: c.m } : null; }).filter(Boolean);
+    return '<section class="card terms-quiz-card" id="terms-quiz-card">' +
+      '<div class="tqc-hd"><span class="tag key">' + (it.type === 't2m' ? '용어 → 뜻' : '뜻 → 용어') + '</span><span class="small muted">' + (qz.idx + 1) + ' / ' + qz.items.length + '</span></div>' +
+      '<div class="tqc-bar"><i style="width:' + Math.round((qz.idx) / qz.items.length * 100) + '%"></i></div>' +
+      '<p class="tqc-prompt term-q" lang="ko">' + esc(it.type === 't2m' ? it.term : it.mean) + '</p>' +
+      '<div class="quiz-opts">' + optsHtml + '</div>' +
+      (answered
+        ? '<div class="lab-fb ' + (it.opts[it.pick].ok ? 'ok' : 'bad') + '"><b>' + (it.opts[it.pick].ok ? '정답!' : '오답 — 오답 노트에 저장했어요') + '</b>' + (it.opts[it.pick].ok ? '' : ' 정답은 ' + esc(it.opts[it.ansIdx].t) + '') + '</div>' +
+          '<button type="button" class="btn primary block" data-act="terms-quiz-next" id="terms-quiz-next">' + (qz.idx === qz.items.length - 1 ? '결과 보기' : '다음 문제 →') + '</button>'
+        : '') +
+      (wrongSoFar.length ? '<div class="quiz-wrongbox" id="terms-quiz-wrongbox"><b>오답 즉시 모아보기 · ' + wrongSoFar.length + '</b><ul>' + wrongSoFar.map(function (w) { return '<li><b>' + esc(w.t) + '</b> <span>' + esc(w.m) + '</span></li>'; }).join('') + '</ul></div>' : '') +
+    '</section>';
+  }
+  function termsWrongNoteHTML(subject) {
+    var all = termScope(subject), ws = termWrongSet(), srs = readSRS();
+    var list = all.filter(function (c) { return !!ws[c.id]; });
+    var head = '<div class="terms-wrong-head"><div><h3>오답 노트 <span class="small muted">(' + list.length + '개)</span></h3>' +
+      '<p class="small muted">퀴즈에서 틀리거나 오답으로 저장된 단어예요. 발음 듣기·오답 해제·오답만 다시 퀴즈로 복습할 수 있어요.</p></div>' +
+      (list.length >= 4 ? '<button type="button" class="btn primary sm" data-act="terms-quiz-wrongstart" id="terms-wrong-quiz">오답만 다시 퀴즈</button>' : '') + '</div>';
+    if (!list.length) {
+      return '<div class="terms-wrong-wrap" id="terms-wrong-note">' + head +
+        '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
+        '<h3>아직 오답이 없어요</h3><p class="small muted" style="margin-top:4px">퀴즈 탭에서 틀린 단어가 자동으로 이곳에 모여요.</p></div></div>';
+    }
+    return '<div class="terms-wrong-wrap" id="terms-wrong-note">' + head +
+      '<div class="term-list" id="terms-wrong-list">' + list.map(function (c) { return termRowHTML(c, { srs: srs, ws: ws, wrongNote: true }); }).join('') + '</div></div>';
+  }
+  function termsSubjectViewHTML(subject) {
+    var all = allTerms(), srs = readSRS(), now = Date.now();
+    var q = ui.termsQ || '', customN = all.filter(function (c) { return c.custom; }).length;
+    var scope = termScope(subject);
+    var ws = termWrongSet();
+    var wrongN = scope.filter(function (c) { return !!ws[c.id]; }).length;
+    var mastered = termMasteryPct(scope, srs), learned = termLearnPct(scope, srs);
+    var tab = ui.termsTab || 'list';
+    var html = '';
+    html += (ui.termsMsg ? '<div class="lab-toast info" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '');
+    if (q && String(q).trim()) {
+      var searchScope = scope.filter(function (c) { return termMatches(c, q); });
+      html += '<p class="small muted terms-qinfo" id="terms-qinfo" role="status">“' + esc(String(q).trim()) + '” 검색 결과 · ' + searchScope.length + '장' +
+        ' <button type="button" class="terms-clearq" data-act="terms-clearq" id="terms-clearq">검색어 지우기</button></p>';
+    }
+    html += '<div class="terms-subhead"><button type="button" class="btn sm terms-back" data-act="terms-subject" data-s="all" id="terms-back-hub">← 과목 목록</button>' +
+      '<div class="terms-subhead-tx"><b>' + esc(termSubjectLabel(subject)) + '</b><span class="small muted">' + scope.length + '장 · 암기율 ' + mastered + '% · 오답 ' + wrongN + '</span></div>' +
+      '<span class="terms-speak-status small muted" id="terms-speak-status" role="status">' + (ui.termsLastSpoken ? '🔊 ' + esc(ui.termsLastSpoken.text) : '') + '</span></div>';
+    html += '<div class="terms-subtabs" role="tablist" aria-label="과목 학습 탭" id="terms-subtabs">' +
+      [['list', '📖 단어 목록', scope.length], ['quiz', '🧠 퀴즈', 0], ['wrong', '📝 오답 노트', wrongN]].map(function (t) {
+        var on = tab === t[0];
+        return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" class="terms-subtab' + (on ? ' on' : '') + '" data-act="terms-tab" data-t="' + t[0] + '" id="terms-subtab-' + t[0] + '">' + t[1] + (t[0] !== 'quiz' ? ' <span class="tst-n">' + t[2] + '</span>' : '') + '</button>';
+      }).join('') + '</div>';
 
-    html += '<details class="footnote" style="margin-top:12px"><summary>망각곡선 간격 반복이란?</summary><div class="body">' +
-      '<p>외운 것은 시간이 지나면 망각곡선처럼 점점 잊혀요. 잊을 때쯤 다시 떠올리면 더 천천히 잊게 됩니다.</p>' +
-      '<p>이 단어장은 카드를 <b>헷갈림(10분 뒤) · 보통(1→3→7→14→30→60→120일) · 완벽(한 단계 건너뛰기)</b>으로 평가하면 다음 복습일을 자동으로 계산해 이 기기의 저장소(localStorage)에 저장합니다.</p>' +
-    '</div></details>';
+    if (tab === 'quiz') {
+      html += termsQuizHTML(subject);
+    } else if (tab === 'wrong') {
+      html += termsWrongNoteHTML(subject);
+    } else {
+      var baseList = termListFiltered(subject, q);
+      var sorted = sortTerms(baseList, ui.termsSort || 'default');
+      var listLimit = Math.max(60, parseInt(ui.termsListLimit, 10) || 60);
+      var shown = sorted.slice(0, listLimit), more = sorted.length - shown.length;
+      var filterChips = [['all', '전체 ' + scope.filter(function (c) { return termMatches(c, q); }).length], ['unknown', '안 외운 단어'], ['known', '✓ 외웠어요'], ['wrong', '오답 ' + wrongN]].map(function (f) {
+        var on = (ui.termsListFilter || 'all') === f[0];
+        return '<button type="button" class="chip' + (on ? ' picked' : '') + '" data-act="terms-listfilter" data-f="' + f[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + f[1] + '</button>';
+      }).join('');
+      html += '<section class="terms-list-panel" id="terms-list-panel">' +
+        '<div class="terms-toolbar">' +
+          '<button type="button" class="btn sm terms-sort-btn" data-act="terms-sort-open" id="terms-sort-btn" aria-haspopup="dialog"><span>정렬 기준</span> <b>· ' + esc(termSortLabel(ui.termsSort || 'default')) + '</b> ▾</button>' +
+          '<button type="button" class="btn sm terms-hide-btn' + (ui.termsHideMean ? ' on' : '') + '" data-act="terms-hide" id="terms-hide-btn" aria-pressed="' + (ui.termsHideMean ? 'true' : 'false') + '">' + (ui.termsHideMean ? '뜻 가리기 켜짐' : '뜻 가리기') + '</button>' +
+          '<span class="terms-count small muted" id="terms-count">' + sorted.length + '장' + (sorted.length > shown.length ? ' (처음 ' + shown.length + '장 표시)' : '') + '</span>' +
+        '</div>' +
+        '<div class="terms-chips terms-list-chips" role="group" aria-label="단어 목록 필터">' + filterChips + '</div>' +
+        '<div class="term-list" id="terms-list-wrap">' +
+        (shown.length ? shown.map(function (c) { return termRowHTML(c, { srs: srs, ws: ws }); }).join('') : '<div class="card term-done" id="term-done"><h3>표시할 단어가 없어요</h3><p class="small muted">검색어나 필터를 바꿔 보세요.</p></div>') +
+        '</div>' +
+        (more > 0 ? '<div class="term-more-wrap" id="term-more-wrap"><button type="button" class="btn block term-more" data-act="terms-more" id="terms-more">더 보기 · 다음 ' + Math.min(60, more) + '장 (현재 ' + shown.length + ' / ' + sorted.length + '장)</button>' +
+          '<p class="small muted term-more-tx">한 번에 60장씩 가볍게 불러와요. 검색하면 과목 전체에서 바로 찾아요.</p></div>' : '') +
+      '</section>';
+      html += termsSortModalHTML();
+    }
+    html += termsAddCardHTML(customN);
     return html;
+  }
+  function termQuizShuffle(a) { var r = a.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+  function termQuizStart(subject, wrongOnly) {
+    var pool = termScope(subject);
+    if (wrongOnly) { var ws = termWrongSet(); pool = pool.filter(function (c) { return !!ws[c.id]; }); }
+    if (pool.length < 4) { ui.termsQuiz = { subject: subject, wrongOnly: !!wrongOnly, error: wrongOnly ? '오답이 4개 이상 모이면 오답 퀴즈를 풀 수 있어요.' : '4지선다 퀴즈를 만들려면 단어가 4개 이상 필요해요.' }; return; }
+    var picked = termQuizShuffle(pool).slice(0, Math.min(10, pool.length));
+    var items = picked.map(function (c) {
+      var type = Math.random() < 0.5 ? 't2m' : 'm2t';
+      var others = termQuizShuffle(pool.filter(function (x) { return x.id !== c.id; }));
+      var wrongs = [], seen = {}; seen[type === 't2m' ? c.m : c.t] = 1;
+      others.forEach(function (o) { if (wrongs.length < 3) { var v = type === 't2m' ? o.m : o.t; if (!seen[v]) { seen[v] = 1; wrongs.push(o); } } });
+      var opts = [{ t: type === 't2m' ? c.m : c.t, ok: true }].concat(wrongs.map(function (w) { return { t: type === 't2m' ? w.m : w.t, ok: false }; }));
+      opts = termQuizShuffle(opts);
+      return { id: c.id, term: c.t, mean: c.m, type: type, opts: opts, ansIdx: opts.findIndex(function (o) { return o.ok; }), pick: null };
+    });
+    ui.termsQuiz = { subject: subject, wrongOnly: !!wrongOnly, items: items, idx: 0, correct: 0, wrongIds: [], done: false };
+  }
+  /* 검색어·과목·탭·모드가 바뀌면 다시 그리는 영역 (검색 입력칸은 바깥에 두어 포커스 유지) */
+  function termsRegionHTML() {
+    var all = allTerms(); var srs = readSRS(); var now = Date.now();
+    var subject = ui.termsSubject || 'all';
+    var q = ui.termsQ || '';
+    var customN = all.filter(function (c) { return c.custom; }).length;
+    if (subject === 'all' && !(q && String(q).trim())) {
+      return (ui.termsMsg ? '<div class="lab-toast info" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '') +
+        termsHubHTML(all, srs, now) + termsAddCardHTML(customN);
+    }
+    if (subject === 'all') {
+      /* 전체 검색: 모든 과목에서 일치하는 단어를 과목별로 묶어 실시간 표시 */
+      var qs = String(q).trim();
+      var matched = all.filter(function (c) { return termMatches(c, qs); });
+      var ws = termWrongSet();
+      var groups = {};
+      matched.forEach(function (c) { var k = c.custom ? 'custom' : c.s; (groups[k] = groups[k] || []).push(c); });
+      var html = (ui.termsMsg ? '<div class="lab-toast info" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '') +
+        '<p class="small muted terms-qinfo" id="terms-qinfo" role="status">“' + esc(qs) + '” 전체 검색 결과 · ' + matched.length + '장' +
+        ' <button type="button" class="terms-clearq" data-act="terms-clearq" id="terms-clearq">검색어 지우기</button></p>' +
+        '<div class="terms-speak-status small muted" id="terms-speak-status" role="status">' + (ui.termsLastSpoken ? '🔊 ' + esc(ui.termsLastSpoken.text) : '') + '</div>';
+      if (!matched.length) {
+        return html + '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
+          '<h3>검색 결과가 없어요</h3><p class="small muted" style="margin-top:4px">“' + esc(qs) + '”에 맞는 용어가 없어요. 다른 검색어를 입력해 보세요.</p>' +
+          '<button type="button" class="btn sm" data-act="terms-clearq" id="terms-clearq2">검색어 지우기</button></div>';
+      }
+      var order = TERM_SUBJECTS.filter(function (s) { return s.id !== 'all'; }).map(function (s) { return s.id; });
+      var limit = 60, shownN = 0;
+      order.forEach(function (sid) {
+        var g = groups[sid]; if (!g || !g.length) return;
+        var room = Math.max(0, limit - shownN);
+        if (!room) return;
+        var part = sortTerms(g, ui.termsSort || 'default').slice(0, room);
+        shownN += part.length;
+        var sub = termSubjectMeta(sid);
+        html += '<section class="terms-search-group" data-term-group="' + esc(sid) + '"><div class="term-group-h"><span>' + esc((sub.icon ? sub.icon + ' ' : '') + sub.name) + '</span><span class="small muted">' + g.length + '장' + (g.length > part.length ? ' · 이번에 ' + part.length + '장' : '') + '</span></div>' +
+          '<div class="term-list">' + part.map(function (c) { return termRowHTML(c, { srs: srs, ws: ws, showSub: false }); }).join('') + '</div></section>';
+      });
+      if (matched.length > shownN) html += '<p class="small muted terms-more-search">검색 결과가 많아 과목별 앞부분만 표시했어요. 과목을 선택하거나 검색어를 좁혀 보세요. (' + shownN + ' / ' + matched.length + ')</p>';
+      return html;
+    }
+    return termsSubjectViewHTML(subject);
   }
   function termsHTML() {
     var all = allTerms(); var srs = readSRS(); var now = Date.now();
     var subject = ui.termsSubject || 'all';
-    var mode = ui.termsMode === 'all' ? 'all' : 'due';
     var q = ui.termsQ || '';
     if (subject === 'custom' && !all.some(function (c) { return c.custom; })) subject = 'all';
     ui.termsSubject = subject;
@@ -2612,17 +2860,18 @@
     var searchScope = scope.filter(function (c) { return termMatches(c, q); });
     var dueScope = scope.filter(function (c) { return isTermDue(c.id, now); }).length;
     var learned = scope.filter(function (c) { return srs[c.id] && srs[c.id].reps > 0; }).length;
-    var mastered = scope.filter(function (c) { return srs[c.id] && srs[c.id].box >= 3; }).length;
+    var masteredN = scope.filter(function (c) { return srs[c.id] && srs[c.id].box >= 3; }).length;
     var pct = scope.length ? Math.round(learned / scope.length * 100) : 0;
     var streak = streakDays();
     var counts = termSubjectCounts(all);
+    var wsAll = termWrongSet();
     var tabs = TERM_SUBJECTS.map(function (s) {
       var on = subject === s.id;
+      var sc = termScope(s.id);
+      var mp = termMasteryPct(sc, srs);
       return '<button type="button" role="tab" class="tchip' + (on ? ' on' : '') + '" aria-selected="' + (on ? 'true' : 'false') + '" data-act="terms-subject" data-s="' + esc(s.id) + '" id="terms-tab-' + esc(s.id) + '">' +
-        '<span class="tchip-ic" aria-hidden="true">' + esc(s.icon || '') + '</span><span class="tchip-tx">' + esc(s.name) + '</span><span class="tchip-n">' + (counts[s.id] || 0) + '</span></button>';
-    }).join('');
-    var chips = [['due', '오늘 복습 ' + dueScope], ['all', '전체 카드 ' + searchScope.length]].map(function (f) {
-      return '<button type="button" class="chip' + (mode === f[0] ? ' picked' : '') + '" data-act="terms-mode" data-m="' + f[0] + '" aria-pressed="' + (mode === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
+        '<span class="tchip-ic" aria-hidden="true">' + esc(s.icon || '') + '</span><span class="tchip-tx">' + esc(s.name) + '</span><span class="tchip-n">' + (counts[s.id] || 0) + '</span>' +
+        (s.id !== 'all' && sc.length ? '<span class="tchip-m" title="암기율(3박스 이상)">' + mp + '%</span>' : '') + '</button>';
     }).join('');
 
     return topNavHTML('terms') +
@@ -2633,18 +2882,17 @@
         '<div class="mini-hero-tx">' +
           '<span class="hero-kick">과목별 · 망각곡선 단어장</span>' +
           '<h3>' + esc(termSubjectMeta(subject).name) + ' <span class="terms-hero-n">' + scope.length + '장</span></h3>' +
-          '<div class="mini-stats"><span><b>' + dueScope + '</b> 오늘 복습</span><span><b>' + learned + '</b> 외운 카드</span><span><b>' + streak + '</b> 연속 일</span></div>' +
+          '<div class="mini-stats"><span><b>' + dueScope + '</b> 오늘 복습</span><span><b>' + learned + '</b> 외운 카드</span><span><b>' + termWrongIds().length + '</b> 오답</span><span><b>' + streak + '</b> 연속 일</span></div>' +
           '<div class="term-prog" id="terms-progress" role="progressbar" aria-label="학습 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
             '<div class="term-prog-bar" style="width:' + pct + '%"></div>' +
           '</div>' +
-          '<p class="term-prog-tx small muted" id="terms-progress-tx">학습 진행률 <b>' + pct + '%</b> · 외운 카드 ' + learned + ' / ' + scope.length + ' · 마스터 ' + mastered + '</p>' +
+          '<p class="term-prog-tx small muted" id="terms-progress-tx">학습 진행률 <b>' + pct + '%</b> · 외운 카드 ' + learned + ' / ' + scope.length + ' · 마스터 ' + masteredN + '</p>' +
         '</div>' +
       '</section>' +
       '<div class="terms-tabs" role="tablist" aria-label="과목별 단어장 탭" id="terms-tabs">' + tabs + '</div>' +
       '<label class="searchbox terms-searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
-        '<input id="terms-search" type="search" inputmode="search" autocomplete="off" placeholder="용어·뜻·어원 검색 (예: brady, 혈압, -itis)" value="' + esc(q) + '" aria-label="단어장 검색">' +
+        '<input id="terms-search" type="search" inputmode="search" autocomplete="off" placeholder="전체 검색: 용어·약어·뜻·어원 (예: brady, NPO, 혈압)" value="' + esc(q) + '" aria-label="단어장 검색">' +
       '</label>' +
-      '<div class="terms-chips" role="group" aria-label="단어장 보기 범위">' + chips + '</div>' +
       '<div id="terms-region">' + termsRegionHTML() + '</div>' +
       '</div>';
   }
@@ -3087,7 +3335,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.1.2 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.2.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -4258,26 +4506,29 @@
     var procErr = errors.filter(function (e) { return e.kind === 'choice' || e.kind === 'num' || e.kind === 'order' || e.kind === 'gfx' || e.kind === 'scenario' || e.kind === 'report'; });
     var elapsedSec = Math.max(1, Math.round((Date.now() - osce.startAt) / 1000));
     var over = elapsedSec > osce.limitSec;
-    var emergencyScore = emergencyErr.length ? 8 : 20;
-    /* v1.1.2 — 손위생 10점: 미실시 −10 · 손위생 전 접촉(지연) −4 · 물·비누 손씻기 6단계 순서 오류 1회당 −2(최대 −6).
+    /* v1.2.0 — 전반 난이도 대폭 상향: 배점 재조정 · 오답 감점 가중
+       시나리오 상황 대응 24(오답 1건당 −12) · 손위생 10 · 물품·처방 확인 16(오답 1건당 −4) ·
+       술기 수행·시나리오 판단 40(오답 1건당 −6) · 제한시간 10(초과 −5) = 100점 */
+    var emergencyScore = Math.max(0, 24 - 12 * emergencyErr.length);
+    /* 손위생 10점: 미실시 −10 · 손위생 전 접촉(지연) −4 · 물·비누 손씻기 6단계 순서 오류 1회당 −2(최대 −6).
        orderErrors(카드를 잘못된 순서로 누른 횟수)도 시험 점수에 포함한다. */
     var hygOrderN = (lab.orderErrors || []).length;
     var hygLatePts = (lab.hygCount > 0 && hygErr.length) ? 4 : 0;
     var hygOrderPts = (lab.hygCount > 0 && hygOrderN > 0) ? Math.min(6, hygOrderN * 2) : 0;
     if (hygLatePts + hygOrderPts > 10) hygOrderPts = 10 - hygLatePts;
     var hygieneScore = lab.hygCount > 0 ? (10 - hygLatePts - hygOrderPts) : 0;
-    var supplyScore = Math.max(0, 15 - 3 * supplyErr.length);
-    var procedureScore = Math.max(0, 45 - 3 * procErr.length);
+    var supplyScore = Math.max(0, 16 - 4 * supplyErr.length);
+    var procedureScore = Math.max(0, 40 - 6 * procErr.length);
     var timeScore = over ? 5 : 10;
     var total = emergencyScore + hygieneScore + supplyScore + procedureScore + timeScore;
     var pass = total >= 80;
     var em = c.emergency || null;
     var emCorrect = em ? em.opts.filter(function (o) { return o.ok; })[0] : null;
     var breakdown = [
-      { key: 'emergency', label: '시나리오 상황 대응', got: emergencyScore, max: 20, note: emergencyErr.length ? '시술 중 반응 오류' : '시술 중 반응 정확' },
+      { key: 'emergency', label: '시나리오 상황 대응', got: emergencyScore, max: 24, note: emergencyErr.length ? '시술 중 반응·돌발 대처 오류 ' + emergencyErr.length + '건' : '시술 중 반응·돌발 대처 정확' },
       { key: 'hygiene', label: '손위생', got: hygieneScore, max: 10, note: hygieneScore === 10 ? '올바르게 수행' : (lab.hygCount === 0 ? '손위생 누락' : [hygLatePts ? '손위생 지연' : '', hygOrderN ? '손씻기 순서 오류 ' + hygOrderN + '회' : ''].filter(Boolean).join(' · ')) },
-      { key: 'supply', label: '물품·처방 확인', got: supplyScore, max: 15, note: supplyErr.length ? '오류 ' + supplyErr.length + '건' : '이상 없음' },
-      { key: 'procedure', label: '술기 수행·시나리오 판단', got: procedureScore, max: 45, note: procErr.length ? '오류 ' + procErr.length + '건' : '모든 단계 정확' },
+      { key: 'supply', label: '물품·처방 확인', got: supplyScore, max: 16, note: supplyErr.length ? '오류 ' + supplyErr.length + '건' : '이상 없음' },
+      { key: 'procedure', label: '술기 수행·시나리오 판단', got: procedureScore, max: 40, note: procErr.length ? '오류 ' + procErr.length + '건' : '모든 단계 정확' },
       { key: 'time', label: '제한시간 준수', got: timeScore, max: 10, note: over ? '제한시간 초과 −5점' : '제한시간 내 완료' }
     ];
     /* ── 최종 성적표용 감점 요인 상세 — 시험 중에는 알리지 않고 여기서 한 번에 공개 ── */
@@ -4288,9 +4539,9 @@
       for (var i = 0; i < n; i++) out.push(base + (i < rem ? 1 : 0));
       return out;
     }
-    var supPts = splitLoss(15 - supplyScore, supplyErr.length);
-    var procPts = splitLoss(45 - procedureScore, procErr.length);
-    var emerPts = splitLoss(20 - emergencyScore, emergencyErr.length);
+    var supPts = splitLoss(16 - supplyScore, supplyErr.length);
+    var procPts = splitLoss(40 - procedureScore, procErr.length);
+    var emerPts = splitLoss(24 - emergencyScore, emergencyErr.length);
     var si = 0, pi = 0, ei = 0;
     var supplyItemName = { 'wrong-item': '필요 없는 물품 선택', 'missing-item': '물품 누락', 'rx': '처방 확인 누락', 'fluid': '수액·약물 점검 누락' };
     var procItemName = { 'choice': '단계 선택 오류', 'num': '수치 입력 오류', 'order': '순서 배열 오류', 'gfx': '그래픽 술기 오류', 'scenario': '시나리오 판단 오류', 'report': '보고·기록 오류' };
@@ -4699,7 +4950,7 @@
     var scnHtml = '';
     if (scn) {
       var sr = rp.scenarioResults || [];
-      var sLabels = { assess: '환자 사정 · 대화', talk: '환자 확인 · 설명', mid: '시술 중 반응', event: '돌발 반응 대처', cond: '환자 맞춤 처치', post: '보고 · 간호기록' };
+      var sLabels = { assess: '환자 사정 · 대화', talk: '환자 확인 · 설명', mid: '시술 중 반응', event: '돌발 반응 대처', judge: '임상 판단 함정', cond: '환자 맞춤 처치', post: '보고 · 간호기록' };
       var sMarks = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
       var flowHtml = sr.map(function (x, xi) {
         var label = (sMarks[xi] || ((xi + 1) + '.')) + ' ' + (sLabels[x.kind] || x.tag || '시나리오');
@@ -5013,6 +5264,19 @@
         evPos = Math.max(2, Math.min(steps.length, evPos));
         steps.splice(evPos, 0, evStep);
       }
+      if (scn.judge) {
+        /* v1.2.0 — 술기별 고난도 임상 판단 함정(5지선다): 최근 출제 이력 회피 풀에서 배정 */
+        var jCorrect = scn.judge.opts.filter(function (o) { return o.ok; })[0];
+        var jStep = {
+          type: 'choice', tag: '임상 판단 함정', q: scn.judge.q,
+          opts: scn.judge.opts.map(function (o) { return { t: o.t, fb: o.fb, ok: o.ok }; }),
+          fb: jCorrect ? jCorrect.fb : '', emergency: scn.judge.b, scenarioBanner: scn.judge.b,
+          scenarioKind: 'judge', scenarioId: scn.id + '-j-' + scn.judge.id, pts: 5
+        };
+        var jPos = Math.round(steps.length * 0.72);
+        jPos = Math.max(2, Math.min(steps.length, jPos));
+        steps.splice(jPos, 0, jStep);
+      }
       var condStep = buildPatientCondStep(c, scn);
       if (condStep) {
         var cPos = Math.round(steps.length * 0.42);
@@ -5262,6 +5526,97 @@
     return '';
   }
 
+  /* v1.2.0 — 그래픽 수치 조절 슬라이더(slider) SVG: 유량계 플로트·음압 게이지·점적통·주사기·눈금자·란셋 다이얼·스톱워치·pH 스트립 */
+  function gfxSliderValText(step, v) {
+    var fmt = (step.fmt != null) ? step.fmt : 0;
+    return (fmt ? Number(v).toFixed(fmt) : String(Math.round(v))) + (step.unit ? ' ' + step.unit : '');
+  }
+  function gfxSliderInitial(step) {
+    var min = step.min, max = step.max, span = max - min;
+    function snap(x) { x = min + Math.round((x - min) / step.step) * step.step; return Math.max(min, Math.min(max, Math.round(x * 1e6) / 1e6)); }
+    var cand = snap(min + span * 0.06);
+    if (cand >= step.target[0] - 1e-9 && cand <= step.target[1] + 1e-9) cand = snap(min + span * 0.86);
+    if (cand >= step.target[0] - 1e-9 && cand <= step.target[1] + 1e-9) cand = snap(max);
+    return cand;
+  }
+  function gfxSliderSVG(step, val) {
+    var min = step.min, max = step.max, v = Math.max(min, Math.min(max, val));
+    var p = (v - min) / (max - min);
+    var lt = (step.target[0] - min) / (max - min) * 100, rt = (step.target[1] - min) / (max - min) * 100;
+    var vt = gfxSliderValText(step, v);
+    var unit = step.unit || '';
+    var art = '<rect x="0" y="0" width="320" height="200" rx="18" fill="#EFF8F6"/>';
+    var varType = step.variant || 'gauge';
+    var head = '<text x="160" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#4C6B66">' + esc(step.tag || '수치 조절') + '</text>';
+    var readout = '<text x="250" y="96" text-anchor="middle" font-size="22" font-weight="800" fill="#0E6E66" id="slider-val">' + esc(vt) + '</text>' +
+      '<text x="250" y="118" text-anchor="middle" font-size="10" fill="#7E9AB0">목표 구간에 맞추세요</text>';
+    if (varType === 'gauge') {
+      var cx = 112, cy = 104, r = 72, deg = -135 + p * 270;
+      var tks = '';
+      for (var i = 0; i <= 10; i++) { var a = (-135 + i * 27) * Math.PI / 180; var x1 = cx + Math.sin(a) * (r - 9), y1 = cy - Math.cos(a) * (r - 9), x2 = cx + Math.sin(a) * r, y2 = cy - Math.cos(a) * r; tks += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#7E8A96" stroke-width="' + (i % 5 === 0 ? 2.4 : 1.2) + '"/>'; }
+      art += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 12) + '" fill="#E4EDF3" stroke="#C3D2DF" stroke-width="3"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" stroke="#C7D3DF" stroke-width="2"/>' + tks +
+        '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - r + 18) + '" stroke="#C0392B" stroke-width="4" stroke-linecap="round" transform="rotate(' + deg.toFixed(1) + ' ' + cx + ' ' + cy + ')"/><circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#C0392B"/><circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#FFFFFF"/>' +
+        '<text x="' + cx + '" y="' + (cy - r - 6) + '" text-anchor="middle" font-size="10" fill="#7E8A96">' + esc(min + ' ~ ' + max + ' ' + unit) + '</text>';
+    } else if (varType === 'flow') {
+      var ty = 34, by = 160, bh = 122;
+      var bob = by - bh * p;
+      var ft = '';
+      for (var q = 0; q <= 5; q++) { var yy = by - bh * q / 5; ft += '<line x1="138" y1="' + yy.toFixed(1) + '" x2="152" y2="' + yy.toFixed(1) + '" stroke="#7E9AB0" stroke-width="1.5"/><text x="158" y="' + (yy + 4).toFixed(1) + '" font-size="9" fill="#7E9AB0">' + (min + (max - min) * q / 5).toFixed(1) + '</text>'; }
+      art += '<rect x="96" y="' + ty + '" width="46" height="' + bh + '" rx="12" fill="#FFFFFF" stroke="#8CB9D6" stroke-width="2.5"/>' +
+        '<rect x="101" y="' + bob.toFixed(1) + '" width="36" height="' + bh + '" fill="#DDF3EE" opacity=".55"/>' +
+        '<circle id="slider-ball" cx="119" cy="' + bob.toFixed(1) + '" r="11" fill="#E5556E" stroke="#B23B34" stroke-width="2"/><circle cx="115" cy="' + (bob - 4).toFixed(1) + '" r="3" fill="#FFFFFF" opacity=".6"/>' + ft +
+        '<text x="119" y="182" text-anchor="middle" font-size="9.5" fill="#7E9AB0">유량계(L/min)</text>';
+    } else if (varType === 'drip') {
+      var fillH = 86 * p;
+      var n = Math.round(p * 8);
+      var drops = '';
+      for (var d = 0; d < 8; d++) drops += '<circle cx="' + (150 + (d % 4) * 5) + '" cy="' + (78 + d * 9) + '" r="' + (d < n ? 3.4 : 1.6) + '" fill="' + (d < n ? '#4A90D9' : '#C7D3DF') + '"/>';
+      art += '<rect x="132" y="28" width="56" height="26" rx="8" fill="#E8F4FB" stroke="#8CB9D6" stroke-width="2"/><text x="160" y="45" text-anchor="middle" font-size="9" fill="#2C6A8A">수액백</text>' +
+        '<path d="M160 54v10" stroke="#8CB9D6" stroke-width="3"/>' +
+        '<rect x="132" y="64" width="56" height="100" rx="12" fill="#FFFFFF" stroke="#8CB9D6" stroke-width="2.5"/>' +
+        '<rect x="136" y="' + (160 - fillH).toFixed(1) + '" width="48" height="' + fillH.toFixed(1) + '" rx="7" fill="#9BD4EF" opacity=".75"/>' + drops +
+        '<path d="M160 164v16" stroke="#8CB9D6" stroke-width="3"/><text x="160" y="194" text-anchor="middle" font-size="9.5" fill="#7E9AB0">점적통(gtt/min)</text>';
+    } else if (varType === 'syringe') {
+      var fw = 150 * p;
+      art += '<text x="160" y="34" text-anchor="middle" font-size="10.5" fill="#4C6B66">주사기 눈금 · 용량(' + esc(unit) + ')</text>' +
+        '<rect x="44" y="80" width="196" height="44" rx="10" fill="#FFFFFF" stroke="#8FA9BD" stroke-width="2.5"/>' +
+        '<rect x="48" y="84" width="' + fw.toFixed(1) + '" height="36" rx="6" fill="#8FD3C7" opacity=".9"/>';
+      for (var k = 0; k <= 10; k++) { var xx = 48 + 188 * k / 10; art += '<line x1="' + xx.toFixed(1) + '" y1="80" x2="' + xx.toFixed(1) + '" y2="' + (k % 5 === 0 ? 92 : 88) + '" stroke="#8FA9BD" stroke-width="1.4"/>'; }
+      art += '<rect x="240" y="94" width="24" height="16" rx="4" fill="#C7D3DF"/><path d="M264 102h22" stroke="#7FB8D0" stroke-width="4" stroke-linecap="round"/><rect x="20" y="96" width="24" height="12" rx="3" fill="#C7D3DF"/><rect x="12" y="82" width="10" height="40" rx="4" fill="#9FB2C6"/>' +
+        '<text x="42" y="150" font-size="10" fill="#7E9AB0">' + esc(min + ' ' + unit) + '</text><text x="236" y="150" text-anchor="end" font-size="10" fill="#7E9AB0">' + esc(max + ' ' + unit) + '</text>';
+    } else if (varType === 'ruler') {
+      var rx0 = 52, ry0 = 34, rh = 132, rw = 26;
+      var rt = '';
+      var stepsN = 12;
+      for (var ri = 0; ri <= stepsN; ri++) { var ry = ry0 + rh * ri / stepsN; rt += '<line x1="' + rx0 + '" y1="' + ry.toFixed(1) + '" x2="' + (rx0 + rw + (ri % 3 === 0 ? 10 : 4)) + '" y2="' + ry.toFixed(1) + '" stroke="#8FA9BD" stroke-width="1.2"/><text x="' + (rx0 + rw + 14) + '" y="' + (ry + 4).toFixed(1) + '" font-size="9" fill="#7E8A96">' + (max - (max - min) * ri / stepsN).toFixed(step.fmt != null ? step.fmt : 0) + '</text>'; }
+      var py2 = ry0 + rh * (1 - p);
+      art += '<rect x="' + rx0 + '" y="' + ry0 + '" width="' + rw + '" height="' + rh + '" rx="5" fill="#FFFFFF" stroke="#8FA9BD" stroke-width="2"/>' + rt +
+        '<rect x="' + (rx0 - 4) + '" y="' + (py2 - 3).toFixed(1) + '" width="' + (rw + 18) + '" height="6" rx="3" fill="#E5556E"/>' +
+        '<path d="M' + (rx0 - 12) + ' ' + (py2 - 7).toFixed(1) + 'l12 7l-12 7z" fill="#E5556E"/>' +
+        '<text x="150" y="182" text-anchor="middle" font-size="10" fill="#7E9AB0">삽입 깊이 · ' + esc(unit) + '</text>';
+    } else if (varType === 'dial') {
+      var dN = Math.round(max - min + 1), curN = Math.round(v);
+      var cells = '';
+      for (var di = 0; di < dN; di++) { var dn = min + di; var on = dn === curN; cells += '<circle cx="' + (100 + di * 36) + '" cy="104" r="15" fill="' + (on ? '#E5556E' : '#DCEAE7') + '"/><text x="' + (100 + di * 36) + '" y="109" text-anchor="middle" font-size="12" font-weight="800" fill="' + (on ? '#FFFFFF' : '#4C6B66') + '">' + dn + '</text>'; }
+      art += '<rect x="46" y="70" width="228" height="22" rx="11" fill="#F4A340" opacity=".85"/>' + cells + '<text x="160" y="160" text-anchor="middle" font-size="10" fill="#7E9AB0">란셋 깊이 · ' + esc(unit) + '</text>';
+    } else if (varType === 'timer') {
+      var cx2 = 112, cy2 = 104, r2 = 62, ang = p * 360;
+      art += '<circle cx="' + cx2 + '" cy="' + cy2 + '" r="' + (r2 + 8) + '" fill="#E4EDF3" stroke="#C3D2DF" stroke-width="3"/><circle cx="' + cx2 + '" cy="' + cy2 + '" r="' + r2 + '" fill="#FFFFFF" stroke="#C7D3DF" stroke-width="2"/>' +
+        '<line x1="' + cx2 + '" y1="' + cy2 + '" x2="' + cx2 + '" y2="' + (cy2 - r2 + 12) + '" stroke="#0E9384" stroke-width="4" stroke-linecap="round" transform="rotate(' + ang.toFixed(1) + ' ' + cx2 + ' ' + cy2 + ')"/><circle cx="' + cx2 + '" cy="' + cy2 + '" r="7" fill="#0E9384"/>' +
+        '<rect x="' + (cx2 - 8) + '" y="22" width="16" height="10" rx="4" fill="#8FA9BD"/>' +
+        '<text x="' + cx2 + '" y="' + (cy2 + r2 + 20) + '" text-anchor="middle" font-size="10" fill="#7E9AB0">' + esc(min + ' ~ ' + max + ' ' + unit) + '</text>';
+    } else if (varType === 'ph') {
+      var stops = [[0, '#E5556E'], [0.3, '#F4A340'], [0.5, '#F7D96B'], [0.7, '#5BB98C'], [1, '#4A90D9']].map(function (s) { return '<stop offset="' + (s[0] * 100) + '%" stop-color="' + s[1] + '"/>'; }).join('');
+      var px = 60 + 200 * p;
+      art += '<defs><linearGradient id="phgrad" x1="0" y1="0" x2="1" y2="0">' + stops + '</linearGradient></defs>' +
+        '<rect x="60" y="78" width="200" height="44" rx="10" fill="url(#phgrad)" stroke="#BFD0DD" stroke-width="2"/>' +
+        '<path d="M' + px.toFixed(1) + ' 70 v60" stroke="#123B3A" stroke-width="4" stroke-linecap="round"/><circle cx="' + px.toFixed(1) + '" cy="100" r="6" fill="#FFFFFF" stroke="#123B3A" stroke-width="2"/>';
+      for (var pi = 0; pi <= 14; pi += 2) art += '<text x="' + (60 + 200 * pi / 14) + '" y="142" text-anchor="middle" font-size="9" fill="#7E8A96">' + pi + '</text>';
+      art += '<text x="160" y="168" text-anchor="middle" font-size="10" fill="#7E9AB0">pH 시험지 · ' + esc(min + '~' + max) + '</text>';
+    }
+    return '<svg viewBox="0 0 320 200" class="gfx-svg" role="img" aria-label="' + esc(step.tag || '수치 조절') + '">' + art + head + readout + '</svg>';
+  }
+
   /* ── 각 그래픽 단계 본문 ── */
   function labGfxBodyHTML(step) {
     var g = lab.gfx;
@@ -5270,6 +5625,21 @@
     if (lab.graded && !quiet) {
       var okStep = g.ok !== false;
       fbHtml = '<div class="lab-fb ' + (okStep ? 'ok' : 'bad') + '"><b>' + (okStep ? '성공!' : '확인 필요') + '</b> ' + esc(step.fb || '') + '</div>';
+    }
+    if (step.type === 'slider') {
+      if (g.sliderVal == null) g.sliderVal = gfxSliderInitial(step);
+      var slv = g.sliderVal;
+      var slOk = slv >= step.target[0] - 1e-9 && slv <= step.target[1] + 1e-9;
+      var slFb = '';
+      if (lab.graded) {
+        if (!quiet && !slOk) slFb = '<div class="lab-fb bad"><b>확인 필요</b> 조절값 ' + esc(gfxSliderValText(step, slv)) + ' — 목표 ' + esc(gfxSliderValText(step, step.target[0])) + '~' + esc(gfxSliderValText(step, step.target[1])) + '<div class="ans">' + esc(step.fb || '') + '</div></div>';
+        else slFb = fbHtml;
+      }
+      return '<div class="gfx-stage gfx-slider-stage"><div class="gfx-slider-svg" id="gfx-slider-svg">' + gfxSliderSVG(step, slv) + '</div>' +
+        '<div class="gfx-slider-ticks"><span>' + esc(gfxSliderValText(step, step.min).replace(/ [^ ]+$/, '')) + '</span><span class="gfx-slider-target" style="left:' + ((step.target[0] - step.min) / (step.max - step.min) * 100).toFixed(1) + '%;width:' + ((step.target[1] - step.target[0]) / (step.max - step.min) * 100).toFixed(1) + '%"></span><span>' + esc(gfxSliderValText(step, step.max).replace(/ [^ ]+$/, '')) + '</span></div>' +
+        (lab.graded ? '' : '<input type="range" id="gfx-slider" class="gfx-slider-range" min="' + step.min + '" max="' + step.max + '" step="' + step.step + '" value="' + slv + '" data-gfx="slider" aria-label="' + esc(step.tag || '수치 조절') + '" aria-valuetext="' + esc(gfxSliderValText(step, slv)) + '">') +
+        '</div>' +
+        (lab.graded ? slFb : (('<div class="gfx-actions"><button class="btn primary block" data-act="gfx-slider-submit">이 값으로 확인</button></div>') + ((g.note && !quiet) ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'info') + '">' + esc(g.note) + '</div>' : '')));
     }
     if (step.type === 'rx') {
       var med = medOf(lab.id);
@@ -5633,6 +6003,7 @@
       else if (step.scenarioKind === 'talk') emerHtml = '<div class="osce-scenario-banner scn-assess"><b>💬 환자 확인 · 설명</b><span>' + esc(step.scenarioBanner || '') + '</span></div>';
       else if (step.scenarioKind === 'cond') emerHtml = '<div class="osce-scenario-banner scn-cond"><b>🩺 환자 맞춤 처치</b><span>' + esc(step.scenarioBanner || '') + '</span></div>';
       else if (step.scenarioKind === 'post') emerHtml = '<div class="osce-scenario-banner scn-post"><b>📋 보고 · 간호기록</b><span>' + esc(step.scenarioBanner || '') + '</span></div>';
+      else if (step.scenarioKind === 'judge') emerHtml = '<div class="osce-scenario-banner scn-judge"><b>⚖️ 임상 판단 함정</b><span>' + esc(step.scenarioBanner || '') + '</span></div>';
       else if (step.scenarioKind === 'event') emerHtml = '<div class="osce-emergency-banner"><b>🚨 돌발 반응 · ' + esc(step.tag || '') + '</b><span>' + esc(step.emergency) + '</span></div>';
       else if (step.emergency) emerHtml = '<div class="osce-emergency-banner"><b>🚨 ' + (step.scenarioKind === 'mid' ? '시술 중 반응' : '돌발 상황') + '</b><span>' + esc(step.emergency) + '</span></div>';
       return emerHtml + '<div class="simopts lab-opts">' + opts + '</div>' + fb;
@@ -6032,7 +6403,7 @@
         modals + '</div>';
     }
 
-    var gfxTypes = { rx: 1, vitals_thermo: 1, hotspot: 1, hold: 1, gauge_bp: 1, disinfect: 1, angle: 1, drape: 1, waste: 1 };
+    var gfxTypes = { rx: 1, vitals_thermo: 1, hotspot: 1, hold: 1, gauge_bp: 1, disinfect: 1, angle: 1, drape: 1, waste: 1, slider: 1 };
     var isGfx = !!(step && gfxTypes[step.type]);
     var qText = step ? step.q : '';
     if (step && step.type === 'hotspot' && step.stages && !lab.graded) {
@@ -6305,6 +6676,18 @@
       };
       ar.addEventListener('input', paintA);
       dr.addEventListener('input', paintA);
+      return;
+    }
+    if (step.type === 'slider') {
+      var slr = document.getElementById('gfx-slider');
+      if (!slr) return;
+      var slHost = document.getElementById('gfx-slider-svg');
+      slr.addEventListener('input', function () {
+        var v = +slr.value;
+        lab.gfx.sliderVal = v;
+        slr.setAttribute('aria-valuetext', gfxSliderValText(step, v));
+        if (slHost) slHost.innerHTML = gfxSliderSVG(step, v);
+      });
       return;
     }
     if (step.type === 'waste') {
@@ -7124,6 +7507,7 @@
         if (skind === 'mid') labAddError('emergency', '시술 중 반응 오답: ' + lopt.t, lptsE, { item: '시술 중 반응 오답', category: '시나리오 상황 대응' });
         else if (skind === 'event') labAddError('emergency', '돌발 반응 대처 오답: ' + lopt.t, lptsE, { item: '돌발 반응 대처 오류', category: '시나리오 상황 대응' });
         else if (skind === 'talk') labAddError('scenario', '환자 확인·설명 대사 오류: ' + lopt.t, lptsE, { item: '환자 확인·설명 대사 오류', category: '시나리오 판단' });
+        else if (skind === 'judge') labAddError('scenario', '임상 판단 오답: ' + lopt.t, lptsE, { item: '임상 판단 오류', category: '시나리오 판단' });
         else if (skind === 'cond') labAddError('scenario', '환자 맞춤 처치 오류: ' + lopt.t, lptsE, { item: '환자 맞춤 처치 오류', category: '시나리오 판단' });
         else if (lstep.emergency) labAddError('emergency', '돌발 상황 오답: ' + lopt.t, lptsE, { item: '시술 중 반응 오답', category: '시나리오 상황 대응' });
         else if (skind === 'assess') labAddError('scenario', '시나리오 사정 판단 오답: ' + lopt.t, lptsE, { item: '시나리오 판단 오류', category: '시나리오 판단' });
@@ -7240,7 +7624,7 @@
         completeGfx(true);
       } else {
         var why = !angOk ? ('각도 ' + angV + '° — ' + astep.angHint) : ('깊이 ' + depV + '% — ' + astep.depHint);
-        labAddError('gfx', '주사 각도·깊이 오류: 각도 ' + angV + '°, 깊이 ' + depV + '% (정답 ' + astep.angMin + '~' + astep.angMax + '°, ' + astep.depMin + '~' + astep.depMax + '%)', 2, { item: '주사 각도·깊이 오류' });
+        labAddError('gfx', '주사 각도·깊이 오류: 각도 ' + angV + '°, 깊이 ' + depV + '% (정답 ' + astep.angMin + '~' + astep.angMax + '°, ' + astep.depMin + '~' + astep.depMax + '%)', astep.penalty || 2, { item: '주사 각도·깊이 오류' });
         lab.gfx.note = osceQuietMode() ? '' : why;
         completeGfx(false);
       }
@@ -7282,6 +7666,26 @@
       labGfxWasteSort(lab.gfx.sel, t.getAttribute('data-bin'));
       return;
     }
+    if (act === 'gfx-slider-submit' && lab && lab.phase === 'run' && !lab.graded) {
+      var sstep = curStep();
+      if (!sstep || sstep.type !== 'slider') return;
+      labTouch(sstep.patient === false ? '물품' : '환자');
+      var slEl = document.getElementById('gfx-slider');
+      var slVal = lab.gfx.sliderVal;
+      if (slVal == null && slEl) slVal = +slEl.value;
+      if (slVal == null) slVal = gfxSliderInitial(sstep);
+      lab.gfx.sliderVal = slVal;
+      var slOk = slVal >= sstep.target[0] - 1e-9 && slVal <= sstep.target[1] + 1e-9;
+      if (slOk) {
+        completeGfx(true);
+      } else {
+        labAddError('gfx', (sstep.errLabel || sstep.tag) + ' 오류: ' + gfxSliderValText(sstep, slVal) + ' (정답 ' + gfxSliderValText(sstep, sstep.target[0]) + '~' + gfxSliderValText(sstep, sstep.target[1]) + ')', sstep.penalty || 3, { item: sstep.errItem || (sstep.tag + ' 오류') });
+        lab.gfx.note = osceQuietMode() ? '' : ((sstep.fb || ''));
+        completeGfx(false);
+      }
+      rerender();
+      return;
+    }
     if (act === 'bp-start' && lab && lab.phase === 'run' && !lab.graded) {
       var bstep = curStep();
       if (!bstep || bstep.type !== 'gauge_bp') return;
@@ -7296,22 +7700,114 @@
       var syi = document.getElementById('bp-sys'), diai = document.getElementById('bp-dia');
       var sv = parseFloat(syi ? syi.value : ''), dv = parseFloat(diai ? diai.value : '');
       if (isNaN(sv) || isNaN(dv)) { labToast('수축기·이완기 혈압을 모두 입력해 주세요.', 'warn'); rerender(); return; }
-      var bpOk = Math.abs(sv - bstep2.sys) <= 2 && Math.abs(dv - bstep2.dia) <= 2;
+      var bpOk = Math.abs(sv - bstep2.sys) <= 1 && Math.abs(dv - bstep2.dia) <= 1;
       if (bpOk) {
         completeGfx(true);
       } else {
-        labAddError('gfx', '혈압 판독 오류: 입력 ' + sv + '/' + dv + ' (정답 ' + bstep2.sys + '/' + bstep2.dia + ')', 2, { item: '혈압 판독 오류' });
+        labAddError('gfx', '혈압 판독 오류: 입력 ' + sv + '/' + dv + ' (정답 ' + bstep2.sys + '/' + bstep2.dia + ')', 3, { item: '혈압 판독 오류' });
         lab.gfx.note = osceQuietMode() ? '' : ('정답은 ' + bstep2.sys + '/' + bstep2.dia + ' mmHg 입니다.');
         completeGfx(false);
       }
       rerender();
       return;
     }
-    /* 의학용어 단어장 — 과목 탭 · 보기 모드 · 검색 · 내 카드 */
+    /* 의학용어 단어장 v1.2.0 — 과목 목록 · 과목 상세(단어 목록·퀴즈·오답 노트) · 정렬 팝업 · 발음 */
     if (act === 'terms-subject' && r.view === 'terms') {
       ui.termsSubject = t.getAttribute('data-s') || 'all';
-      ui.termsReveal = false; ui.termsMsg = '';
-      ui.termsListLimit = 60; ui.termsListOpen = false;
+      ui.termsTab = 'list'; ui.termsSortOpen = false; ui.termsReveal = false; ui.termsMsg = '';
+      ui.termsListLimit = 60; ui.termsListOpen = false; ui.termsListFilter = 'all';
+      if (ui.termsSubject !== 'all') ui.termsQuiz = null;
+      rerender();
+      return;
+    }
+    if (act === 'terms-tab' && r.view === 'terms') {
+      var ttab = t.getAttribute('data-t');
+      ui.termsTab = (ttab === 'quiz' || ttab === 'wrong') ? ttab : 'list';
+      ui.termsSortOpen = false;
+      if (ui.termsTab !== 'quiz') ui.termsQuiz = null;
+      ui.termsMsg = '';
+      rerender();
+      return;
+    }
+    if (act === 'terms-sort-open' && r.view === 'terms') { ui.termsSortOpen = true; rerender(); return; }
+    if (act === 'terms-sort-close' && r.view === 'terms') { ui.termsSortOpen = false; rerender(); return; }
+    if (act === 'terms-sort-backdrop' && r.view === 'terms') { if (e.target === t) { ui.termsSortOpen = false; rerender(); } return; }
+    if (act === 'terms-sort-set' && r.view === 'terms') {
+      var tsv = t.getAttribute('data-v') || 'default';
+      ui.termsSort = tsv;
+      if (tsv === 'rand') ui.termsShuffleTick = (ui.termsShuffleTick || 0) + 1;
+      ui.termsSortOpen = false; ui.termsListLimit = 60;
+      rerender();
+      return;
+    }
+    if (act === 'terms-hide' && r.view === 'terms') {
+      ui.termsHideMean = !ui.termsHideMean; ui.termsRevealed = {};
+      rerender();
+      return;
+    }
+    if (act === 'terms-row-reveal' && r.view === 'terms') {
+      var trid = t.getAttribute('data-id');
+      if (!ui.termsRevealed) ui.termsRevealed = {};
+      ui.termsRevealed[trid] = true;
+      rerender();
+      return;
+    }
+    if (act === 'terms-listfilter' && r.view === 'terms') {
+      ui.termsListFilter = t.getAttribute('data-f') || 'all';
+      ui.termsListLimit = 60;
+      rerender();
+      return;
+    }
+    if (act === 'terms-speak' && r.view === 'terms') {
+      var spid = t.getAttribute('data-id');
+      var spc = allTerms().filter(function (x) { return x.id === spid; })[0];
+      if (spc) termSpeak(spc);
+      return;
+    }
+    if (act === 'terms-mark' && r.view === 'terms') {
+      var mkid = t.getAttribute('data-id'), mkv = t.getAttribute('data-v');
+      if (mkid) gradeTerm(mkid, mkv === 'known' ? 'easy' : 'again');
+      rerender();
+      return;
+    }
+    if (act === 'terms-wrong-remove' && r.view === 'terms') {
+      unmarkTermWrong(t.getAttribute('data-id'));
+      ui.termsMsg = '오답 노트에서 해제했어요.';
+      rerender();
+      return;
+    }
+    if (act === 'terms-quiz-start' && r.view === 'terms') {
+      termQuizStart(ui.termsSubject || 'all', false);
+      rerender();
+      return;
+    }
+    if (act === 'terms-quiz-wrongstart' && r.view === 'terms') {
+      ui.termsTab = 'quiz';
+      termQuizStart(ui.termsSubject || 'all', true);
+      rerender();
+      return;
+    }
+    if (act === 'terms-quiz-retry' && r.view === 'terms') { termQuizStart(ui.termsSubject || 'all', false); rerender(); return; }
+    if (act === 'terms-quiz-pick' && r.view === 'terms') {
+      var qz2 = ui.termsQuiz;
+      if (!qz2 || qz2.done) return;
+      var qit = qz2.items[qz2.idx];
+      if (!qit || qit.pick != null) return;
+      var qi = +t.getAttribute('data-i');
+      qit.pick = qi;
+      if (qit.opts[qi].ok) qz2.correct++;
+      else {
+        if (qz2.wrongIds.indexOf(qit.id) === -1) qz2.wrongIds.push(qit.id);
+        markTermWrong(qit.id);
+      }
+      rerender();
+      return;
+    }
+    if (act === 'terms-quiz-next' && r.view === 'terms') {
+      var qz3 = ui.termsQuiz;
+      if (!qz3) return;
+      if (qz3.idx < qz3.items.length - 1) qz3.idx++;
+      else qz3.done = true;
       rerender();
       return;
     }
@@ -7330,7 +7826,6 @@
       rerender();
       return;
     }
-    /* 옛 칩 값(due/basic/custom) 호환 */
     if (act === 'terms-filter' && r.view === 'terms') {
       var tfv = t.getAttribute('data-f') || 'due';
       if (tfv === 'custom') { ui.termsSubject = 'custom'; ui.termsMode = 'due'; }
@@ -7640,10 +8135,10 @@
         drawer: ui.labDrawer || null,
         checklist: lab.checklist.map(function (c) { return { k: c.k, t: c.t, s: c.state }; }),
         log: lab.log.slice(),
-        steps: lab.steps.map(function (st) { return { type: st.type, tag: st.tag || '', q: st.q || '', answer: st.answer, emergency: !!st.emergency, scenarioKind: st.scenarioKind || '', scenarioBanner: st.scenarioBanner || st.emergency || '', opts: (st.opts || []).map(function (o) { return { t: o.t, ok: !!o.ok }; }) }; }),
-        cur: (function () { var st = curStep(); return st ? { type: st.type, tag: st.tag || '', q: st.q || '', answer: st.answer, emergency: !!st.emergency, scenarioKind: st.scenarioKind || '', scenarioBanner: st.scenarioBanner || st.emergency || '', opts: (st.opts || []).map(function (o) { return { t: o.t, ok: !!o.ok }; }) } : null; })(),
+        steps: lab.steps.map(function (st) { return { type: st.type, tag: st.tag || '', q: st.q || '', answer: st.answer, emergency: !!st.emergency, scenarioKind: st.scenarioKind || '', scenarioBanner: st.scenarioBanner || st.emergency || '', opts: (st.opts || []).map(function (o) { return { t: o.t, ok: !!o.ok }; }), stages: (st.stages || []).map(function (x) { return { kind: x.kind || 'zones', cmMin: (x.cmMin != null ? x.cmMin : null), cmMax: (x.cmMax != null ? x.cmMax : null), zones: (x.zones || []).map(function (z) { return !!z.ok; }) }; }), v120: !!st.v120, target: st.target || null, scaleMax: st.scaleMax || null, rate: st.rate || null, min: (st.min != null ? st.min : null), max: (st.max != null ? st.max : null), step: (st.step != null ? st.step : null), unit: st.unit || '', sys: (st.sys != null ? st.sys : null), dia: (st.dia != null ? st.dia : null), angMin: (st.angMin != null ? st.angMin : null), angMax: (st.angMax != null ? st.angMax : null), depMin: (st.depMin != null ? st.depMin : null), depMax: (st.depMax != null ? st.depMax : null), stagesN: (st.stages ? st.stages.length : 0) }; }),
+        cur: (function () { var st = curStep(); return st ? { type: st.type, tag: st.tag || '', q: st.q || '', answer: st.answer, emergency: !!st.emergency, scenarioKind: st.scenarioKind || '', scenarioBanner: st.scenarioBanner || st.emergency || '', opts: (st.opts || []).map(function (o) { return { t: o.t, ok: !!o.ok }; }), stages: (st.stages || []).map(function (x) { return { kind: x.kind || 'zones', cmMin: (x.cmMin != null ? x.cmMin : null), cmMax: (x.cmMax != null ? x.cmMax : null), zones: (x.zones || []).map(function (z) { return !!z.ok; }) }; }), v120: !!st.v120, target: st.target || null, scaleMax: st.scaleMax || null, rate: st.rate || null, min: (st.min != null ? st.min : null), max: (st.max != null ? st.max : null), step: (st.step != null ? st.step : null), unit: st.unit || '', sys: (st.sys != null ? st.sys : null), dia: (st.dia != null ? st.dia : null), angMin: (st.angMin != null ? st.angMin : null), angMax: (st.angMax != null ? st.angMax : null), depMin: (st.depMin != null ? st.depMin : null), depMax: (st.depMax != null ? st.depMax : null), stagesN: (st.stages ? st.stages.length : 0) } : null; })(),
         picks: Object.assign({}, lab.picks || {}), scenario: (osce && osce.case && osce.case.scenario) || null,
-        gfx: (function () { var g = lab.gfx || {}; return { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length }; })()
+        gfx: (function () { var g = lab.gfx || {}; return { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, sliderVal: g.sliderVal, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length }; })()
       } : null;
     },
     osceInfo: function () {
@@ -7655,7 +8150,12 @@
         templateCount: OS ? OS.count : 0,
         scenarioCount: OS && OS.scenarioCount ? OS.scenarioCount : 0,
         scenarioCounts: (function () { var o = {}; if (OS && OS.scenarioCountForSkill) ALL.forEach(function (s) { o[s.id] = OS.scenarioCountForSkill(s.id); }); return o; })(),
-        skillCounts: (function () { var o = {}; if (OS) ALL.forEach(function (s) { o[s.id] = OS.countForSkill(s.id); }); return o; })()
+        skillCounts: (function () { var o = {}; if (OS) ALL.forEach(function (s) { o[s.id] = OS.countForSkill(s.id); }); return o; })(),
+        eventCount: OS && OS.eventCount ? OS.eventCount : 0,
+        commonEventCount: OS && OS.commonEventCount ? OS.commonEventCount : 0,
+        poolCount: OS && OS.v120PoolCount ? OS.v120PoolCount() : 0,
+        poolCounts: OS && OS.v120PoolCounts ? OS.v120PoolCounts() : {},
+        history: (OS && OS.v120History) ? OS.v120History() : null
       };
     },
     osceStart: function (skillId, arc) { osceStartSkill(skillId, arc ? { forceArc: arc } : null); render(); window.scrollTo(0, 0); },
@@ -7665,7 +8165,13 @@
       var subj = ui.termsSubject || 'all', mode = ui.termsMode === 'all' ? 'all' : 'due', tq0 = ui.termsQ || '';
       var sc0 = termScope(subj);
       var tcounts = termSubjectCounts(all);
-      return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, mode: mode, subject: subj, q: tq0, scope: sc0.filter(function (c) { return termMatches(c, tq0); }).length, scopeTotal: sc0.length, dueScope: sc0.filter(function (c) { return isTermDue(c.id); }).length, queue: termQueue(subj, mode, tq0).length, counts: tcounts, subjects: TERM_SUBJECTS.map(function (x) { return { id: x.id, name: x.name, count: tcounts[x.id] || 0 }; }), listLimit: Math.max(60, parseInt(ui.termsListLimit, 10) || 60), listOpen: !!ui.termsListOpen, srs: srs };
+      var qz = ui.termsQuiz;
+      return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, mode: mode, subject: subj, q: tq0, scope: sc0.filter(function (c) { return termMatches(c, tq0); }).length, scopeTotal: sc0.length, dueScope: sc0.filter(function (c) { return isTermDue(c.id); }).length, queue: termQueue(subj, mode, tq0).length, counts: tcounts, subjects: TERM_SUBJECTS.map(function (x) { return { id: x.id, name: x.name, count: tcounts[x.id] || 0 } }), listLimit: Math.max(60, parseInt(ui.termsListLimit, 10) || 60), listOpen: !!ui.termsListOpen, srs: srs,
+        tab: ui.termsTab || 'list', sort: ui.termsSort || 'default', sortOpen: !!ui.termsSortOpen, hideMean: !!ui.termsHideMean, listFilter: ui.termsListFilter || 'all',
+        wrongIds: termWrongIds(), wrongCount: termWrongIds().length, scopeWrong: sc0.filter(function (c) { return !!termWrongSet()[c.id]; }).length,
+        masteryPct: termMasteryPct(sc0, srs), lastSpoken: ui.termsLastSpoken || null,
+        quiz: qz && qz.subject === subj ? { idx: qz.idx, total: qz.items ? qz.items.length : 0, done: !!qz.done, correct: qz.correct, wrongIds: qz.wrongIds.slice(), error: qz.error || '' } : null,
+        termsV120Added: window.NS_TERMS_V120_ADDED || 0 };
     },
     recordInfo: function () {
       var d = recordData();
@@ -7786,7 +8292,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.1.2', route: route, rerender: rerender };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.2.0', route: route, rerender: rerender };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

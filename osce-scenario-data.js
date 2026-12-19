@@ -1,4 +1,4 @@
-/* Rnloom v1.1.2 — OSCE 랜덤 임상 시나리오(스토리형) 데이터 & 엔진
+/* Rnloom v1.2.0 — OSCE 랜덤 임상 시나리오(스토리형) 데이터 & 엔진
    · 술기 30종 전부에 4가지 임상 스토리 아크를 랜덤 배정합니다.
      A 안정·협조형 / B 알레르기·처방 불일치·금기 발견형(보류·보고 판단) /
      C 시술 중 급성 이상반응형(즉시 중단·응급 처치) / D 고령·불안·보호자·의사소통 난이도형
@@ -2149,9 +2149,10 @@
   ];
   function makeEvent(c, scn, rng, mods) {
     var call = callName(c.patient || {});
-    var pool = EVENTS;
+    /* v1.2.0 — 공통 돌발 이벤트 풀 확장(25종+): OS.eventExtras로 추가된 이벤트도 함께 사용 */
+    var pool = EVENTS.concat(OS.eventExtras || []);
     if (scn.arc === 'C') {
-      var ac = EVENTS.filter(function (e) { return e.acute; });
+      var ac = pool.filter(function (e) { return e.acute; });
       if (ac.length) pool = ac;
     }
     var chosen = pool[Math.floor(rng() * pool.length)];
@@ -2201,6 +2202,7 @@
   OS.arcs = ARCS;
   OS.scenarioRaw = RAW;
   OS.modMeta = MOD_META;
+  OS.commonEvents = EVENTS;
   OS.eventCount = EVENTS.length;
   OS.eventIds = EVENTS.map(function (e) { return e.id; });
   OS.modCount = MOD_ORDER.length;

@@ -1,4 +1,4 @@
-/* Rnloom v1.1.2 — 현직 간호사 실무 페이지(#/nurse)
+/* Rnloom v1.2.0 — 현직 간호사 실무 페이지(#/nurse)
    구성: 대시보드 4종 도구
      1) 💉 투약 속도·용량 계산기 (gtt/min · mL/hr · 소아 mg/kg/day · 고위험 약물 mcg/kg/min ↔ mL/hr)
      2) 📋 3교대 근무표(D/E/N/OFF) & 야간·휴일·연장 수당 계산기

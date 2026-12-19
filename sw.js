@@ -7,7 +7,7 @@
    ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요. */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v1.1.2-2026-12-20-handwash-numberless-shuffle';
+var SW_VERSION = 'rnloom-pwa-v1.2.0-2026-12-20-gfx-scenario-terms';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;
@@ -17,13 +17,13 @@ var SCOPE = new URL('./', self.location.href);
 var APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './styles.css',
   './data-1.js', './data-2.js', './data-3.js', './data-4.js',
-  './scripts-data.js', './terms-data.js', './lab-data.js', './gfx-data.js',
+  './scripts-data.js', './terms-data.js', './terms-v120-1.js', './terms-v120-2.js', './terms-v120-3.js', './terms-v120-4.js', './terms-v120-data.js', './lab-data.js', './gfx-data.js',
   './extra-skills-data.js', './extra-skills-plus.js',
   './clinical-deep-1.js', './clinical-deep-2.js', './clinical-deep-3.js',
-  './osce-data.js', './osce-extra-data.js', './osce-scenario-data.js', './lpn-data.js', './rn-data.js',
+  './osce-data.js', './osce-extra-data.js', './osce-scenario-data.js', './osce-v120-pool-1.js', './osce-v120-pool-2.js', './osce-v120-pool-3.js', './osce-v120-data.js', './lpn-data.js', './rn-data.js',
   './charting-data.js', './charting.js',
   './qa-deep-lpn.js', './qa-deep-rn.js', './qa-deep-data.js', './schools-data.js',
-  './illustrations.js', './gfx-deep-data.js', './audio-map.js', './profanity.js', './pill-db.js',
+  './illustrations.js', './gfx-deep-data.js', './gfx-v120-data.js', './audio-map.js', './profanity.js', './pill-db.js',
   './ad-slot.js', './theme.js', './pwa.js', './brand-links.js', './site-footer.js', './auth.js', './community.js', './nurse.js', './app.js',
   './assets/logo-64.png', './assets/logo-192.png', './assets/logo-512.png',
   './assets/logo-maskable-192.png', './assets/logo-maskable-512.png',
