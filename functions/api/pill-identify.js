@@ -8,6 +8,8 @@
    - 환경변수(선택): GEMINI_MODEL(기본 gemini-3.5-flash-lite → 실패 시 gemini-flash-lite-latest · gemini-3.8-flash 순 폴백)
    ※ 레이트 리밋 카운터는 아이솔레이트 메모리 기준입니다(전 세계 공유 카운터가 아니므로 보조적 제한). */
 
+import { searchMfds, enrichMfdsItems, rankByTokens, identitySearchUrl, normImprintToken, ingredientFromName, itemDetailUrl } from '../_pill-mfds.js';
+
 const ALLOWED_ORIGINS = [
   'https://rnloom.pages.dev',
   'https://nursemate.pages.dev',
@@ -203,6 +205,69 @@ function normalizeResult(parsed, model) {
   };
 }
 
+
+/* ── 2단계: 판독된 각인·후보를 식약처 의약품안전나라에서 실제 허가 의약품으로 조회 ── */
+function collectImprintTokens(out) {
+  const obs = (out && out.observed) || {};
+  const raw = [];
+  [obs.imprintFront, obs.imprintBack].concat(obs.imprints || []).forEach((x) => {
+    String(x == null ? '' : x).split(/[\s\/|,;·]+/).forEach((t) => raw.push(t));
+  });
+  const seen = {};
+  const out2 = [];
+  raw.forEach((t) => {
+    const n = normImprintToken(t);
+    if (n.length < 2 || seen[n]) return;
+    if (/^(분할선|마크|없음|UNKNOWN|NONE)$/.test(n)) return;
+    seen[n] = 1; out2.push(String(t).trim());
+  });
+  out2.sort((a, b) => normImprintToken(b).length - normImprintToken(a).length);
+  return out2.slice(0, 4);
+}
+async function mfdsIdentifyLookup(out) {
+  const tokens = collectImprintTokens(out);
+  let items = [];
+  let total = 0, usedQ = '', usedKind = '';
+  for (const tok of tokens) {
+    const n = normImprintToken(tok);
+    if (n.length < 2) continue;
+    const res = await searchMfds({ q: tok, mode: 'imprint' });
+    if (res.ok && res.items && res.items.length) {
+      items = rankByTokens(res.items, tokens, 6);
+      total = res.total; usedQ = tok; usedKind = 'imprint';
+      break;
+    }
+  }
+  if (!items.length) {
+    const cands = (out && Array.isArray(out.candidates)) ? out.candidates.slice(0, 2) : [];
+    for (const c of cands) {
+      let nm = String((c && c.name) || '').replace(/\(.*?\)/g, '').replace(/\d+(\.\d+)?\s*(mg|mcg|밀리그램|밀리그람|마이크로그램)/gi, '').replace(/\s+/g, ' ').trim();
+      if (nm.length < 2) continue;
+      const res = await searchMfds({ q: nm, mode: 'name' });
+      if (res.ok && res.items && res.items.length) {
+        items = res.items.slice(0, 4); total = res.total; usedQ = nm; usedKind = 'name';
+        break;
+      }
+    }
+  }
+  items = items.slice(0, 5).map((it) => Object.assign({ matchScore: it.matchScore || 0 }, it));
+  if (items.length) items = await enrichMfdsItems(items, 2);
+  else items = [];
+  items = items.map((it) => Object.assign({
+    ingredient: it.ingredient || ingredientFromName(it.name),
+    url: it.url || itemDetailUrl(it.itemSeq),
+    effect: it.effect || '', usage: it.usage || '', caution: it.caution || ''
+  }, it));
+  return {
+    source: 'mfds',
+    sourceName: '식품의약품안전처 의약품안전나라 의약품식별표시검색',
+    query: usedQ, queryKind: usedKind, total,
+    sourceUrl: identitySearchUrl(usedQ || tokens[0] || '', usedKind || 'imprint'),
+    tokens,
+    items
+  };
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const origin = request.headers.get('Origin') || '';
@@ -256,7 +321,12 @@ export async function onRequestPost(context) {
       continue;
     }
     const out = normalizeResult(parsed, model);
-    return json(Object.assign({ ok: true }, out, { rate: { limit, used: bucket.used, remaining: Math.max(0, limit - bucket.used) } }), 200, origin);
+    let official = { source: 'mfds', items: [], query: '', queryKind: '', total: 0, tokens: [] };
+    if (!(env && String(env.PILL_MFDS_DISABLE || '') === '1')) {
+      try { official = await mfdsIdentifyLookup(out); }
+      catch (e) { official = { source: 'mfds', items: [], query: '', queryKind: '', total: 0, tokens: [], error: 'MFDS_FAIL' }; }
+    }
+    return json(Object.assign({ ok: true }, out, { official }, { rate: { limit, used: bucket.used, remaining: Math.max(0, limit - bucket.used) } }), 200, origin);
   }
 
   void lastErr;

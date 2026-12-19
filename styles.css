@@ -4106,3 +4106,48 @@ html[data-theme="dark"] .pill-ai-line.caution b { color: #F4C97A; }
 .term-more-wrap { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
 .term-more { min-height: 46px; font-weight: 800; border-radius: 14px; }
 .term-more-tx { margin: 0; text-align: center; }
+
+/* ── Rnloom 알약 DB 확충 · 식약처 실시간 검색 · 더 보기 · 공식 결과 카드 ── */
+.pill-q-sub { font-weight: 600; color: var(--text-muted); font-size: 10.5px; }
+.pill-live { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+.pill-live-hint { margin: 0; line-height: 1.55; word-break: keep-all; }
+.pill-live-hint b { color: var(--text-2); font-weight: 800; }
+.pill-live-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--border-strong, var(--border)); }
+.pill-live-bar .small { min-width: 0; word-break: keep-all; }
+.pill-live-loading { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px; border-radius: 14px; background: var(--surface); border: 1px dashed var(--border-strong, var(--border)); text-align: center; }
+.pill-live-loading b { font-size: 12.5px; font-weight: 800; color: var(--text); word-break: keep-all; }
+.pill-live-err { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 14px; background: var(--danger-bg, #FFF1F1); border: 1px solid var(--danger-bd, #F5C2C2); color: var(--danger, #C0392B); }
+html[data-theme="dark"] .pill-live-err { background: #2C1A1A; border-color: #5C2E2E; color: #F5A9A0; }
+.pill-live-err b { font-size: 12.5px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+.pill-live-empty { display: flex; flex-direction: column; gap: 6px; padding: 11px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.pill-live-empty b { font-size: 12.5px; font-weight: 800; color: var(--text); }
+.pill-live-empty p { margin: 0; line-height: 1.55; word-break: keep-all; }
+.pill-live-res { display: flex; flex-direction: column; gap: 7px; }
+.pill-live-hd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 2px 2px 0; }
+.pill-live-hd b { font-size: 13px; font-weight: 800; color: var(--text); flex: 1 1 auto; }
+.pill-live-hd .tag { font-size: 10px; }
+.pill-live-hd .btn { min-height: 32px; padding: 4px 9px; font-size: 11px; }
+.pill-live-item { padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.pill-live-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.pill-live-top b { font-size: 13.5px; font-weight: 800; color: var(--text); letter-spacing: -.015em; word-break: keep-all; }
+.pill-live-top .tag { font-size: 10px; }
+.pill-live-sub { margin: 0; line-height: 1.45; word-break: keep-all; }
+.pill-live-line { margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; font-weight: 600; color: var(--text-2); word-break: keep-all; }
+.pill-live-line b { color: var(--accent-ink); font-weight: 800; margin-right: 3px; }
+.pill-live-src { margin: 2px 2px 0; line-height: 1.5; word-break: keep-all; }
+.pill-live-src a, .pill-official-src a { color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+.pill-live .pill-actions, .pill-official-item .pill-ai-cand-actions { margin-top: 4px; }
+.pill-more-wrap { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.pill-more { min-height: 44px; font-weight: 800; }
+.pill-more-tx { margin: 0; text-align: center; line-height: 1.45; word-break: keep-all; }
+.pill-official { display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.pill-official-item { padding: 9px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.pill-official-item.top { border-color: var(--accent); }
+.pill-official-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; }
+.pill-official-badge.soft { background: var(--surface); color: var(--text-2); border: 1px solid var(--border); }
+.pill-official-src { margin: 2px 0 0; line-height: 1.5; word-break: keep-all; }
+.pill-official-err { margin: 0; line-height: 1.5; word-break: keep-all; }
+@media (min-width: 720px) {
+  .pill-live-res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pill-live-hd, .pill-live-src, .pill-live-loading, .pill-live-err, .pill-live-empty, .pill-live-bar { grid-column: 1 / -1; }
+}

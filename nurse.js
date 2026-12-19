@@ -48,7 +48,7 @@
     shiftMonth: curMonthStr(),
     shiftClearArm: '',
     sbar: { editId: null, name: '', room: '', s: '', b: '', a: '', r: '' },
-    pill: { cat: 'all', color: 'all', shape: 'all', score: 'all', q: '', photo: '', zoom: 1, ai: { status: '', result: null, matched: null, error: '' } },
+    pill: { cat: 'all', color: 'all', shape: 'all', score: 'all', q: '', photo: '', zoom: 1, limit: 40, ai: { status: '', result: null, matched: null, error: '' }, live: { q: '', status: '', data: null, error: '' } },
     lastCopied: ''
   };
 
@@ -533,26 +533,39 @@
     return (p.name + ' ' + p.ing + ' ' + p.imprintF + ' ' + p.imprintB + ' ' + p.maker + ' ' + p.cls + ' ' + (PILL_CAT_LABEL[p.cat] || '') + ' ' +
       (PILL_SHAPE_TX[p.shape] || '') + ' ' + (PILL_COLOR_TX[p.color] || '') + ' ' + (p.effect || '') + ' ' + (p.caution || '') + ' ' + (p.timing || '') + ' ' + (p.note || '')).toLowerCase();
   }
+  function normPillQ(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/밀리그람|밀리그램|마이크로그램|마이크로그람|그램|그람|mg|mcg/g, '')
+      .replace(/[^0-9a-z가-힣]/g, '');
+  }
   function filteredPills() {
     var f = st.pill;
     var q = String(f.q || '').trim().toLowerCase();
+    var nq = normPillQ(q);
     return PILLS.filter(function (p) {
       if (f.cat && f.cat !== 'all' && p.cat !== f.cat) return false;
       if (f.color !== 'all' && p.color !== f.color) return false;
       if (f.shape !== 'all' && p.shape !== f.shape) return false;
       if (f.score === 'yes' && !p.score) return false;
       if (f.score === 'no' && p.score) return false;
-      if (q && pillHay(p).indexOf(q) === -1) return false;
+      if (q && pillHay(p).indexOf(q) === -1) {
+        /* 표기 차이 보정: '타이레놀정500밀리그람' ↔ '타이레놀정 500mg' 처럼 단위·공백만 다르면 일치로 간주 */
+        if (!(nq && nq.length >= 2 && normPillQ(p.name).indexOf(nq) !== -1)) return false;
+      }
       return true;
     });
   }
   function mfdsSearchUrl(name) {
     return 'https://nedrug.mfds.go.kr/searchDrug?itemName=' + encodeURIComponent(String(name || '').replace(/\s*\(.*$/, ''));
   }
+  var PILL_PAGE = 40;
+  function pillShownLimit() { return Math.max(PILL_PAGE, parseInt(st.pill.limit, 10) || PILL_PAGE); }
   function pillListHTML() {
     var list = filteredPills();
-    if (!list.length) return '<div class="empty pill-empty" id="pill-empty"><b>조건에 맞는 낱알이 없어요</b><p>색상·모양·분할선·각인·계열을 바꿔 보거나, 아래 공식 사이트에서 전수 검색해 보세요.</p></div>';
-    return list.map(function (p) {
+    if (!list.length) return '<div class="empty pill-empty" id="pill-empty"><b>조건에 맞는 낱알이 없어요</b><p>색상·모양·분할선·각인·계열을 바꿔 보거나, 위의 <b>🌐 식약처 · 인터넷 실시간 검색</b> 결과를 확인해 보세요.</p></div>';
+    var lim = pillShownLimit();
+    var shown = list.slice(0, lim);
+    var html = shown.map(function (p) {
       var imp = (p.imprintF || '') + (p.imprintB ? ' / ' + p.imprintB : '');
       return '<article class="pill-item" data-pill-id="' + p.id + '" data-pill-cat="' + esc(p.cat || '') + '">' +
         '<div class="pill-thumb">' + pillShapeSVG(p, 46) + '</div>' +
@@ -570,15 +583,22 @@
         '</div>' +
       '</article>';
     }).join('');
+    if (list.length > shown.length) {
+      html += '<div class="pill-more-wrap" id="pill-more-wrap"><button type="button" class="btn block pill-more" data-act="pill-more" id="pill-more">더 보기 · 다음 ' + Math.min(PILL_PAGE, list.length - shown.length) + '개 (표시 ' + shown.length + ' / ' + list.length + ')</button>' +
+        '<p class="small muted pill-more-tx">한 번에 ' + PILL_PAGE + '개씩 가볍게 불러와요. 검색하면 DB 전체에서 바로 찾아요.</p></div>';
+    }
+    return html;
   }
 
   /* ── AI 판독(클라이언트): 사진 압축 → /api/pill-identify → DB 후보 매칭 ── */
-  function pillIdentifyUrl() {
+  function pillApiUrl(path) {
     try {
-      if (location.protocol === 'file:' || /github\.io$/i.test(location.hostname || '')) return 'https://rnloom.pages.dev/api/pill-identify';
+      if (location.protocol === 'file:' || /github\.io$/i.test(location.hostname || '')) return 'https://rnloom.pages.dev' + path;
     } catch (e) {}
-    return '/api/pill-identify';
+    return path;
   }
+  function pillIdentifyUrl() { return pillApiUrl('/api/pill-identify'); }
+  function pillSearchUrl() { return pillApiUrl('/api/pill-search'); }
   function compressPillImage(dataUrl, cb) {
     try {
       var img = new Image();
@@ -602,7 +622,7 @@
       img.src = dataUrl;
     } catch (e) { cb(null); }
   }
-  function normImp(s) { return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9가-힣]/g, ''); }
+  function normImp(s) { return String(s == null ? '' : s).toUpperCase().replace(/분할선|마크|십자|일자/g, '').replace(/[^A-Z0-9가-힣]/g, ''); }
   function normPillCore(s) {
     return normImp(s)
       .replace(/밀리그람|밀리그램|마이크로그람|마이크로그램|그람|그램/g, '')
@@ -618,6 +638,7 @@
     var cands = (res && Array.isArray(res.candidates)) ? res.candidates : [];
     var tokens = [];
     [obs.imprintFront, obs.imprintBack].concat(obs.imprints || []).forEach(function (x) { if (x && String(x).trim()) tokens.push(String(x).trim()); });
+    var hasImp = tokens.some(function (t) { return normImp(t).length >= 2; });
     var scored = PILLS.map(function (p) {
       var sc = 0, reasons = [];
       var pImps = [normImp(p.imprintF), normImp(p.imprintB)].filter(Boolean);
@@ -646,8 +667,16 @@
       if (obs.score === 'single' && p.score) { sc += 6; reasons.push('분할선 일치'); }
       else if (obs.score === 'cross' && p.score) { sc += 4; reasons.push('분할선 있음'); }
       else if (obs.score === 'none' && !p.score) { sc += 5; reasons.push('분할선 없음 일치'); }
-      return { pill: p, score: sc, reasons: reasons };
-    }).filter(function (x) { return x.score > 0; });
+      return { pill: p, score: sc, reasons: reasons, impHit: impHit, candHit: candHit };
+    }).filter(function (x) {
+      /* 억지 매칭 차단: 색·모양만 비슷한 전혀 다른 약은 후보로 띄우지 않는다 */
+      if (hasImp) {
+        if (x.impHit >= 55) return true;                     /* 각인 일치 또는 3자 이상 포함 일치 */
+        if (x.impHit >= 26 && x.candHit >= 40) return true;   /* 부분 각인 + 제품명·성분까지 일치 */
+        return false;
+      }
+      return x.candHit >= 40; /* 각인을 못 읽었을 때도 제품명·성분 일치만 허용 */
+    });
     scored.sort(function (a, b) { return b.score - a.score || String(a.pill.name).localeCompare(String(b.pill.name)); });
     return scored.slice(0, 3).map(function (x) {
       var pct = Math.max(15, Math.min(98, Math.round(x.score * 100 / 121)));
@@ -661,15 +690,16 @@
   function pillAiResultHTML() {
     var ai = st.pill.ai || {};
     if (ai.status === 'loading') {
-      return '<div class="pill-ai-loading" id="pill-ai-loading" role="status"><span class="pill-ai-spin" aria-hidden="true"></span><b>AI가 알약 사진을 분석하고 있어요…</b><span class="small muted">색·모양·분할선·각인을 읽고 ' + PILLS.length + '종 DB와 대조합니다 (보통 3~10초)</span></div>';
+      return '<div class="pill-ai-loading" id="pill-ai-loading" role="status"><span class="pill-ai-spin" aria-hidden="true"></span><b>AI가 알약 사진을 분석하고 있어요…</b><span class="small muted">색·모양·분할선·각인을 읽고 식약처 의약품안전나라에서 실제 허가 의약품을 조회합니다 (보통 5~15초)</span></div>';
     }
     if (ai.status === 'error') {
       return '<div class="pill-ai-err" id="pill-ai-error" role="alert"><b>⚠ ' + esc(ai.error || '판독에 실패했어요.') + '</b><span class="small muted">밝은 곳에서 단색 배경 위에 알약을 정면으로 다시 찍어 보거나, 아래 공식 낱알검색을 이용해 주세요.</span></div>';
     }
     if (ai.status !== 'done' || !ai.result) {
-      return '<p class="small muted pill-ai-hint" id="pill-ai-hint">사진을 올린 뒤 <b>🤖 AI 알약 자동 판독하기</b>를 누르면 관찰 특징을 읽어 DB(' + PILLS.length + '종)와 대조한 후보 TOP 3를 보여 줘요.</p>';
+      return '<p class="small muted pill-ai-hint" id="pill-ai-hint">사진을 올린 뒤 <b>🤖 AI 알약 자동 판독하기</b>를 누르면 관찰 특징을 읽어 <b>식약처 의약품안전나라의 실제 허가 의약품</b>과 내장 DB(' + PILLS.length + '종)에서 후보를 찾아 줘요.</p>';
     }
     var r = ai.result, obs = r.observed || {}, matched = ai.matched || [];
+    var official = (r.official && Array.isArray(r.official.items)) ? r.official.items : [];
     var colorTx = AI_FALLBACK_COLOR[obs.color] || obs.color || '판독 불가';
     if (obs.colorNote) colorTx += ' · ' + obs.colorNote;
     var shapeTx = AI_FALLBACK_SHAPE[obs.shape] || obs.shape || '판독 불가';
@@ -690,8 +720,31 @@
         (obs.description ? '<p class="pill-ai-desc">' + esc(obs.description) + '</p>' : '') +
         (r.isPill === false ? '<p class="pill-ai-warn">' + esc(r.message || '사진에서 알약을 명확히 확인하지 못했어요.') + '</p>' : '') +
       '</div>';
+    if (official.length) {
+      html += '<div class="pill-official" id="pill-official"><div class="pill-ai-obs-hd"><b>🏥 식약처 공식 낱알 정보 (실시간)</b><span class="tag">의약품안전나라</span></div>' +
+        official.map(function (it, i) {
+          var imps = [];
+          if (it.imprintFront) imps.push('<span class="pill-chip">앞면 각인 <b>' + esc(it.imprintFront) + '</b></span>');
+          if (it.imprintBack) imps.push('<span class="pill-chip">뒷면 각인 <b>' + esc(it.imprintBack) + '</b></span>');
+          if (it.shape) imps.push('<span class="pill-chip">' + esc(it.shape) + '</span>');
+          var matchedImp = it.matchScore >= 74;
+          return '<article class="pill-official-item' + (i === 0 ? ' top' : '') + '" data-official-seq="' + esc(it.itemSeq || '') + '">' +
+            '<div class="pill-ai-cand-hd"><span class="pill-ai-rank">🏥 식약처 공식 ' + (i + 1) + '</span>' + (matchedImp ? '<span class="pill-official-badge">각인 일치</span>' : '<span class="pill-official-badge soft">검색 결과</span>') + '</div>' +
+            '<b class="pill-ai-cand-name">' + esc(it.name || '') + '</b>' +
+            '<span class="pill-ai-cand-ing">' + esc(it.maker || '') + (it.ingredient ? ' · 성분 ' + esc(it.ingredient) : '') + '</span>' +
+            (imps.length ? '<span class="pill-ai-cand-tags">' + imps.join('') + '</span>' : '') +
+            (it.effect ? '<p class="pill-ai-line"><b>효능</b> ' + esc(it.effect) + '</p>' : '') +
+            (it.usage ? '<p class="pill-ai-line"><b>용법</b> ' + esc(it.usage) + '</p>' : '') +
+            (it.caution ? '<p class="pill-ai-line caution"><b>⚠ 주의</b> ' + esc(it.caution) + '</p>' : '') +
+            (it.itemSeq ? '<div class="pill-ai-cand-actions"><a class="btn sm primary" href="' + esc(it.url || ('https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=' + encodeURIComponent(it.itemSeq))) + '" target="_blank" rel="noopener noreferrer">식약처 상세 보기 ↗</a></div>' : '') +
+          '</article>';
+        }).join('') +
+        '<p class="small muted pill-official-src">출처: ' + esc((r.official && r.official.sourceName) || '식품의약품안전처 의약품안전나라 의약품식별표시검색') + (r.official && r.official.sourceUrl ? ' · <a href="' + esc(r.official.sourceUrl) + '" target="_blank" rel="noopener noreferrer">식약처에서 더 보기 ↗</a>' : '') + '</p></div>';
+    } else if (r.official && r.official.error) {
+      html += '<p class="small muted pill-official-err">식약처 실시간 조회에 연결하지 못했어요. 내장 DB 대조 결과만 표시합니다.</p>';
+    }
     if (matched.length) {
-      html += '<div class="pill-ai-cands"><div class="pill-ai-obs-hd"><b>💊 우리 DB 대조 후보 TOP ' + matched.length + '</b><span class="small muted">일치도순</span></div>' +
+      html += '<div class="pill-ai-cands"><div class="pill-ai-obs-hd"><b>💾 내장 DB 일치 후보 TOP ' + matched.length + '</b><span class="small muted">각인·성분 일치만 표시</span></div>' +
         matched.map(function (m, i) {
           var p = m.pill;
           var imp = (p.imprintF || '') + (p.imprintB ? ' / ' + p.imprintB : '');
@@ -714,9 +767,9 @@
           '</article>';
         }).join('') + '</div>';
     } else {
-      html += '<div class="pill-ai-nomatch"><b>우리 DB(' + PILLS.length + '종)에서 일치 후보를 찾지 못했어요.</b>' +
+      html += '<div class="pill-ai-nomatch"><b>' + (official.length ? '우리 DB(' + PILLS.length + '종)에서는 각인이 일치하는 약을 찾지 못했어요.' : '우리 DB(' + PILLS.length + '종)와 식약처 공식 검색에서 일치 후보를 찾지 못했어요.') + '</b>' +
         ((r.candidates && r.candidates.length) ? '<p class="small">AI 추정: ' + r.candidates.map(function (c) { return esc(c.name + (c.ingredient ? ' (' + c.ingredient + ')' : '')); }).join(' · ') + '</p>' : '') +
-        '<p class="small muted">아래 공식 낱알검색에서 각인·모양으로 확인해 주세요.</p></div>';
+        '<p class="small muted">' + (official.length ? '위 식약처 공식 결과를 확인해 주세요.' : '아래 공식 낱알검색에서 각인·모양으로 확인해 주세요.') + '</p></div>';
     }
     html += '<p class="pill-ai-safety" id="pill-ai-safety">🤖 AI 판독은 <b>참고용</b>이에요. 같은 모양·색의 다른 약이 많으므로 <b>투약 전 약사 또는 식약처 의약품안전나라·약학정보원 낱알검색으로 최종 확인</b>하세요.</p>';
     if (r.rate) html += '<p class="small muted pill-ai-rate">오늘 남은 AI 판독 ' + esc(String(r.rate.remaining)) + ' / ' + esc(String(r.rate.limit)) + '회</p>';
@@ -769,6 +822,101 @@
     });
   }
 
+  /* ── 🌐 식약처 · 인터넷 실시간 낱알 검색 (검색창 입력 시 자동 조회 + 결과 캐시) ── */
+  var PILL_LIVE_CACHE = {};
+  var pillLiveTimer = null;
+  function pillOfficialUrl(q) {
+    var t = String(q || '').replace(/\[.*?\]|\(.*?\)/g, '').trim();
+    return 'https://nedrug.mfds.go.kr/pbp/CCBSB12?' + (/[가-힣]/.test(t) ? 'itemName=' : 'indictName=') + encodeURIComponent(t);
+  }
+  function pillLiveCurrent() {
+    var q = String(st.pill.q || '').trim();
+    var lv = st.pill.live || {};
+    return lv.q === q ? lv : null;
+  }
+  function pillLiveHTML() {
+    var q = String(st.pill.q || '').trim();
+    if (q.length < 2) {
+      return '<p class="small muted pill-live-hint" id="pill-live-hint">🌐 <b>식약처 · 인터넷 실시간 검색</b> — 각인이나 제품명을 2글자 이상 입력하면 식약처 의약품안전나라 <b>의약품식별표시검색</b>에서 실제 허가 의약품을 자동으로 찾아줘요.</p>';
+    }
+    var lv = pillLiveCurrent();
+    if (!lv || !lv.status) {
+      return '<div class="pill-live-bar" id="pill-live-bar"><span class="small muted">🌐 식약처 의약품안전나라에서 <b>' + esc(q) + '</b> 실시간 검색</span><button type="button" class="btn sm ghost" data-act="pill-live-btn" id="pill-live-btn">지금 찾기</button></div>';
+    }
+    if (lv.status === 'loading') {
+      return '<div class="pill-live-loading" id="pill-live-loading" role="status"><span class="pill-ai-spin" aria-hidden="true"></span><b>🌐 식약처 의약품안전나라에서 「' + esc(q) + '」 검색 중…</b><span class="small muted">실제 허가 의약품의 제품명·각인·효능·주의사항을 불러와요 (보통 3~10초)</span></div>';
+    }
+    if (lv.status === 'error') {
+      return '<div class="pill-live-err" id="pill-live-error" role="alert"><b>⚠ ' + esc(lv.error || '식약처 실시간 검색에 실패했어요.') + '</b>' +
+        '<div class="pill-actions"><button type="button" class="btn sm ghost" data-act="pill-live-btn">다시 시도</button>' +
+        '<a class="btn sm ghost" href="' + esc(pillOfficialUrl(q)) + '" target="_blank" rel="noopener noreferrer">식약처에서 직접 검색 ↗</a></div></div>';
+    }
+    var d = lv.data || {};
+    var items = d.items || [];
+    if (!items.length) {
+      return '<div class="pill-live-empty" id="pill-live-empty"><b>🌐 식약처 공식 검색 결과가 없어요</b><p class="small muted">「' + esc(q) + '」에 해당하는 허가 의약품을 식약처 의약품식별표시검색에서 찾지 못했어요. 각인을 2자 이상 정확히 입력하거나 아래 공식 사이트에서 직접 찾아보세요.</p>' +
+        '<div class="pill-actions"><a class="btn sm ghost" href="' + esc(pillOfficialUrl(q)) + '" target="_blank" rel="noopener noreferrer">식약처에서 직접 검색 ↗</a><a class="btn sm ghost" href="https://www.health.kr/searchIdentity/search.asp" target="_blank" rel="noopener noreferrer">약학정보원 식별검색 ↗</a></div></div>';
+    }
+    var html = '<div class="pill-live-res" id="pill-live-result"><div class="pill-live-hd"><b>🌐 식약처 공식 검색 결과</b><span class="tag">' + (d.total ? '총 ' + esc(String(d.total)) + '건' : esc(String(items.length) + '건')) + ' · 실시간</span>' +
+      '<button type="button" class="btn sm ghost" data-act="pill-live-btn" id="pill-live-btn">새로고침</button></div>';
+    html += items.map(function (it) {
+      var imp = [];
+      if (it.imprintFront) imp.push('<span class="pill-chip">앞면 각인 <b>' + esc(it.imprintFront) + '</b></span>');
+      if (it.imprintBack) imp.push('<span class="pill-chip">뒷면 각인 <b>' + esc(it.imprintBack) + '</b></span>');
+      return '<article class="pill-live-item" data-item-seq="' + esc(it.itemSeq || '') + '">' +
+        '<div class="pill-live-top"><b>' + esc(it.name || '') + '</b>' + (it.shape ? '<span class="tag">' + esc(it.shape) + '</span>' : '') + '</div>' +
+        ((it.maker || it.ingredient) ? '<p class="small muted pill-live-sub">' + esc(it.maker || '') + (it.ingredient ? (it.maker ? ' · ' : '') + '성분 ' + esc(it.ingredient) : '') + '</p>' : '') +
+        (imp.length ? '<p class="pill-tags">' + imp.join('') + '</p>' : '') +
+        (it.effect ? '<p class="pill-effect"><b>효능</b> ' + esc(it.effect) + '</p>' : '') +
+        (it.usage ? '<p class="pill-live-line"><b>용법</b> ' + esc(it.usage) + '</p>' : '') +
+        (it.caution ? '<p class="pill-caution"><b>⚠ 주의</b> ' + esc(it.caution) + '</p>' : '') +
+        '<div class="pill-actions">' +
+          '<a class="btn sm ghost" href="' + esc(it.url || pillOfficialUrl(it.name)) + '" target="_blank" rel="noopener noreferrer">식약처 상세 ↗</a>' +
+          '<button type="button" class="btn sm ghost" data-act="pill-live-use" data-q="' + esc(String(it.name || '').replace(/\(.*$/, '').trim()) + '">이 이름으로 내장 DB 검색</button>' +
+        '</div></article>';
+    }).join('');
+    html += '<p class="small muted pill-live-src">출처: ' + esc(d.sourceName || '식품의약품안전처 의약품안전나라 의약품식별표시검색') + (d.sourceUrl ? ' · <a href="' + esc(d.sourceUrl) + '" target="_blank" rel="noopener noreferrer">식약처에서 더 보기 ↗</a>' : '') + (d.cached ? ' · 캐시 결과' : '') + '</p></div>';
+    return html;
+  }
+  function updatePillLiveDOM() {
+    var host = document.getElementById('pill-live');
+    if (host) host.innerHTML = pillLiveHTML();
+  }
+  function schedulePillLiveSearch(q) {
+    var t = String(q || '').trim();
+    if (pillLiveTimer) { clearTimeout(pillLiveTimer); pillLiveTimer = null; }
+    if (t.length < 2) { st.pill.live = { q: t, status: '', data: null, error: '' }; updatePillLiveDOM(); return; }
+    if (PILL_LIVE_CACHE[t]) { st.pill.live = { q: t, status: 'done', data: PILL_LIVE_CACHE[t], error: '' }; updatePillLiveDOM(); return; }
+    st.pill.live = { q: t, status: 'loading', data: null, error: '' };
+    updatePillLiveDOM();
+    pillLiveTimer = setTimeout(function () { pillLiveTimer = null; runPillLiveSearch(t, false); }, 650);
+  }
+  function runPillLiveSearch(q, force) {
+    var t = String(q == null ? (st.pill.q || '') : q).trim();
+    if (t.length < 2) return;
+    if (pillLiveTimer) { clearTimeout(pillLiveTimer); pillLiveTimer = null; }
+    if (!force && PILL_LIVE_CACHE[t]) { st.pill.live = { q: t, status: 'done', data: PILL_LIVE_CACHE[t], error: '' }; updatePillLiveDOM(); return; }
+    st.pill.live = { q: t, status: 'loading', data: null, error: '' };
+    updatePillLiveDOM();
+    fetch(pillSearchUrl() + '?q=' + encodeURIComponent(t), { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, status: r.status, data: j }; })
+        .catch(function () { return { ok: false, status: r.status, data: { ok: false, error: '식약처 검색 응답을 읽지 못했어요.' } }; });
+    }).then(function (res) {
+      if (String(st.pill.q || '').trim() !== t) return;
+      if (!res.ok || !res.data || !res.data.ok) {
+        st.pill.live = { q: t, status: 'error', data: null, error: (res.data && res.data.error) || '식약처 실시간 검색에 실패했어요. 잠시 후 다시 시도해 주세요.' };
+      } else {
+        PILL_LIVE_CACHE[t] = res.data;
+        st.pill.live = { q: t, status: 'done', data: res.data, error: '' };
+      }
+      updatePillLiveDOM();
+    }).catch(function () {
+      if (String(st.pill.q || '').trim() !== t) return;
+      st.pill.live = { q: t, status: 'error', data: null, error: '검색 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' };
+      updatePillLiveDOM();
+    });
+  }
+
   function pillCardHTML() {
     var f = st.pill;
     var list = filteredPills();
@@ -811,7 +959,8 @@
       '</section>' +
       '<section class="card ncard" id="pill-filter-card">' +
         '<div class="ncard-hd"><h3>🔎 낱알 조건으로 찾기</h3><span class="tag" id="pill-count">' + list.length + ' / ' + PILLS.length + '개</span></div>' +
-        '<label class="nfield"><span>각인 · 제품명 · 성분 · 효능 검색</span><input id="pill-q" type="search" inputmode="search" autocomplete="off" placeholder="예: TYLENOL, 500, 아세트아미노펜, 277, 출혈" value="' + esc(f.q) + '"></label>' +
+        '<label class="nfield"><span>각인 · 제품명 · 성분 · 효능 검색 <small class="pill-q-sub">(내장 DB ' + PILLS.length + '종 + 🌐 식약처 실시간)</small></span><input id="pill-q" type="search" inputmode="search" autocomplete="off" placeholder="예: TYLENOL, 500, 타이레놀, 아세트아미노펜, 출혈" value="' + esc(f.q) + '"></label>' +
+        '<div class="pill-live" id="pill-live" aria-live="polite">' + pillLiveHTML() + '</div>' +
         '<div class="pill-filter-row"><span class="pill-filter-lbl">계열</span>' + chips('cat', PILL_CATEGORIES, f.cat || 'all') + '</div>' +
         '<div class="pill-filter-row"><span class="pill-filter-lbl">색상</span>' + chips('color', PILL_COLORS, f.color) + '</div>' +
         '<div class="pill-filter-row"><span class="pill-filter-lbl">모양</span>' + chips('shape', PILL_SHAPES, f.shape) + '</div>' +
@@ -901,6 +1050,9 @@
         var inp = document.getElementById(id);
         if (inp) inp.addEventListener('change', onPhotoPick);
       });
+      var pq = String(st.pill.q || '').trim();
+      var lv = st.pill.live || {};
+      if (pq.length >= 2 && lv.q !== pq) schedulePillLiveSearch(pq);
     }
   }
 
@@ -1019,7 +1171,9 @@
     }
     if (t.id === 'pill-q') {
       st.pill.q = t.value;
+      st.pill.limit = PILL_PAGE;
       updatePillListDOM();
+      schedulePillLiveSearch(t.value);
       return true;
     }
     if (t.id === 'pill-zoom') {
@@ -1158,8 +1312,26 @@
     if (act === 'pill-filter') {
       var k = t.getAttribute('data-k'), v = t.getAttribute('data-v') || 'all';
       if (k === 'cat' || k === 'color' || k === 'shape' || k === 'score') {
-        st.pill[k] = v; rerender();
+        st.pill[k] = v; st.pill.limit = PILL_PAGE; rerender();
       }
+      return true;
+    }
+    if (act === 'pill-more') {
+      st.pill.limit = pillShownLimit() + PILL_PAGE;
+      updatePillListDOM();
+      return true;
+    }
+    if (act === 'pill-live-btn') {
+      runPillLiveSearch(String(st.pill.q || ''), true);
+      return true;
+    }
+    if (act === 'pill-live-use') {
+      var lq = t.getAttribute('data-q') || '';
+      st.pill.q = lq; st.pill.limit = PILL_PAGE;
+      st.pill.live = { q: '', status: '', data: null, error: '' };
+      var qi = document.getElementById('pill-q'); if (qi) qi.value = lq;
+      updatePillListDOM();
+      schedulePillLiveSearch(lq);
       return true;
     }
     if (act === 'pill-ai') {
@@ -1172,8 +1344,10 @@
       for (var pi = 0; pi < PILLS.length; pi++) if (PILLS[pi].id === pid) { hit = PILLS[pi]; break; }
       if (hit) {
         st.pill.cat = 'all'; st.pill.color = 'all'; st.pill.shape = 'all'; st.pill.score = 'all';
-        st.pill.q = hit.name;
+        st.pill.q = hit.name; st.pill.limit = PILL_PAGE;
+        st.pill.live = { q: '', status: '', data: null, error: '' };
         rerender();
+        schedulePillLiveSearch(hit.name);
         var fcard = document.getElementById('pill-filter-card');
         if (fcard && fcard.scrollIntoView) try { fcard.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
       }
@@ -1207,7 +1381,7 @@
       tool: (window.NS_APP && NS_APP.route ? NS_APP.route().tool : '') || '',
       shift: { month: st.shiftMonth, summary: s, raw: readShift() },
       sbar: { data: readSbar(), draft: Object.assign({}, st.sbar) },
-      pill: { filter: { cat: st.pill.cat || 'all', color: st.pill.color, shape: st.pill.shape, score: st.pill.score, q: st.pill.q }, count: filteredPills().length, total: PILLS.length, hasPhoto: !!st.pill.photo, zoom: st.pill.zoom, ai: st.pill.ai ? { status: st.pill.ai.status, error: st.pill.ai.error, matched: (st.pill.ai.result && st.pill.ai.result.matched) || null } : null },
+      pill: { filter: { cat: st.pill.cat || 'all', color: st.pill.color, shape: st.pill.shape, score: st.pill.score, q: st.pill.q }, count: filteredPills().length, total: PILLS.length, limit: pillShownLimit(), hasPhoto: !!st.pill.photo, zoom: st.pill.zoom, ai: st.pill.ai ? { status: st.pill.ai.status, error: st.pill.ai.error, matched: (st.pill.ai.result && st.pill.ai.result.matched) || null, hasOfficial: !!(st.pill.ai.result && st.pill.ai.result.official && st.pill.ai.result.official.items && st.pill.ai.result.official.items.length) } : null, live: st.pill.live ? { q: st.pill.live.q, status: st.pill.live.status, error: st.pill.live.error, total: st.pill.live.data ? st.pill.live.data.total : 0, items: st.pill.live.data && st.pill.live.data.items ? st.pill.live.data.items.length : 0 } : null },
       calc: Object.assign({}, st.calc),
       lastCopied: st.lastCopied
     };
@@ -1223,6 +1397,9 @@
     _pillMatchForTest: function (res) { return matchPillCandidates(res).map(function (m) { return { id: m.pill.id, name: m.pill.name, pct: m.pct, reasons: m.reasons }; }); },
     _compressPillForTest: function (dataUrl, cb) { compressPillImage(dataUrl, cb); },
     _isGalleryImageFileForTest: isGalleryImageFile,
-    _pillIdentifyUrl: pillIdentifyUrl
+    _pillIdentifyUrl: pillIdentifyUrl,
+    _pillSearchUrl: pillSearchUrl,
+    _pillLiveForTest: function (q, force) { return runPillLiveSearch(q == null ? st.pill.q : q, force !== false); },
+    _pillLiveResetForTest: function () { for (var k in PILL_LIVE_CACHE) delete PILL_LIVE_CACHE[k]; if (pillLiveTimer) { clearTimeout(pillLiveTimer); pillLiveTimer = null; } }
   };
 })();
