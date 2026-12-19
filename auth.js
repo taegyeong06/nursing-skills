@@ -767,6 +767,7 @@
     function sel(v, cur) { return v === cur ? ' selected' : ''; }
     var html = '<div class="gate-wrap" data-view="gate">' +
       '<header class="gate-brand"><img class="gate-logo" src="assets/logo-192.png" alt="NurseMate 로고" width="44" height="44"><div><h1>NurseMate</h1><p>Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div></header>' +
+      '<div class="gate-theme-row" id="gate-theme-row"><span class="theme-cap">화면 테마</span>' + ((window.NS_THEME && window.NS_THEME.segHTML) ? window.NS_THEME.segHTML() : '') + '</div>' +
       '<section class="gate-hero">' +
         '<h2>이용자들의 수요를 조사하기 위해<br>회원가입을 받고 있어요</h2>' +
         '<p class="gate-why"><b>간단한 가입 후 바로 이용할 수 있어요.</b> 핵심기본간호술 3가지 모드(체크리스트·타이머·암기)와 OSCE 실전 모의시험 그래픽 실습, 간호사 국시·간호조무사 국시 문제은행, 의학용어 단어장, 이수시간 트래커를 이용할 수 있어요.</p>' +

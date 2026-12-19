@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0E9384">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="index, follow">
@@ -142,6 +142,7 @@
 </script>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/logo-192.png">
+<script>(function(){try{var v=localStorage.getItem('ns.theme');if(v){try{v=JSON.parse(v)}catch(e){}}if(v!=='light'&&v!=='dark'&&v!=='system')v='system';var d=v==='dark'||(v==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.setAttribute('data-theme',d?'dark':'light');r.setAttribute('data-theme-pref',v);r.style.colorScheme=d?'dark':'light';}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-theme-pref','system');}})();</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -216,6 +217,7 @@
 <script src="audio-map.js"></script>
 <script src="profanity.js"></script>
 <script src="ad-slot.js"></script>
+<script src="theme.js"></script>
 <script src="auth.js"></script>
 <script src="app.js"></script>
 </body>

@@ -164,8 +164,11 @@
       '<div class="tn-links">' + items.map(function (it) {
         var on = active === it[0];
         return '<a class="tn-link' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + it[2] + '</a>';
-      }).join('') + '</div></nav>';
+      }).join('') + '</div>' +
+      '<span class="tn-theme"><span class="theme-cap">화면 테마</span>' + themeSegHTML() + '</span></nav>';
   }
+
+  function themeSegHTML(v) { return (window.NS_THEME && window.NS_THEME.segHTML) ? window.NS_THEME.segHTML(v || '') : ''; }
 
   function syncTabsByDevice() { detectDevice(); }
 
@@ -771,6 +774,7 @@
             '<a class="help-link" href="#/tutorial" id="help-link" aria-label="사용법 도움말">? 도움말</a>' +
           '</span>' +
         '</header>' +
+        '<div class="home-theme-row" id="home-theme-row"><span class="theme-cap">화면 테마</span>' + themeSegHTML() + '</div>' +
         (function () {
           var qb = [['all', '전체'], ['1', '1학년'], ['2', '2학년'], ['3', '3학년'], ['4', '4학년']].map(function (g) {
             var on = (ui.grade || 'all') === g[0];
@@ -2228,6 +2232,11 @@
         '<a class="quick-card" href="#/"><span class="qic" aria-hidden="true">🩺</span><span class="qt"><b>술기 연습장으로</b><span class="qs">' + ALL.length + '종 체크리스트·타이머·암기</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
         '<a class="quick-card" href="#/tutorial" id="record-tutorial-link"><span class="qic" aria-hidden="true">📖</span><span class="qt"><b>사용법 튜토리얼 다시 보기</b><span class="qs">실제 화면 캡처로 사이트 사용법을 한눈에</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
         '<a class="quick-card" href="#/grades" id="record-grades-link"><span class="qic" aria-hidden="true">🎓</span><span class="qt"><b>학년별 내 진도 설정</b><span class="qs">1·2·3·4학년에 배울 술기를 직접 정리</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
+      '</div>' +
+      '<div class="card theme-card" id="theme-card">' +
+        '<div class="hd"><h3>화면 테마</h3><span class="small muted">라이트 · 다크 · 시스템 자동</span></div>' +
+        '<p class="small muted theme-desc">원하는 화면 테마를 고르면 이 기기에 저장되고, 앱 전체 화면에 바로 적용돼요. <b>시스템 자동</b>은 기기의 라이트·다크 설정을 따라가요.</p>' +
+        themeSegHTML('wide') +
       '</div>' +
       (AUTH ? AUTH.renderAccount() : '') +
       (AUTH ? AUTH.accountModalHTML(ui.accountModal) : '') +
@@ -4737,6 +4746,11 @@
     var r = route();
 
     /* ── v1.0.0 모의고사 이탈 확인 모달 ── */
+    if (act === 'theme-set') {
+      var tpv = t.getAttribute('data-theme');
+      if (window.NS_THEME) window.NS_THEME.set(tpv);
+      return;
+    }
     if (act === 'exit-confirm') { confirmExitAction(); return; }
     if (act === 'exit-cancel') { ui.exitConfirm = null; rerender(); return; }
     if (act === 'exit-backdrop') { if (e.target === t) { ui.exitConfirm = null; rerender(); } return; }
