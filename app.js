@@ -627,13 +627,19 @@
     if (p[0] === 'lpn') return { view: 'lpn' };
     if (p[0] === 'rn') return { view: 'rn' };
     if (p[0] === 'hours') return { view: 'hours' };
+    if (p[0] === 'nurse') {
+      var nt = p[1] || '';
+      if (['calc', 'shift', 'sbar', 'pill'].indexOf(nt) === -1) nt = '';
+      return { view: 'nurse', tool: nt };
+    }
+    if (p[0] === 'privacy') return { view: 'privacy' };
     return { view: 'home' };
   }
 
   /* 하단 탭바는 메인 화면(홈·간호사 국시·간호조무사 국시·단어장·기록)에서만 노출 */
   function tabbarVisibleFor(r, showTut) {
     if (showTut) return false;
-    if (r.view === 'home' || r.view === 'terms' || r.view === 'record' || r.view === 'community' || r.view === 'feedback' || r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact') return true;
+    if (r.view === 'home' || r.view === 'terms' || r.view === 'record' || r.view === 'community' || r.view === 'feedback' || r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact' || r.view === 'nurse' || r.view === 'privacy') return true;
     if (r.view === 'lpn') {
       if (ui.lpnTab === 'practice' && lpnSess.practice) return false;
       if (ui.lpnTab === 'mock' && lpnSess.mock && !lpnSess.mock.submitted) return false;
@@ -655,25 +661,100 @@
     window.scrollTo(0, y);
   }
 
+  /* ───────── v1.0.0 학생 모드 ↔ 간호사 모드 ─────────
+     nursing.mode = { mode: 'student' | 'nurse', updatedAt }
+     · 가입 시 직업/소속(현직 간호사 → 간호사 모드, 그 외 → 학생 모드)으로 초기 기본 모드를 정하고
+     · 사용자가 설정·페이지 이동 버튼으로 전환한 모드를 localStorage + study_data에 저장합니다. */
+  function readModeObj() {
+    var o = store.get('nursing.mode', null);
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : null;
+  }
+  function storedMode() {
+    var o = readModeObj();
+    return (o && (o.mode === 'nurse' || o.mode === 'student')) ? o.mode : '';
+  }
+  function defaultMode() {
+    var p = currentProfile();
+    return (AUTH && AUTH.defaultModeFor) ? AUTH.defaultModeFor(p.affiliation_type) : 'student';
+  }
+  function effectiveMode() { return storedMode() || defaultMode(); }
+  function saveMode(m) {
+    var mode = m === 'nurse' ? 'nurse' : 'student';
+    store.set('nursing.mode', { mode: mode, updatedAt: Date.now() });
+    return mode;
+  }
+  function initModeIfNeeded() {
+    if (!AUTH || !AUTH.isAuthed()) return;
+    if (storedMode()) return;
+    saveMode(defaultMode());
+  }
+  function footerVisibleFor(r, showTut) {
+    if (showTut) return false;
+    if (['skill', 'osce', 'tutorial', 'grades'].indexOf(r.view) !== -1) return false;
+    if ((r.view === 'lpn' || r.view === 'rn') && !tabbarVisibleFor(r, false)) return false;
+    return true;
+  }
+  function footerHost() { return document.getElementById('site-footer-host'); }
+  function appendFooter() {
+    if (!window.NS_FOOTER) return;
+    try {
+      var host = footerHost();
+      if (host) host.innerHTML = NS_FOOTER.html();
+      else app.insertAdjacentHTML('beforeend', NS_FOOTER.html());
+    } catch (e) {}
+  }
+  function clearFooter() {
+    var host = footerHost();
+    if (host) host.innerHTML = '';
+  }
+  function privacyPageHTML() {
+    return topNavHTML('') +
+      '<div class="page privacy-page" id="privacy-page">' +
+        '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
+        '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
+        '<p class="privacy-foot-note small muted">Rnloom v1.0.0 · 시행일 2026년 12월 19일 · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+      '</div>';
+  }
+
   function render() {
     var r = route();
     detectDevice();
-    /* v1.0.0 — 회원가입/로그인 게이트: 인증 전에는 모든 기능을 가립니다 */
+    /* v1.0.0 — 회원가입/로그인 게이트: 인증 전에는 모든 기능을 가립니다.
+       단, 최하단 공통 푸터에서 여는 개인정보 처리방침(#/privacy)과 제휴 문의(#/contact)는 로그인 전에도 열립니다. */
     if (AUTH && !AUTH.isAuthed()) {
       if (timer && timer.running) pauseTimer(true);
       if (tts.auto || tts.speaking) stopTTS(true);
       document.documentElement.dataset.authed = '0';
-      document.documentElement.dataset.view = 'gate';
       document.documentElement.dataset.tabbar = '0';
       document.documentElement.removeAttribute('data-focus');
-      app.innerHTML = AUTH.gateHTML();
       var tbg = document.getElementById('tabbar');
       if (tbg) { tbg.innerHTML = ''; tbg.hidden = true; }
+      if (r.view === 'privacy' || r.view === 'contact') {
+        document.documentElement.dataset.view = r.view;
+        app.innerHTML = (r.view === 'privacy' ? privacyPageHTML() : contactHTML());
+        appendFooter();
+        lastKey = 'public:' + r.view;
+        window.scrollTo(0, 0);
+        return;
+      }
+      document.documentElement.dataset.view = 'gate';
+      app.innerHTML = AUTH.gateHTML();
+      appendFooter();
       lastKey = 'gate';
       return;
     }
+    /* 기본 모드가 간호사(현직 간호사 가입자)면 이 세션 첫 진입 때 간호사 페이지로 안내 */
+    if (r.view === 'home' && effectiveMode() === 'nurse') {
+      var landed = ''; try { landed = sessionStorage.getItem('ns.modeLanded') || ''; } catch (e) {}
+      if (!landed) {
+        try { sessionStorage.setItem('ns.modeLanded', '1'); } catch (e) {}
+        lastKey = '';
+        location.hash = '#/nurse';
+        return;
+      }
+    }
     document.documentElement.dataset.authed = '1';
-    var key = r.view + ':' + (r.id || '') + (r.mode ? ':' + r.mode : '');
+    var key = r.view + ':' + (r.id || '') + (r.mode ? ':' + r.mode : '') + (r.view === 'nurse' ? ':' + (r.tool || '') : '');
     var changed = key !== lastKey;
     var showTut = (r.view === 'home' && !isTutorialDone()) || r.view === 'tutorial';
     if (changed && (r.view === 'tutorial' || (r.view === 'home' && showTut))) ui.tutStep = 0;
@@ -723,7 +804,10 @@
     else if (r.view === 'lpn') app.innerHTML = lpnViewHTML();
     else if (r.view === 'rn') app.innerHTML = rnViewHTML();
     else if (r.view === 'hours') app.innerHTML = hoursViewHTML();
+    else if (r.view === 'nurse') app.innerHTML = topNavHTML('skills') + (window.NS_NURSE ? NS_NURSE.html(r.tool || '') : '<div class="page"><div class="empty"><b>불러오는 중…</b></div></div>');
+    else if (r.view === 'privacy') app.innerHTML = privacyPageHTML();
     else app.innerHTML = skillHTML(r);
+    if (footerVisibleFor(r, showTut)) appendFooter(); else clearFooter();
     if (ui.exitConfirm) app.insertAdjacentHTML('beforeend', exitModalHTML());
 
     /* 상단 3탭 전환 시 방향에 맞는 슬라이드/페이드 모션 */
@@ -741,7 +825,7 @@
     if (focus) document.documentElement.setAttribute('data-focus', '1'); else document.documentElement.removeAttribute('data-focus');
     var tbe = document.getElementById('tabbar');
     if (tbe) {
-      var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : (r.view === 'community') ? 'community' : (r.view === 'feedback') ? 'feedback' : (r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact') ? '' : 'skills';
+      var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : (r.view === 'community') ? 'community' : (r.view === 'feedback') ? 'feedback' : (r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact' || r.view === 'privacy') ? '' : 'skills';
       if (tabOn) { tbe.hidden = false; tbe.innerHTML = tabbarHTML(active); }
       else { tbe.hidden = true; tbe.innerHTML = ''; }
     }
@@ -754,6 +838,7 @@
     if (r.view === 'osce' && osce && osce.stage === 'sim') { try { initGfxStep(); } catch (e) {} }
     syncOsceTicker();
     syncPaceTicker();
+    if (r.view === 'nurse' && window.NS_NURSE && NS_NURSE.afterRender) { try { NS_NURSE.afterRender(r.tool || ''); } catch (e) {} }
     if (changed) window.scrollTo(0, 0);
   }
 
@@ -948,7 +1033,8 @@
     var html = '' +
       topNavHTML('skills') +
       '<div class="page home">' +
-        '<div class="home-mode">' + modeSwitchHTML('skills') + '</div>' +
+        '<div class="home-mode-row"><div class="home-mode">' + modeSwitchHTML('skills') + '</div>' +
+          '<a class="mode-jump-btn to-nurse" href="#/nurse" id="home-to-nurse" data-act="mode-to-nurse" aria-label="간호사 탭으로 이동">🩺 간호사 탭으로 이동 →</a></div>' +
         '<header class="top home-head">' +
           '<div class="home-brand"><h1><span class="home-logo-mark"><img src="assets/logo-192.png" alt="" width="30" height="30">Rnloom</span></h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
           '<span class="home-tools">' +
@@ -2728,7 +2814,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.0.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -2751,6 +2837,10 @@
           themeSegHTML('wide') +
         '</section>' +
         '<section class="set-list" aria-label="설정 목록">' +
+          (function () {
+            var m = effectiveMode();
+            return '<button type="button" class="set-row set-row-mode" id="set-mode-toggle" data-act="mode-toggle"><span class="set-ic" aria-hidden="true">' + (m === 'nurse' ? '🩺' : '🎓') + '</span><span class="set-tx"><b>🎓 학생 모드 ↔ 🩺 간호사 모드 전환</b><small>현재: ' + (m === 'nurse' ? '현직 간호사 실무 모드' : '학생 모드') + ' · 누르면 ' + (m === 'nurse' ? '학생 모드' : '간호사 모드') + '로 전환해요</small></span><span class="set-mode-pill' + (m === 'nurse' ? ' nurse' : '') + '">' + (m === 'nurse' ? '간호사' : '학생') + '</span><span class="set-go" aria-hidden="true">→</span></button>';
+          })() +
           '<a class="set-row set-row-install" href="#/install" id="set-install"><span class="set-ic set-ic-install" aria-hidden="true">📱</span><span class="set-tx"><b>홈 화면에 추가 (앱처럼 쓰기)</b><small>아이폰·갤럭시 홈 화면에 추가해 주소창 없는 전체 화면 앱처럼 실행</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
           '<a class="set-row" href="#/profile" id="set-profile"><span class="set-ic" aria-hidden="true">👤</span><span class="set-tx"><b>내 정보 관리</b><small>프로필 사진 · 이름 · 학교 · 학년 · 수요조사 정보 · 로그아웃/탈퇴</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
           '<a class="set-row" href="#/grades" id="set-grades"><span class="set-ic" aria-hidden="true">🎓</span><span class="set-tx"><b>학년별 진도 설정</b><small>1·2·3·4학년에 배울 술기를 정리해 홈 퀵바로 모아 보기</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
@@ -5473,6 +5563,21 @@
     var act = t.getAttribute('data-act');
     var r = route();
 
+    /* ── v1.0.0 공통 푸터 SNS · 학생/간호사 모드 전환 · 간호사 실무 도구 ── */
+    if (act === 'sns-soon') { if (window.NS_FOOTER) NS_FOOTER.showToast('공식 채널 오픈 준비 중이에요'); return; }
+    if (act === 'mode-to-nurse') { saveMode('nurse'); return; }
+    if (act === 'mode-to-student') { saveMode('student'); return; }
+    if (act === 'mode-toggle') {
+      var curMode = effectiveMode();
+      var nextMode = curMode === 'nurse' ? 'student' : 'nurse';
+      saveMode(nextMode);
+      var nextHash = nextMode === 'nurse' ? '#/nurse' : '#/';
+      if (location.hash === nextHash || (nextMode === 'student' && location.hash === '')) { lastKey = ''; render(); window.scrollTo(0, 0); }
+      else location.hash = nextHash;
+      return;
+    }
+    if (window.NS_NURSE && NS_NURSE.onClick && NS_NURSE.onClick(act, t)) return;
+
     /* ── v1.0.0 모의고사 이탈 확인 모달 ── */
     if (act === 'contact-send') { contactSend(); return; }
     if (act === 'install-tab') { ui.installTab = t.getAttribute('data-t') === 'ios' ? 'ios' : 'galaxy'; ui.installMsg = ''; rerender(); return; }
@@ -6343,6 +6448,7 @@
   });
 
   document.addEventListener('change', function (e) {
+    if (window.NS_NURSE && NS_NURSE.onChange && NS_NURSE.onChange(e)) return;
     if (e.target && e.target.id === 'gate-email' && AUTH && AUTH.checkEmail) {
       AUTH.checkEmail(e.target.value);
     }
@@ -6404,7 +6510,7 @@
       var fields = document.getElementById('gate-opt-fields');
       if (fields) {
         fields.hidden = !onOpt;
-        ['gate-name', 'gate-age', 'gate-gender', 'gate-affiliation'].forEach(function (id) {
+        ['gate-name', 'gate-age', 'gate-gender'].forEach(function (id) {
           var el = document.getElementById(id);
           if (!el) return;
           if (onOpt) { el.disabled = false; el.setAttribute('required', 'required'); }
@@ -6413,12 +6519,16 @@
       }
       var optMsg = document.getElementById('gate-opt-msg');
       if (optMsg) optMsg.textContent = onOpt ? '선택 정보에 동의하셨어요. 아래 항목을 모두 입력해 주세요. (필수)' : '체크하면 아래 선택 정보 입력칸이 열리고, 열린 항목은 모두 필수 입력이에요. 체크하지 않으면 입력 없이 가입할 수 있어요.';
-      var optNote2 = document.getElementById('gate-opt-note2'); if (optNote2) optNote2.hidden = !onOpt;
       if (AUTH.ui) { AUTH.ui.draft = AUTH.ui.draft || {}; AUTH.ui.draft.optional = onOpt; }
+    }
+    if (e.target && e.target.id === 'gate-affiliation' && AUTH && AUTH.syncSignupAffUI) {
+      AUTH.syncSignupAffUI(e.target.value);
+      if (AUTH.ui) { AUTH.ui.draft = AUTH.ui.draft || {}; AUTH.ui.draft.aff = e.target.value; }
     }
   });
 
   document.addEventListener('input', function (e) {
+    if (window.NS_NURSE && NS_NURSE.onInput && NS_NURSE.onInput(e)) return;
     /* v1.0.0 — 회원가입 비밀번호 규칙(대문자·소문자·특수문자·8자 이상) 실시간 배지 */
     if (e.target && e.target.id === 'gate-password' && AUTH && AUTH.pwChecks) {
       var pcv = AUTH.pwChecks(e.target.value);
@@ -6649,6 +6759,22 @@
         standaloneClass: document.documentElement.classList.contains('is-standalone'),
         sw: ('serviceWorker' in navigator) ? { supported: true, controller: !!navigator.serviceWorker.controller } : { supported: false } };
     },
+    modeInfo: function () {
+      var p = currentProfile();
+      return { mode: effectiveMode(), stored: storedMode(), default: defaultMode(), affiliation: p.affiliation_type || null, storedRaw: store.get('nursing.mode', null), hash: location.hash || '' };
+    },
+    footerInfo: function () {
+      var f = document.getElementById('site-footer');
+      if (!f) return { present: false };
+      return {
+        present: true, version: f.getAttribute('data-version'), verText: (document.getElementById('sf-version') || {}).innerText || '',
+        privacy: !!document.getElementById('sf-privacy'), contact: !!document.getElementById('sf-contact'), sites: !!document.getElementById('sf-sites'),
+        sns: f.querySelectorAll('.sf-sns-btn').length, soon: f.querySelectorAll('.sf-sns-btn.is-soon').length,
+        links: Array.prototype.map.call(f.querySelectorAll('.sf-sns-btn'), function (x) { return { key: x.getAttribute('data-sns'), soon: x.classList.contains('is-soon'), href: x.getAttribute('href') || '' }; })
+      };
+    },
+    nurseInfo: function () { return window.NS_NURSE ? NS_NURSE.info() : null; },
+    privacyInfo: function () { var c = document.getElementById('privacy-card'); return { present: !!c, title: (document.querySelector('#privacy-page h2') || {}).textContent || '', len: c ? c.innerText.length : 0 }; },
     authInfo: function () {
       return AUTH ? { authed: AUTH.isAuthed(), email: (AUTH.sessionUser() || {}).email || null, profile: AUTH.profileData(), offline: !!AUTH.offline, persist: !!AUTH.persist, sessionPersist: AUTH.session ? !!AUTH.session.persist : null, hasRefresh: !!(AUTH.session && AUTH.session.refresh_token), avatarMsg: AUTH.ui.avatarMsg || '', avatarErr: AUTH.ui.avatarErr || '', ui: { mode: AUTH.ui.mode, error: AUTH.ui.error, notice: AUTH.ui.notice, showPrivacy: !!AUTH.ui.showPrivacy, verifyEmail: AUTH.ui.verifyEmail, autoLogin: AUTH.ui.autoLogin !== false } } : null;
     },
@@ -6702,7 +6828,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.0.0', route: route };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.0.0', route: route, rerender: rerender };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
@@ -6714,6 +6840,7 @@
     AUTH.onChange = function () { render(); };
     AUTH.onStudyPulled = function () {
       syncDerivedStudy();
+      try { initModeIfNeeded(); } catch (e) {}
       /* 서버 study_data 복원 후 현재 화면을 다시 그려 체크·진도·단어장이 즉시 반영되게 함 */
       try { quiz = null; sim = null; lab = null; lastKey = ''; render(); } catch (e) {}
       /* 로그인한 계정의 본인 학년(profiles.grade)을 홈 퀵바 기본 포커스에 반영 */
@@ -6727,6 +6854,7 @@
     };
     AUTH.init().then(function () {
       syncDerivedStudy();
+      try { initModeIfNeeded(); } catch (e) {}
       lastKey = '';
       render();
       document.documentElement.dataset.ready = '1';

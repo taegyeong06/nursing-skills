@@ -1,0 +1,940 @@
+/* Rnloom v1.0.0 — 현직 간호사 실무 페이지(#/nurse)
+   구성: 대시보드 4종 도구
+     1) 💉 투약 속도·용량 계산기 (gtt/min · mL/hr · 소아 mg/kg/day · 고위험 약물 mcg/kg/min ↔ mL/hr)
+     2) 📋 3교대 근무표(D/E/N/OFF) & 야간·휴일·연장 수당 계산기
+     3) 📝 인수인계(SBAR) 메모 & 병동 루틴 체크리스트
+     4) 💊 알약 사진·낱알 식별 검색 (사진 확대 미리보기 + 색상·모양·분할선·각인 필터 + 공식 사이트 연결)
+   데이터는 localStorage(ns.nurse.*)에 저장되고 profiles.study_data로 자동 동기화됩니다. */
+(function () {
+  'use strict';
+
+  var esc = function (v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
+  function fmtNum(n, dec) {
+    if (!isFinite(n)) return '–';
+    var p = Math.pow(10, dec == null ? 1 : dec);
+    var v = Math.round(n * p) / p;
+    return v.toLocaleString('en-US', { maximumFractionDigits: dec == null ? 1 : dec });
+  }
+  function fmtWon(n) { return Math.round(isFinite(n) ? n : 0).toLocaleString('ko-KR') + '원'; }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function curMonthStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+
+  function lsGet(k, def) { try { var raw = localStorage.getItem('ns.' + k); return raw === null ? def : JSON.parse(raw); } catch (e) { return def; } }
+  function lsSet(k, v) {
+    try { localStorage.setItem('ns.' + k, JSON.stringify(v)); } catch (e) {}
+    try { if (window.NS_AUTH && NS_AUTH.scheduleSync) NS_AUTH.scheduleSync(); } catch (e) {}
+  }
+
+  var toast = function (msg) {
+    if (window.NS_FOOTER && NS_FOOTER.showToast) NS_FOOTER.showToast(msg);
+    else { try { console.log(msg); } catch (e) {} }
+  };
+
+  var st = {
+    calc: {
+      vol: '500', dur: '8', durUnit: 'hr', drop: '20',
+      rate: '125', drop2: '20',
+      kg: '15', dose: '30', freq: '3', conc: '',
+      drug: 'dopamine',
+      hrAmt: '400', hrAmtUnit: 'mg', hrDil: '250', hrWt: '70', hrDose: '5', hrRate: '',
+      hrLast: 'dose'
+    },
+    shiftMonth: curMonthStr(),
+    shiftClearArm: '',
+    sbar: { editId: null, name: '', room: '', s: '', b: '', a: '', r: '' },
+    pill: { color: 'all', shape: 'all', score: 'all', q: '', photo: '', zoom: 1 },
+    lastCopied: ''
+  };
+
+  /* ════════════════════════ 공통: 저장 데이터 ════════════════════════ */
+  var STUDY_FIXED_V = { 'nurse.shift': 1, 'nurse.sbar': 1 };
+
+  function readShift() {
+    var o = lsGet('nurse.shift', null);
+    if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    if (!o.shifts || typeof o.shifts !== 'object' || Array.isArray(o.shifts)) o.shifts = {};
+    var w = (o.wage && typeof o.wage === 'object') ? o.wage : {};
+    o.wage = {
+      hourly: w.hourly != null && isFinite(parseFloat(w.hourly)) ? parseFloat(w.hourly) : 12000,
+      nightRate: w.nightRate != null && isFinite(parseFloat(w.nightRate)) ? parseFloat(w.nightRate) : 50,
+      holidayRate: w.holidayRate != null && isFinite(parseFloat(w.holidayRate)) ? parseFloat(w.holidayRate) : 50,
+      overtimeRate: w.overtimeRate != null && isFinite(parseFloat(w.overtimeRate)) ? parseFloat(w.overtimeRate) : 50,
+      overtimeHours: w.overtimeHours != null && isFinite(parseFloat(w.overtimeHours)) ? parseFloat(w.overtimeHours) : 0
+    };
+    return o;
+  }
+  function saveShift(o) { o.updatedAt = Date.now(); lsSet('nurse.shift', o); return o; }
+
+  function readSbar() {
+    var o = lsGet('nurse.sbar', null);
+    if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    if (!Array.isArray(o.patients)) o.patients = [];
+    if (!o.routine || typeof o.routine !== 'object' || Array.isArray(o.routine)) o.routine = {};
+    return o;
+  }
+  function saveSbar(o) { o.updatedAt = Date.now(); lsSet('nurse.sbar', o); return o; }
+
+  /* ════════════════════════ ① 투약 속도·용량 계산기 ════════════════════════ */
+  var DRUGS = {
+    dopamine: { name: 'Dopamine', amt: 400, unit: 'mg', dil: 250, doseUnit: 'mcg/kg/min', lo: 1, hi: 20, note: '저용량 1~3(신장·도파민성), 중용량 3~10(심근 수축), 고용량 >10(혈관수축) — 통상 400mg/250mL(1600 mcg/mL)' },
+    norepinephrine: { name: 'Norepinephrine', amt: 4, unit: 'mg', dil: 250, doseUnit: 'mcg/kg/min', lo: 0.01, hi: 0.5, note: '통상 4mg/250mL(16 mcg/mL), 0.05~0.5 mcg/kg/min 범위에서 적정 — 고용량은 중심정맥 권장' },
+    dobutamine: { name: 'Dobutamine', amt: 250, unit: 'mg', dil: 250, doseUnit: 'mcg/kg/min', lo: 2.5, hi: 20, note: '통상 250mg/250mL(1000 mcg/mL), 2.5~20 mcg/kg/min' },
+    heparin: { name: 'Heparin', amt: 25000, unit: 'units', dil: 250, doseUnit: 'units/kg/hr', lo: 10, hi: 20, note: '통상 25,000 units/250mL(100 units/mL) — 체중 기준 18 units/kg/hr 시작 후 aPTT로 적정' },
+    insulin: { name: 'Insulin (regular)', amt: 100, unit: 'units', dil: 100, doseUnit: 'units/kg/hr', lo: 0.05, hi: 0.1, note: '통상 regular insulin 100 units/100mL(1 unit/mL) — DKA 0.1 units/kg/hr, 저용량 0.05~0.1' }
+  };
+  function drugConc(drugKey, amt, unit, dil) {
+    var d = DRUGS[drugKey];
+    var a = num(amt, 0), v = num(dil, 0);
+    if (!d || a <= 0 || v <= 0) return 0;
+    if (d.unit === 'mg' && unit === 'mg') return a * 1000 / v; /* mcg/mL */
+    return a / v; /* units/mL */
+  }
+  function calcConcText() {
+    var c = st.calc;
+    var d = DRUGS[c.drug]; if (!d) return '';
+    var conc = drugConc(c.drug, c.hrAmt, c.hrAmtUnit, c.hrDil);
+    if (!conc) return '농도 계산 불가 — 약물 양·희석량을 확인하세요';
+    return d.unit === 'mg' ? ('농도 ' + fmtNum(conc, 2) + ' mcg/mL') : ('농도 ' + fmtNum(conc, 2) + ' units/mL');
+  }
+  function highRiskValues() {
+    var c = st.calc, d = DRUGS[c.drug] || DRUGS.dopamine;
+    var conc = drugConc(c.drug, c.hrAmt, c.hrAmtUnit, c.hrDil);
+    var wt = num(c.hrWt, 0);
+    var dose = num(c.hrDose, 0), rate = num(c.hrRate, 0);
+    var res = { conc: conc, dose: dose, rate: rate, doseUnit: d.doseUnit, outOfRange: false };
+    if (conc > 0 && wt > 0) {
+      if (c.hrLast === 'rate' && rate > 0) {
+        res.dose = d.unit === 'mg' ? (rate * conc / (wt * 60)) : (rate * conc / wt);
+        res.doseOut = fmtNum(res.dose, 3);
+        res.rateOut = fmtNum(rate, 1);
+      } else {
+        res.rate = d.unit === 'mg' ? (dose * wt * 60 / conc) : (dose * wt / conc);
+        res.rateOut = fmtNum(res.rate, 1);
+        res.doseOut = fmtNum(dose, 3);
+      }
+      res.outOfRange = res.dose < d.lo - 1e-9 || res.dose > d.hi + 1e-9;
+    } else {
+      res.doseOut = '–'; res.rateOut = '–';
+    }
+    return res;
+  }
+  function calcCardHTML() {
+    var c = st.calc;
+    function opt(v, cur, label) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + label + '</option>'; }
+    var rate = num(c.rate, 0), drop2 = num(c.drop2, 20);
+    var vol = num(c.vol, 0), dur = num(c.dur, 0), drop = num(c.drop, 20);
+    var durMin = c.durUnit === 'min' ? dur : dur * 60;
+    var mlhr = durMin > 0 ? vol / (durMin / 60) : 0;
+    var gtt = durMin > 0 ? vol * drop / durMin : 0;
+    var rateGtt = rate * drop2 / 60;
+    var kg = num(c.kg, 0), dose = num(c.dose, 0), freq = num(c.freq, 1), conc = num(c.conc, 0);
+    var dayTotal = kg * dose, perDose = freq > 0 ? dayTotal / freq : 0, perMl = (conc > 0 && perDose > 0) ? perDose / conc : 0;
+    var d = DRUGS[c.drug] || DRUGS.dopamine;
+    var hr = highRiskValues();
+    var drugOpts = [['dopamine', 'Dopamine (도파민)'], ['norepinephrine', 'Norepinephrine (노르에피네프린)'], ['dobutamine', 'Dobutamine (도부타민)'], ['heparin', 'Heparin (헤파린)'], ['insulin', 'Insulin (인슐린)']].map(function (x) { return opt(x[0], c.drug, x[1]); }).join('');
+
+    return '<div class="nurse-tool-page" data-tool="calc">' +
+      nurseToolHead('calc', '💉 투약 속도·용량 계산기', '수액 gtt/min · mL/hr · 소아 체중별 용량 · 고위험 약물 농도 환산') +
+      '<section class="card ncard" id="ncalc-iv-card">' +
+        '<div class="ncard-hd"><h3>💧 수액 속도 계산</h3><span class="tag">mL/hr · gtt/min</span></div>' +
+        '<div class="ncalc-grid3">' +
+          '<label class="nfield"><span>수액량 (mL)</span><input id="ncalc-vol" data-ncalc="vol" type="number" inputmode="decimal" min="0" step="1" value="' + esc(c.vol) + '"></label>' +
+          '<label class="nfield"><span>주입 시간</span><span class="nfield-pair"><input id="ncalc-dur" data-ncalc="dur" type="number" inputmode="decimal" min="0" step="1" value="' + esc(c.dur) + '"><select id="ncalc-durunit" data-ncalc="durUnit" aria-label="시간 단위">' + opt('hr', c.durUnit, '시간') + opt('min', c.durUnit, '분') + '</select></span></label>' +
+          '<label class="nfield"><span>점적계수 (gtt/mL)</span><select id="ncalc-drop" data-ncalc="drop" aria-label="점적계수">' + opt('20', c.drop, '20 · 성인 마크로') + opt('15', c.drop, '15 · 성인') + opt('60', c.drop, '60 · 소아·마이크로') + '</select></label>' +
+        '</div>' +
+        '<div class="ncalc-res" role="status" aria-live="polite">' +
+          '<div class="ncalc-res-item"><span>시간당 속도</span><b id="ncalc-mlhr">' + fmtNum(mlhr, 1) + ' <small>mL/hr</small></b></div>' +
+          '<div class="ncalc-res-item"><span>분당 방울</span><b id="ncalc-gtt">' + fmtNum(gtt, 1) + ' <small>gtt/min</small></b></div>' +
+        '</div>' +
+        '<p class="ncalc-formula">계산식: mL/hr = 수액량 ÷ 시간(h) · gtt/min = 수액량 × 점적계수 ÷ 시간(분)</p>' +
+      '</section>' +
+      '<section class="card ncard" id="ncalc-rate-card">' +
+        '<div class="ncard-hd"><h3>🔁 mL/hr → gtt/min 변환</h3><span class="tag">인퓨전 펌프 설정값</span></div>' +
+        '<div class="ncalc-grid3">' +
+          '<label class="nfield"><span>설정 속도 (mL/hr)</span><input id="ncalc-rate" data-ncalc="rate" type="number" inputmode="decimal" min="0" step="1" value="' + esc(c.rate) + '"></label>' +
+          '<label class="nfield"><span>점적계수 (gtt/mL)</span><select id="ncalc-drop2" data-ncalc="drop2" aria-label="점적계수2">' + opt('20', c.drop2, '20 · 성인 마크로') + opt('15', c.drop2, '15 · 성인') + opt('60', c.drop2, '60 · 소아·마이크로') + '</select></label>' +
+          '<div class="ncalc-res inline"><div class="ncalc-res-item"><span>분당 방울</span><b id="ncalc-rate-gtt">' + fmtNum(rateGtt, 1) + ' <small>gtt/min</small></b></div></div>' +
+        '</div>' +
+        '<p class="ncalc-formula">gtt/min = mL/hr × 점적계수 ÷ 60</p>' +
+      '</section>' +
+      '<section class="card ncard" id="ncalc-peds-card">' +
+        '<div class="ncard-hd"><h3>🧒 소아 체중별 용량</h3><span class="tag">mg/kg/day</span></div>' +
+        '<div class="ncalc-grid4">' +
+          '<label class="nfield"><span>체중 (kg)</span><input id="ncalc-kg" data-ncalc="kg" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(c.kg) + '"></label>' +
+          '<label class="nfield"><span>용량 (mg/kg/day)</span><input id="ncalc-dose" data-ncalc="dose" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(c.dose) + '"></label>' +
+          '<label class="nfield"><span>횟수 (회/일)</span><select id="ncalc-freq" data-ncalc="freq" aria-label="투여 횟수">' + [1, 2, 3, 4, 5, 6].map(function (n) { return opt(String(n), c.freq, n + '회'); }).join('') + '</select></label>' +
+          '<label class="nfield"><span>약물 농도 (mg/mL, 선택)</span><input id="ncalc-conc" data-ncalc="conc" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 250" value="' + esc(c.conc) + '"></label>' +
+        '</div>' +
+        '<div class="ncalc-res" role="status" aria-live="polite">' +
+          '<div class="ncalc-res-item"><span>1일 총용량</span><b id="ncalc-day">' + fmtNum(dayTotal, 1) + ' <small>mg/day</small></b></div>' +
+          '<div class="ncalc-res-item"><span>1회 용량</span><b id="ncalc-per">' + fmtNum(perDose, 1) + ' <small>mg/회</small></b></div>' +
+          '<div class="ncalc-res-item"><span>1회 투여량</span><b id="ncalc-perml">' + (conc > 0 ? fmtNum(perMl, 2) + ' <small>mL</small>' : '– <small>농도 입력 시</small>') + '</b></div>' +
+        '</div>' +
+        '<p class="ncalc-formula">1일 총용량 = 체중 × mg/kg/day · 1회 용량 = 1일 총용량 ÷ 횟수 · 1회 mL = 1회 용량 ÷ 농도(mg/mL)</p>' +
+      '</section>' +
+      '<section class="card ncard" id="ncalc-highrisk-card">' +
+        '<div class="ncard-hd"><h3>⚠️ 고위험 약물 프리셋</h3><span class="tag danger">mcg/kg/min ↔ mL/hr</span></div>' +
+        '<label class="nfield"><span>약물 프리셋</span><select id="ncalc-drug" data-ncalc="drug" aria-label="고위험 약물 프리셋">' + drugOpts + '</select></label>' +
+        '<div class="ncalc-grid4">' +
+          '<label class="nfield"><span>약물 양 (' + esc(d.unit) + ')</span><input id="ncalc-hramt" data-ncalc="hrAmt" type="number" inputmode="decimal" min="0" step="any" value="' + esc(c.hrAmt) + '"></label>' +
+          '<label class="nfield"><span>희석 총량 (mL)</span><input id="ncalc-hrdil" data-ncalc="hrDil" type="number" inputmode="decimal" min="0" step="1" value="' + esc(c.hrDil) + '"></label>' +
+          '<label class="nfield"><span>체중 (kg)</span><input id="ncalc-hrwt" data-ncalc="hrWt" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(c.hrWt) + '"></label>' +
+          '<div class="nfield ncalc-conc-box"><span>농도</span><b id="ncalc-conc-show">' + esc(calcConcText()) + '</b></div>' +
+        '</div>' +
+        '<div class="ncalc-grid2">' +
+          '<label class="nfield"><span>처방 용량 (' + esc(d.doseUnit) + ')</span><input id="ncalc-hrdose" data-ncalc="hrDose" type="number" inputmode="decimal" min="0" step="any" value="' + esc(c.hrDose) + '"></label>' +
+          '<label class="nfield"><span>주입 속도 (mL/hr)</span><input id="ncalc-hrrate" data-ncalc="hrRate" type="number" inputmode="decimal" min="0" step="any" placeholder="자동 계산" value="' + esc(c.hrRate) + '"></label>' +
+        '</div>' +
+        '<div class="ncalc-res" role="status" aria-live="polite">' +
+          '<div class="ncalc-res-item"><span>처방 용량</span><b id="ncalc-hr-doseout">' + esc(hr.doseOut) + ' <small>' + esc(d.doseUnit) + '</small></b></div>' +
+          '<div class="ncalc-res-item"><span>펌프 설정</span><b id="ncalc-hr-rateout">' + esc(hr.rateOut) + ' <small>mL/hr</small></b></div>' +
+        '</div>' +
+        '<p class="ncalc-range" id="ncalc-range-note" data-range="' + (hr.outOfRange ? 'out' : 'ok') + '">' + esc(d.note) + (hr.outOfRange ? ' · ⚠️ 일반 권장 범위(' + d.lo + '~' + d.hi + ' ' + d.doseUnit + ')를 벗어났어요.' : ' · 일반 권장 범위 ' + d.lo + '~' + d.hi + ' ' + d.doseUnit) + '</p>' +
+        '<p class="ncalc-warn">⚠️ 계산 결과는 참고용이에요. 투약 전 처방·병원 프로토콜을 확인하고 고위험 약물은 5R 및 동료 double check를 거치세요.</p>' +
+      '</section>' +
+    '</div>';
+  }
+  function calcOnly(sel) { return document.querySelector(sel); }
+  function updateCalcDOM(changed) {
+    var c = st.calc;
+    var el;
+    /* 수액 속도 */
+    var vol = num(c.vol, 0), dur = num(c.dur, 0), drop = num(c.drop, 20);
+    var durMin = c.durUnit === 'min' ? dur : dur * 60;
+    var mlhr = durMin > 0 ? vol / (durMin / 60) : 0;
+    var gtt = durMin > 0 ? vol * drop / durMin : 0;
+    if ((el = document.getElementById('ncalc-mlhr'))) el.innerHTML = fmtNum(mlhr, 1) + ' <small>mL/hr</small>';
+    if ((el = document.getElementById('ncalc-gtt'))) el.innerHTML = fmtNum(gtt, 1) + ' <small>gtt/min</small>';
+    /* mL/hr → gtt */
+    var rateGtt = num(c.rate, 0) * num(c.drop2, 20) / 60;
+    if ((el = document.getElementById('ncalc-rate-gtt'))) el.innerHTML = fmtNum(rateGtt, 1) + ' <small>gtt/min</small>';
+    /* 소아 */
+    var kg = num(c.kg, 0), dose = num(c.dose, 0), freq = num(c.freq, 1), conc = num(c.conc, 0);
+    var dayTotal = kg * dose, perDose = freq > 0 ? dayTotal / freq : 0, perMl = (conc > 0 && perDose > 0) ? perDose / conc : 0;
+    if ((el = document.getElementById('ncalc-day'))) el.innerHTML = fmtNum(dayTotal, 1) + ' <small>mg/day</small>';
+    if ((el = document.getElementById('ncalc-per'))) el.innerHTML = fmtNum(perDose, 1) + ' <small>mg/회</small>';
+    if ((el = document.getElementById('ncalc-perml'))) el.innerHTML = conc > 0 ? (fmtNum(perMl, 2) + ' <small>mL</small>') : '– <small>농도 입력 시</small>';
+    /* 고위험 약물 */
+    var d = DRUGS[c.drug] || DRUGS.dopamine;
+    var hr = highRiskValues();
+    if ((el = document.getElementById('ncalc-conc-show'))) el.textContent = calcConcText();
+    if ((el = document.getElementById('ncalc-hr-doseout'))) el.innerHTML = esc(hr.doseOut) + ' <small>' + esc(d.doseUnit) + '</small>';
+    if ((el = document.getElementById('ncalc-hr-rateout'))) el.innerHTML = esc(hr.rateOut) + ' <small>mL/hr</small>';
+    if ((el = document.getElementById('ncalc-range-note'))) {
+      el.setAttribute('data-range', hr.outOfRange ? 'out' : 'ok');
+      el.textContent = d.note + (hr.outOfRange ? ' · ⚠️ 일반 권장 범위(' + d.lo + '~' + d.hi + ' ' + d.doseUnit + ')를 벗어났어요.' : ' · 일반 권장 범위 ' + d.lo + '~' + d.hi + ' ' + d.doseUnit);
+    }
+    /* 양방향 필드: 사용자가 편집하지 않은 쪽은 계산값으로 동기화 */
+    if (hr.conc > 0 && num(c.hrWt, 0) > 0) {
+      var doseEl = document.getElementById('ncalc-hrdose'), rateEl = document.getElementById('ncalc-hrrate');
+      if (c.hrLast === 'rate') {
+        if (doseEl && changed !== 'doseEl') doseEl.value = String(Math.round(hr.dose * 1000) / 1000);
+      } else {
+        if (rateEl && changed !== 'rateEl') rateEl.value = String(Math.round(hr.rate * 10) / 10);
+      }
+    }
+    updateHighRiskUnitLabels();
+  }
+  function updateHighRiskUnitLabels() {
+    var d = DRUGS[st.calc.drug] || DRUGS.dopamine;
+    var lab = document.querySelector('#ncalc-highrisk-card label.nfield span small');
+    var lbl = document.getElementById('ncalc-dose-label');
+    if (lbl) lbl.textContent = '처방 용량 (' + d.doseUnit + ')';
+  }
+
+  /* ════════════════════════ ② 3교대 근무표 & 수당 ════════════════════════ */
+  var SHIFTS = {
+    D: { label: 'D', name: '데이', time: '07:00–15:00', hours: 8, night: 0 },
+    E: { label: 'E', name: '이브닝', time: '15:00–23:00', hours: 8, night: 1 },
+    N: { label: 'N', name: '나이트', time: '23:00–07:00', hours: 8, night: 7 },
+    OFF: { label: 'OFF', name: '휴무', time: '', hours: 0, night: 0 }
+  };
+  var CYCLE = ['', 'D', 'E', 'N', 'OFF'];
+  /* 대한민국 공휴일(일요일은 별도 계산) — 식약처·인사혁신처 공표 기준(2026~2027) */
+  var HOLIDAYS = {
+    '2026-01-01': '신정', '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴',
+    '2026-03-01': '삼일절', '2026-03-02': '대체공휴일', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날',
+    '2026-05-25': '대체공휴일', '2026-06-06': '현충일', '2026-08-15': '광복절', '2026-08-17': '대체공휴일',
+    '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴', '2026-10-03': '개천절',
+    '2026-10-05': '대체공휴일', '2026-10-09': '한글날', '2026-12-25': '크리스마스',
+    '2027-01-01': '신정', '2027-02-06': '설날 연휴', '2027-02-07': '설날', '2027-02-08': '설날 연휴',
+    '2027-03-01': '삼일절', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날', '2027-06-06': '현충일',
+    '2027-08-15': '광복절', '2027-10-03': '개천절', '2027-10-09': '한글날', '2027-12-25': '크리스마스'
+  };
+  function isHolidayStr(ymd) {
+    if (HOLIDAYS[ymd]) return HOLIDAYS[ymd];
+    var p = ymd.split('-');
+    var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    if (dt.getDay() === 0) return '일요일';
+    return '';
+  }
+  function readShiftAsOf(month) {
+    var o = readShift();
+    if (month && o.month && o.month !== month) { /* 월 이동 시 그 달 데이터 유지 */ }
+    return o;
+  }
+  function shiftSummary(month) {
+    var o = readShift();
+    var w = o.wage;
+    var pre = month + '-';
+    var counts = { D: 0, E: 0, N: 0, OFF: 0, work: 0, nightHours: 0, holidayHours: 0 };
+    Object.keys(o.shifts).forEach(function (d) {
+      if (d.indexOf(pre) !== 0) return;
+      var sv = o.shifts[d];
+      if (!SHIFTS[sv] || sv === 'OFF') { if (sv === 'OFF') counts.OFF++; return; }
+      counts[sv]++; counts.work++;
+      counts.nightHours += SHIFTS[sv].night;
+      if (isHolidayStr(d)) counts.holidayHours += SHIFTS[sv].hours;
+    });
+    var totalHours = counts.work * 8;
+    var base = totalHours * w.hourly;
+    var night = counts.nightHours * w.hourly * w.nightRate / 100;
+    var holiday = counts.holidayHours * w.hourly * w.holidayRate / 100;
+    var overtime = (w.overtimeHours || 0) * w.hourly * w.overtimeRate / 100;
+    return {
+      month: month, counts: counts, totalHours: totalHours, nightHours: counts.nightHours, holidayHours: counts.holidayHours,
+      overtimeHours: w.overtimeHours || 0, hourly: w.hourly, nightRate: w.nightRate, holidayRate: w.holidayRate, overtimeRate: w.overtimeRate,
+      base: base, nightPay: night, holidayPay: holiday, overtimePay: overtime, total: base + night + holiday + overtime
+    };
+  }
+  function shiftSummaryHTML(s) {
+    var c = s.counts;
+    return '<div class="nshift-sum" id="nshift-summary" role="status" aria-live="polite">' +
+      '<div class="nshift-sum-top"><div><span>예상 급여 합계</span><b id="nshift-total">' + fmtWon(s.total) + '</b></div><div class="nshift-sum-counts"><span>D <b>' + c.D + '</b></span><span>E <b>' + c.E + '</b></span><span>N <b>' + c.N + '</b></span><span>OFF <b>' + c.OFF + '</b></span></div></div>' +
+      '<dl class="nshift-sum-list">' +
+        '<div><dt>근무 시간</dt><dd id="nshift-hours">' + fmtNum(s.totalHours, 1) + '시간 (' + c.work + '일)</dd></div>' +
+        '<div><dt>기본급</dt><dd id="nshift-base">' + fmtWon(s.base) + '</dd></div>' +
+        '<div><dt>야간 수당 <small>' + fmtNum(s.nightHours, 1) + 'h × ' + fmtNum(s.nightRate, 0) + '%</small></dt><dd id="nshift-night">' + fmtWon(s.nightPay) + '</dd></div>' +
+        '<div><dt>휴일 수당 <small>' + fmtNum(s.holidayHours, 1) + 'h × ' + fmtNum(s.holidayRate, 0) + '%</small></dt><dd id="nshift-holiday">' + fmtWon(s.holidayPay) + '</dd></div>' +
+        '<div><dt>연장 수당 <small>' + fmtNum(s.overtimeHours, 1) + 'h × ' + fmtNum(s.overtimeRate, 0) + '%</small></dt><dd id="nshift-overtime">' + fmtWon(s.overtimePay) + '</dd></div>' +
+      '</dl>' +
+    '</div>';
+  }
+  function monthLabel(ym) { var p = ym.split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
+  function shiftCalendarHTML(ym) {
+    var p = ym.split('-'), y = +p[0], m = +p[1];
+    var first = new Date(y, m - 1, 1).getDay();
+    var days = new Date(y, m, 0).getDate();
+    var o = readShift();
+    var today = todayStr();
+    var heads = ['일', '월', '화', '수', '목', '금', '토'];
+    var cells = '';
+    for (var i = 0; i < first; i++) cells += '<span class="sh-blank" aria-hidden="true"></span>';
+    for (var d = 1; d <= days; d++) {
+      var ymd = ym + '-' + pad2(d);
+      var hol = isHolidayStr(ymd);
+      var sv = o.shifts[ymd] || '';
+      var dt = new Date(y, m - 1, d);
+      var dow = dt.getDay();
+      var cls = 'sh-cell' + (sv ? ' has-' + sv : '') + (hol ? ' hol' : '') + (dow === 6 ? ' sat' : '') + (ymd === today ? ' today' : '');
+      var aria = m + '월 ' + d + '일 ' + heads[dow] + (hol ? ' (' + hol + ')' : '') + ' · ' + (sv ? (SHIFTS[sv] ? SHIFTS[sv].name + ' ' + sv : sv) : '미입력');
+      cells += '<button type="button" class="' + cls + '" data-act="shift-cycle" data-date="' + ymd + '" data-shift="' + sv + '" id="sh-' + ymd + '" aria-label="' + esc(aria) + '"><span class="sh-d">' + d + '</span>' + (hol ? '<span class="sh-hol">휴</span>' : '') + (sv ? '<span class="sh-badge sh-b-' + sv + '">' + sv + '</span>' : '<span class="sh-badge sh-b-none">·</span>') + '</button>';
+    }
+    return '<div class="sh-cal" role="group" aria-label="' + esc(monthLabel(ym)) + ' 근무 달력">' +
+      '<div class="sh-grid sh-head">' + heads.map(function (h, i) { return '<span class="' + (i === 0 ? 'sun' : i === 6 ? 'sat' : '') + '">' + h + '</span>'; }).join('') + '</div>' +
+      '<div class="sh-grid" id="nshift-grid">' + cells + '</div></div>';
+  }
+  function shiftLegendHTML() {
+    return '<div class="sh-legend" aria-label="근무 코드 안내">' +
+      '<span class="sh-leg"><b class="sh-badge sh-b-D">D</b> 데이 07–15</span>' +
+      '<span class="sh-leg"><b class="sh-badge sh-b-E">E</b> 이브닝 15–23</span>' +
+      '<span class="sh-leg"><b class="sh-badge sh-b-N">N</b> 나이트 23–07</span>' +
+      '<span class="sh-leg"><b class="sh-badge sh-b-OFF">OFF</b> 휴무</span>' +
+    '</div>' +
+    '<p class="sh-guide">달력 셀을 누를 때마다 <b>D → E → N → OFF → 지움</b> 순서로 바뀌어요. 일요일·공휴일은 <b>휴</b> 표시가 붙어 휴일 수당에 반영됩니다.</p>';
+  }
+  function shiftCardHTML() {
+    var ym = st.shiftMonth;
+    var o = readShift();
+    var w = o.wage;
+    var s = shiftSummary(ym);
+    var arm = st.shiftClearArm === ym;
+    return '<div class="nurse-tool-page" data-tool="shift">' +
+      nurseToolHead('shift', '📋 3교대 근무표 & 수당 계산기', 'D/E/N/OFF 달력 입력 · 야간·휴일·연장 수당 자동 계산') +
+      '<section class="card ncard nshift-month-card">' +
+        '<div class="nshift-month-nav">' +
+          '<button type="button" class="icon-btn" data-act="shift-month" data-dir="-1" id="nshift-prev" aria-label="이전 달">‹</button>' +
+          '<b class="nshift-month" id="nshift-month-label">' + esc(monthLabel(ym)) + '</b>' +
+          '<button type="button" class="icon-btn" data-act="shift-month" data-dir="1" id="nshift-next" aria-label="다음 달">›</button>' +
+          '<button type="button" class="btn sm ghost nshift-clear' + (arm ? ' armed' : '') + '" data-act="shift-clear" id="nshift-clear">' + (arm ? '한 번 더 누르면 지워요' : '이 달 비우기') + '</button>' +
+        '</div>' +
+        shiftCalendarHTML(ym) + shiftLegendHTML() +
+      '</section>' +
+      '<section class="card ncard" id="nshift-wage-card">' +
+        '<div class="ncard-hd"><h3>💰 수당 기준 입력</h3><span class="tag">통상시급 · 가산율</span></div>' +
+        '<div class="ncalc-grid3">' +
+          '<label class="nfield"><span>통상시급 (원/시간)</span><input id="nshift-hourly" data-nshift="hourly" type="number" inputmode="numeric" min="0" step="100" value="' + esc(w.hourly) + '"></label>' +
+          '<label class="nfield"><span>야간 가산율 (%)</span><input id="nshift-nightrate" data-nshift="nightRate" type="number" inputmode="decimal" min="0" step="1" value="' + esc(w.nightRate) + '"></label>' +
+          '<label class="nfield"><span>휴일 가산율 (%)</span><input id="nshift-holidayrate" data-nshift="holidayRate" type="number" inputmode="decimal" min="0" step="1" value="' + esc(w.holidayRate) + '"></label>' +
+          '<label class="nfield"><span>연장 가산율 (%)</span><input id="nshift-overtimerate" data-nshift="overtimeRate" type="number" inputmode="decimal" min="0" step="1" value="' + esc(w.overtimeRate) + '"></label>' +
+          '<label class="nfield"><span>이번 달 연장 근로 (시간)</span><input id="nshift-othours" data-nshift="overtimeHours" type="number" inputmode="decimal" min="0" step="0.5" value="' + esc(w.overtimeHours) + '"></label>' +
+        '</div>' +
+        shiftSummaryHTML(s) +
+        '<p class="ncalc-warn">야간 인정 시간은 E 1시간(22–23시)·N 7시간(23–06시) 기준이에요. 병원 취업규칙·근로계약·각종 수당 규정에 따라 달라질 수 있으니 참고용으로 사용해 주세요.</p>' +
+      '</section>' +
+    '</div>';
+  }
+  function updateShiftSummaryDOM() {
+    var s = shiftSummary(st.shiftMonth);
+    var el = document.getElementById('nshift-summary');
+    if (el) { el.outerHTML = shiftSummaryHTML(s); }
+  }
+
+  /* ════════════════════════ ③ SBAR 인수인계 + 루틴 체크리스트 ════════════════════════ */
+  var ROUTINE = [
+    { id: 'on-1', cat: '출근', t: '사물함·유니폼·신분증 확인' },
+    { id: 'on-2', cat: '출근', t: '손위생 후 병동 물품·기기 위치 확인' },
+    { id: 'on-3', cat: '출근', t: '담당 병동·환자 명단 확인' },
+    { id: 'on-4', cat: '출근', t: '출근 전 인계 노트·알림 확인' },
+    { id: 'hd-1', cat: '인수인계', t: '전근무자에게 환자별 인계 듣기' },
+    { id: 'hd-2', cat: '인수인계', t: '검사·수술·시술·금식 일정 확인' },
+    { id: 'hd-3', cat: '인수인계', t: '고위험 약물·수액·인공호흡기 환자 확인' },
+    { id: 'hd-4', cat: '인수인계', t: '낙상·욕창·억제대 등 위험 환자 확인' },
+    { id: 'med-1', cat: '투약', t: '투약카드 5R(대상자·약·용량·경로·시간) 확인' },
+    { id: 'med-2', cat: '투약', t: '고위험 약물·인슐린·헤파린 double check' },
+    { id: 'med-3', cat: '투약', t: 'PRN·응급 약물·수액 펌프 설정 확인' },
+    { id: 'med-4', cat: '투약', t: '투약 후 기록·부작용 모니터링' },
+    { id: 'off-1', cat: '퇴근', t: '미완료 업무·잔여 검사 다음 근무자에게 인계' },
+    { id: 'off-2', cat: '퇴근', t: '특이사항·투약 추적 SBAR로 정리' },
+    { id: 'off-3', cat: '퇴근', t: '사용 물품·기기 정리·충전' },
+    { id: 'off-4', cat: '퇴근', t: '퇴근 전 손위생·유니폼 정리' }
+  ];
+  function routineHTML(data) {
+    var done = ROUTINE.filter(function (r) { return !!data.routine[r.id]; }).length;
+    var pct = Math.round(done / ROUTINE.length * 100);
+    var cats = ['출근', '인수인계', '투약', '퇴근'];
+    var groups = cats.map(function (cat) {
+      var items = ROUTINE.filter(function (r) { return r.cat === cat; });
+      return '<div class="routine-group"><h4>' + cat + '</h4><div class="routine-items">' + items.map(function (r) {
+        var on = !!data.routine[r.id];
+        return '<button type="button" class="routine-item' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + on + '" data-act="routine-toggle" data-id="' + r.id + '" id="rt-' + r.id + '"><span class="rt-box" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="rt-tx">' + esc(r.t) + '</span></button>';
+      }).join('') + '</div></div>';
+    }).join('');
+    return '<section class="card ncard" id="sbar-routine-card">' +
+      '<div class="ncard-hd"><h3>✅ 병동 루틴 체크리스트</h3><span class="tag" id="routine-count">' + done + ' / ' + ROUTINE.length + '</span></div>' +
+      '<div class="bar routine-bar"><i id="routine-bar" style="width:' + pct + '%"></i></div>' +
+      groups +
+      '<div class="routine-foot"><button type="button" class="btn sm ghost" data-act="routine-reset" id="routine-reset">다음 근무를 위해 모두 해제</button></div>' +
+    '</section>';
+  }
+  function sbarText(r) {
+    return '[SBAR 인수인계]\n환자: ' + (r.name || '').trim() + (r.room ? ' / ' + r.room.trim() : '') + '\n' +
+      'S(상황): ' + (r.s || '').trim() + '\n' +
+      'B(배경): ' + (r.b || '').trim() + '\n' +
+      'A(사정): ' + (r.a || '').trim() + '\n' +
+      'R(요청): ' + (r.r || '').trim();
+  }
+  function copyText(text, okMsg) {
+    st.lastCopied = text;
+    function done() { toast(okMsg || '클립보드에 복사했어요'); }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+        var OK = false; try { OK = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        if (OK) done(); else toast('복사가 막혔어요. 길게 눌러 직접 복사해 주세요');
+      } catch (e) { toast('복사가 막혔어요. 길게 눌러 직접 복사해 주세요'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  }
+  function sbarCardHTML() {
+    var data = readSbar();
+    var ed = st.sbar;
+    var list = data.patients.slice().sort(function (a, b) { return (b.upd || b.at || 0) - (a.upd || a.at || 0); });
+    var listHTML = list.length ? list.map(function (p) {
+      return '<article class="sbar-item' + (ed.editId === p.id ? ' editing' : '') + '" data-sbar-id="' + esc(p.id) + '">' +
+        '<div class="sbar-item-hd"><b>' + esc(p.name || '환자') + (p.room ? ' <span class="sbar-room">' + esc(p.room) + '</span>' : '') + '</b><span class="sbar-when">' + esc(sbarTime(p.upd || p.at)) + '</span></div>' +
+        '<dl class="sbar-dl">' +
+          (p.s ? '<div><dt>S</dt><dd>' + esc(p.s) + '</dd></div>' : '') +
+          (p.b ? '<div><dt>B</dt><dd>' + esc(p.b) + '</dd></div>' : '') +
+          (p.a ? '<div><dt>A</dt><dd>' + esc(p.a) + '</dd></div>' : '') +
+          (p.r ? '<div><dt>R</dt><dd>' + esc(p.r) + '</dd></div>' : '') +
+        '</dl>' +
+        '<div class="sbar-acts">' +
+          '<button type="button" class="btn sm primary" data-act="sbar-copy" data-id="' + esc(p.id) + '">📋 원클릭 복사</button>' +
+          '<button type="button" class="btn sm" data-act="sbar-edit" data-id="' + esc(p.id) + '">수정</button>' +
+          '<button type="button" class="btn sm ghost" data-act="sbar-del" data-id="' + esc(p.id) + '">삭제</button>' +
+        '</div>' +
+      '</article>';
+    }).join('') : '<p class="track-empty small muted" id="sbar-empty">저장된 인수인계 메모가 없어요. 아래에서 환자별 S·B·A·R를 적어 저장해 보세요.</p>';
+    var editing = !!ed.editId;
+    return '<section class="card ncard" id="sbar-list-card">' +
+        '<div class="ncard-hd"><h3>📝 환자별 SBAR 메모</h3><span class="tag">' + list.length + '명 저장</span></div>' +
+        '<div class="sbar-list" id="sbar-list">' + listHTML + '</div>' +
+      '</section>' +
+      '<section class="card ncard" id="sbar-edit-card">' +
+        '<div class="ncard-hd"><h3>' + (editing ? '✏️ 인수인계 수정' : '➕ 새 인수인계 작성') + '</h3><span class="tag">S · B · A · R</span></div>' +
+        '<div class="ncalc-grid2">' +
+          '<label class="nfield"><span>환자 이름 / 호칭</span><input id="sbar-name" data-sbar="name" type="text" maxlength="30" autocomplete="off" placeholder="예: 홍길동" value="' + esc(ed.name) + '"></label>' +
+          '<label class="nfield"><span>병동 · 병실 (선택)</span><input id="sbar-room" data-sbar="room" type="text" maxlength="30" autocomplete="off" placeholder="예: 32병동 302호" value="' + esc(ed.room) + '"></label>' +
+        '</div>' +
+        '<label class="nfield"><span><b>S</b>ituation · 상황</span><textarea id="sbar-s" data-sbar="s" rows="2" maxlength="400" placeholder="예: 302호 홍길동 님, 38.6℃ 발열과 수액 교체 필요">' + esc(ed.s) + '</textarea></label>' +
+        '<label class="nfield"><span><b>B</b>ackground · 배경</span><textarea id="sbar-b" data-sbar="b" rows="2" maxlength="400" placeholder="예: 오전 9시 Cefazolin 정맥투약 예정, penicillin 알레르기 없음">' + esc(ed.b) + '</textarea></label>' +
+        '<label class="nfield"><span><b>A</b>ssessment · 사정</span><textarea id="sbar-a" data-sbar="a" rows="2" maxlength="400" placeholder="예: BP 118/70, HR 92, SpO2 97%, 발열 지속">' + esc(ed.a) + '</textarea></label>' +
+        '<label class="nfield"><span><b>R</b>ecommendation · 요청</span><textarea id="sbar-r" data-sbar="r" rows="2" maxlength="400" placeholder="예: 해열제 PRN 투여 후 재측정, 정맥로 확보 확인 부탁드려요">' + esc(ed.r) + '</textarea></label>' +
+        '<p class="cm-msg err" id="sbar-msg" role="alert" hidden></p>' +
+        '<div class="sbar-edit-acts"><button type="button" class="btn primary" data-act="sbar-save" id="sbar-save">' + (editing ? '수정 저장' : '저장') + '</button>' + (editing ? '<button type="button" class="btn ghost" data-act="sbar-new" id="sbar-new">새로 작성</button>' : '') + '</div>' +
+      '</section>' + routineHTML(data);
+  }
+  function sbarTime(ms) {
+    if (!ms) return '';
+    var d = new Date(ms);
+    return (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function sbarCardHTMLWrap() {
+    return '<div class="nurse-tool-page" data-tool="sbar">' +
+      nurseToolHead('sbar', '📝 인수인계(SBAR) · 병동 루틴', '환자별 S·B·A·R 저장·원클릭 복사 · 출근/인수인계/투약/퇴근 체크리스트') +
+      sbarCardHTML() +
+    '</div>';
+  }
+
+  /* ════════════════════════ ④ 알약 사진·낱알 식별 검색 ════════════════════════ */
+  /* 식약처 의약품안전나라 낱알식별 공개정보 기반 — 병동 다빈도 경구약(24개) 참고 DB (2026-12 기준) */
+  var PILLS = [
+    { id: 'tylenol500', name: '타이레놀정 500mg', ing: '아세트아미노펜 500mg', cls: '해열·진통·소염제', maker: '켄뷰코리아', color: 'white', shape: 'oblong', score: false, imprintF: 'TYLENOL', imprintB: '500', size: '17.6 × 7.1', note: '흰색 장방형 필름코팅정' },
+    { id: 'tylenol8h', name: '타이레놀8시간이알서방정 650mg', ing: '아세트아미노펜 650mg', cls: '해열·진통제', maker: '켄뷰코리아', color: 'white', shape: 'oval', score: false, imprintF: 'TYLENOLER', imprintB: '', size: '19.2 × 7.8', note: '서방정 · 분할·분쇄 불가' },
+    { id: 'aspirin100', name: '아스피린프로텍트정 100mg', ing: '아스피린 100mg', cls: '항혈소판제', maker: '바이엘코리아', color: 'white', shape: 'round', score: false, imprintF: 'Bayer', imprintB: '', size: '7.2 × 7.2', note: '장용성 필름코팅정 · 분할불가' },
+    { id: 'burufen400', name: '부루펜정 400mg', ing: '이부프로펜 400mg', cls: '해열·진통·소염제', maker: '삼일제약', color: 'white', shape: 'oblong', score: false, imprintF: '마크(siL)', imprintB: 'BR4', size: '17.1 × 9.2', note: '흰색 장방형 필름코팅정' },
+    { id: 'lipitor10', name: '리피토정 10mg', ing: '아토르바스타틴 10mg', cls: '이상지질혈증약', maker: '비아트리스코리아', color: 'white', shape: 'round', score: true, imprintF: 'ATV', imprintB: '10', size: '5.5 × 5.5', note: '뒷면 일자 분할선' },
+    { id: 'crestor10', name: '크레스토정 10mg', ing: '로수바스타틴 10mg', cls: '이상지질혈증약', maker: '한국아스트라제네카', color: 'pink', shape: 'round', score: false, imprintF: 'ZD452210', imprintB: '', size: '7.3 × 7.3', note: '분홍색 원형 필름코팅정' },
+    { id: 'norvasc5', name: '노바스크정 5mg', ing: '암로디핀 5mg', cls: '고혈압약', maker: '비아트리스코리아', color: 'white', shape: 'octagon', score: true, imprintF: 'VLE', imprintB: 'NV 5', size: '8.6 × 6.1', note: '팔각형 · 뒷면 일자 분할선' },
+    { id: 'plavix75', name: '플라빅스정 75mg', ing: '클로피도그렐 75mg', cls: '항혈소판제', maker: '한독', color: 'pink', shape: 'round', score: false, imprintF: '75', imprintB: '1171', size: '8.5 × 8.5', note: '분홍색 원형 필름코팅정' },
+    { id: 'pletal100', name: '프레탈정 100mg', ing: '실로스타졸 100mg', cls: '항혈소판제', maker: '한국오츠카제약', color: 'white', shape: 'round', score: true, imprintF: 'O | G', imprintB: '30', size: '8.0 × 8.0', note: '앞면 일자 분할선' },
+    { id: 'warfarin2', name: '대화와르파린나트륨정 2mg', ing: '와파린나트륨 2mg', cls: '항응고제', maker: '대화제약', color: 'white', shape: 'round', score: true, imprintF: 'W | 2', imprintB: '마크', size: '8.1 × 8.1', note: '앞면 일자 분할선' },
+    { id: 'diabex500', name: '다이아벡스정 500mg', ing: '메트포르민 500mg', cls: '당뇨병용제', maker: '대웅제약', color: 'white', shape: 'round', score: false, imprintF: 'D.W 500', imprintB: '', size: '11.0 × 11.0', note: '백색 원형 필름코팅정' },
+    { id: 'glucophage500', name: '글루코파지정 500mg', ing: '메트포르민 500mg', cls: '당뇨병용제', maker: '유유제약', color: 'white', shape: 'round', score: false, imprintF: 'M', imprintB: '500', size: '11.0 × 11.0', note: '백색 원형 필름코팅정' },
+    { id: 'januvia100', name: '자누비아정 100mg', ing: '시타글립틴 100mg', cls: '당뇨병용제', maker: '종근당', color: 'orange', shape: 'round', score: false, imprintF: '277', imprintB: '', size: '10.0 × 10.0', note: '베이지색 원형 필름코팅정' },
+    { id: 'januvia50', name: '자누비아정 50mg', ing: '시타글립틴 50mg', cls: '당뇨병용제', maker: '종근당', color: 'orange', shape: 'round', score: false, imprintF: '112', imprintB: '', size: '8.0 × 8.0', note: '밝은 베이지색 원형 필름코팅정' },
+    { id: 'trajenta5', name: '트라젠타정 5mg', ing: '리나글립틴 5mg', cls: '당뇨병용제', maker: '한국베링거인겔하임', color: 'pink', shape: 'round', score: false, imprintF: '마크', imprintB: 'D5', size: '8.2 × 8.2', note: '밝은 빨강(분홍) 색 원형 필름코팅정' },
+    { id: 'stilnox10', name: '스틸녹스정 10mg', ing: '졸피뎀 10mg', cls: '수면제', maker: '한독', color: 'white', shape: 'oblong', score: true, imprintF: 'STILNOX', imprintB: '', size: '10.0 × 4.0', note: '뒷면 일자 분할선' },
+    { id: 'xanax025', name: '자낙스정 0.25mg', ing: '알프라졸람 0.25mg', cls: '항불안제', maker: '비아트리스코리아', color: 'white', shape: 'oval', score: true, imprintF: 'XANAX 0.25', imprintB: '', size: '9.1 × 5.6', note: '타원형 · 뒷면 일자 분할선' },
+    { id: 'almagel', name: '알마겔정', ing: '알마게이트 500mg', cls: '제산·위점막보호제', maker: '유한양행', color: 'white', shape: 'round', score: false, imprintF: 'YH', imprintB: 'AMG', size: '12.1 × 12.1', note: '백색 원형 정제' },
+    { id: 'gaster20', name: '가스터디정 20mg', ing: '파모티딘 20mg', cls: '소화성궤양용제', maker: '동아에스티', color: 'white', shape: 'round', score: false, imprintF: 'GAD20', imprintB: '', size: '8.5 × 8.5', note: '구강붕해정' },
+    { id: 'dongagaster20', name: '동아가스터정 20mg', ing: '파모티딘 20mg', cls: '소화성궤양용제', maker: '동아에스티', color: 'white', shape: 'round', score: true, imprintF: 'GAS20', imprintB: '', size: '7.7 × 7.7', note: '당의정 · 뒷면 일자 분할선' },
+    { id: 'nexium20', name: '넥시움정 20mg', ing: '에스오메프라졸 20mg', cls: '소화성궤양용제', maker: '한국아스트라제네카', color: 'pink', shape: 'oblong', score: false, imprintF: 'AEH', imprintB: '20mG', size: '14.0 × 7.0', note: '연분홍색 장방형 필름코팅정' },
+    { id: 'synthroid01', name: '씬지로이드정 0.1mg', ing: '레보티록신 0.1mg', cls: '갑상선호르몬제', maker: '부광약품', color: 'yellow', shape: 'round', score: true, imprintF: 'SYN', imprintB: '십자분할선', size: '7.6 × 7.6', note: '황색 정제 · 십자 분할선' },
+    { id: 'lasix', name: '라식스정 40mg', ing: '푸로세미드 40mg', cls: '이뇨제', maker: '한독', color: 'white', shape: 'round', score: true, imprintF: 'DLI | DLI', imprintB: '', size: '8.0 × 8.0', note: '앞면 일자 분할선' },
+    { id: 'celebrex200', name: '쎄레브렉스캡슐 200mg', ing: '세레콕시브 200mg', cls: '소염진통제(NSAID)', maker: '비아트리스코리아', color: 'white', shape: 'capsule', score: false, imprintF: '7767200', imprintB: '', size: '17.6 × 6.1', note: '흰색 캡슐(상하 황색줄)' },
+    { id: 'amosartan', name: '아모잘탄정 5/50mg', ing: '로사르탄 50mg + 암로디핀 5mg', cls: '고혈압약', maker: '한미약품', color: 'white', shape: 'oval', score: false, imprintF: '마크', imprintB: 'Amosartan 5/50', size: '12.2 × 6.7', note: '흰색 타원형 필름코팅정' },
+    { id: 'lexapro15', name: '뉴프람정 15mg', ing: '에스시탈로프람 15mg', cls: '항우울제', maker: '명인제약', color: 'white', shape: 'oval', score: true, imprintF: 'E | S', imprintB: '15', size: '10.4 × 6.0', note: '타원형 · 앞면 일자 분할선' }
+  ];
+  var PILL_COLORS = [['all', '전체'], ['white', '흰색'], ['pink', '분홍'], ['orange', '주황'], ['yellow', '노랑']];
+  var PILL_COLOR_HEX = { white: '#FFFFFF', pink: '#F7A8B8', orange: '#F4B26A', yellow: '#F4D35E' };
+  var PILL_COLOR_TX = { white: '흰색(하양)', pink: '분홍', orange: '주황', yellow: '노랑' };
+  var PILL_SHAPES = [['all', '전체'], ['round', '원형'], ['oval', '타원형'], ['oblong', '장방형'], ['capsule', '캡슐'], ['octagon', '팔각형']];
+  var PILL_SHAPE_TX = { round: '원형', oval: '타원형', oblong: '장방형', capsule: '캡슐', octagon: '팔각형' };
+  var PILL_SCORES = [['all', '전체'], ['yes', '분할선 있음'], ['no', '분할선 없음']];
+
+  function pillShapeSVG(p, size) {
+    var s = size || 44;
+    var fill = PILL_COLOR_HEX[p.color] || '#ddd';
+    var stroke = '#9aa6b2';
+    var score = p.score ? '<line x1="' + (s / 2) + '" y1="8" x2="' + (s / 2) + '" y2="' + (s - 8) + '" stroke="' + stroke + '" stroke-width="1.6"></line>' : '';
+    var body = '';
+    if (p.shape === 'round') body = '<circle cx="' + s / 2 + '" cy="' + s / 2 + '" r="' + (s / 2 - 4) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"></circle>';
+    else if (p.shape === 'oval') body = '<ellipse cx="' + s / 2 + '" cy="' + s / 2 + '" rx="' + (s / 2 - 3) + '" ry="' + (s / 2 - 10) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"></ellipse>';
+    else if (p.shape === 'oblong') body = '<rect x="5" y="' + (s / 2 - 9) + '" width="' + (s - 10) + '" height="18" rx="9" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"></rect>';
+    else if (p.shape === 'capsule') body = '<rect x="4" y="' + (s / 2 - 9) + '" width="' + (s - 8) + '" height="18" rx="9" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"></rect><line x1="' + (s / 2) + '" y1="' + (s / 2 - 9) + '" x2="' + (s / 2) + '" y2="' + (s / 2 + 9) + '" stroke="#E0B84C" stroke-width="2"></line>';
+    else if (p.shape === 'octagon') body = '<polygon points="14,4 30,4 40,14 40,30 30,40 14,40 4,30 4,14" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"></polygon>';
+    return '<svg class="pill-svg" viewBox="0 0 ' + s + ' ' + s + '" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false">' + body + score + '</svg>';
+  }
+  function filteredPills() {
+    var f = st.pill;
+    var q = String(f.q || '').trim().toLowerCase();
+    return PILLS.filter(function (p) {
+      if (f.color !== 'all' && p.color !== f.color) return false;
+      if (f.shape !== 'all' && p.shape !== f.shape) return false;
+      if (f.score === 'yes' && !p.score) return false;
+      if (f.score === 'no' && p.score) return false;
+      if (q) {
+        var hay = (p.name + ' ' + p.ing + ' ' + p.imprintF + ' ' + p.imprintB + ' ' + p.maker + ' ' + (PILL_SHAPE_TX[p.shape] || '') + ' ' + (PILL_COLOR_TX[p.color] || '')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+  function pillListHTML() {
+    var list = filteredPills();
+    if (!list.length) return '<div class="empty pill-empty" id="pill-empty"><b>조건에 맞는 낱알이 없어요</b><p>색상·모양·분할선·각인을 바꿔 보거나, 아래 공식 사이트에서 전수 검색해 보세요.</p></div>';
+    return list.map(function (p) {
+      var imp = (p.imprintF || '') + (p.imprintB ? ' / ' + p.imprintB : '');
+      return '<article class="pill-item" data-pill-id="' + p.id + '">' +
+        '<div class="pill-thumb">' + pillShapeSVG(p, 46) + '</div>' +
+        '<div class="pill-body">' +
+          '<div class="pill-top"><b>' + esc(p.name) + '</b><span class="tag">' + esc(PILL_SHAPE_TX[p.shape] || '') + ' · ' + esc(PILL_COLOR_TX[p.color] || '') + '</span></div>' +
+          '<p class="pill-ing">' + esc(p.ing) + ' · ' + esc(p.cls) + '</p>' +
+          '<p class="pill-tags"><span class="pill-chip">각인 <b>' + esc(imp) + '</b></span><span class="pill-chip">' + (p.score ? '분할선 있음' : '분할선 없음') + '</span><span class="pill-chip">' + esc(p.size) + ' mm</span></p>' +
+          '<p class="small muted pill-note">' + esc(p.maker) + ' · ' + esc(p.note) + '</p>' +
+          '<button type="button" class="btn sm ghost pill-copy" data-act="pill-copy" data-text="' + esc(imp) + '" aria-label="' + esc(p.name) + ' 각인 복사">각인 복사</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+  function pillCardHTML() {
+    var f = st.pill;
+    var list = filteredPills();
+    function chips(k, arr, cur) {
+      return '<div class="pill-chips" role="group" aria-label="' + (k === 'color' ? '색상' : k === 'shape' ? '모양' : '분할선') + ' 필터">' + arr.map(function (x) {
+        return '<button type="button" class="pill-chip-btn' + (cur === x[0] ? ' on' : '') + '" data-act="pill-filter" data-k="' + k + '" data-v="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + x[1] + '</button>';
+      }).join('') + '</div>';
+    }
+    var preview = st.pill.photo ? (
+      '<div class="pill-stage-wrap"><div class="pill-stage" id="pill-stage"><img id="pill-photo" src="' + st.pill.photo + '" alt="촬영하거나 업로드한 알약 사진" style="transform:scale(' + st.pill.zoom + ')"></div>' +
+      '<div class="pill-zoom-row"><button type="button" class="icon-btn" data-act="pill-zoom" data-z="out" id="pill-zoom-out" aria-label="축소">−</button>' +
+        '<input id="pill-zoom" type="range" min="1" max="3" step="0.1" value="' + st.pill.zoom + '" aria-label="사진 확대 배율"><span class="pill-zoom-val" id="pill-zoom-val">' + st.pill.zoom.toFixed(1) + '×</span>' +
+        '<button type="button" class="icon-btn" data-act="pill-zoom" data-z="in" id="pill-zoom-in" aria-label="확대">＋</button>' +
+        '<button type="button" class="btn sm ghost" data-act="pill-zoom" data-z="reset" id="pill-zoom-reset">1×</button>' +
+      '</div>' +
+      '<button type="button" class="btn sm ghost pill-remove" data-act="pill-photo-remove" id="pill-photo-remove">사진 지우기</button></div>'
+    ) : (
+      '<div class="pill-preview-empty" id="pill-preview-empty"><span class="pill-preview-ic" aria-hidden="true">💊</span><b>약 사진을 올려 보세요</b><p>사진을 이 창에서 확대(1×~3×)해 보며 색·모양·분할선·각인으로 바로 대조할 수 있어요.</p></div>'
+    );
+    return '<div class="nurse-tool-page" data-tool="pill">' +
+      nurseToolHead('pill', '💊 알약 사진·낱알 식별', '사진 확대 미리보기 · 색상·모양·분할선·각인 즉시 필터 · 공식 낱알검색 연결') +
+      '<section class="card ncard" id="pill-photo-card">' +
+        '<div class="ncard-hd"><h3>📷 약 사진 촬영 · 미리보기</h3><span class="tag">확대 1×~3×</span></div>' +
+        '<div class="pill-photo-row">' +
+          '<label class="btn primary pill-photo-btn" for="pill-photo-input" id="pill-photo-label"><span aria-hidden="true">📷</span> 사진 촬영 / 업로드<input id="pill-photo-input" type="file" accept="image/*" capture="environment" hidden></label>' +
+          '<p class="small muted">카메라로 바로 찍거나 사진첩의 약 사진을 고르세요. 사진은 이 기기에서만 미리 보며 저장·전송되지 않아요.</p>' +
+        '</div>' +
+        '<div class="pill-preview" id="pill-preview">' + preview + '</div>' +
+      '</section>' +
+      '<section class="card ncard" id="pill-filter-card">' +
+        '<div class="ncard-hd"><h3>🔎 낱알 조건으로 찾기</h3><span class="tag" id="pill-count">' + list.length + ' / ' + PILLS.length + '개</span></div>' +
+        '<label class="nfield"><span>각인 · 제품명 · 성분 검색</span><input id="pill-q" type="search" inputmode="search" autocomplete="off" placeholder="예: TYLENOL, 500, 아세트아미노펜, 277" value="' + esc(f.q) + '"></label>' +
+        '<div class="pill-filter-row"><span class="pill-filter-lbl">색상</span>' + chips('color', PILL_COLORS, f.color) + '</div>' +
+        '<div class="pill-filter-row"><span class="pill-filter-lbl">모양</span>' + chips('shape', PILL_SHAPES, f.shape) + '</div>' +
+        '<div class="pill-filter-row"><span class="pill-filter-lbl">분할선</span>' + chips('score', PILL_SCORES, f.score) + '</div>' +
+        '<div class="pill-list" id="pill-list">' + pillListHTML() + '</div>' +
+      '</section>' +
+      '<section class="card ncard" id="pill-links-card">' +
+        '<div class="ncard-hd"><h3>🏥 공식 낱알검색 바로 열기</h3><span class="tag">식약처 · 약학정보원</span></div>' +
+        '<div class="pill-link-row">' +
+          '<a class="btn block pill-link" href="https://nedrug.mfds.go.kr/searchDrug" target="_blank" rel="noopener noreferrer" id="pill-link-mfds"><b>식품의약품안전처 의약품안전나라</b><small>낱알검색 · 의약품등 정보검색 열기 ↗</small></a>' +
+          '<a class="btn block pill-link" href="https://www.health.kr/searchIdentity/search.asp" target="_blank" rel="noopener noreferrer" id="pill-link-healthkr"><b>약학정보원 식별검색</b><small>낱알 식별검색 열기 ↗</small></a>' +
+        '</div>' +
+        '<p class="ncalc-warn">이 목록은 병동 다빈도 경구약의 식약처 낱알식별 공개정보를 정리한 <b>참고용 DB(' + PILLS.length + '개)</b>예요. 같은 모양·색의 다른 약이 많으므로 최종 확인은 약사 또는 위 공식 사이트에서 꼭 확인해 주세요.</p>' +
+      '</section>' +
+    '</div>';
+  }
+  function updatePillListDOM() {
+    var el = document.getElementById('pill-list');
+    if (el) el.innerHTML = pillListHTML();
+    var cnt = document.getElementById('pill-count');
+    if (cnt) cnt.textContent = filteredPills().length + ' / ' + PILLS.length + '개';
+  }
+  function updatePillZoomDOM() {
+    var img = document.getElementById('pill-photo');
+    if (img) img.style.transform = 'scale(' + st.pill.zoom + ')';
+    var sl = document.getElementById('pill-zoom');
+    if (sl) sl.value = String(st.pill.zoom);
+    var vl = document.getElementById('pill-zoom-val');
+    if (vl) vl.textContent = st.pill.zoom.toFixed(1) + '×';
+  }
+
+  /* ════════════════════════ 공통 헤더 / 대시보드 ════════════════════════ */
+  function nurseToolHead(tool, title, sub) {
+    return '<header class="nurse-head nurse-tool-head">' +
+      '<div class="nurse-head-row">' +
+        '<a class="icon-btn back" href="#/nurse" id="nurse-tool-back" aria-label="간호사 실무 대시보드로">←</a>' +
+        '<div class="nurse-head-tx"><span class="nurse-kicker">현직 간호사 실무</span><h1 id="nurse-tool-title">' + title + '</h1></div>' +
+        '<a class="nurse-switch-btn" href="#/" id="nurse-to-student" data-act="mode-to-student">🎓 학생 탭으로 이동 →</a>' +
+      '</div>' +
+      '<p class="nurse-lead">' + sub + '</p>' +
+    '</header>';
+  }
+  function dashHTML() {
+    var shift = readShift(), sbar = readSbar();
+    var nShift = Object.keys(shift.shifts || {}).filter(function (k) { return shift.shifts[k]; }).length;
+    var nSbar = (sbar.patients || []).length;
+    var routineDone = ROUTINE.filter(function (r) { return sbar.routine[r.id]; }).length;
+    var tools = [
+      { id: 'calc', ic: '💉', name: '투약 속도·용량 계산기', desc: '수액 gtt/min · mL/hr, 소아 mg/kg/day, 고위험 약물 mcg/kg/min ↔ mL/hr', chips: ['수액 속도', '소아 용량', '고위험 약물'] },
+      { id: 'shift', ic: '📋', name: '3교대 근무표 & 수당 계산기', desc: 'D/E/N/OFF 달력 입력, 야간·휴일·연장 수당 자동 계산', chips: [nShift ? '기록 ' + nShift + '일' : '근무표 입력', '야간·휴일·연장 수당'] },
+      { id: 'sbar', ic: '📝', name: '인수인계(SBAR) · 병동 루틴', desc: '환자별 S·B·A·R 저장·원클릭 복사, 출근→퇴근 루틴 체크리스트', chips: [nSbar ? 'SBAR ' + nSbar + '명' : 'SBAR 템플릿', '루틴 ' + routineDone + '/' + ROUTINE.length] },
+      { id: 'pill', ic: '💊', name: '알약 사진·낱알 식별', desc: '사진 확대 미리보기, 색상·모양·분할선·각인 즉시 필터, 공식 낱알검색 연결', chips: [PILLS.length + '개 낱알 DB', '사진 확대', '공식 사이트'] }
+    ];
+    return '<div class="page nurse-page" id="nurse-page" data-tool="dash">' +
+      '<header class="nurse-head">' +
+        '<div class="nurse-head-row">' +
+          '<div class="nurse-head-tx"><span class="nurse-kicker">Rnloom for Nurses</span><h1 id="nurse-title">현직 간호사 실무</h1></div>' +
+          '<a class="nurse-switch-btn" href="#/" id="nurse-to-student" data-act="mode-to-student">🎓 학생 탭으로 이동 →</a>' +
+        '</div>' +
+        '<p class="nurse-lead">병동에서 한 손으로 바로 쓰는 계산기 · 근무표 · 인수인계 · 낱알 식별</p>' +
+      '</header>' +
+      '<div class="nurse-tools" role="list" aria-label="간호사 실무 도구">' + tools.map(function (t) {
+        return '<a class="nurse-tool-card" href="#/nurse/' + t.id + '" id="nurse-tool-' + t.id + '" data-tool="' + t.id + '" role="listitem">' +
+          '<span class="ntc-ic" aria-hidden="true">' + t.ic + '</span>' +
+          '<span class="ntc-body"><b class="ntc-name">' + esc(t.name) + '</b><span class="ntc-desc">' + esc(t.desc) + '</span>' +
+            '<span class="ntc-chips">' + t.chips.map(function (c) { return '<span class="ntc-chip">' + esc(c) + '</span>'; }).join('') + '</span></span>' +
+          '<span class="ntc-go" aria-hidden="true">→</span>' +
+        '</a>';
+      }).join('') + '</div>' +
+      '<p class="nurse-note small muted">입력한 근무표·수당 기준·SBAR 메모·루틴 체크는 이 기기에 저장되고 로그인한 계정의 학습 데이터(profiles.study_data)로 자동 동기화돼요. 계산 결과는 참고용이며 투약·수당은 병원 프로토콜과 취업규칙을 확인하세요.</p>' +
+    '</div>';
+  }
+
+  /* ════════════════════════ 공개 API: app.js 연동 ════════════════════════ */
+  function toolHTML(tool) {
+    if (tool === 'calc') return calcCardHTML();
+    if (tool === 'shift') return shiftCardHTML();
+    if (tool === 'sbar') return sbarCardHTMLWrap();
+    if (tool === 'pill') return pillCardHTML();
+    return dashHTML();
+  }
+
+  function afterRender(tool) {
+    if (tool === 'calc') { try { updateCalcDOM(); } catch (e) {} }
+    if (tool === 'pill') {
+      var inp = document.getElementById('pill-photo-input');
+      if (inp) inp.addEventListener('change', onPhotoPick);
+    }
+  }
+
+  function onPhotoPick(e) {
+    var file = e.target && e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast('이미지 파일만 올릴 수 있어요'); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      st.pill.photo = String(fr.result || '');
+      st.pill.zoom = 1;
+      if (window.NS_APP && NS_APP.rerender) NS_APP.rerender(); else { try { window.dispatchEvent(new Event('hashchange')); } catch (err) {} }
+    };
+    fr.readAsDataURL(file);
+  }
+
+  function readStateFromDomFor(tool) {
+    /* select 변경 등으로 전체 재렌더가 필요할 때, 현재 입력값을 st에 반영 */
+    if (tool === 'calc') {
+      var c = st.calc;
+      ['vol', 'dur', 'rate', 'kg', 'dose', 'conc', 'hrAmt', 'hrDil', 'hrWt', 'hrDose', 'hrRate'].forEach(function (k) {
+        var el = document.getElementById('ncalc-' + (k === 'hrAmt' ? 'hramt' : k === 'hrDil' ? 'hrdil' : k === 'hrWt' ? 'hrwt' : k === 'hrDose' ? 'hrdose' : k === 'hrRate' ? 'hrrate' : k));
+        if (el && el.value !== '') c[k] = el.value;
+      });
+    }
+  }
+
+  function onInput(e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return false;
+    if (t.hasAttribute('data-ncalc')) {
+      var k = t.getAttribute('data-ncalc');
+      st.calc[k] = t.value;
+      if (k === 'hrDose') st.calc.hrLast = 'dose';
+      if (k === 'hrRate') st.calc.hrLast = 'rate';
+      var changed = k === 'hrDose' ? 'doseEl' : (k === 'hrRate' ? 'rateEl' : '');
+      updateCalcDOM(changed);
+      return true;
+    }
+    if (t.hasAttribute('data-nshift')) {
+      var sk = t.getAttribute('data-nshift');
+      var o = readShift();
+      var v = parseFloat(t.value); if (!isFinite(v) || v < 0) v = 0;
+      o.wage[sk] = v;
+      saveShift(o);
+      updateShiftSummaryDOM();
+      return true;
+    }
+    if (t.hasAttribute('data-sbar')) {
+      st.sbar[t.getAttribute('data-sbar')] = t.value;
+      return true;
+    }
+    if (t.id === 'pill-q') {
+      st.pill.q = t.value;
+      updatePillListDOM();
+      return true;
+    }
+    if (t.id === 'pill-zoom') {
+      st.pill.zoom = Math.max(1, Math.min(3, parseFloat(t.value) || 1));
+      updatePillZoomDOM();
+      return true;
+    }
+    return false;
+  }
+
+  function onChange(e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return false;
+    if (t.getAttribute('data-ncalc') === 'drug') {
+      var key = t.value;
+      var d = DRUGS[key] || DRUGS.dopamine;
+      st.calc.drug = key;
+      st.calc.hrAmt = String(d.amt); st.calc.hrAmtUnit = d.unit; st.calc.hrDil = String(d.dil);
+      st.calc.hrDose = String((d.lo + d.hi) / 2 > 1 ? Math.round((d.lo + d.hi) / 2) : 0.1);
+      st.calc.hrLast = 'dose';
+      st.calc.hrDose = key === 'heparin' ? '18' : key === 'insulin' ? '0.1' : key === 'norepinephrine' ? '0.1' : key === 'dobutamine' ? '10' : '5';
+      st.calc.hrRate = '';
+      if (window.NS_APP && NS_APP.rerender) NS_APP.rerender();
+      return true;
+    }
+    if (t.getAttribute('data-ncalc') === 'durUnit' || t.getAttribute('data-ncalc') === 'drop' || t.getAttribute('data-ncalc') === 'drop2' || t.getAttribute('data-ncalc') === 'freq') {
+      var ck = t.getAttribute('data-ncalc');
+      st.calc[ck] = t.value;
+      updateCalcDOM();
+      return true;
+    }
+    return false;
+  }
+
+  function findSbar(id) {
+    var data = readSbar();
+    for (var i = 0; i < data.patients.length; i++) if (data.patients[i].id === id) return data.patients[i];
+    return null;
+  }
+
+  function onClick(act, t) {
+    if (!act) return false;
+    var rerender = function () { if (window.NS_APP && NS_APP.rerender) NS_APP.rerender(); };
+    /* ── 근무표 ── */
+    if (act === 'shift-month') {
+      var dir = parseInt(t.getAttribute('data-dir'), 10) || 1;
+      var p = st.shiftMonth.split('-'); var dt = new Date(+p[0], +p[1] - 1 + dir, 1);
+      st.shiftMonth = dt.getFullYear() + '-' + pad2(dt.getMonth() + 1);
+      st.shiftClearArm = '';
+      rerender(); return true;
+    }
+    if (act === 'shift-cycle') {
+      var date = t.getAttribute('data-date');
+      var cur = t.getAttribute('data-shift') || '';
+      var idx = CYCLE.indexOf(cur); if (idx < 0) idx = 0;
+      var next = CYCLE[(idx + 1) % CYCLE.length];
+      var o = readShift();
+      if (next) o.shifts[date] = next; else delete o.shifts[date];
+      saveShift(o);
+      rerender(); return true;
+    }
+    if (act === 'shift-clear') {
+      if (st.shiftClearArm !== st.shiftMonth) { st.shiftClearArm = st.shiftMonth; rerender(); return true; }
+      var o2 = readShift();
+      Object.keys(o2.shifts).forEach(function (k) { if (k.indexOf(st.shiftMonth + '-') === 0) delete o2.shifts[k]; });
+      saveShift(o2); st.shiftClearArm = '';
+      toast(monthLabel(st.shiftMonth) + ' 근무표를 비웠어요');
+      rerender(); return true;
+    }
+    /* ── SBAR · 루틴 ── */
+    if (act === 'routine-toggle') {
+      var rid = t.getAttribute('data-id');
+      var data = readSbar();
+      if (data.routine[rid]) delete data.routine[rid]; else data.routine[rid] = true;
+      saveSbar(data); rerender(); return true;
+    }
+    if (act === 'routine-reset') {
+      var data2 = readSbar();
+      data2.routine = {};
+      saveSbar(data2); toast('병동 루틴 체크를 모두 해제했어요'); rerender(); return true;
+    }
+    if (act === 'sbar-save') {
+      var ed = st.sbar;
+      var name = String(ed.name || '').trim();
+      var msgEl = document.getElementById('sbar-msg');
+      var showErr = function (m) { if (msgEl) { msgEl.textContent = m; msgEl.hidden = false; } };
+      if (!name) { showErr('환자 이름 또는 호칭을 입력해 주세요.'); return true; }
+      if (![ed.s, ed.b, ed.a, ed.r].some(function (x) { return String(x || '').trim(); })) { showErr('S·B·A·R 중 최소 한 항목은 적어 주세요.'); return true; }
+      var data3 = readSbar();
+      var rec;
+      if (ed.editId) {
+        rec = null;
+        for (var i = 0; i < data3.patients.length; i++) if (data3.patients[i].id === ed.editId) rec = data3.patients[i];
+        if (!rec) { rec = { id: ed.editId, at: Date.now() }; data3.patients.push(rec); }
+        rec.upd = Date.now();
+      } else {
+        rec = { id: 'sb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), upd: Date.now() };
+        data3.patients.push(rec);
+      }
+      rec.name = name; rec.room = String(ed.room || '').trim();
+      rec.s = String(ed.s || '').trim(); rec.b = String(ed.b || '').trim(); rec.a = String(ed.a || '').trim(); rec.r = String(ed.r || '').trim();
+      saveSbar(data3);
+      st.sbar = { editId: null, name: '', room: '', s: '', b: '', a: '', r: '' };
+      toast('SBAR 인수인계를 저장했어요');
+      rerender(); return true;
+    }
+    if (act === 'sbar-new') {
+      st.sbar = { editId: null, name: '', room: '', s: '', b: '', a: '', r: '' };
+      rerender(); return true;
+    }
+    if (act === 'sbar-edit') {
+      var rec2 = findSbar(t.getAttribute('data-id'));
+      if (rec2) {
+        st.sbar = { editId: rec2.id, name: rec2.name || '', room: rec2.room || '', s: rec2.s || '', b: rec2.b || '', a: rec2.a || '', r: rec2.r || '' };
+        rerender();
+        var card = document.getElementById('sbar-edit-card');
+        if (card && card.scrollIntoView) try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+      }
+      return true;
+    }
+    if (act === 'sbar-del') {
+      var delId = t.getAttribute('data-id');
+      var data4 = readSbar();
+      data4.patients = data4.patients.filter(function (x) { return x.id !== delId; });
+      saveSbar(data4);
+      if (st.sbar.editId === delId) st.sbar = { editId: null, name: '', room: '', s: '', b: '', a: '', r: '' };
+      toast('SBAR 메모를 삭제했어요');
+      rerender(); return true;
+    }
+    if (act === 'sbar-copy') {
+      var rec3 = findSbar(t.getAttribute('data-id'));
+      if (rec3) copyText(sbarText(rec3), 'SBAR 인수인계를 클립보드에 복사했어요');
+      return true;
+    }
+    /* ── 알약 ── */
+    if (act === 'pill-filter') {
+      var k = t.getAttribute('data-k'), v = t.getAttribute('data-v') || 'all';
+      if (k === 'color' || k === 'shape' || k === 'score') {
+        st.pill[k] = v; rerender();
+      }
+      return true;
+    }
+    if (act === 'pill-zoom') {
+      var z = t.getAttribute('data-z');
+      if (z === 'in') st.pill.zoom = Math.min(3, Math.round((st.pill.zoom + 0.25) * 100) / 100);
+      else if (z === 'out') st.pill.zoom = Math.max(1, Math.round((st.pill.zoom - 0.25) * 100) / 100);
+      else st.pill.zoom = 1;
+      updatePillZoomDOM();
+      return true;
+    }
+    if (act === 'pill-photo-remove') {
+      st.pill.photo = ''; st.pill.zoom = 1;
+      var inp = document.getElementById('pill-photo-input');
+      if (inp) inp.value = '';
+      rerender(); return true;
+    }
+    if (act === 'pill-copy') {
+      copyText(t.getAttribute('data-text') || '', '각인을 클립보드에 복사했어요');
+      return true;
+    }
+    if (act === 'sns-soon') return true; /* app.js 공통 처리 */
+    return false;
+  }
+
+  function info() {
+    var s = shiftSummary(st.shiftMonth);
+    return {
+      tool: (window.NS_APP && NS_APP.route ? NS_APP.route().tool : '') || '',
+      shift: { month: st.shiftMonth, summary: s, raw: readShift() },
+      sbar: { data: readSbar(), draft: Object.assign({}, st.sbar) },
+      pill: { filter: { color: st.pill.color, shape: st.pill.shape, score: st.pill.score, q: st.pill.q }, count: filteredPills().length, total: PILLS.length, hasPhoto: !!st.pill.photo, zoom: st.pill.zoom },
+      calc: Object.assign({}, st.calc),
+      lastCopied: st.lastCopied
+    };
+  }
+
+  window.NS_NURSE = {
+    html: toolHTML, afterRender: afterRender, onInput: onInput, onChange: onChange, onClick: onClick, info: info,
+    PILLS: PILLS, ROUTINE: ROUTINE, DRUGS: DRUGS, HOLIDAYS: HOLIDAYS,
+    copyText: copyText, buildSbarText: sbarText,
+    state: st,
+    _setShiftMonth: function (ym) { st.shiftMonth = ym; },
+    _setPillPhotoForTest: function (dataUrl) { st.pill.photo = dataUrl || ''; st.pill.zoom = 1; }
+  };
+})();

@@ -7,7 +7,7 @@
    ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요. */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-2026-12-19-01';
+var SW_VERSION = 'rnloom-pwa-v1.0.0-2026-12-19';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;
@@ -23,7 +23,7 @@ var APP_SHELL = [
   './osce-data.js', './osce-extra-data.js', './lpn-data.js', './rn-data.js',
   './qa-deep-lpn.js', './qa-deep-rn.js', './qa-deep-data.js', './schools-data.js',
   './illustrations.js', './gfx-deep-data.js', './audio-map.js', './profanity.js',
-  './ad-slot.js', './theme.js', './pwa.js', './auth.js', './community.js', './app.js',
+  './ad-slot.js', './theme.js', './pwa.js', './brand-links.js', './site-footer.js', './auth.js', './community.js', './nurse.js', './app.js',
   './assets/logo-64.png', './assets/logo-192.png', './assets/logo-512.png',
   './assets/logo-maskable-192.png', './assets/logo-maskable-512.png',
   './assets/favicon.png', './assets/favicon-32.png',

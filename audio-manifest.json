@@ -1,0 +1,4186 @@
+{
+ "version": 1,
+ "name": "Rnloom patient-guidance audio",
+ "generated": "2026-12-19",
+ "voice": "ko-kr-storyteller-9",
+ "language": "ko-KR",
+ "format": {
+  "codec": "mp3",
+  "channels": 1,
+  "sampleRate": 24000,
+  "bitrate": "48k",
+  "loudness": "mean ≈ -20 dB, peak ≤ -1 dB"
+ },
+ "source": "apps/nursing-skills/scripts-data.js",
+ "sourceLines": 220,
+ "uniqueLines": 207,
+ "totalSeconds": 1394.9,
+ "totalBytes": 8384004,
+ "notes": "중복 멘트는 한 파일로 공유합니다. 텍스트의 ○○/OOO 자리표시자는 오디오에서만 자연스러운 예시 값으로 읽었으며(spoken 필드 참고), 원문(text)은 그대로 유지했습니다.",
+ "map": {
+  "안녕하세요. 저는 담당 간호사 OOO입니다. 지금부터 활력징후를 측정해 드리겠습니다.": "assets/audio/ed18afd9e9.mp3",
+  "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 잠시 입원팔찌와 환자리스트 대조하겠습니다. 성함과 등록번호 확인했습니다.": "assets/audio/38caa990b5.mp3",
+  "체온, 맥박, 호흡, 혈압을 측정하러 왔습니다. 겨드랑이에 체온계를 끼워 체온을 재고, 손목에서 맥박과 호흡을 잰 뒤 혈압을 측정하겠습니다. 잠시 협조해 주세요.": "assets/audio/4f6d466a94.mp3",
+  "체온계가 삐 소리가 날 때까지 겨드랑이 중앙에 꼭 끼고 계셔야 합니다. 움직이지 마시고 잠시만 유지해 주세요.": "assets/audio/4d461b040d.mp3",
+  "팔을 편하게 놓으시고, 맥박 재기 위해 이불을 조금 내리겠습니다.": "assets/audio/1583786c80.mp3",
+  "맥박을 재겠습니다. 손목에 손을 대고 있으니 그대로 계세요.": "assets/audio/247d428fc7.mp3",
+  "팔을 심장과 같은 높이로 올려놓겠습니다. 커프를 감을 때 조금 조일 수 있어요.": "assets/audio/faf616a884.mp3",
+  "혈압을 재는 동안 말씀하지 마시고 편하게 계세요.": "assets/audio/80f66fc735.mp3",
+  "혈압 다 쟀습니다. 이제 커프를 풀어 드릴게요.": "assets/audio/3a5d57c7f9.mp3",
+  "체온 ○○도, 맥박 ○○회, 호흡 ○○회, 혈압 ○○○에 ○○으로 측정됐습니다. 안정 범위예요.": "assets/audio/32f15991b8.mp3",
+  "측정한 활력징후는 간호기록지에 기록하겠습니다. 편히 쉬시고 필요하시면 호출벨을 눌러 주세요.": "assets/audio/eade31a169.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 약 드실 시간이라 투약하러 왔습니다.": "assets/audio/c30d32d5e1.mp3",
+  "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 입원팔찌와 투약카드를 대조하겠습니다. ○○○ 님 맞으시죠?": "assets/audio/a83b31d119.mp3",
+  "오늘 드실 약은 ○○ 효과를 위한 ○○약입니다. 부작용으로 ○○이 있을 수 있으니 궁금한 점 있으시면 말씀해 주세요.": "assets/audio/ace695122b.mp3",
+  "사레가 들리지 않게 상체를 올려 앉은 자세로 약을 드시겠습니다. 편하게 앉아 주세요.": "assets/audio/c7b5cc1b4e.mp3",
+  "흘리지 않도록 휴지 준비해 드렸습니다.": "assets/audio/ef7d034b04.mp3",
+  "삼키기 전에 침을 한 번 삼켜보시거나 물을 한 모금 마셔보세요. 삼키는 데 불편함 없으신가요?": "assets/audio/3d46bc2797.mp3",
+  "약은 한꺼번에 삼키지 마시고 한 번에 한 알씩 드세요. 알약을 다 드신 뒤에 물약을 드시면 됩니다.": "assets/audio/c69f59b543.mp3",
+  "다 삼키실 때까지 옆에 있겠습니다. 다 드셨으면 입을 벌려 주세요. 네, 잘 드셨어요.": "assets/audio/cac5dbcdea.mp3",
+  "불편하신 곳 없으신가요? 편한 자세로 앉아 계세요.": "assets/audio/d3d96cb1e4.mp3",
+  "투약한 내용과 드신 후 반응은 기록에 남기겠습니다. 몸이 이상하거나 불편하면 바로 말씀해 주세요.": "assets/audio/d160fb9d92.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 주사 맞으실 시간이라 왔습니다.": "assets/audio/b4dd40c41b.mp3",
+  "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 입원팔찌와 투약카드를 대조하겠습니다.": "assets/audio/d215fbe301.mp3",
+  "○○ 효과를 위해 근육주사를 놓을 예정입니다. 맞은 부위가 잠시 뻐근할 수 있어요. 예전에 주사나 약물로 알레르기 있으셨어요?": "assets/audio/e93315bfba.mp3",
+  "주사 놓을 동안 사생활 보호를 위해 커튼 치겠습니다.": "assets/audio/e790754acc.mp3",
+  "편안한 자세로 누워 주세요. 주사 맞을 부위를 노출하겠습니다.": "assets/audio/1552194aa5.mp3",
+  "소독솜으로 소독하겠습니다. 조금 차가울 수 있어요.": "assets/audio/3ccfd7639d.mp3",
+  "주사 놓겠습니다. 깊게 숨 들이쉬고 힘 빼고 계세요.": "assets/audio/32e2b8777a.mp3",
+  "주사 다 들어갔습니다. 소독솜으로 눌러드릴게요. 문지르지 마세요.": "assets/audio/fb7b3e77d9.mp3",
+  "이제 환의 정리해 드리겠습니다. 편하시죠?": "assets/audio/3fe2dd8fdc.mp3",
+  "주사약은 ○○ 효과를 위해 들어갔고, 주사 부위가 붓거나 아프면 바로 알려 주세요.": "assets/audio/3f79d5957e.mp3",
+  "투약 기록 남기겠습니다. 편히 쉬세요.": "assets/audio/554cc44b5f.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 혈당 측정하고 인슐린 주사 놓으러 왔습니다.": "assets/audio/5e58d4b565.mp3",
+  "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 입원팔찌와 처방지를 대조하겠습니다.": "assets/audio/568d9ecc66.mp3",
+  "식전 혈당을 재겠습니다. 손끝을 채혈기로 아주 짧게 찌를 거고, 혈당에 따라 인슐린 주사는 배나 허벅지 피부 밑에 놓겠습니다.": "assets/audio/3fde71c324.mp3",
+  "채혈할 손가락을 소독하겠습니다. 차가울 수 있어요.": "assets/audio/929417ca46.mp3",
+  "채혈기 놓을게요. 따끔한 느낌이 잠깐 들 수 있습니다.": "assets/audio/3bc9058952.mp3",
+  "소독솜으로 눌러드릴게요. 출혈이 멈추면 마무리하겠습니다.": "assets/audio/57f4db7051.mp3",
+  "식전 혈당 ○○ mg/dL 나왔습니다. 처방에 따라 인슐린 ○단위 투여하겠습니다.": "assets/audio/c236382441.mp3",
+  "인슐린 주사 놓기 전에 성함 한 번 더 확인하겠습니다. ○○○ 님 맞으시죠?": "assets/audio/b305132c20.mp3",
+  "혈당을 낮춰 주는 인슐린을 배에 놓겠습니다. 주사 부위가 아프거나 어지럽고 식은땀이 나면 바로 말씀해 주세요.": "assets/audio/d6f5ad0651.mp3",
+  "주사 부위를 정하겠습니다. 전에 놓았던 곳과 다른 쪽에 놓을게요. 편한 자세 취해 주세요.": "assets/audio/0beec28ca4.mp3",
+  "소독하겠습니다. 조금 차가울 수 있어요.": "assets/audio/8873e92bb7.mp3",
+  "주사 놓겠습니다. 잠깐 따끔할 수 있어요.": "assets/audio/225b9b6dae.mp3",
+  "주사 다 들어갔습니다. 소독솜으로 눌러드리되 문지르지는 않을게요.": "assets/audio/d4f602c362.mp3",
+  "혈당 측정 결과와 인슐린 투여량을 기록하겠습니다. 어지럽거나 식은땀이 나면 바로 알려 주세요.": "assets/audio/12178b58b7.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 피내주사 놓으러 왔습니다.": "assets/audio/bba705d412.mp3",
+  "전완 안쪽 피부에 피내주사를 놓겠습니다. 주사 맞은 자리에 작은 물집이 생기고 조금 따끔할 수 있어요. 15분 뒤에 결과를 확인할게요.": "assets/audio/9d6c77bc78.mp3",
+  "팔 안쪽에 놓을 거라 전완 부위를 보겠습니다. 이전에 주사 맞은 자리나 피부 이상 있는 곳 있으세요?": "assets/audio/666fa4a5c7.mp3",
+  "팔을 침대나 탁자 위에 올리고 바로 펴 주세요. 힘 빼고 계세요.": "assets/audio/f5612d7e4a.mp3",
+  "소독하겠습니다. 조금 차가워요. 소독약이 마를 때까지 잠시 기다릴게요.": "assets/audio/f69b47ebb9.mp3",
+  "주사 놓겠습니다. 아주 얕게 들어가니 손 움직이지 말아 주세요.": "assets/audio/40b84897fd.mp3",
+  "약물 넣고 있습니다. 작은 물집이 생기면 정상이에요. 많이 아프시면 말씀해 주세요.": "assets/audio/4e107edfcc.mp3",
+  "물집 둘레를 볼펜으로 표시하고 주사약명과 시간을 적어 둘게요. 이 부위는 문지르지 마세요.": "assets/audio/46fb0f724f.mp3",
+  "15분 지났습니다. 주사 부위를 볼게요. 가렵거나 붓거나 불편한 곳 있으세요? 발진 없이 정상 반응입니다.": "assets/audio/cdcb281eb9.mp3",
+  "피부 반응 결과를 양성·음성으로 기록하겠습니다. 발진이나 가려움이 생기면 바로 알려 주세요.": "assets/audio/b4efd4573c.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 수액 주입하러 왔습니다.": "assets/audio/5377e7dfee.mp3",
+  "수액을 맞을 시간입니다. ○○ 수액을 일정한 속도로 넣어 드리겠습니다. 주사 놓은 부위가 붓거나 아프거나 불편하면 바로 말씀해 주세요.": "assets/audio/81e5703805.mp3",
+  "팔은 편하게 두고 심장보다 조금 낮게 해 주세요. 주사 놓을 부위 확인하겠습니다.": "assets/audio/a2793a3972.mp3",
+  "지혈대를 잠깐 묶겠습니다. 주먹을 쥐었다가 펴 주세요.": "assets/audio/d03f194eed.mp3",
+  "소독하겠습니다. 차가울 수 있어요.": "assets/audio/8740d5e5f7.mp3",
+  "카테터를 넣겠습니다. 따끔할 수 있으니 손 움직이지 마세요.": "assets/audio/30e3293bd4.mp3",
+  "수액이 잘 들어가는지 보고 있습니다. 부종이나 통증은 없으신가요?": "assets/audio/6e227edaa3.mp3",
+  "처방에 맞춰 수액 속도를 조절하겠습니다. 다 들어갈 때까지 시간이 조금 걸려요.": "assets/audio/1b6698a77f.mp3",
+  "주사 부위 고정 다 했습니다. 편하게 계세요. 붓거나 아프면 호출벨을 눌러 주세요.": "assets/audio/2f00037e81.mp3",
+  "수액 주입 시작 시간과 속도를 기록하겠습니다. 수액이 거의 다 떨어질 때쯤 다시 올게요.": "assets/audio/11b9fc1a60.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 수혈 진행하겠습니다.": "assets/audio/9f88adec22.mp3",
+  "성함이 어떻게 되세요? 생년월일과 혈액형도 말씀해 주세요. 입원팔찌와 처방지를 대조하겠습니다. 준비한 혈액과 혈액형이 같습니다.": "assets/audio/feb8e0f1df.mp3",
+  "빈혈을 교정하기 위해 수혈을 받으실 차례입니다. 전에 수혈 받으신 적 있으세요? 부작용은 없으셨어요? 수혈 중에 가려움이나 발열, 오한, 오심이 생기면 바로 알려 주셔야 합니다.": "assets/audio/f1319816a4.mp3",
+  "수혈 전에 체온, 맥박, 혈압을 재겠습니다. 피부가 가렵거나 불편한 곳 있으세요?": "assets/audio/7bd34ba920.mp3",
+  "수혈 시작하겠습니다. 팔이 붓거나 아프지 않으신지 확인할게요.": "assets/audio/fe92b2160b.mp3",
+  "처음 15분은 부작용 확인을 위해 천천히 들어갑니다. 참고 계세요.": "assets/audio/dd993774ac.mp3",
+  "주사 부위가 붓거나 아프면, 혈액이 잘 안 들어가는 느낌이 들거나, 오심·구토·가려움·발적·발열·오한이 생기면 바로 말씀해 주세요. 수혈 후 15분에 활력징후를 다시 재겠습니다.": "assets/audio/6a54f22e82.mp3",
+  "수혈 시작 시간, 혈액제제, 활력징후를 기록하겠습니다. 조금이라도 불편하시면 바로 호출벨을 눌러 주세요.": "assets/audio/6f5a5454ba.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 위관영양 하러 왔습니다.": "assets/audio/2445b0a662.mp3",
+  "코로 들어간 위관으로 영양액을 넣어 드리겠습니다. 관이 위 안에 잘 있는지 확인한 뒤 천천히 넣어 드릴게요. 넣는 동안 불편하거나 토할 것 같으면 손을 들어 주세요.": "assets/audio/d8413cea27.mp3",
+  "사레가 들리지 않게 상체를 30~45도 올리고 앉아 계시겠습니다. 도와드릴게요.": "assets/audio/dea909e46b.mp3",
+  "위 내용물을 확인할게요. 배가 많이 부르거나 아프진 않으시죠?": "assets/audio/6485f6df2c.mp3",
+  "영양액이 들어가고 있습니다. 배가 부르거나 불편하면 말씀해 주세요.": "assets/audio/69d217b8bd.mp3",
+  "토하지 않도록 지금 자세로 30분 이상 앉아 계셔야 합니다. 시간이 되면 알려 드릴게요.": "assets/audio/a3613f6c51.mp3",
+  "주입한 양과 대상자 반응을 기록하겠습니다. 많이 불편하시면 호출벨을 눌러 주세요.": "assets/audio/a46f64c970.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 단순도뇨 시행하겠습니다.": "assets/audio/628331cb96.mp3",
+  "소변을 빼내기 위해 가는 관을 잠깐 넣었다 빼는 도뇨를 할 예정입니다. 관이 들어갈 때 조금 불편할 수 있지만 금방 끝나요. 소변 볼 때 통증이나 불편한 점 있으세요?": "assets/audio/405f43c2af.mp3",
+  "사생활 보호를 위해 커튼 치겠습니다. 똑바로 누워 주세요.": "assets/audio/fe7eec1ef0.mp3",
+  "무릎을 굽히고 다리는 조금 벌려 주세요. 편한 자세를 도와드릴게요.": "assets/audio/769e35f1b3.mp3",
+  "관을 넣는 동안 다리 움직이지 말아 주세요.": "assets/audio/ed5eb51577.mp3",
+  "소독솜으로 닦을 때 찬 느낌이 있을 수 있어요.": "assets/audio/c43eab7b89.mp3",
+  "이제 관을 넣겠습니다. 힘 빼고 숨을 천천히 내쉬어 주세요. 시원하고 조금 따끔할 수 있어요.": "assets/audio/16b893dcc5.mp3",
+  "소변이 나오고 있습니다. 조금만 더 참아 주세요.": "assets/audio/32219deaee.mp3",
+  "다 됐습니다. 관을 빼 드릴게요. 잠깐 불편할 수 있어요.": "assets/audio/59eefba700.mp3",
+  "이제 편하게 계세요. 소변 양 측정하겠습니다.": "assets/audio/f647d20cd6.mp3",
+  "소변 볼 때 통증이나 작열감이 있으면 꼭 알려 주세요. 기록 남기겠습니다.": "assets/audio/290ca2e471.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 유치도뇨 시행하겠습니다.": "assets/audio/c5fd1442e7.mp3",
+  "소변을 계속 빼내기 위해 풍선이 달린 관을 방광에 넣어 고정할 예정입니다. 관이 들어갈 때 불편할 수 있지만 잠깐이고, 소변주머니는 침대 옆에 달아 드립니다. 소변 볼 때 불편하신 점 있으세요?": "assets/audio/db139241d6.mp3",
+  "이제 관을 넣겠습니다. 힘 빼고 숨을 천천히 내쉬어 주세요.": "assets/audio/7ec1663707.mp3",
+  "관이 잘 고정됐는지 조금 당겨 볼게요. 많이 아프시면 말씀해 주세요.": "assets/audio/321d8127a3.mp3",
+  "지금 체위는 편하신가요? 소변주머니는 침대 아래에 고정했고 바닥에 닿지 않게 관리하겠습니다. 소변주머니를 몸보다 높게 올리시면 역류할 수 있으니 올리지 마시고, 걸으실 때는 허벅지 아래로 고정해 주세요. 관이 빠지거나 소변이 안 나오면 바로 알려 주세요.": "assets/audio/c4541d1a9f.mp3",
+  "도뇨관 크기와 소변 양·색깔을 기록하겠습니다. 불편하시면 호출벨을 눌러 주세요.": "assets/audio/2a65dcc4e4.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 관장하러 왔습니다.": "assets/audio/81f81d3a87.mp3",
+  "변비를 풀기 위해 항문으로 관장액을 넣어 드릴 예정입니다. 관이 들어갈 때 불편할 수 있고, 넣고 나면 배가 뭉근해질 수 있어요.": "assets/audio/6dfc5bfa41.mp3",
+  "사생활 보호를 위해 커튼 치겠습니다.": "assets/audio/0ac7089170.mp3",
+  "옆으로 돌아누워 무릎을 굽혀 주세요. 체위를 도와드릴게요.": "assets/audio/cc0ecbba11.mp3",
+  "항문 쪽 힘을 빼고 긴장을 푸세요.": "assets/audio/616d8cdbac.mp3",
+  "관을 넣겠습니다. 숨을 천천히 내쉬세요.": "assets/audio/b3ba2aaf83.mp3",
+  "관장액이 들어가고 있습니다. 배가 꽉 차는 느낌이 들 수 있어요.": "assets/audio/6e77f16388.mp3",
+  "주입하는 동안 불편함이 있을 수 있고, 주입 후 뭉근한 느낌은 정상입니다. 너무 아프시면 말씀해 주세요.": "assets/audio/34b3f15245.mp3",
+  "다 넣었습니다. 화장실에 가실 때까지 10~15분 정도 참아 주세요. 참기 힘들면 바로 알려 주세요.": "assets/audio/208b375d29.mp3",
+  "대변을 보신 후 양과 양상을 알려 주시면 기록에 남기겠습니다.": "assets/audio/56e0a81dd1.mp3",
+  "관장 결과와 대상자 반응을 기록하겠습니다. 어지럽거나 아프시면 바로 말씀해 주세요.": "assets/audio/b386b209af.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 수술 전 간호하러 왔습니다.": "assets/audio/984d29027b.mp3",
+  "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 입원팔찌와 환자리스트를 대조하겠습니다.": "assets/audio/19fbd00903.mp3",
+  "수술 동의서는 작성하셨어요? 수술에 대해 어떤 시술인지, 어디를 수술하는지 알고 계세요?": "assets/audio/e3568e4393.mp3",
+  "수술 때문에 걱정되고 불안하시죠? 궁금하신 점 있으면 편하게 말씀해 주세요.": "assets/audio/f9aa39ddcf.mp3",
+  "수술 후 폐렴을 예방하기 위해 심호흡과 기침을 연습하겠습니다. 지금부터 설명해 드릴 테니 같이 해 보실게요.": "assets/audio/3bf8646e81.mp3",
+  "최대한 숨을 내쉬고, 호스를 입에 문 다음 최대한 깊게 숨을 들이마셔서 지표가 기준선에 3~5초 유지되도록 해 주세요.": "assets/audio/3ec120b02a.mp3",
+  "한 번 해 보실게요. 어렵지 않으시죠?": "assets/audio/75fcb89293.mp3",
+  "수술 후에는 5~10회씩, 한 번 불고 나면 잠깐 쉬어 주세요. 1시간에 10분 정도 사용하시면 됩니다. 너무 많이 하시면 어지러울 수 있어요.": "assets/audio/804a1d070b.mp3",
+  "수술 부위 감염을 예방하기 위해 제모제로 털을 정리하겠습니다. 먼저 손목 안쪽에 발라서 알레르기 반응이 없는지 확인할게요.": "assets/audio/ac93e65360.mp3",
+  "손목 안쪽에 제모제를 발라 보겠습니다. 가렵거나 따끔거리면 말씀해 주세요.": "assets/audio/5a8b12a906.mp3",
+  "발진이 없으시네요. 누워서 배를 노출해 주세요.": "assets/audio/eeb4f3c678.mp3",
+  "제모제를 바르고 있겠습니다. 절대 문지르지 마시고 정해진 시간이 지나면 닦아 드릴게요.": "assets/audio/e58316dfdb.mp3",
+  "제모가 다 됐습니다. 이제 샤워하실 수 있어요.": "assets/audio/a6b7d1394e.mp3",
+  "수술 전날 밤 ○시부터는 물을 포함해 아무것도 드시면 안 됩니다. 금식 꼭 지켜 주세요.": "assets/audio/bdc02efaa4.mp3",
+  "수술실 가실 때는 의치, 보청기, 안경, 콘택트렌즈, 반지·목걸이, 속옷, 화장, 매니큐어는 모두 제거해 주세요. 흔들리는 치아가 있으면 알려 주시고, 가시기 전에 화장실에 다녀오세요.": "assets/audio/06875ec4f2.mp3",
+  "귀중품은 병원 보관함에 잠가 두시거나 가족께 맡겨 주세요.": "assets/audio/c8a26f91a9.mp3",
+  "오늘 교육한 내용과 피부 준비한 부위를 기록하겠습니다. 궁금한 점 있으시면 언제든 말씀해 주세요.": "assets/audio/a6aa0f7996.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 수술 후 간호하러 왔습니다.": "assets/audio/2fa762719d.mp3",
+  "통증 조절에 사용하시는 IV PCA에 대해 설명해 드리겠습니다. 통증이 있으실 때 버튼을 누르면 정해진 양의 진통제가 들어갑니다.": "assets/audio/6c6a9d9476.mp3",
+  "PCA 연결 부위가 붓거나 빨갛거나 아픈 곳 있으세요?": "assets/audio/c3f14e0a13.mp3",
+  "버튼을 누르면 정해진 용량이 들어가고, 한 번 들어가면 10~15분 동안은 다시 눌러도 약이 들어가지 않습니다. 필요할 때만 눌러 주세요.": "assets/audio/55094d1607.mp3",
+  "오심, 구토, 어지러움 같은 부작용이 있을 수 있어요. 불편하시면 바로 알려 주세요.": "assets/audio/917e55c655.mp3",
+  "수술 부위에 고인 피와 분비물을 빼기 위해 배액관을 달아 두었습니다. 지금부터 배액 양을 확인하고 비워 드리겠습니다.": "assets/audio/327b7ec100.mp3",
+  "배액관이 꺾이거나 막히지 않았는지 확인하겠습니다. 움직이실 때 관을 당기지 않게 조심해 주세요.": "assets/audio/5b7b95baab.mp3",
+  "배액관이 들어간 부위가 부어 있거나 아프진 않으시죠?": "assets/audio/903a587d6a.mp3",
+  "배액 양과 색깔, 삽입 부위 상태를 기록하겠습니다. PCA 버튼이 불편하거나 배액관이 빠질 것 같으면 바로 말씀해 주세요.": "assets/audio/6a63623d81.mp3",
+  "안녕하세요. ○○병동 담당 간호사 OOO입니다. 입원하신 것을 환영합니다.": "assets/audio/dcd4ca7e3c.mp3",
+  "성함과 등록번호가 어떻게 되세요? 확인했습니다.": "assets/audio/ca10b6af5d.mp3",
+  "환의 준비해 왔습니다. 편하게 갈아입어 주세요.": "assets/audio/169c95a1c1.mp3",
+  "키와 체중을 재겠습니다. 키 ○○○cm, 체중 ○○kg입니다.": "assets/audio/20f07ba912.mp3",
+  "입원팔찌를 부착하고 혈압, 체온 같은 활력징후를 재겠습니다.": "assets/audio/f80158f080.mp3",
+  "입원 간호정보조사지 작성하겠습니다. 몇 가지 여쭤볼게요.": "assets/audio/4e8897bcca.mp3",
+  "지금 통증 있으신가요? 있으시면 0점에서 10점 중 어느 정도인지 말씀해 주세요.": "assets/audio/8f1f6629b3.mp3",
+  "낙상 위험도 확인하겠습니다. 최근에 넘어지신 적 있으세요? 어지럽거나 걸을 때 힘드신 부분 있으시죠?": "assets/audio/10bb347f90.mp3",
+  "낙상 예방을 위해 침대 난간을 올리고 침대 바퀴를 고정하겠습니다. 일어나실 때는 호출벨로 먼저 불러 주세요. 바닥에 물기가 있으면 미끄러울 수 있으니 조심해 주세요.": "assets/audio/c1c15ad74e.mp3",
+  "입원생활 안내문 드리겠습니다. 식사 시간, 면회 시간, 회진 시간, 호출벨 사용법, 병실 전화 사용법이 적혀 있으니 한 번 읽어 보세요. 화장실 위치와 호출벨은 여기 있습니다.": "assets/audio/cfde299c50.mp3",
+  "물컵이나 세면도구 같은 준비물은 가족분께 가져다 달라고 하시면 됩니다.": "assets/audio/55eff0636b.mp3",
+  "입원하시고 불안하시거나 걱정되는 점 있으세요? 괜찮으시면 편히 쉬세요.": "assets/audio/78f441b175.mp3",
+  "오늘 사정한 내용과 안내드린 내용을 기록하겠습니다. 필요하실 때 호출벨을 눌러 주세요.": "assets/audio/313995c7fe.mp3",
+  "보조자 선생님, 멸균가운과 장갑 준비되면 앞쪽에서 도와주세요.": "assets/audio/5329b2ff50.mp3",
+  "가운 멸균포를 몸에서 먼 바깥쪽부터 차례대로 펼치겠습니다.": "assets/audio/b072b0398b.mp3",
+  "모자로 머리카락이 다 덮이는지 확인합니다.": "assets/audio/568c2e2dfa.mp3",
+  "외과적 손위생 실시하겠습니다. 보조자 선생님, 멸균 타올 준비 부탁드립니다.": "assets/audio/4973f9db56.mp3",
+  "보조자 선생님, 등 쪽 가운 끈 묶어 주세요.": "assets/audio/910d893118.mp3",
+  "허리끈도 양쪽 끝 잡아 주세요.": "assets/audio/0e75aa22e6.mp3",
+  "폐쇄법으로 멸균장갑 착용하겠습니다.": "assets/audio/110e0ee9e1.mp3",
+  "이제 오염가운과 보호 장구를 벗겠습니다. 장갑부터 벗겠습니다.": "assets/audio/4b34d432bf.mp3",
+  "가운은 격리의료 폐기물 전용용기에 버리겠습니다.": "assets/audio/8b17b11535.mp3",
+  "손소독제로 손위생 실시하고, 방 밖으로 나가서 물과 비누로 손위생 다시 하겠습니다.": "assets/audio/191b1094ec.mp3",
+  "폐기물은 종류별로 전용용기에 분리 배출했습니다.": "assets/audio/5f8dd16ab1.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 산소포화도와 심전도 모니터 측정하러 왔습니다.": "assets/audio/2626079cf0.mp3",
+  "혈중 산소포화도를 재기 위해 손가락에 센서를 끼우겠습니다. 손톱 상태를 확인하고 매니큐어가 있으면 지울게요.": "assets/audio/efb8be95f3.mp3",
+  "센서를 손가락에 끼우겠습니다. 조금 차가울 수 있어요.": "assets/audio/d765ba46d9.mp3",
+  "측정하는 동안 팔을 많이 움직이지 마시고, 강한 빛이 센서에 비치지 않게 해 주세요. 손가락이 아프거나 땀이 차면 말씀해 주세요.": "assets/audio/df4a629485.mp3",
+  "경고음을 설정할게요. 소리가 울리면 간호사에게 알려 주세요.": "assets/audio/1680f47c4b.mp3",
+  "이제 심전도 모니터를 붙이겠습니다. 가슴에 전극 세 개를 붙이고 심장 리듬을 볼게요. 가슴을 노출하겠습니다.": "assets/audio/51a0bcb375.mp3",
+  "전극을 붙이겠습니다. 차갑고 살짝 끈적할 수 있어요.": "assets/audio/4f31cd1dac.mp3",
+  "심전도가 잘 나오고 있습니다. 불편하신 곳 없으시죠?": "assets/audio/1f517aa703.mp3",
+  "경고음이 울리면 간호사가 바로 확인할게요. 너무 놀라지 않으셔도 됩니다.": "assets/audio/a3e28de857.mp3",
+  "산소포화도 ○○%, 심박동수 ○○회, 심전도 결과를 기록하겠습니다. 불편하시면 알려 주세요.": "assets/audio/64294ea903.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 산소요법 시행하겠습니다.": "assets/audio/84b6ffaa04.mp3",
+  "산소가 부족해서 코에 끼우는 관으로 산소를 드리겠습니다. 코에 살짝 닿고 조금 건조할 수 있지만 괜찮아요.": "assets/audio/b460025929.mp3",
+  "숨쉬기 편하시게 상체를 올려 앉아 주세요.": "assets/audio/e4270cce30.mp3",
+  "코가 막힌 곳은 없으신지 확인하겠습니다. 숨을 편하게 들이쉬어 보세요.": "assets/audio/2359d3c46f.mp3",
+  "코에 관을 끼우고 귀에 걸어 드리겠습니다. 조금 불편할 수 있어요.": "assets/audio/e143cc7438.mp3",
+  "가능하면 입을 다물고 코로 숨을 쉬어 주세요.": "assets/audio/903205a9c1.mp3",
+  "산소는 불 가까이에 있으면 위험하니 금연하시고 화기 주의해 주세요. 코나 귀에 피부가 빨갛거나 아프면 말씀해 주세요.": "assets/audio/2d358fe853.mp3",
+  "산소 시작 시간과 양, 호흡 상태를 기록하겠습니다. 숨이 더 차거나 불편하면 바로 알려 주세요.": "assets/audio/4d8d3c8f50.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 기관 내 흡인 시행하겠습니다.": "assets/audio/dd774875f2.mp3",
+  "성함과 생년월일, 등록번호를 확인하겠습니다. 입원팔찌와 환자리스트를 대조합니다.": "assets/audio/3c01bc32dc.mp3",
+  "기도에 고인 가래를 빼내기 위해 흡인하겠습니다. 관을 넣는 동안 기침이 날 수 있고, 금방 끝나니 잠시만 참아 주세요.": "assets/audio/962293b715.mp3",
+  "숨쉬기 편하게 상체를 올려 드리겠습니다.": "assets/audio/6e1a613194.mp3",
+  "흡인 전에 산소를 조금 더 드리고 시작할게요.": "assets/audio/b2f5517edf.mp3",
+  "이제 관을 넣겠습니다. 힘 빼고 계세요.": "assets/audio/f7547005fb.mp3",
+  "가래를 빼고 있습니다. 10~15초 안에 끝납니다.": "assets/audio/af233a5a65.mp3",
+  "가래가 남았는지 확인하고, 다시 하기 전에 20~30초 숨 돌릴 시간을 드릴게요.": "assets/audio/a4cbd8928c.mp3",
+  "흡인한 시간과 가래 양상, 호흡 상태를 기록하겠습니다.": "assets/audio/499e3209c1.mp3",
+  "안녕하세요. 담당 간호사 OOO입니다. 기관절개관 관리하러 왔습니다.": "assets/audio/971d428121.mp3",
+  "기관절개관 관리하겠습니다. 안쪽 관을 빼서 깨끗이 닦은 뒤 다시 끼우고, 주변 피부도 소독하고 드레싱해 드릴게요. 관을 빼는 동안 기침이 나거나 답답할 수 있지만 금방 끝납니다.": "assets/audio/b0ac87860f.mp3",
+  "편하게 누워 계세요. 가슴 위에 방수포를 깔게요.": "assets/audio/e26c908a0a.mp3",
+  "흡인으로 가래를 먼저 빼내겠습니다. 조금 불편하실 수 있어요.": "assets/audio/5ba8314265.mp3",
+  "안쪽 관을 뺄게요. 기침이 나올 수 있으니 힘을 빼세요.": "assets/audio/99cdc5a41e.mp3",
+  "깨끗한 안쪽 관을 다시 끼우겠습니다. 숨을 편하게 쉬세요.": "assets/audio/741a199fd6.mp3",
+  "절개 부위를 소독하겠습니다. 조금 따끔할 수 있어요.": "assets/audio/599cff408d.mp3",
+  "고정 끈을 새것으로 바꿔 드리겠습니다. 너무 조이거나 헐겁지 않게 맞춰 드릴게요.": "assets/audio/6faa8e70ec.mp3",
+  "절개 부위 상태와 분비물 양, 호흡 양상을 기록하겠습니다. 가래가 많아지거나 숨이 차면 바로 알려 주세요.": "assets/audio/a16a4e81ff.mp3",
+  "환자분, 환자분, 괜찮으세요? 어깨를 흔들며 의식을 확인합니다.": "assets/audio/6d1c002558.mp3",
+  "도와주세요! 이분 의식이 없어요. 선생님은 119에 신고해 주시고, 선생님은 자동 제세동기를 가져와 주세요.": "assets/audio/591db66f2b.mp3",
+  "경동맥 맥박과 호흡을 10초 이내로 확인합니다. 맥박 없고 호흡 없습니다. 심폐소생술 시작하겠습니다.": "assets/audio/274cd162a2.mp3",
+  "흉골 하부 1/2 지점 확인했습니다. 손꿈치를 대고 깍지를 낍니다.": "assets/audio/ca3a295eb9.mp3",
+  "하나, 둘, 셋 … 서른! 분당 100~120회 속도로 30회 압박합니다.": "assets/audio/280df2171c.mp3",
+  "머리 기울임-턱 들어올리기로 기도를 확보합니다.": "assets/audio/9d19eb2de7.mp3",
+  "일회 호흡량으로 1초 동안 불어넣어 인공호흡을 두 번 실시합니다.": "assets/audio/f02f895a92.mp3",
+  "제세동기가 도착했습니다. 전원을 켜고 패드를 부착합니다. 흉골 패드는 오른쪽 쇄골 아래, 심첨 패드는 왼쪽 유두 아래 액와중앙선에 붙이고 심전도를 분석합니다.": "assets/audio/806038163a.mp3",
+  "제세동이 필요합니다. 충전합니다. 모두 환자에게서 떨어지세요! 제세동 실시!": "assets/audio/6a7199231f.mp3",
+  "즉시 가슴압박을 다시 시작합니다. 30:2 비율로 5사이클, 2분 반복합니다.": "assets/audio/e617fa25e0.mp3",
+  "심폐소생술팀 도착했습니다. 성인 환자, 의식과 맥박과 호흡이 없는 상태로 발견해 심폐소생술 시행 중입니다. 제세동 ○회 시행했고, 현재 리듬은 ○○입니다.": "assets/audio/19f89188f5.mp3",
+  "손위생을 실시하고 수행 결과를 기록하겠습니다.": "assets/audio/2a2ff765b4.mp3"
+ },
+ "items": [
+  {
+   "idx": 1,
+   "id": "ed18afd9e9",
+   "file": "assets/audio/ed18afd9e9.mp3",
+   "seconds": 7.03,
+   "bytes": 42236,
+   "text": "안녕하세요. 저는 담당 간호사 OOO입니다. 지금부터 활력징후를 측정해 드리겠습니다.",
+   "spoken": "안녕하세요. 저는 담당 간호사 김서연입니다. 지금부터 활력징후를 측정해 드리겠습니다.",
+   "skills": [
+    1
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 2,
+   "id": "38caa990b5",
+   "file": "assets/audio/38caa990b5.mp3",
+   "seconds": 13.17,
+   "bytes": 79100,
+   "text": "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 잠시 입원팔찌와 환자리스트 대조하겠습니다. 성함과 등록번호 확인했습니다.",
+   "spoken": null,
+   "skills": [
+    1
+   ],
+   "steps": [
+    5
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 3,
+   "id": "4f6d466a94",
+   "file": "assets/audio/4f6d466a94.mp3",
+   "seconds": 12.93,
+   "bytes": 77660,
+   "text": "체온, 맥박, 호흡, 혈압을 측정하러 왔습니다. 겨드랑이에 체온계를 끼워 체온을 재고, 손목에서 맥박과 호흡을 잰 뒤 혈압을 측정하겠습니다. 잠시 협조해 주세요.",
+   "spoken": null,
+   "skills": [
+    1
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 4,
+   "id": "4d461b040d",
+   "file": "assets/audio/4d461b040d.mp3",
+   "seconds": 8.71,
+   "bytes": 52316,
+   "text": "체온계가 삐 소리가 날 때까지 겨드랑이 중앙에 꼭 끼고 계셔야 합니다. 움직이지 마시고 잠시만 유지해 주세요.",
+   "spoken": null,
+   "skills": [
+    1
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 5,
+   "id": "1583786c80",
+   "file": "assets/audio/1583786c80.mp3",
+   "seconds": 4.96,
+   "bytes": 29852,
+   "text": "팔을 편하게 놓으시고, 맥박 재기 위해 이불을 조금 내리겠습니다.",
+   "spoken": null,
+   "skills": [
+    1
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 6,
+   "id": "247d428fc7",
+   "file": "assets/audio/247d428fc7.mp3",
+   "seconds": 4.94,
+   "bytes": 29708,
+   "text": "맥박을 재겠습니다. 손목에 손을 대고 있으니 그대로 계세요.",
+   "spoken": null,
+   "skills": [
+    1
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 7,
+   "id": "faf616a884",
+   "file": "assets/audio/faf616a884.mp3",
+   "seconds": 5.71,
+   "bytes": 34316,
+   "text": "팔을 심장과 같은 높이로 올려놓겠습니다. 커프를 감을 때 조금 조일 수 있어요.",
+   "spoken": null,
+   "skills": [
+    1
+   ],
+   "steps": [
+    14
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 8,
+   "id": "80f66fc735",
+   "file": "assets/audio/80f66fc735.mp3",
+   "seconds": 3.84,
+   "bytes": 23084,
+   "text": "혈압을 재는 동안 말씀하지 마시고 편하게 계세요.",
+   "spoken": null,
+   "skills": [
+    1
+   ],
+   "steps": [
+    18
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 9,
+   "id": "3a5d57c7f9",
+   "file": "assets/audio/3a5d57c7f9.mp3",
+   "seconds": 3.52,
+   "bytes": 21212,
+   "text": "혈압 다 쟀습니다. 이제 커프를 풀어 드릴게요.",
+   "spoken": null,
+   "skills": [
+    1
+   ],
+   "steps": [
+    20
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 10,
+   "id": "32f15991b8",
+   "file": "assets/audio/32f15991b8.mp3",
+   "seconds": 9.21,
+   "bytes": 55340,
+   "text": "체온 ○○도, 맥박 ○○회, 호흡 ○○회, 혈압 ○○○에 ○○으로 측정됐습니다. 안정 범위예요.",
+   "spoken": "체온 36.5도, 맥박 80회, 호흡 20회, 혈압 120에 80으로 측정됐습니다. 안정 범위예요.",
+   "skills": [
+    1
+   ],
+   "steps": [
+    22
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 11,
+   "id": "eade31a169",
+   "file": "assets/audio/eade31a169.mp3",
+   "seconds": 7.58,
+   "bytes": 45548,
+   "text": "측정한 활력징후는 간호기록지에 기록하겠습니다. 편히 쉬시고 필요하시면 호출벨을 눌러 주세요.",
+   "spoken": null,
+   "skills": [
+    1
+   ],
+   "steps": [
+    25
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 12,
+   "id": "c30d32d5e1",
+   "file": "assets/audio/c30d32d5e1.mp3",
+   "seconds": 6.12,
+   "bytes": 36764,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 약 드실 시간이라 투약하러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 약 드실 시간이라 투약하러 왔습니다.",
+   "skills": [
+    2
+   ],
+   "steps": [
+    4
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 13,
+   "id": "a83b31d119",
+   "file": "assets/audio/a83b31d119.mp3",
+   "seconds": 10.46,
+   "bytes": 62828,
+   "text": "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 입원팔찌와 투약카드를 대조하겠습니다. ○○○ 님 맞으시죠?",
+   "spoken": "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 입원팔찌와 투약카드를 대조하겠습니다. 김서연 님 맞으시죠?",
+   "skills": [
+    2
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 14,
+   "id": "ace695122b",
+   "file": "assets/audio/ace695122b.mp3",
+   "seconds": 10.36,
+   "bytes": 62252,
+   "text": "오늘 드실 약은 ○○ 효과를 위한 ○○약입니다. 부작용으로 ○○이 있을 수 있으니 궁금한 점 있으시면 말씀해 주세요.",
+   "spoken": "오늘 드실 약은 혈압 강하 효과를 위한 혈압약입니다. 부작용으로 어지러움이 있을 수 있으니 궁금한 점 있으시면 말씀해 주세요.",
+   "skills": [
+    2
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 15,
+   "id": "c7b5cc1b4e",
+   "file": "assets/audio/c7b5cc1b4e.mp3",
+   "seconds": 6.84,
+   "bytes": 41084,
+   "text": "사레가 들리지 않게 상체를 올려 앉은 자세로 약을 드시겠습니다. 편하게 앉아 주세요.",
+   "spoken": null,
+   "skills": [
+    2
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 16,
+   "id": "ef7d034b04",
+   "file": "assets/audio/ef7d034b04.mp3",
+   "seconds": 2.78,
+   "bytes": 16748,
+   "text": "흘리지 않도록 휴지 준비해 드렸습니다.",
+   "spoken": null,
+   "skills": [
+    2
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 17,
+   "id": "3d46bc2797",
+   "file": "assets/audio/3d46bc2797.mp3",
+   "seconds": 8.32,
+   "bytes": 50012,
+   "text": "삼키기 전에 침을 한 번 삼켜보시거나 물을 한 모금 마셔보세요. 삼키는 데 불편함 없으신가요?",
+   "spoken": null,
+   "skills": [
+    2
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 18,
+   "id": "c69f59b543",
+   "file": "assets/audio/c69f59b543.mp3",
+   "seconds": 7.94,
+   "bytes": 47708,
+   "text": "약은 한꺼번에 삼키지 마시고 한 번에 한 알씩 드세요. 알약을 다 드신 뒤에 물약을 드시면 됩니다.",
+   "spoken": null,
+   "skills": [
+    2
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 19,
+   "id": "cac5dbcdea",
+   "file": "assets/audio/cac5dbcdea.mp3",
+   "seconds": 9.62,
+   "bytes": 57788,
+   "text": "다 삼키실 때까지 옆에 있겠습니다. 다 드셨으면 입을 벌려 주세요. 네, 잘 드셨어요.",
+   "spoken": null,
+   "skills": [
+    2
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 20,
+   "id": "d3d96cb1e4",
+   "file": "assets/audio/d3d96cb1e4.mp3",
+   "seconds": 3.64,
+   "bytes": 21932,
+   "text": "불편하신 곳 없으신가요? 편한 자세로 앉아 계세요.",
+   "spoken": null,
+   "skills": [
+    2
+   ],
+   "steps": [
+    13
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 21,
+   "id": "d160fb9d92",
+   "file": "assets/audio/d160fb9d92.mp3",
+   "seconds": 7.75,
+   "bytes": 46556,
+   "text": "투약한 내용과 드신 후 반응은 기록에 남기겠습니다. 몸이 이상하거나 불편하면 바로 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    2
+   ],
+   "steps": [
+    15
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 22,
+   "id": "b4dd40c41b",
+   "file": "assets/audio/b4dd40c41b.mp3",
+   "seconds": 5.88,
+   "bytes": 35324,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 주사 맞으실 시간이라 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 주사 맞으실 시간이라 왔습니다.",
+   "skills": [
+    3
+   ],
+   "steps": [
+    5
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 23,
+   "id": "d215fbe301",
+   "file": "assets/audio/d215fbe301.mp3",
+   "seconds": 7.44,
+   "bytes": 44684,
+   "text": "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 입원팔찌와 투약카드를 대조하겠습니다.",
+   "spoken": null,
+   "skills": [
+    3,
+    5,
+    6
+   ],
+   "steps": [
+    7,
+    10,
+    13
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 3
+  },
+  {
+   "idx": 24,
+   "id": "e93315bfba",
+   "file": "assets/audio/e93315bfba.mp3",
+   "seconds": 10.68,
+   "bytes": 64124,
+   "text": "○○ 효과를 위해 근육주사를 놓을 예정입니다. 맞은 부위가 잠시 뻐근할 수 있어요. 예전에 주사나 약물로 알레르기 있으셨어요?",
+   "spoken": "진통 효과를 위해 근육주사를 놓을 예정입니다. 맞은 부위가 잠시 뻐근할 수 있어요. 예전에 주사나 약물로 알레르기 있으셨어요?",
+   "skills": [
+    3
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 25,
+   "id": "e790754acc",
+   "file": "assets/audio/e790754acc.mp3",
+   "seconds": 3.62,
+   "bytes": 21788,
+   "text": "주사 놓을 동안 사생활 보호를 위해 커튼 치겠습니다.",
+   "spoken": null,
+   "skills": [
+    3
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 26,
+   "id": "1552194aa5",
+   "file": "assets/audio/1552194aa5.mp3",
+   "seconds": 4.7,
+   "bytes": 28268,
+   "text": "편안한 자세로 누워 주세요. 주사 맞을 부위를 노출하겠습니다.",
+   "spoken": null,
+   "skills": [
+    3
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 27,
+   "id": "3ccfd7639d",
+   "file": "assets/audio/3ccfd7639d.mp3",
+   "seconds": 3.88,
+   "bytes": 23372,
+   "text": "소독솜으로 소독하겠습니다. 조금 차가울 수 있어요.",
+   "spoken": null,
+   "skills": [
+    3
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 28,
+   "id": "32e2b8777a",
+   "file": "assets/audio/32e2b8777a.mp3",
+   "seconds": 4.56,
+   "bytes": 27404,
+   "text": "주사 놓겠습니다. 깊게 숨 들이쉬고 힘 빼고 계세요.",
+   "spoken": null,
+   "skills": [
+    3
+   ],
+   "steps": [
+    13
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 29,
+   "id": "fb7b3e77d9",
+   "file": "assets/audio/fb7b3e77d9.mp3",
+   "seconds": 4.87,
+   "bytes": 29276,
+   "text": "주사 다 들어갔습니다. 소독솜으로 눌러드릴게요. 문지르지 마세요.",
+   "spoken": null,
+   "skills": [
+    3
+   ],
+   "steps": [
+    15
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 30,
+   "id": "3fe2dd8fdc",
+   "file": "assets/audio/3fe2dd8fdc.mp3",
+   "seconds": 3.28,
+   "bytes": 19772,
+   "text": "이제 환의 정리해 드리겠습니다. 편하시죠?",
+   "spoken": null,
+   "skills": [
+    3
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 31,
+   "id": "3f79d5957e",
+   "file": "assets/audio/3f79d5957e.mp3",
+   "seconds": 6.33,
+   "bytes": 38060,
+   "text": "주사약은 ○○ 효과를 위해 들어갔고, 주사 부위가 붓거나 아프면 바로 알려 주세요.",
+   "spoken": "주사약은 진통 효과를 위해 들어갔고, 주사 부위가 붓거나 아프면 바로 알려 주세요.",
+   "skills": [
+    3
+   ],
+   "steps": [
+    17
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 32,
+   "id": "554cc44b5f",
+   "file": "assets/audio/554cc44b5f.mp3",
+   "seconds": 3.5,
+   "bytes": 21068,
+   "text": "투약 기록 남기겠습니다. 편히 쉬세요.",
+   "spoken": null,
+   "skills": [
+    3
+   ],
+   "steps": [
+    21
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 33,
+   "id": "5e58d4b565",
+   "file": "assets/audio/5e58d4b565.mp3",
+   "seconds": 7.36,
+   "bytes": 44252,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 혈당 측정하고 인슐린 주사 놓으러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 혈당 측정하고 인슐린 주사 놓으러 왔습니다.",
+   "skills": [
+    4
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 34,
+   "id": "568d9ecc66",
+   "file": "assets/audio/568d9ecc66.mp3",
+   "seconds": 7.63,
+   "bytes": 45836,
+   "text": "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 입원팔찌와 처방지를 대조하겠습니다.",
+   "spoken": null,
+   "skills": [
+    4,
+    8,
+    9,
+    10,
+    11
+   ],
+   "steps": [
+    5,
+    6,
+    8,
+    9
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 5
+  },
+  {
+   "idx": 35,
+   "id": "3fde71c324",
+   "file": "assets/audio/3fde71c324.mp3",
+   "seconds": 11.08,
+   "bytes": 66572,
+   "text": "식전 혈당을 재겠습니다. 손끝을 채혈기로 아주 짧게 찌를 거고, 혈당에 따라 인슐린 주사는 배나 허벅지 피부 밑에 놓겠습니다.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 36,
+   "id": "929417ca46",
+   "file": "assets/audio/929417ca46.mp3",
+   "seconds": 3.64,
+   "bytes": 21932,
+   "text": "채혈할 손가락을 소독하겠습니다. 차가울 수 있어요.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 37,
+   "id": "3bc9058952",
+   "file": "assets/audio/3bc9058952.mp3",
+   "seconds": 4.27,
+   "bytes": 25676,
+   "text": "채혈기 놓을게요. 따끔한 느낌이 잠깐 들 수 있습니다.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 38,
+   "id": "57f4db7051",
+   "file": "assets/audio/57f4db7051.mp3",
+   "seconds": 5.56,
+   "bytes": 33452,
+   "text": "소독솜으로 눌러드릴게요. 출혈이 멈추면 마무리하겠습니다.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 39,
+   "id": "c236382441",
+   "file": "assets/audio/c236382441.mp3",
+   "seconds": 7.36,
+   "bytes": 44252,
+   "text": "식전 혈당 ○○ mg/dL 나왔습니다. 처방에 따라 인슐린 ○단위 투여하겠습니다.",
+   "spoken": "식전 혈당 120 밀리그램퍼데시리터 나왔습니다. 처방에 따라 인슐린 4단위 투여하겠습니다.",
+   "skills": [
+    4
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 40,
+   "id": "b305132c20",
+   "file": "assets/audio/b305132c20.mp3",
+   "seconds": 6.04,
+   "bytes": 36332,
+   "text": "인슐린 주사 놓기 전에 성함 한 번 더 확인하겠습니다. ○○○ 님 맞으시죠?",
+   "spoken": "인슐린 주사 놓기 전에 성함 한 번 더 확인하겠습니다. 김서연 님 맞으시죠?",
+   "skills": [
+    4
+   ],
+   "steps": [
+    21
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 41,
+   "id": "d6f5ad0651",
+   "file": "assets/audio/d6f5ad0651.mp3",
+   "seconds": 8.8,
+   "bytes": 52892,
+   "text": "혈당을 낮춰 주는 인슐린을 배에 놓겠습니다. 주사 부위가 아프거나 어지럽고 식은땀이 나면 바로 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    22
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 42,
+   "id": "0beec28ca4",
+   "file": "assets/audio/0beec28ca4.mp3",
+   "seconds": 7.15,
+   "bytes": 42956,
+   "text": "주사 부위를 정하겠습니다. 전에 놓았던 곳과 다른 쪽에 놓을게요. 편한 자세 취해 주세요.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    23
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 43,
+   "id": "8873e92bb7",
+   "file": "assets/audio/8873e92bb7.mp3",
+   "seconds": 3.09,
+   "bytes": 18620,
+   "text": "소독하겠습니다. 조금 차가울 수 있어요.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    25
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 44,
+   "id": "225b9b6dae",
+   "file": "assets/audio/225b9b6dae.mp3",
+   "seconds": 3.4,
+   "bytes": 20492,
+   "text": "주사 놓겠습니다. 잠깐 따끔할 수 있어요.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    26
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 45,
+   "id": "d4f602c362",
+   "file": "assets/audio/d4f602c362.mp3",
+   "seconds": 5.08,
+   "bytes": 30572,
+   "text": "주사 다 들어갔습니다. 소독솜으로 눌러드리되 문지르지는 않을게요.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    27
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 46,
+   "id": "12178b58b7",
+   "file": "assets/audio/12178b58b7.mp3",
+   "seconds": 7.87,
+   "bytes": 47276,
+   "text": "혈당 측정 결과와 인슐린 투여량을 기록하겠습니다. 어지럽거나 식은땀이 나면 바로 알려 주세요.",
+   "spoken": null,
+   "skills": [
+    4
+   ],
+   "steps": [
+    31
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 47,
+   "id": "bba705d412",
+   "file": "assets/audio/bba705d412.mp3",
+   "seconds": 4.65,
+   "bytes": 27980,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 피내주사 놓으러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 피내주사 놓으러 왔습니다.",
+   "skills": [
+    5
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 48,
+   "id": "9d6c77bc78",
+   "file": "assets/audio/9d6c77bc78.mp3",
+   "seconds": 11.78,
+   "bytes": 70748,
+   "text": "전완 안쪽 피부에 피내주사를 놓겠습니다. 주사 맞은 자리에 작은 물집이 생기고 조금 따끔할 수 있어요. 15분 뒤에 결과를 확인할게요.",
+   "spoken": null,
+   "skills": [
+    5
+   ],
+   "steps": [
+    14
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 49,
+   "id": "666fa4a5c7",
+   "file": "assets/audio/666fa4a5c7.mp3",
+   "seconds": 7.24,
+   "bytes": 43532,
+   "text": "팔 안쪽에 놓을 거라 전완 부위를 보겠습니다. 이전에 주사 맞은 자리나 피부 이상 있는 곳 있으세요?",
+   "spoken": null,
+   "skills": [
+    5
+   ],
+   "steps": [
+    15
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 50,
+   "id": "f5612d7e4a",
+   "file": "assets/audio/f5612d7e4a.mp3",
+   "seconds": 5.76,
+   "bytes": 34604,
+   "text": "팔을 침대나 탁자 위에 올리고 바로 펴 주세요. 힘 빼고 계세요.",
+   "spoken": null,
+   "skills": [
+    5
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 51,
+   "id": "f69b47ebb9",
+   "file": "assets/audio/f69b47ebb9.mp3",
+   "seconds": 6.64,
+   "bytes": 39932,
+   "text": "소독하겠습니다. 조금 차가워요. 소독약이 마를 때까지 잠시 기다릴게요.",
+   "spoken": null,
+   "skills": [
+    5
+   ],
+   "steps": [
+    18
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 52,
+   "id": "40b84897fd",
+   "file": "assets/audio/40b84897fd.mp3",
+   "seconds": 4.84,
+   "bytes": 29132,
+   "text": "주사 놓겠습니다. 아주 얕게 들어가니 손 움직이지 말아 주세요.",
+   "spoken": null,
+   "skills": [
+    5
+   ],
+   "steps": [
+    20
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 53,
+   "id": "4e107edfcc",
+   "file": "assets/audio/4e107edfcc.mp3",
+   "seconds": 6.84,
+   "bytes": 41084,
+   "text": "약물 넣고 있습니다. 작은 물집이 생기면 정상이에요. 많이 아프시면 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    5
+   ],
+   "steps": [
+    21
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 54,
+   "id": "46fb0f724f",
+   "file": "assets/audio/46fb0f724f.mp3",
+   "seconds": 7.29,
+   "bytes": 43820,
+   "text": "물집 둘레를 볼펜으로 표시하고 주사약명과 시간을 적어 둘게요. 이 부위는 문지르지 마세요.",
+   "spoken": null,
+   "skills": [
+    5
+   ],
+   "steps": [
+    23
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 55,
+   "id": "cdcb281eb9",
+   "file": "assets/audio/cdcb281eb9.mp3",
+   "seconds": 10.17,
+   "bytes": 61100,
+   "text": "15분 지났습니다. 주사 부위를 볼게요. 가렵거나 붓거나 불편한 곳 있으세요? 발진 없이 정상 반응입니다.",
+   "spoken": null,
+   "skills": [
+    5
+   ],
+   "steps": [
+    26
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 56,
+   "id": "b4efd4573c",
+   "file": "assets/audio/b4efd4573c.mp3",
+   "seconds": 7.82,
+   "bytes": 46988,
+   "text": "피부 반응 결과를 양성·음성으로 기록하겠습니다. 발진이나 가려움이 생기면 바로 알려 주세요.",
+   "spoken": null,
+   "skills": [
+    5
+   ],
+   "steps": [
+    27
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 57,
+   "id": "5377e7dfee",
+   "file": "assets/audio/5377e7dfee.mp3",
+   "seconds": 4.96,
+   "bytes": 29852,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 수액 주입하러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 수액 주입하러 왔습니다.",
+   "skills": [
+    6
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 58,
+   "id": "81e5703805",
+   "file": "assets/audio/81e5703805.mp3",
+   "seconds": 11.06,
+   "bytes": 66428,
+   "text": "수액을 맞을 시간입니다. ○○ 수액을 일정한 속도로 넣어 드리겠습니다. 주사 놓은 부위가 붓거나 아프거나 불편하면 바로 말씀해 주세요.",
+   "spoken": "수액을 맞을 시간입니다. 처방된 수액을 일정한 속도로 넣어 드리겠습니다. 주사 놓은 부위가 붓거나 아프거나 불편하면 바로 말씀해 주세요.",
+   "skills": [
+    6
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 59,
+   "id": "a2793a3972",
+   "file": "assets/audio/a2793a3972.mp3",
+   "seconds": 6.33,
+   "bytes": 38060,
+   "text": "팔은 편하게 두고 심장보다 조금 낮게 해 주세요. 주사 놓을 부위 확인하겠습니다.",
+   "spoken": null,
+   "skills": [
+    6
+   ],
+   "steps": [
+    13
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 60,
+   "id": "d03f194eed",
+   "file": "assets/audio/d03f194eed.mp3",
+   "seconds": 4.68,
+   "bytes": 28124,
+   "text": "지혈대를 잠깐 묶겠습니다. 주먹을 쥐었다가 펴 주세요.",
+   "spoken": null,
+   "skills": [
+    6
+   ],
+   "steps": [
+    14
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 61,
+   "id": "8740d5e5f7",
+   "file": "assets/audio/8740d5e5f7.mp3",
+   "seconds": 2.59,
+   "bytes": 15596,
+   "text": "소독하겠습니다. 차가울 수 있어요.",
+   "spoken": null,
+   "skills": [
+    6
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 62,
+   "id": "30e3293bd4",
+   "file": "assets/audio/30e3293bd4.mp3",
+   "seconds": 4.6,
+   "bytes": 27692,
+   "text": "카테터를 넣겠습니다. 따끔할 수 있으니 손 움직이지 마세요.",
+   "spoken": null,
+   "skills": [
+    6
+   ],
+   "steps": [
+    17
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 63,
+   "id": "6e227edaa3",
+   "file": "assets/audio/6e227edaa3.mp3",
+   "seconds": 4.94,
+   "bytes": 29708,
+   "text": "수액이 잘 들어가는지 보고 있습니다. 부종이나 통증은 없으신가요?",
+   "spoken": null,
+   "skills": [
+    6
+   ],
+   "steps": [
+    22
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 64,
+   "id": "1b6698a77f",
+   "file": "assets/audio/1b6698a77f.mp3",
+   "seconds": 6.64,
+   "bytes": 39932,
+   "text": "처방에 맞춰 수액 속도를 조절하겠습니다. 다 들어갈 때까지 시간이 조금 걸려요.",
+   "spoken": null,
+   "skills": [
+    6
+   ],
+   "steps": [
+    24
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 65,
+   "id": "2f00037e81",
+   "file": "assets/audio/2f00037e81.mp3",
+   "seconds": 6.28,
+   "bytes": 37772,
+   "text": "주사 부위 고정 다 했습니다. 편하게 계세요. 붓거나 아프면 호출벨을 눌러 주세요.",
+   "spoken": null,
+   "skills": [
+    6
+   ],
+   "steps": [
+    26
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 66,
+   "id": "11b9fc1a60",
+   "file": "assets/audio/11b9fc1a60.mp3",
+   "seconds": 7.48,
+   "bytes": 44972,
+   "text": "수액 주입 시작 시간과 속도를 기록하겠습니다. 수액이 거의 다 떨어질 때쯤 다시 올게요.",
+   "spoken": null,
+   "skills": [
+    6
+   ],
+   "steps": [
+    29
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 67,
+   "id": "9f88adec22",
+   "file": "assets/audio/9f88adec22.mp3",
+   "seconds": 4.8,
+   "bytes": 28844,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 수혈 진행하겠습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 수혈 진행하겠습니다.",
+   "skills": [
+    7
+   ],
+   "steps": [
+    5
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 68,
+   "id": "feb8e0f1df",
+   "file": "assets/audio/feb8e0f1df.mp3",
+   "seconds": 11.61,
+   "bytes": 69740,
+   "text": "성함이 어떻게 되세요? 생년월일과 혈액형도 말씀해 주세요. 입원팔찌와 처방지를 대조하겠습니다. 준비한 혈액과 혈액형이 같습니다.",
+   "spoken": null,
+   "skills": [
+    7
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 69,
+   "id": "f1319816a4",
+   "file": "assets/audio/f1319816a4.mp3",
+   "seconds": 14.71,
+   "bytes": 88316,
+   "text": "빈혈을 교정하기 위해 수혈을 받으실 차례입니다. 전에 수혈 받으신 적 있으세요? 부작용은 없으셨어요? 수혈 중에 가려움이나 발열, 오한, 오심이 생기면 바로 알려 주셔야 합니다.",
+   "spoken": null,
+   "skills": [
+    7
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 70,
+   "id": "7bd34ba920",
+   "file": "assets/audio/7bd34ba920.mp3",
+   "seconds": 6.62,
+   "bytes": 39788,
+   "text": "수혈 전에 체온, 맥박, 혈압을 재겠습니다. 피부가 가렵거나 불편한 곳 있으세요?",
+   "spoken": null,
+   "skills": [
+    7
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 71,
+   "id": "fe92b2160b",
+   "file": "assets/audio/fe92b2160b.mp3",
+   "seconds": 4.94,
+   "bytes": 29708,
+   "text": "수혈 시작하겠습니다. 팔이 붓거나 아프지 않으신지 확인할게요.",
+   "spoken": null,
+   "skills": [
+    7
+   ],
+   "steps": [
+    17
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 72,
+   "id": "dd993774ac",
+   "file": "assets/audio/dd993774ac.mp3",
+   "seconds": 5.35,
+   "bytes": 32156,
+   "text": "처음 15분은 부작용 확인을 위해 천천히 들어갑니다. 참고 계세요.",
+   "spoken": null,
+   "skills": [
+    7
+   ],
+   "steps": [
+    18
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 73,
+   "id": "6a54f22e82",
+   "file": "assets/audio/6a54f22e82.mp3",
+   "seconds": 15.14,
+   "bytes": 90908,
+   "text": "주사 부위가 붓거나 아프면, 혈액이 잘 안 들어가는 느낌이 들거나, 오심·구토·가려움·발적·발열·오한이 생기면 바로 말씀해 주세요. 수혈 후 15분에 활력징후를 다시 재겠습니다.",
+   "spoken": null,
+   "skills": [
+    7
+   ],
+   "steps": [
+    20
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 74,
+   "id": "6f5a5454ba",
+   "file": "assets/audio/6f5a5454ba.mp3",
+   "seconds": 8.97,
+   "bytes": 53900,
+   "text": "수혈 시작 시간, 혈액제제, 활력징후를 기록하겠습니다. 조금이라도 불편하시면 바로 호출벨을 눌러 주세요.",
+   "spoken": null,
+   "skills": [
+    7
+   ],
+   "steps": [
+    23
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 75,
+   "id": "2445b0a662",
+   "file": "assets/audio/2445b0a662.mp3",
+   "seconds": 5.49,
+   "bytes": 33020,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 위관영양 하러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 위관영양 하러 왔습니다.",
+   "skills": [
+    8
+   ],
+   "steps": [
+    4
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 76,
+   "id": "d8413cea27",
+   "file": "assets/audio/d8413cea27.mp3",
+   "seconds": 13.39,
+   "bytes": 80396,
+   "text": "코로 들어간 위관으로 영양액을 넣어 드리겠습니다. 관이 위 안에 잘 있는지 확인한 뒤 천천히 넣어 드릴게요. 넣는 동안 불편하거나 토할 것 같으면 손을 들어 주세요.",
+   "spoken": null,
+   "skills": [
+    8
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 77,
+   "id": "dea909e46b",
+   "file": "assets/audio/dea909e46b.mp3",
+   "seconds": 6.98,
+   "bytes": 41948,
+   "text": "사레가 들리지 않게 상체를 30~45도 올리고 앉아 계시겠습니다. 도와드릴게요.",
+   "spoken": null,
+   "skills": [
+    8
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 78,
+   "id": "6485f6df2c",
+   "file": "assets/audio/6485f6df2c.mp3",
+   "seconds": 5.08,
+   "bytes": 30572,
+   "text": "위 내용물을 확인할게요. 배가 많이 부르거나 아프진 않으시죠?",
+   "spoken": null,
+   "skills": [
+    8
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 79,
+   "id": "69d217b8bd",
+   "file": "assets/audio/69d217b8bd.mp3",
+   "seconds": 5.23,
+   "bytes": 31436,
+   "text": "영양액이 들어가고 있습니다. 배가 부르거나 불편하면 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    8
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 80,
+   "id": "a3613f6c51",
+   "file": "assets/audio/a3613f6c51.mp3",
+   "seconds": 6.38,
+   "bytes": 38348,
+   "text": "토하지 않도록 지금 자세로 30분 이상 앉아 계셔야 합니다. 시간이 되면 알려 드릴게요.",
+   "spoken": null,
+   "skills": [
+    8
+   ],
+   "steps": [
+    20
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 81,
+   "id": "a46f64c970",
+   "file": "assets/audio/a46f64c970.mp3",
+   "seconds": 6.74,
+   "bytes": 40508,
+   "text": "주입한 양과 대상자 반응을 기록하겠습니다. 많이 불편하시면 호출벨을 눌러 주세요.",
+   "spoken": null,
+   "skills": [
+    8
+   ],
+   "steps": [
+    23
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 82,
+   "id": "628331cb96",
+   "file": "assets/audio/628331cb96.mp3",
+   "seconds": 5.35,
+   "bytes": 32156,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 단순도뇨 시행하겠습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 단순도뇨 시행하겠습니다.",
+   "skills": [
+    9
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 83,
+   "id": "405f43c2af",
+   "file": "assets/audio/405f43c2af.mp3",
+   "seconds": 13.22,
+   "bytes": 79388,
+   "text": "소변을 빼내기 위해 가는 관을 잠깐 넣었다 빼는 도뇨를 할 예정입니다. 관이 들어갈 때 조금 불편할 수 있지만 금방 끝나요. 소변 볼 때 통증이나 불편한 점 있으세요?",
+   "spoken": null,
+   "skills": [
+    9
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 84,
+   "id": "fe7eec1ef0",
+   "file": "assets/audio/fe7eec1ef0.mp3",
+   "seconds": 4.46,
+   "bytes": 26828,
+   "text": "사생활 보호를 위해 커튼 치겠습니다. 똑바로 누워 주세요.",
+   "spoken": null,
+   "skills": [
+    9,
+    10
+   ],
+   "steps": [
+    10,
+    11
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 2
+  },
+  {
+   "idx": 85,
+   "id": "769e35f1b3",
+   "file": "assets/audio/769e35f1b3.mp3",
+   "seconds": 5.88,
+   "bytes": 35324,
+   "text": "무릎을 굽히고 다리는 조금 벌려 주세요. 편한 자세를 도와드릴게요.",
+   "spoken": null,
+   "skills": [
+    9
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 86,
+   "id": "ed5eb51577",
+   "file": "assets/audio/ed5eb51577.mp3",
+   "seconds": 3.19,
+   "bytes": 19196,
+   "text": "관을 넣는 동안 다리 움직이지 말아 주세요.",
+   "spoken": null,
+   "skills": [
+    9,
+    10
+   ],
+   "steps": [
+    13,
+    14
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 2
+  },
+  {
+   "idx": 87,
+   "id": "c43eab7b89",
+   "file": "assets/audio/c43eab7b89.mp3",
+   "seconds": 3.79,
+   "bytes": 22796,
+   "text": "소독솜으로 닦을 때 찬 느낌이 있을 수 있어요.",
+   "spoken": null,
+   "skills": [
+    9,
+    10
+   ],
+   "steps": [
+    18,
+    21
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 2
+  },
+  {
+   "idx": 88,
+   "id": "16b893dcc5",
+   "file": "assets/audio/16b893dcc5.mp3",
+   "seconds": 11.35,
+   "bytes": 68156,
+   "text": "이제 관을 넣겠습니다. 힘 빼고 숨을 천천히 내쉬어 주세요. 시원하고 조금 따끔할 수 있어요.",
+   "spoken": null,
+   "skills": [
+    9
+   ],
+   "steps": [
+    25
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 89,
+   "id": "32219deaee",
+   "file": "assets/audio/32219deaee.mp3",
+   "seconds": 3.5,
+   "bytes": 21068,
+   "text": "소변이 나오고 있습니다. 조금만 더 참아 주세요.",
+   "spoken": null,
+   "skills": [
+    9
+   ],
+   "steps": [
+    27
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 90,
+   "id": "59eefba700",
+   "file": "assets/audio/59eefba700.mp3",
+   "seconds": 5.11,
+   "bytes": 30716,
+   "text": "다 됐습니다. 관을 빼 드릴게요. 잠깐 불편할 수 있어요.",
+   "spoken": null,
+   "skills": [
+    9
+   ],
+   "steps": [
+    28
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 91,
+   "id": "f647d20cd6",
+   "file": "assets/audio/f647d20cd6.mp3",
+   "seconds": 3.64,
+   "bytes": 21932,
+   "text": "이제 편하게 계세요. 소변 양 측정하겠습니다.",
+   "spoken": null,
+   "skills": [
+    9
+   ],
+   "steps": [
+    31
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 92,
+   "id": "290ca2e471",
+   "file": "assets/audio/290ca2e471.mp3",
+   "seconds": 5.3,
+   "bytes": 31868,
+   "text": "소변 볼 때 통증이나 작열감이 있으면 꼭 알려 주세요. 기록 남기겠습니다.",
+   "spoken": null,
+   "skills": [
+    9
+   ],
+   "steps": [
+    34
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 93,
+   "id": "c5fd1442e7",
+   "file": "assets/audio/c5fd1442e7.mp3",
+   "seconds": 5.23,
+   "bytes": 31436,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 유치도뇨 시행하겠습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 유치도뇨 시행하겠습니다.",
+   "skills": [
+    10
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 94,
+   "id": "db139241d6",
+   "file": "assets/audio/db139241d6.mp3",
+   "seconds": 17.04,
+   "bytes": 102284,
+   "text": "소변을 계속 빼내기 위해 풍선이 달린 관을 방광에 넣어 고정할 예정입니다. 관이 들어갈 때 불편할 수 있지만 잠깐이고, 소변주머니는 침대 옆에 달아 드립니다. 소변 볼 때 불편하신 점 있으세요?",
+   "spoken": null,
+   "skills": [
+    10
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 95,
+   "id": "7ec1663707",
+   "file": "assets/audio/7ec1663707.mp3",
+   "seconds": 5.92,
+   "bytes": 35612,
+   "text": "이제 관을 넣겠습니다. 힘 빼고 숨을 천천히 내쉬어 주세요.",
+   "spoken": null,
+   "skills": [
+    10
+   ],
+   "steps": [
+    29
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 96,
+   "id": "321d8127a3",
+   "file": "assets/audio/321d8127a3.mp3",
+   "seconds": 6.45,
+   "bytes": 38780,
+   "text": "관이 잘 고정됐는지 조금 당겨 볼게요. 많이 아프시면 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    10
+   ],
+   "steps": [
+    34
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 97,
+   "id": "c4541d1a9f",
+   "file": "assets/audio/c4541d1a9f.mp3",
+   "seconds": 23.35,
+   "bytes": 140156,
+   "text": "지금 체위는 편하신가요? 소변주머니는 침대 아래에 고정했고 바닥에 닿지 않게 관리하겠습니다. 소변주머니를 몸보다 높게 올리시면 역류할 수 있으니 올리지 마시고, 걸으실 때는 허벅지 아래로 고정해 주세요. 관이 빠지거나 소변이 안 나오면 바로 알려 주세요.",
+   "spoken": null,
+   "skills": [
+    10
+   ],
+   "steps": [
+    40
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 98,
+   "id": "2a65dcc4e4",
+   "file": "assets/audio/2a65dcc4e4.mp3",
+   "seconds": 7.12,
+   "bytes": 42812,
+   "text": "도뇨관 크기와 소변 양·색깔을 기록하겠습니다. 불편하시면 호출벨을 눌러 주세요.",
+   "spoken": null,
+   "skills": [
+    10
+   ],
+   "steps": [
+    43
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 99,
+   "id": "81f81d3a87",
+   "file": "assets/audio/81f81d3a87.mp3",
+   "seconds": 4.36,
+   "bytes": 26252,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 관장하러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 관장하러 왔습니다.",
+   "skills": [
+    11
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 100,
+   "id": "6dfc5bfa41",
+   "file": "assets/audio/6dfc5bfa41.mp3",
+   "seconds": 10.44,
+   "bytes": 62684,
+   "text": "변비를 풀기 위해 항문으로 관장액을 넣어 드릴 예정입니다. 관이 들어갈 때 불편할 수 있고, 넣고 나면 배가 뭉근해질 수 있어요.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 101,
+   "id": "0ac7089170",
+   "file": "assets/audio/0ac7089170.mp3",
+   "seconds": 2.88,
+   "bytes": 17324,
+   "text": "사생활 보호를 위해 커튼 치겠습니다.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 102,
+   "id": "cc0ecbba11",
+   "file": "assets/audio/cc0ecbba11.mp3",
+   "seconds": 4.65,
+   "bytes": 27980,
+   "text": "옆으로 돌아누워 무릎을 굽혀 주세요. 체위를 도와드릴게요.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 103,
+   "id": "616d8cdbac",
+   "file": "assets/audio/616d8cdbac.mp3",
+   "seconds": 2.68,
+   "bytes": 16172,
+   "text": "항문 쪽 힘을 빼고 긴장을 푸세요.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 104,
+   "id": "b3ba2aaf83",
+   "file": "assets/audio/b3ba2aaf83.mp3",
+   "seconds": 4.53,
+   "bytes": 27260,
+   "text": "관을 넣겠습니다. 숨을 천천히 내쉬세요.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    14
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 105,
+   "id": "6e77f16388",
+   "file": "assets/audio/6e77f16388.mp3",
+   "seconds": 5.42,
+   "bytes": 32588,
+   "text": "관장액이 들어가고 있습니다. 배가 꽉 차는 느낌이 들 수 있어요.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    15
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 106,
+   "id": "34b3f15245",
+   "file": "assets/audio/34b3f15245.mp3",
+   "seconds": 9.26,
+   "bytes": 55628,
+   "text": "주입하는 동안 불편함이 있을 수 있고, 주입 후 뭉근한 느낌은 정상입니다. 너무 아프시면 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 107,
+   "id": "208b375d29",
+   "file": "assets/audio/208b375d29.mp3",
+   "seconds": 8.56,
+   "bytes": 51452,
+   "text": "다 넣었습니다. 화장실에 가실 때까지 10~15분 정도 참아 주세요. 참기 힘들면 바로 알려 주세요.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    20
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 108,
+   "id": "56e0a81dd1",
+   "file": "assets/audio/56e0a81dd1.mp3",
+   "seconds": 4.99,
+   "bytes": 29996,
+   "text": "대변을 보신 후 양과 양상을 알려 주시면 기록에 남기겠습니다.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    21
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 109,
+   "id": "b386b209af",
+   "file": "assets/audio/b386b209af.mp3",
+   "seconds": 6.43,
+   "bytes": 38636,
+   "text": "관장 결과와 대상자 반응을 기록하겠습니다. 어지럽거나 아프시면 바로 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    11
+   ],
+   "steps": [
+    25
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 110,
+   "id": "984d29027b",
+   "file": "assets/audio/984d29027b.mp3",
+   "seconds": 5.32,
+   "bytes": 32012,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 수술 전 간호하러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 수술 전 간호하러 왔습니다.",
+   "skills": [
+    12
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 111,
+   "id": "19fbd00903",
+   "file": "assets/audio/19fbd00903.mp3",
+   "seconds": 7.15,
+   "bytes": 42956,
+   "text": "성함이 어떻게 되세요? 생년월일도 말씀해 주세요. 입원팔찌와 환자리스트를 대조하겠습니다.",
+   "spoken": null,
+   "skills": [
+    12,
+    13,
+    16,
+    17,
+    19
+   ],
+   "steps": [
+    5,
+    6
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 5
+  },
+  {
+   "idx": 112,
+   "id": "e3568e4393",
+   "file": "assets/audio/e3568e4393.mp3",
+   "seconds": 7.92,
+   "bytes": 47564,
+   "text": "수술 동의서는 작성하셨어요? 수술에 대해 어떤 시술인지, 어디를 수술하는지 알고 계세요?",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 113,
+   "id": "f9aa39ddcf",
+   "file": "assets/audio/f9aa39ddcf.mp3",
+   "seconds": 6.38,
+   "bytes": 38348,
+   "text": "수술 때문에 걱정되고 불안하시죠? 궁금하신 점 있으면 편하게 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 114,
+   "id": "3bf8646e81",
+   "file": "assets/audio/3bf8646e81.mp3",
+   "seconds": 8.16,
+   "bytes": 49004,
+   "text": "수술 후 폐렴을 예방하기 위해 심호흡과 기침을 연습하겠습니다. 지금부터 설명해 드릴 테니 같이 해 보실게요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 115,
+   "id": "3ec120b02a",
+   "file": "assets/audio/3ec120b02a.mp3",
+   "seconds": 9.74,
+   "bytes": 58508,
+   "text": "최대한 숨을 내쉬고, 호스를 입에 문 다음 최대한 깊게 숨을 들이마셔서 지표가 기준선에 3~5초 유지되도록 해 주세요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 116,
+   "id": "75fcb89293",
+   "file": "assets/audio/75fcb89293.mp3",
+   "seconds": 3.04,
+   "bytes": 18332,
+   "text": "한 번 해 보실게요. 어렵지 않으시죠?",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 117,
+   "id": "804a1d070b",
+   "file": "assets/audio/804a1d070b.mp3",
+   "seconds": 12.19,
+   "bytes": 73196,
+   "text": "수술 후에는 5~10회씩, 한 번 불고 나면 잠깐 쉬어 주세요. 1시간에 10분 정도 사용하시면 됩니다. 너무 많이 하시면 어지러울 수 있어요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    13
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 118,
+   "id": "ac93e65360",
+   "file": "assets/audio/ac93e65360.mp3",
+   "seconds": 9.93,
+   "bytes": 59660,
+   "text": "수술 부위 감염을 예방하기 위해 제모제로 털을 정리하겠습니다. 먼저 손목 안쪽에 발라서 알레르기 반응이 없는지 확인할게요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    14
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 119,
+   "id": "5a8b12a906",
+   "file": "assets/audio/5a8b12a906.mp3",
+   "seconds": 6.04,
+   "bytes": 36332,
+   "text": "손목 안쪽에 제모제를 발라 보겠습니다. 가렵거나 따끔거리면 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    17
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 120,
+   "id": "eeb4f3c678",
+   "file": "assets/audio/eeb4f3c678.mp3",
+   "seconds": 3.55,
+   "bytes": 21356,
+   "text": "발진이 없으시네요. 누워서 배를 노출해 주세요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    18
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 121,
+   "id": "e58316dfdb",
+   "file": "assets/audio/e58316dfdb.mp3",
+   "seconds": 7.32,
+   "bytes": 43964,
+   "text": "제모제를 바르고 있겠습니다. 절대 문지르지 마시고 정해진 시간이 지나면 닦아 드릴게요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    19
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 122,
+   "id": "a6b7d1394e",
+   "file": "assets/audio/a6b7d1394e.mp3",
+   "seconds": 2.85,
+   "bytes": 17180,
+   "text": "제모가 다 됐습니다. 이제 샤워하실 수 있어요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    24
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 123,
+   "id": "bdc02efaa4",
+   "file": "assets/audio/bdc02efaa4.mp3",
+   "seconds": 7.24,
+   "bytes": 43532,
+   "text": "수술 전날 밤 ○시부터는 물을 포함해 아무것도 드시면 안 됩니다. 금식 꼭 지켜 주세요.",
+   "spoken": "수술 전날 밤 12시부터는 물을 포함해 아무것도 드시면 안 됩니다. 금식 꼭 지켜 주세요.",
+   "skills": [
+    12
+   ],
+   "steps": [
+    26
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 124,
+   "id": "06875ec4f2",
+   "file": "assets/audio/06875ec4f2.mp3",
+   "seconds": 17.35,
+   "bytes": 104156,
+   "text": "수술실 가실 때는 의치, 보청기, 안경, 콘택트렌즈, 반지·목걸이, 속옷, 화장, 매니큐어는 모두 제거해 주세요. 흔들리는 치아가 있으면 알려 주시고, 가시기 전에 화장실에 다녀오세요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    27
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 125,
+   "id": "c8a26f91a9",
+   "file": "assets/audio/c8a26f91a9.mp3",
+   "seconds": 4.56,
+   "bytes": 27404,
+   "text": "귀중품은 병원 보관함에 잠가 두시거나 가족께 맡겨 주세요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    28
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 126,
+   "id": "a6aa0f7996",
+   "file": "assets/audio/a6aa0f7996.mp3",
+   "seconds": 7.1,
+   "bytes": 42668,
+   "text": "오늘 교육한 내용과 피부 준비한 부위를 기록하겠습니다. 궁금한 점 있으시면 언제든 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    12
+   ],
+   "steps": [
+    31
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 127,
+   "id": "2fa762719d",
+   "file": "assets/audio/2fa762719d.mp3",
+   "seconds": 5.23,
+   "bytes": 31436,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 수술 후 간호하러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 수술 후 간호하러 왔습니다.",
+   "skills": [
+    13
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 128,
+   "id": "6c6a9d9476",
+   "file": "assets/audio/6c6a9d9476.mp3",
+   "seconds": 10.58,
+   "bytes": 63548,
+   "text": "통증 조절에 사용하시는 IV PCA에 대해 설명해 드리겠습니다. 통증이 있으실 때 버튼을 누르면 정해진 양의 진통제가 들어갑니다.",
+   "spoken": null,
+   "skills": [
+    13
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 129,
+   "id": "c3f14e0a13",
+   "file": "assets/audio/c3f14e0a13.mp3",
+   "seconds": 4.41,
+   "bytes": 26540,
+   "text": "PCA 연결 부위가 붓거나 빨갛거나 아픈 곳 있으세요?",
+   "spoken": null,
+   "skills": [
+    13
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 130,
+   "id": "55094d1607",
+   "file": "assets/audio/55094d1607.mp3",
+   "seconds": 11.08,
+   "bytes": 66572,
+   "text": "버튼을 누르면 정해진 용량이 들어가고, 한 번 들어가면 10~15분 동안은 다시 눌러도 약이 들어가지 않습니다. 필요할 때만 눌러 주세요.",
+   "spoken": null,
+   "skills": [
+    13
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 131,
+   "id": "917e55c655",
+   "file": "assets/audio/917e55c655.mp3",
+   "seconds": 6.33,
+   "bytes": 38060,
+   "text": "오심, 구토, 어지러움 같은 부작용이 있을 수 있어요. 불편하시면 바로 알려 주세요.",
+   "spoken": null,
+   "skills": [
+    13
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 132,
+   "id": "327b7ec100",
+   "file": "assets/audio/327b7ec100.mp3",
+   "seconds": 10.12,
+   "bytes": 60812,
+   "text": "수술 부위에 고인 피와 분비물을 빼기 위해 배액관을 달아 두었습니다. 지금부터 배액 양을 확인하고 비워 드리겠습니다.",
+   "spoken": null,
+   "skills": [
+    13
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 133,
+   "id": "5b7b95baab",
+   "file": "assets/audio/5b7b95baab.mp3",
+   "seconds": 8.88,
+   "bytes": 53324,
+   "text": "배액관이 꺾이거나 막히지 않았는지 확인하겠습니다. 움직이실 때 관을 당기지 않게 조심해 주세요.",
+   "spoken": null,
+   "skills": [
+    13
+   ],
+   "steps": [
+    13
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 134,
+   "id": "903a587d6a",
+   "file": "assets/audio/903a587d6a.mp3",
+   "seconds": 4.1,
+   "bytes": 24668,
+   "text": "배액관이 들어간 부위가 부어 있거나 아프진 않으시죠?",
+   "spoken": null,
+   "skills": [
+    13
+   ],
+   "steps": [
+    14
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 135,
+   "id": "6a63623d81",
+   "file": "assets/audio/6a63623d81.mp3",
+   "seconds": 9.36,
+   "bytes": 56204,
+   "text": "배액 양과 색깔, 삽입 부위 상태를 기록하겠습니다. PCA 버튼이 불편하거나 배액관이 빠질 것 같으면 바로 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    13
+   ],
+   "steps": [
+    24
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 136,
+   "id": "dcd4ca7e3c",
+   "file": "assets/audio/dcd4ca7e3c.mp3",
+   "seconds": 6.69,
+   "bytes": 40220,
+   "text": "안녕하세요. ○○병동 담당 간호사 OOO입니다. 입원하신 것을 환영합니다.",
+   "spoken": "안녕하세요. 내과 병동 담당 간호사 김서연입니다. 입원하신 것을 환영합니다.",
+   "skills": [
+    14
+   ],
+   "steps": [
+    1
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 137,
+   "id": "ca10b6af5d",
+   "file": "assets/audio/ca10b6af5d.mp3",
+   "seconds": 4.15,
+   "bytes": 24956,
+   "text": "성함과 등록번호가 어떻게 되세요? 확인했습니다.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    2
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 138,
+   "id": "169c95a1c1",
+   "file": "assets/audio/169c95a1c1.mp3",
+   "seconds": 3.4,
+   "bytes": 20492,
+   "text": "환의 준비해 왔습니다. 편하게 갈아입어 주세요.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 139,
+   "id": "20f07ba912",
+   "file": "assets/audio/20f07ba912.mp3",
+   "seconds": 6.84,
+   "bytes": 41084,
+   "text": "키와 체중을 재겠습니다. 키 ○○○cm, 체중 ○○kg입니다.",
+   "spoken": "키와 체중을 재겠습니다. 키 170센티미터, 체중 65킬로그램입니다.",
+   "skills": [
+    14
+   ],
+   "steps": [
+    4
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 140,
+   "id": "f80158f080",
+   "file": "assets/audio/f80158f080.mp3",
+   "seconds": 5.71,
+   "bytes": 34316,
+   "text": "입원팔찌를 부착하고 혈압, 체온 같은 활력징후를 재겠습니다.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 141,
+   "id": "4e8897bcca",
+   "file": "assets/audio/4e8897bcca.mp3",
+   "seconds": 4.03,
+   "bytes": 24236,
+   "text": "입원 간호정보조사지 작성하겠습니다. 몇 가지 여쭤볼게요.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 142,
+   "id": "8f1f6629b3",
+   "file": "assets/audio/8f1f6629b3.mp3",
+   "seconds": 7.24,
+   "bytes": 43532,
+   "text": "지금 통증 있으신가요? 있으시면 0점에서 10점 중 어느 정도인지 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 143,
+   "id": "10bb347f90",
+   "file": "assets/audio/10bb347f90.mp3",
+   "seconds": 9.86,
+   "bytes": 59228,
+   "text": "낙상 위험도 확인하겠습니다. 최근에 넘어지신 적 있으세요? 어지럽거나 걸을 때 힘드신 부분 있으시죠?",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    13
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 144,
+   "id": "c1c15ad74e",
+   "file": "assets/audio/c1c15ad74e.mp3",
+   "seconds": 12.28,
+   "bytes": 73772,
+   "text": "낙상 예방을 위해 침대 난간을 올리고 침대 바퀴를 고정하겠습니다. 일어나실 때는 호출벨로 먼저 불러 주세요. 바닥에 물기가 있으면 미끄러울 수 있으니 조심해 주세요.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    14
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 145,
+   "id": "cfde299c50",
+   "file": "assets/audio/cfde299c50.mp3",
+   "seconds": 13.96,
+   "bytes": 83852,
+   "text": "입원생활 안내문 드리겠습니다. 식사 시간, 면회 시간, 회진 시간, 호출벨 사용법, 병실 전화 사용법이 적혀 있으니 한 번 읽어 보세요. 화장실 위치와 호출벨은 여기 있습니다.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    15
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 146,
+   "id": "55eff0636b",
+   "file": "assets/audio/55eff0636b.mp3",
+   "seconds": 5.28,
+   "bytes": 31724,
+   "text": "물컵이나 세면도구 같은 준비물은 가족분께 가져다 달라고 하시면 됩니다.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 147,
+   "id": "78f441b175",
+   "file": "assets/audio/78f441b175.mp3",
+   "seconds": 6.98,
+   "bytes": 41948,
+   "text": "입원하시고 불안하시거나 걱정되는 점 있으세요? 괜찮으시면 편히 쉬세요.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    17
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 148,
+   "id": "313995c7fe",
+   "file": "assets/audio/313995c7fe.mp3",
+   "seconds": 6.19,
+   "bytes": 37196,
+   "text": "오늘 사정한 내용과 안내드린 내용을 기록하겠습니다. 필요하실 때 호출벨을 눌러 주세요.",
+   "spoken": null,
+   "skills": [
+    14
+   ],
+   "steps": [
+    20
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 149,
+   "id": "5329b2ff50",
+   "file": "assets/audio/5329b2ff50.mp3",
+   "seconds": 4.48,
+   "bytes": 26972,
+   "text": "보조자 선생님, 멸균가운과 장갑 준비되면 앞쪽에서 도와주세요.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    2
+   ],
+   "kinds": [
+    "보조자"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 150,
+   "id": "b072b0398b",
+   "file": "assets/audio/b072b0398b.mp3",
+   "seconds": 4.72,
+   "bytes": 28412,
+   "text": "가운 멸균포를 몸에서 먼 바깥쪽부터 차례대로 펼치겠습니다.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "보조자"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 151,
+   "id": "568c2e2dfa",
+   "file": "assets/audio/568c2e2dfa.mp3",
+   "seconds": 3.43,
+   "bytes": 20636,
+   "text": "모자로 머리카락이 다 덮이는지 확인합니다.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    5
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 152,
+   "id": "4973f9db56",
+   "file": "assets/audio/4973f9db56.mp3",
+   "seconds": 5.56,
+   "bytes": 33452,
+   "text": "외과적 손위생 실시하겠습니다. 보조자 선생님, 멸균 타올 준비 부탁드립니다.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "보조자"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 153,
+   "id": "910d893118",
+   "file": "assets/audio/910d893118.mp3",
+   "seconds": 3.19,
+   "bytes": 19196,
+   "text": "보조자 선생님, 등 쪽 가운 끈 묶어 주세요.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "보조자"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 154,
+   "id": "0e75aa22e6",
+   "file": "assets/audio/0e75aa22e6.mp3",
+   "seconds": 2.37,
+   "bytes": 14300,
+   "text": "허리끈도 양쪽 끝 잡아 주세요.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "보조자"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 155,
+   "id": "110e0ee9e1",
+   "file": "assets/audio/110e0ee9e1.mp3",
+   "seconds": 2.88,
+   "bytes": 17324,
+   "text": "폐쇄법으로 멸균장갑 착용하겠습니다.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 156,
+   "id": "4b34d432bf",
+   "file": "assets/audio/4b34d432bf.mp3",
+   "seconds": 5.25,
+   "bytes": 31580,
+   "text": "이제 오염가운과 보호 장구를 벗겠습니다. 장갑부터 벗겠습니다.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 157,
+   "id": "8b17b11535",
+   "file": "assets/audio/8b17b11535.mp3",
+   "seconds": 3.33,
+   "bytes": 20060,
+   "text": "가운은 격리의료 폐기물 전용용기에 버리겠습니다.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    22
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 158,
+   "id": "191b1094ec",
+   "file": "assets/audio/191b1094ec.mp3",
+   "seconds": 6.76,
+   "bytes": 40652,
+   "text": "손소독제로 손위생 실시하고, 방 밖으로 나가서 물과 비누로 손위생 다시 하겠습니다.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    24
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 159,
+   "id": "5f8dd16ab1",
+   "file": "assets/audio/5f8dd16ab1.mp3",
+   "seconds": 4.05,
+   "bytes": 24380,
+   "text": "폐기물은 종류별로 전용용기에 분리 배출했습니다.",
+   "spoken": null,
+   "skills": [
+    15
+   ],
+   "steps": [
+    25
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 160,
+   "id": "2626079cf0",
+   "file": "assets/audio/2626079cf0.mp3",
+   "seconds": 6.84,
+   "bytes": 41084,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 산소포화도와 심전도 모니터 측정하러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 산소포화도와 심전도 모니터 측정하러 왔습니다.",
+   "skills": [
+    16
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 161,
+   "id": "efb8be95f3",
+   "file": "assets/audio/efb8be95f3.mp3",
+   "seconds": 9.21,
+   "bytes": 55340,
+   "text": "혈중 산소포화도를 재기 위해 손가락에 센서를 끼우겠습니다. 손톱 상태를 확인하고 매니큐어가 있으면 지울게요.",
+   "spoken": null,
+   "skills": [
+    16
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 162,
+   "id": "d765ba46d9",
+   "file": "assets/audio/d765ba46d9.mp3",
+   "seconds": 4.03,
+   "bytes": 24236,
+   "text": "센서를 손가락에 끼우겠습니다. 조금 차가울 수 있어요.",
+   "spoken": null,
+   "skills": [
+    16
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 163,
+   "id": "df4a629485",
+   "file": "assets/audio/df4a629485.mp3",
+   "seconds": 10.68,
+   "bytes": 64124,
+   "text": "측정하는 동안 팔을 많이 움직이지 마시고, 강한 빛이 센서에 비치지 않게 해 주세요. 손가락이 아프거나 땀이 차면 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    16
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 164,
+   "id": "1680f47c4b",
+   "file": "assets/audio/1680f47c4b.mp3",
+   "seconds": 4.82,
+   "bytes": 28988,
+   "text": "경고음을 설정할게요. 소리가 울리면 간호사에게 알려 주세요.",
+   "spoken": null,
+   "skills": [
+    16
+   ],
+   "steps": [
+    10
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 165,
+   "id": "51a0bcb375",
+   "file": "assets/audio/51a0bcb375.mp3",
+   "seconds": 9.02,
+   "bytes": 54188,
+   "text": "이제 심전도 모니터를 붙이겠습니다. 가슴에 전극 세 개를 붙이고 심장 리듬을 볼게요. 가슴을 노출하겠습니다.",
+   "spoken": null,
+   "skills": [
+    16
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 166,
+   "id": "4f31cd1dac",
+   "file": "assets/audio/4f31cd1dac.mp3",
+   "seconds": 4.87,
+   "bytes": 29276,
+   "text": "전극을 붙이겠습니다. 차갑고 살짝 끈적할 수 있어요.",
+   "spoken": null,
+   "skills": [
+    16
+   ],
+   "steps": [
+    15
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 167,
+   "id": "1f517aa703",
+   "file": "assets/audio/1f517aa703.mp3",
+   "seconds": 4.41,
+   "bytes": 26540,
+   "text": "심전도가 잘 나오고 있습니다. 불편하신 곳 없으시죠?",
+   "spoken": null,
+   "skills": [
+    16
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 168,
+   "id": "a3e28de857",
+   "file": "assets/audio/a3e28de857.mp3",
+   "seconds": 5.42,
+   "bytes": 32588,
+   "text": "경고음이 울리면 간호사가 바로 확인할게요. 너무 놀라지 않으셔도 됩니다.",
+   "spoken": null,
+   "skills": [
+    16
+   ],
+   "steps": [
+    17
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 169,
+   "id": "64294ea903",
+   "file": "assets/audio/64294ea903.mp3",
+   "seconds": 9.48,
+   "bytes": 56924,
+   "text": "산소포화도 ○○%, 심박동수 ○○회, 심전도 결과를 기록하겠습니다. 불편하시면 알려 주세요.",
+   "spoken": "산소포화도 98%, 심박동수 80회, 심전도 결과를 기록하겠습니다. 불편하시면 알려 주세요.",
+   "skills": [
+    16
+   ],
+   "steps": [
+    20
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 170,
+   "id": "84b6ffaa04",
+   "file": "assets/audio/84b6ffaa04.mp3",
+   "seconds": 5.42,
+   "bytes": 32588,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 산소요법 시행하겠습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 산소요법 시행하겠습니다.",
+   "skills": [
+    17
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 171,
+   "id": "b460025929",
+   "file": "assets/audio/b460025929.mp3",
+   "seconds": 9.07,
+   "bytes": 54476,
+   "text": "산소가 부족해서 코에 끼우는 관으로 산소를 드리겠습니다. 코에 살짝 닿고 조금 건조할 수 있지만 괜찮아요.",
+   "spoken": null,
+   "skills": [
+    17
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 172,
+   "id": "e4270cce30",
+   "file": "assets/audio/e4270cce30.mp3",
+   "seconds": 3.62,
+   "bytes": 21788,
+   "text": "숨쉬기 편하시게 상체를 올려 앉아 주세요.",
+   "spoken": null,
+   "skills": [
+    17
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 173,
+   "id": "2359d3c46f",
+   "file": "assets/audio/2359d3c46f.mp3",
+   "seconds": 5.49,
+   "bytes": 33020,
+   "text": "코가 막힌 곳은 없으신지 확인하겠습니다. 숨을 편하게 들이쉬어 보세요.",
+   "spoken": null,
+   "skills": [
+    17
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 174,
+   "id": "e143cc7438",
+   "file": "assets/audio/e143cc7438.mp3",
+   "seconds": 6.0,
+   "bytes": 36044,
+   "text": "코에 관을 끼우고 귀에 걸어 드리겠습니다. 조금 불편할 수 있어요.",
+   "spoken": null,
+   "skills": [
+    17
+   ],
+   "steps": [
+    13
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 175,
+   "id": "903205a9c1",
+   "file": "assets/audio/903205a9c1.mp3",
+   "seconds": 4.17,
+   "bytes": 25100,
+   "text": "가능하면 입을 다물고 코로 숨을 쉬어 주세요.",
+   "spoken": null,
+   "skills": [
+    17
+   ],
+   "steps": [
+    15
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 176,
+   "id": "2d358fe853",
+   "file": "assets/audio/2d358fe853.mp3",
+   "seconds": 8.68,
+   "bytes": 52172,
+   "text": "산소는 불 가까이에 있으면 위험하니 금연하시고 화기 주의해 주세요. 코나 귀에 피부가 빨갛거나 아프면 말씀해 주세요.",
+   "spoken": null,
+   "skills": [
+    17
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "교육"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 177,
+   "id": "4d8d3c8f50",
+   "file": "assets/audio/4d8d3c8f50.mp3",
+   "seconds": 8.37,
+   "bytes": 50300,
+   "text": "산소 시작 시간과 양, 호흡 상태를 기록하겠습니다. 숨이 더 차거나 불편하면 바로 알려 주세요.",
+   "spoken": null,
+   "skills": [
+    17
+   ],
+   "steps": [
+    18
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 178,
+   "id": "dd774875f2",
+   "file": "assets/audio/dd774875f2.mp3",
+   "seconds": 5.42,
+   "bytes": 32588,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 기관 내 흡인 시행하겠습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 기관 내 흡인 시행하겠습니다.",
+   "skills": [
+    18
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 179,
+   "id": "3c01bc32dc",
+   "file": "assets/audio/3c01bc32dc.mp3",
+   "seconds": 6.79,
+   "bytes": 40796,
+   "text": "성함과 생년월일, 등록번호를 확인하겠습니다. 입원팔찌와 환자리스트를 대조합니다.",
+   "spoken": null,
+   "skills": [
+    18
+   ],
+   "steps": [
+    5
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 180,
+   "id": "962293b715",
+   "file": "assets/audio/962293b715.mp3",
+   "seconds": 9.36,
+   "bytes": 56204,
+   "text": "기도에 고인 가래를 빼내기 위해 흡인하겠습니다. 관을 넣는 동안 기침이 날 수 있고, 금방 끝나니 잠시만 참아 주세요.",
+   "spoken": null,
+   "skills": [
+    18
+   ],
+   "steps": [
+    6
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 181,
+   "id": "6e1a613194",
+   "file": "assets/audio/6e1a613194.mp3",
+   "seconds": 3.33,
+   "bytes": 20060,
+   "text": "숨쉬기 편하게 상체를 올려 드리겠습니다.",
+   "spoken": null,
+   "skills": [
+    18
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 182,
+   "id": "b2f5517edf",
+   "file": "assets/audio/b2f5517edf.mp3",
+   "seconds": 3.21,
+   "bytes": 19340,
+   "text": "흡인 전에 산소를 조금 더 드리고 시작할게요.",
+   "spoken": null,
+   "skills": [
+    18
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 183,
+   "id": "f7547005fb",
+   "file": "assets/audio/f7547005fb.mp3",
+   "seconds": 3.84,
+   "bytes": 23084,
+   "text": "이제 관을 넣겠습니다. 힘 빼고 계세요.",
+   "spoken": null,
+   "skills": [
+    18
+   ],
+   "steps": [
+    15
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 184,
+   "id": "af233a5a65",
+   "file": "assets/audio/af233a5a65.mp3",
+   "seconds": 4.17,
+   "bytes": 25100,
+   "text": "가래를 빼고 있습니다. 10~15초 안에 끝납니다.",
+   "spoken": null,
+   "skills": [
+    18
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 185,
+   "id": "a4cbd8928c",
+   "file": "assets/audio/a4cbd8928c.mp3",
+   "seconds": 5.83,
+   "bytes": 35036,
+   "text": "가래가 남았는지 확인하고, 다시 하기 전에 20~30초 숨 돌릴 시간을 드릴게요.",
+   "spoken": null,
+   "skills": [
+    18
+   ],
+   "steps": [
+    18
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 186,
+   "id": "499e3209c1",
+   "file": "assets/audio/499e3209c1.mp3",
+   "seconds": 4.0,
+   "bytes": 24092,
+   "text": "흡인한 시간과 가래 양상, 호흡 상태를 기록하겠습니다.",
+   "spoken": null,
+   "skills": [
+    18
+   ],
+   "steps": [
+    21
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 187,
+   "id": "971d428121",
+   "file": "assets/audio/971d428121.mp3",
+   "seconds": 5.71,
+   "bytes": 34316,
+   "text": "안녕하세요. 담당 간호사 OOO입니다. 기관절개관 관리하러 왔습니다.",
+   "spoken": "안녕하세요. 담당 간호사 김서연입니다. 기관절개관 관리하러 왔습니다.",
+   "skills": [
+    19
+   ],
+   "steps": [
+    4
+   ],
+   "kinds": [
+    "인사"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 188,
+   "id": "b0ac87860f",
+   "file": "assets/audio/b0ac87860f.mp3",
+   "seconds": 15.07,
+   "bytes": 90476,
+   "text": "기관절개관 관리하겠습니다. 안쪽 관을 빼서 깨끗이 닦은 뒤 다시 끼우고, 주변 피부도 소독하고 드레싱해 드릴게요. 관을 빼는 동안 기침이 나거나 답답할 수 있지만 금방 끝납니다.",
+   "spoken": null,
+   "skills": [
+    19
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 189,
+   "id": "e26c908a0a",
+   "file": "assets/audio/e26c908a0a.mp3",
+   "seconds": 4.39,
+   "bytes": 26396,
+   "text": "편하게 누워 계세요. 가슴 위에 방수포를 깔게요.",
+   "spoken": null,
+   "skills": [
+    19
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 190,
+   "id": "5ba8314265",
+   "file": "assets/audio/5ba8314265.mp3",
+   "seconds": 4.92,
+   "bytes": 29564,
+   "text": "흡인으로 가래를 먼저 빼내겠습니다. 조금 불편하실 수 있어요.",
+   "spoken": null,
+   "skills": [
+    19
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 191,
+   "id": "99cdc5a41e",
+   "file": "assets/audio/99cdc5a41e.mp3",
+   "seconds": 4.08,
+   "bytes": 24524,
+   "text": "안쪽 관을 뺄게요. 기침이 나올 수 있으니 힘을 빼세요.",
+   "spoken": null,
+   "skills": [
+    19
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 192,
+   "id": "741a199fd6",
+   "file": "assets/audio/741a199fd6.mp3",
+   "seconds": 5.44,
+   "bytes": 32732,
+   "text": "깨끗한 안쪽 관을 다시 끼우겠습니다. 숨을 편하게 쉬세요.",
+   "spoken": null,
+   "skills": [
+    19
+   ],
+   "steps": [
+    17
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 193,
+   "id": "599cff408d",
+   "file": "assets/audio/599cff408d.mp3",
+   "seconds": 3.84,
+   "bytes": 23084,
+   "text": "절개 부위를 소독하겠습니다. 조금 따끔할 수 있어요.",
+   "spoken": null,
+   "skills": [
+    19
+   ],
+   "steps": [
+    18
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 194,
+   "id": "6faa8e70ec",
+   "file": "assets/audio/6faa8e70ec.mp3",
+   "seconds": 6.19,
+   "bytes": 37196,
+   "text": "고정 끈을 새것으로 바꿔 드리겠습니다. 너무 조이거나 헐겁지 않게 맞춰 드릴게요.",
+   "spoken": null,
+   "skills": [
+    19
+   ],
+   "steps": [
+    22
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 195,
+   "id": "a16a4e81ff",
+   "file": "assets/audio/a16a4e81ff.mp3",
+   "seconds": 8.3,
+   "bytes": 49868,
+   "text": "절개 부위 상태와 분비물 양, 호흡 양상을 기록하겠습니다. 가래가 많아지거나 숨이 차면 바로 알려 주세요.",
+   "spoken": null,
+   "skills": [
+    19
+   ],
+   "steps": [
+    28
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 196,
+   "id": "6d1c002558",
+   "file": "assets/audio/6d1c002558.mp3",
+   "seconds": 6.76,
+   "bytes": 40652,
+   "text": "환자분, 환자분, 괜찮으세요? 어깨를 흔들며 의식을 확인합니다.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    1
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 197,
+   "id": "591db66f2b",
+   "file": "assets/audio/591db66f2b.mp3",
+   "seconds": 8.54,
+   "bytes": 51308,
+   "text": "도와주세요! 이분 의식이 없어요. 선생님은 119에 신고해 주시고, 선생님은 자동 제세동기를 가져와 주세요.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    2
+   ],
+   "kinds": [
+    "보조자"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 198,
+   "id": "274cd162a2",
+   "file": "assets/audio/274cd162a2.mp3",
+   "seconds": 7.15,
+   "bytes": 42956,
+   "text": "경동맥 맥박과 호흡을 10초 이내로 확인합니다. 맥박 없고 호흡 없습니다. 심폐소생술 시작하겠습니다.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    3
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 199,
+   "id": "ca3a295eb9",
+   "file": "assets/audio/ca3a295eb9.mp3",
+   "seconds": 5.59,
+   "bytes": 33596,
+   "text": "흉골 하부 1/2 지점 확인했습니다. 손꿈치를 대고 깍지를 낍니다.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    4
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 200,
+   "id": "280df2171c",
+   "file": "assets/audio/280df2171c.mp3",
+   "seconds": 7.29,
+   "bytes": 43820,
+   "text": "하나, 둘, 셋 … 서른! 분당 100~120회 속도로 30회 압박합니다.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    7
+   ],
+   "kinds": [
+    "유도"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 201,
+   "id": "9d19eb2de7",
+   "file": "assets/audio/9d19eb2de7.mp3",
+   "seconds": 3.79,
+   "bytes": 22796,
+   "text": "머리 기울임-턱 들어올리기로 기도를 확보합니다.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    8
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 202,
+   "id": "f02f895a92",
+   "file": "assets/audio/f02f895a92.mp3",
+   "seconds": 4.68,
+   "bytes": 28124,
+   "text": "일회 호흡량으로 1초 동안 불어넣어 인공호흡을 두 번 실시합니다.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    9
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 203,
+   "id": "806038163a",
+   "file": "assets/audio/806038163a.mp3",
+   "seconds": 12.67,
+   "bytes": 76076,
+   "text": "제세동기가 도착했습니다. 전원을 켜고 패드를 부착합니다. 흉골 패드는 오른쪽 쇄골 아래, 심첨 패드는 왼쪽 유두 아래 액와중앙선에 붙이고 심전도를 분석합니다.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    11
+   ],
+   "kinds": [
+    "설명"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 204,
+   "id": "6a7199231f",
+   "file": "assets/audio/6a7199231f.mp3",
+   "seconds": 6.04,
+   "bytes": 36332,
+   "text": "제세동이 필요합니다. 충전합니다. 모두 환자에게서 떨어지세요! 제세동 실시!",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    12
+   ],
+   "kinds": [
+    "보조자"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 205,
+   "id": "e617fa25e0",
+   "file": "assets/audio/e617fa25e0.mp3",
+   "seconds": 7.96,
+   "bytes": 47852,
+   "text": "즉시 가슴압박을 다시 시작합니다. 30:2 비율로 5사이클, 2분 반복합니다.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    13
+   ],
+   "kinds": [
+    "확인"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 206,
+   "id": "19f89188f5",
+   "file": "assets/audio/19f89188f5.mp3",
+   "seconds": 12.07,
+   "bytes": 72476,
+   "text": "심폐소생술팀 도착했습니다. 성인 환자, 의식과 맥박과 호흡이 없는 상태로 발견해 심폐소생술 시행 중입니다. 제세동 ○회 시행했고, 현재 리듬은 ○○입니다.",
+   "spoken": "심폐소생술팀 도착했습니다. 성인 환자, 의식과 맥박과 호흡이 없는 상태로 발견해 심폐소생술 시행 중입니다. 제세동 1회 시행했고, 현재 리듬은 심실세동입니다.",
+   "skills": [
+    20
+   ],
+   "steps": [
+    16
+   ],
+   "kinds": [
+    "보조자"
+   ],
+   "occurrences": 1
+  },
+  {
+   "idx": 207,
+   "id": "2a2ff765b4",
+   "file": "assets/audio/2a2ff765b4.mp3",
+   "seconds": 3.74,
+   "bytes": 22508,
+   "text": "손위생을 실시하고 수행 결과를 기록하겠습니다.",
+   "spoken": null,
+   "skills": [
+    20
+   ],
+   "steps": [
+    17
+   ],
+   "kinds": [
+    "마무리"
+   ],
+   "occurrences": 1
+  }
+ ]
+}
