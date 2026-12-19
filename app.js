@@ -371,24 +371,87 @@
       topToolsHTML() + '</nav>';
   }
 
-  /* v10.1 — 상단 툴바: 프로필(→ #/profile) · 설정(→ #/settings) */
+  /* v10.1 — 상단 툴바: 프로필(→ #/profile) · 설정(⚙ 설정 팝오버) */
   function topToolsHTML(inline) {
     var prof = currentProfile();
     var uname = (prof.display_name || '').trim();
     var av = AUTH ? AUTH.avatarHTML('sm') : '';
     var lbl = '내 정보' + (uname ? ' · ' + esc(uname) : '');
+    var gear = function (id) {
+      return '<button type="button" class="top-gear" data-act="settings-open" id="' + id + '" aria-haspopup="dialog" aria-expanded="' + (ui.settingsOpen ? 'true' : 'false') + '" aria-controls="settings-pop" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span><span class="tg-tx">설정</span></button>';
+    };
     if (inline) {
       return '<span class="top-tools top-tools-inline">' +
         (AUTH ? '<a class="top-user" href="#/profile" id="page-user" aria-label="' + lbl + '" title="' + esc(uname || '내 정보') + '">' + av + '</a>' : '') +
-        '<a class="top-gear" href="#/settings" id="page-settings" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span><span class="tg-tx">설정</span></a>' +
+        gear('page-settings') +
       '</span>';
     }
     /* 와이드 상단 통합 바: [👤 프로필 · ⚙️ 설정 · ? 도움말] */
     return '<span class="top-tools top-tools-wide">' +
       (AUTH ? '<a class="top-user top-user-pill" href="#/profile" id="top-user" aria-label="' + lbl + '" title="' + esc(uname || '내 정보') + '">' + av + '<span class="tu-tx">프로필</span></a>' : '') +
-      '<a class="top-gear" href="#/settings" id="top-settings" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span><span class="tg-tx">설정</span></a>' +
+      gear('top-settings') +
       '<a class="top-help" href="#/tutorial" id="top-help" aria-label="사용법 튜토리얼 · 도움말" title="도움말"><span aria-hidden="true">?</span> 도움말</a>' +
     '</span>';
+  }
+
+  /* v1.0.0 — ⚙ 설정 팝오버(드롭다운): 설정 버튼 바로 아래 우측 정렬, 화면 밖으로 삐져나가지 않게 자동 배치 */
+  function settingsPopHTML() {
+    var m = effectiveMode();
+    var themeSeg = (window.NS_THEME && window.NS_THEME.segHTML) ? window.NS_THEME.segHTML('pop') : '';
+    return '<div class="settings-pop" id="settings-pop" role="dialog" aria-modal="false" aria-label="빠른 설정" tabindex="-1">' +
+        '<div class="sp-head"><b>⚙️ 설정</b><button type="button" class="sp-x" data-act="settings-close" id="settings-close" aria-label="설정 닫기">×</button></div>' +
+        '<div class="sp-sec"><span class="sp-lab">화면 테마</span>' + themeSeg + '</div>' +
+        '<div class="sp-list">' +
+          '<button type="button" class="sp-item" data-act="mode-toggle" id="sp-mode"><span class="sp-ic" aria-hidden="true">' + (m === 'nurse' ? '🩺' : '🎓') + '</span><span class="sp-tx"><b>모드 전환</b><small>현재: ' + (m === 'nurse' ? '간호사 모드' : '학생 모드') + ' · 누르면 ' + (m === 'nurse' ? '학생 모드' : '간호사 모드') + '로 전환</small></span><span class="sp-pill' + (m === 'nurse' ? ' nurse' : '') + '">' + (m === 'nurse' ? '간호사' : '학생') + '</span></button>' +
+          '<a class="sp-item" href="#/profile" id="sp-profile" data-act="settings-close"><span class="sp-ic" aria-hidden="true">👤</span><span class="sp-tx"><b>내 정보 관리</b><small>프로필 · 학교 · 학년</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
+          '<a class="sp-item" href="#/install" id="sp-install" data-act="settings-close"><span class="sp-ic" aria-hidden="true">📱</span><span class="sp-tx"><b>홈 화면에 추가</b><small>앱처럼 전체 화면으로 쓰기</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
+          '<a class="sp-item" href="#/tutorial" id="sp-tutorial" data-act="settings-close"><span class="sp-ic" aria-hidden="true">📖</span><span class="sp-tx"><b>튜토리얼 다시 보기</b><small>실제 화면으로 사용법 보기</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
+          '<a class="sp-item" href="#/contact" id="sp-contact" data-act="settings-close"><span class="sp-ic" aria-hidden="true">🤝</span><span class="sp-tx"><b>비즈니스 · 제휴 문의</b><small>도입 상담 · 협업 · 광고 제안</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
+        '</div>' +
+        (AUTH ? '<button type="button" class="sp-item sp-logout" data-act="auth-logout" id="sp-logout"><span class="sp-ic" aria-hidden="true">🚪</span><span class="sp-tx"><b>로그아웃</b><small>이 기기에서 로그아웃</small></span><span class="sp-go" aria-hidden="true">→</span></button>' : '') +
+      '</div>';
+  }
+  function positionSettingsPop() {
+    var pop = document.getElementById('settings-pop');
+    if (!pop) return;
+    var vw = window.innerWidth || 390, vh = window.innerHeight || 844, pad = 10;
+    var w = Math.min(324, vw - pad * 2);
+    pop.style.width = w + 'px';
+    var h = pop.offsetHeight || 0;
+    var a = ui.settingsAnchor;
+    var left, top;
+    if (a) {
+      /* 설정 버튼 오른쪽 끝에 맞춰 우측 정렬 → 화면 밖으로 나가면 안쪽으로 밀어 넣기 */
+      left = a.right - w;
+      if (left < pad) left = pad;
+      if (left + w > vw - pad) left = vw - pad - w;
+      var spaceBelow = vh - (a.bottom + 6) - pad;
+      var spaceAbove = a.top - 6 - pad;
+      if (spaceBelow >= 220 || spaceBelow >= spaceAbove) {
+        /* 버튼 바로 아래에 열고, 공간이 모자라면 팝오버 안에서 스크롤 */
+        top = a.bottom + 6;
+        pop.style.maxHeight = Math.max(140, Math.min(spaceBelow, vh - pad * 2)) + 'px';
+      } else {
+        /* 아래 공간이 너무 좁으면 버튼 위로 */
+        var maxUp = Math.max(140, Math.min(spaceAbove, vh - pad * 2));
+        pop.style.maxHeight = maxUp + 'px';
+        top = a.top - 6 - Math.min(h || maxUp, maxUp);
+        if (top < pad) top = pad;
+      }
+    } else {
+      /* #/settings 직접 진입 등 기준 버튼이 없으면 오른쪽 위에 배치 */
+      left = Math.max(pad, vw - pad - w);
+      top = pad + 8;
+    }
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(Math.max(pad, top)) + 'px';
+    pop.setAttribute('data-placed', '1');
+  }
+  function settingsAnchorOf(el) {
+    try {
+      var r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+    } catch (e) { return null; }
   }
 
   function themeSegHTML(v) { return (window.NS_THEME && window.NS_THEME.segHTML) ? window.NS_THEME.segHTML(v || '') : ''; }
@@ -445,6 +508,11 @@
     superMode: (function () { try { return sessionStorage.getItem('ns.superMode') === '1'; } catch (e) { return false; } })(),
     simTab: (function () { try { return sessionStorage.getItem('ns.simTab') === 'scenario' ? 'scenario' : 'lab'; } catch (e) { return 'lab'; } })(),
     termsFilter: 'due',
+    termsSubject: 'all',
+    termsMode: 'due',
+    termsQ: '',
+    settingsOpen: false,
+    settingsAnchor: null,
     termsReveal: false,
     termsDraft: '',
     termsAddOpen: false,
@@ -538,27 +606,27 @@
     if (AUTH) AUTH.scheduleSync();
   }
   var TUT_SLIDES = [
-    { img: 'assets/tutorial/home.webp', alt: 'Rnloom 홈 화면', kick: '01 · 홈', title: '오늘의 연습은 홈에서 시작해요',
-      desc: '홈 상단의 학년별 퀵바에서 내가 정리한 술기만 골라 보고, 검색·즐겨찾기·난이도 필터로 원하는 술기를 빠르게 찾아요. 맨 위 3탭에서 간호사 국시·간호조무사 국시로 바로 이동해요.',
-      pts: ['전체 | 1학년 | 2학년 | 3학년 | 4학년 — 내 진도만 모아 보기', '공식 핵심기본간호술 20종과 3·4학년 확장 임상 술기 10종', '카드를 누르면 체크리스트·타이머·암기 3가지 모드'] },
-    { img: 'assets/tutorial/checklist.webp', alt: '체크리스트 화면', kick: '02 · 체크리스트', title: '단계별 체크리스트와 순서 맞추기',
-      desc: '실제 프로토콜 단계를 하나씩 체크하며 익혀요. 핵심(필수) 항목은 표시되어 있고, 틀린 부분은 바로 해설을 볼 수 있어요.',
-      pts: ['단계를 누르면 체크 저장 · 진도가 카드에 자동 반영', '🔀 순서 맞추기 퀴즈로 순서 암기 즉시 채점', '💬 환자 멘트 모음과 ✏️ 우리 학교 평가표 메모'] },
-    { img: 'assets/tutorial/timer.webp', alt: '실기 타이머 화면', kick: '03 · 타이머', title: '실기 타이머와 감독관 채점',
-      desc: '제한 시간 카운트다운 안에서 수행·감점을 기록하고, 감독관 채점(2인 1조) 모드로 친구와 서로 평가해 볼 수 있어요.',
-      pts: ['시작·일시정지·계속·리셋과 1분 미만 경고', '수행 / −1 감점 / 핵심 누락(실격) 과 무균술 위반 −2점', '최종 평가표와 합격 여부(80점 이상) 자동 계산'] },
-    { img: 'assets/tutorial/rn.webp', alt: '간호사 국시 화면', kick: '04 · 간호사 국시', title: '간호사 국시 — 가이드·연습·모의고사',
-      desc: '간호사 국시 탭에서는 제67회 기준 8과목 시험 가이드와 과목별 연습, 실전 모의고사, 오답노트를 한 번에 준비해요. 탭 상단에서 이수시간 · 졸업기준 트래커로도 바로 갈 수 있어요.',
-      pts: ['8과목 · 295문항 · 270분 가이드와 과목별 과락선(40%)', '과목별 연습 100문항 — 즉시 해설 · 오답노트 자동 저장', '실전 모의고사 50문항 · 295점 환산 합격 판정'] },
-    { img: 'assets/tutorial/osce.webp', alt: '실전 모의시험 화면', kick: '05 · OSCE 실전 모의시험', title: '실전 모의시험 — 매번 다른 환자',
-      desc: '술기를 고르면 환자 이름·나이·성별·바이탈·처방 수치·돌발 상황이 매번 달라지는 실전 모의시험으로 연습해요. 병실 그래픽 위에서 물품 준비·손위생·투약·폐기물 분리까지 직접 조작하는 그래픽 실습도 함께 진행돼요.',
-      pts: ['공식 30종 × 10가지 임상 상황 = 300개 랜덤 케이스', '그래픽 실습 — 물품 쟁반·손위생 액션 바·투약·폐기물 분리', '돌발 상황 대응까지 채점해 80점 합격 성적표'] },
-    { img: 'assets/tutorial/hours.webp', alt: '간호학과 이수시간 화면', kick: '06 · 이수시간', title: '이수시간 · 졸업기준 트래커',
-      desc: '간호사 국시 탭 상단의 [이수시간 · 졸업기준] 버튼이나 기록 > 내 계정에서 열 수 있어요. 임상실습·봉사시간을 날짜별로 기록하면 자동으로 합산되어 내 학교 목표 기준과 비교해 보여 줘요.',
-      pts: ['학교 기준 자동 반영 · 기타 학교는 직접 설정', '임상실습 8개 영역 · 봉사시간 게이지', '기록은 로그인 계정과 자동 동기화'] },
-    { img: 'assets/tutorial/lpn.webp', alt: '간호조무사 국시 화면', kick: '07 · 간호조무사 국시', title: '간호조무사 국가시험 준비',
-      desc: '시험 가이드, 날짜별 이수시간(이론·병원급 실습·일반 실습) 자동 합산, 과목별 문제은행과 105문항 실전 모의고사까지 한 번에 준비해요.',
-      pts: ['기초간호학·보건간호학·공중보건학·실기 105문항', '과목별 40% 과락과 총점 60% 합격 자동 판정', '틀린 문제는 오답노트에 자동 저장'] }
+    { img: 'assets/tutorial/home.webp', alt: 'Rnloom 학생 홈 화면', kick: '01 · 학생 홈', title: '학생 홈 — 30종 술기와 국시 3탭을 한눈에',
+      desc: '맨 위 3탭에서 핵심기본간호술 · 간호사 국시 · 간호조무사 국시를 오가요. 홈에는 공식 핵심기본간호술 20종과 확장 임상 술기 10종, 모두 30종이 카드로 정리되어 있어요. 학년 퀵바를 누르면 내 학년에 배정한 술기만 모아 볼 수 있어요.',
+      pts: ['전체 · 1학년 · 2학년 · 3학년 · 4학년 학년별 퀵바', '검색 · ★ 즐겨찾기 · 난이도 필터로 빠르게 찾기', '카드를 누르면 체크리스트 · 타이머 · 암기 3가지 모드'] },
+    { img: 'assets/tutorial/checklist.webp', alt: '술기 체크리스트 화면', kick: '02 · 체크리스트 · 타이머', title: '체크리스트 · 타이머 · 환자 멘트로 실습처럼',
+      desc: '실제 프로토콜 단계를 하나씩 체크하며 익히고, 타이머로 제한 시간 안에 수행과 감점을 기록해요. 환자 멘트는 음성으로 들려주고, 2인 1조 감독관 채점으로 친구와 서로 평가해 볼 수도 있어요.',
+      pts: ['단계별 체크 · 🔀 순서 맞추기 · ★ 필수 항목만 보기', '타이머 · 감독관 채점(2인 1조) · 80점 합격 리포트', '💬 환자 멘트 음성 듣기 · ✏️ 우리 학교 평가표 메모'] },
+    { img: 'assets/tutorial/osce.webp', alt: '실전 모의시험 성적표 화면', kick: '03 · OSCE 실전 모의시험', title: '실전 모의시험 — 시험처럼 진행하고, 성적표로 확인해요',
+      desc: '술기를 고르면 환자 · 바이탈 · 처방 수치 · 돌발 상황이 매번 달라지는 랜덤 케이스로 진행돼요. 시험 중에는 점수나 정답을 알려 주지 않아 실제처럼 긴장감 있게 진행되고, 끝나면 100점 만점 성적표에 모든 감점 요인과 이유가 한 번에 공개돼요.',
+      pts: ['공식 20종 + 확장 10종 × 10가지 임상 상황 랜덤 케이스', '준비(물품 · 손위생 · 처방 확인) → 실습(단계 · 돌발) → 성적표', '최종 성적표 — 점수 · 합격 여부 · 감점 요인별 사유 공개'] },
+    { img: 'assets/tutorial/terms.webp', alt: '의학용어 과목별 단어장 화면', kick: '04 · 의학용어 단어장', title: '의학용어 — 과목별 단어장으로 망각곡선 복습',
+      desc: '해부생리학 · 약리학 · 병리·진단검사 · 기본간호학 · 성인간호학 · 모성·아동·응급 · 정신·지역사회 · 의학용어 어원까지 과목 탭으로 나누어 400개가 넘는 핵심 용어를 담았어요. 카드를 뒤집으면 뜻과 함께 발음 · 어원 · 임상 예문이 나와요.',
+      pts: ['과목 탭 · 검색 · 학습 진행률 · 오늘 복습 카드', '헷갈림(10분) → 보통 → 완벽 간격 반복(1~120일)', '✏️ 내 카드 추가 → 내 단어 탭에 저장'] },
+    { img: 'assets/tutorial/hours.webp', alt: '간호학과 이수시간 실시간 카운터 화면', kick: '05 · 이수시간', title: '이수시간 — 1,080시간 실시간 카운터',
+      desc: '입학년월과 졸업년월만 넣으면 재학 기간과 임상실습 1,080시간 목표를 기준으로 진행률이 1초마다 올라가요. 날짜별 실습 · 봉사 시간을 기록하면 자동으로 합산되어 목표와 비교해 보여 줘요.',
+      pts: ['입학 · 졸업년월 즉시 저장 · 1초마다 올라가는 % · D-Day', '누적 이수시간 · 남은 시간 · 전국 공통 1,080시간 목표', '날짜별 직접 기록 · 봉사시간 · 학교별 졸업 기준'] },
+    { img: 'assets/tutorial/nurse.webp', alt: '현직 간호사 실무 대시보드 화면', kick: '06 · 현직 간호사 실무', title: '현직 간호사 실무 4종 — 병동에서 한 손으로',
+      desc: '⚙ 설정에서 간호사 모드로 바꾸거나 홈의 [간호사 탭으로 이동]을 누르면 병동 실무 도구 4종이 열려요. 투약 속도·용량 계산, 3교대 근무표와 수당, SBAR 인수인계, 알약 사진·낱알 식별까지 한곳에 모았어요.',
+      pts: ['투약 계산기 · 3교대 근무표 · SBAR · 알약 검색', '수액 gtt/min · mL/hr · 소아 용량 · 고위험 약물 계산', '입력한 근무표 · SBAR · 루틴은 계정에 자동 저장'] },
+    { img: 'assets/tutorial/install.webp', alt: '홈 화면에 추가(PWA) 안내 화면', kick: '07 · 커뮤니티 · 건의 · 앱 설치', title: '커뮤니티 · 건의 · 홈 화면에 추가까지',
+      desc: '커뮤니티 탭에서 실습 팁과 국시 자료를 나누고, 건의 탭에서 불편한 점이나 원하는 기능을 알려 주세요. 홈 화면에 추가하면 주소창 없는 앱처럼 열려요. 아이폰은 Safari 공유 → 홈 화면에 추가, 갤럭시는 Chrome 메뉴 → 현재 페이지 추가를 누르면 돼요.',
+      pts: ['커뮤니티 — 실습 · 술기 팁 · 국시 자료 · 학교 병원 이야기', '건의 — 접수됨 → 검토 중 → 반영 완료 상태 확인', '홈 화면에 추가(PWA) — 주소창 없는 전체 화면 앱'] }
   ];
 
   /* ───────── v1.0.0 모의고사 진행 중 이탈 확인 모달 ───────── */
@@ -719,6 +787,13 @@
   function render() {
     var r = route();
     detectDevice();
+    /* 기존 #/settings 직접 진입은 홈으로 보내고 설정 팝오버를 열어 준다 */
+    var keepSettings = false;
+    if (AUTH && AUTH.isAuthed && AUTH.isAuthed() && r.view === 'settings') {
+      ui.settingsOpen = true; ui.settingsAnchor = null; keepSettings = true;
+      try { history.replaceState(null, '', '#/'); } catch (eS) { location.hash = '#/'; }
+      r = { view: 'home' };
+    }
     /* v1.0.0 — 회원가입/로그인 게이트: 인증 전에는 모든 기능을 가립니다.
        단, 최하단 공통 푸터에서 여는 개인정보 처리방침(#/privacy)과 제휴 문의(#/contact)는 로그인 전에도 열립니다. */
     if (AUTH && !AUTH.isAuthed()) {
@@ -762,11 +837,13 @@
     if (_ft && _ft.classList.contains('float')) _ft.remove();
 
     if (changed) {
+      if (!keepSettings) ui.settingsOpen = false;
       if (timer && timer.running) pauseTimer(true);
       stopTTS(true);
       if (r.view !== 'osce' && osce) { osce = null; lab = null; ui.labDrawer = null; }
       lastKey = key;
       ui.termsReveal = false;
+      if (r.view === 'terms') { ui.termsQ = ''; ui.termsMsg = ''; }
       if (r.view === 'skill') {
         if (!quiz || quiz.id !== r.id) resetQuiz(r.id);
         if (!sim || sim.id !== r.id) resetSim(r.id);
@@ -809,6 +886,10 @@
     else app.innerHTML = skillHTML(r);
     if (footerVisibleFor(r, showTut)) appendFooter(); else clearFooter();
     if (ui.exitConfirm) app.insertAdjacentHTML('beforeend', exitModalHTML());
+    if (ui.settingsOpen) {
+      app.insertAdjacentHTML('beforeend', settingsPopHTML());
+      positionSettingsPop();
+    }
 
     /* 상단 3탭 전환 시 방향에 맞는 슬라이드/페이드 모션 */
     var modeOrder = { home: 0, rn: 1, lpn: 2 };
@@ -1040,7 +1121,7 @@
           '<span class="home-tools">' +
             (AUTH ? '<a class="home-user" href="#/profile" id="home-user" aria-label="내 정보' + (uname ? ' · ' + esc(uname) : '') + '" title="' + esc(uname || '내 정보') + '">' + AUTH.avatarHTML('sm') + '</a>' : '') +
             '<a class="home-user home-install" href="#/install" id="home-install" aria-label="홈 화면에 추가 (앱처럼 쓰기)" title="홈 화면에 추가"><span aria-hidden="true">📱</span></a>' +
-            '<a class="help-link home-settings-link" href="#/settings" id="home-settings" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span> 설정</a>' +
+            '<button type="button" class="help-link home-settings-link" data-act="settings-open" id="home-settings" aria-haspopup="dialog" aria-expanded="' + (ui.settingsOpen ? 'true' : 'false') + '" aria-controls="settings-pop" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span> 설정</button>' +
           '</span>' +
         '</header>' +
         (function () {
@@ -2225,9 +2306,17 @@
   }
   function studyDayCount() { var d = readDays(); return Object.keys(d).filter(function (k) { return d[k] > 0; }).length; }
 
-  /* ───────── ⑤ 의학용어 망각곡선 단어장 (ns.terms.*) ───────── */
+  /* ───────── ⑤ 의학용어 망각곡선 단어장 (ns.terms.*) — 과목별 탭·검색·진행률 ───────── */
   var TERM_MIN_MS = 10 * 60 * 1000;
   var TERM_STEPS = [1, 3, 7, 14, 30, 60, 120]; // 박스별 다음 복습 간격(일)
+  var TERM_SUBJECTS = (window.NS_TERM_SUBJECTS && window.NS_TERM_SUBJECTS.length) ? window.NS_TERM_SUBJECTS : [
+    { id: 'all', name: '전체', icon: '📚' }, { id: 'custom', name: '내 단어', icon: '✏️' }
+  ];
+  function termSubjectMeta(id) {
+    for (var i = 0; i < TERM_SUBJECTS.length; i++) if (TERM_SUBJECTS[i].id === id) return TERM_SUBJECTS[i];
+    return TERM_SUBJECTS[TERM_SUBJECTS.length - 1];
+  }
+  function termSubjectLabel(id) { var m = termSubjectMeta(id); return (m.icon ? m.icon + ' ' : '') + m.name; }
   function readCustomTerms() {
     var arr = store.get('terms.custom', []);
     if (!Array.isArray(arr)) return [];
@@ -2235,8 +2324,12 @@
   }
   function saveCustomTerms(arr) { if (arr && arr.length) store.set('terms.custom', arr); else store.del('terms.custom'); }
   function allTerms() {
-    var base = TERMS.map(function (x) { return { id: x.id, t: x.t, m: x.m, c: x.c || '기본', custom: false }; });
-    var custom = readCustomTerms().map(function (x) { return { id: x.id, t: x.t, m: x.m, c: '내 카드', custom: true }; });
+    var base = TERMS.map(function (x) {
+      return { id: x.id, t: x.t, m: x.m, c: x.c || '기본', s: x.s || 'fund', pr: x.pr || '', et: x.et || '', ex: x.ex || '', custom: false };
+    });
+    var custom = readCustomTerms().map(function (x) {
+      return { id: x.id, t: x.t, m: x.m, c: x.c || '내 카드', s: 'custom', pr: x.pr || '', et: x.et || '', ex: x.ex || '', custom: true };
+    });
     return base.concat(custom);
   }
   function readSRS() { var o = store.get('terms.srs', {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
@@ -2257,17 +2350,37 @@
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
   }
   function termDueCount() { var now = Date.now(); return allTerms().filter(function (c) { return isTermDue(c.id, now); }).length; }
-  function termScope(filter) {
+  /* 과목 탭 scope: 'all' 전체 · 'custom' 내 단어 · 그 외 과목 키 */
+  function termScope(subject) {
     var all = allTerms();
-    if (filter === 'basic') return all.filter(function (c) { return !c.custom; });
-    if (filter === 'custom') return all.filter(function (c) { return c.custom; });
-    return all;
+    if (!subject || subject === 'all') return all;
+    if (subject === 'custom') return all.filter(function (c) { return c.custom; });
+    return all.filter(function (c) { return !c.custom && c.s === subject; });
   }
-  function termQueueFor(filter) {
+  function termMatches(c, q) {
+    var s = String(q || '').toLowerCase().replace(/^\s+|\s+$/g, '');
+    if (!s) return true;
+    var hay = [c.t, c.m, c.c, c.pr, c.et, c.ex, termSubjectMeta(c.s).name].join(' ').toLowerCase();
+    var words = s.split(/\s+/);
+    for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) === -1) return false;
+    return true;
+  }
+  /* mode: 'due' 오늘 복습(기한 도래·새 카드) / 'all' 전체 카드 훑어보기(최근 안 본 순) */
+  function termQueue(subject, mode, q) {
     var now = Date.now(), srs = readSRS();
-    return termScope(filter).filter(function (c) { return isTermDue(c.id, now); }).sort(function (a, b) {
+    var scope = termScope(subject).filter(function (c) { return termMatches(c, q); });
+    if (mode !== 'all') {
+      return scope.filter(function (c) { return isTermDue(c.id, now); }).sort(function (a, b) {
+        var sa = srs[a.id], sb = srs[b.id];
+        return (sa && typeof sa.due === 'number' ? sa.due : 0) - (sb && typeof sb.due === 'number' ? sb.due : 0);
+      });
+    }
+    return scope.sort(function (a, b) {
       var sa = srs[a.id], sb = srs[b.id];
-      return (sa && typeof sa.due === 'number' ? sa.due : 0) - (sb && typeof sb.due === 'number' ? sb.due : 0);
+      var la = sa && typeof sa.last === 'number' ? sa.last : 0;
+      var lb = sb && typeof sb.last === 'number' ? sb.last : 0;
+      if (la !== lb) return la - lb;
+      return String(a.id) < String(b.id) ? -1 : (String(a.id) > String(b.id) ? 1 : 0);
     });
   }
   function gradeTerm(id, grade) {
@@ -2291,48 +2404,66 @@
     });
     return out;
   }
-  function termsHTML() {
-    var all = allTerms(); var srs = readSRS(); var now = Date.now();
-    var filter = ui.termsFilter || 'due';
-    if (filter === 'custom' && !all.some(function (c) { return c.custom; })) filter = 'due';
-    var dueAll = all.filter(function (c) { return isTermDue(c.id, now); });
-    var scope = termScope(filter);
-    var queue = termQueueFor(filter);
-    var learned = all.filter(function (c) { return srs[c.id] && srs[c.id].reps > 0; }).length;
-    var mastered = all.filter(function (c) { return srs[c.id] && srs[c.id].box >= 3; }).length;
-    var customN = all.filter(function (c) { return c.custom; }).length;
-    var streak = streakDays();
-    var chips = [['due', '오늘 복습'], ['basic', '기본 덱 ' + (all.length - customN)], ['custom', '내 카드 ' + customN]].map(function (f) {
-      return '<button class="chip' + (filter === f[0] ? ' picked' : '') + '" data-act="terms-filter" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
+  function termSubjectCounts(all) {
+    var counts = {};
+    TERM_SUBJECTS.forEach(function (s) { counts[s.id] = 0; });
+    all.forEach(function (c) { var k = c.custom ? 'custom' : (counts[c.s] != null ? c.s : 'fund'); counts[k] = (counts[k] || 0) + 1; });
+    counts.all = all.length;
+    return counts;
+  }
+  function termMetaHTML(c) {
+    var rows = '';
+    if (c.pr) rows += '<div class="tm-row"><dt>발음</dt><dd>' + esc(c.pr) + '</dd></div>';
+    if (c.et) rows += '<div class="tm-row"><dt>어원</dt><dd>' + esc(c.et) + '</dd></div>';
+    if (c.ex) rows += '<div class="tm-row"><dt>임상</dt><dd>' + esc(c.ex) + '</dd></div>';
+    return rows ? '<dl class="term-meta">' + rows + '</dl>' : '';
+  }
+  function termListRowsHTML(list) {
+    var srs = readSRS(); var now = Date.now();
+    return list.map(function (x) {
+      var sx = srs[x.id];
+      var dueTxt = (sx && !isTermDue(x.id, now)) ? termDueText(sx.due) : '오늘 복습';
+      var sub = (ui.termsSubject === 'all') ? '<span class="tag term-subj">' + esc(termSubjectLabel(x.s)) + '</span>' : '';
+      return '<div class="term-row" data-term-id="' + esc(x.id) + '"><div class="tr-main"><b>' + esc(x.t) + '</b><span>' + esc(x.m) + '</span>' +
+        (x.pr ? '<small class="tr-pr">발음 ' + esc(x.pr) + '</small>' : '') + '</div>' + sub +
+        '<span class="tag ' + (sx && sx.box >= 3 ? 'ok' : sx ? 'key' : '') + '">' + dueTxt + '</span>' +
+        (x.custom ? '<button class="icon-btn term-del" data-act="terms-del" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 카드 삭제">×</button>' : '') +
+        '</div>';
     }).join('');
+  }
+  /* 검색어·과목·모드가 바뀌면 다시 그리는 영역 (검색 입력칸은 바깥에 두어 포커스 유지) */
+  function termsRegionHTML() {
+    var all = allTerms(); var srs = readSRS(); var now = Date.now();
+    var subject = ui.termsSubject || 'all';
+    var mode = ui.termsMode === 'all' ? 'all' : 'due';
+    var q = ui.termsQ || '';
+    var scope = termScope(subject);
+    var searchScope = scope.filter(function (c) { return termMatches(c, q); });
+    var queue = termQueue(subject, mode, q);
+    var customN = all.filter(function (c) { return c.custom; }).length;
+    var html = '';
 
-    var html = topNavHTML('terms') +
-      '<div class="page terms-page">' +
-      '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>의학용어 단어장</h2>' + topToolsHTML(true) + '</header>' +
-      '<section class="mini-hero terms-hero" aria-label="단어장 요약">' +
-        '<span class="mini-hero-art"><img class="mini-hero-img" src="assets/study.webp" alt="" width="640" height="360"></span>' +
-        '<div class="mini-hero-tx">' +
-          '<span class="hero-kick">망각곡선 단어장</span>' +
-          '<h3>뜻을 떠올린 뒤<br>기억 정도를 골라요</h3>' +
-          '<div class="mini-stats"><span><b>' + dueAll.length + '</b> 오늘 복습</span><span><b>' + learned + '</b> 외운 카드</span><span><b>' + streak + '</b> 연속 일</span></div>' +
-        '</div>' +
-      '</section>' +
-      '<div class="terms-chips" role="group" aria-label="단어장 범위">' + chips + '</div>' +
-      (ui.termsMsg ? '<div class="lab-toast ' + 'info' + '" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '');
+    html += (ui.termsMsg ? '<div class="lab-toast info" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '');
+    if (q && String(q).trim()) {
+      html += '<p class="small muted terms-qinfo" id="terms-qinfo" role="status">“' + esc(String(q).trim()) + '” 검색 결과 · ' + searchScope.length + '장' +
+        ' <button type="button" class="terms-clearq" data-act="terms-clearq" id="terms-clearq">검색어 지우기</button></p>';
+    }
 
     if (queue.length) {
       var c = queue[0];
       var st = srs[c.id];
       var box = st && typeof st.box === 'number' ? st.box : -1;
       var isNew = !st;
-      html += '<div class="card term-card" id="term-card">' +
-        '<div class="term-top"><span class="tag">' + esc(c.c || '기본') + '</span>' +
-          '<span class="tag ' + (isNew ? 'warn' : 'key') + '">' + (isNew ? '새 카드' : '복습 · 박스 ' + (box + 1)) + '</span>' +
+      var pos = mode === 'all' ? '<span class="term-left">전체 카드 ' + (queue.length ? 1 : 0) + ' / ' + queue.length + '</span>' : '';
+      html += '<div class="card term-card" id="term-card" data-term-id="' + esc(c.id) + '" data-term-subject="' + esc(c.s) + '">' +
+        '<div class="term-top"><span class="tag term-subj">' + esc(termSubjectLabel(c.s)) + '</span><span class="tag">' + esc(c.c || '기본') + '</span>' +
+          '<span class="tag ' + (isNew ? 'warn' : 'key') + '">' + (isNew ? '새 카드' : (mode === 'all' ? '학습 ' + (box + 1) + '박스' : '복습 · 박스 ' + (box + 1))) + '</span>' +
+          pos +
           '</div>' +
         '<div class="term-q" lang="ko">' + esc(c.t) + '</div>' +
         (!ui.termsReveal
-          ? '<button class="btn primary block" data-act="terms-reveal">뜻 보기</button>'
-          : '<div class="term-a" lang="ko">' + esc(c.m) + '</div>' +
+          ? '<button class="btn primary block" data-act="terms-reveal" id="terms-reveal">뜻 보기</button>'
+          : '<div class="term-a" lang="ko"><p class="term-mean">' + esc(c.m) + '</p>' + termMetaHTML(c) + '</div>' +
             '<div class="term-grades">' +
               '<button class="grade-btn again" data-act="terms-grade" data-v="again"><b>헷갈림</b><span>10분 뒤</span></button>' +
               '<button class="grade-btn normal" data-act="terms-grade" data-v="normal"><b>보통</b><span>' + termIntervalText(box, 'normal') + '</span></button>' +
@@ -2340,28 +2471,44 @@
             '</div>') +
       '</div>';
     } else {
-      var future = all.filter(function (x) { return !isTermDue(x.id, now) && srs[x.id]; }).map(function (x) { return srs[x.id].due; }).sort(function (a, b) { return a - b; })[0];
-      html += '<div class="card term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
-        '<h3>' + (filter === 'custom' && !customN ? '아직 내 카드가 없어요' : '오늘 복습을 모두 끝냈어요!') + '</h3>' +
-        '<p class="small muted" style="margin-top:4px">' + (future ? '다음 복습 예정: ' + termDueText(future) : '아래에서 내 카드를 추가해 보세요.') + '</p>' +
-        (scope.length ? '<p class="small muted">' + scope.length + '장 중 오늘 복습할 카드를 모두 봤어요.</p>' : '') +
-      '</div>';
+      var future = scope.filter(function (x) { return !isTermDue(x.id, now) && srs[x.id]; }).map(function (x) { return srs[x.id].due; }).sort(function (a, b) { return a - b; })[0];
+      if (!scope.length) {
+        html += '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
+          '<h3>' + (subject === 'custom' ? '아직 내 단어가 없어요' : '이 과목에는 아직 단어가 없어요') + '</h3>' +
+          '<p class="small muted" style="margin-top:4px">' + (subject === 'custom' ? '아래 ➕ 내 카드 추가에서 나만의 용어를 더해 보세요.' : '다른 과목 탭을 골라 보세요.') + '</p></div>';
+      } else if (q && String(q).trim() && !searchScope.length) {
+        html += '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
+          '<h3>검색 결과가 없어요</h3><p class="small muted" style="margin-top:4px">“' + esc(String(q).trim()) + '”에 맞는 용어가 없어요. 다른 검색어를 입력해 보세요.</p>' +
+          '<button type="button" class="btn sm" data-act="terms-clearq" id="terms-clearq2">검색어 지우기</button></div>';
+      } else if (mode === 'all') {
+        html += '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
+          '<h3>모든 카드를 확인했어요!</h3><p class="small muted" style="margin-top:4px">' + (future ? '다음 복습 예정: ' + termDueText(future) : '오늘 복습할 카드는 모두 끝났어요.') + '</p></div>';
+      } else {
+        html += '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
+          '<h3>오늘 복습을 모두 끝냈어요!</h3>' +
+          '<p class="small muted" style="margin-top:4px">' + (future ? '다음 복습 예정: ' + termDueText(future) : '아래에서 내 카드를 추가해 보세요.') + '</p>' +
+          '<p class="small muted">' + scope.length + '장 중 오늘 복습할 카드를 모두 봤어요.</p>' +
+          '<button type="button" class="btn sm primary" data-act="terms-mode" data-m="all" id="terms-see-all">' + esc(termSubjectMeta(subject).name) + ' 전체 카드 ' + searchScope.length + '장 보기</button></div>';
+      }
     }
 
-    html += '<details class="footnote term-list-wrap"><summary>전체 카드 목록 · ' + scope.length + '장</summary><div class="body term-list">' +
-      scope.map(function (x) {
-        var sx = srs[x.id];
-        var dueTxt = (sx && !isTermDue(x.id, now)) ? termDueText(sx.due) : '오늘 복습';
-        return '<div class="term-row"><div class="tr-main"><b>' + esc(x.t) + '</b><span>' + esc(x.m) + '</span></div>' +
-          '<span class="tag ' + (sx && sx.box >= 3 ? 'ok' : sx ? 'key' : '') + '">' + dueTxt + '</span>' +
-          (x.custom ? '<button class="icon-btn term-del" data-act="terms-del" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 카드 삭제">×</button>' : '') +
-        '</div>';
-      }).join('') + '</div></details>';
+    var listTotal = searchScope.length;
+    html += '<details class="footnote term-list-wrap" id="terms-list-wrap"><summary>전체 카드 목록 · ' + listTotal + '장</summary><div class="body term-list">';
+    if (!listTotal) html += '<p class="small muted">표시할 카드가 없어요.</p>';
+    else if (subject === 'all' && !(q && String(q).trim())) {
+      TERM_SUBJECTS.forEach(function (sub) {
+        if (sub.id === 'all') return;
+        var group = searchScope.filter(function (x) { return (x.custom ? 'custom' : x.s) === sub.id; });
+        if (!group.length) return;
+        html += '<div class="term-group"><div class="term-group-h"><span>' + esc((sub.icon ? sub.icon + ' ' : '') + sub.name) + '</span><span class="small muted">' + group.length + '장</span></div>' + termListRowsHTML(group) + '</div>';
+      });
+    } else html += termListRowsHTML(searchScope);
+    html += '</div></details>';
 
     html += '<details class="card terms-add-card" id="terms-add-card" style="margin-top:12px"' + (ui.termsAddOpen ? ' open' : '') + '>' +
       '<summary class="terms-add-sum"><h3>➕ 내 카드 추가</h3><span class="small muted">내 카드 ' + customN + '장</span></summary>' +
       '<div class="terms-add-body">' +
-      '<p class="small muted" style="margin-top:4px">한 줄에 하나씩 <b>용어 - 뜻</b> 형식으로 적어 주세요. 여러 개를 한 번에 붙여넣을 수 있어요.</p>' +
+      '<p class="small muted" style="margin-top:4px">한 줄에 하나씩 <b>용어 - 뜻</b> 형식으로 적어 주세요. 여러 개를 한 번에 붙여넣을 수 있어요. 추가한 카드는 <b>내 단어</b> 탭에 저장돼요.</p>' +
       '<textarea id="terms-add" class="terms-add" rows="3" placeholder="예: 무기폐 - 폐포에 공기가 없어 쪼그라든 상태">' + esc(ui.termsDraft) + '</textarea>' +
       '<div class="quiz-actions" style="margin-top:8px"><button class="btn primary sm" data-act="terms-add">카드 추가</button></div>' +
       '<p class="small muted" id="terms-add-state" style="margin-top:6px" role="status">' + esc(ui.termsAddMsg || '추가한 카드는 이 기기에 저장돼요.') + '</p>' +
@@ -2370,10 +2517,55 @@
     html += '<details class="footnote" style="margin-top:12px"><summary>망각곡선 간격 반복이란?</summary><div class="body">' +
       '<p>외운 것은 시간이 지나면 망각곡선처럼 점점 잊혀요. 잊을 때쯤 다시 떠올리면 더 천천히 잊게 됩니다.</p>' +
       '<p>이 단어장은 카드를 <b>헷갈림(10분 뒤) · 보통(1→3→7→14→30→60→120일) · 완벽(한 단계 건너뛰기)</b>으로 평가하면 다음 복습일을 자동으로 계산해 이 기기의 저장소(localStorage)에 저장합니다.</p>' +
-    '</div></details>' +
-    '</div>';
-
+    '</div></details>';
     return html;
+  }
+  function termsHTML() {
+    var all = allTerms(); var srs = readSRS(); var now = Date.now();
+    var subject = ui.termsSubject || 'all';
+    var mode = ui.termsMode === 'all' ? 'all' : 'due';
+    var q = ui.termsQ || '';
+    if (subject === 'custom' && !all.some(function (c) { return c.custom; })) subject = 'all';
+    ui.termsSubject = subject;
+    var scope = termScope(subject);
+    var searchScope = scope.filter(function (c) { return termMatches(c, q); });
+    var dueScope = scope.filter(function (c) { return isTermDue(c.id, now); }).length;
+    var learned = scope.filter(function (c) { return srs[c.id] && srs[c.id].reps > 0; }).length;
+    var mastered = scope.filter(function (c) { return srs[c.id] && srs[c.id].box >= 3; }).length;
+    var pct = scope.length ? Math.round(learned / scope.length * 100) : 0;
+    var streak = streakDays();
+    var counts = termSubjectCounts(all);
+    var tabs = TERM_SUBJECTS.map(function (s) {
+      var on = subject === s.id;
+      return '<button type="button" role="tab" class="tchip' + (on ? ' on' : '') + '" aria-selected="' + (on ? 'true' : 'false') + '" data-act="terms-subject" data-s="' + esc(s.id) + '" id="terms-tab-' + esc(s.id) + '">' +
+        '<span class="tchip-ic" aria-hidden="true">' + esc(s.icon || '') + '</span><span class="tchip-tx">' + esc(s.name) + '</span><span class="tchip-n">' + (counts[s.id] || 0) + '</span></button>';
+    }).join('');
+    var chips = [['due', '오늘 복습 ' + dueScope], ['all', '전체 카드 ' + searchScope.length]].map(function (f) {
+      return '<button type="button" class="chip' + (mode === f[0] ? ' picked' : '') + '" data-act="terms-mode" data-m="' + f[0] + '" aria-pressed="' + (mode === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
+    }).join('');
+
+    return topNavHTML('terms') +
+      '<div class="page terms-page">' +
+      '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>의학용어 단어장</h2>' + topToolsHTML(true) + '</header>' +
+      '<section class="mini-hero terms-hero" aria-label="단어장 요약">' +
+        '<span class="mini-hero-art"><img class="mini-hero-img" src="assets/study.webp" alt="" width="640" height="360"></span>' +
+        '<div class="mini-hero-tx">' +
+          '<span class="hero-kick">과목별 · 망각곡선 단어장</span>' +
+          '<h3>' + esc(termSubjectMeta(subject).name) + ' <span class="terms-hero-n">' + scope.length + '장</span></h3>' +
+          '<div class="mini-stats"><span><b>' + dueScope + '</b> 오늘 복습</span><span><b>' + learned + '</b> 외운 카드</span><span><b>' + streak + '</b> 연속 일</span></div>' +
+          '<div class="term-prog" id="terms-progress" role="progressbar" aria-label="학습 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+            '<div class="term-prog-bar" style="width:' + pct + '%"></div>' +
+          '</div>' +
+          '<p class="term-prog-tx small muted" id="terms-progress-tx">학습 진행률 <b>' + pct + '%</b> · 외운 카드 ' + learned + ' / ' + scope.length + ' · 마스터 ' + mastered + '</p>' +
+        '</div>' +
+      '</section>' +
+      '<div class="terms-tabs" role="tablist" aria-label="과목별 단어장 탭" id="terms-tabs">' + tabs + '</div>' +
+      '<label class="searchbox terms-searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
+        '<input id="terms-search" type="search" inputmode="search" autocomplete="off" placeholder="용어·뜻·어원 검색 (예: brady, 혈압, -itis)" value="' + esc(q) + '" aria-label="단어장 검색">' +
+      '</label>' +
+      '<div class="terms-chips" role="group" aria-label="단어장 보기 범위">' + chips + '</div>' +
+      '<div id="terms-region">' + termsRegionHTML() + '</div>' +
+      '</div>';
   }
 
   /* ───────── ⑥ 내 실습 기록 · 랭킹 대시보드 ───────── */
@@ -5610,6 +5802,15 @@
   }
 
   /* ───────── 이벤트 ───────── */
+  /* 설정 팝오버 바깥 영역 클릭 시 닫기 (캡처 단계에서 먼저 판단) */
+  document.addEventListener('click', function (e) {
+    if (!ui.settingsOpen) return;
+    var st = e.target;
+    if (st && st.closest && (st.closest('#settings-pop') || st.closest('[data-act="settings-open"]'))) return;
+    ui.settingsOpen = false; ui.settingsAnchor = null;
+    rerender();
+  }, true);
+
   document.addEventListener('click', function (e) {
     var spick = e.target.closest ? e.target.closest('[data-school-pick]') : null;
     if (spick && AUTH) {
@@ -5640,6 +5841,20 @@
     }
     var act = t.getAttribute('data-act');
     var r = route();
+
+    /* ── v1.0.0 ⚙ 설정 팝오버(드롭다운) ── */
+    if (act === 'settings-open') {
+      if (ui.settingsOpen) { ui.settingsOpen = false; ui.settingsAnchor = null; rerender(); return; }
+      ui.settingsAnchor = settingsAnchorOf(t);
+      ui.settingsOpen = true;
+      ui.exitConfirm = null;
+      rerender();
+      return;
+    }
+    if (act === 'settings-close') {
+      if (ui.settingsOpen) { ui.settingsOpen = false; ui.settingsAnchor = null; rerender(); }
+      return;
+    }
 
     /* ── v1.0.0 공통 푸터 SNS · 학생/간호사 모드 전환 · 간호사 실무 도구 ── */
     if (act === 'sns-soon') { if (window.NS_FOOTER) NS_FOOTER.showToast('공식 채널 오픈 준비 중이에요'); return; }
@@ -5741,7 +5956,7 @@
       if (em) AUTH.ui.lastEmail = em;
       AUTH.resend(em); return;
     }
-    if (act === 'auth-logout' && AUTH) { AUTH.logout(); return; }
+    if (act === 'auth-logout' && AUTH) { ui.settingsOpen = false; ui.settingsAnchor = null; AUTH.logout(); return; }
     if (act === 'avatar-delete' && AUTH) { AUTH.deleteAvatar().then(function () { rerender(); }); return; }
     if (act === 'account-edit' && AUTH) { ui.accountModal = 'edit'; if (AUTH.ui) { AUTH.ui.accountErr = ''; AUTH.ui.accountMsg = ''; AUTH.ui.accountBusy = false; } render(); return; }
     if (act === 'account-delete' && AUTH) { ui.accountModal = 'delete'; render(); return; }
@@ -6486,9 +6701,33 @@
       rerender();
       return;
     }
-    /* 의학용어 단어장 */
+    /* 의학용어 단어장 — 과목 탭 · 보기 모드 · 검색 · 내 카드 */
+    if (act === 'terms-subject' && r.view === 'terms') {
+      ui.termsSubject = t.getAttribute('data-s') || 'all';
+      ui.termsReveal = false; ui.termsMsg = '';
+      rerender();
+      return;
+    }
+    if (act === 'terms-mode' && r.view === 'terms') {
+      ui.termsMode = t.getAttribute('data-m') === 'all' ? 'all' : 'due';
+      ui.termsReveal = false; ui.termsMsg = '';
+      rerender();
+      return;
+    }
+    if (act === 'terms-clearq' && r.view === 'terms') {
+      ui.termsQ = '';
+      ui.termsReveal = false;
+      ui.termsMsg = '';
+      rerender();
+      return;
+    }
+    /* 옛 칩 값(due/basic/custom) 호환 */
     if (act === 'terms-filter' && r.view === 'terms') {
-      ui.termsFilter = t.getAttribute('data-f') || 'due';
+      var tfv = t.getAttribute('data-f') || 'due';
+      if (tfv === 'custom') { ui.termsSubject = 'custom'; ui.termsMode = 'due'; }
+      else if (tfv === 'basic') { ui.termsSubject = 'all'; ui.termsMode = 'all'; }
+      else { ui.termsMode = 'due'; }
+      ui.termsFilter = tfv;
       ui.termsReveal = false; ui.termsMsg = '';
       rerender();
       return;
@@ -6496,7 +6735,7 @@
     if (act === 'terms-reveal' && r.view === 'terms') { ui.termsReveal = true; rerender(); return; }
     if (act === 'terms-grade' && r.view === 'terms') {
       var tgv = t.getAttribute('data-v');
-      var tq = termQueueFor(ui.termsFilter);
+      var tq = termQueue(ui.termsSubject || 'all', ui.termsMode === 'all' ? 'all' : 'due', ui.termsQ || '');
       if (!tq.length) return;
       gradeTerm(tq[0].id, tgv);
       rerender();
@@ -6514,7 +6753,7 @@
       saveCustomTerms(curT);
       ui.termsDraft = '';
       ui.termsAddMsg = parsed.length + '장의 카드를 추가했어요.';
-      ui.termsMsg = '카드 ' + parsed.length + '장을 추가했어요. 오늘 복습 목록에 들어갑니다.';
+      ui.termsMsg = '카드 ' + parsed.length + '장을 추가했어요. 내 단어 탭과 오늘 복습에 들어갑니다.';
       markActivity();
       rerender();
       return;
@@ -6666,6 +6905,12 @@
       if (lr) lr.innerHTML = listHTML();
     }
     if (e.target && e.target.id === 'terms-add') ui.termsDraft = e.target.value;
+    if (e.target && e.target.id === 'terms-search') {
+      ui.termsQ = e.target.value;
+      ui.termsReveal = false;
+      var treg = document.getElementById('terms-region');
+      if (treg) treg.innerHTML = termsRegionHTML();
+    }
     if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-memo-input')) {
       ui.memoDraft = { id: route().id, i: +e.target.getAttribute('data-memo-input'), v: e.target.value };
     }
@@ -6680,7 +6925,10 @@
     }
   });
 
+  window.addEventListener('resize', function () { if (ui.settingsOpen) positionSettingsPop(); });
+
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && ui.settingsOpen) { e.preventDefault(); ui.settingsOpen = false; ui.settingsAnchor = null; rerender(); return; }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     var t = e.target;
     if (t && t.getAttribute && t.getAttribute('data-act') === 'open') {
@@ -6790,7 +7038,10 @@
     osceFinish: function () { if (osce && lab) { if (!osce.startAt) osce.startAt = Date.now() - 1000; osceFinish(); render(); window.scrollTo(0, 0); } },
     termsInfo: function () {
       var all = allTerms(); var srs = readSRS();
-      return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, srs: srs };
+      var subj = ui.termsSubject || 'all', mode = ui.termsMode === 'all' ? 'all' : 'due', tq0 = ui.termsQ || '';
+      var sc0 = termScope(subj);
+      var tcounts = termSubjectCounts(all);
+      return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, mode: mode, subject: subj, q: tq0, scope: sc0.filter(function (c) { return termMatches(c, tq0); }).length, scopeTotal: sc0.length, dueScope: sc0.filter(function (c) { return isTermDue(c.id); }).length, queue: termQueue(subj, mode, tq0).length, counts: tcounts, subjects: TERM_SUBJECTS.map(function (x) { return { id: x.id, name: x.name, count: tcounts[x.id] || 0 }; }), srs: srs };
     },
     recordInfo: function () {
       var d = recordData();

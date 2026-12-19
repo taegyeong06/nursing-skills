@@ -7,7 +7,7 @@
    ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요. */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v1.0.0-2026-12-19-osce-quiet';
+var SW_VERSION = 'rnloom-pwa-v1.0.0-2026-12-19-terms-tut-pop';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;
@@ -29,9 +29,9 @@ var APP_SHELL = [
   './assets/favicon.png', './assets/favicon-32.png',
   './assets/hero.webp', './assets/study.webp', './assets/record.webp',
   './assets/patient.webp', './assets/nurse.webp',
-  './assets/tutorial/home.webp', './assets/tutorial/checklist.webp', './assets/tutorial/timer.webp',
-  './assets/tutorial/rn.webp', './assets/tutorial/osce.webp', './assets/tutorial/hours.webp',
-  './assets/tutorial/lpn.webp'
+  './assets/tutorial/home.webp', './assets/tutorial/checklist.webp', './assets/tutorial/osce.webp',
+  './assets/tutorial/terms.webp', './assets/tutorial/hours.webp', './assets/tutorial/nurse.webp',
+  './assets/tutorial/install.webp'
 ].map(function (p) { return new URL(p, SCOPE).href; });
 
 /* ── 설치: 앱 셸 미리 캐시 + 즉시 대기 해제 ── */
