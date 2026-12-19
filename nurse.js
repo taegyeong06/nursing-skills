@@ -801,8 +801,11 @@
       '<section class="card ncard" id="pill-photo-card">' +
         '<div class="ncard-hd"><h3>📷 약 사진 촬영 · AI 판독</h3><span class="tag">확대 1×~3× · Gemini Vision</span></div>' +
         '<div class="pill-photo-row">' +
-          '<label class="btn primary pill-photo-btn" for="pill-photo-input" id="pill-photo-label"><span aria-hidden="true">📷</span> 사진 촬영 / 업로드<input id="pill-photo-input" type="file" accept="image/*" capture="environment" hidden></label>' +
-          '<p class="small muted">사진은 이 기기에서 미리 보며, <b>AI 판독을 누를 때만</b> 최대 1024px JPEG로 압축해 판독 서버로 전송돼요. 저장되지 않아요.</p>' +
+          '<div class="pill-photo-btns">' +
+            '<label class="btn primary pill-photo-btn" for="pill-photo-input" id="pill-photo-label"><span aria-hidden="true">🖼️</span> 사진 보관함 · 파일에서 선택<input id="pill-photo-input" type="file" accept="image/*,.heic,.heif" hidden></label>' +
+            '<label class="btn ghost pill-photo-btn" for="pill-camera-input" id="pill-camera-label"><span aria-hidden="true">📷</span> 카메라로 바로 찍기<input id="pill-camera-input" type="file" accept="image/*" capture="environment" hidden></label>' +
+          '</div>' +
+          '<p class="small muted">사진 보관함에서 고르거나 카메라로 바로 찍어 올릴 수 있어요. 사진은 이 기기에서 미리 보며, <b>AI 판독을 누를 때만</b> 최대 1024px JPEG로 압축해 판독 서버로 전송돼요. 저장되지 않아요.</p>' +
         '</div>' +
         '<div class="pill-preview" id="pill-preview">' + preview + '</div>' +
       '</section>' +
@@ -894,23 +897,88 @@
   function afterRender(tool) {
     if (tool === 'calc') { try { updateCalcDOM(); } catch (e) {} }
     if (tool === 'pill') {
-      var inp = document.getElementById('pill-photo-input');
-      if (inp) inp.addEventListener('change', onPhotoPick);
+      ['pill-photo-input', 'pill-camera-input'].forEach(function (id) {
+        var inp = document.getElementById(id);
+        if (inp) inp.addEventListener('change', onPhotoPick);
+      });
     }
   }
 
+  var PILL_PHOTO_EXT_RE = /\.(jpe?g|png|webp|gif|heic|heif|bmp|avif)$/i;
+  var PILL_PHOTO_MAX = 1600;
+  var PILL_PHOTO_DECODE_ERR = '지원하지 않는 사진 형식이에요. JPG·PNG로 변환하거나 화면 캡처 이미지를 올려 주세요';
+  /* 갤러리에서 고른 파일: file.type이 비어 있어도 확장자가 이미지면 허용 */
+  function isGalleryImageFile(file) {
+    if (!file) return false;
+    var tp = String(file.type || '').trim().toLowerCase();
+    if (tp) return /^image\//.test(tp);
+    return PILL_PHOTO_EXT_RE.test(String(file.name || ''));
+  }
+  function clearPillPhotoInputs() {
+    ['pill-photo-input', 'pill-camera-input'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+  }
+  function applyPillPhoto(dataUrl) {
+    st.pill.photo = dataUrl;
+    st.pill.zoom = 1;
+    st.pill.ai = { status: '', result: null, matched: null, error: '' };
+    if (window.NS_APP && NS_APP.rerender) NS_APP.rerender(); else { try { window.dispatchEvent(new Event('hashchange')); } catch (err) {} }
+  }
+  /* 대용량 스마트폰 사진(4K·48MP 등)은 미리보기용 최대 1600px JPEG data URL로 정규화해 state 메모리를 가볍게 유지 */
+  function normalizePillPhoto(src, onDone) {
+    try {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+          if (!w || !h) { onDone(null); return; }
+          var sc = Math.min(1, PILL_PHOTO_MAX / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+          var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext('2d');
+          if (!ctx) { onDone(null); return; }
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          onDone(cv.toDataURL('image/jpeg', 0.88));
+        } catch (e) { onDone(null); }
+      };
+      img.onerror = function () { onDone(null); };
+      img.src = src;
+    } catch (e) { onDone(null); }
+  }
   function onPhotoPick(e) {
-    var file = e.target && e.target.files && e.target.files[0];
+    var input = e.target;
+    var file = input && input.files && input.files[0];
     if (!file) return;
-    if (!/^image\//.test(file.type)) { toast('이미지 파일만 올릴 수 있어요'); return; }
+    if (!isGalleryImageFile(file)) {
+      toast('이미지 파일만 올릴 수 있어요');
+      if (input) input.value = '';
+      return;
+    }
+    var fail = function () { toast(PILL_PHOTO_DECODE_ERR); clearPillPhotoInputs(); };
+    var url = '';
+    try { url = URL.createObjectURL(file); } catch (err) { url = ''; }
+    if (url) {
+      normalizePillPhoto(url, function (out) {
+        try { URL.revokeObjectURL(url); } catch (err) {}
+        if (!out) { fail(); return; }
+        applyPillPhoto(out);
+      });
+      return;
+    }
     var fr = new FileReader();
     fr.onload = function () {
-      st.pill.photo = String(fr.result || '');
-      st.pill.zoom = 1;
-      st.pill.ai = { status: '', result: null, matched: null, error: '' };
-      if (window.NS_APP && NS_APP.rerender) NS_APP.rerender(); else { try { window.dispatchEvent(new Event('hashchange')); } catch (err) {} }
+      var src = String(fr.result || '');
+      if (!src) { fail(); return; }
+      normalizePillPhoto(src, function (out) {
+        if (!out) { fail(); return; }
+        applyPillPhoto(out);
+      });
     };
-    fr.readAsDataURL(file);
+    fr.onerror = fail;
+    try { fr.readAsDataURL(file); } catch (err) { fail(); }
   }
 
   function readStateFromDomFor(tool) {
@@ -1122,8 +1190,7 @@
     if (act === 'pill-photo-remove') {
       st.pill.photo = ''; st.pill.zoom = 1;
       st.pill.ai = { status: '', result: null, matched: null, error: '' };
-      var inp = document.getElementById('pill-photo-input');
-      if (inp) inp.value = '';
+      clearPillPhotoInputs();
       rerender(); return true;
     }
     if (act === 'pill-copy') {
@@ -1155,6 +1222,7 @@
     _setPillPhotoForTest: function (dataUrl) { st.pill.photo = dataUrl || ''; st.pill.zoom = 1; st.pill.ai = { status: '', result: null, matched: null, error: '' }; },
     _pillMatchForTest: function (res) { return matchPillCandidates(res).map(function (m) { return { id: m.pill.id, name: m.pill.name, pct: m.pct, reasons: m.reasons }; }); },
     _compressPillForTest: function (dataUrl, cb) { compressPillImage(dataUrl, cb); },
+    _isGalleryImageFileForTest: isGalleryImageFile,
     _pillIdentifyUrl: pillIdentifyUrl
   };
 })();

@@ -3748,8 +3748,13 @@ html[data-theme="dark"] .sh-b-N { background: #24244A; color: #B4B4FF; }
 
 /* ── 알약 사진 · 낱알 식별 ── */
 .pill-photo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.pill-photo-btn { flex: 0 0 auto; min-height: 46px; cursor: pointer; }
+.pill-photo-btns { display: flex; flex-direction: column; gap: 8px; flex: 1 1 100%; }
+.pill-photo-btn { width: 100%; flex: 1 1 auto; min-width: 0; min-height: 46px; padding-left: 12px; padding-right: 12px; cursor: pointer; }
 .pill-photo-row p { flex: 1 1 200px; margin: 0; line-height: 1.45; word-break: keep-all; }
+@media (min-width: 600px) {
+  .pill-photo-btns { flex-direction: row; flex-wrap: wrap; }
+  .pill-photo-btn { flex: 1 1 220px; width: auto; }
+}
 .pill-preview { border-radius: 16px; background: var(--surface-2); border: 1px dashed var(--border-strong); padding: 10px; }
 .pill-preview-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 8px; text-align: center; color: var(--text-muted); }
 .pill-preview-empty b { font-size: 13.5px; font-weight: 800; color: var(--text-2); }
