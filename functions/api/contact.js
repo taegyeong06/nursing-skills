@@ -159,7 +159,7 @@ function checkBanned(text) {
   if (PHONE_RE.test(raw)) return '전화번호 같은 연락처는 입력할 수 없어요. (스팸 · URL · 연락처)';
   const n = normalize(raw), sq = squeeze(raw);
   for (const w of BANNED_SET) {
-    if (w && (n.includes(w) || sq.includes(w))) {
+    if (w && (n.includes(w) || (w.length >= 2 && sq.includes(w)))) {
       return '사용할 수 없는 표현이 포함되어 있어요. 다른 표현으로 다시 작성해 주세요.';
     }
   }

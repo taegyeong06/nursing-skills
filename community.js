@@ -98,6 +98,7 @@
       for (var i = 0; i < state.bannedWords.length; i++) {
         var w = state.bannedWords[i] || {};
         var wn = normalize(w.word), ws = squeeze(w.word);
+        if (ws.length < 2) ws = ''; /* 초성·1글자 압축(예: 'ㅈ같'→'같')은 일반 단어와 오탐이 나므로 압축 비교에서 제외 */
         if ((wn && n.indexOf(wn) !== -1) || (ws && sq.indexOf(ws) !== -1)) {
           return { ok: false, message: '사용할 수 없는 표현이 포함되어 있어요. (' + catLabel(w.category) + ') 다른 표현으로 입력해 주세요.' };
         }
