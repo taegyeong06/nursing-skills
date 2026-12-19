@@ -111,28 +111,131 @@
     return readEntries(key).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || ((b.at || 0) - (a.at || 0)); });
   }
 
-  /* ───────── 군돌이(전역일 계산기) 스타일 실시간 이수시간 카운터 — ns.nursing.pace ───────── */
-  var PACE_PCT_DECIMALS = 4;
+  /* ───────── 군돌이(전역일 계산기) 스타일 실시간 이수시간 카운터 — ns.nursing.pace ─────────
+     v12.0: 실습 시작일·종료일 대신 '입학년월 · 졸업년월'(YYYY-MM)만 고르면
+       · 입학년월 1일 ~ 졸업년월 말일이 재학 기간으로 자동 설정·저장되고
+       · 그 즉시 실시간 퍼센트가 1초마다 올라갑니다.
+     예전 데이터(ns.nursing.pace.start/end 또는 startDate/endDate)도 입학·졸업년월로 자동 변환해 호환합니다. */
+  var PACE_PCT_DECIMALS = 7;   /* 4년제 재학 기간(약 1,460일) 기준으로도 1초마다 마지막 자리가 눈에 보이게 올라가는 단위 */
+  var PACE_HOURS_DECIMALS = 4;
+  var _paceInputSig = '';
   function validYmd(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
+  function validYm(v) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(v || '')); }
+  /* 입력칸이 type=month 를 지원하지 않는 브라우저(텍스트 입력)에서도 2026-03 · 2026.03 · 202603 · 2026-3 을 모두 받아줍니다 */
+  function normYm(v) {
+    if (validYm(v)) return String(v);
+    var s = String(v == null ? '' : v).trim().replace(/[^0-9]/g, '');
+    if (s.length === 6) {
+      var y = +s.slice(0, 4), mo = +s.slice(4, 6);
+      if (y >= 1950 && y <= 2100 && mo >= 1 && mo <= 12) return s.slice(0, 4) + '-' + pad2(mo);
+    }
+    if (s.length === 5) {
+      var y2 = +s.slice(0, 4), mo2 = +s.slice(4, 5);
+      if (y2 >= 1950 && y2 <= 2100 && mo2 >= 1 && mo2 <= 9) return s.slice(0, 4) + '-0' + mo2;
+    }
+    return '';
+  }
+  function ymEndYmd(ym) {
+    var p = String(ym).split('-'); var y = +p[0], mo = +p[1];
+    return ym + '-' + pad2(new Date(y, mo, 0).getDate()); /* Date(y, mo, 0) = mo월의 마지막 날 */
+  }
+  function ymLabel(ym) { return validYm(ym) ? String(ym).replace('-', '.') : '—'; }
   function ymdToMs(v, addDays) {
     var p = String(v).split('-');
     return new Date(+p[0], +p[1] - 1, +p[2]).getTime() + (addDays || 0) * 86400000;
+  }
+  function paceSpanMonths(en, gr) {
+    if (!validYm(en) || !validYm(gr)) return 0;
+    var a = String(en).split('-'), b = String(gr).split('-');
+    return Math.max(0, (+b[0] - +a[0]) * 12 + (+b[1] - +a[1]) + 1);
+  }
+  function paceSpanText(months) {
+    if (!months) return '';
+    var y = Math.floor(months / 12), m = months % 12;
+    if (y && m) return y + '년 ' + m + '개월';
+    if (y) return y + '년';
+    return m + '개월';
   }
   function readPace() {
     var p = store.get('nursing.pace', null);
     if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
     if (p.cleared) return null; /* 설정 지우기(서버 동기화용 tombstone) */
     var prior = parseFloat(p.prior); if (!isFinite(prior) || prior < 0) prior = 0; if (prior > NURSING_CLINICAL_HOURS) prior = NURSING_CLINICAL_HOURS;
+    var en = validYm(p.enroll) ? p.enroll : '';
+    var gr = validYm(p.grad) ? p.grad : '';
+    /* 예전 저장값(start/end · startDate/endDate) 호환 → 입학년월·졸업년월로 자동 변환 */
+    var oldStart = validYmd(p.start) ? p.start : (validYmd(p.startDate) ? p.startDate : '');
+    var oldEnd = validYmd(p.end) ? p.end : (validYmd(p.endDate) ? p.endDate : '');
+    if (!en && oldStart) en = oldStart.slice(0, 7);
+    if (!gr && oldEnd) gr = oldEnd.slice(0, 7);
+    var start = validYm(en) ? en + '-01' : oldStart;
+    var end = validYm(gr) ? ymEndYmd(gr) : oldEnd;
+    var months = paceSpanMonths(en, gr);
     var out = {
-      start: validYmd(p.start) ? p.start : '',
-      end: validYmd(p.end) ? p.end : '',
+      enroll: en, grad: gr, start: start, end: end,
       prior: Math.round(prior * 100) / 100,
       includeEntries: !!p.includeEntries,
       mode: p.mode === 'manual' ? 'manual' : 'auto',
-      updatedAt: +p.updatedAt || 0
+      updatedAt: +p.updatedAt || 0,
+      spanMonths: months, spanText: paceSpanText(months)
     };
-    out.configured = !!(out.start && out.end && ymdToMs(out.end, 1) > ymdToMs(out.start, 0));
+    out.configured = !!(validYm(en) && validYm(gr) && en < gr && ymdToMs(end, 1) > ymdToMs(start, 0));
     return out;
+  }
+  /* 예전 형식(start/end 또는 startDate/endDate)으로 저장돼 있으면 입학·졸업년월 형식으로 한 번 정리해 둡니다 */
+  function migratePaceStorage() {
+    var p = store.get('nursing.pace', null);
+    if (!p || typeof p !== 'object' || Array.isArray(p) || p.cleared) return;
+    var r = readPace(); if (!r) return;
+    if (p.enroll === r.enroll && p.grad === r.grad && p.start === r.start && p.end === r.end && !('startDate' in p) && !('endDate' in p)) return;
+    var next = Object.assign({}, p, { enroll: r.enroll, grad: r.grad, start: r.start, end: r.end });
+    delete next.startDate; delete next.endDate;
+    store.set('nursing.pace', next);
+  }
+  /* 입학년월 · 졸업년월 입력/변경 즉시 자동 저장 → 별도 버튼 없이 바로 실시간 카운터 시작 */
+  function paceEnrollNote(text, state) {
+    var n = document.getElementById('pace-enroll-note');
+    if (!n) return;
+    n.textContent = text;
+    n.className = 'pace-enroll-note' + (state ? ' ' + state : '');
+  }
+  function paceInputsChanged() {
+    var enEl = document.getElementById('pace-enroll');
+    var grEl = document.getElementById('pace-grad');
+    if (!enEl || !grEl) return;
+    var rawEn = String(enEl.value || '').trim();
+    var rawGr = String(grEl.value || '').trim();
+    var en = normYm(rawEn), gr = normYm(rawGr);
+    if (rawEn && !en) { paceEnrollNote('입학년월은 YYYY-MM 형식(예: 2026-03)으로 입력해 주세요.', 'err'); return; }
+    if (rawGr && !gr) { paceEnrollNote('졸업년월은 YYYY-MM 형식(예: 2030-02)으로 입력해 주세요.', 'err'); return; }
+    if (en && gr && gr <= en) { paceEnrollNote('졸업년월은 입학년월보다 뒤여야 해요. (예: 2026.03 입학 → 2030.02 졸업)', 'err'); return; }
+    var cur = store.get('nursing.pace', null);
+    var prev = (cur && typeof cur === 'object' && !Array.isArray(cur) && !cur.cleared) ? cur : null;
+    if (!en && !gr) {
+      _paceInputSig = '';
+      if (prev) {
+        store.set('nursing.pace', { cleared: true, mode: prev.mode === 'manual' ? 'manual' : 'auto', updatedAt: Date.now() });
+        if (AUTH) AUTH.scheduleSync();
+      }
+      ui.hoursErr = ''; ui.hoursMsg = '';
+      rerender();
+      return;
+    }
+    var sig = en + '|' + gr;
+    if (sig === _paceInputSig) { rerender(); return; }
+    var prior = prev ? parseFloat(prev.prior) : 0; if (!isFinite(prior) || prior < 0) prior = 0; if (prior > NURSING_CLINICAL_HOURS) prior = NURSING_CLINICAL_HOURS;
+    store.set('nursing.pace', {
+      enroll: en, grad: gr,
+      start: en ? en + '-01' : '', end: gr ? ymEndYmd(gr) : '',
+      prior: Math.round(prior * 100) / 100,
+      includeEntries: !!(prev && prev.includeEntries),
+      mode: prev && prev.mode === 'manual' ? 'manual' : 'auto',
+      updatedAt: Date.now()
+    });
+    if (AUTH) AUTH.scheduleSync();
+    _paceInputSig = sig;
+    ui.hoursErr = ''; ui.hoursMsg = '';
+    rerender();
   }
   function clinicalEntriesHoursRaw() {
     var n = 0; readEntries('nursing.clinical').forEach(function (e) { n += parseFloat(e.hours) || 0; });
@@ -158,7 +261,7 @@
     var entriesSum = clinicalEntriesHoursRaw();
     if (!pace) {
       return { configured: false, mode: 'auto', target: target, prior: 0, includeEntries: false, entriesSum: entriesSum, entriesUsed: 0,
-        start: '', end: '', elapsed: 0, auto: 0, earned: 0, remain: target, pct: 0, pctText: (0).toFixed(PACE_PCT_DECIMALS), days: null, ddayText: '–' };
+        enroll: '', grad: '', start: '', end: '', spanMonths: 0, spanText: '', elapsed: 0, auto: 0, earned: 0, remain: target, pct: 0, pctText: (0).toFixed(PACE_PCT_DECIMALS), days: null, ddayText: '–' };
     }
     var entriesUsed = pace.includeEntries ? entriesSum : 0;
     var base = Math.min(target, pace.prior + entriesUsed);
@@ -174,11 +277,12 @@
     var remain = Math.max(0, target - earned);
     var days = pace.configured ? paceDday(pace.end) : null;
     return { configured: pace.configured, mode: pace.mode, target: target, prior: pace.prior, includeEntries: pace.includeEntries,
-      entriesSum: entriesSum, entriesUsed: entriesUsed, start: pace.start, end: pace.end, elapsed: elapsed, auto: auto, earned: earned, remain: remain,
+      entriesSum: entriesSum, entriesUsed: entriesUsed, enroll: pace.enroll, grad: pace.grad, start: pace.start, end: pace.end,
+      spanMonths: pace.spanMonths, spanText: pace.spanText, elapsed: elapsed, auto: auto, earned: earned, remain: remain,
       pct: pct, pctText: pct.toFixed(PACE_PCT_DECIMALS), days: days, ddayText: days == null ? '–' : paceDdayText(days) };
   }
   function paceEarnedSub(m) {
-    if (!m.configured) return '설정 전';
+    if (!m.configured) return '입학 · 졸업년월 설정 전';
     var parts = ['자동 누적 ' + fmtNumDec(m.auto, 2) + 'h'];
     if (m.prior > 0) parts.push('기이수 ' + fmtTrimNum(m.prior));
     if (m.entriesUsed > 0) parts.push('기록 ' + fmtTrimNum(m.entriesUsed));
@@ -186,11 +290,17 @@
   }
   function paceDateLabel(v) { return validYmd(v) ? String(v).replace(/-/g, '.') : '—'; }
   function paceHeroSub(m) {
-    if (!m.configured) return '실습 시작일과 종료일을 설정하면 지금부터 1초마다 실시간으로 올라가요.';
-    var tail = m.elapsed >= 1 ? ' · 실습 기간 종료' : (Date.now() < ymdToMs(m.start, 0) ? ' · 시작일 전' : '');
-    return '실습 기간 ' + paceDateLabel(m.start) + ' ~ ' + paceDateLabel(m.end) + ' · 전국 공통 목표 1,080시간' + tail;
+    if (!m.configured) return '입학년월 · 졸업년월만 고르면 바로 자동 저장되고 1초마다 실시간으로 올라가요.';
+    var tail = m.elapsed >= 1 ? ' · 재학 기간 종료' : (Date.now() < ymdToMs(m.start, 0) ? ' · 입학 전' : '');
+    return '입학 ' + ymLabel(m.enroll) + ' → 졸업 ' + ymLabel(m.grad) + ' · 재학 ' + m.spanText + ' · 전국 공통 1,080시간' + tail;
   }
-  function paceEarnedText(m) { return fmtNumDec(m.earned, PACE_PCT_DECIMALS) + 'h'; }
+  function paceEnrollNoteText(m) {
+    if (m.configured) return '✓ 자동 저장됨 · ' + ymLabel(m.enroll) + ' 입학 → ' + ymLabel(m.grad) + ' 졸업 (' + m.spanText + ') · 지금 1초마다 올라가는 중';
+    if (m.enroll && !m.grad) return '졸업년월을 고르면 바로 저장되고 실시간으로 올라가요.';
+    if (!m.enroll && m.grad) return '입학년월을 고르면 바로 저장되고 실시간으로 올라가요.';
+    return '입학년월 · 졸업년월을 고르면 즉시 자동 저장되고 1초마다 실시간으로 올라가요.';
+  }
+  function paceEarnedText(m) { return fmtNumDec(m.earned, PACE_HOURS_DECIMALS) + 'h'; }
   function paceRemainText(m) { return fmtNumDec(m.remain, 2) + 'h'; }
 
   /* ───────── v1.0.0 멀티 디바이스 감지 (phone | fold | tablet | desktop) ───────── */
@@ -2522,25 +2632,33 @@
       '<button type="button" class="pace-seg-btn' + (mode === 'manual' ? ' on' : '') + '" role="tab" aria-selected="' + (mode === 'manual') + '" data-act="hours-pace-mode" data-mode="manual" id="pace-mode-manual">📝 수동 기록</button>' +
     '</div>';
   }
+  function paceEnrollHTML(pace, m) {
+    var en = m.enroll || '';
+    var gr = m.grad || '';
+    return '<div class="pace-enroll" id="pace-enroll-box">' +
+      '<div class="pace-ym-grid">' +
+        '<label class="gate-field pace-ym"><span>🎒 입학년월</span><input id="pace-enroll" type="month" inputmode="numeric" min="1990-01" max="2040-12" placeholder="YYYY-MM" value="' + esc(en) + '" aria-label="입학년월" autocomplete="off"></label>' +
+        '<span class="pace-ym-arrow" aria-hidden="true">→</span>' +
+        '<label class="gate-field pace-ym"><span>🎓 졸업년월</span><input id="pace-grad" type="month" inputmode="numeric" min="1990-01" max="2040-12" placeholder="YYYY-MM" value="' + esc(gr) + '" aria-label="졸업년월" autocomplete="off"></label>' +
+      '</div>' +
+      '<p class="pace-enroll-note' + (m.configured ? ' on' : '') + '" id="pace-enroll-note">' + esc(paceEnrollNoteText(m)) + '</p>' +
+      '<p class="pace-fixed-target" id="pace-target-note"><span>목표 총 시간</span><b>1,080시간</b><small>전국 간호학과 공통 고정</small></p>' +
+    '</div>';
+  }
   function paceSettingsHTML(pace, m) {
-    var st = pace ? pace.start : '';
-    var en = pace ? pace.end : '';
     var prior = pace ? pace.prior : 0;
     var inc = pace ? pace.includeEntries : false;
-    return '<details class="pace-set" id="pace-set"' + ((!pace || !pace.configured || ui.paceSetOpen) ? ' open' : '') + '>' +
-      '<summary class="pace-set-sum">⚙️ 실습 기간 · 기이수 시간 설정</summary>' +
+    return '<details class="pace-set" id="pace-set"' + (ui.paceSetOpen ? ' open' : '') + '>' +
+      '<summary class="pace-set-sum">⚙️ 세부 설정 · 기이수 시간 · 날짜별 기록 합산</summary>' +
       '<div class="pace-form">' +
         '<div class="pace-grid">' +
-          '<label class="gate-field"><span>실습 시작일</span><input id="pace-start" type="date" value="' + esc(st) + '" aria-label="실습 시작일"></label>' +
-          '<label class="gate-field"><span>실습 종료일</span><input id="pace-end" type="date" value="' + esc(en) + '" aria-label="실습 종료일"></label>' +
           '<label class="gate-field"><span>기이수 시간 (h)</span><input id="pace-prior" type="number" inputmode="decimal" min="0" max="1080" step="0.1" placeholder="예: 0" value="' + esc(prior ? String(prior) : '') + '" aria-label="기이수 시간"></label>' +
         '</div>' +
-        '<p class="pace-fixed-target" id="pace-target-note"><span>목표 총 시간</span><b>1,080시간</b><small>전국 간호학과 공통 고정</small></p>' +
         '<label class="pace-check"><input id="pace-entries" type="checkbox"' + (inc ? ' checked' : '') + '><span>날짜별 임상실습 기록도 함께 합산 <b id="pace-entries-sum">' + esc(fmtHours(m.entriesSum)) + '</b></span></label>' +
-        '<p class="small muted pace-help">기이수 시간은 실습 기간 전에 이미 채운 시간(예: 이전 학기 실습)이에요. 기간 안의 남은 시간이 현재 시각에 맞춰 1초마다 자동으로 쌓여요.</p>' +
+        '<p class="small muted pace-help">기이수 시간은 입학 후 지금까지 이미 채운 실습 시간(예: 이전 학기 실습)이에요. 입학년월 1일 ~ 졸업년월 말일 전체 재학 기간에 맞춰, 1,080시간 중 남은 시간이 현재 시각에 맞춰 1초마다 자동으로 쌓여요.</p>' +
         '<div class="pace-actions">' +
-          '<button type="button" class="btn primary block sm" data-act="hours-pace-save" id="hours-pace-save">' + (pace && pace.configured ? '설정 저장' : '설정하고 실시간 시작') + '</button>' +
-          (pace && pace.configured ? '<button type="button" class="btn sm ghost" data-act="hours-pace-reset" id="hours-pace-reset">설정 지우기</button>' : '') +
+          '<button type="button" class="btn primary block sm" data-act="hours-pace-save" id="hours-pace-save">세부 설정 저장</button>' +
+          (pace ? '<button type="button" class="btn sm ghost" data-act="hours-pace-reset" id="hours-pace-reset">설정 지우기</button>' : '') +
         '</div>' +
       '</div>' +
     '</details>';
@@ -2552,7 +2670,7 @@
     var stats = '<div class="pace-stats">' +
       '<div class="pace-stat"><span class="k">누적 이수 시간</span><b id="pace-earned">' + esc(paceEarnedText(m)) + '</b><small id="pace-earned-sub">' + esc(paceEarnedSub(m)) + '</small></div>' +
       '<div class="pace-stat"><span class="k">남은 시간</span><b id="pace-remain">' + esc(paceRemainText(m)) + '</b><small id="pace-remain-sub">1,080시간까지</small></div>' +
-      '<div class="pace-stat"><span class="k">실습 완료 D-Day</span><b id="pace-dday">' + esc(m.configured ? m.ddayText : '–') + '</b><small id="pace-dday-sub">' + esc(m.configured ? (paceDateLabel(m.end) + ' 완료') : '종료일 설정 전') + '</small></div>' +
+      '<div class="pace-stat"><span class="k">졸업 D-Day</span><b id="pace-dday">' + esc(m.configured ? m.ddayText : '–') + '</b><small id="pace-dday-sub">' + esc(m.configured ? (paceDateLabel(m.end) + ' 졸업') : '졸업년월 설정 전') + '</small></div>' +
     '</div>';
     var hero = '<div class="pace-hero" id="pace-hero">' +
       '<div class="pace-pct-row"><span class="pace-pct" id="pace-pct">' + esc(m.pctText) + '</span><span class="pace-pct-sign">%</span></div>' +
@@ -2560,13 +2678,13 @@
       '<div class="pace-bar" id="pace-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (Math.round(m.pct * 100) / 100) + '" aria-label="임상실습 이수 진행률"><i id="pace-bar-fill" style="width:' + m.pct.toFixed(4) + '%"></i></div>' +
       stats +
     '</div>';
-    var manualNote = '<div class="pace-manual-note" id="pace-manual-note"><b>수동 기록 모드</b><p>아래 <b>날짜별 직접 기록</b>에서 임상실습·봉사시간을 직접 추가하면 합산돼요. 실시간 자동 카운터로 돌아가려면 <b>실시간 자동</b>을 누르세요.</p></div>';
+    var manualNote = '<div class="pace-manual-note" id="pace-manual-note"><b>수동 기록 모드</b><p>아래 <b>날짜별 직접 기록</b>에서 임상실습·봉사시간을 직접 추가하면 합산돼요. 입학년월·졸업년월 기반 실시간 카운터로 돌아가려면 <b>실시간 자동</b>을 누르세요.</p></div>';
     return '<section class="card pace-card" id="hours-pace-card" data-mode="' + mode + '">' +
       '<div class="pace-head">' +
         '<div class="pace-head-t"><p class="pace-kicker">⏱ 실시간 이수시간 카운터</p><h3>임상실습 진행률</h3></div>' +
         paceSegHTML(mode) +
       '</div>' +
-      (mode === 'manual' ? manualNote : (hero + paceSettingsHTML(pace, m))) +
+      (mode === 'manual' ? manualNote : (hero + paceEnrollHTML(pace, m) + paceSettingsHTML(pace, m))) +
     '</section>';
   }
   function paceDomSet(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
@@ -2695,6 +2813,7 @@
 
   function hoursViewHTML() {
     syncNursingTargets();
+    migratePaceStorage();
     var pace = readPace();
     var mode = pace ? pace.mode : 'auto';
     var foldOpen = (mode === 'manual') || !!ui.hoursFoldOpen;
@@ -2714,7 +2833,7 @@
             volunteerTrackerHTML() +
           '</div>' +
         '</details>' +
-        '<p class="small muted hours-foot">실습 기간·기이수 시간과 모든 기록은 이 기기(localStorage)에 저장되고 로그인한 계정의 학습 데이터(profiles.study_data)로 자동 동기화됩니다. 임상실습 이수시간 목표는 전국 간호학과 공통 1,080시간 고정입니다.</p>' +
+        '<p class="small muted hours-foot">입학·졸업년월·기이수 시간과 모든 기록은 이 기기(localStorage)에 저장되고 로그인한 계정의 학습 데이터(profiles.study_data)로 자동 동기화됩니다. 임상실습 이수시간 목표는 전국 간호학과 공통 1,080시간 고정입니다.</p>' +
       '</div>';
   }
 
@@ -5244,26 +5363,23 @@
       rerender(); window.scrollTo(0, 0); return;
     }
     if (act === 'hours-pace-save') {
-      var ps = ((document.getElementById('pace-start') || {}).value || '').trim();
-      var pe = ((document.getElementById('pace-end') || {}).value || '').trim();
       var ppRaw = ((document.getElementById('pace-prior') || {}).value || '').trim();
       var pp = ppRaw === '' ? 0 : parseFloat(ppRaw);
       var pinc = !!(document.getElementById('pace-entries') || {}).checked;
       ui.hoursMsg = ''; ui.hoursErr = '';
-      if (!validYmd(ps) || !validYmd(pe)) { ui.hoursErr = '실습 시작일과 종료일을 모두 선택해 주세요.'; rerender(); window.scrollTo(0, 0); return; }
-      if (ymdToMs(pe, 1) <= ymdToMs(ps, 0)) { ui.hoursErr = '실습 종료일은 시작일과 같거나 이후여야 해요.'; rerender(); window.scrollTo(0, 0); return; }
+      var curP = readPace();
+      if (!curP || !curP.configured) { ui.hoursErr = '입학년월과 졸업년월을 먼저 선택해 주세요.'; rerender(); window.scrollTo(0, 0); return; }
       if (!isFinite(pp) || pp < 0 || pp > NURSING_CLINICAL_HOURS) { ui.hoursErr = '기이수 시간은 0~1,080시간 사이로 입력해 주세요.'; rerender(); window.scrollTo(0, 0); return; }
-      var prevPace = store.get('nursing.pace', null);
-      var prevMode = (prevPace && prevPace.mode === 'manual') ? 'manual' : 'auto';
-      store.set('nursing.pace', { start: ps, end: pe, prior: Math.round(pp * 100) / 100, includeEntries: pinc, mode: prevMode, updatedAt: Date.now() });
+      store.set('nursing.pace', { enroll: curP.enroll, grad: curP.grad, start: curP.start, end: curP.end, prior: Math.round(pp * 100) / 100, includeEntries: pinc, mode: curP.mode, updatedAt: Date.now() });
       if (AUTH) AUTH.scheduleSync();
-      ui.hoursMsg = '실습 기간과 기이수 시간을 저장했어요. 지금부터 실시간으로 올라가요.';
-      rerender(); window.scrollTo(0, 0); return;
+      ui.hoursMsg = '세부 설정을 저장했어요. 기이수 시간까지 반영해 실시간으로 올라가요.';
+      rerender(); return;
     }
     if (act === 'hours-pace-reset') {
       var rp = store.get('nursing.pace', null);
       var rmode = (rp && rp.mode === 'manual') ? 'manual' : 'auto';
       if (rmode === 'manual') store.set('nursing.pace', { mode: 'manual', updatedAt: Date.now() }); else store.set('nursing.pace', { cleared: true, mode: 'auto', updatedAt: Date.now() });
+      _paceInputSig = ''; ui.paceSetOpen = false;
       if (AUTH) AUTH.scheduleSync();
       ui.hoursErr = ''; ui.hoursMsg = '실시간 카운터 설정을 지웠어요.'; rerender(); window.scrollTo(0, 0); return;
     }
@@ -6069,6 +6185,12 @@
     if (tt && tt.id === 'pace-set') ui.paceSetOpen = !!tt.open;
   }, true);
 
+  /* 입학년월 · 졸업년월 입력/변경 즉시 자동 저장(별도 저장 버튼 없음) → 바로 실시간 카운터 시작 */
+  document.addEventListener('change', function (e) {
+    var pt = e.target;
+    if (pt && (pt.id === 'pace-enroll' || pt.id === 'pace-grad')) paceInputsChanged();
+  });
+
   window.addEventListener('hashchange', function () {
     ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {}
     var newHash = location.hash || '#/';
@@ -6220,6 +6342,7 @@
       };
     },
     paceInfo: function () { return paceCompute(); },
+    paceNormYm: function (v) { return normYm(v); },
     wristbandTest: function (allergy, name) {
       return wristbandSVG({ patient: { name: name || '홍길동', sex: 'F', age: 43, room: '응급실 9병동 28호', regNo: '20262981', allergy: allergy || '없음' } });
     },
