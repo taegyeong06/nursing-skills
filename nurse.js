@@ -1,4 +1,4 @@
-/* Rnloom v1.0.0 — 현직 간호사 실무 페이지(#/nurse)
+/* Rnloom v1.1.0 — 현직 간호사 실무 페이지(#/nurse)
    구성: 대시보드 4종 도구
      1) 💉 투약 속도·용량 계산기 (gtt/min · mL/hr · 소아 mg/kg/day · 고위험 약물 mcg/kg/min ↔ mL/hr)
      2) 📋 3교대 근무표(D/E/N/OFF) & 야간·휴일·연장 수당 계산기
@@ -1012,7 +1012,8 @@
       { id: 'calc', ic: '💉', name: '투약 속도·용량 계산기', desc: '수액 gtt/min · mL/hr, 소아 mg/kg/day, 고위험 약물 mcg/kg/min ↔ mL/hr', chips: ['수액 속도', '소아 용량', '고위험 약물'] },
       { id: 'shift', ic: '📋', name: '3교대 근무표 & 수당 계산기', desc: 'D/E/N/OFF 달력 입력, 야간·휴일·연장 수당 자동 계산', chips: [nShift ? '기록 ' + nShift + '일' : '근무표 입력', '야간·휴일·연장 수당'] },
       { id: 'sbar', ic: '📝', name: '인수인계(SBAR) · 병동 루틴', desc: '환자별 S·B·A·R 저장·원클릭 복사, 출근→퇴근 루틴 체크리스트', chips: [nSbar ? 'SBAR ' + nSbar + '명' : 'SBAR 템플릿', '루틴 ' + routineDone + '/' + ROUTINE.length] },
-      { id: 'pill', ic: '💊', name: '알약 사진·낱알 식별', desc: 'AI 사진 자동 판독, 색상·모양·분할선·각인·계열 즉시 필터, 공식 낱알검색 연결', chips: [PILLS.length + '개 낱알 DB', 'AI 사진 판독', '공식 사이트'] }
+      { id: 'pill', ic: '💊', name: '알약 사진·낱알 식별', desc: 'AI 사진 자동 판독, 색상·모양·분할선·각인·계열 즉시 필터, 공식 낱알검색 연결', chips: [PILLS.length + '개 낱알 DB', 'AI 사진 판독', '공식 사이트'] },
+      { id: 'charting', href: '#/charting', ic: '🗒️', name: '간호기록지(차팅) 실전 연습', desc: '실제 병동 차팅지 양식에 직접 작성·첨삭, 랜덤 차팅 읽기·해석 훈련', chips: ['작성 연습 15케이스', '약어 퀵 삽입', '읽기·해석 18세트'] },
     ];
     return '<div class="page nurse-page" id="nurse-page" data-tool="dash">' +
       '<header class="nurse-head">' +
@@ -1020,10 +1021,10 @@
           '<div class="nurse-head-tx"><span class="nurse-kicker">Rnloom for Nurses</span><h1 id="nurse-title">현직 간호사 실무</h1></div>' +
           '<a class="nurse-switch-btn" href="#/" id="nurse-to-student" data-act="mode-to-student">🎓 학생 탭으로 이동 →</a>' +
         '</div>' +
-        '<p class="nurse-lead">병동에서 한 손으로 바로 쓰는 계산기 · 근무표 · 인수인계 · 낱알 식별</p>' +
+        '<p class="nurse-lead">병동에서 한 손으로 바로 쓰는 계산기 · 근무표 · 인수인계 · 낱알 식별 · 차팅(간호기록) 연습</p>' +
       '</header>' +
       '<div class="nurse-tools" role="list" aria-label="간호사 실무 도구">' + tools.map(function (t) {
-        return '<a class="nurse-tool-card" href="#/nurse/' + t.id + '" id="nurse-tool-' + t.id + '" data-tool="' + t.id + '" role="listitem">' +
+        return '<a class="nurse-tool-card" href="' + (t.href || ('#/nurse/' + t.id)) + '" id="nurse-tool-' + t.id + '" data-tool="' + t.id + '" role="listitem">' +
           '<span class="ntc-ic" aria-hidden="true">' + t.ic + '</span>' +
           '<span class="ntc-body"><b class="ntc-name">' + esc(t.name) + '</b><span class="ntc-desc">' + esc(t.desc) + '</span>' +
             '<span class="ntc-chips">' + t.chips.map(function (c) { return '<span class="ntc-chip">' + esc(c) + '</span>'; }).join('') + '</span></span>' +

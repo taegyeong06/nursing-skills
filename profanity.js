@@ -1,4 +1,4 @@
-/* Rnloom v1.0.0 — 금칙어 시스템 (profanity.js)
+/* Rnloom v1.1.0 — 금칙어 시스템 (profanity.js)
    - 이름·닉네임·기타 학교명·이수시간 메모 입력 시 1차 실시간 차단
    - 공백과 특수문자(. _ - *)를 제거해 정규화한 뒤 5종(욕설/음란/혐오/스팸 URL·연락처/운영진 사칭) 금칙어를 검사합니다.
    - window.NS_PROFANITY.check(text) → { ok, blocked, category, label, word, message } */
@@ -63,7 +63,7 @@
   }
 
   window.NS_PROFANITY = {
-    version: '1.0.0',
+    version: '1.1.0',
     categories: CATS.map(function (c) { return { id: c.id, label: c.label }; }),
     normalize: normalize,
     check: check,

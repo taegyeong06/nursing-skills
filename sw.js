@@ -7,7 +7,7 @@
    ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요. */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v1.0.0-2026-12-20-pill-mfds-logo5';
+var SW_VERSION = 'rnloom-pwa-v1.1.0-2026-12-20-osce-scenario-charting';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;
@@ -20,7 +20,8 @@ var APP_SHELL = [
   './scripts-data.js', './terms-data.js', './lab-data.js', './gfx-data.js',
   './extra-skills-data.js', './extra-skills-plus.js',
   './clinical-deep-1.js', './clinical-deep-2.js', './clinical-deep-3.js',
-  './osce-data.js', './osce-extra-data.js', './lpn-data.js', './rn-data.js',
+  './osce-data.js', './osce-extra-data.js', './osce-scenario-data.js', './lpn-data.js', './rn-data.js',
+  './charting-data.js', './charting.js',
   './qa-deep-lpn.js', './qa-deep-rn.js', './qa-deep-data.js', './schools-data.js',
   './illustrations.js', './gfx-deep-data.js', './audio-map.js', './profanity.js', './pill-db.js',
   './ad-slot.js', './theme.js', './pwa.js', './brand-links.js', './site-footer.js', './auth.js', './community.js', './nurse.js', './app.js',

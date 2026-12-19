@@ -509,7 +509,7 @@
      체크리스트·메모·취약카드·즐겨찾기·모의시험·단어장·이수시간·OSCE 등 모든 학습 키를 동기화합니다.
      브라우저 A에서 올린 진도가 브라우저 B(사파리·네이버 앱·새로고침)에서도 그대로 보이도록
      pull 시 서버 값을 합쳐 로컬에 쓰고, 모든 학습 키 변경 시 짧은 debounce로 서버에 저장합니다. */
-  var STUDY_FIXED = { 'lpn.wrong': 1, 'lpn.hours': 1, 'lpn.stats': 1, 'lpn.mockHistory': 1, 'lpn.entries': 1, 'rn.wrong': 1, 'rn.stats': 1, 'rn.mockHistory': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1, 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.pace': 1, 'nursing.grades': 1, 'nursing.tutorial': 1, 'nursing.myGrade': 1, 'nursing.mode': 1, 'nurse.shift': 1, 'nurse.sbar': 1, 'tts.stats': 1, 'days': 1, 'osce': 1, 'terms.srs': 1, 'terms.custom': 1 };
+  var STUDY_FIXED = { 'lpn.wrong': 1, 'lpn.hours': 1, 'lpn.stats': 1, 'lpn.mockHistory': 1, 'lpn.entries': 1, 'rn.wrong': 1, 'rn.stats': 1, 'rn.mockHistory': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1, 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.pace': 1, 'nursing.grades': 1, 'nursing.tutorial': 1, 'nursing.myGrade': 1, 'nursing.mode': 1, 'nurse.shift': 1, 'nurse.sbar': 1, 'tts.stats': 1, 'days': 1, 'osce': 1, 'charting': 1, 'communitySeen': 1, 'terms.srs': 1, 'terms.custom': 1 };
   var STUDY_PREFIX = /^(check|memo|weak|fav|quiz|sim|score|lab)\.\d+$/;
   /* v10.7 — 체크리스트·취약카드·메모·즐겨찾기의 해제/삭제 tombstone 메타 키 */
   var STUDY_META_PREFIX = /^(checkmeta|weakmeta|memometa|favmeta)\.\d+$/;
@@ -1030,7 +1030,7 @@
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
         '<p>운영: Rnloom · 비즈니스·제휴 및 개인정보 문의는 <a class="pv-link" href="#/contact">비즈니스·제휴 문의</a> 페이지를 이용해 주세요.</p>' +
         '<h3>11. 처리방침의 변경</h3>' +
-        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 (v1.0.0).</p>' +
+        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 · 최종 개정: 2026년 12월 20일 (v1.1.0).</p>' +
         '<p class="small muted">근거 법령: 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법 — 필수/선택 분리), 제30조(개인정보 처리방침).</p>';
   };
   A.privacyHTML = function () {

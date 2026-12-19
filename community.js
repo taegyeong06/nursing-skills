@@ -22,8 +22,12 @@
     confirm: null,
     report: null,
     bannedWords: null,
-    bannedAt: 0
+    bannedAt: 0,
+    notif: { unread: false, latestAt: '', latestId: '', checking: false, lastCheckAt: 0 }
   };
+  var NOTIF_KEY = 'communitySeen';
+  function readSeen() { try { var o = JSON.parse(localStorage.getItem('ns.' + NOTIF_KEY) || 'null'); return (o && typeof o === 'object') ? o : { at: '' }; } catch (e) { return { at: '' }; } }
+  function writeSeen(o) { try { localStorage.setItem('ns.' + NOTIF_KEY, JSON.stringify(o)); } catch (e) {} try { if (window.NS_AUTH && NS_AUTH.isStudyKey && NS_AUTH.isStudyKey(NOTIF_KEY)) NS_AUTH.scheduleSync(); } catch (e) {} }
   var qTimer = null;
   var detailTimer = null;
 
@@ -128,9 +132,88 @@
     }
     el.textContent = msg;
     el.className = 'cm-toast show ' + (kind === 'err' ? 'err' : 'ok');
+    /* 모바일 키보드가 올라와 화면 하단이 가려지면 토스트를 화면 상단에 표시해 놓치지 않게 함 */
+    var vv = window.visualViewport; var kb = !!(vv && window.innerHeight - vv.height > 120);
+    if (kb) { el.style.bottom = 'auto'; el.style.top = Math.round((vv.offsetTop || 0) + 14) + 'px'; }
+    else { el.style.bottom = ''; el.style.top = ''; }
     clearTimeout(el._t);
-    el._t = setTimeout(function () { el.classList.remove('show'); }, 2800);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 3200);
   }
+
+  /* ── 커뮤니티 새 글 빨간 점(●) 알림 ──
+     - 로그인 후 앱 진입·포커스 복귀·주기적으로 최신 글 시각만 가볍게 확인
+     - 마지막으로 커뮤니티를 본 시각(ns.communitySeen.at)보다 새 글이 있으면 하단 ‘커뮤니티’ 탭에 빨간 점
+     - #/community 에 들어가는 즉시 최신 글 시각으로 저장하고 빨간 점 제거 */
+  function updateDot() {
+    var links = document.querySelectorAll('.tb-item[href="#/community"], .tn-link[href="#/community"]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var on = a.classList.contains('on') || a.getAttribute('aria-current') === 'page';
+      var dot = a.querySelector('.nav-dot');
+      var show = !!state.notif.unread && !on;
+      if (show && !dot) { dot = document.createElement('span'); dot.className = 'nav-dot'; dot.setAttribute('aria-label', '새 글 있음'); a.appendChild(dot); }
+      else if (!show && dot) { dot.parentNode.removeChild(dot); }
+    }
+  }
+  function markSeen(items) {
+    var latest = state.notif.latestAt || '';
+    (items || []).forEach(function (p) { if (p && p.created_at && String(p.created_at) > String(latest)) latest = p.created_at; });
+    if (!latest) latest = new Date().toISOString();
+    var cur = readSeen();
+    if (!cur.at || String(latest) > String(cur.at)) writeSeen({ at: latest, atMs: Date.now() });
+    if (state.notif.unread) { state.notif.unread = false; }
+    updateDot();
+  }
+  function checkNewPosts() {
+    if (state.notif.checking) return;
+    var A = auth();
+    if (!A || !A.isAuthed || !A.isAuthed()) return;
+    state.notif.checking = true; state.notif.lastCheckAt = Date.now();
+    rpc('community_list_posts', { p_category: null, p_query: null }).then(function (rows) {
+      state.notif.checking = false;
+      if (!Array.isArray(rows) || !rows.length) { state.notif.unread = false; updateDot(); return; }
+      var latest = rows.slice().sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); })[0];
+      var seen = String((readSeen() || {}).at || '');
+      var newestOther = null;
+      for (var i = 0; i < rows.length; i++) { var p = rows[i]; if (p && !p.is_mine && p.created_at && String(p.created_at) > seen && (!newestOther || p.created_at > newestOther.created_at)) newestOther = p; }
+      state.notif.latestAt = latest.created_at || ''; state.notif.latestId = latest.id || '';
+      state.notif.unread = !!newestOther;
+      updateDot();
+    }).catch(function () { state.notif.checking = false; });
+  }
+  function maybeCheck(force) {
+    var now = Date.now();
+    if (!force && now - state.notif.lastCheckAt < 15000) return;
+    checkNewPosts();
+  }
+  function afterAppRender() {
+    var r = null; try { r = (window.NS_APP && NS_APP.route) ? NS_APP.route() : null; } catch (e) {}
+    if (r && r.view === 'community') markSeen(state.community.items);
+    updateDot();
+    maybeCheck(!state.notif.lastCheckAt);
+    syncComposeViewport();
+  }
+  function syncComposeViewport() {
+    var wrap = document.querySelector('.cm-sheet-wrap');
+    if (!wrap) return;
+    var vv = window.visualViewport;
+    if (vv && window.innerWidth <= 900) {
+      wrap.style.top = Math.round(vv.offsetTop || 0) + 'px';
+      wrap.style.height = Math.round(vv.height) + 'px';
+      wrap.style.bottom = 'auto';
+    } else { wrap.style.top = ''; wrap.style.height = ''; wrap.style.bottom = ''; }
+  }
+  function hideKeyboard() {
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+  }
+  window.addEventListener('focus', function () { maybeCheck(false); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) maybeCheck(false); });
+  setInterval(function () { if (!document.hidden) maybeCheck(false); }, 45000);
+  if (window.visualViewport) {
+    try { visualViewport.addEventListener('resize', syncComposeViewport); visualViewport.addEventListener('scroll', syncComposeViewport); } catch (e) {}
+  }
+  window.addEventListener('resize', syncComposeViewport);
+  document.addEventListener('focusin', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-cm-field')) setTimeout(syncComposeViewport, 80); });
 
   /* ── 데이터 불러오기 ── */
   function loadCommunity(force) {
@@ -141,10 +224,12 @@
     rpc('community_list_posts', { p_category: c.category === 'all' ? null : c.category, p_query: (c.q || '').trim() || null })
       .then(function (rows) {
         c.loading = false; c.loaded = true; c.items = Array.isArray(rows) ? rows : []; c.error = '';
-        if (state.view === 'community' && !state.detail) paint();
+        if (state.view === 'community' && !state.detail) { if (state.compose) paintList(); else paint(); }
+        /* 커뮤니티를 보고 있는 중이면 새 글을 읽음 처리 */
+        if (state.view === 'community') { markSeen(c.items); }
       }).catch(function (e) {
         c.loading = false; c.error = errMsg(e);
-        if (state.view === 'community' && !state.detail) paint();
+        if (state.view === 'community' && !state.detail) { if (state.compose) paintList(); else paint(); }
       });
   }
   function loadFeedback(force) {
@@ -155,10 +240,10 @@
     rpc('feedback_list', { p_category: f.category === 'all' ? null : f.category, p_query: (f.q || '').trim() || null })
       .then(function (rows) {
         f.loading = false; f.loaded = true; f.items = Array.isArray(rows) ? rows : []; f.error = '';
-        if (state.view === 'feedback') paint();
+        if (state.view === 'feedback') { if (state.compose) return; paint(); }
       }).catch(function (e) {
         f.loading = false; f.error = errMsg(e);
-        if (state.view === 'feedback') paint();
+        if (state.view === 'feedback' && !state.compose) paint();
       });
   }
   function loadDetail(id) {
@@ -352,15 +437,15 @@
     var msg = c.error || (!chkTitle.ok ? chkTitle.message : (!chkBody.ok ? chkBody.message : ''));
     return '<div class="cm-sheet-wrap" data-cm-act="sheet-backdrop">' +
       '<div class="cm-sheet" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-title" id="cm-compose-sheet">' +
-        '<div class="cm-sheet-hd"><h3 id="cm-sheet-title">' + esc(title) + '</h3><button type="button" class="icon-btn" data-cm-act="sheet-close" aria-label="닫기">×</button></div>' +
+        '<div class="cm-sheet-hd"><h3 id="cm-sheet-title">' + esc(title) + '</h3><div class="cm-sheet-hd-btns"><button type="button" class="cm-kb-btn" data-cm-act="kb-hide" id="cm-kb-hide" aria-label="키보드 내리기">⌨ 완료</button><button type="button" class="icon-btn" data-cm-act="sheet-close" aria-label="닫기">×</button></div></div>' +
         '<div class="cm-sheet-bd">' +
           '<div class="cm-field-label">' + (isFb ? '건의 유형' : '카테고리') + '</div>' +
           '<div class="cm-chips cm-chips-sm" role="group" aria-label="카테고리 선택">' + list.map(function (x) {
             var on = c.category === x[0];
             return '<button type="button" class="cm-chip' + (on ? ' on' : '') + '" data-cm-act="compose-cat" data-cat="' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(x[1]) + '</button>';
           }).join('') + '</div>' +
-          '<label class="cm-field"><span>제목</span><input id="cm-compose-title" data-cm-field="title" type="text" maxlength="100" autocomplete="off" placeholder="' + (isFb ? '건의 제목을 한 줄로 적어 주세요' : '제목을 입력해 주세요') + '" value="' + esc(c.title || '') + '"></label>' +
-          '<label class="cm-field"><span>' + (isFb ? '내용' : '본문') + '</span><textarea id="cm-compose-body" data-cm-field="body" rows="6" maxlength="5000" placeholder="' + (isFb ? '어떤 점이 불편했는지, 어떻게 바뀌면 좋을지 적어 주세요.' : '실습 팁·국시 자료·궁금한 점을 자유롭게 적어 주세요.') + '">' + esc(c.body || '') + '</textarea></label>' +
+          '<label class="cm-field"><span>제목</span><input id="cm-compose-title" data-cm-field="title" type="text" maxlength="100" autocomplete="off" enterkeyhint="next" placeholder="' + (isFb ? '건의 제목을 한 줄로 적어 주세요' : '제목을 입력해 주세요') + '" value="' + esc(c.title || '') + '" oninput="NS_COMMUNITY._syncFromDOM()" onkeyup="NS_COMMUNITY._syncFromDOM()" onchange="NS_COMMUNITY._syncFromDOM()" oncompositionend="NS_COMMUNITY._syncFromDOM(true)" onblur="NS_COMMUNITY._syncFromDOM()"></label>' +
+          '<label class="cm-field"><span>' + (isFb ? '내용' : '본문') + '</span><textarea id="cm-compose-body" data-cm-field="body" rows="6" maxlength="5000" placeholder="' + (isFb ? '어떤 점이 불편했는지, 어떻게 바뀌면 좋을지 적어 주세요.' : '실습 팁·국시 자료·궁금한 점을 자유롭게 적어 주세요.') + '" oninput="NS_COMMUNITY._syncFromDOM()" onkeyup="NS_COMMUNITY._syncFromDOM()" onchange="NS_COMMUNITY._syncFromDOM()" oncompositionend="NS_COMMUNITY._syncFromDOM(true)" onblur="NS_COMMUNITY._syncFromDOM()">' + esc(c.body || '') + '</textarea></label>' +
           '<p class="cm-msg err" id="cm-compose-msg" role="alert"' + (msg ? '' : ' hidden') + '>' + esc(msg) + '</p>' +
           '<p class="cm-privacy-note">🔒 작성자 정보는 <b>프로필 사진과 소속 뱃지</b>(예: ○○대학교 2학년 재학 중)로만 표시되며, 실명·이메일·나이·성별·IP는 공개되지 않아요. 금칙어가 포함되면 등록할 수 없어요.</p>' +
         '</div>' +
@@ -406,6 +491,7 @@
     var root = document.getElementById('cm-root');
     if (!root) return;
     root.innerHTML = innerForView() + modalHTML();
+    syncComposeViewport();
   }
   function paintList() {
     var el = document.getElementById('cm-list');
@@ -428,9 +514,12 @@
     if (state.view === 'community') {
       if (!state.community.loaded && !state.community.loading) loadCommunity(true);
       if (state.detail && state.detail.id && !state.detail.post && !state.detail.loading) loadDetail(state.detail.id);
+      markSeen(state.community.items);
     } else {
       if (!state.feedback.loaded && !state.feedback.loading) loadFeedback(true);
     }
+    updateDot();
+    syncComposeViewport();
   }
 
   /* ── 액션 ── */
@@ -450,10 +539,15 @@
     paint();
     setTimeout(function () { var el = document.getElementById('cm-compose-title'); if (el) { try { el.focus(); } catch (e) {} } }, 60);
   }
-  function validateCompose() {
-    var c = state.compose; if (!c) return;
-    var msgEl = document.getElementById('cm-compose-msg');
-    var btn = document.getElementById('cm-compose-submit');
+  function composeFromDOM() {
+    var c = state.compose; if (!c) return null;
+    /* iOS Safari·한글 IME 입력에서 input 이벤트가 일부 누락돼도 항상 최신 입력값을 읽도록 DOM 값을 직접 반영 */
+    var te = document.getElementById('cm-compose-title'), be = document.getElementById('cm-compose-body');
+    if (te && typeof te.value === 'string') c.title = te.value;
+    if (be && typeof be.value === 'string') c.body = be.value;
+    return c;
+  }
+  function composeErrorState(c) {
     var t = String(c.title || '').trim(), b = String(c.body || '').trim();
     var msg = c.error || '';
     if (!msg) {
@@ -462,45 +556,75 @@
     }
     if (!msg && t.length && t.length < 2) msg = '제목은 2자 이상 입력해 주세요.';
     if (!msg && b.length && b.length < 2) msg = (c.view === 'feedback' ? '내용' : '본문') + '은 2자 이상 입력해 주세요.';
-    var ready = !c.busy && t.length >= 2 && b.length >= 2 && !msg;
-    if (msgEl) { msgEl.textContent = msg; msgEl.hidden = !msg; }
-    if (btn) btn.disabled = !ready;
+    return { msg: msg, ready: !c.busy && t.length >= 2 && b.length >= 2 && !msg, t: t, b: b };
+  }
+  function validateCompose() {
+    var c = state.compose; if (!c) return;
+    composeFromDOM();
+    var res = composeErrorState(c);
+    if (res.msg === '제목은 2자 이상 입력해 주세요.' && !String(c.title || '').trim()) res.msg = '';
+    if (res.msg.indexOf('2자 이상') !== -1 && (c.title || '').trim().length === 0 && (c.body || '').trim().length === 0) res.msg = '';
+    var msgEl = document.getElementById('cm-compose-msg');
+    var btn = document.getElementById('cm-compose-submit');
+    if (msgEl) { msgEl.textContent = res.msg; msgEl.hidden = !res.msg; }
+    /* 버튼은 입력 중에도 항상 누를 수 있게 두고(disabled는 등록 중일 때만), 누르면 부족한 내용을 안내·포커스 */
+    if (btn) btn.disabled = !!c.busy;
+  }
+  function showComposeError(msg, focusId) {
+    var c = state.compose; if (!c) return;
+    c.error = msg || '';
+    var msgEl = document.getElementById('cm-compose-msg');
+    if (msgEl) { msgEl.textContent = msg || ''; msgEl.hidden = !msg; try { if (msg) msgEl.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    if (msg) toast(msg, 'err');
+    if (focusId) { var el = document.getElementById(focusId); if (el) { try { el.focus(); } catch (e) {} } }
   }
   function submitCompose() {
     var c = state.compose; if (!c || c.busy) return;
-    var t = String(c.title || '').trim(), b = String(c.body || '').trim();
-    if (!c.category) { c.error = '카테고리를 선택해 주세요.'; paint(); return; }
-    if (t.length < 2) { c.error = '제목은 2자 이상 입력해 주세요.'; paint(); return; }
-    if (b.length < 2) { c.error = (c.view === 'feedback' ? '내용' : '본문') + '은 2자 이상 입력해 주세요.'; paint(); return; }
+    composeFromDOM();
+    var st = composeErrorState(c);
+    var t = st.t, b = st.b;
+    if (!c.category) { showComposeError('카테고리를 선택해 주세요.'); return; }
+    if (t.length < 2) { showComposeError('제목은 2자 이상 입력해 주세요.', 'cm-compose-title'); return; }
+    if (b.length < 2) { showComposeError((c.view === 'feedback' ? '내용' : '본문') + '은 2자 이상 입력해 주세요.', 'cm-compose-body'); return; }
     var a = checkText(c.title + ' ' + c.body);
-    if (!a.ok) { c.error = a.message; paint(); return; }
+    if (!a.ok) { showComposeError(a.message, 'cm-compose-body'); return; }
     c.busy = true; c.error = '';
-    paint();
+    var btn = document.getElementById('cm-compose-submit');
+    var msgEl = document.getElementById('cm-compose-msg');
+    if (msgEl) { msgEl.textContent = ''; msgEl.hidden = true; }
+    if (btn) { btn.disabled = true; btn.textContent = '등록 중…'; }
+    hideKeyboard();
     var isFb = c.view === 'feedback';
     var fn = c.mode === 'edit' ? (isFb ? 'feedback_update' : 'community_update_post') : (isFb ? 'feedback_create' : 'community_create_post');
     // community_create_post(p_category, p_title, p_body) / update(p_id, p_category, p_title, p_body) — feedback_create(p_category, p_title, p_body) / update(p_id, ...)
     var body = { p_category: c.category, p_title: t, p_body: b };
     if (c.mode === 'edit') body.p_id = c.id;
+    var fail = function (msg) {
+      var cc = state.compose; if (!cc) return;
+      cc.busy = false; cc.error = msg;
+      var b2 = document.getElementById('cm-compose-submit');
+      if (b2) { b2.disabled = false; b2.textContent = (cc.mode === 'edit' ? '수정 저장' : (cc.view === 'feedback' ? '건의 등록' : '글 등록')); }
+      showComposeError(msg);
+    };
     rpc(fn, body).then(function (r) {
       var cc = state.compose; if (!cc) return;
       cc.busy = false;
-      if (!r || !r.ok) { cc.error = (r && r.message) || '등록하지 못했어요.'; paint(); return; }
+      if (r && r.ok === false) { fail((r && r.message) || '등록하지 못했어요.'); return; }
+      var newId = (r && (r.id || r.post_id)) || (typeof r === 'string' ? r : '') || c.id || '';
       state.compose = null;
       toast(c.mode === 'edit' ? '수정했어요.' : (isFb ? '건의를 등록했어요.' : '글을 등록했어요.'), 'ok');
       if (isFb) {
-        state.feedback.loaded = false; state.feedback.openId = r.id || c.id || state.feedback.openId;
+        state.feedback.loaded = false; state.feedback.openId = newId || state.feedback.openId;
         state.feedback.loading = false; loadFeedback(true);
         paint();
       } else if (state.detail && state.detail.id === c.id && c.mode === 'edit') {
         paint(); loadDetail(c.id); state.community.loaded = false; loadCommunity(true);
       } else {
         state.community.loaded = false; state.community.loading = false;
+        if (state.detail) state.detail = null;
         paint(); loadCommunity(true);
       }
-    }).catch(function (e) {
-      var cc = state.compose; if (!cc) return;
-      cc.busy = false; cc.error = errMsg(e); paint();
-    });
+    }).catch(function (e) { fail(errMsg(e)); });
   }
   function openReport(targetType, targetId) {
     state.report = { targetType: targetType, targetId: targetId, reason: REPORT_REASONS[0], detail: '', busy: false, error: '' };
@@ -547,6 +671,7 @@
     var act = t.getAttribute('data-cm-act');
     if (act === 'sheet-backdrop') { if (e.target === t) { state.compose = null; state.confirm = null; state.report = null; paint(); } return; }
     if (act === 'sheet-close') { state.compose = null; state.confirm = null; state.report = null; paint(); return; }
+    if (act === 'kb-hide') { hideKeyboard(); return; }
     if (act === 'compose') { openCompose(t.getAttribute('data-view') || state.view, 'new'); return; }
     if (act === 'compose-cat') {
       if (!state.compose) return;
@@ -668,6 +793,9 @@
     if (f === 'reportDetail') { if (state.report) state.report.detail = v; return; }
   }
   document.addEventListener('input', onFieldInput);
+  document.addEventListener('keyup', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-cm-field')) onFieldInput(e); });
+  document.addEventListener('focusout', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-cm-field')) onFieldInput(e); });
+  document.addEventListener('compositionend', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-cm-field') && state.compose) { syncFromDOM(true); } });
   document.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'cm-report-reason' && state.report) state.report.reason = e.target.value;
   });
@@ -676,15 +804,28 @@
     if (state.compose || state.confirm || state.report) { state.compose = null; state.confirm = null; state.report = null; paint(); }
   });
 
+  function syncFromDOM(force) {
+    if (!state.compose) return;
+    composeFromDOM();
+    validateCompose();
+    if (force) setTimeout(function () { if (state.compose) { composeFromDOM(); validateCompose(); } }, 60);
+  }
+
   window.NS_COMMUNITY = {
     pageHTML: pageHTML,
     afterRender: afterRender,
+    afterAppRender: afterAppRender,
     state: state,
     checkText: checkText,
     reload: function (view) { if (view === 'feedback') { state.feedback.loaded = false; state.feedback.loading = false; loadFeedback(true); } else { state.community.loaded = false; state.community.loading = false; loadCommunity(true); } },
     openDetail: openDetail,
     CAT_LABEL: CAT_LABEL,
     FB_CAT_LABEL: FB_CAT_LABEL,
-    STATUS_LABEL: STATUS_LABEL
+    STATUS_LABEL: STATUS_LABEL,
+    _syncFromDOM: syncFromDOM,
+    _checkNotif: checkNewPosts,
+    _notif: function () { return { unread: state.notif.unread, latestAt: state.notif.latestAt, latestId: state.notif.latestId, seen: readSeen() }; },
+    _markSeen: markSeen,
+    _updateDot: updateDot
   };
 })();
