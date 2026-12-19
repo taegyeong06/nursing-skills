@@ -3446,3 +3446,111 @@ html[data-theme="dark"] .lab-shell .lab-footer .sticky-finish { background: var(
 .contact-feedback-link { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; padding: 13px 14px; border-radius: 18px; }
 .contact-feedback-link:active { background: var(--fill); }
 .contact-feedback-link .set-tx b { font-size: 14px; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   v10.7 — PWA(홈 화면에 추가) : standalone 세이프에어리어 · 설치 안내(#/install)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 1) standalone(홈 화면에서 앱처럼 실행) — 상단 상태바 · 하단 홈 인디케이터 여백 */
+html.is-standalone #app .page:not(.home) { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+html.is-standalone #app .topnav { padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
+html.is-standalone .tabbar { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+html.is-standalone #app { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
+html.is-standalone[data-focus] #app { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+html.is-standalone .home { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+html.is-standalone .gate-wrap { padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
+html.is-standalone .tut-foot { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+@media (display-mode: standalone) {
+  #app .page:not(.home) { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+  .tabbar { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  #app { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* 2) 홈 헤더 📱 홈 화면에 추가 바로가기 (아이콘 pill) */
+.home-install { flex: 0 0 36px; width: 36px; height: 36px; min-height: 36px; padding: 0; justify-content: center; gap: 0; font-size: 16px; line-height: 1; }
+.home-install span { line-height: 1; }
+
+/* 3) #/install — 홈 화면에 추가 안내 */
+.install-page { max-width: 760px; margin: 0 auto; }
+.inst-hero { border-radius: 22px; padding: 18px 16px 16px; }
+.inst-hero-top { display: flex; align-items: center; gap: 14px; }
+.inst-appic { flex: 0 0 auto; width: 68px; height: 68px; border-radius: 18px; overflow: hidden; background: #15948a; box-shadow: 0 10px 20px -12px rgba(16, 130, 120, .7); }
+.inst-appic img { width: 100%; height: 100%; display: block; }
+.inst-hero-tx { flex: 1; min-width: 0; }
+.inst-kicker { display: inline-block; font-size: 11px; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; margin-bottom: 6px; letter-spacing: -.005em; }
+.inst-hero-tx h3 { font-size: 17.5px; font-weight: 800; letter-spacing: -.03em; line-height: 1.32; color: var(--text); }
+.inst-hero-tx p { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); line-height: 1.5; word-break: keep-all; }
+.inst-now { margin-top: 14px; min-height: 50px; font-size: 15.5px; border-radius: 16px; }
+.inst-note { margin-top: 10px; line-height: 1.55; word-break: keep-all; }
+.inst-state { margin-top: 12px; padding: 11px 13px; border-radius: 14px; background: var(--ok-soft); color: var(--ok-ink); font-size: 13px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+.inst-msg { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+
+.inst-guide-card { border-radius: 22px; padding: 14px 14px 16px; }
+.inst-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--fill); border-radius: 16px; padding: 4px; }
+.inst-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 54px; padding: 7px 6px; border: 0; border-radius: 13px; background: transparent; color: var(--text-muted); font-weight: 800; cursor: pointer; transition: background .15s ease, color .15s ease, box-shadow .15s ease; }
+.inst-tab-main { font-size: 13.5px; font-weight: 800; letter-spacing: -.015em; white-space: nowrap; line-height: 1.3; }
+.inst-tab-sub { font-size: 10.5px; font-weight: 700; opacity: .85; white-space: nowrap; line-height: 1.3; }
+.inst-tab.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.inst-tab.on .inst-tab-sub { color: var(--accent-ink); opacity: 1; }
+
+.inst-pane { padding-top: 14px; }
+.inst-pane-hd { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 0 2px 10px; }
+.inst-pane-hd b { font-size: 14.5px; font-weight: 800; color: var(--text); letter-spacing: -.015em; }
+.inst-pane-hd span { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-left: auto; }
+.inst-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.inst-step { background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px; padding: 13px 13px 12px; min-width: 0; }
+.inst-step-hd { display: flex; align-items: center; gap: 8px; }
+.inst-num { flex: 0 0 24px; width: 24px; height: 24px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 800; display: inline-grid; place-items: center; line-height: 1; }
+.inst-step-hd h4 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -.015em; color: var(--text); line-height: 1.35; word-break: keep-all; }
+.inst-step-hd h4 em { font-style: normal; color: var(--accent-ink); }
+.inst-desc { margin: 6px 0 0; font-size: 12.5px; font-weight: 600; color: var(--text-2); line-height: 1.55; word-break: keep-all; }
+.inst-desc b { color: var(--text); font-weight: 800; }
+.inst-art { margin: 10px 0 0; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); padding: 6px; }
+.inst-art .ins-svg, .inst-home-art .ins-svg { display: block; width: 100%; height: auto; }
+.inst-tip { margin: 12px 2px 0; padding: 10px 12px; border-radius: 13px; background: var(--warn-soft); color: var(--warn-ink); font-size: 12px; font-weight: 600; line-height: 1.55; word-break: keep-all; }
+.inst-tip b { font-weight: 800; }
+
+.inst-benefits { border-radius: 22px; padding: 16px 14px 14px; }
+.inst-home-art { margin: 10px 0 2px; padding: 6px 4px 0; border-radius: 14px; background: var(--surface-2); }
+.inst-benefit-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.inst-benefit-list li { display: flex; align-items: center; gap: 11px; }
+.ib-ic { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 12px; background: var(--fill); display: inline-grid; place-items: center; font-size: 17px; }
+.ib-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ib-tx b { font-size: 13.5px; font-weight: 800; color: var(--text); letter-spacing: -.01em; }
+.ib-tx small { font-size: 11.5px; font-weight: 600; color: var(--text-muted); line-height: 1.45; word-break: keep-all; }
+
+/* 설치 안내 미니 목업 SVG — 테마 토큰으로 라이트/다크 자동 전환 */
+.ins-svg text { font-family: var(--font); }
+.ins-bg { fill: var(--surface-2); stroke: var(--border); stroke-width: 1; }
+.ins-card { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1; }
+.ins-tile { fill: var(--fill); stroke: var(--border); stroke-width: 1; }
+.ins-line { fill: var(--text-faint); }
+.ins-sep { stroke: var(--border); stroke-width: 1; }
+.ins-tx { fill: var(--text); font-size: 13px; font-weight: 800; }
+.ins-tx-b { fill: var(--text); font-size: 12.5px; font-weight: 800; }
+.ins-tx2 { fill: var(--text-muted); font-size: 11px; font-weight: 600; }
+.ins-tx2b { fill: var(--text-2); font-size: 12px; font-weight: 700; }
+.ins-tx-hi { fill: var(--accent-ink); font-size: 12px; font-weight: 800; }
+.ins-stroke { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ins-hi-stroke { fill: none; stroke: var(--accent); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.ins-hi-soft { fill: var(--accent-soft); }
+.ins-hi-border { stroke: var(--accent); stroke-width: 1.6; }
+.ins-hi-fill { fill: var(--accent); }
+.ins-tap { fill: var(--accent); opacity: .16; }
+.ins-ring { fill: none; stroke: var(--accent); stroke-width: 1.6; opacity: .8; }
+.ins-dot { fill: var(--accent); }
+.ins-tag-bg { fill: var(--accent); }
+.ins-tag-tx { fill: #ffffff; font-size: 11px; font-weight: 800; }
+
+/* 태블릿·PC: 설치 단계 3열 카드 */
+@media (min-width: 840px) {
+  .inst-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .inst-hero { padding: 22px 22px 18px; }
+  .inst-hero-tx h3 { font-size: 20px; }
+  .inst-appic { width: 76px; height: 76px; border-radius: 20px; }
+}
+
+/* v10.7 — 체크리스트 보조 도구: 필수만 필터 · 전체 체크 · 전체 해제 */
+.tool-btn.on { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.chk-filter-note { margin: 10px 2px 0; padding: 8px 11px; border-radius: 11px; background: var(--accent-soft); color: var(--accent-ink); font-size: 11.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.chk-filter-note span { font-weight: 900; }

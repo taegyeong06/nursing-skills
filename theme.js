@@ -35,7 +35,7 @@
     de.setAttribute('data-theme-pref', pref);
     try { de.style.colorScheme = resolved; } catch (e) {}
     var tc = document.querySelector('meta[name="theme-color"]');
-    if (tc) tc.setAttribute('content', resolved === 'dark' ? '#101214' : '#FFFFFF');
+    if (tc) tc.setAttribute('content', resolved === 'dark' ? '#101214' : '#ffffff');
     var btns = document.querySelectorAll('[data-act="theme-set"]');
     for (var i = 0; i < btns.length; i++) {
       var on = btns[i].getAttribute('data-theme') === pref;

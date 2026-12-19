@@ -147,3 +147,21 @@ LD_LIBRARY_PATH=/workspace/.deps/usr/lib/x86_64-linux-gnu python3 tests/nursing_
 - **OSCE·실습 3단 flex 셸**: prep/run/done 화면을 상단 바(lab-top) + 가운데 스크롤(lab-scroll) + 하단 푸터(lab-footer)로 분리해 폴더블 가로(844×390)에서도 고정 바가 물품 카드를 가리지 않음.
 - **관리자 미니앱(`apps/nursemate-admin/`)**: `커뮤니티 · 건의 관리` 탭 추가 — 글/댓글 상세·숨김/삭제·작성자 계정 정지/IP 차단 연결, 건의사항 상태 변경·공식 답변 등록/수정, 금칙어 목록 추가/삭제, ⚠️ 의심/신고 자동 하이라이트.
 - **관리자 API(`apps/nursemate-admin/app.py`)**: `GET /api/community`, `POST /api/community/hide`, `POST /api/community/delete`, `POST /api/feedback/set`, `POST /api/banned-words/add`, `POST /api/banned-words/delete` (모두 관리자 JWT claim 검증 RPC만 호출).
+
+## 2026-12-19 📱 v10.7 — PWA(홈 화면에 추가) 앱 최적화 · 실습 체크리스트 해제/삭제 버그 수정
+
+### PWA(홈 화면에 추가 · 앱처럼 쓰기)
+- **`manifest.webmanifest`**: `name` Rnloom — 간호술·OSCE·국시 스튜디오 · `short_name` Rnloom · `display: standalone` · `start_url/scope: ./` · `theme_color/background_color: #ffffff` · 아이콘 `assets/logo-192.png`(192) · `assets/logo-512.png`(512, any) · `assets/logo-maskable-192.png` / `assets/logo-maskable-512.png`(maskable, 안전 영역 80% 원 안에 로고 배치) · 바로가기 `OSCE 모의시험`·`단어장`. `index.html` 에 `<link rel="manifest">` 연결.
+- **iOS/Android 메타태그**: `viewport-fit=cover`, `apple-mobile-web-app-capable=yes`, `apple-mobile-web-app-status-bar-style=default`, `apple-mobile-web-app-title=Rnloom`, `apple-touch-icon`(logo-192). `theme.js` 가 라이트 `#ffffff` / 다크 `#101214` 로 `<meta name="theme-color">` 를 즉시 갱신.
+- **서비스 워커 `sw.js` + `pwa.js`**: 앱 셸(HTML·JS·CSS·아이콘·튜토리얼 이미지 54개) 미리 캐시 — 코드·HTML은 **네트워크 우선(3.5초 타임아웃 후 캐시 폴백)**, 이미지·MP3는 **캐시 우선**. `supabase.co` 등 외부 origin · `/api/` · `/auth` 경로는 **절대 캐시하지 않고 네트워크로만 통과**. 새 배포 시 `skipWaiting()` + `clients.claim()` + 이전 버전 캐시 삭제로 구버전 코드 고착 방지. 오프라인 새로고침 시 캐시된 앱 셸로 열림.
+- **standalone UI 안전 여백(`styles.css`)**: `html.is-standalone`(`matchMedia('(display-mode: standalone)')` 또는 `navigator.standalone`) 및 `@media (display-mode: standalone)` 에서 모든 페이지 상단 `env(safe-area-inset-top)` +10px, 하단 탭바 `env(safe-area-inset-bottom)` +8px, `#app` 하단 여유 168px, 홈·게이트 여백 보정.
+- **`📱 홈 화면에 추가 (앱처럼 쓰기)` 안내 화면 `#/install`**: 설정 탭 첫 행 `#set-install` · 홈 헤더 📱 아이콘 `#home-install` 로 진입. 상단 히어로(앱 아이콘·혜택) + Chrome/삼성 인터넷 `beforeinstallprompt` 지원 시 원클릭 **`📲 지금 바로 앱 설치하기`** 버튼(수락/취소 결과 안내) + `🍎 아이폰(Safari)` / `🤖 갤럭시(Chrome · 삼성 인터넷)` 탭 전환 3단계 안내(공유 □↑ → 홈 화면에 추가 → 추가 / ⋮·≡ → 현재 페이지 추가 → 홈 화면 → 추가·설치, 단계별 SVG 미니 목업 6종·홈 화면 아이콘 목업) + 설치 후 달라지는 점 + 참고 접기.
+
+### 실습 체크리스트 버그 수정 (여러 번 반복 테스트로 발견)
+- **원인 ① 해제한 체크가 서버 동기화 후 되살아남**: `auth.js mergeStudy` 의 `check.*` · `weak.*` 병합이 배열 **합집합(union)** 이라, 체크를 해제하거나 `전체 해제(초기화)` 해도 서버 `study_data`·다른 기기의 옛 배열과 다시 합쳐지며 해제가 사라졌습니다. → 항목별 마지막 의도를 `checkmeta.<id>` · `weakmeta.<id>` 에 `{ on, at }` 로 기록하고 **더 최신 타임스탬프 의도가 이기도록** 병합(`mergeToggledList`). 메타가 없는 예전 데이터는 기존처럼 합집합으로 병합(호환 유지). `전체 해제` 는 해제한 항목마다 `on:false` tombstone 을 남기고 `check.<id> = []` 로 저장합니다.
+- **원인 ② 메모 삭제가 동기화 후 되살아남**: 삭제한 메모가 서버의 옛 `memo.<id>` 값과 합쳐지며 다시 나타나던 문제. → `memometa.<id>` tombstone(`{ del, at }`) 추가, 마지막 메모 삭제 시에도 `memo.<id> = {}` 키를 유지하고 `mergeMemoObj` 가 최신 저장/삭제 의도로 병합합니다.
+- **원인 ③ 즐겨찾기 해제가 되살아남**: `fav.<id>` 를 삭제하지 않고 `false` 로 저장 + `favmeta.<id>` `{ on, at }` 를 기록해 최신 의도로 병합합니다.
+- **원인 ④ 메모 작성 중 초안 유실**: 메모 입력 중 다른 단계를 누르거나 재렌더가 일어나면 저장 전 입력이 사라지던 문제 → `ui.memoDraft` 로 초안을 보존합니다.
+- **원인 ⑤ 다른 술기로 이동해도 이전 술기의 하위 탭(환자 멘트·순서 맞추기)이 남음**: 술기 id 가 바뀌면 체크리스트 탭·메모 편집·필수 필터를 초기화합니다.
+- **체크리스트 도구 보강**: `★ 필수만` 필터(원래 단계 번호 유지, 필수만 상태에서 `전체 체크` 는 필수 항목만 체크) · `☑ 전체 체크` · `전체 해제` 버튼.
+- **검증**: `tests/rnloom_pwa_e2e.py` 55/55 PASS · `tests/rnloom_checklist_e2e.py` 73/73 PASS — 체크→해제→새로고침→서버 병합(두 기기 A/B) 유지, 전체 체크/해제, 필수만 필터, 메모 작성/초안/수정/삭제, 취약 카드·즐겨찾기 해제 전파, 공식 1·10번 + 확장 21·30번 반복, 타이머 체크리스트(자가/감독관·844×390), OSCE 체크리스트 드로어, TTS 재생/정지 반복, 콘솔 오류 0. (기존 `rnloom_no_ptr` 20/20 · `rnloom_scroll_audit` 105/105 · `rnloom_pace` 63/63 PASS)

@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rnloom">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Rnloom">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="9BQc1xFOBsDJ13WGnN8SYV2zpwfFWYSaod-0w89VmsA">
 <meta name="naver-site-verification" content="d45c8ae57b90396a3f9ae89e98d65f73de6411d3" />
@@ -141,7 +145,9 @@
 }
 </script>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="apple-touch-icon" href="assets/logo-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/logo-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="assets/logo-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/logo-192.png">
 <script>(function(){try{var v=localStorage.getItem('ns.theme');if(v){try{v=JSON.parse(v)}catch(e){}}if(v!=='light'&&v!=='dark'&&v!=='system')v='system';var d=v==='dark'||(v==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.setAttribute('data-theme',d?'dark':'light');r.setAttribute('data-theme-pref',v);r.style.colorScheme=d?'dark':'light';}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-theme-pref','system');}})();</script>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -227,6 +233,7 @@
 <script src="profanity.js"></script>
 <script src="ad-slot.js"></script>
 <script src="theme.js"></script>
+<script src="pwa.js"></script>
 <script src="auth.js"></script>
 <script src="community.js"></script>
 <script src="app.js"></script>

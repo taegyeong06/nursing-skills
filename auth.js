@@ -511,10 +511,12 @@
      pull 시 서버 값을 합쳐 로컬에 쓰고, 모든 학습 키 변경 시 짧은 debounce로 서버에 저장합니다. */
   var STUDY_FIXED = { 'lpn.wrong': 1, 'lpn.hours': 1, 'lpn.stats': 1, 'lpn.mockHistory': 1, 'lpn.entries': 1, 'rn.wrong': 1, 'rn.stats': 1, 'rn.mockHistory': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1, 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.pace': 1, 'nursing.grades': 1, 'nursing.tutorial': 1, 'nursing.myGrade': 1, 'tts.stats': 1, 'days': 1, 'osce': 1, 'terms.srs': 1, 'terms.custom': 1 };
   var STUDY_PREFIX = /^(check|memo|weak|fav|quiz|sim|score|lab)\.\d+$/;
+  /* v10.7 — 체크리스트·취약카드·메모·즐겨찾기의 해제/삭제 tombstone 메타 키 */
+  var STUDY_META_PREFIX = /^(checkmeta|weakmeta|memometa|favmeta)\.\d+$/;
   function isStudyKey(k) {
     if (!k || typeof k !== 'string') return false;
     if (STUDY_FIXED[k]) return true;
-    return STUDY_PREFIX.test(k);
+    return STUDY_PREFIX.test(k) || STUDY_META_PREFIX.test(k);
   }
   A.isStudyKey = isStudyKey;
   function localStudy() {
@@ -604,12 +606,86 @@
     });
     return out;
   }
-  function mergeMemoObj(a, b) {
-    var out = Object.assign({}, b || {});
-    Object.keys(a || {}).forEach(function (k) {
-      var x = a[k], y = out[k];
-      if (!x) return;
-      out[k] = (typeof y === 'string' && y.length > String(x).length && !x) ? y : x;
+  /* ── v10.7 — 해제/삭제 tombstone 병합 ──
+     체크리스트(check)·취약카드(weak)·즐겨찾기(fav)·메모(memo)는 '해제/삭제'가 가능한데
+     배열 합집합(union)으로만 합치면 해제한 항목이 다른 기기·서버 값과 합쳐지며 다시 살아납니다.
+     항목별 마지막 의도를 <name>meta.<id> 에 { on|del, at } 로 기록해 두고,
+     더 최신 타임스탬프의 의도가 이기게 합니다. 메타가 없는 예전 데이터는 예전처럼 합집합으로 합칩니다. */
+  function metaEntry(meta, idx) {
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return null;
+    var e = meta[String(idx)];
+    return (e && typeof e === 'object' && typeof e.at === 'number') ? e : null;
+  }
+  function mergeMetaMap(a, b) {
+    var out = {};
+    [b, a].forEach(function (m) {
+      if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+      Object.keys(m).forEach(function (k) {
+        var e = m[k];
+        if (!e || typeof e !== 'object' || typeof e.at !== 'number') return;
+        var cur = out[k];
+        if (cur && cur.at > e.at) return;
+        out[k] = (e.on !== undefined) ? { on: e.on === true, at: e.at } : { del: e.del === true, at: e.at };
+      });
+    });
+    return out;
+  }
+  function mergeFavMeta(a, b) {
+    var x = (a && typeof a === 'object' && typeof a.at === 'number') ? { on: a.on === true, at: a.at } : null;
+    var y = (b && typeof b === 'object' && typeof b.at === 'number') ? { on: b.on === true, at: b.at } : null;
+    if (!x) return y; if (!y) return x;
+    return y.at > x.at ? y : x;
+  }
+  function mergeToggledList(lv, rv, lm, rm) {
+    var la = Array.isArray(lv) ? lv : [], ra = Array.isArray(rv) ? rv : [];
+    var seen = {};
+    la.concat(ra).forEach(function (n) { if (typeof n === 'number') seen[String(n)] = 1; });
+    if (lm && typeof lm === 'object') Object.keys(lm).forEach(function (k) { seen[String(k)] = 1; });
+    if (rm && typeof rm === 'object') Object.keys(rm).forEach(function (k) { seen[String(k)] = 1; });
+    var out = [];
+    Object.keys(seen).forEach(function (k) {
+      var idx = Number(k);
+      if (!isFinite(idx) || Math.floor(idx) !== idx) return;
+      var le = metaEntry(lm, idx), re = metaEntry(rm, idx);
+      var inL = la.indexOf(idx) !== -1, inR = ra.indexOf(idx) !== -1;
+      if (!le && !re) { if (inL || inR) out.push(idx); return; }
+      var onAt = 0, offAt = 0;
+      if (le) { if (le.on === false) offAt = Math.max(offAt, le.at); else onAt = Math.max(onAt, le.at); }
+      if (re) { if (re.on === false) offAt = Math.max(offAt, re.at); else onAt = Math.max(onAt, re.at); }
+      /* 타임스탬프 없는 예전 배열 값은 어떤 해제(tombstone)보다 오래된 것으로 봅니다. */
+      if (onAt > offAt) out.push(idx);
+    });
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+  function mergeMemoObj(a, b, am, bm) {
+    var out = {};
+    var keys = {};
+    [a, b].forEach(function (o) { if (o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+    [am, bm].forEach(function (m) { if (m && typeof m === 'object' && !Array.isArray(m)) Object.keys(m).forEach(function (k) { keys[k] = 1; }); });
+    Object.keys(keys).forEach(function (k) {
+      var x = (a && typeof a === 'object') ? a[k] : undefined;
+      var y = (b && typeof b === 'object') ? b[k] : undefined;
+      var le = metaEntry(am, k), re = metaEntry(bm, k);
+      if (!le && !re) {
+        if (typeof x === 'string' && x) out[k] = x;
+        else if (typeof y === 'string' && y) out[k] = y;
+        return;
+      }
+      var delAt = 0, putAt = 0, putIsLocal = false;
+      if (le) {
+        if (le.on === false || le.del === true) delAt = Math.max(delAt, le.at);
+        else if (le.at >= putAt) { putAt = le.at; putIsLocal = true; }
+      }
+      if (re) {
+        if (re.on === false || re.del === true) delAt = Math.max(delAt, re.at);
+        else if (re.at > putAt) { putAt = re.at; putIsLocal = false; }
+      }
+      if (putAt > delAt) {
+        var val = putIsLocal ? x : y;
+        if (typeof val !== 'string' || !val) val = putIsLocal ? y : x;
+        if (typeof val === 'string' && val) out[k] = val;
+      }
     });
     return out;
   }
@@ -678,13 +754,21 @@
           var id = x && (x.id || JSON.stringify(x)); if (!id || seen[id]) return; seen[id] = 1; list.push(x);
         });
         out[k] = list;
+      } else if (k.indexOf('checkmeta.') === 0 || k.indexOf('weakmeta.') === 0 || k.indexOf('memometa.') === 0) {
+        out[k] = mergeMetaMap(lv, rv);
+      } else if (k.indexOf('favmeta.') === 0) {
+        out[k] = mergeFavMeta(lv, rv);
       } else if (k.indexOf('check.') === 0 || k.indexOf('weak.') === 0) {
-        var u = unionArr(lv, rv).filter(function (n) { return typeof n === 'number'; }).sort(function (a, b) { return a - b; });
-        out[k] = u;
+        var tMetaKey = (k.indexOf('check.') === 0 ? 'checkmeta.' : 'weakmeta.') + k.split('.')[1];
+        out[k] = mergeToggledList(lv, rv, local[tMetaKey], remote[tMetaKey]);
       } else if (k.indexOf('memo.') === 0) {
-        out[k] = mergeMemoObj(lv, rv);
+        var mId = k.split('.')[1];
+        out[k] = mergeMemoObj(lv, rv, local['memometa.' + mId], remote['memometa.' + mId]);
       } else if (k.indexOf('fav.') === 0) {
-        out[k] = (lv === true || rv === true) ? true : (lv !== undefined ? lv : rv);
+        var fId = k.split('.')[1];
+        var fm = mergeFavMeta(local['favmeta.' + fId], remote['favmeta.' + fId]);
+        if (fm) out[k] = fm.on === true;
+        else out[k] = (lv === true || rv === true) ? true : (lv !== undefined ? lv : rv);
       } else if (k.indexOf('quiz.') === 0 || k.indexOf('sim.') === 0 || k.indexOf('score.') === 0 || k.indexOf('lab.') === 0) {
         out[k] = mergeBestLast(lv, rv);
       } else if (Array.isArray(rv)) {

@@ -1,0 +1,56 @@
+{
+  "id": "./",
+  "name": "Rnloom — 간호술·OSCE·국시 스튜디오",
+  "short_name": "Rnloom",
+  "description": "핵심기본간호술 20종·확장 임상 술기 10종·랜덤 OSCE 모의시험·간호사·간호조무사 국가시험 준비를 한곳에서.",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "categories": ["education", "medical"],
+  "icons": [
+    {
+      "src": "assets/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logo-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/logo-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "실전 모의시험 (OSCE)",
+      "short_name": "OSCE 모의시험",
+      "url": "./#/osce",
+      "icons": [{ "src": "assets/logo-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "의학용어 단어장",
+      "short_name": "단어장",
+      "url": "./#/terms",
+      "icons": [{ "src": "assets/logo-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

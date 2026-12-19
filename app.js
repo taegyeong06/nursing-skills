@@ -408,12 +408,14 @@
     return out;
   }
   function saveMemos(id, memos) {
-    var clean = {}, n = 0;
+    var clean = {};
     Object.keys(memos).forEach(function (k) {
       var v = String(memos[k] || '').trim();
-      if (v) { clean[k] = v; n++; }
+      if (v) clean[k] = v;
     });
-    if (n) store.set('memo.' + id, clean); else store.del('memo.' + id);
+    /* v10.7 — 마지막 메모를 삭제해도 키를 지우지 않고 {} 로 남겨, 다른 기기·서버의 옛 메모가
+       동기화 병합 때 되살아나지 않도록 합니다(memometa tombstone 과 함께 사용). */
+    store.set('memo.' + id, clean);
     return clean;
   }
   function memoSummaryHTML(sk) {
@@ -462,6 +464,10 @@
     rnSubject: (function () { try { return sessionStorage.getItem('ns.rnSubject') || 'adult'; } catch (e) { return 'adult'; } })(),
     exitConfirm: null,
     badgeView: 'done',
+    installTab: null,
+    installMsg: '',
+    coreOnly: false,
+    memoDraft: null,
     tutGrade: '',
     lastMode: '',
     contact: { title: '', email: null, message: '', website: '', busy: false, err: '', ok: '' }
@@ -615,6 +621,7 @@
     if (p[0] === 'record') return { view: 'record' };
     if (p[0] === 'profile') return { view: 'profile' };
     if (p[0] === 'settings') return { view: 'settings' };
+    if (p[0] === 'install') return { view: 'install' };
     if (p[0] === 'contact') return { view: 'contact' };
     if (p[0] === 'osce') return { view: 'osce' };
     if (p[0] === 'lpn') return { view: 'lpn' };
@@ -626,7 +633,7 @@
   /* 하단 탭바는 메인 화면(홈·간호사 국시·간호조무사 국시·단어장·기록)에서만 노출 */
   function tabbarVisibleFor(r, showTut) {
     if (showTut) return false;
-    if (r.view === 'home' || r.view === 'terms' || r.view === 'record' || r.view === 'community' || r.view === 'feedback' || r.view === 'profile' || r.view === 'settings' || r.view === 'contact') return true;
+    if (r.view === 'home' || r.view === 'terms' || r.view === 'record' || r.view === 'community' || r.view === 'feedback' || r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact') return true;
     if (r.view === 'lpn') {
       if (ui.lpnTab === 'practice' && lpnSess.practice) return false;
       if (ui.lpnTab === 'mock' && lpnSess.mock && !lpnSess.mock.submitted) return false;
@@ -641,6 +648,7 @@
   }
 
   var lastView = '';
+  var lastSkillId = null;
   function rerender() {
     var y = window.scrollY;
     render();
@@ -684,6 +692,13 @@
         if (!lab || lab.id !== r.id) resetLab(r.id);
         if (!cards || cards.id !== r.id) resetCards(r.id);
         if (r.mode === 'timer' && (!timer || timer.id !== r.id)) initTimer(r.id);
+        /* 다른 술기로 이동하면 체크리스트 보조 상태(메모 편집·초안·필수 필터·하위 탭)를 초기화 */
+        if (lastSkillId !== r.id) {
+          lastSkillId = r.id;
+          ui.memoEdit = null; ui.memoDraft = null; ui.coreOnly = false;
+          ui.taskTab = 'list';
+          try { sessionStorage.setItem('ns.taskTab', 'list'); } catch (eT) {}
+        }
       }
     }
     if (r.view === 'skill' && r.mode === 'timer' && (!timer || timer.id !== r.id)) initTimer(r.id);
@@ -702,6 +717,7 @@
     else if (r.view === 'record') app.innerHTML = recordHTML();
     else if (r.view === 'profile') app.innerHTML = profileHTML();
     else if (r.view === 'settings') app.innerHTML = settingsHTML();
+    else if (r.view === 'install') app.innerHTML = installHTML();
     else if (r.view === 'contact') app.innerHTML = contactHTML();
     else if (r.view === 'osce') app.innerHTML = osceViewHTML();
     else if (r.view === 'lpn') app.innerHTML = lpnViewHTML();
@@ -725,7 +741,7 @@
     if (focus) document.documentElement.setAttribute('data-focus', '1'); else document.documentElement.removeAttribute('data-focus');
     var tbe = document.getElementById('tabbar');
     if (tbe) {
-      var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : (r.view === 'community') ? 'community' : (r.view === 'feedback') ? 'feedback' : (r.view === 'profile' || r.view === 'settings' || r.view === 'contact') ? '' : 'skills';
+      var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : (r.view === 'community') ? 'community' : (r.view === 'feedback') ? 'feedback' : (r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact') ? '' : 'skills';
       if (tabOn) { tbe.hidden = false; tbe.innerHTML = tabbarHTML(active); }
       else { tbe.hidden = true; tbe.innerHTML = ''; }
     }
@@ -753,6 +769,23 @@
     var arr = store.get('weak.' + id, []);
     if (!Array.isArray(arr)) return [];
     return arr.filter(function (i) { return Number.isInteger(i) && i >= 0 && i < (sk.cards || []).length; });
+  }
+  /* v10.7 — 체크·취약카드·메모·즐겨찾기의 마지막 토글 의도(켜짐/해제·저장/삭제 + 시각)를
+     <name>meta.<id> 에 기록합니다. auth.js mergeStudy 가 더 최신 의도로 병합해
+     해제·삭제한 항목이 서버 동기화 후 되살아나지 않게 합니다. */
+  function readMetaMap(key) {
+    var o = store.get(key, null);
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function writeToggleMeta(name, id, idx, on) {
+    var m = readMetaMap(name + '.' + id);
+    m[String(idx)] = { on: !!on, at: Date.now() };
+    store.set(name + '.' + id, m);
+  }
+  function writeMemoMeta(id, idx, del) {
+    var m = readMetaMap('memometa.' + id);
+    m[String(idx)] = { del: !!del, at: Date.now() };
+    store.set('memometa.' + id, m);
   }
   function skillStat(sk) {
     var chk = readChecks(sk.id);
@@ -920,6 +953,7 @@
           '<div class="home-brand"><h1><span class="home-logo-mark"><img src="assets/logo-192.png" alt="" width="30" height="30">Rnloom</span></h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
           '<span class="home-tools">' +
             (AUTH ? '<a class="home-user" href="#/profile" id="home-user" aria-label="내 정보' + (uname ? ' · ' + esc(uname) : '') + '" title="' + esc(uname || '내 정보') + '">' + AUTH.avatarHTML('sm') + '</a>' : '') +
+            '<a class="home-user home-install" href="#/install" id="home-install" aria-label="홈 화면에 추가 (앱처럼 쓰기)" title="홈 화면에 추가"><span aria-hidden="true">📱</span></a>' +
             '<a class="help-link home-settings-link" href="#/settings" id="home-settings" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span> 설정</a>' +
           '</span>' +
         '</header>' +
@@ -1061,9 +1095,12 @@
     var memos = readMemos(sk.id);
 
     var stepsHtml = sk.steps.map(function (s, i) {
+      /* v10.7 — '필수만' 필터: 필수 항목만 표시(단계 번호는 원래 번호 유지) */
+      if (ui.coreOnly && !s.core) return '';
       var on = !!checked[i];
       var memo = memos[i] || '';
       var editing = ui.memoEdit === i;
+      var memoVal = (editing && ui.memoDraft && ui.memoDraft.id === sk.id && ui.memoDraft.i === i) ? ui.memoDraft.v : memo;
       return '<div class="step-item' + (memo ? ' has-memo' : '') + (editing ? ' editing' : '') + '">' +
         '<div class="step-row">' +
           '<button class="step' + (on ? ' done' : '') + '" data-act="check" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
@@ -1078,7 +1115,7 @@
         (editing ?
           '<div class="memo-editor">' +
             '<label class="memo-label" for="memo-input">' + (i + 1) + '단계 메모 · 우리 학교 교수님 강조 포인트 / 순서 변경 / 주의사항</label>' +
-            '<textarea id="memo-input" data-memo-input="' + i + '" rows="3" placeholder="예: 교수님은 개방형 질문 후 팔찌 대조를 소리 내어 하라고 강조하심">' + esc(memo) + '</textarea>' +
+            '<textarea id="memo-input" data-memo-input="' + i + '" rows="3" placeholder="예: 교수님은 개방형 질문 후 팔찌 대조를 소리 내어 하라고 강조하심">' + esc(memoVal) + '</textarea>' +
             '<div class="memo-actions">' +
               '<button class="btn primary sm" data-act="memo-save" data-i="' + i + '">저장</button>' +
               '<button class="btn sm" data-act="memo-cancel">취소</button>' +
@@ -1095,8 +1132,11 @@
         '<div class="chk-tools">' +
           '<button class="tool-btn" data-act="tasktab" data-tab="order"><span aria-hidden="true">🔀</span>순서 맞추기</button>' +
           '<button class="tool-btn" data-act="tasktab" data-tab="scripts"><span aria-hidden="true">💬</span>환자 멘트</button>' +
-          (st.done ? '<button class="tool-btn ghost" data-act="check-reset">체크 초기화</button>' : '') +
+          '<button class="tool-btn' + (ui.coreOnly ? ' on' : '') + '" data-act="check-filter-core" id="check-filter-core" aria-pressed="' + (ui.coreOnly ? 'true' : 'false') + '"><span aria-hidden="true">★</span>필수만</button>' +
+          (st.done < st.total ? '<button class="tool-btn" data-act="check-all" id="check-all"><span aria-hidden="true">☑</span>전체 체크</button>' : '') +
+          (st.done ? '<button class="tool-btn ghost" data-act="check-reset" id="check-reset">전체 해제</button>' : '') +
         '</div>' +
+        (ui.coreOnly ? '<p class="chk-filter-note" id="chk-filter-note"><span aria-hidden="true">★</span> 필수 항목만 보고 있어요 · 다시 누르면 전체 ' + sk.steps.length + '단계가 보여요</p>' : '') +
         memoSummaryHTML(sk) +
       '</section>' +
 
@@ -2468,6 +2508,230 @@
     return html;
   }
 
+  /* ───────── v10.7 — 📱 홈 화면에 추가 (#/install): PWA(앱처럼 쓰기) 설치 안내 ───────── */
+  function installPwaState() {
+    var P = window.NS_PWA || null;
+    var s = { supported: !!P, standalone: false, canInstall: false, installed: false, platform: 'galaxy' };
+    try {
+      if (P) {
+        if (P.isStandalone) s.standalone = !!P.isStandalone();
+        if (P.canInstall) s.canInstall = !!P.canInstall();
+        if (P.isInstalled) s.installed = !!P.isInstalled();
+        if (P.platform) s.platform = P.platform() === 'ios' ? 'ios' : 'galaxy';
+      }
+    } catch (e) {}
+    return s;
+  }
+  function insSvg(inner, label, h) {
+    return '<svg class="ins-svg" viewBox="0 0 320 ' + h + '" role="img" aria-label="' + esc(label) + '">' + inner + '</svg>';
+  }
+  function insLogo(x, y, size, clipId, r) {
+    return '<clipPath id="' + clipId + '"><rect x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" rx="' + r + '"/></clipPath>' +
+      '<image href="assets/logo-maskable-192.png" x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" clip-path="url(#' + clipId + ')" preserveAspectRatio="xMidYMid slice"/>';
+  }
+  function insIos1() {
+    return '' +
+      '<rect class="ins-bg" x="8" y="8" width="304" height="116" rx="20"/>' +
+      '<rect class="ins-line" x="24" y="47" width="112" height="7" rx="3.5" opacity=".5"/>' +
+      '<rect class="ins-line" x="24" y="60" width="78" height="7" rx="3.5" opacity=".35"/>' +
+      '<rect class="ins-tag-bg" x="120" y="13" width="80" height="24" rx="12"/>' +
+      '<text class="ins-tag-tx" x="160" y="29" text-anchor="middle">공유 버튼</text>' +
+      '<path class="ins-hi-stroke" d="M160 40v26"/><path class="ins-hi-stroke" d="M155 61l5 5 5-5"/>' +
+      '<rect class="ins-card" x="8" y="78" width="304" height="46" rx="16"/>' +
+      '<g class="ins-stroke" opacity=".55">' +
+        '<path d="M52 93l-7 8 7 8"/>' +
+        '<path d="M268 93l7 8-7 8"/>' +
+        '<rect x="98" y="95" width="14" height="12" rx="2.5"/>' +
+        '<rect x="208" y="94" width="16" height="14" rx="2.5"/><path d="M212 94v-2.5h8V94"/>' +
+      '</g>' +
+      '<circle class="ins-tap" cx="160" cy="101" r="27"/>' +
+      '<circle class="ins-ring" cx="160" cy="101" r="19"/>' +
+      '<g class="ins-hi-stroke">' +
+        '<path d="M160 89v15"/><path d="M153 95l7-7 7 7"/><path d="M151 101v9h18v-9"/>' +
+      '</g>';
+  }
+  function insIos2() {
+    return '' +
+      '<rect class="ins-bg" x="8" y="8" width="304" height="184" rx="20"/>' +
+      '<rect class="ins-line" x="24" y="18" width="96" height="6" rx="3" opacity=".45"/>' +
+      '<rect class="ins-card" x="18" y="30" width="284" height="156" rx="20"/>' +
+      '<rect class="ins-line" x="146" y="39" width="28" height="4" rx="2" opacity=".55"/>' +
+      insLogo(32, 50, 32, 'insClipIos2', 9) +
+      '<text class="ins-tx" x="74" y="64">Rnloom</text>' +
+      '<text class="ins-tx2" x="74" y="79">rnloom.pages.dev</text>' +
+      '<line class="ins-sep" x1="30" y1="89" x2="290" y2="89"/>' +
+      '<g class="ins-stroke" opacity=".6"><rect x="40" y="98" width="11" height="13" rx="2.5"/><rect x="45" y="95" width="11" height="13" rx="2.5"/></g>' +
+      '<text class="ins-tx2b" x="70" y="111">링크 복사</text>' +
+      '<g class="ins-stroke" opacity=".6"><path d="M44 125l4 7 8 1-6 5.5 1.5 8-7.5-4-7.5 4 1.5-8-6-5.5 8-1z"/></g>' +
+      '<text class="ins-tx2b" x="70" y="139">즐겨찾기 추가</text>' +
+      '<rect class="ins-hi-soft ins-hi-border" x="26" y="152" width="268" height="30" rx="11"/>' +
+      '<g class="ins-hi-stroke"><rect x="42" y="161" width="15" height="15" rx="4"/><path d="M49.5 165v7M46 168.5h7"/></g>' +
+      '<text class="ins-tx-hi" x="70" y="172">홈 화면에 추가</text>' +
+      '<circle class="ins-tap" cx="271" cy="167" r="14"/><circle class="ins-ring" cx="271" cy="167" r="8"/><circle class="ins-dot" cx="271" cy="167" r="3.5"/>';
+  }
+  function insIos3() {
+    return '' +
+      '<rect class="ins-bg" x="8" y="8" width="304" height="134" rx="20"/>' +
+      '<rect class="ins-card" x="18" y="18" width="284" height="114" rx="18"/>' +
+      '<text class="ins-tx2b" x="36" y="44">취소</text>' +
+      '<text class="ins-tx-b" x="160" y="44" text-anchor="middle">홈 화면에 추가</text>' +
+      '<rect class="ins-hi-soft ins-hi-border" x="250" y="27" width="52" height="26" rx="13"/>' +
+      '<text class="ins-tx-hi" x="276" y="44" text-anchor="middle">추가</text>' +
+      '<line class="ins-sep" x1="30" y1="60" x2="290" y2="60"/>' +
+      insLogo(34, 72, 40, 'insClipIos3', 10) +
+      '<text class="ins-tx-b" x="86" y="92">Rnloom</text>' +
+      '<text class="ins-tx2" x="86" y="108">rnloom.pages.dev</text>';
+  }
+  function insGal1() {
+    return '' +
+      '<rect class="ins-bg" x="8" y="8" width="148" height="134" rx="18"/>' +
+      '<text class="ins-tx-b" x="82" y="28" text-anchor="middle">Chrome</text>' +
+      '<rect class="ins-card" x="18" y="38" width="128" height="28" rx="14"/>' +
+      '<g class="ins-stroke" opacity=".55"><rect x="27" y="46" width="10" height="11" rx="2"/><path d="M30 46v-2.5a2 2 0 014 0V46"/></g>' +
+      '<text class="ins-tx2" x="42" y="56" font-size="8.5">rnloom.pages.dev</text>' +
+      '<circle class="ins-dot" cx="131" cy="45" r="2"/><circle class="ins-dot" cx="131" cy="52" r="2"/><circle class="ins-dot" cx="131" cy="59" r="2"/>' +
+      '<circle class="ins-tap" cx="131" cy="52" r="17"/><circle class="ins-ring" cx="131" cy="52" r="12"/>' +
+      '<text class="ins-tx-hi" x="82" y="96" text-anchor="middle" font-size="10.5">오른쪽 위 ⋮ 누르기</text>' +
+      '<text class="ins-tx2" x="82" y="114" text-anchor="middle" font-size="10">주소창 오른쪽 메뉴</text>' +
+      '<rect class="ins-bg" x="164" y="8" width="148" height="134" rx="18"/>' +
+      '<text class="ins-tx-b" x="238" y="28" text-anchor="middle">삼성 인터넷</text>' +
+      '<rect class="ins-card" x="176" y="38" width="124" height="28" rx="14"/>' +
+      '<text class="ins-tx2" x="238" y="56" text-anchor="middle" font-size="8.5">rnloom.pages.dev</text>' +
+      '<text class="ins-tx-hi" x="238" y="84" text-anchor="middle" font-size="10.5">하단 ≡ 누르기</text>' +
+      '<rect class="ins-card" x="174" y="94" width="128" height="36" rx="12"/>' +
+      '<g class="ins-stroke" opacity=".55"><path d="M188 105l-6 7 6 7"/><path d="M206 112l6-6 6 6v7h-12z"/><rect x="240" y="106" width="12" height="12" rx="2.5"/></g>' +
+      '<circle class="ins-tap" cx="284" cy="112" r="17"/><circle class="ins-ring" cx="284" cy="112" r="12"/>' +
+      '<g class="ins-hi-stroke"><path d="M276 105h16M276 112h16M276 119h16"/></g>';
+  }
+  function insGal2() {
+    return '' +
+      '<rect class="ins-bg" x="8" y="8" width="304" height="184" rx="20"/>' +
+      '<rect class="ins-card" x="18" y="26" width="284" height="160" rx="20"/>' +
+      '<rect class="ins-line" x="146" y="35" width="28" height="4" rx="2" opacity=".55"/>' +
+      '<g class="ins-stroke" opacity=".6"><rect x="40" y="47" width="16" height="16" rx="4"/><path d="M48 51v8M44 55h8"/></g>' +
+      '<text class="ins-tx2b" x="70" y="60">새 탭</text>' +
+      '<g class="ins-stroke" opacity=".6"><path d="M42 78h12v16l-6-4-6 4z"/></g>' +
+      '<text class="ins-tx2b" x="70" y="92">북마크에 추가</text>' +
+      '<g class="ins-stroke" opacity=".6"><rect x="40" y="108" width="16" height="16" rx="4"/><path d="M48 112v8M44 116h8"/></g>' +
+      '<text class="ins-tx2b" x="70" y="121">현재 페이지 추가</text>' +
+      '<rect class="ins-hi-soft ins-hi-border" x="52" y="131" width="102" height="28" rx="14"/>' +
+      '<text class="ins-tx-hi" x="103" y="149" text-anchor="middle">홈 화면</text>' +
+      '<rect class="ins-card" x="162" y="131" width="96" height="28" rx="14"/>' +
+      '<text class="ins-tx2b" x="210" y="149" text-anchor="middle">앱 설치</text>' +
+      '<circle class="ins-tap" cx="270" cy="145" r="14"/><circle class="ins-ring" cx="270" cy="145" r="8"/><circle class="ins-dot" cx="270" cy="145" r="3.5"/>' +
+      '<g class="ins-stroke" opacity=".6"><circle cx="48" cy="176" r="3"/><circle cx="58" cy="170" r="3"/><circle cx="58" cy="182" r="3"/><path d="M50 175l6-4M50 178l6 4"/></g>' +
+      '<text class="ins-tx2b" x="70" y="181">공유</text>';
+  }
+  function insGal3() {
+    return '' +
+      '<rect class="ins-bg" x="8" y="8" width="304" height="144" rx="20"/>' +
+      '<rect class="ins-card" x="24" y="16" width="272" height="128" rx="22"/>' +
+      '<text class="ins-tx-b" x="160" y="43" text-anchor="middle">홈 화면에 추가</text>' +
+      insLogo(44, 58, 44, 'insClipGal3', 12) +
+      '<text class="ins-tx-b" x="102" y="79">Rnloom</text>' +
+      '<text class="ins-tx2" x="102" y="96">rnloom.pages.dev</text>' +
+      '<text class="ins-tx2b" x="112" y="131" text-anchor="middle">취소</text>' +
+      '<rect class="ins-hi-border" x="178" y="106" width="100" height="36" rx="18" fill="none"/>' +
+      '<rect class="ins-hi-fill" x="185" y="113" width="86" height="28" rx="14"/>' +
+      '<text class="ins-tag-tx" x="228" y="131.5" text-anchor="middle">추가 · 설치</text>' +
+      '<circle class="ins-tap" cx="268" cy="97" r="14"/><circle class="ins-ring" cx="268" cy="97" r="8"/><circle class="ins-dot" cx="268" cy="97" r="3.5"/>';
+  }
+  function insHomeGrid() {
+    return '' +
+      '<rect class="ins-tile" x="34" y="8" width="56" height="56" rx="15"/>' +
+      '<rect class="ins-line" x="50" y="74" width="24" height="5" rx="2.5" opacity=".5"/>' +
+      '<rect class="ins-tile" x="132" y="8" width="56" height="56" rx="15"/>' +
+      insLogo(136, 12, 48, 'insClipHome', 12) +
+      '<rect class="ins-hi-border" x="127" y="3" width="66" height="66" rx="19" fill="none"/>' +
+      '<text class="ins-tx-b" x="160" y="80" text-anchor="middle">Rnloom</text>' +
+      '<rect class="ins-tile" x="230" y="8" width="56" height="56" rx="15"/>' +
+      '<rect class="ins-line" x="246" y="74" width="24" height="5" rx="2.5" opacity=".5"/>' +
+      '<circle class="ins-tap" cx="188" cy="18" r="15"/><circle class="ins-ring" cx="188" cy="18" r="9"/><circle class="ins-dot" cx="188" cy="18" r="3.5"/>';
+  }
+  function installStepHTML(n, title, desc, art) {
+    return '<li class="inst-step">' +
+      '<div class="inst-step-hd"><span class="inst-num" aria-hidden="true">' + n + '</span><h4>' + title + '</h4></div>' +
+      '<p class="inst-desc">' + desc + '</p>' +
+      '<figure class="inst-art">' + art + '</figure>' +
+    '</li>';
+  }
+  function installHTML() {
+    var st = installPwaState();
+    var tab = (ui.installTab === 'ios' || ui.installTab === 'galaxy') ? ui.installTab : (st.platform === 'ios' ? 'ios' : 'galaxy');
+    function tabBtn(t, emoji, label, sub) {
+      var on = tab === t;
+      return '<button type="button" class="inst-tab inst-tab-' + t + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-controls="install-guide-' + t + '" id="install-tab-' + t + '" data-act="install-tab" data-t="' + t + '">' +
+        '<span class="inst-tab-main"><span aria-hidden="true">' + emoji + '</span> ' + label + '</span>' +
+        '<span class="inst-tab-sub">' + sub + '</span></button>';
+    }
+    var iosSteps =
+      installStepHTML(1, '하단 중앙 <em>공유</em> 버튼 누르기', 'Safari 아래쪽 가운데의 <b>공유(□↑)</b> 버튼을 눌러요.', insSvg(insIos1(), 'Safari 하단 중앙의 공유 버튼 위치', 132)) +
+      installStepHTML(2, '<em>홈 화면에 추가</em> 선택', '공유 시트를 아래로 내려 <b>홈 화면에 추가</b>를 눌러요.', insSvg(insIos2(), '공유 시트에서 홈 화면에 추가 선택', 200)) +
+      installStepHTML(3, '오른쪽 위 <em>추가</em> 누르기', '이름이 <b>Rnloom</b>으로 채워져 있어요. 오른쪽 위 <b>추가</b>를 누르면 끝!', insSvg(insIos3(), '홈 화면에 추가 확인 창에서 추가 누르기', 150));
+    var galSteps =
+      installStepHTML(1, '브라우저 <em>메뉴</em> 누르기', 'Chrome은 오른쪽 위 <b>⋮</b>, 삼성 인터넷은 아래쪽 <b>≡</b> 메뉴를 눌러요.', insSvg(insGal1(), 'Chrome 오른쪽 위 메뉴와 삼성 인터넷 하단 메뉴 위치', 150)) +
+      installStepHTML(2, '<em>현재 페이지 추가 → 홈 화면</em>', '메뉴에서 <b>현재 페이지 추가 → 홈 화면</b>(또는 <b>앱 설치</b>)을 선택해요.', insSvg(insGal2(), '브라우저 메뉴에서 홈 화면 항목 선택', 200)) +
+      installStepHTML(3, '<em>추가 · 설치</em> 누르기', '이름이 <b>Rnloom</b>으로 채워져 있어요. <b>추가</b>(또는 <b>설치</b>)를 누르면 끝!', insSvg(insGal3(), '홈 화면에 추가 확인 창에서 추가 설치 누르기', 160));
+    var heroStatus;
+    if (st.canInstall) {
+      heroStatus = '<button type="button" class="btn primary block inst-now" data-act="install-now" id="install-now">📲 지금 바로 앱 설치하기</button>' +
+        '<p class="inst-note small muted" id="install-now-note">버튼을 누르면 브라우저의 설치 창이 열려요.</p>';
+    } else if (st.standalone) {
+      heroStatus = '<div class="inst-state on" id="install-state">✅ 지금 홈 화면 앱(전체 화면)으로 실행 중이에요.</div>';
+    } else if (st.installed) {
+      heroStatus = '<div class="inst-state on" id="install-state">✅ 설치가 완료됐어요. 홈 화면의 Rnloom 아이콘을 눌러 열어 보세요.</div>';
+    } else {
+      heroStatus = '<p class="inst-note small muted" id="install-now-note">Chrome·삼성 인터넷에서 설치를 지원하면 <b>📲 지금 바로 앱 설치하기</b> 버튼이 여기에 나타나요. 아이폰(Safari)은 아래 3단계만 따라 하면 돼요.</p>';
+    }
+    var msg = ui.installMsg ? '<p class="inst-msg" id="install-msg" role="status">' + esc(ui.installMsg) + '</p>' : '';
+    return topNavHTML('') +
+      '<div class="page settings-page install-page" id="install-page">' +
+        '<header class="skill-top"><a class="icon-btn back" href="#/settings" aria-label="설정으로">←</a><h2>홈 화면에 추가</h2><span class="top-space"></span></header>' +
+        '<section class="card inst-hero" id="install-hero">' +
+          '<div class="inst-hero-top">' +
+            '<span class="inst-appic"><img src="assets/logo-192.png" alt="Rnloom 앱 아이콘" width="68" height="68"></span>' +
+            '<div class="inst-hero-tx">' +
+              '<span class="inst-kicker">Rnloom · 앱처럼 쓰기</span>' +
+              '<h3>홈 화면에 추가하면<br>주소창 없는 앱처럼 열려요</h3>' +
+              '<p>홈 화면의 <b>Rnloom</b> 아이콘만 누르면 전체 화면으로 바로 시작돼요.</p>' +
+            '</div>' +
+          '</div>' +
+          heroStatus + msg +
+        '</section>' +
+        '<section class="card inst-guide-card" id="install-guide-card">' +
+          '<div class="inst-tabs" role="tablist" aria-label="기기별 홈 화면 추가 방법">' +
+            tabBtn('ios', '🍎', '아이폰', 'Safari') +
+            tabBtn('galaxy', '🤖', '갤럭시', 'Chrome · 삼성 인터넷') +
+          '</div>' +
+          '<div class="inst-pane" role="tabpanel" id="install-guide-ios" aria-labelledby="install-tab-ios"' + (tab === 'ios' ? '' : ' hidden') + '>' +
+            '<div class="inst-pane-hd"><b>🍎 아이폰 (Safari)</b><span>3단계면 끝나요</span></div>' +
+            '<ol class="inst-steps">' + iosSteps + '</ol>' +
+            '<p class="inst-tip">💡 카카오톡·인스타그램 안에서 열었다면 먼저 <b>Safari로 열기</b>를 눌러 주세요. Safari에서만 홈 화면 추가 메뉴가 보여요.</p>' +
+          '</div>' +
+          '<div class="inst-pane" role="tabpanel" id="install-guide-galaxy" aria-labelledby="install-tab-galaxy"' + (tab === 'galaxy' ? '' : ' hidden') + '>' +
+            '<div class="inst-pane-hd"><b>🤖 갤럭시 (Chrome · 삼성 인터넷)</b><span>3단계면 끝나요</span></div>' +
+            '<ol class="inst-steps">' + galSteps + '</ol>' +
+            '<p class="inst-tip">💡 위쪽에 <b>📲 지금 바로 앱 설치하기</b> 버튼이 보이면 그 버튼 하나로 바로 설치할 수 있어요.</p>' +
+          '</div>' +
+        '</section>' +
+        '<section class="card inst-benefits" id="install-benefits">' +
+          '<div class="set-card-hd"><h3>설치하면 달라지는 점</h3><span class="small muted">아이콘 · 전체 화면</span></div>' +
+          '<figure class="inst-home-art">' + insSvg(insHomeGrid(), '홈 화면에 생긴 Rnloom 아이콘', 92) + '</figure>' +
+          '<ul class="inst-benefit-list">' +
+            '<li><span class="ib-ic" aria-hidden="true">🖥️</span><span class="ib-tx"><b>주소창 없는 전체 화면</b><small>브라우저 주소창과 툴바 없이 화면을 꽉 채워 연습해요.</small></span></li>' +
+            '<li><span class="ib-ic" aria-hidden="true">⚡</span><span class="ib-tx"><b>아이콘만 누르면 바로 실행</b><small>홈 화면의 Rnloom 아이콘으로 앱처럼 바로 열려요.</small></span></li>' +
+            '<li><span class="ib-ic" aria-hidden="true">📶</span><span class="ib-tx"><b>더 빠른 다음 실행</b><small>자주 쓰는 화면을 기기에 저장해 두어 다음에 더 빠르게 열려요.</small></span></li>' +
+          '</ul>' +
+        '</section>' +
+        '<details class="footnote"><summary>설치가 안 될 때 · 참고</summary><div class="body">' +
+          '<p>홈 화면 추가 메뉴는 <b>Safari(아이폰)</b>, <b>Chrome·삼성 인터넷(갤럭시)</b>에서 보여요. 카카오톡·인스타그램 같은 앱 안의 브라우저에서는 메뉴가 없어요.</p>' +
+          '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
+          '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
+        '</div></details>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · Nursing Skills &amp; OSCE Studio</p>' +
+      '</div>';
+  }
+
   /* ───────── v10.1 — 내 정보(#/profile) · 설정(#/settings) 전용 탭 ───────── */
   function profileHTML() {
     return topNavHTML('') +
@@ -2487,6 +2751,7 @@
           themeSegHTML('wide') +
         '</section>' +
         '<section class="set-list" aria-label="설정 목록">' +
+          '<a class="set-row set-row-install" href="#/install" id="set-install"><span class="set-ic set-ic-install" aria-hidden="true">📱</span><span class="set-tx"><b>홈 화면에 추가 (앱처럼 쓰기)</b><small>아이폰·갤럭시 홈 화면에 추가해 주소창 없는 전체 화면 앱처럼 실행</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
           '<a class="set-row" href="#/profile" id="set-profile"><span class="set-ic" aria-hidden="true">👤</span><span class="set-tx"><b>내 정보 관리</b><small>프로필 사진 · 이름 · 학교 · 학년 · 수요조사 정보 · 로그아웃/탈퇴</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
           '<a class="set-row" href="#/grades" id="set-grades"><span class="set-ic" aria-hidden="true">🎓</span><span class="set-tx"><b>학년별 진도 설정</b><small>1·2·3·4학년에 배울 술기를 정리해 홈 퀵바로 모아 보기</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
           '<a class="set-row" href="#/hours" id="set-hours"><span class="set-ic" aria-hidden="true">⏱</span><span class="set-tx"><b>이수시간 · 졸업기준</b><small>임상실습 1,080시간 카운터 · 봉사시간 기록 · 학교별 기준</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
@@ -5210,6 +5475,19 @@
 
     /* ── v1.0.0 모의고사 이탈 확인 모달 ── */
     if (act === 'contact-send') { contactSend(); return; }
+    if (act === 'install-tab') { ui.installTab = t.getAttribute('data-t') === 'ios' ? 'ios' : 'galaxy'; ui.installMsg = ''; rerender(); return; }
+    if (act === 'install-now') {
+      var PWA = window.NS_PWA;
+      if (PWA && PWA.promptInstall) {
+        Promise.resolve(PWA.promptInstall()).then(function (c) {
+          if (c && c.outcome === 'accepted') ui.installMsg = '홈 화면에 추가를 시작했어요. 홈 화면의 Rnloom 아이콘을 눌러 열어 보세요.';
+          else if (c && c.outcome === 'dismissed') ui.installMsg = '설치를 취소했어요. 아래 순서대로 직접 추가할 수도 있어요.';
+          else ui.installMsg = '';
+          if (route().view === 'install') rerender();
+        });
+      }
+      return;
+    }
     if (act === 'theme-set') {
       var tpv = t.getAttribute('data-theme');
       if (window.NS_THEME) window.NS_THEME.set(tpv);
@@ -5450,7 +5728,9 @@
     if (act === 'open-weak') { location.hash = '#/weak'; return; }
     if (act === 'fav') {
       var fid = +t.getAttribute('data-id');
-      if (store.get('fav.' + fid, false) === true) store.del('fav.' + fid); else store.set('fav.' + fid, true);
+      var favNow = store.get('fav.' + fid, false) !== true;
+      store.set('fav.' + fid, favNow);
+      store.set('favmeta.' + fid, { on: favNow, at: Date.now() });
       rerender();
       return;
     }
@@ -5475,30 +5755,62 @@
       if (p === -1) chk.push(i); else chk.splice(p, 1);
       chk.sort(function (a, b) { return a - b; });
       store.set('check.' + r.id, chk);
+      writeToggleMeta('checkmeta', r.id, i, p === -1);
       if (p === -1) markActivity();
       rerender();
       return;
     }
-    if (act === 'check-reset') { store.del('check.' + r.id); rerender(); return; }
+    if (act === 'check-all') {
+      var skAll = BY_ID[r.id]; if (!skAll) return;
+      var chkAll = readChecks(r.id);
+      var cmAll = readMetaMap('checkmeta.' + r.id);
+      var nowAll = Date.now();
+      skAll.steps.forEach(function (s, ix) {
+        if (ui.coreOnly && !s.core) return;
+        if (chkAll.indexOf(ix) === -1) { chkAll.push(ix); cmAll[String(ix)] = { on: true, at: nowAll }; }
+      });
+      chkAll.sort(function (a, b) { return a - b; });
+      store.set('checkmeta.' + r.id, cmAll);
+      store.set('check.' + r.id, chkAll);
+      markActivity();
+      rerender();
+      return;
+    }
+    if (act === 'check-reset') {
+      /* 전체 해제 — 해제한 항목마다 tombstone(on:false)을 남겨 서버·다른 기기의 옛 체크가 되살아나지 않게 함 */
+      var beforeR = readChecks(r.id);
+      var cmR = readMetaMap('checkmeta.' + r.id);
+      var nowR = Date.now();
+      beforeR.forEach(function (ix) { cmR[String(ix)] = { on: false, at: nowR }; });
+      store.set('checkmeta.' + r.id, cmR);
+      store.set('check.' + r.id, []);
+      rerender();
+      return;
+    }
+    if (act === 'check-filter-core') { ui.coreOnly = !ui.coreOnly; rerender(); return; }
 
     /* 단계별 메모 (ns.memo.<id>) */
     if (act === 'memo-edit' && r.view === 'skill') {
       var mei = +t.getAttribute('data-i');
       ui.memoEdit = (ui.memoEdit === mei) ? null : mei;
+      ui.memoDraft = null;
       rerender();
       var miEl = document.getElementById('memo-input');
       if (miEl) { miEl.focus(); try { miEl.setSelectionRange(miEl.value.length, miEl.value.length); } catch (err) {} }
       return;
     }
-    if (act === 'memo-cancel') { ui.memoEdit = null; rerender(); return; }
+    if (act === 'memo-cancel') { ui.memoEdit = null; ui.memoDraft = null; rerender(); return; }
     if (act === 'memo-save' && r.view === 'skill' && BY_ID[r.id]) {
       var msi = +t.getAttribute('data-i');
       var mta = document.getElementById('memo-input');
       var mval = mta ? mta.value : '';
       var mm = readMemos(r.id);
-      if (String(mval).trim()) mm[msi] = String(mval).trim(); else delete mm[msi];
+      var mEmpty = !String(mval).trim();
+      if (!mEmpty) mm[msi] = String(mval).trim(); else delete mm[msi];
       saveMemos(r.id, mm);
+      writeMemoMeta(r.id, msi, mEmpty);
       ui.memoEdit = null;
+      ui.memoDraft = null;
       rerender();
       return;
     }
@@ -5507,7 +5819,9 @@
       var mmd = readMemos(r.id);
       delete mmd[mdi];
       saveMemos(r.id, mmd);
+      writeMemoMeta(r.id, mdi, true);
       ui.memoEdit = null;
+      ui.memoDraft = null;
       rerender();
       return;
     }
@@ -5516,6 +5830,7 @@
       ui.taskTab = 'list';
       try { sessionStorage.setItem('ns.taskTab', 'list'); } catch (err) {}
       ui.memoEdit = mji;
+      ui.memoDraft = null;
       if (location.hash === '#/s/' + r.id + '/tasks') rerender(); else location.hash = '#/s/' + r.id + '/tasks';
       return;
     }
@@ -5635,10 +5950,10 @@
       var cidx = visc[Math.min(cards.idx, visc.length - 1)];
       var wk = readWeak(skc.id);
       var at2 = wk.indexOf(cidx);
-      if (act === 'card-weak') { if (at2 === -1) wk.push(cidx); }
-      else { if (at2 !== -1) wk.splice(at2, 1); }
+      if (act === 'card-weak') { if (at2 === -1) { wk.push(cidx); writeToggleMeta('weakmeta', skc.id, cidx, true); } }
+      else { if (at2 !== -1) { wk.splice(at2, 1); writeToggleMeta('weakmeta', skc.id, cidx, false); } }
       wk.sort(function (a, b) { return a - b; });
-      if (wk.length) store.set('weak.' + skc.id, wk); else store.del('weak.' + skc.id);
+      store.set('weak.' + skc.id, wk);
       var vis2 = visibleCardIdx(skc);
       if (cards.filter === 'weak') {
         if (!vis2.length) cards.idx = 0;
@@ -6159,6 +6474,9 @@
       if (lr) lr.innerHTML = listHTML();
     }
     if (e.target && e.target.id === 'terms-add') ui.termsDraft = e.target.value;
+    if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-memo-input')) {
+      ui.memoDraft = { id: route().id, i: +e.target.getAttribute('data-memo-input'), v: e.target.value };
+    }
     if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-note-input') && timer) {
       var nti = +e.target.getAttribute('data-note-input');
       timer.notes[nti] = e.target.value;
@@ -6189,6 +6507,10 @@
   document.addEventListener('change', function (e) {
     var pt = e.target;
     if (pt && (pt.id === 'pace-enroll' || pt.id === 'pace-grad')) paceInputsChanged();
+  });
+
+  window.addEventListener('ns-pwa-change', function () {
+    if (route().view === 'install') rerender();
   });
 
   window.addEventListener('hashchange', function () {
@@ -6320,6 +6642,13 @@
     extraInfo: function () { return { total: ALL.length, official: ALL.filter(function (s) { return !s.extra; }).length, extra: ALL.filter(function (s) { return s.extra; }).map(function (s) { return s.id; }) }; },
     skillInfo: function (id) { var sk = BY_ID[id]; return sk ? { id: sk.id, name: sk.name, extra: !!sk.extra, steps: sk.steps.length, core: sk.steps.filter(function (x) { return x.core; }).length, cards: (sk.cards || []).length, hasLab: !!LAB[sk.id], hasScenario: !!(sk.scenario && sk.scenario.stages) } : null; },
     deviceInfo: function () { return { device: document.documentElement.dataset.device || detectDevice(), width: window.innerWidth, height: window.innerHeight }; },
+    pwaInfo: function () {
+      var s = installPwaState();
+      return { supported: s.supported, standalone: s.standalone, canInstall: s.canInstall, installed: s.installed, platform: s.platform,
+        tab: (ui.installTab === 'ios' || ui.installTab === 'galaxy') ? ui.installTab : (s.platform === 'ios' ? 'ios' : 'galaxy'),
+        standaloneClass: document.documentElement.classList.contains('is-standalone'),
+        sw: ('serviceWorker' in navigator) ? { supported: true, controller: !!navigator.serviceWorker.controller } : { supported: false } };
+    },
     authInfo: function () {
       return AUTH ? { authed: AUTH.isAuthed(), email: (AUTH.sessionUser() || {}).email || null, profile: AUTH.profileData(), offline: !!AUTH.offline, persist: !!AUTH.persist, sessionPersist: AUTH.session ? !!AUTH.session.persist : null, hasRefresh: !!(AUTH.session && AUTH.session.refresh_token), avatarMsg: AUTH.ui.avatarMsg || '', avatarErr: AUTH.ui.avatarErr || '', ui: { mode: AUTH.ui.mode, error: AUTH.ui.error, notice: AUTH.ui.notice, showPrivacy: !!AUTH.ui.showPrivacy, verifyEmail: AUTH.ui.verifyEmail, autoLogin: AUTH.ui.autoLogin !== false } } : null;
     },
