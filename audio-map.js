@@ -1,4 +1,4 @@
-/* NurseMate — 환자 안내 멘트 AI 음성 매핑 (자동 생성, 2026-12-19)
+/* Rnloom — 환자 안내 멘트 AI 음성 매핑 (자동 생성, 2026-12-19)
    window.NS_AUDIO_MAP[멘트 원문] = 'assets/audio/<id>.mp3' (paths are relative to index.html)
    207 unique lines · ko-kr-storyteller-9 · 23.2 min · 8.38 MB */
 window.NS_AUDIO_MAP = {

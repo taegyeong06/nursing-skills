@@ -1,4 +1,4 @@
-/* NurseMate — 화면 테마 (라이트 · 다크 · 시스템 자동)
+/* Rnloom — 화면 테마 (라이트 · 다크 · 시스템 자동)
    - localStorage 'ns.theme' 에 'light' | 'dark' | 'system' 저장 (기본 system)
    - 시스템 자동은 prefers-color-scheme 을 따르고, OS 설정이 바뀌면 즉시 반영합니다.
    - <html data-theme="light|dark" data-theme-pref="light|dark|system"> 로 모든 CSS 토큰이 전환됩니다. */

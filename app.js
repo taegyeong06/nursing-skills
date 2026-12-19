@@ -1,4 +1,4 @@
-/* NurseMate — 연습장 (순수 프론트엔드, 의존성 없음) */
+/* Rnloom — 연습장 (순수 프론트엔드, 의존성 없음) */
 (function () {
   'use strict';
 
@@ -131,8 +131,8 @@
     get: function (k, def) {
       try { var raw = localStorage.getItem('ns.' + k); return raw === null ? def : JSON.parse(raw); } catch (e) { return def; }
     },
-    set: function (k, v) { try { localStorage.setItem('ns.' + k, JSON.stringify(v)); } catch (e) {} },
-    del: function (k) { try { localStorage.removeItem('ns.' + k); } catch (e) {} }
+    set: function (k, v) { try { localStorage.setItem('ns.' + k, JSON.stringify(v)); } catch (e) {} try { if (window.NS_AUTH && NS_AUTH.isStudyKey && NS_AUTH.isStudyKey(k)) NS_AUTH.scheduleSync(); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem('ns.' + k); } catch (e) {} try { if (window.NS_AUTH && NS_AUTH.isStudyKey && NS_AUTH.isStudyKey(k)) NS_AUTH.scheduleSync(); } catch (e) {} }
   };
 
   function esc(v) {
@@ -160,7 +160,7 @@
   function topNavHTML(active) {
     var items = [['skills', '#/', '홈'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
     return '<nav class="topnav" aria-label="주요 메뉴">' +
-      '<a class="tn-brand" href="#/"><img class="tn-logo" src="assets/logo-64.png" alt="" width="28" height="28">NurseMate</a>' +
+      '<a class="tn-brand" href="#/"><img class="tn-logo" src="assets/logo-64.png" alt="" width="28" height="28">Rnloom</a>' +
       '<div class="tn-links">' + items.map(function (it) {
         var on = active === it[0];
         return '<a class="tn-link' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + it[2] + '</a>';
@@ -306,7 +306,7 @@
     if (AUTH) AUTH.scheduleSync();
   }
   var TUT_SLIDES = [
-    { img: 'assets/tutorial/home.webp', alt: 'NurseMate 홈 화면', kick: '01 · 홈', title: '오늘의 연습은 홈에서 시작해요',
+    { img: 'assets/tutorial/home.webp', alt: 'Rnloom 홈 화면', kick: '01 · 홈', title: '오늘의 연습은 홈에서 시작해요',
       desc: '홈 상단의 학년별 퀵바에서 내가 정리한 술기만 골라 보고, 검색·즐겨찾기·난이도 필터로 원하는 술기를 빠르게 찾아요. 맨 위 3탭에서 간호사 국시·간호조무사 국시로 바로 이동해요.',
       pts: ['전체 | 1학년 | 2학년 | 3학년 | 4학년 — 내 진도만 모아 보기', '공식 핵심기본간호술 20종과 3·4학년 확장 임상 술기 10종', '카드를 누르면 체크리스트·타이머·암기 3가지 모드'] },
     { img: 'assets/tutorial/checklist.webp', alt: '체크리스트 화면', kick: '02 · 체크리스트', title: '단계별 체크리스트와 순서 맞추기',
@@ -320,7 +320,7 @@
       pts: ['8과목 · 295문항 · 270분 가이드와 과목별 과락선(40%)', '과목별 연습 100문항 — 즉시 해설 · 오답노트 자동 저장', '실전 모의고사 50문항 · 295점 환산 합격 판정'] },
     { img: 'assets/tutorial/osce.webp', alt: '실전 모의시험 화면', kick: '05 · OSCE 실전 모의시험', title: '실전 모의시험 — 매번 다른 환자',
       desc: '술기를 고르면 환자 이름·나이·성별·바이탈·처방 수치·돌발 상황이 매번 달라지는 실전 모의시험으로 연습해요. 병실 그래픽 위에서 물품 준비·손위생·투약·폐기물 분리까지 직접 조작하는 그래픽 실습도 함께 진행돼요.',
-      pts: ['공식 20종 × 10가지 임상 상황 = 200개 랜덤 케이스', '그래픽 실습 — 물품 쟁반·손위생 액션 바·투약·폐기물 분리', '돌발 상황 대응까지 채점해 80점 합격 성적표'] },
+      pts: ['공식 30종 × 10가지 임상 상황 = 300개 랜덤 케이스', '그래픽 실습 — 물품 쟁반·손위생 액션 바·투약·폐기물 분리', '돌발 상황 대응까지 채점해 80점 합격 성적표'] },
     { img: 'assets/tutorial/hours.webp', alt: '간호학과 이수시간 화면', kick: '06 · 이수시간', title: '이수시간 · 졸업기준 트래커',
       desc: '간호사 국시 탭 상단의 [이수시간 · 졸업기준] 버튼이나 기록 > 내 계정에서 열 수 있어요. 임상실습·봉사시간을 날짜별로 기록하면 자동으로 합산되어 내 학교 목표 기준과 비교해 보여 줘요.',
       pts: ['학교 기준 자동 반영 · 기타 학교는 직접 설정', '임상실습 8개 영역 · 봉사시간 게이지', '기록은 로그인 계정과 자동 동기화'] },
@@ -768,9 +768,9 @@
       '<div class="page home">' +
         '<div class="home-mode">' + modeSwitchHTML('skills') + '</div>' +
         '<header class="top home-head">' +
-          '<div class="home-brand"><h1><span class="home-logo-mark"><img src="assets/logo-192.png" alt="" width="30" height="30">NurseMate</span></h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
+          '<div class="home-brand"><h1><span class="home-logo-mark"><img src="assets/logo-192.png" alt="" width="30" height="30">Rnloom</span></h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
           '<span class="home-tools">' +
-            (AUTH ? '<a class="home-user" href="#/record" id="home-user" aria-label="내 계정">' + AUTH.avatarHTML('sm') + '<span class="hu-name">' + esc(uname) + '</span></a>' : '') +
+            (AUTH ? '<a class="home-user" href="#/record" id="home-user" aria-label="내 계정' + (uname ? ' · ' + esc(uname) : '') + '" title="' + esc(uname || '내 계정') + '">' + AUTH.avatarHTML('sm') + '</a>' : '') +
             '<a class="help-link" href="#/tutorial" id="help-link" aria-label="사용법 도움말">? 도움말</a>' +
           '</span>' +
         '</header>' +
@@ -848,6 +848,53 @@
   }
 
   /* ───────── ① 체크리스트 ───────── */
+  /* 임상 심화 근거(NS_DEEP) — 병태생리·약리·미생물/무균·해부·정상치·금기·합병증·OSCE 판단 */
+  function deepFoldHTML(sk) {
+    var d = (window.NS_DEEP || {})[sk.id];
+    if (!d) return '';
+    function ul(arr) { return (arr && arr.length) ? '<ul class="deep-ul">' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
+    var h = '<details class="card fold deep-fold"><summary>🧬 임상 심화 근거 — 병태생리·약리·무균·해부·금기·합병증</summary><div class="fold-body">';
+    if (d.tagline) h += '<p class="deep-tagline">' + esc(d.tagline) + '</p>';
+    if (d.patho && d.patho.length) h += '<h3 class="section-title">병태생리</h3>' + ul(d.patho);
+    if (d.pharm && d.pharm.length) h += '<h3 class="section-title">약리·약물 기전</h3>' + ul(d.pharm);
+    if (d.micro && d.micro.length) h += '<h3 class="section-title">미생물학 · 무균술</h3>' + ul(d.micro);
+    if (d.normal && d.normal.length) h += '<h3 class="section-title">정상 수치 · 기준</h3><div class="deep-normals">' + d.normal.map(function (n) { return '<div class="dn-row"><span class="dn-k">' + esc(n[0]) + '</span><span class="dn-v">' + esc(n[1]) + '</span></div>'; }).join('') + '</div>';
+    if (d.contra && d.contra.length) h += '<h3 class="section-title">금기 · 주의사항</h3>' + ul(d.contra);
+    if (d.comp && d.comp.length) h += '<h3 class="section-title">오류 시 합병증 · 예방·대응</h3><div class="deep-comp">' + d.comp.map(function (c) {
+      var inner = Array.isArray(c) ? c : [c];
+      return '<div class="dc-item"><b class="dc-name">' + esc(inner[0] || '') + '</b>' + (inner[1] ? '<p class="dc-mech">' + esc(inner[1]) + '</p>' : '') + (inner[2] ? '<p class="dc-resp">' + esc(inner[2]) + '</p>' : '') + '</div>';
+    }).join('') + '</div>';
+    if (d.judge && d.judge.length) h += '<h3 class="section-title">OSCE 돌발상황 · 임상 판단</h3>' + ul(d.judge);
+    return h + '</div></details>' +
+      '<details class="card fold deep-fold"><summary>📊 위험·합병증 한눈에 보기 (숫자표)</summary><div class="fold-body">' + deepRiskTable(sk) + '</div></details>';
+  }
+  function deepRiskTable(sk) {
+    var rows = {
+      1: [['구강 체온', '36.5~37.5℃'], ['맥박', '60~100회/분'], ['호흡', '12~20회/분'], ['혈압', '수축기 90~120 / 이완기 60~80'], ['측정 오류', '커프 폭=상완둘레 40%, 팔 심장 높이']],
+      2: [['5R', '대상자·약·용량·경로·시간'], ['금기', '의식 저하 시 경구 금지(흡인)'], ['오류', '오투약→보고·독성 관찰, 사전 감별 필수']],
+      3: [['근육주사 각도', '90° (피하 45°, 피내 10~15°, 정맥 15~30°)'], ['안전 부위', '복전둔부(ASIS·장골능 삼각형)·복면(위바깥쪽)'], ['합병증', '좌골신경 손상·혈종·농양'], ['Z-track', '유질 제제는 흡인 후 Z-track으로 누출 방지']],
+      4: [['수혈 속도', '시작 후 15분 1~2mL/분(약 30gtt/분)'], ['수혈 시간', '4시간 이내, 0.9% 생리식염수만'], ['급성 용혈반응', '오한·발열·흉통·혈색소뇨 → 즉시 중단·보고']],
+      5: [['피내 각도', '10~15° 베벨 위로'], ['팽진', '5~6mm (5~6mm 오렌지 껍질면)'], ['PPD 판독', '48~72시간 경결(mm)'], ['부위', '전완 내측면 중간']],
+      6: [['정맥 천자', '15~30° 베벨 위로 → flashback → 각도 낮춰 전진'], ['지혈대', '손목 12~15cm 위, 1분 이내, 천자 직전 해제'], ['합병증', '침윤·정맥염·공기색전'], ['점적', '점적통 1/2~2/3 채움']],
+      7: [['좌욕', '40.5~41.1℃, 15~20분'], ['관장 체위', '좌측 심스체위'], ['관장 깊이', '성인 7~10cm']],
+      8: [['흡인', '10~15초 이내, 성인 −80~−120mmHg'], ['산소화', '흡인 전 100% O₂ 30~60초'], ['합병증', '저산소·점막 출혈·무기폐·부정맥']],
+      9: [['기관삽관 커프', '20~30cmH2O'], ['산소', '비강캐뉼라 1~6L/min FiO2 24~44%'], ['흡인', '10~15초 이내'], ['기관절개', '내관·외관 고정 확인, 습기 공급']],
+      10: [['여성 요도', '4~7cm'], ['남성 요도', '18~20cm (굴곡 펴기 60~90°)'], ['풍선', '멸균증류수 10mL'], ['1회 배액 한도', '1000mL (초과 시 분할)'], ['소변백', '방광보다 낮게, 바닥 안 닿게']],
+      11: [['경구 투약 5R', '대상자·약·용량·경로·시간'], ['복용 확인', '입안 확인·물 제공·30분 관찰']],
+      12: [['욕창', '2시간마다 체위 변경'], ['1기', '눌러도 안 없어지는 홍반'], ['3기', '전층·피하조직 노출, 근·뼈 없음'], ['4기', '근·힘줄·뼈 노출']],
+      13: [['BLS 성인', '30:2 · 5~6cm · 100~120회/분'], ['AED', '2분 주기 리듬 확인, 충격 후 즉시 압박'], ['소아', '2인 15:2, 압박 깊이 가슴 두께 1/3'], ['EtCO₂', '≥10mmHg(충분), <10 질 점검'], ['DNR', '문서·의료진 확인 후 적용']],
+      14: [['관장', '40.5~41.1℃ · 500~1000mL'], ['위관영양', '37~38℃ · 잔여량 150~250mL 초과 시 보고'], ['흡인', '10~15초 이내']],
+      15: [['장갑', '멸균 장갑 — 바깥면 오염 금지'], ['멸균 영역', '가장자리 2.5cm(1인치) 안쪽 사용'], ['기저귀', '앞 → 뒤로 닦기']],
+      16: [['성인 정상 V/S', 'BT 36.0~37.5℃ · PR 60~100 · RR 12~20 · BP 90~120/60~80'], ['체온 부위', '직장>구강>액와 (액와 0.3~0.6℃ 낮음)'], ['호흡 측정', '맥박 잰 척 1분간 가슴·배 움직임'], ['맥박', '30초×2, 부정맥 시 1분']],
+      17: [['Sanitary pad', '시간당 1장 이상 젖으면 보고'], ['자궁저부', '단단한지 사정, 단단하면 촉진·배설 촉진'], ['산후출혈', '질분만 500mL·제왕 1000mL 이상']],
+      18: [['음압', '성인 −80~−120mmHg · 소아 −80~−100 · 신생아 −60~−80'], ['흡인 시간', '10~15초 이내'], ['산소화', '100% O₂ 30~60초 후 시행'], ['합병증', '저산소·출혈·무기폐·미주신경 자극']],
+      19: [['기관삽관', '커프 20~30cmH2O'], ['흡인', '무균·10~15초 이내']],
+      20: [['곡선 수액', '전자동 1시간 주기·수액선·카테터·흡인 준비']]
+    }[sk.id];
+    if (!rows) return '<p class="small muted">핵심 수치는 위 임상 심화 근거와 각 단계 팁을 참고하세요.</p>';
+    return '<div class="deep-normals">' + rows.map(function (r) { return '<div class="dn-row"><span class="dn-k">' + esc(r[0]) + '</span><span class="dn-v">' + esc(r[1]) + '</span></div>'; }).join('') + '</div>';
+  }
+
   function tasksHTML(sk, st) {
     if (ui.taskTab === 'order') {
       return '<div class="panel stack">' +
@@ -910,6 +957,7 @@
         '<p class="small muted steps-hint">단계를 누르면 수행 완료로 체크돼요. 오른쪽 <b>✏️</b>로 우리 학교 포인트를 메모할 수 있어요.</p>' +
       '</section>' +
 
+      deepFoldHTML(sk) +
       '<details class="card fold"><summary>성취목표 · 선행지식</summary><div class="fold-body">' +
         '<ul class="goals">' + sk.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' +
         '<h3 class="section-title" style="margin-top:12px">관련 선행지식</h3>' +
@@ -2287,6 +2335,15 @@
 
   /* ───────── v1.0.0 ⑤ 간호조무사 국가시험 준비 모듈 (lpn-data.js) ───────── */
   var LPN_CIRCLE = ['①', '②', '③', '④', '⑤'];
+  /* 국시 문항 오답 선지별 감별 해설(qa-deep-lpn.js / qa-deep-rn.js → q.wx) */
+  function qaWxHTML(q, picked) {
+    if (!q || !Array.isArray(q.wx) || q.wx.length !== 5) return '';
+    var rows = q.wx.map(function (w, i) {
+      var cls = i === q.a ? 'wx-ok' : (picked != null && i === picked ? 'wx-wrong' : '');
+      return '<li class="' + cls + '"><b>' + LPN_CIRCLE[i] + '</b> ' + esc(w) + '</li>';
+    }).join('');
+    return '<details class="wx-box"' + (picked != null && picked !== q.a ? ' open' : '') + '><summary>📌 선지별 감별 포인트 (정답 근거·오답 이유)</summary><ul class="wx-list">' + rows + '</ul></details>';
+  }
   function modeSwitchHTML(active) {
     var tabs = [['skills', '#/', '핵심기본간호술'], ['rn', '#/rn', '간호사 국시'], ['lpn', '#/lpn', '간호조무사 국시']];
     return '<div class="mode-switch" role="tablist" aria-label="학습 모드 전환" data-active="' + active + '">' +
@@ -2597,7 +2654,7 @@
       if (answered) { if (i === q.a) cls = ' correct'; else if (i === p.picked) cls = ' wrong'; }
       return '<button class="lpn-opt' + cls + '" data-act="lpn-pick" data-i="' + i + '"' + (answered ? ' disabled' : '') + '><span class="opt-no" aria-hidden="true">' + LPN_CIRCLE[i] + '</span><span class="opt-t">' + esc(t) + '</span></button>';
     }).join('');
-    var fb = answered ? '<div class="lpn-fb ' + (ok ? 'ok' : 'bad') + '" role="status"><b>' + (ok ? '✓ 정답!' : '✗ 오답 — 정답은 ' + LPN_CIRCLE[q.a] + '번') + '</b><p>' + esc(q.ex) + '</p>' + (!ok ? '<p class="lpn-fb-save">오답노트에 자동 저장했어요.</p>' : '') + '</div>' : '';
+    var fb = answered ? '<div class="lpn-fb ' + (ok ? 'ok' : 'bad') + '" role="status"><b>' + (ok ? '✓ 정답!' : '✗ 오답 — 정답은 ' + LPN_CIRCLE[q.a] + '번') + '</b><p>' + esc(q.ex) + '</p>' + qaWxHTML(q, p.picked) + (!ok ? '<p class="lpn-fb-save">오답노트에 자동 저장했어요.</p>' : '') + '</div>' : '';
     var nextLabel = p.pos === p.queue.length - 1 ? '결과 보기 →' : '다음 문제 →';
     return '<section class="card lpn-quiz-card" id="lpn-practice-card">' +
       '<div class="lpn-quiz-top"><span class="tag key">' + esc(meta.short) + '</span><span class="small muted lpn-progress">' + (p.pos + 1) + ' / ' + p.queue.length + '</span><span class="lpn-correct-so-far small muted">정답 ' + p.correct + '</span><button class="mini-link" data-act="lpn-practice-exit">그만 풀기</button></div>' +
@@ -2659,7 +2716,7 @@
         return '<div class="lpn-review-item"><div class="lpn-review-q"><span class="tag">' + esc(sm.short) + '</span> ' + esc(item.q) + '</div>' +
           '<p class="small">내 답: <b class="bad-t">' + (w.pick == null ? '미응답' : LPN_CIRCLE[w.pick] + ' ' + esc(item.o[w.pick])) + '</b></p>' +
           '<p class="small">정답: <b class="ok-t">' + LPN_CIRCLE[item.a] + ' ' + esc(item.o[item.a]) + '</b></p>' +
-          '<p class="small muted">' + esc(item.ex) + '</p></div>';
+          '<p class="small muted">' + esc(item.ex) + '</p>' + qaWxHTML(item, w.pick) + '</div>';
       }).join('');
       return '<section class="card lpn-mock-result" id="lpn-mock-result">' +
         '<div class="lpn-verdict-wrap"><div class="lpn-score-big"><b id="lpn-mock-score">' + r.score + '</b><span>/ ' + r.total + '점 · ' + r.pct + '%</span></div>' +
@@ -2703,7 +2760,7 @@
         '<p class="lpn-wrong-q">' + esc(q.q) + '</p>' +
         '<p class="small">내가 고른 답: <b class="bad-t">' + (x.picked == null ? '미응답' : LPN_CIRCLE[x.picked] + ' ' + esc(q.o[x.picked])) + '</b></p>' +
         '<p class="small">정답: <b class="ok-t">' + LPN_CIRCLE[q.a] + ' ' + esc(q.o[q.a]) + '</b></p>' +
-        '<div class="lpn-explain">' + esc(q.ex) + '</div>' +
+        '<div class="lpn-explain">' + esc(q.ex) + '</div>' + qaWxHTML(q, x.picked) +
         '<div class="lpn-actions"><button class="btn sm" data-act="lpn-wrong-redo" data-k="' + esc(k) + '">다시 풀기</button><button class="btn sm ghost" data-act="lpn-wrong-remove" data-k="' + esc(k) + '">삭제</button></div>' +
       '</article>';
     }).join('');
@@ -2950,7 +3007,7 @@
       if (answered) { if (i === q.a) cls = ' correct'; else if (i === p.picked) cls = ' wrong'; }
       return '<button class="lpn-opt' + cls + '" data-act="rn-pick" data-i="' + i + '"' + (answered ? ' disabled' : '') + '><span class="opt-no" aria-hidden="true">' + LPN_CIRCLE[i] + '</span><span class="opt-t">' + esc(t) + '</span></button>';
     }).join('');
-    var fb = answered ? '<div class="lpn-fb ' + (ok ? 'ok' : 'bad') + '" role="status"><b>' + (ok ? '✓ 정답!' : '✗ 오답 — 정답은 ' + LPN_CIRCLE[q.a] + '번') + '</b><p>' + esc(q.ex) + '</p>' + (!ok ? '<p class="lpn-fb-save">오답노트에 자동 저장했어요.</p>' : '') + '</div>' : '';
+    var fb = answered ? '<div class="lpn-fb ' + (ok ? 'ok' : 'bad') + '" role="status"><b>' + (ok ? '✓ 정답!' : '✗ 오답 — 정답은 ' + LPN_CIRCLE[q.a] + '번') + '</b><p>' + esc(q.ex) + '</p>' + qaWxHTML(q, p.picked) + (!ok ? '<p class="lpn-fb-save">오답노트에 자동 저장했어요.</p>' : '') + '</div>' : '';
     var nextLabel = p.pos === p.queue.length - 1 ? '결과 보기 →' : '다음 문제 →';
     return '<section class="card lpn-quiz-card" id="rn-practice-card">' +
       '<div class="lpn-quiz-top"><span class="tag key">' + esc(meta.short) + '</span><span class="small muted lpn-progress">' + (p.pos + 1) + ' / ' + p.queue.length + '</span><span class="lpn-correct-so-far small muted">정답 ' + p.correct + '</span><button class="mini-link" data-act="rn-practice-exit">그만 풀기</button></div>' +
@@ -3025,7 +3082,7 @@
         return '<div class="lpn-review-item"><div class="lpn-review-q"><span class="tag">' + esc(sm.short) + '</span> ' + esc(item.q) + '</div>' +
           '<p class="small">내 답: <b class="bad-t">' + (w.pick == null ? '미응답' : LPN_CIRCLE[w.pick] + ' ' + esc(item.o[w.pick])) + '</b></p>' +
           '<p class="small">정답: <b class="ok-t">' + LPN_CIRCLE[item.a] + ' ' + esc(item.o[item.a]) + '</b></p>' +
-          '<p class="small muted">' + esc(item.ex) + '</p></div>';
+          '<p class="small muted">' + esc(item.ex) + '</p>' + qaWxHTML(item, w.pick) + '</div>';
       }).join('');
       return '<section class="card lpn-mock-result" id="rn-mock-result">' +
         '<div class="lpn-verdict-wrap"><div class="lpn-score-big"><b id="rn-mock-score">' + r.score + '</b><span>/ ' + r.total + '점 · ' + r.pct + '%</span></div>' +
@@ -3070,7 +3127,7 @@
         '<p class="lpn-wrong-q">' + esc(q.q) + '</p>' +
         '<p class="small">내가 고른 답: <b class="bad-t">' + (x.picked == null ? '미응답' : LPN_CIRCLE[x.picked] + ' ' + esc(q.o[x.picked])) + '</b></p>' +
         '<p class="small">정답: <b class="ok-t">' + LPN_CIRCLE[q.a] + ' ' + esc(q.o[q.a]) + '</b></p>' +
-        '<div class="lpn-explain">' + esc(q.ex) + '</div>' +
+        '<div class="lpn-explain">' + esc(q.ex) + '</div>' + qaWxHTML(q, x.picked) +
         '<div class="lpn-actions"><button class="btn sm" data-act="rn-wrong-redo" data-k="' + esc(k) + '">다시 풀기</button><button class="btn sm ghost" data-act="rn-wrong-remove" data-k="' + esc(k) + '">삭제</button></div>' +
       '</article>';
     }).join('');
@@ -3256,6 +3313,7 @@
     var report = {
       score: total, pass: pass, at: Date.now(), elapsedSec: elapsedSec, limitSec: osce.limitSec, over: over,
       skill: c.skill, skillName: sk ? sk.name : '', caseLabel: c.label, patient: c.patient, vitals: c.vitals, allergy: c.patient.allergy,
+      judgement: (c.judgement && c.judgement.length) ? c.judgement : (window.NS_OSCE && NS_OSCE.computeJudge ? NS_OSCE.computeJudge(c) : []),
       breakdown: breakdown, errors: errors, emergencyQuestion: em ? em.q : '', emergencyCorrect: emCorrect ? emCorrect.t : '', emergencyFb: emCorrect ? emCorrect.fb : '',
       labScore: lab.score, verdict: pass ? '합격 (PASS)' : '불합격 (재도전)'
     };
@@ -3346,7 +3404,7 @@
           '<p>병실·바이탈·처방 수치·알레르기·돌발 상황이 그래픽으로 주어집니다.</p></div>' +
         '<button class="btn primary osce-random-btn" data-act="osce-random"><span aria-hidden="true">🎲</span> 랜덤 1종 뽑기</button>' +
       '</section>' +
-      '<div class="osce-pick-head"><h3>시험 볼 술기 선택</h3><span class="small muted">20종 · 케이스 ' + (OS ? OS.count : 0) + '개</span></div>' +
+      '<div class="osce-pick-head"><h3>시험 볼 술기 선택</h3><span class="small muted">' + (OS && OS.skills ? OS.skills.length : 20) + '종 · 케이스 ' + (OS ? OS.count : 0) + '개</span></div>' +
       '<div class="osce-skill-grid">' + tiles + '</div>' +
       (has ? '<p class="osce-pick-foot">최근 모의시험 ' + saved.last + '점 · 합격 ' + (saved.passCount || 0) + '회 · <a href="#/record">기록 보기</a></p>' : '<p class="osce-pick-foot">합격 기준 80점 · 술기마다 여러 랜덤 임상 케이스</p>') +
       '</div></div>';
@@ -3518,6 +3576,14 @@
       '</div></div></div>';
   }
 
+  function osceJudgeHTML(c) {
+    if (!c || !c.judgement || !c.judgement.length) return '';
+    var li = c.judgement.map(function (j) { return '<li>' + esc(j) + '</li>'; }).join('');
+    var nb = (window.NS_OSCE && NS_OSCE.judgeNormals || []).map(function (r) { return '<div class="dn-row"><span class="dn-k">' + esc(r[0]) + '</span><span class="dn-v">' + esc(r[1]) + '</span></div>'; }).join('');
+    return '<details class="card fold osc-judge" open><summary>🩺 활력징후·상태 임상 판단 근거 (숫자 → 판단 → 행동)</summary><div class="fold-body"><ul class="deep-ul judge-ul">' + li + '</ul>' +
+      (nb ? '<h3 class="section-title">정상 범위 기준표</h3><div class="deep-normals">' + nb + '</div>' : '') + '</div></details>';
+  }
+
   function osceBriefHTML() {
     var c = osce.case, p = c.patient, v = c.vitals, bm = condBadgeMeta(c.cond), sk = BY_ID[c.skill];
     var bubble = '<div class="osce-patient-say">' + ART.patientAvatar() +
@@ -3536,6 +3602,7 @@
         '<section class="osce-monitor-card" aria-label="생체징후 모니터">' + vitalMonitorHTML(c) + '</section>' +
       '</div>' +
       bubble +
+      osceJudgeHTML(c) +
       '<button class="osce-chart-card" data-act="osce-chart" aria-label="환자 팔찌와 EMR 차트 확대해서 보기">' +
         '<span class="osce-chart-mini"><svg viewBox="0 0 64 44" aria-hidden="true"><rect x="2" y="8" width="60" height="28" rx="7" fill="#FFFFFF" stroke="#B9D4CF" stroke-width="2"></rect><circle cx="15" cy="22" r="5" fill="#0E9384"></circle><path d="M25 17h27M25 22h22M25 27h29" stroke="#9DB8B4" stroke-width="2" stroke-linecap="round"></path></svg></span>' +
         '<span class="osce-chart-tx"><b>환자 팔찌 · EMR 차트</b><span>' + esc(p.name) + ' · ' + esc(p.regNo) + ' · ' + (p.allergy !== '없음' ? '알레르기 ' + esc(p.allergy) : '알레르기 없음') + '</span></span>' +
@@ -3579,6 +3646,7 @@
         '<div class="osce-score-rows">' + rows + '</div>' +
         '<div class="osce-emergency-result"><div class="oer-hd"><span class="tag key">돌발 상황</span><b>' + esc(rp.emergencyQuestion) + '</b></div>' +
           '<p>정답 · ' + esc(rp.emergencyCorrect) + '</p><p class="small muted">' + esc(rp.emergencyFb) + '</p></div>' +
+        ((rp.judgement && rp.judgement.length) ? '<details class="card fold osc-judge" open><summary>🩺 임상 판단 근거 — 이 케이스의 활력징후 해석</summary><div class="fold-body"><ul class="deep-ul judge-ul">' + rp.judgement.map(function (j) { return '<li>' + esc(j) + '</li>'; }).join('') + '</ul></div></details>' : '') +
         '<h3 class="section-title" style="margin-top:16px">감점·실수 기록 (' + errors.length + '개)</h3>' + dedHtml +
         '<div class="osce-report-actions">' +
           '<button class="btn primary block" data-act="osce-next"><span aria-hidden="true">🎲</span> 다음 랜덤 환자 도전</button>' +
@@ -5887,6 +5955,8 @@
     AUTH.onChange = function () { render(); };
     AUTH.onStudyPulled = function () {
       syncDerivedStudy();
+      /* 서버 study_data 복원 후 현재 화면을 다시 그려 체크·진도·단어장이 즉시 반영되게 함 */
+      try { quiz = null; sim = null; lab = null; lastKey = ''; render(); } catch (e) {}
       /* 로그인한 계정의 본인 학년(profiles.grade)을 홈 퀵바 기본 포커스에 반영 */
       try {
         var pg = normMyGrade((AUTH.profileData() || {}).grade);

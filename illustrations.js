@@ -1,4 +1,4 @@
-/* NurseMate — v1.0.0 일러스트레이션 라이브러리 (의존성 없음)
+/* Rnloom — v1.0.0 일러스트레이션 라이브러리 (의존성 없음)
    NS_ART.skillBadge(id)   술기 20종 컬러 의료 아이콘 (48×48)
    NS_ART.itemIcon(name)   물품 보관함 아이콘 (키워드 → 32×32 라인 아이콘)
    NS_ART.itemIconKey(name) 아이콘 키 이름
@@ -442,8 +442,11 @@
     '<path d="M162 182Q180 194 198 182" fill="none" stroke="#C98770" stroke-width="5" stroke-linecap="round"/>';
 
   function scene(name) {
+    /* gfx-deep-data.js — 해부학 오버레이·확장 술기 신규 무대 지원 */
+    var extra = window.NS_ART_SCENE_EXTRA || {};
+    if (!SCENE[name] && extra[name]) return extra[name];
     var s = SCENE[name] || SCENE.arm_veins;
-    return '<rect x="0" y="0" width="360" height="220" rx="18" fill="#FDF6EF"/>' + s;
+    return '<rect x="0" y="0" width="360" height="220" rx="18" fill="#FDF6EF"/>' + s + (extra[name] || '');
   }
 
   /* ───────── 4. 투약카드 6항목 아이콘 ───────── */

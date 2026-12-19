@@ -1,4 +1,4 @@
-/* NurseMate v1.0.0 — Supabase Auth(REST) · 개인정보 보호법 동의 · 프로필/아바타 · 자동 로그인 · 학습데이터 동기화
+/* Rnloom v1.0.0 — Supabase Auth(REST) · 개인정보 보호법 동의 · 프로필/아바타 · 자동 로그인 · 학습데이터 동기화
    - 프론트엔드에는 anon(publishable) 공개 키만 사용합니다. service_role 키는 어디에도 없습니다.
    - 모든 요청은 HTTPS로 전송됩니다. */
 (function () {
@@ -233,7 +233,7 @@
 
   function friendlyError(err) {
     var c = (err && (err.code || '')) + ' ' + (err && err.message || '');
-    if (err && err.code === 'network') return '보안 서버(Supabase)에 연결하지 못했어요. 인터넷 연결을 확인하거나, Pickle 앱 미니앱 화면이라면 브라우저에서 nursemate.pages.dev 로 열어 주세요.';
+    if (err && err.code === 'network') return '보안 서버(Supabase)에 연결하지 못했어요. 인터넷 연결을 확인하거나, Pickle 앱 미니앱 화면이라면 브라우저에서 rnloom.pages.dev 로 열어 주세요.';
     if (/invalid login credentials/i.test(c) || /invalid_credentials/i.test(c)) return '이메일 또는 비밀번호가 올바르지 않아요.';
     if (/email not confirmed/i.test(c) || /email_not_confirmed/i.test(c)) return '아직 이메일 인증이 끝나지 않았어요. 받은 편지함의 인증 메일을 눌러 주세요.';
     if (/user already registered/i.test(c) || /user_already_exists/i.test(c) || /email_exists/i.test(c)) return DUP_EMAIL_MSG;
@@ -495,13 +495,112 @@
     });
   };
 
-  /* ── 학습 데이터 DB 동기화 (profiles.study_data) ── */
-  var studyKeys = ['lpn.wrong', 'lpn.hours', 'lpn.stats', 'lpn.mockHistory', 'lpn.entries', 'rn.wrong', 'rn.stats', 'rn.mockHistory', 'nursing.clinical', 'nursing.volunteer', 'nursing.criteria', 'nursing.targets', 'nursing.grades', 'nursing.tutorial', 'nursing.myGrade', 'tts.stats'];
-  var ENTRY_KEYS = { 'lpn.entries': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1 };
-  var OBJ_KEYS = { 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.grades': 1, 'nursing.tutorial': 1 };
+  /* ── 학습 데이터 DB 동기화 (profiles.study_data) ──
+     체크리스트·메모·취약카드·즐겨찾기·모의시험·단어장·이수시간·OSCE 등 모든 학습 키를 동기화합니다.
+     브라우저 A에서 올린 진도가 브라우저 B(사파리·네이버 앱·새로고침)에서도 그대로 보이도록
+     pull 시 서버 값을 합쳐 로컬에 쓰고, 모든 학습 키 변경 시 짧은 debounce로 서버에 저장합니다. */
+  var STUDY_FIXED = { 'lpn.wrong': 1, 'lpn.hours': 1, 'lpn.stats': 1, 'lpn.mockHistory': 1, 'lpn.entries': 1, 'rn.wrong': 1, 'rn.stats': 1, 'rn.mockHistory': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1, 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.grades': 1, 'nursing.tutorial': 1, 'nursing.myGrade': 1, 'tts.stats': 1, 'days': 1, 'osce': 1, 'terms.srs': 1, 'terms.custom': 1 };
+  var STUDY_PREFIX = /^(check|memo|weak|fav|quiz|sim|score|lab)\.\d+$/;
+  function isStudyKey(k) {
+    if (!k || typeof k !== 'string') return false;
+    if (STUDY_FIXED[k]) return true;
+    return STUDY_PREFIX.test(k);
+  }
+  A.isStudyKey = isStudyKey;
   function localStudy() {
     var out = {};
-    studyKeys.forEach(function (k) { var v = readJSON('ns.' + k); if (v !== null) out[k] = v; });
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var full = localStorage.key(i);
+        if (!full || full.indexOf('ns.') !== 0) continue;
+        var k = full.slice(3);
+        if (!isStudyKey(k)) continue;
+        var v = readJSON(full);
+        if (v !== null && v !== undefined) out[k] = v;
+      }
+    } catch (e) {}
+    return out;
+  }
+  function unionArr(a, b) {
+    var seen = {}, out = [];
+    [].concat(Array.isArray(b) ? b : [], Array.isArray(a) ? a : []).forEach(function (x) {
+      var key = typeof x === 'object' ? JSON.stringify(x) : String(x);
+      if (!seen[key]) { seen[key] = 1; out.push(x); }
+    });
+    return out;
+  }
+  function numMax(a, b) { return Math.max(typeof a === 'number' ? a : 0, typeof b === 'number' ? b : 0); }
+  function minDefined(a, b) {
+    if (a == null) return b == null ? null : b;
+    if (b == null) return a;
+    return Math.min(a, b);
+  }
+  function mergeBestLast(a, b) {
+    if (!a || typeof a !== 'object') return b;
+    if (!b || typeof b !== 'object') return a;
+    var newer = ((a.at || 0) >= (b.at || 0)) ? a : b, older = newer === a ? b : a;
+    var out = Object.assign({}, older, newer);
+    out.best = numMax(a.best, b.best);
+    if (typeof a.passCount === 'number' || typeof b.passCount === 'number') out.passCount = numMax(a.passCount, b.passCount);
+    if (typeof a.runs === 'number' || typeof b.runs === 'number') out.runs = numMax(a.runs, b.runs);
+    if (a.bestTimeSec != null || b.bestTimeSec != null) out.bestTimeSec = minDefined(a.bestTimeSec, b.bestTimeSec);
+    out.at = Math.max(a.at || 0, b.at || 0);
+    if (newer.comment && !older.comment) out.comment = newer.comment;
+    return out;
+  }
+  function mergeStats(a, b) {
+    var out = Object.assign({}, b || {}, a || {});
+    var keys = {};
+    [a, b].forEach(function (o) { if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+    Object.keys(keys).forEach(function (k) {
+      var va = a ? a[k] : undefined, vb = b ? b[k] : undefined;
+      if (va && typeof va === 'object' && !Array.isArray(va)) {
+        if (k === 'practice') out[k] = { answered: numMax(va.answered, vb && vb.answered), correct: numMax(va.correct, vb && vb.correct) };
+        else out[k] = mergeStats(va, vb || {});
+      } else if (typeof va === 'number' || typeof vb === 'number') {
+        out[k] = numMax(va, vb);
+      }
+    });
+    return out;
+  }
+  function mergeOsce(a, b) {
+    if (!a || typeof a !== 'object') return b;
+    if (!b || typeof b !== 'object') return a;
+    var newer = ((a.at || 0) >= (b.at || 0)) ? a : b, older = newer === a ? b : a;
+    var out = Object.assign({}, older, newer);
+    out.best = numMax(a.best, b.best); out.runs = numMax(a.runs, b.runs); out.passCount = numMax(a.passCount, b.passCount);
+    out.bestTimeSec = minDefined(a.bestTimeSec, b.bestTimeSec);
+    out.at = Math.max(a.at || 0, b.at || 0);
+    var hist = unionArr(a.history || [], b.history || []).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }).slice(0, 12);
+    out.history = hist;
+    var by = {}; var keys = {};
+    [a.bySkill || {}, b.bySkill || {}].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+    Object.keys(keys).forEach(function (k) { by[k] = mergeBestLast((a.bySkill || {})[k], (b.bySkill || {})[k]); });
+    out.bySkill = by;
+    return out;
+  }
+  function mergeDays(a, b) {
+    var out = {}; var keys = {};
+    [a || {}, b || {}].forEach(function (o) { if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+    Object.keys(keys).forEach(function (k) { out[k] = Math.max((a && a[k]) || 0, (b && b[k]) || 0); });
+    return out;
+  }
+  function mergeSrs(a, b) {
+    var out = Object.assign({}, b || {});
+    Object.keys(a || {}).forEach(function (k) {
+      var x = a[k], y = out[k];
+      if (!y) { out[k] = x; return; }
+      out[k] = ((x.last || 0) >= (y.last || 0)) ? x : y;
+    });
+    return out;
+  }
+  function mergeMemoObj(a, b) {
+    var out = Object.assign({}, b || {});
+    Object.keys(a || {}).forEach(function (k) {
+      var x = a[k], y = out[k];
+      if (!x) return;
+      out[k] = (typeof y === 'string' && y.length > String(x).length && !x) ? y : x;
+    });
     return out;
   }
   function mergeEntryList(a, b) {
@@ -528,72 +627,116 @@
   }
   function mergeStudy(local, remote) {
     var out = Object.assign({}, local);
-    if (remote && typeof remote === 'object') {
-      Object.keys(remote).forEach(function (k) {
-        if ((k === 'lpn.wrong' || k === 'rn.wrong') && remote[k] && typeof remote[k] === 'object') {
-          var merged = Object.assign({}, remote[k], out[k] || {});
-          Object.keys(remote[k]).forEach(function (id) {
-            if (!out[k] || !out[k][id]) merged[id] = remote[k][id];
-            else merged[id] = (out[k][id].wrongCount || 0) >= (remote[k][id].wrongCount || 0) ? out[k][id] : remote[k][id];
-          });
-          out[k] = merged;
-        } else if (k === 'lpn.hours' && remote[k] && typeof remote[k] === 'object') {
-          // lpn.entries가 있으면 항목에서 합산하므로 여기서는 항목이 없을 때만 씁니다(앱에서 재계산).
-          if (!out['lpn.entries'] && !remote['lpn.entries']) {
-            var lh = out[k] || {}; var rh = remote[k];
-            out[k] = { theory: Math.max(lh.theory || 0, rh.theory || 0), practice: Math.max(lh.practice || 0, rh.practice || 0), hospital: Math.max(lh.hospital || 0, rh.hospital || 0) };
-          } else if (out[k] === undefined) { out[k] = remote[k]; }
-        } else if (ENTRY_KEYS[k]) {
-          out[k] = mergeEntryList(out[k], remote[k]);
-        } else if (OBJ_KEYS[k]) {
-          out[k] = newerObj(out[k], remote[k]);
-        } else if (Array.isArray(remote[k])) {
-          var arr = (out[k] || []).slice();
-          remote[k].forEach(function (x) { var s = JSON.stringify(x); if (!arr.some(function (y) { return JSON.stringify(y) === s; })) arr.push(x); });
-          arr.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
-          out[k] = arr.slice(-60);
-        } else if (out[k] === undefined) { out[k] = remote[k]; }
-      });
-    }
+    if (!remote || typeof remote !== 'object') return out;
+    Object.keys(remote).forEach(function (k) {
+      var rv = remote[k], lv = out[k];
+      if ((k === 'lpn.wrong' || k === 'rn.wrong') && rv && typeof rv === 'object') {
+        var merged = Object.assign({}, rv, lv || {});
+        Object.keys(rv).forEach(function (id) { if (!lv || !lv[id]) merged[id] = rv[id]; });
+        Object.keys(lv || {}).forEach(function (id) { merged[id] = mergeBestLast(lv[id], rv[id]); });
+        out[k] = merged;
+      } else if (k === 'lpn.hours' && rv && typeof rv === 'object') {
+        if (!out['lpn.entries'] && !remote['lpn.entries']) {
+          var lh = lv || {};
+          out[k] = { theory: numMax(lh.theory, rv.theory), practice: numMax(lh.practice, rv.practice), hospital: numMax(lh.hospital, rv.hospital) };
+        } else if (lv === undefined) out[k] = rv;
+      } else if (k === 'lpn.entries' || k === 'nursing.clinical' || k === 'nursing.volunteer') {
+        out[k] = mergeEntryList(lv, rv);
+      } else if (k === 'nursing.criteria' || k === 'nursing.targets' || k === 'nursing.grades' || k === 'nursing.tutorial' || k === 'nursing.myGrade' || k === 'tts.stats') {
+        if (typeof rv === 'object' && rv && !Array.isArray(rv) && lv && typeof lv === 'object' && !Array.isArray(lv)) out[k] = mergeStats(lv, rv);
+        else out[k] = newerObj(lv, rv);
+      } else if (k === 'lpn.stats' || k === 'rn.stats') {
+        out[k] = mergeStats(lv, rv);
+      } else if (k === 'lpn.mockHistory' || k === 'rn.mockHistory') {
+        var arr = unionArr(lv, rv); arr.sort(function (x, y) { return (x.at || 0) - (y.at || 0); });
+        out[k] = arr.slice(-30);
+      } else if (k === 'days') {
+        out[k] = mergeDays(lv, rv);
+      } else if (k === 'osce') {
+        out[k] = mergeOsce(lv, rv);
+      } else if (k === 'terms.srs') {
+        out[k] = mergeSrs(lv, rv);
+      } else if (k === 'terms.custom') {
+        var seen = {}, list = [];
+        (Array.isArray(rv) ? rv : []).concat(Array.isArray(lv) ? lv : []).forEach(function (x) {
+          var id = x && (x.id || JSON.stringify(x)); if (!id || seen[id]) return; seen[id] = 1; list.push(x);
+        });
+        out[k] = list;
+      } else if (k.indexOf('check.') === 0 || k.indexOf('weak.') === 0) {
+        var u = unionArr(lv, rv).filter(function (n) { return typeof n === 'number'; }).sort(function (a, b) { return a - b; });
+        out[k] = u;
+      } else if (k.indexOf('memo.') === 0) {
+        out[k] = mergeMemoObj(lv, rv);
+      } else if (k.indexOf('fav.') === 0) {
+        out[k] = (lv === true || rv === true) ? true : (lv !== undefined ? lv : rv);
+      } else if (k.indexOf('quiz.') === 0 || k.indexOf('sim.') === 0 || k.indexOf('score.') === 0 || k.indexOf('lab.') === 0) {
+        out[k] = mergeBestLast(lv, rv);
+      } else if (Array.isArray(rv)) {
+        var arr2 = unionArr(lv, rv).sort(function (a, b) { return ((a && a.at) || 0) - ((b && b.at) || 0); });
+        out[k] = arr2.slice(-60);
+      } else if (lv === undefined) {
+        out[k] = rv;
+      }
+    });
     return out;
   }
+  A.mergeStudy = mergeStudy;
+  A._pulling = false; A._pulled = false; A._dirty = false;
   A.pullStudy = function () {
     if (!A.session) return Promise.resolve();
+    A._pulling = true;
     return fetchProfile().then(function (p) {
       var remote = p && p.study_data;
       var local = localStudy();
+      var hadLocal = Object.keys(local).length > 0;
       if (remote && typeof remote === 'object') {
         var merged = mergeStudy(local, remote);
-        Object.keys(merged).forEach(function (k) { writeJSON('ns.' + k, merged[k]); });
+        Object.keys(merged).forEach(function (k) { if (isStudyKey(k)) writeJSON('ns.' + k, merged[k]); });
       }
-      // 로컬에만 있던 기록(빠른 새로고침 전에 저장된 것 포함)도 DB로 다시 합칩니다.
-      if (Object.keys(localStudy()).length) A.scheduleSync();
-    }).catch(function () {});
+      A._pulling = false; A._pulled = true;
+      // 로컬에만 있던 진도(빠른 새로고침 전에 저장된 것 포함)가 있으면 서버로 합쳐 올립니다.
+      if (hadLocal || A._dirty) { A._dirty = false; if (A._unsynced || hadLocal) A.scheduleSync(); }
+      try { window.dispatchEvent(new CustomEvent('ns:study-pulled')); } catch (e) {}
+    }).catch(function () { A._pulling = false; A._pulled = true; });
   };
   var pushTimer = null;
-  function pushNow() {
+  var syncSeq = 0;
+  function mergeThenPatch(tok) {
+    var uid = encodeURIComponent(A.session.user.id);
+    // 최신 서버 study_data를 먼저 읽어 합친 뒤 저장합니다(다른 브라우저의 최신 진도를 덮어쓰지 않음).
+    return api('/rest/v1/profiles?select=study_data&id=eq.' + uid, { token: tok }).then(function (rows) {
+      var remote = (Array.isArray(rows) && rows[0]) ? rows[0].study_data : null;
+      var local = localStudy();
+      var merged = (remote && typeof remote === 'object') ? mergeStudy(local, remote) : local;
+      Object.keys(merged).forEach(function (k) { if (isStudyKey(k)) writeJSON('ns.' + k, merged[k]); });
+      return api('/rest/v1/profiles?id=eq.' + uid, { method: 'PATCH', token: tok, headers: { 'Prefer': 'return=minimal' }, body: { study_data: merged } });
+    }).then(function () { return true; }).catch(function () { return false; });
+  }
+  function pushNow(force) {
     if (!A.session || !A.session.user) return;
+    if (!force && !A._unsynced) return;
+    var mySeq = A._syncSeq || 0;
     ensureToken().then(function (tok) {
-      var data = localStudy();
-      return fetch(SUPABASE_URL + '/rest/v1/profiles?id=eq.' + encodeURIComponent(A.session.user.id), {
-        method: 'PATCH', keepalive: true,
-        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-        body: JSON.stringify({ study_data: data })
-      });
+      return mergeThenPatch(tok);
+    }).then(function (ok) {
+      if (ok && (A._syncSeq || 0) === mySeq) A._unsynced = false;
     }).catch(function () {});
   }
   A.scheduleSync = function () {
     if (!A.session) return;
+    A._unsynced = true; A._syncSeq = (A._syncSeq || 0) + 1;
+    if (A._pulling || !A._pulled) { A._dirty = true; return; }
     clearTimeout(pushTimer);
     pushTimer = setTimeout(function () {
-      ensureToken().then(function (tok) {
-        return api('/rest/v1/profiles?id=eq.' + encodeURIComponent(A.session.user.id), { method: 'PATCH', token: tok, headers: { 'Prefer': 'return=minimal' }, body: { study_data: localStudy() } });
+      var seq = A._syncSeq;
+      ensureToken().then(function (tok) { return mergeThenPatch(tok); }).then(function (ok) {
+        if (ok && A._syncSeq === seq) A._unsynced = false;
       }).catch(function () {});
-    }, 400);
+    }, 350);
   };
-  A.flushSync = function () { clearTimeout(pushTimer); pushNow(); };
-  window.addEventListener('pagehide', function () { if (A.session) pushNow(); });
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && A.session) pushNow(); });
+  A.flushSync = function () { clearTimeout(pushTimer); pushNow(true); };
+  window.addEventListener('pagehide', function () { if (A.session && A._unsynced) pushNow(false); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && A.session && A._unsynced) pushNow(false); });
 
   A.friendlyError = friendlyError;
 
@@ -706,7 +849,7 @@
     return '<div class="pv-card" role="dialog" aria-modal="true" aria-labelledby="pv-title">' +
       '<div class="pv-head"><h2 id="pv-title">개인정보 처리방침</h2><button class="icon-btn" data-act="auth-privacy-close" aria-label="닫기">×</button></div>' +
       '<div class="pv-body">' +
-        '<p class="pv-lead">NurseMate(Nursing Skills & OSCE Studio · 간호술·OSCE·국가시험 통합 실습, 이하 "서비스")는 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법), 제30조(개인정보 처리방침의 수립 및 공개)에 따라 아래와 같이 개인정보를 처리합니다.</p>' +
+        '<p class="pv-lead">Rnloom(Nursing Skills & OSCE Studio · 간호술·OSCE·국가시험 통합 실습, 이하 "서비스")는 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법), 제30조(개인정보 처리방침의 수립 및 공개)에 따라 아래와 같이 개인정보를 처리합니다.</p>' +
         '<h3>1. 개인정보의 처리 목적 (제15조)</h3>' +
         '<ul><li><b>필수 항목</b> — 이메일·비밀번호: 회원 식별, 로그인, 본인 확인(이메일 인증), 서비스 제공 및 계정 관리.</li>' +
         '<li><b>필수 항목(가입 시)</b> — 학교명 또는 소속명: 본인 학교의 임상실습·봉사시간·핵심술기 기준 자동 적용 및 통계·서비스 개선에 이용합니다.</li>' +
@@ -742,7 +885,7 @@
         '<p>개인정보는 데이터베이스 행 수준 보안(RLS)으로 본인만 접근하도록 제한하고, 비밀번호는 단방향 해시로 저장하며, 이메일 인증을 거친 이용자만 로그인할 수 있습니다. 관리자도 <b>관리자 계정으로 인증된 경우에만</b> 수요조사 항목과 이수시간 통계를 볼 수 있고, 그 통계에는 <b>이메일 등 민감 정보가 전혀 포함되지 않습니다.</b> 운영 관리를 위해 관리자는 <b>프로필 사진·이름·학교명·본인 학년·접속 IP·이용 정지 여부</b>를 확인할 수 있으며, 부적절한 경우 계정 이용 정지 및 접속 IP 차단 조치를 할 수 있습니다.</p>' +
         '<p class="small muted">수집된 선택 정보(연령대·진로·소속 분포)는 간호학과·간호조무사 맞춤 학습 기능, 난이도 구성, 신규 콘텐츠 우선순위 등 서비스 개선 목적에만 활용합니다.</p>' +
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
-        '<p>운영: NurseMate</p>' +
+        '<p>운영: Rnloom</p>' +
         '<h3>11. 처리방침의 변경</h3>' +
         '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일.</p>' +
         '<p class="small muted">근거 법령: 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법 — 필수/선택 분리), 제30조(개인정보 처리방침).</p>' +
@@ -766,7 +909,7 @@
     var dft = ui.draft || {};
     function sel(v, cur) { return v === cur ? ' selected' : ''; }
     var html = '<div class="gate-wrap" data-view="gate">' +
-      '<header class="gate-brand"><img class="gate-logo" src="assets/logo-192.png" alt="NurseMate 로고" width="44" height="44"><div><h1>NurseMate</h1><p>Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div></header>' +
+      '<header class="gate-brand"><img class="gate-logo" src="assets/logo-192.png" alt="Rnloom 로고" width="44" height="44"><div><h1>Rnloom</h1><p>Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div></header>' +
       '<div class="gate-theme-row" id="gate-theme-row"><span class="theme-cap">화면 테마</span>' + ((window.NS_THEME && window.NS_THEME.segHTML) ? window.NS_THEME.segHTML() : '') + '</div>' +
       '<section class="gate-hero">' +
         '<h2>이용자들의 수요를 조사하기 위해<br>회원가입을 받고 있어요</h2>' +
@@ -781,7 +924,7 @@
       '</section>';
 
     if (A.offline) {
-      html += '<div class="gate-offline" role="alert"><b>보안 서버에 연결할 수 없어요</b><p>지금 Pickle 앱 안의 미니앱 화면으로 보고 있다면 외부 보안 서버(Supabase) 연결이 막혀 있을 수 있어요. 브라우저에서 <a href="https://nursemate.pages.dev" target="_blank" rel="noopener">nursemate.pages.dev</a> 를 열면 회원가입·로그인 후 모든 기능을 이용할 수 있어요.</p></div>';
+      html += '<div class="gate-offline" role="alert"><b>보안 서버에 연결할 수 없어요</b><p>지금 Pickle 앱 안의 미니앱 화면으로 보고 있다면 외부 보안 서버(Supabase) 연결이 막혀 있을 수 있어요. 브라우저에서 <a href="https://rnloom.pages.dev" target="_blank" rel="noopener">rnloom.pages.dev</a> 를 열면 회원가입·로그인 후 모든 기능을 이용할 수 있어요.</p></div>';
     }
 
     if (A.banned) {
@@ -795,7 +938,7 @@
       html += '<section class="gate-card" aria-live="polite">' +
         '<h3>📩 인증 메일을 보냈어요</h3>' +
         '<p class="gate-verify-to"><b>' + esc(ui.verifyEmail) + '</b></p>' +
-        '<ol class="gate-help"><li>받은편지함에서 <b>NurseMate 인증 메일</b>을 열고 <b>인증 링크</b>를 눌러 주세요.</li><li>인증이 끝나면 이 화면에서 로그인하면 모든 기능이 열립니다.</li><li>메일이 안 보이면 스팸함을 확인해 주세요. 이메일 서버의 <b>시간당 발송 수가 적어</b> 메일이 늦거나 한도에 걸릴 수 있어요.</li></ol>' +
+        '<ol class="gate-help"><li>받은편지함에서 <b>Rnloom 인증 메일</b>을 열고 <b>인증 링크</b>를 눌러 주세요.</li><li>인증이 끝나면 이 화면에서 로그인하면 모든 기능이 열립니다.</li><li>메일이 안 보이면 스팸함을 확인해 주세요. 이메일 서버의 <b>시간당 발송 수가 적어</b> 메일이 늦거나 한도에 걸릴 수 있어요.</li></ol>' +
         (ui.notice ? '<p class="gate-note ok">' + esc(ui.notice) + '</p>' : '') +
         (ui.error ? '<p class="gate-note err" role="alert">' + esc(ui.error) + '</p>' : '') +
         '<div class="gate-actions"><button class="btn primary block" data-act="auth-resend"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '보내는 중…' : '인증 메일 다시 보내기') + '</button>' +

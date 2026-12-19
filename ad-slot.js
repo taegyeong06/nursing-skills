@@ -1,4 +1,4 @@
-/* NurseMate v1.0.0 — 광고 슬롯 마운트 코드 (미리 심어 두는 구조)
+/* Rnloom v1.0.0 — 광고 슬롯 마운트 코드 (미리 심어 두는 구조)
    - 기본값 enabled:false — 지금은 화면에 광고 영역이 전혀 보이지 않습니다.
    - 나중에 운영자가 enabled:true, clientId, slots 값을 채우면 해당 위치에 광고가 마운트됩니다. */
 window.NS_AD_CONFIG = {

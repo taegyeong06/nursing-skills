@@ -1,4 +1,4 @@
-/* NurseMate — Cloudflare Pages Functions 미들웨어 (functions/_middleware.js)
+/* Rnloom — Cloudflare Pages Functions 미들웨어 (functions/_middleware.js)
    1) 모든 요청의 CF-Connecting-IP를 Supabase banned_ips(RPC is_ip_banned)와 대조하고,
       차단된 IP이면 HTML 전체를 403 "이용이 제한된 접속입니다" 차단 페이지로 반환합니다.
    2) POST /api/record-ip : 로그인한 사용자의 JWT로 현재 접속 IP를 profiles.last_ip에 기록합니다.
@@ -21,7 +21,7 @@ function rpc(name, body, token) {
 function blockedPage() {
   const html = '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' +
-    '<title>이용이 제한된 접속입니다 — NurseMate</title>' +
+    '<title>이용이 제한된 접속입니다 — Rnloom</title>' +
     '<style>' +
     'html,body{height:100%;margin:0;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}' +
     '.card{max-width:420px;width:100%;background:#111c33;border:1px solid #24365c;border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}' +
@@ -34,9 +34,9 @@ function blockedPage() {
     '<main class="card" role="alert">' +
     '<div class="ic" aria-hidden="true">🚫</div>' +
     '<h1>이용이 제한된 접속입니다</h1>' +
-    '<p>이 접속 환경은 NurseMate 운영 정책 위반으로 <b>접속이 차단</b>되었습니다.</p>' +
+    '<p>이 접속 환경은 Rnloom 운영 정책 위반으로 <b>접속이 차단</b>되었습니다.</p>' +
     '<p>차단에 이의가 있으면 운영진에게 문의해 주세요.</p>' +
-    '<p class="small">NurseMate — Nursing Skills &amp; OSCE Studio · <a href="https://nursemate.pages.dev/" rel="noopener">nursemate.pages.dev</a></p>' +
+    '<p class="small">Rnloom — Nursing Skills &amp; OSCE Studio · <a href="https://rnloom.pages.dev/" rel="noopener">rnloom.pages.dev</a></p>' +
     '</main></body></html>';
   return new Response(html, {
     status: 403,
