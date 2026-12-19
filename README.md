@@ -134,3 +134,16 @@ LD_LIBRARY_PATH=/workspace/.deps/usr/lib/x86_64-linux-gnu python3 tests/nursing_
 - `qa-deep-lpn.js` · `qa-deep-rn.js` · `qa-deep-data.js` — 간호조무사 105문항·간호사 100문항 오답 선지별 감별 해설
 - `gfx-deep-data.js` — 둔부·정맥·피내·도뇨·혈압·흡인 해부 표식 및 확장 10종 그래픽 실습 단계
 - 검증: Playwright E2E(크로스 브라우저 학습 진도 동기화·프로필 사진 업로드→관리자 연동 포함)
+
+## 2026-12-19 💬 v10.0 — 커뮤니티 · 건의사항 독립 탭 + 관리자 커뮤니티 관리 + 비즈니스 제휴 문의
+
+- **하단 5탭 내비게이션**: `홈 · 단어장 · 커뮤니티 · 건의 · 기록` (Toss 스타일, 390px 한 줄·라이트/다크).
+- **커뮤니티 탭(`#/community`)**: 전국 간호학과 학생·준비생·현직 간호사 자료·실습 팁·국시 노하우 공유 게시판. 카테고리(`전체 / 실습·술기 팁 / 국시·자료 공유 / 학교·병원 질문`) + 검색 + 글쓰기·댓글·좋아요·본인 글 수정/삭제·신고.
+- **건의사항 탭(`#/feedback`)**: 불편·버그 / 기능 건의 / 기타 + 처리 상태 배지(`접수됨 / 검토 중 / 반영 완료`) + 관리자 공식 답변 아코디언.
+- **프라이버시**: 게시글·댓글·건의 작성자는 **프로필 사진 + 소속 뱃지**(`OO대학교 2학년 재학 중` · `OO병원 간호사 근무 중` · `간호학과 입학 준비 고등학생` 등)만 표시. 이메일·실명·나이·성별·IP·회원 ID는 일반 사용자 RPC 응답에 포함되지 않음(PostgreSQL SECURITY DEFINER RPC + RLS).
+- **금칙어 감시**: 기존 정규화 우회 검사 + Supabase `banned_words` 테이블(126개 시드) 실시간 차단(ㅅㅂ·시.발·URL·전화번호 포함). 신고·의심 글은 `flagged`/`report_count`로 자동 표시.
+- **설정·내 정보 분리**: `#/settings`(화면 테마 · 내 정보 관리 · 학년별 진도 설정 · 사용법 튜토리얼 · 이수시간·졸업기준 · 🤝 비즈니스·제휴 문의), `#/profile`(계정·로그아웃). 상단 헤더 도구는 아바타+⚙️ 설정, 와이드에서는 통합 바 `[Rnloom] · [5탭] · [프로필 · 설정 · ? 도움말]`.
+- **비즈니스 · 제휴 문의(`#/contact`)**: 대학·학과 도입, 기관 협업, 광고·제휴 문의. `POST /api/contact`(Cloudflare Pages Function `functions/api/contact.js`) → Brevo Transactional API. `BREVO_API_KEY`(Secret)·`CONTACT_TO_EMAIL`·`CONTACT_FROM_EMAIL`은 서버 환경변수에만 존재하며 프론트엔드·에러 메시지에 절대 노출되지 않음. Reply-To는 이용자가 입력한 회신 이메일. 길이·이메일 형식·금칙어·허니팟·IP 레이트 리밋(10분 3건) 검사.
+- **OSCE·실습 3단 flex 셸**: prep/run/done 화면을 상단 바(lab-top) + 가운데 스크롤(lab-scroll) + 하단 푸터(lab-footer)로 분리해 폴더블 가로(844×390)에서도 고정 바가 물품 카드를 가리지 않음.
+- **관리자 미니앱(`apps/nursemate-admin/`)**: `커뮤니티 · 건의 관리` 탭 추가 — 글/댓글 상세·숨김/삭제·작성자 계정 정지/IP 차단 연결, 건의사항 상태 변경·공식 답변 등록/수정, 금칙어 목록 추가/삭제, ⚠️ 의심/신고 자동 하이라이트.
+- **관리자 API(`apps/nursemate-admin/app.py`)**: `GET /api/community`, `POST /api/community/hide`, `POST /api/community/delete`, `POST /api/feedback/set`, `POST /api/banned-words/add`, `POST /api/banned-words/delete` (모두 관리자 JWT claim 검증 RPC만 호출).

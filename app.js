@@ -241,23 +241,44 @@
   function diffClass(d) { return d === '하' ? 'diff-low' : d === '중' ? 'diff-mid' : 'diff-high'; }
   function coreCount(sk) { return sk.steps.filter(function (x) { return x.core; }).length; }
 
-  /* ───────── 상단(PC) · 하단(모바일) 3탭 내비게이션 ───────── */
+  /* ───────── 상단(PC) · 하단(모바일) 5탭 내비게이션 (홈 · 단어장 · 커뮤니티 · 건의 · 기록) ───────── */
+  var NAV_ITEMS = [['skills', '#/', '홈'], ['terms', '#/terms', '단어장'], ['community', '#/community', '커뮤니티'], ['feedback', '#/feedback', '건의'], ['record', '#/record', '기록']];
   function tabbarHTML(active) {
-    var items = [['skills', '#/', '홈'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
+    var items = NAV_ITEMS;
     return items.map(function (it) {
       var on = active === it[0];
       return '<a class="tb-item' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + ART.tabIcon(it[0]) + '<span>' + it[2] + '</span></a>';
     }).join('');
   }
   function topNavHTML(active) {
-    var items = [['skills', '#/', '홈'], ['terms', '#/terms', '단어장'], ['record', '#/record', '기록']];
+    var items = NAV_ITEMS;
     return '<nav class="topnav" aria-label="주요 메뉴">' +
       '<a class="tn-brand" href="#/"><img class="tn-logo" src="assets/logo-64.png" alt="" width="28" height="28">Rnloom</a>' +
       '<div class="tn-links">' + items.map(function (it) {
         var on = active === it[0];
         return '<a class="tn-link' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + it[2] + '</a>';
       }).join('') + '</div>' +
-      '<span class="tn-theme"><span class="theme-cap">화면 테마</span>' + themeSegHTML() + '</span></nav>';
+      topToolsHTML() + '</nav>';
+  }
+
+  /* v10.1 — 상단 툴바: 프로필(→ #/profile) · 설정(→ #/settings) */
+  function topToolsHTML(inline) {
+    var prof = currentProfile();
+    var uname = (prof.display_name || '').trim();
+    var av = AUTH ? AUTH.avatarHTML('sm') : '';
+    var lbl = '내 정보' + (uname ? ' · ' + esc(uname) : '');
+    if (inline) {
+      return '<span class="top-tools top-tools-inline">' +
+        (AUTH ? '<a class="top-user" href="#/profile" id="page-user" aria-label="' + lbl + '" title="' + esc(uname || '내 정보') + '">' + av + '</a>' : '') +
+        '<a class="top-gear" href="#/settings" id="page-settings" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span><span class="tg-tx">설정</span></a>' +
+      '</span>';
+    }
+    /* 와이드 상단 통합 바: [👤 프로필 · ⚙️ 설정 · ? 도움말] */
+    return '<span class="top-tools top-tools-wide">' +
+      (AUTH ? '<a class="top-user top-user-pill" href="#/profile" id="top-user" aria-label="' + lbl + '" title="' + esc(uname || '내 정보') + '">' + av + '<span class="tu-tx">프로필</span></a>' : '') +
+      '<a class="top-gear" href="#/settings" id="top-settings" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span><span class="tg-tx">설정</span></a>' +
+      '<a class="top-help" href="#/tutorial" id="top-help" aria-label="사용법 튜토리얼 · 도움말" title="도움말"><span aria-hidden="true">?</span> 도움말</a>' +
+    '</span>';
   }
 
   function themeSegHTML(v) { return (window.NS_THEME && window.NS_THEME.segHTML) ? window.NS_THEME.segHTML(v || '') : ''; }
@@ -332,7 +353,8 @@
     exitConfirm: null,
     badgeView: 'done',
     tutGrade: '',
-    lastMode: ''
+    lastMode: '',
+    contact: { title: '', email: null, message: '', website: '', busy: false, err: '', ok: '' }
   };
   var lpnSess = { practice: null, mock: null, msg: '' };
   var rnSess = { practice: null, mock: null, msg: '' };
@@ -566,7 +588,12 @@
     }
     if (p[0] === 'weak') return { view: 'weak' };
     if (p[0] === 'terms') return { view: 'terms' };
+    if (p[0] === 'community') return { view: 'community' };
+    if (p[0] === 'feedback') return { view: 'feedback' };
     if (p[0] === 'record') return { view: 'record' };
+    if (p[0] === 'profile') return { view: 'profile' };
+    if (p[0] === 'settings') return { view: 'settings' };
+    if (p[0] === 'contact') return { view: 'contact' };
     if (p[0] === 'osce') return { view: 'osce' };
     if (p[0] === 'lpn') return { view: 'lpn' };
     if (p[0] === 'rn') return { view: 'rn' };
@@ -577,7 +604,7 @@
   /* 하단 탭바는 메인 화면(홈·간호사 국시·간호조무사 국시·단어장·기록)에서만 노출 */
   function tabbarVisibleFor(r, showTut) {
     if (showTut) return false;
-    if (r.view === 'home' || r.view === 'terms' || r.view === 'record') return true;
+    if (r.view === 'home' || r.view === 'terms' || r.view === 'record' || r.view === 'community' || r.view === 'feedback' || r.view === 'profile' || r.view === 'settings' || r.view === 'contact') return true;
     if (r.view === 'lpn') {
       if (ui.lpnTab === 'practice' && lpnSess.practice) return false;
       if (ui.lpnTab === 'mock' && lpnSess.mock && !lpnSess.mock.submitted) return false;
@@ -649,7 +676,11 @@
     else if (r.view === 'home') app.innerHTML = homeHTML();
     else if (r.view === 'weak') app.innerHTML = weakHTML();
     else if (r.view === 'terms') app.innerHTML = termsHTML();
+    else if (r.view === 'community' || r.view === 'feedback') app.innerHTML = (window.NS_COMMUNITY ? NS_COMMUNITY.pageHTML(r.view) : '<div class="page"><div class="empty"><b>불러오는 중…</b></div></div>');
     else if (r.view === 'record') app.innerHTML = recordHTML();
+    else if (r.view === 'profile') app.innerHTML = profileHTML();
+    else if (r.view === 'settings') app.innerHTML = settingsHTML();
+    else if (r.view === 'contact') app.innerHTML = contactHTML();
     else if (r.view === 'osce') app.innerHTML = osceViewHTML();
     else if (r.view === 'lpn') app.innerHTML = lpnViewHTML();
     else if (r.view === 'rn') app.innerHTML = rnViewHTML();
@@ -672,10 +703,11 @@
     if (focus) document.documentElement.setAttribute('data-focus', '1'); else document.documentElement.removeAttribute('data-focus');
     var tbe = document.getElementById('tabbar');
     if (tbe) {
-      var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : 'skills';
+      var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : (r.view === 'community') ? 'community' : (r.view === 'feedback') ? 'feedback' : (r.view === 'profile' || r.view === 'settings' || r.view === 'contact') ? '' : 'skills';
       if (tabOn) { tbe.hidden = false; tbe.innerHTML = tabbarHTML(active); }
       else { tbe.hidden = true; tbe.innerHTML = ''; }
     }
+    if ((r.view === 'community' || r.view === 'feedback') && window.NS_COMMUNITY && NS_COMMUNITY.afterRender) { try { NS_COMMUNITY.afterRender(r.view); } catch (e) {} }
     if (typeof AD_SLOT !== 'undefined' && AD_SLOT && AD_SLOT.mountAll) { try { AD_SLOT.mountAll(); } catch (e) {} }
     if (changed) lastView = (showTut ? 'tutorial' : r.view);
     if (r.view === 'skill' && r.mode === 'timer') syncTimerUI();
@@ -865,11 +897,10 @@
         '<header class="top home-head">' +
           '<div class="home-brand"><h1><span class="home-logo-mark"><img src="assets/logo-192.png" alt="" width="30" height="30">Rnloom</span></h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
           '<span class="home-tools">' +
-            (AUTH ? '<a class="home-user" href="#/record" id="home-user" aria-label="내 계정' + (uname ? ' · ' + esc(uname) : '') + '" title="' + esc(uname || '내 계정') + '">' + AUTH.avatarHTML('sm') + '</a>' : '') +
-            '<a class="help-link" href="#/tutorial" id="help-link" aria-label="사용법 도움말">? 도움말</a>' +
+            (AUTH ? '<a class="home-user" href="#/profile" id="home-user" aria-label="내 정보' + (uname ? ' · ' + esc(uname) : '') + '" title="' + esc(uname || '내 정보') + '">' + AUTH.avatarHTML('sm') + '</a>' : '') +
+            '<a class="help-link home-settings-link" href="#/settings" id="home-settings" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span> 설정</a>' +
           '</span>' +
         '</header>' +
-        '<div class="home-theme-row" id="home-theme-row"><span class="theme-cap">화면 테마</span>' + themeSegHTML() + '</div>' +
         (function () {
           var qb = [['all', '전체'], ['1', '1학년'], ['2', '2학년'], ['3', '3학년'], ['4', '4학년']].map(function (g) {
             var on = (ui.grade || 'all') === g[0];
@@ -918,7 +949,7 @@
        실전 체험은 랜덤 OSCE 실전 모의시험(#/osce)으로 집중합니다. */
     /* 레거시 딥링크(#/s/:id/sim)는 기존 그래픽 실습 화면을 그대로 열되, 화면의 모드 탭에서는 제거됨 */
     if (r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[sk.id]) {
-      return '<div class="focus-shell">' + labHTML(sk) + '</div>';
+      return '<div class="focus-shell lab-shell">' + labHTML(sk) + '</div>';
     }
     var modes = [['tasks', '체크리스트'], ['timer', '타이머'], ['cards', '암기']];
     var body = '';
@@ -2129,7 +2160,7 @@
 
     var html = topNavHTML('terms') +
       '<div class="page terms-page">' +
-      '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>의학용어 단어장</h2><span class="top-space"></span></header>' +
+      '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>의학용어 단어장</h2>' + topToolsHTML(true) + '</header>' +
       '<section class="mini-hero terms-hero" aria-label="단어장 요약">' +
         '<span class="mini-hero-art"><img class="mini-hero-img" src="assets/study.webp" alt="" width="640" height="360"></span>' +
         '<div class="mini-hero-tx">' +
@@ -2359,7 +2390,7 @@
     var badgeOk = d.badges.filter(function (b) { return b.ok; }).length;
     var html = topNavHTML('record') +
       '<div class="page record-page">' +
-      '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>내 실습 기록</h2><span class="top-space"></span></header>' +
+      '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>내 실습 기록</h2>' + topToolsHTML(true) + '</header>' +
       '<div class="card rec-hero" style="margin-top:6px">' +
         '<span class="rec-hero-art"><img class="rec-hero-img" src="assets/record.webp" alt="" width="640" height="480"></span>' +
         '<div class="rec-hero-txt"><div class="k">종합 숙련도</div><div class="rec-grade-label" id="record-grade">' + (om ? om.label : '아직 기록 없음') + '</div>' +
@@ -2411,21 +2442,111 @@
           '</a>';
         }).join('') + '</div>' +
       '</div>' +
-      '<div class="quick-grid" style="margin-top:12px">' +
-        '<a class="quick-card" href="#/terms"><span class="qic" aria-hidden="true">🧠</span><span class="qt"><b>의학용어 단어장</b><span class="qs">오늘 복습 ' + termDueCount() + '장 · 외운 카드 ' + d.termsLearned + '장</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
-        '<a class="quick-card" href="#/"><span class="qic" aria-hidden="true">🩺</span><span class="qt"><b>술기 연습장으로</b><span class="qs">' + ALL.length + '종 체크리스트·타이머·암기</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
-        '<a class="quick-card" href="#/tutorial" id="record-tutorial-link"><span class="qic" aria-hidden="true">📖</span><span class="qt"><b>사용법 튜토리얼 다시 보기</b><span class="qs">실제 화면 캡처로 사이트 사용법을 한눈에</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
-        '<a class="quick-card" href="#/grades" id="record-grades-link"><span class="qic" aria-hidden="true">🎓</span><span class="qt"><b>학년별 내 진도 설정</b><span class="qs">1·2·3·4학년에 배울 술기를 직접 정리</span></span><span class="qgo" aria-hidden="true">→</span></a>' +
-      '</div>' +
-      '<div class="card theme-card" id="theme-card">' +
-        '<div class="hd"><h3>화면 테마</h3><span class="small muted">라이트 · 다크 · 시스템 자동</span></div>' +
-        '<p class="small muted theme-desc">원하는 화면 테마를 고르면 이 기기에 저장되고, 앱 전체 화면에 바로 적용돼요. <b>시스템 자동</b>은 기기의 라이트·다크 설정을 따라가요.</p>' +
-        themeSegHTML('wide') +
-      '</div>' +
-      (AUTH ? AUTH.renderAccount() : '') +
-      (AUTH ? AUTH.accountModalHTML(ui.accountModal) : '') +
       '</div>';
     return html;
+  }
+
+  /* ───────── v10.1 — 내 정보(#/profile) · 설정(#/settings) 전용 탭 ───────── */
+  function profileHTML() {
+    return topNavHTML('') +
+      '<div class="page record-page profile-page" id="profile-page">' +
+        '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>내 정보</h2><span class="top-space"></span></header>' +
+        (AUTH ? AUTH.renderAccount() : '') +
+        (AUTH ? AUTH.accountModalHTML(ui.accountModal) : '') +
+      '</div>';
+  }
+  function settingsHTML() {
+    return topNavHTML('') +
+      '<div class="page settings-page" id="settings-page">' +
+        '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>설정</h2><span class="top-space"></span></header>' +
+        '<section class="card set-card" id="settings-theme-card">' +
+          '<div class="set-card-hd"><h3>화면 테마</h3><span class="small muted">라이트 · 다크 · 시스템 자동</span></div>' +
+          '<p class="small muted set-desc">원하는 화면 테마를 고르면 이 기기에 저장되고 앱 전체 화면에 바로 적용돼요. <b>시스템 자동</b>은 기기의 라이트·다크 설정을 따라가요.</p>' +
+          themeSegHTML('wide') +
+        '</section>' +
+        '<section class="set-list" aria-label="설정 목록">' +
+          '<a class="set-row" href="#/profile" id="set-profile"><span class="set-ic" aria-hidden="true">👤</span><span class="set-tx"><b>내 정보 관리</b><small>프로필 사진 · 이름 · 학교 · 학년 · 수요조사 정보 · 로그아웃/탈퇴</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
+          '<a class="set-row" href="#/grades" id="set-grades"><span class="set-ic" aria-hidden="true">🎓</span><span class="set-tx"><b>학년별 진도 설정</b><small>1·2·3·4학년에 배울 술기를 정리해 홈 퀵바로 모아 보기</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
+          '<a class="set-row" href="#/hours" id="set-hours"><span class="set-ic" aria-hidden="true">⏱</span><span class="set-tx"><b>이수시간 · 졸업기준</b><small>임상실습 1,080시간 카운터 · 봉사시간 기록 · 학교별 기준</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
+          '<a class="set-row" href="#/tutorial" id="set-tutorial"><span class="set-ic" aria-hidden="true">📖</span><span class="set-tx"><b>사용법 튜토리얼 · 도움말</b><small>실제 화면 캡처로 사이트 사용법을 한눈에</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
+          '<a class="set-row" href="#/contact" id="set-contact"><span class="set-ic" aria-hidden="true">🤝</span><span class="set-tx"><b>비즈니스 · 제휴 문의</b><small>대학·학과 도입, 기관 협업, 광고·제휴 문의 (일반 불편·기능 건의는 건의 탭)</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
+        '</section>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · Nursing Skills &amp; OSCE Studio</p>' +
+      '</div>';
+  }
+
+  /* ───────── v10.5 — 비즈니스 · 제휴 문의(#/contact): 사이트에서 바로 발송(POST /api/contact) ───────── */
+  function contactDefaultEmail() {
+    var u = (AUTH && AUTH.sessionUser && AUTH.sessionUser()) || {};
+    return String(u.email || '').trim();
+  }
+  function contactEndpoint() {
+    try {
+      var hn = String(location.hostname || '');
+      if (location.protocol === 'file:' || /github\.io$/i.test(hn)) return 'https://rnloom.pages.dev/api/contact';
+    } catch (e) {}
+    return '/api/contact';
+  }
+  function contactHTML() {
+    var c = ui.contact || (ui.contact = { title: '', email: null, message: '', website: '', busy: false, err: '', ok: '' });
+    if (c.email === null || c.email === undefined) c.email = contactDefaultEmail();
+    return topNavHTML('') +
+      '<div class="page settings-page contact-page" id="contact-page">' +
+        '<header class="skill-top"><a class="icon-btn back" href="#/settings" aria-label="설정으로">←</a><h2>비즈니스 · 제휴 문의</h2>' + topToolsHTML(true) + '</header>' +
+        '<section class="card contact-card" id="contact-card">' +
+          '<div class="set-card-hd"><h3>🤝 비즈니스 · 제휴 문의</h3><span class="small muted">Rnloom 운영진에게 바로 전달돼요</span></div>' +
+          '<p class="small muted set-desc">대학·간호학과 도입 상담, 기관·병원 협업, 광고·제휴 제안을 적어 보내 주세요. <b>보내기</b>를 누르면 사이트에서 바로 발송되며, 회신받을 이메일로 운영진이 답변드려요.</p>' +
+          '<div class="contact-form">' +
+            '<label class="cm-field"><span>제목</span><input id="contact-title" data-contact="title" type="text" maxlength="100" autocomplete="off" placeholder="예: 간호학과 도입 상담 / 광고·제휴 제안" value="' + esc(c.title || '') + '"></label>' +
+            '<label class="cm-field"><span>회신받을 이메일</span><input id="contact-email" data-contact="email" type="email" inputmode="email" maxlength="254" autocomplete="email" placeholder="name@example.com" value="' + esc(c.email || '') + '"></label>' +
+            '<label class="cm-field"><span>문의 내용</span><textarea id="contact-message" data-contact="message" rows="6" maxlength="3000" placeholder="도입 규모·협업 내용·제휴 조건 등 문의 내용을 자세히 적어 주세요.">' + esc(c.message || '') + '</textarea></label>' +
+            '<input type="text" id="contact-website" data-contact="website" class="contact-hp" tabindex="-1" autocomplete="off" aria-hidden="true" value="">' +
+            '<p class="cm-msg err" id="contact-msg" role="alert"' + (c.err ? '' : ' hidden') + '>' + esc(c.err || '') + '</p>' +
+            (c.ok ? '<p class="cm-msg ok" id="contact-ok" role="status">' + esc(c.ok) + '</p>' : '') +
+            '<button type="button" class="btn primary block contact-send" data-act="contact-send" id="contact-send"' + (c.busy ? ' disabled' : '') + '>' + (c.busy ? '보내는 중…' : '보내기') + '</button>' +
+          '</div>' +
+        '</section>' +
+        '<a class="contact-feedback-link card" href="#/feedback" id="contact-feedback-link"><span class="set-ic" aria-hidden="true">💬</span><span class="set-tx"><b>일반 불편 · 버그 · 기능 건의는 건의 탭으로</b><small>사이트 이용 중 불편한 점이나 원하는 기능은 건의 탭에서 남겨 주세요. 처리 현황과 공식 답변도 확인할 수 있어요.</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
+        '<p class="set-foot small muted">문의 내용은 운영진 메일로만 전달되며 사이트에는 공개되지 않아요.</p>' +
+      '</div>';
+  }
+  function contactValidate() {
+    var c = ui.contact || {};
+    var t = String(c.title || '').trim(), e = String(c.email || '').trim(), m = String(c.message || '').trim();
+    if (t.length < 2) return '문의 제목을 2자 이상 입력해 주세요.';
+    if (t.length > 100) return '문의 제목은 100자 이하로 입력해 주세요.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return '회신받을 이메일 형식을 확인해 주세요.';
+    if (m.length < 2) return '문의 내용을 2자 이상 입력해 주세요.';
+    if (m.length > 3000) return '문의 내용은 3000자 이하로 입력해 주세요.';
+    if (window.NS_PROFANITY) { var pc = window.NS_PROFANITY.check(t + ' ' + m); if (!pc.ok) return pc.message; }
+    return '';
+  }
+  function rerenderContact() {
+    if (route().view !== 'contact') return;
+    var y = window.scrollY;
+    lastKey = ''; /* 강제 재렌더 */
+    render();
+    window.scrollTo(0, y);
+  }
+  function contactSend() {
+    var c = ui.contact; if (!c || c.busy) return;
+    var err = contactValidate();
+    if (err) { c.err = err; c.ok = ''; rerenderContact(); return; }
+    c.busy = true; c.err = ''; c.ok = '';
+    rerenderContact();
+    var payload = { title: String(c.title || '').trim(), email: String(c.email || '').trim(), message: String(c.message || '').trim(), website: c.website || '' };
+    fetch(contactEndpoint(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { status: res.status, d: d || {} }; }); })
+      .then(function (r) {
+        c.busy = false;
+        if (r.status === 200 && r.d && r.d.ok) {
+          c.ok = '비즈니스 · 제휴 문의를 보냈어요. 회신받을 이메일로 답변드릴게요.'; c.err = ''; c.title = ''; c.message = '';
+        } else {
+          c.err = (r.d && r.d.error) || ('문의를 보내지 못했어요. (' + r.status + ')'); c.ok = '';
+        }
+        rerenderContact();
+      })
+      .catch(function () { c.busy = false; c.err = '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'; c.ok = ''; rerenderContact(); });
   }
 
   /* ───────── v1.0.0 ⑤ 간호조무사 국가시험 준비 모듈 (lpn-data.js) ───────── */
@@ -2669,7 +2790,7 @@
     var vTotal = sumHours(readEntries('nursing.volunteer'));
     return topNavHTML('skills') +
       '<div class="page hours-page" id="hours-page">' +
-        '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>간호학과 이수시간 · 졸업기준</h2><span class="top-space"></span></header>' +
+        '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>간호학과 이수시간 · 졸업기준</h2>' + topToolsHTML(true) + '</header>' +
         (ui.hoursErr ? '<p class="track-msg err" id="hours-err" role="alert">' + esc(ui.hoursErr) + '</p>' : '') +
         (ui.hoursMsg ? '<p class="track-msg ok" id="hours-msg" role="status">' + esc(ui.hoursMsg) + '</p>' : '') +
         hoursPaceHTML() +
@@ -3545,7 +3666,7 @@
       var sk = BY_ID[osce.case.skill];
       if (!sk || !LAB[sk.id]) { osce.stage = 'brief'; return osceBriefHTML(); }
       if (!lab || lab.id !== sk.id) resetLab(sk.id);
-      return '<div class="focus-shell osce-shell">' + labHTML(sk) + '</div>' + (osce.chartOpen ? osceChartModalHTML() : '');
+      return '<div class="focus-shell osce-shell lab-shell">' + labHTML(sk) + '</div>' + (osce.chartOpen ? osceChartModalHTML() : '');
     }
     return osceBriefHTML();
   }
@@ -4656,7 +4777,7 @@
   function labHTML(sk) {
     if (!lab || lab.id !== sk.id) resetLab(sk.id);
     if (!lab) return '<div class="empty">이 술기의 실습 데이터가 아직 없어요.</div>';
-    if (lab.done && lab.result) return '<div class="page lab-page done">' + labHudHTML() + '<div class="lab-result-wrap">' + labResultHTML(sk) + '</div></div>';
+    if (lab.done && lab.result) return '<div class="page lab-page done">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' + '<div class="lab-result-wrap lab-scroll" id="lab-scroll">' + labResultHTML(sk) + '</div></div>';
     var data = LAB[sk.id];
     var oc = osceLabCase(sk.id);
     var total = lab.total;
@@ -4682,8 +4803,8 @@
         '</button>';
       }).join('') + '</div>';
       var prepDoneLabel = picked.length ? (picked.length + '개 담음 · 준비 완료 →') : '물품 준비 완료';
-      return '<div class="page lab-page prep' + (oc ? ' in-osce' : '') + '">' + labHudHTML() +
-        '<div class="prep-scroll">' +
+      return '<div class="page lab-page prep' + (oc ? ' in-osce' : '') + '">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' +
+        '<div class="prep-scroll lab-scroll" id="lab-scroll">' +
           (!oc ? '<button class="osce-from-lab" data-act="osce-from-lab" data-id="' + sk.id + '"><span aria-hidden="true">🎲</span> 다른 상황(랜덤 케이스)으로 연습</button>' : '') +
           bubble + toastHtml +
           '<div class="prep-left">' +
@@ -4702,7 +4823,7 @@
             grid +
           '</section>' +
         '</div>' +
-        '<div class="sticky-finish"><button class="btn primary block" data-act="lab-prep-done"' + (picked.length ? '' : ' disabled') + '>' + prepDoneLabel + '</button></div>' +
+        '<div class="lab-footer" id="lab-footer"><div class="sticky-finish"><button class="btn primary block" data-act="lab-prep-done"' + (picked.length ? '' : ' disabled') + '>' + prepDoneLabel + '</button></div></div>' +
         modals + '</div>';
     }
 
@@ -4713,8 +4834,8 @@
       var stt = step.stages[lab.gfx.stage || 0] || step.stages[step.stages.length - 1];
       qText = (lab.gfx.stage ? (step.stages[lab.gfx.stage].prompt) : step.q) || stt.prompt;
     }
-    return '<div class="page lab-page run' + (isGfx ? ' is-gfx' : '') + (oc ? ' in-osce' : '') + '">' + labHudHTML() +
-      '<div class="run-scroll">' +
+    return '<div class="page lab-page run' + (isGfx ? ' is-gfx' : '') + (oc ? ' in-osce' : '') + '">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' +
+      '<div class="run-scroll lab-scroll" id="lab-scroll">' +
         bubble + toastHtml + labSideInfoHTML() +
         '<section class="card lab-step' + (isGfx ? ' gfx' : '') + '">' +
           '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span><span class="small muted lab-step-no">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span>' + (oc ? '' : '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>') + '</div>' +
@@ -4722,7 +4843,7 @@
           '<div class="lab-stage-body">' + labStepBodyHTML(step) + '</div>' +
         '</section>' +
       '</div>' +
-      (lab.graded ? '<div class="sticky-finish"><button class="btn primary block" data-act="lab-next">' + (lab.stepIdx === total - 1 ? '결과 보기' : '다음 단계 →') + '</button></div>' : '') +
+      (lab.graded ? '<div class="lab-footer" id="lab-footer"><div class="sticky-finish"><button class="btn primary block" data-act="lab-next">' + (lab.stepIdx === total - 1 ? '결과 보기' : '다음 단계 →') + '</button></div></div>' : '') +
       modals + '</div>';
   }
 
@@ -5057,6 +5178,7 @@
     var r = route();
 
     /* ── v1.0.0 모의고사 이탈 확인 모달 ── */
+    if (act === 'contact-send') { contactSend(); return; }
     if (act === 'theme-set') {
       var tpv = t.getAttribute('data-theme');
       if (window.NS_THEME) window.NS_THEME.set(tpv);
@@ -5970,6 +6092,13 @@
         }
       }
     }
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-contact')) {
+      var cf = e.target.getAttribute('data-contact');
+      if (!ui.contact) ui.contact = { title: '', email: null, message: '', website: '', busy: false, err: '', ok: '' };
+      ui.contact[cf] = e.target.value;
+      if (ui.contact.err) { ui.contact.err = ''; var cmsg = document.getElementById('contact-msg'); if (cmsg) { cmsg.hidden = true; cmsg.textContent = ''; } }
+      return;
+    }
     if (e.target && e.target.id === 'skill-search') {
       ui.q = e.target.value;
       var lr = document.getElementById('list-region');
@@ -6031,6 +6160,7 @@
   setWide();
 
   /* 테스트용 최소 핸들 (화면에는 영향 없음) */
+  window.NS_UI = { topToolsHTML: function (inline) { return topToolsHTML(!!inline); }, topNavHTML: function (active) { return topNavHTML(active || ''); } };
   window.NS_DEBUG = {
     setRemain: function (sec) {
       if (!timer) return;
@@ -6083,6 +6213,7 @@
       };
     },
     osceStart: function (skillId) { osceStartSkill(skillId); render(); window.scrollTo(0, 0); },
+    osceFinish: function () { if (osce && lab) { if (!osce.startAt) osce.startAt = Date.now() - 1000; osceFinish(); render(); window.scrollTo(0, 0); } },
     termsInfo: function () {
       var all = allTerms(); var srs = readSRS();
       return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, srs: srs };

@@ -1126,5 +1126,16 @@
     return '';
   };
 
+  /* v10.0 — 커뮤니티·건의사항 RPC 호출 도우미(토큰 자동 갱신 포함). 값은 호출한 쪽에서만 다룹니다. */
+  A.rpc = function (fn, body) {
+    if (!A.session || !A.session.access_token) {
+      var e = new Error('로그인이 필요해요.'); e.code = 'auth';
+      return Promise.reject(e);
+    }
+    return ensureToken().then(function (tok) {
+      return api('/rest/v1/rpc/' + fn, { method: 'POST', token: tok, body: body || {} });
+    });
+  };
+
   window.NS_AUTH = A;
 })();

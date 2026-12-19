@@ -466,7 +466,9 @@
   var TAB = {
     skills: '<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M8.5 9l1.8 1.8L13.6 7.4M8.5 14.5h7M8.5 17.5h4.5"/>',
     terms: '<rect x="3" y="6.5" width="11" height="13" rx="2.4"/><path d="M14 6.5l6 1.6a1.5 1.5 0 011 1.9l-2.4 8.6a1.5 1.5 0 01-1.9 1L14 19"/><path d="M6.4 11h4.4M6.4 14.4h3"/>',
-    record: '<path d="M4.5 20V10M10 20V4.5M15.5 20v-7M21 20H3"/>'
+    record: '<path d="M4.5 20V10M10 20V4.5M15.5 20v-7M21 20H3"/>',
+    community: '<path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H12l-4.1 3.3c-.5.4-1.2.1-1.2-.6V16h-.2A2.5 2.5 0 014 13.5z"/><path d="M8.5 9.3h7M8.5 12.4h4.5"/>',
+    feedback: '<path d="M5 4.5h14A1.5 1.5 0 0120.5 6v10.5A1.5 1.5 0 0119 18H9.6L5 21.2V18A1.5 1.5 0 013.5 16.5V6A1.5 1.5 0 015 4.5z"/><path d="M8 9h8M8 12.4h5"/>'
   };
   function tabIcon(name) {
     return '<svg class="tab-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (TAB[name] || TAB.skills) + '</svg>';
