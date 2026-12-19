@@ -1326,12 +1326,32 @@
       return true;
     }
     if (act === 'pill-live-use') {
-      var lq = t.getAttribute('data-q') || '';
+      var lq = (t.getAttribute('data-q') || '').trim();
       st.pill.q = lq; st.pill.limit = PILL_PAGE;
+      var note = '';
+      var tries = [lq];
+      var core = lq.replace(/\(.*?\)/g, '')
+        .replace(/\d+(\.\d+)?\s*(mg|mcg|밀리그램|밀리그람|마이크로그램|마이크로그람|그램|그람|%|ml)/gi, '')
+        .replace(/(서방정|필름코팅정|구강붕해정|츄어블정|정|캡슐|시럽|현탁액|산|과립)$/, '').replace(/\s+/g, ' ').trim();
+      if (core && tries.indexOf(core) === -1) tries.push(core);
+      var fw = core.split(/[-\s·()\/]/)[0];
+      if (fw && fw.length >= 2 && tries.indexOf(fw) === -1) tries.push(fw);
+      if (core.length >= 4 && tries.indexOf(core.slice(0, 4)) === -1) tries.push(core.slice(0, 4));
+      if (core.length >= 3 && tries.indexOf(core.slice(0, 3)) === -1) tries.push(core.slice(0, 3));
+      for (var ti = 0; ti < tries.length; ti++) {
+        var cq = tries[ti];
+        if (!cq) continue;
+        st.pill.q = cq;
+        if (filteredPills().length > 0) {
+          if (ti > 0) note = "내장 DB에 '" + lq + "'이(가) 없어 '" + cq + "' 관련 약으로 찾았어요";
+          break;
+        }
+      }
       st.pill.live = { q: '', status: '', data: null, error: '' };
-      var qi = document.getElementById('pill-q'); if (qi) qi.value = lq;
+      var qi = document.getElementById('pill-q'); if (qi) qi.value = st.pill.q;
       updatePillListDOM();
-      schedulePillLiveSearch(lq);
+      if (note && window.NS_FOOTER && NS_FOOTER.showToast) NS_FOOTER.showToast(note);
+      schedulePillLiveSearch(st.pill.q);
       return true;
     }
     if (act === 'pill-ai') {
