@@ -20,7 +20,8 @@
   function profCheck(text) { return PROF ? PROF.check(text) : { ok: true, blocked: false }; }
   var AUTH = window.NS_AUTH || null;
   var SCHOOLS = Array.isArray(window.NS_SCHOOLS) ? window.NS_SCHOOLS : [];
-  var DEFAULT_TARGETS = { clinical: 1000, volunteer: 40, coreSkillPass: 80 };
+  var NURSING_CLINICAL_HOURS = 1080; /* 전국 간호학과 임상실습 이수시간 공통 고정 */
+  var DEFAULT_TARGETS = { clinical: NURSING_CLINICAL_HOURS, volunteer: 40, coreSkillPass: 80 };
   var CLINICAL_AREAS = ['성인', '여성', '아동', '정신', '지역사회', '간호관리', '노인', '기본'];
   var LPN_KINDS = [['theory', '이론'], ['hospital', '병원급 실습'], ['practice', '일반 실습']];
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -39,7 +40,7 @@
   function schoolDefaults() {
     var s = schoolObj();
     return {
-      clinical: (s && typeof s.clinicalHours === 'number') ? s.clinicalHours : DEFAULT_TARGETS.clinical,
+      clinical: NURSING_CLINICAL_HOURS,
       volunteer: (s && typeof s.volunteerHours === 'number') ? s.volunteerHours : DEFAULT_TARGETS.volunteer,
       coreSkillPass: parseCoreRule(s && s.coreSkillRule) || DEFAULT_TARGETS.coreSkillPass,
       school: s
@@ -48,8 +49,8 @@
   function readCriteria() {
     var c = store.get('nursing.criteria', null);
     if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
+    if (c.cleared) return null; /* 되돌리기(서버 동기화용 tombstone) */
     var out = {};
-    if (typeof c.clinicalTarget === 'number' && c.clinicalTarget > 0) out.clinicalTarget = c.clinicalTarget;
     if (typeof c.volunteerTarget === 'number' && c.volunteerTarget > 0) out.volunteerTarget = c.volunteerTarget;
     if (typeof c.coreSkillPass === 'number' && c.coreSkillPass > 0) out.coreSkillPass = c.coreSkillPass;
     if (!Object.keys(out).length) return null;
@@ -58,14 +59,23 @@
   }
   function effectiveTargets() {
     var d = schoolDefaults(); var c = readCriteria() || {};
-    var custom = (typeof c.clinicalTarget === 'number' || typeof c.volunteerTarget === 'number' || typeof c.coreSkillPass === 'number');
+    var custom = (typeof c.volunteerTarget === 'number' || typeof c.coreSkillPass === 'number');
     return {
-      clinical: typeof c.clinicalTarget === 'number' ? c.clinicalTarget : d.clinical,
+      clinical: NURSING_CLINICAL_HOURS,
       volunteer: typeof c.volunteerTarget === 'number' ? c.volunteerTarget : d.volunteer,
       coreSkillPass: typeof c.coreSkillPass === 'number' ? c.coreSkillPass : d.coreSkillPass,
       source: custom ? 'custom' : (d.school ? 'school' : 'default'),
       school: d.school
     };
+  }
+  /* 임상실습 목표는 1,080시간 고정 — 예전에 직접 입력했던 clinicalTarget 흔적을 정리 */
+  function dropLegacyCriteriaClinical() {
+    var raw = store.get('nursing.criteria', null);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.cleared || !('clinicalTarget' in raw)) return;
+    var next = Object.assign({}, raw); delete next.clinicalTarget;
+    if (typeof next.volunteerTarget !== 'number' && typeof next.coreSkillPass !== 'number') { store.set('nursing.criteria', { cleared: true, updatedAt: Date.now() }); return; }
+    next.updatedAt = Date.now();
+    store.set('nursing.criteria', next);
   }
   function syncNursingTargets() {
     if (!AUTH || !AUTH.isAuthed || !AUTH.isAuthed()) return;
@@ -100,6 +110,88 @@
   function sortedEntries(key) {
     return readEntries(key).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || ((b.at || 0) - (a.at || 0)); });
   }
+
+  /* ───────── 군돌이(전역일 계산기) 스타일 실시간 이수시간 카운터 — ns.nursing.pace ───────── */
+  var PACE_PCT_DECIMALS = 4;
+  function validYmd(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
+  function ymdToMs(v, addDays) {
+    var p = String(v).split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]).getTime() + (addDays || 0) * 86400000;
+  }
+  function readPace() {
+    var p = store.get('nursing.pace', null);
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+    if (p.cleared) return null; /* 설정 지우기(서버 동기화용 tombstone) */
+    var prior = parseFloat(p.prior); if (!isFinite(prior) || prior < 0) prior = 0; if (prior > NURSING_CLINICAL_HOURS) prior = NURSING_CLINICAL_HOURS;
+    var out = {
+      start: validYmd(p.start) ? p.start : '',
+      end: validYmd(p.end) ? p.end : '',
+      prior: Math.round(prior * 100) / 100,
+      includeEntries: !!p.includeEntries,
+      mode: p.mode === 'manual' ? 'manual' : 'auto',
+      updatedAt: +p.updatedAt || 0
+    };
+    out.configured = !!(out.start && out.end && ymdToMs(out.end, 1) > ymdToMs(out.start, 0));
+    return out;
+  }
+  function clinicalEntriesHoursRaw() {
+    var n = 0; readEntries('nursing.clinical').forEach(function (e) { n += parseFloat(e.hours) || 0; });
+    return Math.round(n * 100) / 100;
+  }
+  function fmtNumDec(n, d) {
+    return (Math.max(0, +n || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtTrimNum(n) {
+    var v = Math.round((+n || 0) * 100) / 100;
+    return (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(v)) + 'h';
+  }
+  function paceDday(endStr) {
+    var now = new Date();
+    var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return Math.round((ymdToMs(endStr, 0) - t0) / 86400000);
+  }
+  function paceDdayText(d) { return d > 0 ? ('D-' + d) : (d === 0 ? 'D-DAY' : ('D+' + (-d))); }
+  function paceCompute(now) {
+    now = (typeof now === 'number') ? now : Date.now();
+    var target = NURSING_CLINICAL_HOURS;
+    var pace = readPace();
+    var entriesSum = clinicalEntriesHoursRaw();
+    if (!pace) {
+      return { configured: false, mode: 'auto', target: target, prior: 0, includeEntries: false, entriesSum: entriesSum, entriesUsed: 0,
+        start: '', end: '', elapsed: 0, auto: 0, earned: 0, remain: target, pct: 0, pctText: (0).toFixed(PACE_PCT_DECIMALS), days: null, ddayText: '–' };
+    }
+    var entriesUsed = pace.includeEntries ? entriesSum : 0;
+    var base = Math.min(target, pace.prior + entriesUsed);
+    var remaining = Math.max(0, target - base);
+    var startMs = pace.configured ? ymdToMs(pace.start, 0) : 0;
+    var endMs = pace.configured ? ymdToMs(pace.end, 1) : 0;
+    var span = Math.max(1, endMs - startMs);
+    var elapsed = pace.configured ? Math.min(1, Math.max(0, (now - startMs) / span)) : 0;
+    var auto = remaining * elapsed;
+    var earned = Math.min(target, base + auto);
+    var pct = target > 0 ? earned / target * 100 : 0;
+    if (pct > 100) pct = 100;
+    var remain = Math.max(0, target - earned);
+    var days = pace.configured ? paceDday(pace.end) : null;
+    return { configured: pace.configured, mode: pace.mode, target: target, prior: pace.prior, includeEntries: pace.includeEntries,
+      entriesSum: entriesSum, entriesUsed: entriesUsed, start: pace.start, end: pace.end, elapsed: elapsed, auto: auto, earned: earned, remain: remain,
+      pct: pct, pctText: pct.toFixed(PACE_PCT_DECIMALS), days: days, ddayText: days == null ? '–' : paceDdayText(days) };
+  }
+  function paceEarnedSub(m) {
+    if (!m.configured) return '설정 전';
+    var parts = ['자동 누적 ' + fmtNumDec(m.auto, 2) + 'h'];
+    if (m.prior > 0) parts.push('기이수 ' + fmtTrimNum(m.prior));
+    if (m.entriesUsed > 0) parts.push('기록 ' + fmtTrimNum(m.entriesUsed));
+    return parts.join(' · ');
+  }
+  function paceDateLabel(v) { return validYmd(v) ? String(v).replace(/-/g, '.') : '—'; }
+  function paceHeroSub(m) {
+    if (!m.configured) return '실습 시작일과 종료일을 설정하면 지금부터 1초마다 실시간으로 올라가요.';
+    var tail = m.elapsed >= 1 ? ' · 실습 기간 종료' : (Date.now() < ymdToMs(m.start, 0) ? ' · 시작일 전' : '');
+    return '실습 기간 ' + paceDateLabel(m.start) + ' ~ ' + paceDateLabel(m.end) + ' · 전국 공통 목표 1,080시간' + tail;
+  }
+  function paceEarnedText(m) { return fmtNumDec(m.earned, PACE_PCT_DECIMALS) + 'h'; }
+  function paceRemainText(m) { return fmtNumDec(m.remain, 2) + 'h'; }
 
   /* ───────── v1.0.0 멀티 디바이스 감지 (phone | fold | tablet | desktop) ───────── */
   // 600px 미만: 스마트폰 / 600~839px: 아이폰 듀오·폴더블 펼침·듀얼스크린 / 840~1199px: 태블릿 / 1200px 이상: PC
@@ -230,6 +322,8 @@
     accountModal: null,
     hoursMsg: '',
     hoursErr: '',
+    hoursFoldOpen: false,
+    paceSetOpen: false,
     grade: (function () { try { var mg = store.get('nursing.myGrade', ''); return /^[1-4]$/.test(String(mg)) ? String(mg) : 'all'; } catch (e) { return 'all'; } })(),
     gradeTab: '1',
     tutStep: 0,
@@ -589,6 +683,7 @@
     if (r.view === 'skill' && r.mode === 'sim' && ui.simTab === 'lab') { try { initGfxStep(); } catch (e) {} }
     if (r.view === 'osce' && osce && osce.stage === 'sim') { try { initGfxStep(); } catch (e) {} }
     syncOsceTicker();
+    syncPaceTicker();
     if (changed) window.scrollTo(0, 0);
   }
 
@@ -2388,6 +2483,81 @@
     return Object.keys(w).filter(function (k) { return w[k].s === s; }).length;
   }
   /* ───────── v1.0.0 ⑥ 간호학과 이수시간 · 졸업기준 · 봉사시간 트래커 (#/hours) ───────── */
+  function paceSegHTML(mode) {
+    return '<div class="pace-seg" role="tablist" aria-label="이수시간 입력 방식">' +
+      '<button type="button" class="pace-seg-btn' + (mode === 'auto' ? ' on' : '') + '" role="tab" aria-selected="' + (mode === 'auto') + '" data-act="hours-pace-mode" data-mode="auto" id="pace-mode-auto">⏱ 실시간 자동</button>' +
+      '<button type="button" class="pace-seg-btn' + (mode === 'manual' ? ' on' : '') + '" role="tab" aria-selected="' + (mode === 'manual') + '" data-act="hours-pace-mode" data-mode="manual" id="pace-mode-manual">📝 수동 기록</button>' +
+    '</div>';
+  }
+  function paceSettingsHTML(pace, m) {
+    var st = pace ? pace.start : '';
+    var en = pace ? pace.end : '';
+    var prior = pace ? pace.prior : 0;
+    var inc = pace ? pace.includeEntries : false;
+    return '<details class="pace-set" id="pace-set"' + ((!pace || !pace.configured || ui.paceSetOpen) ? ' open' : '') + '>' +
+      '<summary class="pace-set-sum">⚙️ 실습 기간 · 기이수 시간 설정</summary>' +
+      '<div class="pace-form">' +
+        '<div class="pace-grid">' +
+          '<label class="gate-field"><span>실습 시작일</span><input id="pace-start" type="date" value="' + esc(st) + '" aria-label="실습 시작일"></label>' +
+          '<label class="gate-field"><span>실습 종료일</span><input id="pace-end" type="date" value="' + esc(en) + '" aria-label="실습 종료일"></label>' +
+          '<label class="gate-field"><span>기이수 시간 (h)</span><input id="pace-prior" type="number" inputmode="decimal" min="0" max="1080" step="0.1" placeholder="예: 0" value="' + esc(prior ? String(prior) : '') + '" aria-label="기이수 시간"></label>' +
+        '</div>' +
+        '<p class="pace-fixed-target" id="pace-target-note"><span>목표 총 시간</span><b>1,080시간</b><small>전국 간호학과 공통 고정</small></p>' +
+        '<label class="pace-check"><input id="pace-entries" type="checkbox"' + (inc ? ' checked' : '') + '><span>날짜별 임상실습 기록도 함께 합산 <b id="pace-entries-sum">' + esc(fmtHours(m.entriesSum)) + '</b></span></label>' +
+        '<p class="small muted pace-help">기이수 시간은 실습 기간 전에 이미 채운 시간(예: 이전 학기 실습)이에요. 기간 안의 남은 시간이 현재 시각에 맞춰 1초마다 자동으로 쌓여요.</p>' +
+        '<div class="pace-actions">' +
+          '<button type="button" class="btn primary block sm" data-act="hours-pace-save" id="hours-pace-save">' + (pace && pace.configured ? '설정 저장' : '설정하고 실시간 시작') + '</button>' +
+          (pace && pace.configured ? '<button type="button" class="btn sm ghost" data-act="hours-pace-reset" id="hours-pace-reset">설정 지우기</button>' : '') +
+        '</div>' +
+      '</div>' +
+    '</details>';
+  }
+  function hoursPaceHTML() {
+    var pace = readPace();
+    var m = paceCompute();
+    var mode = pace ? pace.mode : 'auto';
+    var stats = '<div class="pace-stats">' +
+      '<div class="pace-stat"><span class="k">누적 이수 시간</span><b id="pace-earned">' + esc(paceEarnedText(m)) + '</b><small id="pace-earned-sub">' + esc(paceEarnedSub(m)) + '</small></div>' +
+      '<div class="pace-stat"><span class="k">남은 시간</span><b id="pace-remain">' + esc(paceRemainText(m)) + '</b><small id="pace-remain-sub">1,080시간까지</small></div>' +
+      '<div class="pace-stat"><span class="k">실습 완료 D-Day</span><b id="pace-dday">' + esc(m.configured ? m.ddayText : '–') + '</b><small id="pace-dday-sub">' + esc(m.configured ? (paceDateLabel(m.end) + ' 완료') : '종료일 설정 전') + '</small></div>' +
+    '</div>';
+    var hero = '<div class="pace-hero" id="pace-hero">' +
+      '<div class="pace-pct-row"><span class="pace-pct" id="pace-pct">' + esc(m.pctText) + '</span><span class="pace-pct-sign">%</span></div>' +
+      '<p class="pace-sub" id="pace-sub">' + esc(paceHeroSub(m)) + '</p>' +
+      '<div class="pace-bar" id="pace-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (Math.round(m.pct * 100) / 100) + '" aria-label="임상실습 이수 진행률"><i id="pace-bar-fill" style="width:' + m.pct.toFixed(4) + '%"></i></div>' +
+      stats +
+    '</div>';
+    var manualNote = '<div class="pace-manual-note" id="pace-manual-note"><b>수동 기록 모드</b><p>아래 <b>날짜별 직접 기록</b>에서 임상실습·봉사시간을 직접 추가하면 합산돼요. 실시간 자동 카운터로 돌아가려면 <b>실시간 자동</b>을 누르세요.</p></div>';
+    return '<section class="card pace-card" id="hours-pace-card" data-mode="' + mode + '">' +
+      '<div class="pace-head">' +
+        '<div class="pace-head-t"><p class="pace-kicker">⏱ 실시간 이수시간 카운터</p><h3>임상실습 진행률</h3></div>' +
+        paceSegHTML(mode) +
+      '</div>' +
+      (mode === 'manual' ? manualNote : (hero + paceSettingsHTML(pace, m))) +
+    '</section>';
+  }
+  function paceDomSet(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
+  function updatePaceDom() {
+    if (!document.getElementById('hours-pace-card')) { stopPaceTicker(); return; }
+    var m = paceCompute();
+    if (!m.configured || m.mode === 'manual') return;
+    paceDomSet('pace-pct', m.pctText);
+    var fill = document.getElementById('pace-bar-fill'); if (fill) fill.style.width = m.pct.toFixed(4) + '%';
+    var bar = document.getElementById('pace-bar'); if (bar) bar.setAttribute('aria-valuenow', String(Math.round(m.pct * 100) / 100));
+    paceDomSet('pace-earned', paceEarnedText(m));
+    paceDomSet('pace-earned-sub', paceEarnedSub(m));
+    paceDomSet('pace-remain', paceRemainText(m));
+    paceDomSet('pace-dday', m.ddayText);
+  }
+  var paceTimerId = null;
+  function stopPaceTicker() { if (paceTimerId) { clearInterval(paceTimerId); paceTimerId = null; } }
+  function syncPaceTicker() {
+    var on = route().view === 'hours';
+    if (on) { var m = paceCompute(); on = m.configured && m.mode === 'auto'; }
+    if (!on) { stopPaceTicker(); return; }
+    updatePaceDom();
+    if (!paceTimerId) paceTimerId = setInterval(updatePaceDom, 1000);
+  }
   function hoursSchoolHTML() {
     var p = currentProfile();
     var s = schoolObj();
@@ -2397,7 +2567,7 @@
     var crit = readCriteria();
     var srcLabel = t.source === 'custom' ? '직접 설정 기준' : (t.source === 'school' ? '학교 기준 적용' : '전국 공통 기준');
     var who = s ? s.name : (p.school_id === 'other' ? (p.school_name || '기타 (직접 입력)') : '학교 미선택');
-    var tgtLine = '임상실습 ' + fmtHours(t.clinical) + ' · 봉사 ' + fmtHours(t.volunteer) + ' · 핵심술기 ' + t.coreSkillPass + '점';
+    var tgtLine = '임상실습 ' + NURSING_CLINICAL_HOURS + 'h (전국 공통) · 봉사 ' + fmtHours(t.volunteer) + ' · 핵심술기 ' + t.coreSkillPass + '점';
     return '<section class="card hours-card" id="hours-school-card">' +
       '<div class="hd"><h3>🏫 우리 학교 기준</h3><span class="tag ' + (t.source === 'custom' ? 'warn' : 'key') + '" id="hours-target-source">' + srcLabel + '</span></div>' +
       '<p class="hours-status" id="hours-status"><b id="hours-school-name">' + esc(who) + '</b><span class="hours-status-t" id="hours-school-note">' + esc(tgtLine) + '</span></p>' +
@@ -2410,9 +2580,9 @@
       ((!s || crit) ? '<details class="hours-criteria" id="hours-criteria"' + (crit ? ' open' : '') + '>' +
         '<summary class="hours-crit-sum">' + (s && crit ? '내 목표 기준 직접 입력 (적용 중)' : '학교가 목록에 없어요 (직접 입력)') + '</summary>' +
         '<div class="hours-crit-body">' +
-        '<p class="small muted">학교별 기준과 다르게 설정하고 싶다면 아래 목표를 직접 적어 저장하세요.</p>' +
-        '<div class="criteria-grid">' +
-          '<label class="gate-field"><span>임상실습 목표 (시간)</span><input id="crit-clinical" type="number" inputmode="decimal" min="1" max="5000" step="1" value="' + esc(t.clinical) + '"></label>' +
+        '<p class="small muted">임상실습 이수시간은 전국 간호학과 공통 <b>1,080시간 고정</b>이에요. 봉사시간 목표와 핵심술기 합격 기준만 학교별 공식 기준과 다르게 직접 설정할 수 있어요.</p>' +
+        '<div class="criteria-fixed" id="crit-clinical-fixed"><span>임상실습 목표</span><b>1,080시간</b><small>전국 공통 고정</small></div>' +
+        '<div class="criteria-grid criteria-grid-2">' +
           '<label class="gate-field"><span>봉사시간 목표 (시간)</span><input id="crit-volunteer" type="number" inputmode="decimal" min="1" max="2000" step="1" value="' + esc(t.volunteer) + '"></label>' +
           '<label class="gate-field"><span>핵심술기 합격 기준 (점)</span><input id="crit-core" type="number" inputmode="numeric" min="1" max="100" step="1" value="' + esc(t.coreSkillPass) + '"></label>' +
         '</div>' +
@@ -2492,15 +2662,26 @@
 
   function hoursViewHTML() {
     syncNursingTargets();
+    var pace = readPace();
+    var mode = pace ? pace.mode : 'auto';
+    var foldOpen = (mode === 'manual') || !!ui.hoursFoldOpen;
+    var cTotal = sumHours(readEntries('nursing.clinical'));
+    var vTotal = sumHours(readEntries('nursing.volunteer'));
     return topNavHTML('skills') +
       '<div class="page hours-page" id="hours-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>간호학과 이수시간 · 졸업기준</h2><span class="top-space"></span></header>' +
         (ui.hoursErr ? '<p class="track-msg err" id="hours-err" role="alert">' + esc(ui.hoursErr) + '</p>' : '') +
         (ui.hoursMsg ? '<p class="track-msg ok" id="hours-msg" role="status">' + esc(ui.hoursMsg) + '</p>' : '') +
+        hoursPaceHTML() +
         hoursSchoolHTML() +
-        clinicalTrackerHTML() +
-        volunteerTrackerHTML() +
-        '<p class="small muted hours-foot">모든 기록과 목표 기준은 이 기기(localStorage)에 저장되고 로그인한 계정의 학습 데이터(profiles.study_data)로 자동 동기화됩니다.</p>' +
+        '<details class="card hours-fold" id="hours-manual-fold"' + (foldOpen ? ' open' : '') + '>' +
+          '<summary class="hours-fold-sum"><span>📝 날짜별 직접 기록 · 보충 실습 · 봉사시간</span><span class="hours-fold-cnt" id="hours-fold-cnt">임상 ' + esc(fmtHours(cTotal)) + ' · 봉사 ' + esc(fmtHours(vTotal)) + '</span></summary>' +
+          '<div class="hours-fold-body">' +
+            clinicalTrackerHTML() +
+            volunteerTrackerHTML() +
+          '</div>' +
+        '</details>' +
+        '<p class="small muted hours-foot">실습 기간·기이수 시간과 모든 기록은 이 기기(localStorage)에 저장되고 로그인한 계정의 학습 데이터(profiles.study_data)로 자동 동기화됩니다. 임상실습 이수시간 목표는 전국 간호학과 공통 1,080시간 고정입니다.</p>' +
       '</div>';
   }
 
@@ -2531,6 +2712,7 @@
   }
   function syncDerivedStudy() {
     try { syncLpnDerived(); } catch (e) {}
+    try { dropLegacyCriteriaClinical(); } catch (e) {}
     try { syncNursingTargets(); } catch (e) {}
   }
   function lpnStats() {
@@ -3541,22 +3723,29 @@
 
   function wristbandSVG(c) {
     var p = c.patient;
+    /* 바코드는 팔찌 오른쪽 위(이름·등록번호 줄과 같은 높이)에 작게 배치하고,
+       알레르기 배지(하단 전체 폭)와 겹치지 않으며 팔찌 테두리 안에만 들어가게 함 */
     var bars = '';
-    for (var i = 0; i < 34; i++) {
-      var w = (i % 4 === 0 ? 3 : i % 3 === 0 ? 2 : 1.2);
-      var x = 238 + i * 2.4;
-      bars += '<rect x="' + x.toFixed(1) + '" y="76" width="' + w + '" height="26" fill="#1E3A40"></rect>';
+    var alTxt = (p.allergy !== '없음' ? '⚠ 알레르기: ' + p.allergy : '알레르기: 없음');
+    if (alTxt.length > 30) alTxt = alTxt.slice(0, 29) + '…';
+    var bx0 = 250, by0 = 40, bh = 22;
+    for (var i = 0; i < 28; i++) {
+      var w = (i % 4 === 0 ? 2.6 : i % 3 === 0 ? 1.8 : 1.1);
+      var x = bx0 + i * 2.25;
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + by0 + '" width="' + w + '" height="' + bh + '" fill="#1E3A40"></rect>';
     }
     return '<svg viewBox="0 0 360 130" class="osce-wrist-svg" role="img" aria-label="환자 팔찌 ' + esc(p.name) + ' ' + esc(p.regNo) + '">' +
       '<rect width="360" height="130" rx="18" fill="#EDF8F5"></rect>' +
       '<path d="M24 28 Q180 6 336 28 L336 110 Q180 132 24 110 Z" fill="#FFFFFF" stroke="#BFD7D2" stroke-width="2"></path>' +
       '<circle cx="48" cy="50" r="10" fill="none" stroke="#0E9384" stroke-width="3"></circle><circle cx="48" cy="50" r="4" fill="#0E9384"></circle>' +
       '<text x="68" y="44" font-size="17" font-weight="900" fill="#123B3A">' + esc(p.name) + '</text>' +
-      '<text x="68" y="64" font-size="11" font-weight="700" fill="#4D6C67">' + (p.sex === 'F' ? '여' : '남') + ' · ' + p.age + '세 · ' + esc(p.room) + '</text>' +
-      '<text x="68" y="84" font-size="11.5" font-weight="800" fill="#0B7A6E">등록번호 ' + esc(p.regNo) + '</text>' +
-      '<rect x="30" y="96" width="300" height="18" rx="6" fill="' + (p.allergy !== '없음' ? '#FFE1E7' : '#E6F3EF') + '"></rect>' +
-      '<text x="180" y="109" text-anchor="middle" font-size="10" font-weight="800" fill="' + (p.allergy !== '없음' ? '#B03048' : '#2C6A5F') + '">' + (p.allergy !== '없음' ? '⚠ 알레르기: ' + esc(p.allergy) : '알레르기: 없음') + '</text>' +
-      bars + '</svg>';
+      '<text x="68" y="63" font-size="10.5" font-weight="700" fill="#4D6C67">' + (p.sex === 'F' ? '여' : '남') + ' · ' + p.age + '세 · ' + esc(p.room) + '</text>' +
+      '<text x="68" y="81" font-size="11" font-weight="800" fill="#0B7A6E">등록번호 ' + esc(p.regNo) + '</text>' +
+      '<rect x="240" y="31" width="86" height="40" rx="5" fill="#FFFFFF" stroke="#CFE3DF" stroke-width="1"></rect>' +
+      '<g class="wb-bars">' + bars + '</g>' +
+      '<rect class="wb-badge" x="30" y="93" width="300" height="20" rx="7" fill="' + (p.allergy !== '없음' ? '#FFE1E7' : '#E6F3EF') + '"></rect>' +
+      '<text class="wb-allergy-t" x="180" y="107" text-anchor="middle" font-size="10" font-weight="800" fill="' + (p.allergy !== '없음' ? '#B03048' : '#2C6A5F') + '">' + esc(alTxt) + '</text>' +
+      '</svg>';
   }
   function osceChartModalHTML() {
     if (!osce || !osce.case || !osce.chartOpen) return '';
@@ -3588,7 +3777,10 @@
     var c = osce.case, p = c.patient, v = c.vitals, bm = condBadgeMeta(c.cond), sk = BY_ID[c.skill];
     var bubble = '<div class="osce-patient-say">' + ART.patientAvatar() +
       '<div class="say-bubble"><b>' + esc(p.name) + ' · ' + p.age + '세' + (p.allergy !== '없음' ? ' · <span class="osce-allergy">⚠ ' + esc(p.allergy) + '</span>' : '') + '</b><span>' + esc(c.complaint) + '</span></div></div>';
-    return '<div class="focus-shell osce-shell"><div class="page osce-page osce-brief-page">' +
+    /* v9.0 — 브리핑 화면을 [스크롤 본문] + [하단 고정 푸터] 2단 flex로 분리해
+       폴더블 가로(짧은 높이)에서도 '환자 팔찌·EMR 차트' 카드·안내 멘트가 '실습 시작' 버튼에 가려지지 않게 함 */
+    return '<div class="focus-shell osce-shell osce-brief-shell" id="osce-brief-shell">' +
+      '<div class="page osce-page osce-brief-page" id="osce-brief-scroll">' +
       osceTopbarHTML('실전 모의시험', (sk ? sk.name : ''), '<span class="osce-limit-pill">⏱ ' + osceLimitStr(osce.limitSec) + '</span>', 'osce-picker') +
       osceStepbarHTML(1) +
       '<section class="osce-brief-head">' +
@@ -3608,9 +3800,10 @@
         '<span class="osce-chart-tx"><b>환자 팔찌 · EMR 차트</b><span>' + esc(p.name) + ' · ' + esc(p.regNo) + ' · ' + (p.allergy !== '없음' ? '알레르기 ' + esc(p.allergy) : '알레르기 없음') + '</span></span>' +
         '<span class="osce-chart-go" aria-hidden="true">확대</span>' +
       '</button>' +
-      '<div class="osce-brief-note">처방 수치와 돌발 상황은 실습 중 <b>실제 정답·판독값</b>에 반영됩니다. 제한시간은 실습 시작과 동시에 흐릅니다.</div>' +
-      '<div class="osce-bottom-bar"><button class="btn primary block" id="osce-begin" data-act="osce-begin">이 환자 상태와 처방을 확인하고 실습 시작 →</button></div>' +
-      '</div></div>' + osceChartModalHTML();
+      '<div class="osce-brief-note" id="osce-brief-note">처방 수치와 돌발 상황은 실습 중 <b>실제 정답·판독값</b>에 반영됩니다. 제한시간은 실습 시작과 동시에 흐릅니다.</div>' +
+      '</div>' +
+      '<div class="osce-bottom-bar" id="osce-brief-footer"><button class="btn primary block" id="osce-begin" data-act="osce-begin">이 환자 상태와 처방을 확인하고 실습 시작 →</button></div>' +
+      '</div>' + osceChartModalHTML();
   }
 
   function osceReportHTML() {
@@ -4968,18 +5161,51 @@
       return;
     }
     if (act === 'hours-criteria-save') {
-      var c1 = parseFloat((document.getElementById('crit-clinical') || {}).value);
       var c2 = parseFloat((document.getElementById('crit-volunteer') || {}).value);
       var c3 = parseInt((document.getElementById('crit-core') || {}).value, 10);
       ui.hoursMsg = '';
-      if (!(c1 > 0) || !(c2 > 0) || !(c3 > 0 && c3 <= 100)) { ui.hoursErr = '목표는 1 이상 숫자로 입력해 주세요. (핵심술기 기준은 1~100점)'; rerender(); window.scrollTo(0, 0); return; }
+      if (!(c2 > 0) || !(c3 > 0 && c3 <= 100)) { ui.hoursErr = '목표는 1 이상 숫자로 입력해 주세요. (핵심술기 기준은 1~100점)'; rerender(); window.scrollTo(0, 0); return; }
       ui.hoursErr = '';
-      store.set('nursing.criteria', { clinicalTarget: Math.round(c1 * 10) / 10, volunteerTarget: Math.round(c2 * 10) / 10, coreSkillPass: c3, updatedAt: Date.now() });
-      syncNursingTargets(); if (AUTH) AUTH.scheduleSync(); ui.hoursMsg = '내 목표 기준을 저장했어요.'; rerender(); return;
+      store.set('nursing.criteria', { volunteerTarget: Math.round(c2 * 10) / 10, coreSkillPass: c3, updatedAt: Date.now() });
+      syncNursingTargets(); if (AUTH) AUTH.scheduleSync(); ui.hoursMsg = '내 목표 기준을 저장했어요. (임상실습 목표는 1,080시간 고정)'; rerender(); window.scrollTo(0, 0); return;
     }
     if (act === 'hours-criteria-reset') {
-      store.del('nursing.criteria'); syncNursingTargets(); if (AUTH) AUTH.scheduleSync();
+      store.set('nursing.criteria', { cleared: true, updatedAt: Date.now() }); syncNursingTargets(); if (AUTH) AUTH.scheduleSync();
       ui.hoursErr = ''; ui.hoursMsg = '학교 · 공통 기준으로 되돌렸어요.'; rerender(); return;
+    }
+    if (act === 'hours-pace-mode') {
+      var pmode = t.getAttribute('data-mode') === 'manual' ? 'manual' : 'auto';
+      var curPace = store.get('nursing.pace', null);
+      var nextPace = (curPace && typeof curPace === 'object' && !Array.isArray(curPace) && !curPace.cleared) ? Object.assign({}, curPace) : {};
+      nextPace.mode = pmode; nextPace.updatedAt = Date.now();
+      store.set('nursing.pace', nextPace);
+      if (pmode === 'manual') ui.hoursFoldOpen = true;
+      ui.hoursErr = ''; ui.hoursMsg = pmode === 'manual' ? '수동 기록 모드로 바꿨어요.' : '실시간 자동 모드로 바꿨어요.';
+      rerender(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'hours-pace-save') {
+      var ps = ((document.getElementById('pace-start') || {}).value || '').trim();
+      var pe = ((document.getElementById('pace-end') || {}).value || '').trim();
+      var ppRaw = ((document.getElementById('pace-prior') || {}).value || '').trim();
+      var pp = ppRaw === '' ? 0 : parseFloat(ppRaw);
+      var pinc = !!(document.getElementById('pace-entries') || {}).checked;
+      ui.hoursMsg = ''; ui.hoursErr = '';
+      if (!validYmd(ps) || !validYmd(pe)) { ui.hoursErr = '실습 시작일과 종료일을 모두 선택해 주세요.'; rerender(); window.scrollTo(0, 0); return; }
+      if (ymdToMs(pe, 1) <= ymdToMs(ps, 0)) { ui.hoursErr = '실습 종료일은 시작일과 같거나 이후여야 해요.'; rerender(); window.scrollTo(0, 0); return; }
+      if (!isFinite(pp) || pp < 0 || pp > NURSING_CLINICAL_HOURS) { ui.hoursErr = '기이수 시간은 0~1,080시간 사이로 입력해 주세요.'; rerender(); window.scrollTo(0, 0); return; }
+      var prevPace = store.get('nursing.pace', null);
+      var prevMode = (prevPace && prevPace.mode === 'manual') ? 'manual' : 'auto';
+      store.set('nursing.pace', { start: ps, end: pe, prior: Math.round(pp * 100) / 100, includeEntries: pinc, mode: prevMode, updatedAt: Date.now() });
+      if (AUTH) AUTH.scheduleSync();
+      ui.hoursMsg = '실습 기간과 기이수 시간을 저장했어요. 지금부터 실시간으로 올라가요.';
+      rerender(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'hours-pace-reset') {
+      var rp = store.get('nursing.pace', null);
+      var rmode = (rp && rp.mode === 'manual') ? 'manual' : 'auto';
+      if (rmode === 'manual') store.set('nursing.pace', { mode: 'manual', updatedAt: Date.now() }); else store.set('nursing.pace', { cleared: true, mode: 'auto', updatedAt: Date.now() });
+      if (AUTH) AUTH.scheduleSync();
+      ui.hoursErr = ''; ui.hoursMsg = '실시간 카운터 설정을 지웠어요.'; rerender(); window.scrollTo(0, 0); return;
     }
     if (act === 'hours-add-clinical') {
       var cd = ((document.getElementById('clinical-date') || {}).value || '').trim();
@@ -5770,6 +5996,12 @@
     }
   });
 
+  document.addEventListener('toggle', function (e) {
+    var tt = e.target;
+    if (tt && tt.id === 'hours-manual-fold') ui.hoursFoldOpen = !!tt.open;
+    if (tt && tt.id === 'pace-set') ui.paceSetOpen = !!tt.open;
+  }, true);
+
   window.addEventListener('hashchange', function () {
     ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {}
     var newHash = location.hash || '#/';
@@ -5914,9 +6146,16 @@
         volunteerTotal: sumHours(readEntries('nursing.volunteer')),
         targetsRaw: store.get('nursing.targets', null),
         schoolCount: SCHOOLS.length,
+        clinicalFixed: NURSING_CLINICAL_HOURS,
+        pace: paceCompute(), paceRaw: store.get('nursing.pace', null),
         err: ui.hoursErr || '', msg: ui.hoursMsg || ''
       };
     },
+    paceInfo: function () { return paceCompute(); },
+    wristbandTest: function (allergy, name) {
+      return wristbandSVG({ patient: { name: name || '홍길동', sex: 'F', age: 43, room: '응급실 9병동 28호', regNo: '20262981', allergy: allergy || '없음' } });
+    },
+    paceNowAt: function (ms) { return paceCompute(ms); },
     lpnInfo: function () {
       if (!LPN) return null;
       var counts = {}; Object.keys(LPN.bank).forEach(function (k) { counts[k] = LPN.bank[k].length; });

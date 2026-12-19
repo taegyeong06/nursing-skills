@@ -1007,7 +1007,7 @@ html[data-device="tablet"] .hyg-act, html[data-device="desktop"] .hyg-act { min-
 
 /* 모달 · 손위생 */
 .gfx-modal-wrap { position: fixed; inset: 0; z-index: 100; background: rgba(10, 25, 23, .5); display: flex; align-items: flex-end; justify-content: center; padding: 0; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-.gfx-modal { width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; background: var(--card); border-radius: 26px 26px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0, 0, 0, .2); }
+.gfx-modal { width: 100%; max-width: 480px; max-height: 90vh; max-height: calc(100dvh - 28px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--card); border-radius: 26px 26px 0 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0, 0, 0, .2); }
 .gm-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .gm-hd h3 { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
 .gm-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
@@ -1161,7 +1161,7 @@ html[data-device="tablet"] .hyg-act, html[data-device="desktop"] .hyg-act { min-
   .gfx-svg { max-height: 52vh; }
   .lab-step { padding: 16px 18px 18px; }
   .gfx-modal-wrap { align-items: center; padding: 20px; }
-  .gfx-modal { border-radius: 26px; padding: 20px 20px 18px; }
+  .gfx-modal { border-radius: 26px; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 40px); }
   .waste-bins { grid-template-columns: 1fr 1fr; gap: 12px; }
   .gfx-sliders { max-width: 520px; margin: 0 auto; width: 100%; }
   .report-hero { gap: 20px; }
@@ -3010,3 +3010,121 @@ html[data-theme="dark"] .wx-list li.wx-wrong { background: #3D1B20; color: #FF9A
 .home-head .home-brand .lead { white-space: normal; word-break: keep-all; }
 .home-head .home-tools { flex: 0 0 auto; max-width: none; gap: 6px; }
 .home-head .help-link { padding: 0 10px; font-size: 12px; }
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v9.0 — 군돌이(전역일 계산기) 스타일 실시간 이수시간 카운터 (#/hours)
+   · 임상실습 이수시간 목표는 전국 간호학과 공통 1,080시간 고정
+   · 토스 스타일 굵은 숫자 타이포 · 블루 진행 바 · 라이트/다크 대응
+   ═══════════════════════════════════════════════════════════════════ */
+.pace-card { padding: 18px 16px 16px; border-radius: 24px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+.pace-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.pace-head-t { min-width: 0; }
+.pace-kicker { margin: 0 0 2px; font-size: 11.5px; font-weight: 800; color: var(--accent-ink); letter-spacing: -.01em; }
+.pace-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -.03em; }
+.pace-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--fill); flex: 0 0 auto; }
+.pace-seg-btn { min-height: 36px; padding: 0 11px; border: 0; border-radius: 9px; background: transparent; color: var(--text-muted); font-size: 11.5px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.pace-seg-btn.on { background: var(--surface); color: var(--accent-ink); box-shadow: var(--shadow-sm); }
+html[data-theme="dark"] .pace-seg-btn.on { background: #2C313A; }
+.pace-seg-btn:active { transform: scale(.97); }
+
+.pace-hero { display: flex; flex-direction: column; gap: 8px; }
+.pace-pct-row { display: flex; align-items: baseline; justify-content: center; gap: 2px; margin-top: 4px; line-height: 1; }
+.pace-pct { font-size: clamp(44px, 13vw, 64px); font-weight: 900; color: var(--text); letter-spacing: -.055em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.pace-pct-sign { font-size: clamp(20px, 6vw, 28px); font-weight: 800; color: var(--accent); letter-spacing: -.02em; }
+.pace-sub { margin: 0; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted); line-height: 1.45; }
+.pace-bar { height: 14px; border-radius: 999px; background: var(--fill-2); overflow: hidden; margin: 6px 0 4px; box-shadow: inset 0 1px 2px rgba(25, 31, 40, .06); }
+.pace-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3182F6 0%, #1B64DA 100%); transition: width .9s linear; }
+html[data-theme="dark"] .pace-bar { background: #2A2F38; }
+html[data-theme="dark"] .pace-bar i { background: linear-gradient(90deg, #4E8DF5 0%, #7FB0FA 100%); }
+.pace-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.pace-stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; min-width: 0; }
+.pace-stat .k { display: block; font-size: 10.5px; font-weight: 800; color: var(--text-muted); letter-spacing: -.01em; white-space: nowrap; }
+.pace-stat b { display: block; margin-top: 3px; font-size: clamp(12.5px, 3.5vw, 16px); font-weight: 800; color: var(--text); letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pace-stat small { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 600; color: var(--text-muted); line-height: 1.3; word-break: keep-all; overflow: hidden; text-overflow: ellipsis; }
+
+.pace-set { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 4px; }
+.pace-set-sum { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 42px; font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
+.pace-set-sum::-webkit-details-marker { display: none; }
+.pace-set-sum::after { content: '▾'; font-size: 11px; color: var(--muted); transition: transform .15s ease; }
+.pace-set[open] .pace-set-sum::after { transform: rotate(180deg); }
+.pace-form { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+.pace-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.pace-grid .gate-field { min-width: 0; max-width: 100%; }
+.pace-grid .gate-field:last-child { grid-column: 1 / -1; }
+.pace-grid .gate-field input { display: block; width: 100%; min-width: 0; max-width: 100%; height: 44px; }
+.pace-fixed-target { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; font-weight: 800; }
+.pace-fixed-target b { font-size: 14px; font-weight: 900; }
+.pace-fixed-target small { margin-left: auto; font-size: 10.5px; font-weight: 700; opacity: .85; }
+.pace-check { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 2px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.pace-check input { width: 20px; height: 20px; accent-color: var(--accent); flex: 0 0 20px; }
+.pace-check b { color: var(--accent-ink); font-weight: 800; }
+.pace-help { margin: 0; line-height: 1.5; }
+.pace-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pace-actions .btn.primary { flex: 1 1 auto; }
+.pace-manual-note { padding: 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); }
+.pace-manual-note b { font-size: 13.5px; font-weight: 800; color: var(--text); }
+.pace-manual-note p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+
+/* 날짜별 직접 기록 · 보충 실습 · 봉사시간 접기/펼치기 */
+.card.hours-fold { padding: 0; border-radius: 20px; overflow: hidden; }
+.hours-fold-sum { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; padding: 12px 16px; font-size: 13px; font-weight: 800; color: var(--text); }
+.hours-fold-sum::-webkit-details-marker { display: none; }
+.hours-fold-sum::after { content: '▾'; font-size: 11px; color: var(--text-muted); transition: transform .15s ease; flex: 0 0 auto; }
+.hours-fold[open] .hours-fold-sum::after { transform: rotate(180deg); }
+.hours-fold[open] .hours-fold-sum { border-bottom: 1px solid var(--border); }
+.hours-fold-cnt { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.hours-fold-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.hours-fold-body .hours-card { box-shadow: none; border: 1px solid var(--border); }
+
+/* 직접 입력 기준 — 임상실습 1,080시간 고정 표시 */
+.criteria-fixed { display: flex; align-items: baseline; gap: 6px; margin: 6px 0 2px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; font-weight: 800; }
+.criteria-fixed b { font-size: 14px; font-weight: 900; }
+.criteria-fixed small { margin-left: auto; font-size: 10.5px; font-weight: 700; opacity: .85; }
+.criteria-grid.criteria-grid-2 { grid-template-columns: 1fr 1fr; }
+@media (min-width: 600px) {
+  .pace-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pace-grid .gate-field:last-child { grid-column: auto; }
+  .pace-pct { font-size: 68px; }
+  .pace-stats { gap: 10px; }
+}
+html[data-device="tablet"] .pace-pct, html[data-device="desktop"] .pace-pct { font-size: 72px; }
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v9.0 — OSCE 브리핑: 본문 스크롤 영역 + 하단 '실습 시작' 푸터 분리
+   · 폴더블 가로(짧은 높이)에서 환자 팔찌·EMR 차트 카드/안내 멘트가
+     하단 버튼 바에 겹쳐 가려지던 문제 수정 (겹침 0 · 버튼은 항상 보임)
+   ═══════════════════════════════════════════════════════════════════ */
+html body #app:has(> .osce-brief-shell),
+html[data-focus] #app:has(> .osce-brief-shell),
+html[data-device="fold"][data-focus] #app:has(> .osce-brief-shell),
+html[data-device="tablet"][data-focus] #app:has(> .osce-brief-shell),
+html[data-device="desktop"][data-focus] #app:has(> .osce-brief-shell) { padding-bottom: 0; }
+.osce-shell.osce-brief-shell { height: 100vh; height: 100dvh; min-height: 0; max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.osce-brief-shell > .osce-brief-page {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain; padding-bottom: 14px; display: flex; flex-direction: column;
+  scroll-padding-bottom: 16px;
+}
+.osce-brief-shell > .osce-brief-page > * { flex-shrink: 0; }
+.osce-brief-shell > .osce-brief-page > .osce-topbar { flex: 0 0 auto; }
+.osce-brief-shell > .osce-bottom-bar {
+  position: static; left: auto; right: auto; bottom: auto; z-index: 47;
+  flex: 0 0 auto; width: 100%; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--bg); border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 20px -16px rgba(25, 31, 40, .35); pointer-events: auto;
+}
+.osce-brief-shell > .osce-bottom-bar .btn { max-width: 888px; width: 100%; box-shadow: none; }
+html[data-theme="dark"] .osce-brief-shell > .osce-bottom-bar { background: var(--bg); }
+
+/* 폴더블 가로 — 짧은 높이에서 브리핑 헤더·스테이지를 더 촘촘하게 */
+@media (max-height: 560px) and (min-width: 600px) {
+  .osce-brief-shell .osce-brief-head { padding-bottom: 6px; }
+  .osce-brief-shell .osce-brief-head h2 { font-size: 18px; margin-top: 4px; }
+  .osce-brief-shell .osce-stepbar { padding: 3px 2px 6px; }
+  .osce-brief-shell .osce-room-caption { padding-top: 5px; }
+  .osce-brief-shell .osce-patient-say { margin-top: 8px; }
+  .osce-brief-shell .osce-chart-card { margin-top: 8px; }
+  .osce-brief-shell .osce-brief-note { margin-top: 8px; }
+}

@@ -499,7 +499,7 @@
      체크리스트·메모·취약카드·즐겨찾기·모의시험·단어장·이수시간·OSCE 등 모든 학습 키를 동기화합니다.
      브라우저 A에서 올린 진도가 브라우저 B(사파리·네이버 앱·새로고침)에서도 그대로 보이도록
      pull 시 서버 값을 합쳐 로컬에 쓰고, 모든 학습 키 변경 시 짧은 debounce로 서버에 저장합니다. */
-  var STUDY_FIXED = { 'lpn.wrong': 1, 'lpn.hours': 1, 'lpn.stats': 1, 'lpn.mockHistory': 1, 'lpn.entries': 1, 'rn.wrong': 1, 'rn.stats': 1, 'rn.mockHistory': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1, 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.grades': 1, 'nursing.tutorial': 1, 'nursing.myGrade': 1, 'tts.stats': 1, 'days': 1, 'osce': 1, 'terms.srs': 1, 'terms.custom': 1 };
+  var STUDY_FIXED = { 'lpn.wrong': 1, 'lpn.hours': 1, 'lpn.stats': 1, 'lpn.mockHistory': 1, 'lpn.entries': 1, 'rn.wrong': 1, 'rn.stats': 1, 'rn.mockHistory': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1, 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.pace': 1, 'nursing.grades': 1, 'nursing.tutorial': 1, 'nursing.myGrade': 1, 'tts.stats': 1, 'days': 1, 'osce': 1, 'terms.srs': 1, 'terms.custom': 1 };
   var STUDY_PREFIX = /^(check|memo|weak|fav|quiz|sim|score|lab)\.\d+$/;
   function isStudyKey(k) {
     if (!k || typeof k !== 'string') return false;
@@ -642,7 +642,13 @@
         } else if (lv === undefined) out[k] = rv;
       } else if (k === 'lpn.entries' || k === 'nursing.clinical' || k === 'nursing.volunteer') {
         out[k] = mergeEntryList(lv, rv);
-      } else if (k === 'nursing.criteria' || k === 'nursing.targets' || k === 'nursing.grades' || k === 'nursing.tutorial' || k === 'nursing.myGrade' || k === 'tts.stats') {
+      } else if (k === 'nursing.pace') {
+        /* 실시간 이수시간 카운터(기간·기이수·모드)는 updatedAt이 더 최신인 쪽을 유지 */
+        out[k] = newerObj(lv, rv);
+      } else if (k === 'nursing.criteria' || k === 'nursing.targets') {
+        /* 기준·목표는 updatedAt이 더 최신인 쪽(되돌리기 tombstone 포함)이 이김 */
+        out[k] = newerObj(lv, rv);
+      } else if (k === 'nursing.grades' || k === 'nursing.tutorial' || k === 'nursing.myGrade' || k === 'tts.stats') {
         if (typeof rv === 'object' && rv && !Array.isArray(rv) && lv && typeof lv === 'object' && !Array.isArray(lv)) out[k] = mergeStats(lv, rv);
         else out[k] = newerObj(lv, rv);
       } else if (k === 'lpn.stats' || k === 'rn.stats') {
@@ -790,7 +796,7 @@
     var isOther = sid === 'other';
     var hasSel = !!sid;
     var reqLabel = opts.required ? ('<span class="school-label">' + (opts.label || '학교') + ' <em class="req">필수</em></span>') : '<span class="school-label">학교 <em class="opt">선택</em></span>';
-    var hint = opts.hint || '학교마다 임상실습·봉사시간·핵심술기 기준이 달라, 본인 학교를 선택하면 사이트 목표가 자동으로 맞춰집니다. (선택 사항)';
+    var hint = opts.hint || '임상실습 이수시간은 전국 공통 1,080시간 고정이고, 봉사시간·핵심술기 기준은 학교마다 달라요. 본인 학교를 선택하면 목표가 자동으로 맞춰집니다. (선택 사항)';
     var emptyTxt = opts.emptyText || (opts.required ? '아직 선택하지 않았어요 (필수)' : '아직 선택하지 않았어요 (전국 공통 기준 적용)');
     return '<div class="school-field gate-full" data-school-root="' + esc(prefix) + '" data-school-empty="' + esc(emptyTxt) + '"' + (opts.required ? ' data-school-required="1"' : '') + '>' +
       reqLabel +
@@ -976,7 +982,7 @@
           '<label class="gate-check"><input type="checkbox" id="gate-consent-required"' + (dft.required ? ' checked' : '') + '><span><b>[필수]</b> 「개인정보 보호법」 제15조·제22조에 따라 <b>이메일·비밀번호·학교/소속명</b>의 수집·이용(회원 식별, 서비스 제공, 학교 기준·이수시간 통계 적용, 탈퇴 시 지체 없이 파기)에 동의합니다.</span></label>' +
           '<button type="button" class="link-btn gate-privacy-link" data-act="auth-privacy-open">📄 개인정보 처리방침 전문 보기</button>' +
           '<section class="gate-school-req" id="gate-school-req" aria-label="학교 · 소속 필수 입력">' +
-            A.schoolPickerHTML('gate', curSchool, { required: true, label: '학교 · 소속', hint: '학교마다 임상실습·봉사시간·핵심술기 기준이 달라, 본인 학교를 선택하면 사이트 목표가 자동으로 맞춰집니다. 목록에 없는 학교나 고등학생·일반인·간호조무사 준비생은 기타 (직접 입력)을 눌러 학교/소속명을 적어 주세요. (필수)' }) +
+            A.schoolPickerHTML('gate', curSchool, { required: true, label: '학교 · 소속', hint: '임상실습 이수시간은 전국 공통 1,080시간 고정이고, 봉사시간·핵심술기 기준은 학교마다 달라요. 본인 학교를 선택하면 목표가 자동으로 맞춰집니다. 목록에 없는 학교나 고등학생·일반인·간호조무사 준비생은 기타 (직접 입력)을 눌러 학교/소속명을 적어 주세요. (필수)' }) +
             '<label class="gate-field grade-select-field"><span>본인 학년 <em class="req">필수</em></span><select id="gate-grade" name="grade" required aria-label="본인 학년 선택"><option value="">선택해 주세요</option>' + MY_GRADES.filter(function (x) { return x[0]; }).map(function (x) { return '<option value="' + x[0] + '"' + sel(x[0], dft.grade) + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
           '</section>' +
           '<fieldset class="gate-optional">' +
