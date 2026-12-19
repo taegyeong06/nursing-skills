@@ -1,4 +1,4 @@
-/* Rnloom v1.1.0 — OSCE 랜덤 임상 시나리오(스토리형) 데이터 & 엔진
+/* Rnloom v1.1.1 — OSCE 랜덤 임상 시나리오(스토리형) 데이터 & 엔진
    · 술기 30종 전부에 4가지 임상 스토리 아크를 랜덤 배정합니다.
      A 안정·협조형 / B 알레르기·처방 불일치·금기 발견형(보류·보고 판단) /
      C 시술 중 급성 이상반응형(즉시 중단·응급 처치) / D 고령·불안·보호자·의사소통 난이도형
@@ -1997,6 +1997,169 @@
       c.fluid = { name: patch.fluidName, expiry: (c.fluid && c.fluid.expiry) || '2027.08.31', checks: (c.fluid && c.fluid.checks && c.fluid.checks.length === 3) ? c.fluid.checks : ['유효기간 확인', '이물질·혼탁 없음', '누수·파손 없음'] };
     }
   }
+  /* ── v1.1.1: 환자 상태 모디파이어 · 맞춤 대사(talk) · 랜덤 돌발 이벤트(event) — 30종 전 술기 공통 ── */
+  var MOD_META = {
+    latex: { label: '라텍스 알레르기', clue: '라텍스 알레르기(접촉 시 두드러기) — 라텍스 프리 장갑·용품 사용' },
+    iodine: { label: '요오드 알레르기', clue: '요오드 알레르기 — 포비돈 요오드 대신 클로르헥시딘 소독' },
+    penicillin: { label: '페니실린 알레르기', clue: '페니실린 알레르기 — 페니실린계 약물 금기·대체 확인' },
+    aspirin: { label: '아스피린 알레르기', clue: '아스피린 알레르기 — NSAIDs 주의' },
+    morphine: { label: '모르핀 알레르기', clue: '모르핀 알레르기 — 오피오이드 확인·대체 진통제' },
+    tape: { label: '반창고·테이프 알레르기', clue: '반창고·테이프 알레르기 — 저자극(실리콘) 테이프 사용' },
+    child: { label: '소아 환자', clue: '소아 환자 — 연령·체중에 맞는 소아용 규격·용량 확인' },
+    senior: { label: '고령 환자', clue: '고령 환자 — 낙상·청력·인지 확인, 천천히 반복 설명' },
+    fever: { label: '고열(38℃ 이상)', clue: '고열 38℃ 이상 — 해열·수분·재측정 필요' },
+    hypotension: { label: '저혈압', clue: '저혈압 — 쇼크 징후 사정·즉시 보고' },
+    hypoxia: { label: '호흡곤란·SpO₂ 저하', clue: 'SpO₂ 저하·호흡곤란 — 산소 공급·호흡 사정' },
+    tachycardia: { label: '빈맥', clue: '빈맥 — 통증·발열·탈수 원인 사정' },
+    bradycardia: { label: '서맥', clue: '서맥 — 어지럼·실신 위험, 활력 재확인' },
+    hypertension: { label: '고혈압', clue: '고혈압 — 안정 후 재측정·두통·흉통 확인' },
+    anticoagulant: { label: '항응고제 복용', clue: '항응고제 복용 중 — 출혈 경향 확인, 압박 시간 연장' },
+    fasting: { label: '금식(NPO) 중', clue: '금식(NPO) 중 — 경구투약·음식 제공 금지, 보고 후 확인' },
+    hyperkalemia: { label: '고칼륨혈증', clue: '혈청 K⁺ 6.2 mEq/L — 칼륨 함유 수액·약물 금지, ECG 확인' },
+    anxiety: { label: '극심한 불안', clue: '극심한 불안 — 설명·안심·보호자 동반 필요' },
+    bleeding: { label: '출혈 경향', clue: '출혈 경향 — 압박·지혈 준비, 출혈량 관찰' }
+  };
+  var MOD_ORDER = Object.keys(MOD_META);
+  function computeMods(c, rng) {
+    var m = [], p = c.patient || {}, v = c.vitals || {}, fl = c.flags || {};
+    var a = String(p.allergy || '');
+    if (a.indexOf('라텍스') !== -1) m.push('latex');
+    if (a.indexOf('요오드') !== -1) m.push('iodine');
+    if (a.indexOf('페니실린') !== -1) m.push('penicillin');
+    if (a.indexOf('아스피린') !== -1) m.push('aspirin');
+    if (a.indexOf('모르핀') !== -1) m.push('morphine');
+    if (rng() < 0.18) m.push('tape');
+    if (p.age <= 12) m.push('child');
+    else if (p.age >= 65) m.push('senior');
+    if (v.bt >= 38.0) m.push('fever');
+    if (fl.bpLow) m.push('hypotension');
+    if (fl.spo2Low || fl.rrHigh) m.push('hypoxia');
+    if (fl.hrHigh) m.push('tachycardia');
+    if (fl.hrLow) m.push('bradycardia');
+    if (fl.bpHigh) m.push('hypertension');
+    if (rng() < 0.22) m.push('anticoagulant');
+    if (rng() < 0.16) m.push('fasting');
+    if (rng() < 0.14) m.push('hyperkalemia');
+    if (rng() < 0.24) m.push('anxiety');
+    if (rng() < 0.14) m.push('bleeding');
+    return m;
+  }
+  function shuffleOpts(arr, rng) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function callName(p) { return (p.age >= 65 ? (p.name + ' 어르신') : (p.name + ' 님')); }
+  function procName(c) { return String(c.label || '처치').split('·')[0].trim() || '처치'; }
+  function makeTalk(c, scn, rng, mods) {
+    var p = c.patient || {}, call = callName(p), proc = procName(c);
+    var has = function (x) { return mods.indexOf(x) !== -1; };
+    var allergy = String(p.allergy || '없음');
+    var prefix = call + ', 성함과 등록번호(' + (p.regNo || '') + ') 확인했습니다. ';
+    var clauses = [];
+    if (allergy !== '없음' || has('tape')) {
+      var al = [];
+      if (allergy !== '없음') al.push(allergy);
+      if (has('tape')) al.push('반창고·테이프');
+      clauses.push('알레르기(' + al.join(', ') + ')가 있으신 점 확인했습니다.');
+    }
+    clauses.push('지금부터 ' + proc + ' 진행하겠습니다.');
+    if (has('child')) clauses.push('보호자께도 함께 설명드리겠습니다.');
+    if (has('senior')) clauses.push('천천히, 큰 소리로 다시 말씀드릴게요.');
+    if (has('anxiety')) clauses.push('불안하시면 잠시 쉬어가도 좋아요.');
+    if (scn.arc === 'C' || has('hypoxia') || has('hypotension')) clauses.push('어지럽거나 가슴이 답답하거나 아프시면 바로 말씀해 주세요.');
+    else clauses.push('아프거나 불편하시면 바로 말씀해 주세요.');
+    var okText = prefix + clauses.join(' ');
+    var no1 = call + ', 바로 시작할게요.';
+    var no2 = allergy !== '없음' ? '알레르기는 신경 쓰지 마시고 그냥 진행하겠습니다.' : '설명은 생략하고 빨리 시작할게요.';
+    var no3 = (has('senior') || has('child')) ? '설명은 나중에 드리고 지금은 말없이 진행하겠습니다.' : '궁금한 건 끝나고 물어보세요. 지금은 말없이 진행합니다.';
+    var no4 = '성함은 나중에 확인하고 일단 시작하겠습니다.';
+    return {
+      b: call + ' 앞에서 시술 전 환자 확인과 설명을 해야 한다.',
+      q: call + '에게 시술 전 확인·설명으로 가장 적절한 말은?',
+      opts: shuffleOpts([
+        { t: okText, ok: true, fb: '성함·등록번호·알레르기를 확인하고, 환자 상태(연령·불안·호흡/혈압)에 맞는 속도와 안내로 시술 목적·과정을 설명했습니다.' },
+        { t: no1, fb: '성함·등록번호와 알레르기 확인, 시술 설명을 빠뜨렸습니다.' },
+        { t: no2, fb: '알레르기 병력과 시술 설명은 환자 안전·동의를 위해 반드시 사전에 확인해야 합니다.' },
+        { t: no3, fb: '고령·소아·불안 환자일수록 천천히, 눈을 맞추고 반복해 설명해야 합니다.' },
+        { t: no4, fb: '시술 전 대상자 확인(성함·등록번호)은 투약·처치의 첫 단계입니다.' }
+      ], rng)
+    };
+  }
+  /* 랜덤 돌발 이벤트 풀 — 30종 전 술기 공통(아크·환자 상태에 따라 풀이 달라짐) */
+  var EVENTS = [
+    { id: 'pain', acute: true, make: function (call) { return {
+      b: '시술 도중 ' + call + '이(가) 갑자기 얼굴을 찡그리며 "아, 아파요…"라고 말한다.',
+      q: '시술 도중 환자가 통증을 호소할 때 가장 먼저 할 대처는?',
+      ok: ['시술을 잠시 멈추고 통증 부위·정도(NRS)를 사정하며 환자를 안심시키고, 지속되면 보고한다', '통증의 원인(신경·혈관 손상 등)을 확인하기 전에는 진행하지 말고 먼저 멈춰 사정합니다.'],
+      no: [['"조금만 참으세요"라고 하고 빠르게 마무리한다', '참으라고만 하면 통증 원인을 놓칠 수 있습니다.'], ['통증은 당연한 반응이라며 그대로 진행한다', '갑작스러운 통증은 이상 반응의 신호일 수 있습니다.'], ['진통제를 임의로 투여한 뒤 계속 진행한다', '의사 처방 없이 약물을 투여해서는 안 됩니다.']] }; } },
+    { id: 'dizzy', acute: true, make: function (call) { return {
+      b: call + '이(가) "갑자기 어지럽고 식은땀이 나요"라고 말하며 창백해 보인다.',
+      q: '시술 도중 어지럼·식은땀을 호소할 때 올바른 대처는?',
+      ok: ['즉시 시술을 중단하고 눕혀 활력징후·혈당을 사정한 뒤 의사에게 보고한다', '실신·저혈압·저혈당 가능성이 있어 먼저 중단하고 안전한 자세로 사정합니다.'],
+      no: [['"잠깐만 참으세요"라고 하고 시술을 마저 끝낸다', '실신으로 이어질 수 있어 즉시 중단해야 합니다.'], ['물을 한 컵 마시게 하고 계속 진행한다', '흡인·오한 위험이 있고 원인 사정이 먼저입니다.'], ['어지럼은 기대 효과라며 기록하지 않는다', '이상 반응은 반드시 사정·기록·보고해야 합니다.']] }; } },
+    { id: 'bleed', acute: true, make: function (call, c, mods) { var ac = mods.indexOf('anticoagulant') !== -1; return {
+      b: '시술 부위에서 피가 배어 나오기 시작한다.' + (ac ? ' 환자는 항응고제를 복용 중이다.' : ''),
+      q: '시술 부위 출혈이 보일 때 올바른 대처는?',
+      ok: ['깨끗한 거즈로 부위를 직접 압박하고 출혈량·활력징후를 확인한 뒤 보고한다', ac ? '항응고제 복용 환자는 지혈이 늦어질 수 있어 압박 시간을 충분히 하고 출혈량과 활력징후를 관찰합니다.' : '직접 압박이 우선이며 출혈량과 활력징후를 확인해 보고합니다.'],
+      no: [['피를 닦고 그 위에 드레싱만 덮는다', '직접 압박 없이 덮기만 하면 지혈이 되지 않습니다.'], ['출혈이 멈출 때까지 혼자 두고 나온다', '출혈량·활력징후를 관찰하고 보고해야 합니다.'], ['항응고제는 환자 임의로 중단하게 한다', '약물 중단은 의사가 결정합니다. 보고 후 지시를 받습니다.']] }; } },
+    { id: 'desat', acute: true, make: function (call) { return {
+      b: '모니터에서 SpO₂ 88%가 찍히고 ' + call + '이(가) "숨쉬기가 답답해요"라고 말한다.',
+      q: '시술 도중 SpO₂ 저하와 호흡곤란이 나타날 때 올바른 대처는?',
+      ok: ['시술을 즉시 중단하고 기도·호흡을 사정하며 체위 조절·산소 공급을 준비하고 의사에게 보고한다', '산소포화도 저하는 즉시 중단·사정·보고가 원칙입니다.'],
+      no: [['수치 오류일 수 있으니 그대로 시술을 계속한다', '호흡곤란 호소가 동반되면 실제 저산소증일 수 있습니다.'], ['환자에게 심호흡을 하게 하고 시술을 마저 끝낸다', '먼저 시술을 중단하고 사정해야 합니다.'], ['산소를 임의로 고유량으로 주고 경과를 보지 않는다', '처방·사정 없이 고유량 산소를 적용하면 안 됩니다.']] }; } },
+    { id: 'itch', acute: true, make: function (call) { return {
+      b: '처치 부위가 가렵다며 붉은 발진과 두드러기가 올라온다.',
+      q: '시술 중 발진·두드러기 등 알레르기 반응이 의심될 때 올바른 대처는?',
+      ok: ['즉시 시술을 중단하고 원인 물질을 제거한 뒤 기도·활력징후를 사정하고 의사에게 보고한다', '아나필락시스로 진행할 수 있어 즉시 중단·사정·보고가 우선입니다.'],
+      no: [['가려움은 흔한 반응이라며 시술을 계속한다', '전신 두드러기·아나필락시스로 번질 수 있습니다.'], ['항히스타민제를 임의로 먹이고 계속한다', '약물 투여는 의사 지시가 필요합니다.'], ['발진 부위만 긁지 말라고 하고 관찰하지 않는다', '범위·기도 증상·활력징후를 관찰해야 합니다.']] }; } },
+    { id: 'nausea', acute: true, make: function (call) { return {
+      b: call + '이(가) 갑자기 메스껍고 토할 것 같다고 말한다.',
+      q: '시술 중 구역·구토를 호소할 때 올바른 대처는?',
+      ok: ['시술을 멈추고 고개를 옆으로 돌려 흡인을 예방하며 구강 간호·흡인 준비 후 보고한다', '구토 시 흡인 예방이 최우선입니다.'],
+      no: [['"조금만 참으세요"라고 하며 시술을 계속한다', '구토·흡인 위험이 있어 중단해야 합니다.'], ['물을 마시게 해 입맛을 다스린다', '오히려 구토를 유발할 수 있습니다.'], ['토하면 그때 치우면 된다며 그대로 진행한다', '흡인 예방을 위해 먼저 자세를 잡아야 합니다.']] }; } },
+    { id: 'refuse', acute: false, make: function (call) { return {
+      b: call + '이(가) "무서워서 못 하겠어요"라고 말하며 손을 뺀다.',
+      q: '환자가 시술을 거부하며 불안해할 때 올바른 대처는?',
+      ok: ['술기를 멈추고 이유를 경청하며 천천히 다시 설명하고 동의를 구한다', '환자의 거부는 동의 철회이며, 설명과 안심 후 동의를 다시 확인해야 합니다.'],
+      no: [['"금방 끝나니까 참아 주세요"라고 하며 강행한다', '강제 시술은 환자의 동의를 침해합니다.'], ['보호자를 불러 환자를 설득하게 한다', '먼저 환자 본인의 이야기를 경청해야 합니다.'], ['거부하면 기록 없이 다른 일을 하러 간다', '거부 사실과 사정·설명 내용을 기록·보고해야 합니다.']] }; } },
+    { id: 'family', acute: false, make: function (call) { return {
+      b: '옆의 보호자가 "이 처치가 꼭 필요한가요?"라고 불안하게 묻는다.',
+      q: '보호자가 처치의 필요성을 묻고 불안해할 때 올바른 대처는?',
+      ok: ['시술을 잠시 멈추고 보호자에게 시술 목적·과정을 쉽게 설명하고 환자 동의를 확인한다', '보호자의 불안을 완화하고 환자의 동의를 다시 확인합니다.'],
+      no: [['"병원에서 하라니까 하는 거예요"라고 짧게 답한다', '공격적으로 들려 불신을 키웁니다.'], ['설명할 시간이 없다며 무시하고 진행한다', '보호자 불안과 오해가 커지고 동의 문제가 생깁니다.'], ['보호자에게 소리 높여 조용히 하라고 한다', '존중 없는 태도로 신뢰를 잃습니다.']] }; } },
+    { id: 'itch_tape', acute: false, make: function (call, c, mods) {
+      var tape = mods.indexOf('tape') !== -1;
+      return {
+        b: tape ? '반창고·테이프 알레르기가 있는 ' + call + '의 피부에 고정용 테이프를 붙이려는데, 이전 부착 부위가 붉게 부어올랐다고 말한다.' : call + '이(가) "고정 테이프를 붙이면 가렵고 빨개져요"라고 말한다.',
+        q: '테이프·반창고 접촉 알레르기가 있는 환자에게 올바른 고정 방법은?',
+        ok: ['일반 반창고 대신 저자극(실리콘·종이) 테이프나 피부 보호대를 사용하고 피부 반응을 관찰한다', '접촉 알레르기 환자에게는 저자극 테이프를 선택하고 부착 부위 피부를 관찰합니다.'],
+        no: [['알레르기 부위를 피해 다른 부위에 일반 반창고를 붙인다', '접촉 알레르기는 다른 부위에서도 발생할 수 있습니다.'], ['테이프를 여러 겹 감아 고정한다', '오히려 자극과 접촉 시간이 늘어납니다.'], ['가렵다는 말을 무시하고 그대로 고정한다', '발진·물집·2차 감염으로 이어질 수 있습니다.']] };
+    } },
+    { id: 'chill', acute: false, make: function (call) { return {
+      b: call + '이(가) 오한과 떨림을 호소한다.',
+      q: '시술 도중 오한·떨림을 호소할 때 올바른 대처는?',
+      ok: ['담요로 보온해 주고 체온을 재측정하며 발열 여부를 사정해 보고한다', '오한은 체온 상승의 초기 신호일 수 있어 보온과 재측정이 필요합니다.'],
+      no: [['몸이 뜨거워졌다며 옷을 벗기고 계속 진행한다', '오한은 발열 전 단계일 수 있어 먼저 체온을 확인해야 합니다.'], ['떨림은 불안 때문이라며 무시한다', '체온 변화를 확인하지 않으면 발열을 놓칩니다.'], ['해열제를 임의로 투여하고 진행한다', '약물 투여는 처방이 필요합니다.']] }; } },
+    { id: 'urge', acute: false, make: function (call) { return {
+      b: call + '이(가) "화장실에 급히 가고 싶어요"라고 말한다.',
+      q: '시술 중 환자가 화장실을 가고 싶다고 할 때 올바른 대처는?',
+      ok: ['시술을 안전하게 멈추고 이동을 보조하며 낙상 예방 후 필요 시 이동변기를 준비한다', '시술 중 이탈 시 낙상·라인 손상 위험이 있어 안전하게 보조합니다.'],
+      no: [['"지금 안 되니까 참으세요"라고 하고 계속한다', '환자 불편·실금·낙상 위험이 있습니다.'], ['혼자 빨리 다녀오라고 한다', '시술 중 환자는 낙상·튜브 탈탈 위험이 있어 동행이 필요합니다.'], ['소변줄이 있으니 신경 쓰지 말고 진행한다', '환자의 요구를 확인하고 안전하게 해결해야 합니다.']] }; } }
+  ];
+  function makeEvent(c, scn, rng, mods) {
+    var call = callName(c.patient || {});
+    var pool = EVENTS;
+    if (scn.arc === 'C') {
+      var ac = EVENTS.filter(function (e) { return e.acute; });
+      if (ac.length) pool = ac;
+    }
+    var chosen = pool[Math.floor(rng() * pool.length)];
+    var raw = chosen.make(call, c, mods);
+    var opts = [{ t: raw.ok[0], ok: true, fb: raw.ok[1] }].concat(raw.no.map(function (n) { return { t: n[0], ok: false, fb: n[1] }; }));
+    return { id: chosen.id, b: raw.b, q: raw.q, opts: shuffleOpts(opts, rng) };
+  }
+
   function materialize(skill, arc, rng) {
     var raw = RAW[skill][arc];
     var meta = ARC_META[arc];
@@ -2019,6 +2182,15 @@
     c.complaint = scn.first;
     applyPatch(c, raw.patch);
     c.emr = c.emr || {};
+    /* v1.1.1 — 환자 상태 모디파이어(알레르기·연령·바이탈·복용약·금식 등) + 맞춤 대사·랜덤 돌발 이벤트 */
+    var mods = computeMods(c, rng);
+    scn.mods = mods;
+    scn.modLabels = mods.map(function (x) { return MOD_META[x].label; });
+    var modClue = mods.map(function (x) { return MOD_META[x].clue; });
+    if (modClue.length) scn.clue = scn.clue + ' · EMR 추가: ' + modClue.join(' · ');
+    scn.talk = makeTalk(c, scn, rng, mods);
+    scn.event = makeEvent(c, scn, rng, mods);
+    scn.eventRatio = 0.58 + rng() * 0.24;
     c.emr.scnClue = scn.clue;
     /* 시술 중 반응(mid)을 돌발상황 스텝으로 사용 — 시나리오마다 다른 분기 문제/대화 */
     c.emergency = { banner: scn.mid.b, q: scn.mid.q, opts: scn.mid.opts.map(function (o) { return { t: o.t, fb: o.fb, ok: o.ok }; }), scenario: true };
@@ -2028,8 +2200,13 @@
   OS.arcMeta = ARC_META;
   OS.arcs = ARCS;
   OS.scenarioRaw = RAW;
+  OS.modMeta = MOD_META;
+  OS.eventCount = EVENTS.length;
+  OS.eventIds = EVENTS.map(function (e) { return e.id; });
+  OS.modCount = MOD_ORDER.length;
   OS.scenarioCount = Object.keys(RAW).reduce(function (n, k) { return n + arcsFor(+k).length; }, 0);
   OS.scenarioCountForSkill = function (skill) { return arcsFor(skill).length; };
+  OS.variantCombos = OS.scenarioCount * EVENTS.length * (MOD_ORDER.length + 1);
   OS.scenarioArcsForSkill = function (skill) { return arcsFor(skill); };
   OS.pickScenarioArc = function (skill, rng, forceArc) { return pickArc(skill, rng || Math.random, forceArc); };
   OS.arcOk = arcOk;

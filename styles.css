@@ -1016,6 +1016,79 @@ html[data-device="tablet"] .hyg-act, html[data-device="desktop"] .hyg-act { min-
 .hyg-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 25px; font-weight: 800; color: var(--key-ink); }
 .hyg-step { text-align: center; font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 12px; min-height: 40px; line-height: 1.45; }
 .hyg-done { display: grid; gap: 10px; padding: 8px 0 4px; }
+/* v1.1.1 — 물·비누 손씻기 6단계 카드 + 손 동작 SVG + 흐르는 물 헹구기 그래픽 */
+.hyg-modal { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+.hyg-hand-art { width: 100%; max-width: 248px; margin: 2px auto 6px; border-radius: 18px; background: linear-gradient(180deg, #EAF6FF, #F7FBFF); border: 1px solid var(--border); padding: 6px 8px; }
+html[data-theme="dark"] .hyg-hand-art { background: linear-gradient(180deg, #16273B, #16202E); }
+.hyg-hand-svg { width: 100%; height: auto; max-height: 108px; display: block; }
+.hh-palm, .hh-finger, .hh-thumb, .hh-wrist { fill: url(#hhSg); stroke: #C48A69; stroke-width: 1.5; stroke-linejoin: round; }
+.hh-back .hh-palm, .hh-back .hh-finger, .hh-back .hh-thumb, .hh-back .hh-wrist { fill: url(#hhBg); }
+.hh-crease { fill: none; stroke: #C48A69; stroke-width: 1.15; stroke-linecap: round; opacity: .7; }
+.hh-knuckle { stroke-width: 1.3; opacity: .8; }
+.hh-nail { fill: url(#hhNail); stroke: #D6A182; stroke-width: .7; }
+.hh-arrow { fill: none; stroke: #2F80ED; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.hh-foam { fill: url(#hhBub); stroke: rgba(255, 255, 255, .9); stroke-width: 1.2; opacity: .92; }
+.hh-foam-shine { fill: #FFFFFF; opacity: .85; pointer-events: none; }
+.hyg-rinse-svg .hh-foam-shine { opacity: calc(.85 * (1 - var(--wash))); }
+html[data-theme="dark"] .hh-palm, html[data-theme="dark"] .hh-finger, html[data-theme="dark"] .hh-thumb, html[data-theme="dark"] .hh-wrist { stroke: #B0765A; }
+html[data-theme="dark"] .hh-crease { stroke: #B0765A; }
+.hyg-backsplash { fill: #DDEFFC; }
+html[data-theme="dark"] .hyg-backsplash { fill: #16324B; }
+.hyg-basin { fill: #F8FCFF; stroke: #C9E2F4; stroke-width: 1.5; }
+html[data-theme="dark"] .hyg-basin { fill: #102A40; stroke: #255273; }
+.hyg-lever { transform-box: fill-box; transform-origin: 0% 50%; animation: hygLever .9s ease-in-out infinite alternate; }
+@keyframes hygLever { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.hyg-motion { transform-box: fill-box; transform-origin: center; animation: hygRub 1.1s ease-in-out infinite; }
+.hyg-motion.m-slide { animation-name: hygSlide; }
+.hyg-motion.m-wiggle { animation-name: hygWiggle; }
+.hyg-motion.m-tap .hh-fingertips { animation: hygTap .5s ease-in-out infinite; }
+@keyframes hygRub { 0%, 100% { transform: translateX(-2px) rotate(-1.5deg); } 50% { transform: translateX(2px) rotate(1.5deg); } }
+@keyframes hygSlide { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+@keyframes hygWiggle { 0%, 100% { transform: translateY(-1.5px); } 50% { transform: translateY(1.5px); } }
+@keyframes hygTap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+.hyg-progress-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.hyg-progress-dots i { width: 18px; height: 5px; border-radius: 99px; background: var(--fill-2); transition: background .2s ease; }
+.hyg-progress-dots i.on { background: var(--accent); }
+.hyg-progress-dots i.cur { background: var(--accent-ink); opacity: .55; }
+.hyg-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; }
+.hyg-card { display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 7px 8px; border-radius: 13px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); text-align: left; font: inherit; font-size: 11.5px; font-weight: 700; line-height: 1.3; word-break: keep-all; cursor: pointer; }
+.hyg-card:active { transform: scale(.98); }
+.hyg-card .hc-n { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--text-2); font-size: 11px; font-weight: 800; }
+.hyg-card .hc-t { flex: 1 1 auto; min-width: 0; }
+.hyg-card.now { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+.hyg-card.now .hc-n { background: var(--accent); color: #fff; }
+.hyg-card.done { border-color: var(--ok); background: var(--ok-soft); color: var(--ok-ink); opacity: 1; }
+.hyg-card.done .hc-n { background: var(--ok); color: #fff; }
+.hyg-msg { margin: 2px 0 6px; padding: 8px 10px; border-radius: 11px; background: var(--fill); color: var(--text-2); font-size: 12px; font-weight: 700; text-align: center; }
+.hyg-rinse-scene { --wash: 0; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #EAF6FF 0%, #F7FCFF 70%, #E6F4FF 100%); border: 1px solid var(--border); margin: 2px 0 8px; }
+html[data-theme="dark"] .hyg-rinse-scene { background: linear-gradient(180deg, #15263A 0%, #152030 70%, #122436 100%); }
+.hyg-rinse-svg { display: block; width: 100%; height: auto; max-height: 150px; margin: 0 auto; }
+.hyg-water path { animation: hygWaterFlow .55s linear infinite; }
+.hyg-rinse-btn.washing .hold-ic { animation: hygDrop .5s ease-in-out infinite; }
+@keyframes hygWaterFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -19; } }
+@keyframes hygDrop { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(2px); } }
+.hyg-rinse-hands .hh-hand-l { animation: hygHandRub .7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.hyg-rinse-hands .hh-hand-r { animation: hygHandRub .7s ease-in-out infinite reverse; transform-box: fill-box; transform-origin: center; }
+@keyframes hygHandRub { 0%, 100% { transform: translateX(-2px) rotate(-2deg); } 50% { transform: translateX(2px) rotate(2deg); } }
+.hyg-bubble { opacity: calc(.9 - var(--wash) * .95); transform: translateY(calc(var(--wash) * 16px)); }
+.hyg-spark { fill: #FFD43B; opacity: calc(var(--wash) * var(--wash)); transform-box: fill-box; transform-origin: center; transform: scale(calc(.4 + var(--wash) * .7)); }
+.hyg-drips circle { fill: #7CC8FF; opacity: .8; }
+@media (max-height: 560px) and (min-width: 600px) {
+  .hyg-modal { padding-top: 12px; }
+  .hyg-modal .hyg-ring { width: 84px; height: 84px; margin: 2px auto 4px; }
+  .hyg-modal .hyg-ring b { font-size: 19px; }
+  .hyg-rinse-svg { max-height: 104px; }
+  .hyg-hand-svg { max-height: 72px; }
+  .hyg-hand-art { max-width: 168px; margin: 0 auto 4px; padding: 3px 6px; }
+  .hyg-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .hyg-card { min-height: 40px; padding: 5px 6px; font-size: 10.8px; }
+  .hyg-step { margin-bottom: 6px; min-height: 0; font-size: 12.5px; }
+  .hyg-progress-dots { margin-bottom: 6px; }
+  .gfx-hint { font-size: 11px; }
+}
+@media (min-width: 600px) and (min-height: 561px) {
+  .hyg-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 /* 투약·처방 카드 */
 .rx-card { display: grid; gap: 6px; }
@@ -1190,9 +1263,10 @@ html[data-device="tablet"] .hyg-act, html[data-device="desktop"] .hyg-act { min-
 .pulse-dot { animation: pulseDot 1.4s ease-out infinite; }
 
 /* ───────────────────────── 17. 랜덤 OSCE 실전 모의시험 (v1.0.0) ───────────────────────── */
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .hero-cta {
-  display: inline-flex; align-items: center; align-self: flex-start; gap: 4px;
-  min-height: 36px; margin-top: 8px; padding: 7px 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+  min-height: 36px; padding: 7px 12px; border-radius: 999px;
   background: var(--key); color: #fff; font-size: 12px; font-weight: 800; text-decoration: none;
   box-shadow: 0 6px 14px -8px rgba(14, 147, 132, .65); white-space: nowrap;
 }
@@ -4184,6 +4258,10 @@ html[data-theme="dark"] .osce-scenario-banner.scn-assess { border-color: #1F6B57
 html[data-theme="dark"] .osce-scenario-banner.scn-assess b { color: #6FE3C2; }
 html[data-theme="dark"] .osce-scenario-banner.scn-post { border-color: #2E4A7A; background: #16233D; color: #CFE0FB; }
 html[data-theme="dark"] .osce-scenario-banner.scn-post b { color: #8FB8F5; }
+.osce-scenario-banner.scn-cond { border: 1.5px solid #E3BC7A; background: #FFF7E8; color: #744A00; }
+.osce-scenario-banner.scn-cond b { color: #A85B00; }
+html[data-theme="dark"] .osce-scenario-banner.scn-cond { border-color: #6B5320; background: #2A2412; color: #F3D9A8; }
+html[data-theme="dark"] .osce-scenario-banner.scn-cond b { color: #F3C270; }
 
 .lab-scn-strip { margin: 8px 0 4px; padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow-sm); border: 1px solid var(--line); display: grid; gap: 5px; }
 .lss-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -4228,17 +4306,9 @@ html[data-theme="dark"] .osce-scn-card { border-color: #2B3138; }
 /* ═════════════════════════════════════════════════════════════════
    v1.1.0 — 간호기록지(차팅) 실전 연습: 작성 연습 + 읽기·해석 연습 + 진짜 차팅지 양식
    ═════════════════════════════════════════════════════════════════ */
-.hero-link.chart { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; padding: 9px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 800; text-decoration: none; background: #2A55A6; color: #fff; box-shadow: 0 8px 18px -10px rgba(42, 85, 166, .65); vertical-align: middle; }
-html[data-theme="dark"] .hero-link.chart { background: #2E4A7A; color: #DCE9FF; }
-.home-chart-card { display: flex; align-items: center; gap: 11px; margin: 12px 0 4px; padding: 13px 14px; border-radius: 18px; background: linear-gradient(135deg, #F3F8FF, #EAF4F1); border: 1.5px solid #C7DCF2; box-shadow: var(--shadow-sm); color: var(--ink); text-decoration: none; }
-.home-chart-card .hcc-ic { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; background: #FFFFFF; box-shadow: 0 3px 10px -4px rgba(42, 85, 166, .35); }
-.home-chart-card .hcc-tx { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
-.home-chart-card .hcc-tx b { font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
-.home-chart-card .hcc-tx span { font-size: 11.5px; color: var(--muted); line-height: 1.4; word-break: keep-all; }
-.home-chart-card .hcc-go { flex: 0 0 auto; font-size: 15px; font-weight: 800; color: #2A55A6; }
-html[data-theme="dark"] .home-chart-card { background: linear-gradient(135deg, #182338, #14262A); border-color: #2E4A7A; }
-html[data-theme="dark"] .home-chart-card .hcc-ic { background: #1F2D45; }
-html[data-theme="dark"] .home-chart-card .hcc-go { color: #8FB8F5; }
+.hero-link.chart { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; min-height: 40px; padding: 8px 15px; border-radius: 12px; font-size: 12.5px; font-weight: 800; line-height: 1; text-decoration: none; white-space: nowrap; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid rgba(49, 130, 246, .32); box-shadow: none; }
+.hero-link.chart:active { transform: scale(.97); }
+html[data-theme="dark"] .hero-link.chart { background: var(--accent-soft); color: var(--accent-ink); border-color: rgba(78, 141, 245, .45); }
 
 .chart-shell { max-width: 1080px; }
 .chart-page { padding-bottom: 28px; }

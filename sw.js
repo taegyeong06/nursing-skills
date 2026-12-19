@@ -7,7 +7,7 @@
    ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요. */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v1.1.0-2026-12-20-osce-scenario-charting';
+var SW_VERSION = 'rnloom-pwa-v1.1.1-2026-12-20-hero-fix-scroll-keep';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;

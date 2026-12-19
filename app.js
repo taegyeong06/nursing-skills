@@ -726,10 +726,71 @@
 
   var lastView = '';
   var lastSkillId = null;
+  /* v1.1.1 — 스크롤 위치 보존(아이폰 Safari 스크롤 맨 위 튐 버그 수정)
+     render()가 app.innerHTML를 통째로 바꾸면 window 스크롤뿐 아니라 .lab-scroll·.osce-brief-page·.gfx-modal 같은
+     내부 스크롤 컨테이너의 scrollTop도 0으로 재생성된다. 렌더 전에 캡처해 같은 화면이면 그대로 복원한다. */
+  var SCROLL_KEEP = '.lab-scroll, .osce-brief-page, .gfx-modal, .term-list, .hud-drawer, .school-results, .cm-sheet-bd, .settings-pop, .grade-panel';
+  var scrollRestoreToken = 0;
+  function scrollContextSig() {
+    var sig = lastKey || '';
+    if (lab) sig += '|lab:' + lab.id + ':' + lab.phase + ':' + (lab.stepIdx || 0) + ':' + (lab.done ? 1 : 0);
+    if (osce) sig += '|osce:' + osce.stage;
+    return sig;
+  }
+  function captureScrollState() {
+    var st = { x: window.scrollX || 0, y: window.scrollY || 0, inner: [], sig: scrollContextSig() };
+    if (!app) return st;
+    var els = app.querySelectorAll(SCROLL_KEEP);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.scrollTop > 0 || el.scrollLeft > 0) {
+        var cls = el.classList;
+        var which = cls.contains('lab-scroll') ? '.lab-scroll' : cls.contains('osce-brief-page') ? '.osce-brief-page' : cls.contains('gfx-modal') ? '.gfx-modal' : '';
+        st.inner.push({ sel: which, cls: el.className, id: el.id || '', top: el.scrollTop, left: el.scrollLeft, i: i, sig: el.getAttribute('data-sig') || '' });
+      }
+    }
+    return st;
+  }
+  function applyScrollState(st) {
+    if (!st || !app) return;
+    for (var i = 0; i < st.inner.length; i++) {
+      var s = st.inner[i], el = null;
+      if (s.sel === '.lab-scroll' && s.id) {
+        el = document.getElementById(s.id);
+        /* 단계가 넘어갔거나 준비→실습처럼 화면 상태가 바뀌었으면(data-sig 불일치) 맨 위에 둔다 */
+        if (el && s.sig && el.getAttribute('data-sig') !== s.sig) el = null;
+      }
+      if (!el) {
+        var all = app.querySelectorAll(SCROLL_KEEP);
+        for (var k = 0; k < all.length; k++) {
+          var c = all[k];
+          if (s.sig) { if (c.getAttribute('data-sig') === s.sig) { el = c; break; } }
+          else if (c.className === s.cls) { el = c; break; }
+        }
+      }
+      if (!el) continue;
+      void el.scrollHeight; /* 레이아웃 강제 반영 후 scrollTop 지정(iOS Safari) */
+      el.scrollTop = s.top;
+      if (s.left) el.scrollLeft = s.left;
+    }
+  }
+  function restoreScrollState(st, allowDefer) {
+    if (!st) return;
+    applyScrollState(st);
+    var tok = ++scrollRestoreToken;
+    /* iOS Safari는 DOM 교체 직후 자체 스크롤 보정을 한 프레임 늦게 되돌리는 경우가 있어 한 번 더 확인한다.
+       그 사이 단계가 넘어갔거나 화면이 바뀌면(시그니처 변경) 덮어쓰지 않는다. */
+    if (allowDefer && st.inner.length && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () {
+        if (scrollRestoreToken !== tok) return;
+        if (scrollContextSig() !== st.sig) return;
+        applyScrollState(st);
+      });
+    }
+  }
   function rerender() {
-    var y = window.scrollY;
+    /* render() 안에서 같은 화면이면 window·내부 스크롤을 모두 복원한다 */
     render();
-    window.scrollTo(0, y);
   }
 
   /* ───────── v1.0.0 학생 모드 ↔ 간호사 모드 ─────────
@@ -783,11 +844,12 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v1.1.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v1.1.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
   function render() {
+    var __scrollState = captureScrollState();
     var r = route();
     detectDevice();
     /* 기존 #/settings 직접 진입은 홈으로 보내고 설정 팝오버를 열어 준다 */
@@ -927,6 +989,7 @@
     if (r.view === 'nurse' && window.NS_NURSE && NS_NURSE.afterRender) { try { NS_NURSE.afterRender(r.tool || ''); } catch (e) {} }
     if (window.NS_COMMUNITY && NS_COMMUNITY.afterAppRender) { try { NS_COMMUNITY.afterAppRender(); } catch (e) {} }
     if (changed) window.scrollTo(0, 0);
+    else restoreScrollState(__scrollState, true);
   }
 
   /* ───────── 홈 ───────── */
@@ -1144,16 +1207,13 @@
             '<span class="hero-kick">오늘도 하나씩</span>' +
             '<h2>실습처럼 연습하고<br>시험처럼 확인해요</h2>' +
             '<div class="hero-chips"><span class="hero-chip">진도 ' + hs.pct + '%</span><span class="hero-chip">취약 카드 ' + hs.weak + '</span></div>' +
-            '<a class="hero-cta" href="#/osce"><span aria-hidden="true">🎲</span> 실전 모의시험</a>' +
-            '<a class="hero-link chart" href="#/charting" id="home-charting-hero"><span aria-hidden="true">✍️</span> 차팅 연습</a>' +
+            '<div class="hero-actions">' +
+              '<a class="hero-cta" href="#/osce"><span aria-hidden="true">🎲</span> 실전 모의시험</a>' +
+              '<a class="hero-link chart" href="#/charting" id="home-charting"><span aria-hidden="true">✍️</span> 차팅 연습</a>' +
+            '</div>' +
           '</div>' +
           '<span class="hero-art"><img class="hero-img" src="assets/hero.webp" alt="환자를 돌보는 간호사 일러스트" width="960" height="540" loading="eager"></span>' +
         '</section>' +
-        '<a class="home-chart-card" href="#/charting" id="home-charting">' +
-          '<span class="hcc-ic" aria-hidden="true">✍️</span>' +
-          '<span class="hcc-tx"><b>차팅(간호기록지) 실전 연습</b><span>진짜 병동 차팅지에 직접 쓰고 첨삭 받기 · 랜덤 차팅 읽고 해석 문제 풀기</span></span>' +
-          '<span class="hcc-go" aria-hidden="true">→</span>' +
-        '</a>' +
         '<div class="search-row">' +
           '<label class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
             '<input id="skill-search" type="search" inputmode="search" placeholder="술기 이름 검색 (예: 도뇨, 투약, 흡인)" value="' + esc(ui.q) + '" aria-label="술기 검색">' +
@@ -3027,7 +3087,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.1.0 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.1.1 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -4233,7 +4293,7 @@
       if (e.kind === 'hygiene') return; /* 손위생은 아래에서 점수 반영분 1건으로 정리 */
       var pts = 0, item = '', cat = '술기 수행';
       if (e.kind === 'emergency') { pts = emerPts[ei++] || 0; item = '시술 중 반응 오답'; cat = '시나리오 상황 대응'; }
-      else if (e.kind === 'wrong-item' || e.kind === 'missing-item' || e.kind === 'rx' || e.kind === 'fluid') { pts = supPts[si++] || 0; item = supplyItemName[e.kind] || '물품·처방 오류'; cat = '물품·처방 확인'; }
+      else if (e.kind === 'wrong-item' || e.kind === 'missing-item' || e.kind === 'rx' || e.kind === 'fluid') { pts = supPts[si++] || 0; item = e.dedItem || supplyItemName[e.kind] || '물품·처방 오류'; cat = '물품·처방 확인'; }
       else { pts = procPts[pi++] || 0; item = procItemName[e.kind] || '술기 오류'; cat = e.kind === 'scenario' ? '시나리오 판단' : e.kind === 'report' ? '보고·기록' : '술기 수행'; }
       deductions.push({ item: item, points: pts, reason: e.text, stage: e.stage || '', category: cat, kind: e.kind });
     });
@@ -4263,7 +4323,7 @@
         var sPickIdx = (lab.picks && lab.picks[i] != null) ? lab.picks[i] : null;
         var sPicked = sPickIdx != null ? sOpts[sPickIdx] : null;
         scnResults.push({
-          kind: st.scenarioKind, tag: st.tag, banner: st.scenarioKind === 'mid' ? (st.emergency || '') : (st.scenarioBanner || ''),
+          kind: st.scenarioKind, tag: st.tag, banner: (st.scenarioKind === 'mid' || st.scenarioKind === 'event') ? (st.emergency || st.scenarioBanner || '') : (st.scenarioBanner || ''),
           q: st.q || '', okText: sOk ? sOk.t : '', okFb: sOk ? sOk.fb : '',
           pickedText: sPicked ? sPicked.t : '', pickedOk: !!(sPicked && sPicked.ok)
         });
@@ -4363,10 +4423,10 @@
       '<section class="osce-pick-hero">' +
         '<div class="osce-pick-copy"><span class="osce-kicker">랜덤 임상 시나리오 · 스토리형 OSCE</span>' +
           '<h2>술기를 고르면<br>인계부터 보고까지<br>이야기가 매번 달라져요</h2>' +
-          '<p>인계 → 물품 준비 → 환자 사정·판단 → 시술 중 반응 → SBAR 보고·간호기록까지 하나의 임상 스토리로 이어집니다. 술기마다 4가지 시나리오가 랜덤 배정됩니다.</p></div>' +
+          '<p>인계 → 물품 준비 → 환자 사정·확인 설명 → 맞춤 처치 → 시술 중 반응·랜덤 돌발 대처 → SBAR 보고·간호기록까지 하나의 임상 스토리로 이어집니다. 술기마다 4가지 시나리오 × 환자 상태(알레르기·연령·바이탈·복용약) 맞춤 물품·처치 × 랜덤 돌발 이벤트가 매번 다르게 배정됩니다.</p></div>' +
         '<button class="btn primary osce-random-btn" data-act="osce-random"><span aria-hidden="true">🎲</span> 랜덤 1종 뽑기</button>' +
       '</section>' +
-      '<div class="osce-pick-head"><h3>시험 볼 술기 선택</h3><span class="small muted">' + (OS && OS.skills ? OS.skills.length : 20) + '종 · 케이스 ' + (OS ? OS.count : 0) + '개 · 시나리오 ' + (OS && OS.scenarioCount ? OS.scenarioCount : 0) + '종</span></div>' +
+      '<div class="osce-pick-head"><h3>시험 볼 술기 선택</h3><span class="small muted">' + (OS && OS.skills ? OS.skills.length : 20) + '종 · 케이스 ' + (OS ? OS.count : 0) + '개 · 시나리오 ' + (OS && OS.scenarioCount ? OS.scenarioCount : 0) + '종 · 돌발 이벤트 ' + (OS && OS.eventCount ? OS.eventCount : 0) + '종 · 환자 조건 ' + (OS && OS.modCount ? OS.modCount : 0) + '종</span></div>' +
       '<div class="osce-skill-grid">' + tiles + '</div>' +
       (has ? '<p class="osce-pick-foot">최근 모의시험 ' + saved.last + '점 · 합격 ' + (saved.passCount || 0) + '회 · <a href="#/record">기록 보기</a></p>' : '<p class="osce-pick-foot">합격 기준 80점 · 술기마다 4가지 랜덤 임상 시나리오</p>') +
       '</div></div>';
@@ -4530,7 +4590,7 @@
   function osceChartModalHTML() {
     if (!osce || !osce.case || !osce.chartOpen) return '';
     var c = osce.case, p = c.patient, v = c.vitals, emr = c.emr || {};
-    return '<div class="gfx-modal-wrap osce-chart-wrap" data-act="osce-chart-backdrop"><div class="gfx-modal osce-chart-modal" role="dialog" aria-modal="true" aria-label="환자 팔찌와 EMR 차트">' +
+    return '<div class="gfx-modal-wrap osce-chart-wrap" data-act="osce-chart-backdrop"><div class="gfx-modal osce-chart-modal" data-sig="chart" role="dialog" aria-modal="true" aria-label="환자 팔찌와 EMR 차트">' +
       '<div class="gm-hd"><h3>🪪 환자 팔찌 · EMR 차트</h3><button class="icon-btn" data-act="osce-chart-close" aria-label="닫기">×</button></div>' +
       wristbandSVG(c) +
       '<div class="emr-sheet">' +
@@ -4622,8 +4682,10 @@
     var scnHtml = '';
     if (scn) {
       var sr = rp.scenarioResults || [];
-      var flowHtml = sr.map(function (x) {
-        var label = x.kind === 'assess' ? '① 환자 사정 · 대화' : x.kind === 'mid' ? '② 시술 중 반응' : '③ 보고 · 간호기록';
+      var sLabels = { assess: '환자 사정 · 대화', talk: '환자 확인 · 설명', mid: '시술 중 반응', event: '돌발 반응 대처', cond: '환자 맞춤 처치', post: '보고 · 간호기록' };
+      var sMarks = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+      var flowHtml = sr.map(function (x, xi) {
+        var label = (sMarks[xi] || ((xi + 1) + '.')) + ' ' + (sLabels[x.kind] || x.tag || '시나리오');
         return '<li class="scn-flow-item ' + (x.pickedOk ? 'ok' : 'bad') + '">' +
           '<div class="sfi-top"><span class="sfi-stage">' + label + '</span><span class="sfi-mark" aria-hidden="true">' + (x.pickedOk ? '✓' : '✗') + '</span></div>' +
           (x.banner ? '<p class="sfi-banner">' + esc(x.banner) + '</p>' : '') +
@@ -4705,6 +4767,142 @@
   function curStep() { return lab && lab.steps ? lab.steps[lab.stepIdx] : null; }
 
   function cloneSteps(arr) { return JSON.parse(JSON.stringify(arr || [])); }
+  /* ── v1.1.1: 환자 상태(알레르기·연령·바이탈·복용약 등) 맞춤 물품·처치 분기 — 30종 전 술기 공통 ── */
+  function caseMods(c) { return (c && c.scenario && c.scenario.mods) ? c.scenario.mods : []; }
+  function nonLatexGloveName(nm) {
+    if (nm.indexOf('멸균') !== -1) return '멸균 비라텍스(니트릴) 장갑';
+    if (nm.indexOf('청결') !== -1) return '청결 비라텍스(니트릴) 장갑';
+    if (nm.indexOf('일회용') !== -1) return '일회용 비라텍스(니트릴) 장갑';
+    return '비라텍스(니트릴) 장갑';
+  }
+  function patientPrepItems(list, id, c) {
+    var mods = caseMods(c);
+    if (!mods.length) return list;
+    var has = function (m) { return mods.indexOf(m) !== -1; };
+    var out = [], wrongs = [], seenW = {};
+    function addWrong(o) { if (!seenW[o.name]) { seenW[o.name] = 1; wrongs.push(o); } }
+    list.forEach(function (it) {
+      var nm = it.name;
+      if (has('latex') && /장갑/.test(nm)) {
+        out.push({ name: nonLatexGloveName(nm), ok: true });
+        addWrong({ name: '멸균 라텍스 장갑', ok: false, customErr: { text: '라텍스 알레르기 환자에게 라텍스 장갑을 준비함', dedItem: '라텍스 장갑 준비 오류' } });
+        return;
+      }
+      if (has('iodine') && /소독솜|포비돈|베타딘|요오드/.test(nm)) {
+        out.push({ name: '클로르헥시딘 소독솜', ok: true });
+        addWrong({ name: '포비돈 요오드 솜', ok: false, customErr: { text: '요오드 알레르기 환자에게 포비돈 요오드 소독솜을 준비함', dedItem: '포비돈 요오드 솜 준비 오류' } });
+        return;
+      }
+      if (has('tape') && /반창고|테이프/.test(nm)) {
+        out.push({ name: '저자극(실리콘) 테이프', ok: true });
+        addWrong({ name: '일반 반창고', ok: false, customErr: { text: '반창고·테이프 알레르기 환자에게 일반 반창고를 준비함', dedItem: '반창고 준비 오류' } });
+        return;
+      }
+      if (has('child') && /카테터\(22G\)/.test(nm)) {
+        out.push({ name: '소아용 혈관 카테터(24G)', ok: true });
+        addWrong({ name: '성인용 혈관 카테터(22G)', ok: false, customErr: { text: '소아 환자에게 성인용 22G 혈관 카테터를 준비함', dedItem: '소아 카테터 규격 오류' } });
+        return;
+      }
+      if (has('child') && id === 1 && /혈압계/.test(nm)) {
+        out.push({ name: '소아용 커프 혈압계', ok: true });
+        addWrong({ name: '성인용 커프 혈압계', ok: false, customErr: { text: '소아 환자에게 성인용 커프 혈압계를 준비함', dedItem: '소아 커프 규격 오류' } });
+        return;
+      }
+      if (has('child') && /도뇨관\(16Fr\)/.test(nm)) {
+        out.push({ name: '소아용 유치도뇨관(8~10Fr)', ok: true });
+        addWrong({ name: '성인용 유치도뇨관(16Fr)', ok: false, customErr: { text: '소아 환자에게 성인용 16Fr 유치도뇨관을 준비함', dedItem: '소아 도뇨관 규격 오류' } });
+        return;
+      }
+      if (has('child') && /직장튜브\(14~20Fr\)/.test(nm)) {
+        out.push({ name: '소아용 직장튜브(10~12Fr)', ok: true });
+        addWrong({ name: '성인용 직장튜브(14~20Fr)', ok: false, customErr: { text: '소아 환자에게 성인용 14~20Fr 직장튜브를 준비함', dedItem: '소아 직장튜브 규격 오류' } });
+        return;
+      }
+      if (has('hyperkalemia') && /수액백|하트만/.test(nm)) {
+        addWrong({ name: '하트만액(칼륨 함유)', ok: false, customErr: { text: '고칼륨혈증 환자에게 칼륨 함유 수액(하트만액)을 준비함', dedItem: '고칼륨 수액 준비 오류' } });
+      }
+      out.push({ name: nm, ok: true });
+    });
+    return out.concat(wrongs);
+  }
+  function buildPatientCondStep(c, scn) {
+    var mods = caseMods(c);
+    if (!mods.length) return null;
+    var p = c.patient || {}, call = (p.age >= 65 ? (p.name + ' 어르신') : (p.name + ' 님'));
+    var R = {
+      latex: { b: call + '은(는) 라텍스 알레르기가 있다. 술기 중 장갑·지혈대 등 라텍스 제품 사용 시 올바른 처치는?',
+        ok: ['라텍스가 없는 비라텍스(니트릴) 장갑과 라텍스 프리 용품만 사용하고 라텍스 노출을 피한다', '라텍스 알레르기는 접촉만으로도 두드러기·아나필락시스가 올 수 있어 라텍스 프리 제품만 사용합니다.'],
+        no: [['알레르기가 있어도 장갑은 한 겹이면 라텍스 장갑을 써도 된다', '접촉만으로 반응이 올 수 있어 라텍스 장갑은 사용하지 않습니다.'], ['라텍스 장갑 위에 비닐장갑을 겹쳐 끼우면 안전하다', '라텍스에 노출된 장갑 위에 겹쳐 끼는 것은 예방이 되지 않습니다.'], ['장갑은 피부에 직접 닿지 않으므로 종류는 상관없다', '장갑은 손을 감싸 접촉 알레르기 반응이 일어날 수 있습니다.']] },
+      iodine: { b: call + '은(는) 요오드 알레르기가 있다. 피부 소독 시 올바른 처치는?',
+        ok: ['포비돈 요오드 대신 클로르헥시딘 또는 생리식염수로 소독하고 피부 반응을 관찰한다', '요오드 성분을 피해 대체 소독제를 사용하고 피부 반응을 관찰합니다.'],
+        no: [['알레르기가 있어도 넓게 한 번만 닦으면 괜찮다', '접촉만으로도 알레르기 반응이 나타날 수 있습니다.'], ['포비돈 요오드를 묽게 해서 사용한다', '요오드 성분이 남아 있어 알레르기 반응이 생길 수 있습니다.'], ['소독을 생략하고 마른 거즈로만 닦는다', '피부 소독은 감염 예방을 위해 꼭 필요합니다.']] },
+      penicillin: { b: call + '은(는) 페니실린 알레르기가 있다. 페니실린계 처방(아목시실린 등)이 확인될 때 올바른 처치는?',
+        ok: ['투여·시술을 보류하고 처방과 알레르기를 재확인한 뒤 담당의에게 보고하여 대체 약물을 처방받는다', '페니실린계 약물은 금기이므로 보류 후 보고하고 대체 약물을 확인합니다.'],
+        no: [['용량을 줄여서 투여한다', '알레르기 환자는 용량을 줄여도 반응이 올 수 있습니다.'], ['전에 증상이 없었으니 그대로 투여한다', '알레르기 반응은 노출될 때마다 다르게 나타날 수 있습니다.'], ['환자에게 묻지 않고 임의로 다른 약으로 바꿔 투여한다', '대체 약물은 의사가 처방해야 합니다.']] },
+      aspirin: { b: call + '은(는) 아스피린 알레르기가 있다. 진통·해열제 선택 시 올바른 처치는?',
+        ok: ['아스피린·NSAIDs 계열을 피하고 담당의와 대체 약물(아세트아미노펜 등)을 확인한다', '아스피린 알레르기 환자에게는 같은 NSAIDs 계열을 피하고 대체 약물을 확인합니다.'],
+        no: [['아스피린은 진통 효과가 약하니 그냥 쓴다', '알레르기 병력이 있으면 금기입니다.'], ['다른 NSAIDs를 같은 용량으로 바꿔 쓴다', '교차 반응이 가능해 피해야 합니다.'], ['알레르기 기록이 오래됐으니 무시한다', '병력은 최신 상태로 재확인해야 합니다.']] },
+      morphine: { b: call + '은(는) 모르핀 알레르기가 있다. 진통제 투여가 필요할 때 올바른 처치는?',
+        ok: ['모르핀·오피오이드 계열을 피하고 알레르기 병력을 보고하여 대체 진통제를 확인한다', '모르핀 알레르기 환자에게는 오피오이드 계열을 신중히 피하고 보고합니다.'],
+        no: [['모르핀을 절반 용량으로 투여한다', '용량과 관계없이 알레르기 반응이 올 수 있습니다.'], ['알레르기 병력이 확인되지 않았으니 그대로 투여한다', '확인 전 투여는 위험합니다.'], ['다른 오피오이드를 같은 용량으로 바꿔 쓴다', '교차 반응 가능성이 있어 의사 확인이 필요합니다.']] },
+      tape: { b: call + '은(는) 반창고·테이프 알레르기가 있다. 고정 방법으로 올바른 것은?',
+        ok: ['일반 반창고 대신 저자극(실리콘) 테이프를 사용하고 부착 부위 피부를 관찰한다', '접촉 알레르기 환자에게는 저자극 테이프를 사용하고 피부를 관찰합니다.'],
+        no: [['알레르기 부위를 피해 다른 부위에 일반 반창고를 붙인다', '접촉 알레르기는 다른 부위에서도 생길 수 있습니다.'], ['테이프를 여러 겹 감아 고정한다', '접촉 시간이 늘어 자극이 커집니다.'], ['가렵다는 말을 무시하고 그대로 고정한다', '발진·물집·2차 감염으로 이어질 수 있습니다.']] },
+      child: { b: call + '은(는) 소아 환자다. 처치·투약 시 올바른 원칙은?',
+        ok: ['연령·체중에 맞는 소아용 규격과 체중(kg) 기준 용량을 확인하여 적용한다', '소아는 성인과 규격·용량이 달라 연령과 체중을 기준으로 확인합니다.'],
+        no: [['성인용 규격·용량을 절반으로 줄여 사용하면 된다', '체중 기준 계산이 필요하며 임의로 줄여선 안 됩니다.'], ['아이는 말을 잘 못하므로 확인 없이 진행한다', '보호자와 함께 확인하고 설명해야 합니다.'], ['소아용 규격은 없어도 성인용을 크게 조절해 쓰면 된다', '연령·체중에 맞는 소아용 기구를 사용해야 합니다.']] },
+      senior: { b: call + '은(는) 고령 환자다. 처치·설명 시 올바른 원칙은?',
+        ok: ['천천히 큰 소리로 반복 설명하고 낙상·청력·인지 상태를 확인하며 보호자를 동반할 수 있게 한다', '고령 환자는 청력·인지·낙상 위험을 고려해 천천히 반복 설명합니다.'],
+        no: [['빨리 설명하고 바로 시작한다', '청력·인지 저하로 이해가 어려울 수 있습니다.'], ['보호자가 있으면 설명을 생략한다', '환자 본인에게 설명하고 동의를 받아야 합니다.'], ['작은 목소리로 한 번만 설명한다', '반복 설명과 확인이 필요합니다.']] },
+      fever: { b: call + '의 체온이 38.6℃로 고열이다. 처치 중 올바른 간호는?',
+        ok: ['해열 처치와 수분 섭취를 돕고, 체온을 재측정해 기록하며 지속되면 보고한다', '고열 환자는 해열·수분 보충 후 재측정하고 지속 시 보고합니다.'],
+        no: [['고열은 처치 후에 알아서 내릴 것이므로 관찰하지 않는다', '고열은 경련·탈수로 이어질 수 있어 관찰이 필요합니다.'], ['얼음물을 강제로 마시게 한다', '오한을 유발할 수 있어 무리한 냉요법은 피합니다.'], ['해열제를 임의로 투여한다', '약물 투여는 처방이 필요합니다.']] },
+      hypotension: { b: call + '의 혈압이 낮다(저혈압). 처치 중 올바른 대처는?',
+        ok: ['즉시 활력징후를 재확인하고 눕혀 쇼크 징후를 사정한 뒤 의사에게 보고한다', '저혈압은 쇼크 초기 신호일 수 있어 재확인·사정·보고가 우선입니다.'],
+        no: [['한 번 재봤으니 그대로 처치를 계속한다', '활력징후 변화를 재확인해야 합니다.'], ['환자를 세운 채로 빨리 처치를 끝낸다', '실신·낙상 위험이 커집니다.'], ['혈압계를 바꿔 한 번 더 재보고 넘어간다', '쇼크 징후 사정과 보고가 먼저입니다.']] },
+      hypoxia: { b: call + '은(는) SpO₂ 저하·호흡곤란을 보인다. 처치 중 올바른 대처는?',
+        ok: ['처치를 멈추고 산소포화도·호흡음을 재확인하며 체위 조절·산소 공급을 준비해 보고한다', '저산소증은 즉시 중단·사정·산소 공급 준비·보고가 원칙입니다.'],
+        no: [['수치 오류로 보고 처치를 계속한다', '호흡곤란 증상이 동반되면 실제 저산소증일 수 있습니다.'], ['고개를 젖히고 물을 마시게 한다', '흡인 위험이 있어 금합니다.'], ['산소를 임의로 고유량으로 주고 관찰하지 않는다', '처방·사정 없이 고유량 산소를 적용하면 안 됩니다.']] },
+      tachycardia: { b: call + '은(는) 빈맥(맥박 100회/분 초과)이 있다. 올바른 대처는?',
+        ok: ['통증·발열·탈수 등 원인을 사정하고 안정 후 맥박을 재측정해 보고한다', '빈맥은 원인 사정과 재측정이 필요합니다.'],
+        no: [['빈맥은 원래 그럴 수 있으니 기록하지 않는다', '반드시 사정·기록해야 합니다.'], ['β차단제를 임의로 투여한다', '약물 투여는 의사 처방이 필요합니다.'], ['운동을 시켜 맥박을 더 올린다', '원인 사정과 안정이 우선입니다.']] },
+      bradycardia: { b: call + '은(는) 서맥(맥박 60회/분 미만)이 있다. 올바른 대처는?',
+        ok: ['어지럼·실신 여부를 확인하고 활력징후를 재측정해 보고하며 낙상 예방을 한다', '서맥은 실신·낙상 위험이 있어 확인·재측정·보고가 필요합니다.'],
+        no: [['맥박이 느린 것은 건강한 증거이므로 무시한다', '어지럼·실신 위험이 있어 관찰이 필요합니다.'], ['아드레날린을 임의로 투여한다', '약물 투여는 의사 지시가 필요합니다.'], ['환자를 세워서 빨리 걷게 한다', '낙상 위험이 커집니다.']] },
+      hypertension: { b: call + '의 혈압이 높다(고혈압). 처치 전 올바른 대처는?',
+        ok: ['안정을 취하게 하고 5분 후 다시 측정하며 두통·흉통·시야 이상 등 증상을 확인한다', '고혈압은 안정 후 재측정과 증상 확인이 필요합니다.'],
+        no: [['한 번 높게 나왔으니 바로 처치를 강행한다', '재측정과 증상 확인이 먼저입니다.'], ['혈압을 낮추는 약을 임의로 투여한다', '약물 투여는 의사 지시가 필요합니다.'], ['팔을 움직이게 하며 계속 측정한다', '정확한 측정을 위해 안정이 필요합니다.']] },
+      anticoagulant: { b: call + '은(는) 항응고제를 복용 중이다. 주사·침습적 처치 시 올바른 대처는?',
+        ok: ['출혈 경향(멍·잇몸출혈 등)을 확인하고 시술 후 압박 시간을 충분히 가하며 출혈을 관찰한다', '항응고제 복용 환자는 출혈 위험이 커 충분한 압박과 관찰이 필요합니다.'],
+        no: [['출혈이 날 수 있으니 손으로 문지르지 않으면 없다고 본다', '출혈 경향을 확인하고 대비해야 합니다.'], ['출혈을 막으려고 압박 없이 드레싱만 붙인다', '직접 압박이 필요합니다.'], ['항응고제 복용 사실을 무시하고 빠르게 끝낸다', '출혈·혈종 위험이 커 주의가 필요합니다.']] },
+      fasting: { b: call + '은(는) 금식(NPO) 중이다. 경구투약·음식 제공이 필요할 때 올바른 처치는?',
+        ok: ['투약·음식 제공을 보류하고 금식 상태를 확인해 담당의에게 보고한 뒤 지시를 받는다', '금식 환자에게는 경구투약·음식 제공을 보류하고 보고해야 합니다.'],
+        no: [['물 한 모금은 괜찮으니 경구투약을 한다', '금식에는 물도 포함되므로 보류해야 합니다.'], ['환자가 배고프니 푸딩 정도는 준다', '금식 상태에서는 음식도 금합니다.'], ['처방이 있으니 금식인지 확인하지 않고 투여한다', '처방과 금식 상태를 대조해 확인해야 합니다.']] },
+      hyperkalemia: { b: call + '은(는) 고칼륨혈증(혈청 K⁺ 6.2 mEq/L)이다. 수액·약물 적용 시 올바른 것은?',
+        ok: ['칼륨 함유 수액(하트만액 등)을 피하고 ECG·혈청 칼륨을 확인해 의사에게 보고한다', '고칼륨혈증 환자에게는 칼륨 함유 수액을 피하고 EC·K⁺ 수치를 확인합니다.'],
+        no: [['하트만액이 생리식염수와 비슷하니 그대로 사용한다', '하트만액에는 칼륨이 포함되어 고칼륨혈증에 금기입니다.'], ['칼륨 수치가 조금 높은 정도라며 수액을 빨리 주입한다', '부정맥 위험이 있어 주의가 필요합니다.'], ['ECG 변화는 확인하지 않는다', '고칼륨혈증은 심독성이 있어 ECG 확인이 필요합니다.']] },
+      anxiety: { b: call + '은(는) 극심한 불안을 보인다. 처치 시 올바른 대처는?',
+        ok: ['시술 전에 천천히 설명하고 안심시키며 필요하면 보호자 동반·잠시 휴식을 허용한다', '불안 환자는 설명·안심·휴식 허용이 필요합니다.'],
+        no: [['불안하다며 빨리 끝내려고 설명 없이 진행한다', '설명 부족은 불안·통증을 더 키웁니다.'], ['진정제를 임의로 먹인다', '약물 투여는 의사 지시가 필요합니다.'], ['환자의 말을 무시하고 진행한다', '신뢰가 깨져 협조를 얻기 어렵습니다.']] },
+      bleeding: { b: call + '은(는) 출혈 경향이 있다. 침습적 처치 시 올바른 대처는?',
+        ok: ['출혈 경과를 관찰하고 시술 부위를 충분히 압박하며 출혈량·활력징후를 확인해 보고한다', '출혈 경향 환자는 충분한 압박과 출혈량·활력징후 관찰이 필요합니다.'],
+        no: [['작은 출혈은 괜찮을 것이라며 그대로 둔다', '출혈량과 활력징후를 확인해야 합니다.'], ['압박 대신 드레싱만 붙인다', '직접 압박이 필요합니다.'], ['바늘을 굵게 바꿔 한 번에 끝낸다', '굵은 바늘은 출혈을 더 키울 수 있습니다.']] }
+    };
+    var active = mods.filter(function (m) { return !!R[m]; });
+    if (!active.length) return null;
+    var key = active[Math.floor(Math.random() * active.length)];
+    var rule = R[key];
+    var opts = [{ t: rule.ok[0], ok: true, fb: rule.ok[1] }].concat(rule.no.map(function (n) { return { t: n[0], ok: false, fb: n[1] }; }));
+    /* 보기 순서 섞기 */
+    for (var i = opts.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmpo = opts[i]; opts[i] = opts[j]; opts[j] = tmpo; }
+    var okOpt = opts.filter(function (o) { return o.ok; })[0];
+    return {
+      type: 'choice', tag: '환자 맞춤 처치', q: rule.b,
+      opts: opts, fb: okOpt ? okOpt.fb : '', scenarioBanner: rule.b,
+      scenarioKind: 'cond', scenarioId: (scn ? scn.id : 'sc') + '-c-' + key, pts: 3
+    };
+  }
+
   function applyOsceLabOverrides(steps, c) {
     var ov = c.overrides || {};
     steps.forEach(function (st) {
@@ -4751,7 +4949,9 @@
       var at = Math.min(2, Math.max(1, Math.floor(steps.length / 3)));
       steps.splice(at, 0, emStep);
     }
-    /* 랜덤 임상 시나리오: ① 환자 사정·대화(첫 스텝) … ③ 보고·간호기록(마지막 스텝) */
+    /* 랜덤 임상 시나리오(v1.1.1 확장):
+       ① 환자 사정·대화 → ② 환자 확인·설명 대사(상태 맞춤) → ③ 기본 술기 + 시술 중 반응(mid)
+       → ④ 랜덤 돌발 이벤트(event) + 환자 맞춤 처치(cond) → ⑤ 보고·간호기록 */
     if (scn) {
       if (scn.assess) {
         var aCorrect = scn.assess.opts.filter(function (o) { return o.ok; })[0];
@@ -4761,6 +4961,33 @@
           fb: aCorrect ? aCorrect.fb : '', scenarioBanner: scn.assess.b,
           scenarioKind: 'assess', scenarioId: scn.id + '-a', pts: 2
         });
+      }
+      if (scn.talk) {
+        var tCorrect = scn.talk.opts.filter(function (o) { return o.ok; })[0];
+        steps.splice(1, 0, {
+          type: 'choice', tag: '환자 확인 · 설명', q: scn.talk.q,
+          opts: scn.talk.opts.map(function (o) { return { t: o.t, fb: o.fb, ok: o.ok }; }),
+          fb: tCorrect ? tCorrect.fb : '', scenarioBanner: scn.talk.b,
+          scenarioKind: 'talk', scenarioId: scn.id + '-t', pts: 2
+        });
+      }
+      if (scn.event) {
+        var eCorrect = scn.event.opts.filter(function (o) { return o.ok; })[0];
+        var evStep = {
+          type: 'choice', tag: '돌발 반응', q: scn.event.q,
+          opts: scn.event.opts.map(function (o) { return { t: o.t, fb: o.fb, ok: o.ok }; }),
+          fb: eCorrect ? eCorrect.fb : '', emergency: scn.event.b, scenarioBanner: scn.event.b,
+          scenarioKind: 'event', scenarioId: scn.id + '-e-' + scn.event.id, pts: 4
+        };
+        var evPos = Math.round(steps.length * (scn.eventRatio || 0.66));
+        evPos = Math.max(2, Math.min(steps.length, evPos));
+        steps.splice(evPos, 0, evStep);
+      }
+      var condStep = buildPatientCondStep(c, scn);
+      if (condStep) {
+        var cPos = Math.round(steps.length * 0.42);
+        cPos = Math.max(1, Math.min(steps.length, cPos));
+        steps.splice(cPos, 0, condStep);
       }
       if (scn.post) {
         var pCorrect = scn.post.opts.filter(function (o) { return o.ok; })[0];
@@ -4782,10 +5009,20 @@
     var seed = id * 9301 + 49297;
     function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
     var correct = data.supplies.map(function (n) { return { name: rename[n] || n, ok: true }; });
+    if (oc) correct = patientPrepItems(correct, id, oc);
     var pool = LAB_POOL.filter(function (n) {
       return data.supplies.indexOf(n) === -1 && !data.supplies.some(function (s) { return s.indexOf(n) !== -1 || n.indexOf(s) !== -1; });
     });
     var distract = seededShuffle(pool, rnd).slice(0, 6).map(function (n) { return { name: n, ok: false }; });
+    if (oc) {
+      /* v1.1.1 — 함정 물품 중 환자 조건에 해당하는 것(라텍스 장갑 등)에도 맞춤 감점 사유를 붙인다 */
+      var dmods = caseMods(oc);
+      distract.forEach(function (d) {
+        if (dmods.indexOf('latex') !== -1 && /장갑/.test(d.name)) d.customErr = { text: '라텍스 알레르기 환자에게 라텍스 장갑을 준비함', dedItem: '라텍스 장갑 준비 오류' };
+        else if (dmods.indexOf('iodine') !== -1 && /소독솜|포비돈|베타딘/.test(d.name)) d.customErr = { text: '요오드 알레르기 환자에게 포비돈 요오드 소독솜을 준비함', dedItem: '포비돈 요오드 솜 준비 오류' };
+        else if (dmods.indexOf('tape') !== -1 && /반창고|테이프/.test(d.name)) d.customErr = { text: '반창고·테이프 알레르기 환자에게 일반 반창고를 준비함', dedItem: '반창고 준비 오류' };
+      });
+    }
     var items = seededShuffle(correct.concat(distract), rnd);
     var steps = cloneSteps((GFX[id] || []).slice().concat(data.steps));
     if (oc) steps = applyOsceLabOverrides(steps, oc);
@@ -4832,7 +5069,7 @@
     var item = meta.item || (step && step.tag) || cat;
     var stage = meta.stage || (lab.phase === 'prep' ? '물품 준비' : ('STEP ' + (lab.stepIdx + 1) + (step && step.tag ? ' · ' + step.tag : '')));
     /* 브리프 형식: { item, points, reason, stage } — 기존 report 호환용 kind/text/pts도 함께 유지 */
-    lab.errors.push({ kind: kind, text: text, pts: pts, item: item, points: pts, reason: text, stage: stage, category: cat });
+    lab.errors.push({ kind: kind, text: text, pts: pts, item: item, points: pts, reason: text, stage: stage, category: cat, dedItem: meta.dedItem || '' });
     lab.score = Math.max(0, lab.score - pts);
   }
 
@@ -5362,7 +5599,10 @@
       }
       var emerHtml = '';
       if (step.scenarioKind === 'assess') emerHtml = '<div class="osce-scenario-banner scn-assess"><b>🩺 환자 사정 · 대화</b><span>' + esc(step.scenarioBanner || '') + '</span></div>';
+      else if (step.scenarioKind === 'talk') emerHtml = '<div class="osce-scenario-banner scn-assess"><b>💬 환자 확인 · 설명</b><span>' + esc(step.scenarioBanner || '') + '</span></div>';
+      else if (step.scenarioKind === 'cond') emerHtml = '<div class="osce-scenario-banner scn-cond"><b>🩺 환자 맞춤 처치</b><span>' + esc(step.scenarioBanner || '') + '</span></div>';
       else if (step.scenarioKind === 'post') emerHtml = '<div class="osce-scenario-banner scn-post"><b>📋 보고 · 간호기록</b><span>' + esc(step.scenarioBanner || '') + '</span></div>';
+      else if (step.scenarioKind === 'event') emerHtml = '<div class="osce-emergency-banner"><b>🚨 돌발 반응 · ' + esc(step.tag || '') + '</b><span>' + esc(step.emergency) + '</span></div>';
       else if (step.emergency) emerHtml = '<div class="osce-emergency-banner"><b>🚨 ' + (step.scenarioKind === 'mid' ? '시술 중 반응' : '돌발 상황') + '</b><span>' + esc(step.emergency) + '</span></div>';
       return emerHtml + '<div class="simopts lab-opts">' + opts + '</div>' + fb;
     }
@@ -5468,33 +5708,190 @@
       return '<li class="log ' + l.who + '"><span class="log-av" aria-hidden="true">' + (l.who === 'patient' ? '🙋' : '👩‍⚕️') + '</span><span><b>' + (l.who === 'patient' ? '대상자' : '간호사') + '</b> ' + esc(l.text) + '</span></li>';
     }).join('') + '</ul></div>';
   }
+  /* ── v1.1.1: 물·비누 손씻기 6단계 손 동작 SVG 일러스트 (해부학 비율의 다섯 손가락·손바닥·손목·손톱·음영) ── */
+  var HH_DEFS = '<defs>' +
+    '<linearGradient id="hhSg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBDE"/><stop offset=".55" stop-color="#FBD3BA"/><stop offset="1" stop-color="#EDB291"/></linearGradient>' +
+    '<linearGradient id="hhBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6CBAF"/><stop offset="1" stop-color="#DE9F7B"/></linearGradient>' +
+    '<linearGradient id="hhNail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".88"/><stop offset="1" stop-color="#FFE5D6" stop-opacity=".3"/></linearGradient>' +
+    '<radialGradient id="hhBub" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#DCEEFF" stop-opacity=".9"/><stop offset="1" stop-color="#8FC7F5" stop-opacity=".5"/></radialGradient>' +
+    '<linearGradient id="hhMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3F7FB"/><stop offset=".45" stop-color="#C4D0DD"/><stop offset=".7" stop-color="#E9EFF6"/><stop offset="1" stop-color="#9DB0C4"/></linearGradient>' +
+    '</defs>';
+  /* 오른손(손바닥/손등) 로컬 좌표 0~90 × 0~150 — 다섯 손가락(엄지·검지·중지·약지·소지), 손톱, 손주름, 손목 */
+  function hhHand(tf, back) {
+    var p = back ? ' hh-back' : '';
+    return '<g class="hh-hand' + p + '" transform="' + tf + '">' +
+      '<path class="hh-wrist" d="M31 112 h38 c1 9 4 15 7 21 c2 4 -1 8 -6 8 h-40 c-5 0 -8 -4 -6 -8 c3 -6 6 -12 7 -21 z"/>' +
+      '<path class="hh-finger" d="M25 60 C22 42 24 20 30 11 C34 5 42 8 41 17 L43 55 Z"/>' +
+      '<path class="hh-finger" d="M41 55 C39 33 40 11 46 4 C51 -2 60 2 59 12 L57 53 Z"/>' +
+      '<path class="hh-finger" d="M56 53 C55 33 56 17 62 10 C67 4 74 9 72 18 L71 57 Z"/>' +
+      '<path class="hh-finger" d="M70 59 C70 44 72 30 76 24 C81 18 87 23 85 31 L82 63 Z"/>' +
+      '<path class="hh-thumb" d="M23 99 C11 89 3 74 5 62 C7 53 17 52 23 61 C29 70 35 80 38 92 Z"/>' +
+      '<path class="hh-palm" d="M21 121 C13 101 13 74 21 58 C28 45 42 39 54 39 C68 39 80 47 84 61 C90 80 86 102 78 121 Z"/>' +
+      '<path class="hh-crease" d="M30 111 C44 104 62 104 75 112 M34 92 C46 85 60 85 72 92 M45 37 c3 2 6 2 9 0 M57 33 c3 2 6 2 9 0 M69 39 c3 2 5 2 8 0"/>' +
+      '<path class="hh-crease hh-knuckle" d="M28 30 c4 2 8 2 12 0 M43 23 c4 2 8 2 12 0 M58 30 c4 2 8 2 12 0 M73 42 c3 2 6 2 9 0 M14 74 c4 -3 8 -2 11 2"/>' +
+      '<ellipse class="hh-nail" cx="35" cy="17" rx="3.6" ry="6" transform="rotate(-7 35 17)"/>' +
+      '<ellipse class="hh-nail" cx="50" cy="11" rx="4" ry="6.4"/>' +
+      '<ellipse class="hh-nail" cx="64" cy="18" rx="3.6" ry="6" transform="rotate(8 64 18)"/>' +
+      '<ellipse class="hh-nail" cx="79" cy="31" rx="3" ry="5" transform="rotate(14 79 31)"/>' +
+      '<ellipse class="hh-nail" cx="12" cy="64" rx="4.2" ry="3.2" transform="rotate(-38 12 64)"/>' +
+    '</g>';
+  }
+  function hhFoam(pts, rinse) {
+    return pts.map(function (b) {
+      return '<circle class="' + (rinse ? 'hh-foam hyg-bubble' : 'hh-foam') + '" cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '"/>' +
+        '<circle class="hh-foam-shine" cx="' + (b[0] - b[2] * 0.3) + '" cy="' + (b[1] - b[2] * 0.3) + '" r="' + (b[2] * 0.28).toFixed(1) + '"/>';
+    }).join('');
+  }
+  function hygHandSVG(step) {
+    var open = '<svg class="hyg-hand-svg" viewBox="0 0 220 150" aria-hidden="true">' + HH_DEFS;
+    var s = '';
+    if (step === 0) {
+      /* ① 손바닥과 손바닥을 마주 대고 문지르기 */
+      s = '<g class="hyg-motion m-rub">' +
+            hhHand('translate(44 6) scale(0.72)') +
+            hhHand('translate(176 6) scale(-0.72 0.72)') +
+          '</g>' +
+          '<path class="hh-arrow" d="M110 8 v14 M104 15 l6 7 6 -7 M110 142 v-12 M104 137 l6 -7 6 7"/>' +
+          '<path class="hh-arrow" d="M95 24 c-8 6 -8 16 0 22 M125 24 c8 6 8 16 0 22"/>' +
+          hhFoam([[46, 38, 5], [174, 52, 4], [64, 112, 4], [156, 120, 5]]);
+    } else if (step === 1) {
+      /* ② 오른손이 왼손 손등을 덮고 손가락 사이를 문지르기 */
+      s = '<g class="hyg-motion m-slide">' +
+            hhHand('translate(28 30) rotate(80 50 75) scale(0.62)') +
+            hhHand('translate(66 46) rotate(78 50 75) scale(0.58)', true) +
+          '</g>' +
+          '<path class="hh-arrow" d="M178 26 h24 M196 20 l7 6 -7 6 M42 130 h-24 M22 124 l-7 6 7 6"/>' +
+          hhFoam([[50, 36, 4], [184, 114, 5], [170, 40, 3]]);
+    } else if (step === 2) {
+      /* ③ 손바닥을 마주 대고 손깍지 끼고 문지르기 */
+      s = '<g class="hyg-motion m-wiggle">' +
+            hhHand('translate(48 4) scale(0.72)') +
+            hhHand('translate(172 4) scale(-0.72 0.72)') +
+          '</g>' +
+          '<path class="hh-arrow" d="M110 4 v12 M104 10 l6 6 6 -6 M110 146 v-10 M104 142 l6 -6 6 6"/>' +
+          hhFoam([[40, 62, 4], [182, 84, 5], [150, 132, 4]]);
+    } else if (step === 3) {
+      /* ④ 손가락을 구부려 마주잡고 문지르기 */
+      s = '<g class="hyg-motion m-slide">' +
+            hhHand('translate(50 14) rotate(34 50 75) scale(0.68)') +
+            hhHand('translate(170 14) rotate(-34 50 75) scale(-0.68 0.68)') +
+          '</g>' +
+          '<path class="hh-arrow" d="M16 44 h20 M30 38 l6 6 -6 6 M204 44 h-20 M190 38 l-6 6 6 6"/>' +
+          hhFoam([[92, 28, 4], [128, 48, 5], [176, 122, 4]]);
+    } else if (step === 4) {
+      /* ⑤ 한 손으로 다른 손 엄지손가락을 감싸 돌리며 문지르기 */
+      s = '<g class="hyg-motion m-rub">' +
+            hhHand('translate(16 12) scale(0.72)') +
+            hhHand('translate(118 30) rotate(66 50 75) scale(0.60)') +
+          '</g>' +
+          '<path class="hh-arrow" d="M100 26 c14 -10 36 -4 40 16 M136 38 l5 8 4 -10"/>' +
+          hhFoam([[48, 36, 5], [182, 56, 4], [168, 128, 5]]);
+    } else {
+      /* ⑥ 다섯 손가락 끝을 모아 반대편 손바닥에 세워 비비기 */
+      s = '<g class="hyg-motion m-tap">' +
+            hhHand('translate(22 40) rotate(90 50 75) scale(0.62)') +
+            '<g class="hh-fingertips">' + hhHand('translate(82 -4) rotate(180 50 75) scale(0.56)') + '</g>' +
+          '</g>' +
+          '<path class="hh-arrow" d="M92 16 v14 M86 24 l6 6 6 -6 M126 16 v14 M120 24 l6 6 6 -6"/>' +
+          hhFoam([[40, 42, 5], [178, 40, 4], [60, 124, 4]]);
+    }
+    return open + s + '</svg>';
+  }
+  function hygRinseSVG() {
+    var bubbles = [[86, 98, 5], [100, 88, 8], [116, 99, 6], [130, 86, 7], [94, 112, 4], [146, 98, 6], [72, 90, 5], [110, 78, 4], [136, 76, 3], [82, 74, 3], [124, 112, 4], [64, 108, 3]];
+    return '<div class="hyg-rinse-scene" id="hyg-rinse-scene">' +
+      '<svg class="hyg-rinse-svg" viewBox="0 0 240 170" aria-hidden="true">' + HH_DEFS +
+        /* 세면대 · 배경 */
+        '<rect x="0" y="0" width="240" height="170" fill="none"/>' +
+        '<path class="hyg-backsplash" d="M0 132 C40 126 200 126 240 132 V170 H0 Z"/>' +
+        '<ellipse class="hyg-basin" cx="120" cy="150" rx="92" ry="18"/>' +
+        /* 수도꼭지(고급 메탈 그라데이션) */
+        '<g class="hyg-faucet">' +
+          '<rect x="92" y="0" width="18" height="30" rx="5" fill="url(#hhMetal)"/>' +
+          '<path d="M110 8 h22 c10 0 16 8 16 18 v14" fill="none" stroke="url(#hhMetal)" stroke-width="13" stroke-linecap="round"/>' +
+          '<rect x="138" y="38" width="20" height="10" rx="4" fill="#A9BACB"/>' +
+          '<rect x="141" y="46" width="14" height="5" rx="2" fill="#7F93A8"/>' +
+          '<g class="hyg-lever"><rect x="84" y="7" width="26" height="7" rx="3.5" fill="url(#hhMetal)"/><circle cx="82" cy="10.5" r="7.5" fill="#6FBFF0"/><circle cx="80" cy="8" r="2.4" fill="#D9F1FF" opacity=".85"/></g>' +
+        '</g>' +
+        /* 물줄기(애니메이션) · 물방울 */
+        '<g class="hyg-water">' +
+          '<path d="M142 52 c-7 22 -9 42 -5 66 M149 52 c0 24 1 44 3 66 M157 52 c5 20 4 40 0 60" fill="none" stroke="url(#hygWaterGrad)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="13 7"/>' +
+          '<path d="M134 54 c-8 18 -10 30 -7 46 M164 54 c7 16 7 32 2 46" fill="none" stroke="#BFE6FF" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 8" opacity=".85"/>' +
+        '</g>' +
+        '<g class="hyg-drips"><circle cx="140" cy="74" r="2.6"/><circle cx="160" cy="88" r="2.2"/><circle cx="152" cy="108" r="2.8"/><circle cx="132" cy="96" r="2"/></g>' +
+        /* 물줄기 아래서 서로 비비는 두 손(다섯 손가락 살아있는 일러스트) */
+        '<g class="hyg-rinse-hands">' +
+          '<g class="hh-hand-l">' + hhHand('translate(48 54) rotate(70 50 75) scale(0.58)') + '</g>' +
+          '<g class="hh-hand-r">' + hhHand('translate(216 58) rotate(-70 50 75) scale(-0.58 0.58)') + '</g>' +
+        '</g>' +
+        /* 입체 비눗거품 방울 */
+        '<g class="hyg-bubbles">' +
+          bubbles.map(function (b) {
+            return '<circle class="hyg-bubble hh-foam" cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '"/>' +
+              '<circle class="hyg-bubble hh-foam-shine" cx="' + (b[0] - b[2] * 0.32).toFixed(1) + '" cy="' + (b[1] - b[2] * 0.32).toFixed(1) + '" r="' + (b[2] * 0.28).toFixed(1) + '"/>';
+          }).join('') +
+        '</g>' +
+        /* 반짝임 */
+        '<g class="hyg-sparkles">' +
+          '<path class="hyg-spark s1" d="M176 118 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z"/>' +
+          '<path class="hyg-spark s2" d="M54 104 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4 z"/>' +
+          '<path class="hyg-spark s3" d="M196 84 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 z"/>' +
+        '</g>' +
+      '</svg></div>';
+  }
   function labHygModalHTML() {
     if (!lab.hygOpen) return '';
     var isSoap = lab.hygOpen === 'soap';
     var pct = Math.round((lab.hygProg || 0) * 100);
-    var stepI = Math.min(5, Math.floor((lab.hygProg || 0) * 6));
     var r = 52, c = 2 * Math.PI * r;
-    var finished = lab.hygPhase === 'rinse';
-    return '<div class="gfx-modal-wrap" data-act="hyg-backdrop"><div class="gfx-modal" role="dialog" aria-modal="true" aria-label="' + (isSoap ? '물과 비누 손위생' : '손소독제 손위생') + '">' +
+    var ring = '<div class="hyg-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + r + '" stroke="var(--fill-2)" stroke-width="8" fill="none"></circle>' +
+      '<circle id="hyg-ring-c" cx="60" cy="60" r="' + r + '" stroke="var(--key)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - (lab.hygProg || 0))).toFixed(1) + '" transform="rotate(-90 60 60)"></circle></svg>' +
+      '<b id="hyg-pct">' + pct + '%</b></div>';
+    var body = '';
+    if (isSoap && lab.hygPhase === 'rinse') {
+      /* 7단계: 흐르는 물에 헹구기 — 버튼 꾹 누르기 + 물줄기·비눗거품 그래픽 */
+      body = hygRinseSVG() +
+        '<p class="hyg-step" id="hyg-step">7 / 7 · 흐르는 물에 손 헹구기</p>' +
+        ring +
+        '<button class="gfx-hold-btn hyg-rinse-btn" id="hyg-rinse" data-hold="hyg-rinse"><span class="hold-ic" aria-hidden="true">💧</span>꾹 눌러서 물에 손 헹구기</button>' +
+        '<p class="gfx-hint">버튼을 꾹 누르고 있는 동안 물줄기 아래에서 비눗거품이 씻겨 내려가요.</p>';
+    } else if (isSoap) {
+      /* 1~6단계: 섞여 있는 카드에서 올바른 순서대로 선택 + 단계별 손 동작 SVG */
+      var stepI = Math.min(5, lab.hygStep || 0);
+      var done = lab.hygDoneSteps || [];
+      var order = lab.hygOrder || [0, 1, 2, 3, 4, 5];
+      var cards = order.map(function (si) {
+        var isDone = done.indexOf(si) !== -1;
+        var isNow = si === stepI;
+        return '<button class="hyg-card' + (isDone ? ' done' : isNow ? ' now' : '') + '" data-act="hyg-step" data-i="' + si + '"' + (isDone ? ' disabled' : '') + ' aria-pressed="' + (isDone ? 'true' : 'false') + '">' +
+          '<span class="hc-n">' + (isDone ? '✓' : (si + 1)) + '</span>' +
+          '<span class="hc-t">' + esc(HYG_STEPS[si]) + '</span>' +
+          '</button>';
+      }).join('');
+      body = '<div class="hyg-hand-art" aria-hidden="true">' + hygHandSVG(stepI) + '</div>' +
+        '<p class="hyg-step" id="hyg-step">' + (stepI + 1) + ' / 6 · ' + HYG_STEPS[stepI] + '</p>' +
+        '<div class="hyg-progress-dots" aria-hidden="true">' + [0, 1, 2, 3, 4, 5].map(function (k) { return '<i class="' + (done.indexOf(k) !== -1 ? 'on' : k === stepI ? 'cur' : '') + '"></i>'; }).join('') + '</div>' +
+        '<div class="hyg-cards" role="group" aria-label="손씻기 6단계를 순서대로 선택">' + cards + '</div>' +
+        (lab.hygMsg ? '<p class="hyg-msg" role="status">' + esc(lab.hygMsg) + '</p>' : '') +
+        '<p class="gfx-hint">①→⑥ 올바른 순서대로 카드를 눌러요. 6단계를 마치면 흐르는 물에 헹구기로 넘어가요.</p>';
+    } else if (lab.hygPhase === 'rinse') {
+      body = '<div class="hyg-done"><p class="gfx-note ok">손소독제가 다 말랐어요.</p><button class="btn primary block" data-act="hyg-finish">완료</button></div>';
+    } else {
+      var stepI2 = Math.min(5, Math.floor((lab.hygProg || 0) * 6));
+      body = ring +
+        '<p class="hyg-step" id="hyg-step">' + (stepI2 + 1) + ' / 6 · ' + HYG_STEPS[stepI2] + '</p>' +
+        '<button class="gfx-tap-btn" id="hyg-tap" data-act="hyg-tap">빠르게 연타해서 비비기</button><p class="gfx-hint">손바닥에 소독제를 받아 6단계를 문질러요.</p>';
+    }
+    return '<div class="gfx-modal-wrap" data-act="hyg-backdrop"><div class="gfx-modal hyg-modal" data-sig="hyg" role="dialog" aria-modal="true" aria-label="' + (isSoap ? '물과 비누 손위생' : '손소독제 손위생') + '">' +
       '<div class="gm-hd"><h3>' + (isSoap ? '🧼 물과 비누 손위생' : '🧴 손소독제 손위생') + '</h3><button class="icon-btn" data-act="hyg-close" aria-label="닫기">×</button></div>' +
-      (finished
-        ? '<div class="hyg-done"><p class="gfx-note ok">' + (isSoap ? '손이 다 말랐어요. 이제 물품과 환자를 만져도 돼요.' : '손소독제가 다 말랐어요.') + '</p>' +
-          '<button class="btn primary block" data-act="hyg-finish">' + (isSoap ? '헹구고 말리기' : '완료') + '</button></div>'
-        : '<div class="hyg-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + r + '" stroke="var(--fill-2)" stroke-width="8" fill="none"></circle>' +
-            '<circle id="hyg-ring-c" cx="60" cy="60" r="' + r + '" stroke="var(--key)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - (lab.hygProg || 0))).toFixed(1) + '" transform="rotate(-90 60 60)"></circle></svg>' +
-            '<b id="hyg-pct">' + pct + '%</b></div>' +
-          '<p class="hyg-step" id="hyg-step">' + (stepI + 1) + ' / 6 · ' + HYG_STEPS[stepI] + '</p>' +
-          (isSoap
-            ? '<button class="gfx-hold-btn" id="hyg-hold" data-hold="hyg"><span class="hold-ic" aria-hidden="true">👆</span>누르고 있는 동안 문지르기</button><p class="gfx-hint">손을 떼면 멈춰요. 6단계를 마칠 때까지 누르고 있으세요.</p>'
-            : '<button class="gfx-tap-btn" id="hyg-tap" data-act="hyg-tap">빠르게 연타해서 비비기</button><p class="gfx-hint">손바닥에 소독제를 받아 6단계를 문질러요.</p>')) +
-    '</div></div>';
+      body + '</div></div>';
   }
   function labRxModalHTML() {
     if (!lab.rxOpen) return '';
     var med = medOf(lab.id);
     var fields = med ? med.fields : [];
     var doneN = fields.filter(function (_, i) { return !!lab.rxDone[i]; }).length;
-    return '<div class="gfx-modal-wrap" data-act="rx-backdrop"><div class="gfx-modal" role="dialog" aria-modal="true" aria-label="투약카드">' +
+    return '<div class="gfx-modal-wrap" data-act="rx-backdrop"><div class="gfx-modal" data-sig="rx" role="dialog" aria-modal="true" aria-label="투약카드">' +
       '<div class="gm-hd"><h3>💊 투약·처방 카드</h3><button class="icon-btn" data-act="rx-close" aria-label="닫기">×</button></div>' +
       '<p class="gfx-hint">6항목을 하나씩 눌러 처방을 확인하세요.</p>' +
       '<div class="rx-card">' + fields.map(function (f, i) {
@@ -5511,7 +5908,7 @@
     if (!med || !med.fluid || !it) return '';
     var f = med.fluid;
     var doneN = f.checks.filter(function (_, i) { return !!lab.fluidDone[i]; }).length;
-    return '<div class="gfx-modal-wrap" data-act="fluid-backdrop"><div class="gfx-modal" role="dialog" aria-modal="true" aria-label="수액·약물 점검">' +
+    return '<div class="gfx-modal-wrap" data-act="fluid-backdrop"><div class="gfx-modal" data-sig="fluid" role="dialog" aria-modal="true" aria-label="수액·약물 점검">' +
       '<div class="gm-hd"><h3>💧 수액 · 약물 점검</h3><button class="icon-btn" data-act="fluid-close" aria-label="닫기">×</button></div>' +
       '<p class="gm-sub"><b>' + esc(f.name) + '</b> · 유효기간 ' + esc(f.expiry) + '</p>' +
       '<div class="rx-card">' + f.checks.map(function (ck, i) {
@@ -5547,7 +5944,7 @@
   function labHTML(sk) {
     if (!lab || lab.id !== sk.id) resetLab(sk.id);
     if (!lab) return '<div class="empty">이 술기의 실습 데이터가 아직 없어요.</div>';
-    if (lab.done && lab.result) return '<div class="page lab-page done">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' + '<div class="lab-result-wrap lab-scroll" id="lab-scroll">' + labResultHTML(sk) + '</div></div>';
+    if (lab.done && lab.result) return '<div class="page lab-page done">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' + '<div class="lab-result-wrap lab-scroll" id="lab-scroll" data-sig="done">' + labResultHTML(sk) + '</div></div>';
     var data = LAB[sk.id];
     var oc = osceLabCase(sk.id);
     var scn = (oc && oc.scenario) ? oc.scenario : null;
@@ -5575,7 +5972,7 @@
       }).join('') + '</div>';
       var prepDoneLabel = picked.length ? (picked.length + '개 담음 · 준비 완료 →') : '물품 준비 완료';
       return '<div class="page lab-page prep' + (oc ? ' in-osce' : '') + '">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' +
-        '<div class="prep-scroll lab-scroll" id="lab-scroll">' +
+        '<div class="prep-scroll lab-scroll" id="lab-scroll" data-sig="' + lab.id + '-prep">' +
           (!oc ? '<button class="osce-from-lab" data-act="osce-from-lab" data-id="' + sk.id + '"><span aria-hidden="true">🎲</span> 다른 상황(랜덤 케이스)으로 연습</button>' : '') +
           bubble + toastHtml +
           (scn ? '<section class="lab-scn-strip" id="lab-scn-strip" aria-label="직전 근무자 인계와 EMR 단서">' +
@@ -5612,7 +6009,7 @@
       qText = (lab.gfx.stage ? (step.stages[lab.gfx.stage].prompt) : step.q) || stt.prompt;
     }
     return '<div class="page lab-page run' + (isGfx ? ' is-gfx' : '') + (oc ? ' in-osce' : '') + '">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' +
-      '<div class="run-scroll lab-scroll" id="lab-scroll">' +
+      '<div class="run-scroll lab-scroll" id="lab-scroll" data-sig="' + lab.id + '-run-' + lab.stepIdx + '">' +
         bubble + toastHtml + labSideInfoHTML() +
         '<section class="card lab-step' + (isGfx ? ' gfx' : '') + '">' +
           '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span>' + (scn ? '<span class="osce-mini-arc scn-arc arc-' + scn.arc + '">' + esc(scn.arcShort) + '</span>' : '') + '<span class="small muted lab-step-no">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span>' + (oc ? '' : '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>') + '</div>' +
@@ -5663,20 +6060,33 @@
      준비(prep)·진행(run) 단계 모두에서 모달이 열려 있으면 동작해야 한다.
      (예전에는 prepare 단계에서 initGfxStep이 lab.phase !== 'run'으로 조기 반환해
       홀드 버튼이 아무 반응이 없어 '물·비누 손씻기'가 작동하지 않았음) */
-  function bindHygHold() {
-    var hygHold = document.getElementById('hyg-hold');
-    if (!hygHold || !lab || lab.hygOpen !== 'soap' || lab.hygPhase === 'rinse') return false;
-    lab.hygProg = lab.hygProg || 0;
+  function syncHygRinseDom(prog) {
     var c = 2 * Math.PI * 52;
-    bindHold(hygHold, function (dt) {
-      if (!lab || lab.hygPhase === 'rinse' || lab.hygOpen !== 'soap') return false;
-      lab.hygProg = Math.min(1, (lab.hygProg || 0) + dt / 1800);
-      var rc = document.getElementById('hyg-ring-c'); if (rc) rc.setAttribute('stroke-dashoffset', (c * (1 - lab.hygProg)).toFixed(1));
-      var pc = document.getElementById('hyg-pct'); if (pc) pc.textContent = Math.round(lab.hygProg * 100) + '%';
-      var st = document.getElementById('hyg-step'); if (st) st.textContent = (Math.min(5, Math.floor(lab.hygProg * 6)) + 1) + ' / 6 · ' + HYG_STEPS[Math.min(5, Math.floor(lab.hygProg * 6))];
-      if (lab.hygProg >= 1) { lab.hygPhase = 'rinse'; rerender(); return false; }
+    var rc = document.getElementById('hyg-ring-c'); if (rc) rc.setAttribute('stroke-dashoffset', (c * (1 - prog)).toFixed(1));
+    var pc = document.getElementById('hyg-pct'); if (pc) pc.textContent = Math.round(prog * 100) + '%';
+    var sc = document.getElementById('hyg-rinse-scene'); if (sc) sc.style.setProperty('--wash', prog.toFixed(3));
+    var btn = document.getElementById('hyg-rinse'); if (btn) btn.classList.toggle('washing', prog > 0);
+  }
+  /* 손위생 모달 바인딩(v1.1.1):
+     · 물·비누(soap) 1~6단계는 카드 클릭(data-act="hyg-step")으로 진행 → 6단계가 끝나면 7단계 '흐르는 물에 헹구기' 화면으로 전환
+     · 7단계 헹구기는 #hyg-rinse 버튼을 꾹 누르고 있는 동안(약 2.2초) 물줄기·거품이 씻겨 내려가고 100%가 되면 손씻기 완료
+     · 손소독제(gel)는 기존 연타(#hyg-tap) 방식 유지
+     준비(prep)·진행(run) 단계 모두에서 모달이 열려 있으면 동작해야 한다. */
+  function bindHygHold() {
+    if (!lab || lab.hygOpen !== 'soap') return false;
+    if (lab.hygPhase === 'rinse') {
+      var rb = document.getElementById('hyg-rinse');
+      if (!rb) return false;
+      bindHold(rb, function (dt) {
+        if (!lab || lab.hygOpen !== 'soap' || lab.hygPhase !== 'rinse') return false;
+        lab.hygProg = Math.min(1, (lab.hygProg || 0) + dt / 2200);
+        syncHygRinseDom(lab.hygProg);
+        if (lab.hygProg >= 1) { hygieneDone(); return false; }
+        return true;
+      }, function () { if (rb) rb.classList.remove('washing'); });
       return true;
-    }, function () {});
+    }
+    /* 1~6단계(카드 선택) 중에는 뒤쪽 단계 바인딩을 막는다 */
     return true;
   }
 
@@ -6508,11 +6918,34 @@
       lab.hygOpen = t.getAttribute('data-m') === 'soap' ? 'soap' : 'gel';
       lab._hygMethod = lab.hygOpen;
       lab.hygPhase = 'rub'; lab.hygProg = 0;
+      lab.hygStep = 0; lab.hygDoneSteps = []; lab.hygMsg = ''; lab.hygWrongN = 0;
+      var ho = [0, 1, 2, 3, 4, 5];
+      for (var hi = ho.length - 1; hi > 0; hi--) { var hj = Math.floor(Math.random() * (hi + 1)); var ht = ho[hi]; ho[hi] = ho[hj]; ho[hj] = ht; }
+      lab.hygOrder = ho;
       rerender();
       return;
     }
     if (act === 'hyg-close' && lab) { lab.hygOpen = null; rerender(); return; }
     if (act === 'hyg-backdrop' && lab) { if (e.target === t) { lab.hygOpen = null; rerender(); } return; }
+    if (act === 'hyg-step' && lab && lab.hygOpen === 'soap' && lab.hygPhase === 'rub') {
+      var hsi = +t.getAttribute('data-i');
+      var hdone = lab.hygDoneSteps || [];
+      if (hsi === (lab.hygStep || 0)) {
+        hdone.push(hsi);
+        lab.hygDoneSteps = hdone;
+        lab.hygStep = (lab.hygStep || 0) + 1;
+        lab.hygMsg = '';
+        if (lab.hygStep >= 6) { lab.hygPhase = 'rinse'; lab.hygProg = 0; lab.hygMsg = ''; }
+        rerender();
+      } else if (hdone.indexOf(hsi) === -1) {
+        /* 틀린 순서 — 중복 감점을 막기 위해 앞의 2회만 내부 기록(무경고: 화면에 점수·오답 표시 없음) */
+        lab.hygWrongN = (lab.hygWrongN || 0) + 1;
+        if (lab.hygWrongN <= 2) labAddError('hygiene', '손씻기 6단계 순서 오류: ' + ((lab.hygStep || 0) + 1) + '단계 전에 ' + (hsi + 1) + '단계를 시도함', 2, { item: '손위생 순서 오류', stage: '손위생' });
+        lab.hygMsg = '차례대로 ' + ((lab.hygStep || 0) + 1) + '단계부터 진행하세요.';
+        rerender();
+      }
+      return;
+    }
     if (act === 'hyg-tap' && lab && lab.hygOpen === 'gel') {
       if (lab.hygPhase === 'rinse') return;
       lab.hygProg = Math.min(1, (lab.hygProg || 0) + 0.13);
@@ -6601,9 +7034,17 @@
         labTouch('물품');
         var warnW = (!wasDedW && lab.hygDeducted);
         lab.wrong[lii] = true;
-        labAddError('wrong-item', '필요 없는 물품: ' + lit.name, 2, { item: '필요 없는 물품 선택', stage: '물품 준비' });
-        if (osceQuietMode()) { lab.msg = ''; lab.msgKind = 'info'; }
-        else { lab.msg = (warnW ? '⚠ 손위생 전에 물품을 만졌어요 — −2점 · ' : '') + '이 술기에 필요 없는 물품이에요 — ' + lit.name + ' (−2점)'; lab.msgKind = 'warn'; }
+        var lce = lit.customErr || null;
+        if (lce) {
+          /* v1.1.1 — 환자 조건 맞춤 함정 물품(라텍스 장갑·포비돈 요오드·성인용 규격 등): 조용히 기록 후 성적표에서 사유 공개 */
+          labAddError('wrong-item', lce.text, 3, { item: lce.dedItem || '환자 맞춤 물품 오류', dedItem: lce.dedItem || '', stage: '물품 준비', category: '물품·처방 확인' });
+          if (osceQuietMode()) { lab.msg = ''; lab.msgKind = 'info'; }
+          else { lab.msg = (warnW ? '⚠ 손위생 전에 물품을 만졌어요 — −2점 · ' : '') + lce.text + ' (−3점)'; lab.msgKind = 'warn'; }
+        } else {
+          labAddError('wrong-item', '필요 없는 물품: ' + lit.name, 2, { item: '필요 없는 물품 선택', stage: '물품 준비' });
+          if (osceQuietMode()) { lab.msg = ''; lab.msgKind = 'info'; }
+          else { lab.msg = (warnW ? '⚠ 손위생 전에 물품을 만졌어요 — −2점 · ' : '') + '이 술기에 필요 없는 물품이에요 — ' + lit.name + ' (−2점)'; lab.msgKind = 'warn'; }
+        }
       }
       rerender();
       return;
@@ -6646,7 +7087,11 @@
       if (!lopt.ok) {
         var lptsE = lstep.emergency ? (lstep.pts || 5) : 2;
         var skind = lstep.scenarioKind || '';
-        if (lstep.emergency) labAddError('emergency', (skind === 'mid' ? '시술 중 반응 오답: ' : '돌발 상황 오답: ') + lopt.t, lptsE, { item: '시술 중 반응 오답', category: '시나리오 상황 대응' });
+        if (skind === 'mid') labAddError('emergency', '시술 중 반응 오답: ' + lopt.t, lptsE, { item: '시술 중 반응 오답', category: '시나리오 상황 대응' });
+        else if (skind === 'event') labAddError('emergency', '돌발 반응 대처 오답: ' + lopt.t, lptsE, { item: '돌발 반응 대처 오류', category: '시나리오 상황 대응' });
+        else if (skind === 'talk') labAddError('scenario', '환자 확인·설명 대사 오류: ' + lopt.t, lptsE, { item: '환자 확인·설명 대사 오류', category: '시나리오 판단' });
+        else if (skind === 'cond') labAddError('scenario', '환자 맞춤 처치 오류: ' + lopt.t, lptsE, { item: '환자 맞춤 처치 오류', category: '시나리오 판단' });
+        else if (lstep.emergency) labAddError('emergency', '돌발 상황 오답: ' + lopt.t, lptsE, { item: '시술 중 반응 오답', category: '시나리오 상황 대응' });
         else if (skind === 'assess') labAddError('scenario', '시나리오 사정 판단 오답: ' + lopt.t, lptsE, { item: '시나리오 판단 오류', category: '시나리오 판단' });
         else if (skind === 'post') labAddError('report', '보고·기록 오답: ' + lopt.t, lptsE, { item: '보고·기록 오류', category: '보고·기록' });
         else labAddError('choice', '선택 오류: ' + lopt.t, lptsE, { item: '단계 선택 오류' });
@@ -7155,7 +7600,7 @@
         wrong: Object.keys(lab.wrong).map(Number),
         errors: lab.errors.slice(), result: lab.result,
         items: lab.items.map(function (x) { return { name: x.name, ok: x.ok }; }),
-        hygiene: lab.hygiene, hygCount: lab.hygCount, hygOpen: lab.hygOpen, hygPhase: lab.hygPhase, hygProg: lab.hygProg,
+        hygiene: lab.hygiene, hygCount: lab.hygCount, hygOpen: lab.hygOpen, hygPhase: lab.hygPhase, hygProg: lab.hygProg, hygStep: lab.hygStep || 0, hygDoneSteps: lab.hygDoneSteps || [],
         rxChecked: lab.rxChecked, rxOpen: lab.rxOpen, fluidOpen: lab.fluidOpen,
         drawer: ui.labDrawer || null,
         checklist: lab.checklist.map(function (c) { return { k: c.k, t: c.t, s: c.state }; }),
@@ -7306,7 +7751,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.1.0', route: route, rerender: rerender };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.1.1', route: route, rerender: rerender };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
