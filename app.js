@@ -19,6 +19,65 @@
   var AD_SLOT = window.NS_AD_SLOT || null;
   function profCheck(text) { return PROF ? PROF.check(text) : { ok: true, blocked: false }; }
   var AUTH = window.NS_AUTH || null;
+  /* v1.2.2 — 비로그인 둘러보기(게스트) + 기능 잠금 */
+  function isGuest() { return !!(AUTH && AUTH.isAuthed && !AUTH.isAuthed()); }
+  function guestLock(feature) { if (AUTH && AUTH.guestLock) AUTH.guestLock(feature || ''); }
+  var GUEST_ACT_ALLOW = {
+    'settings-open': 1, 'settings-close': 1, 'theme-set': 1,
+    'mode-to-nurse': 1, 'mode-to-student': 1, 'mode-toggle': 1,
+    'grade-filter': 1, 'filter': 1, 'clearq': 1,
+    'open-tutorial': 1, 'tut-next': 1, 'tut-prev': 1, 'tut-skip': 1, 'tut-grade': 1,
+    'open': 1,
+    'terms-subject': 1, 'terms-sort-open': 1, 'terms-sort-close': 1, 'terms-sort-backdrop': 1, 'terms-sort-set': 1, 'terms-listfilter': 1, 'terms-top': 1, 'terms-clearq': 1,
+    'badge-view': 1, 'install-tab': 1, 'install-now': 1, 'sns-soon': 1, 'contact-send': 1,
+    'auth-mode': 1, 'auth-privacy-open': 1, 'auth-privacy-close': 1, 'auth-privacy-backdrop': 1, 'auth-recover': 1, 'auth-resend': 1, 'pw-toggle': 1,
+    'guest-lock-close': 1, 'guest-lock-login': 1, 'guest-lock-backdrop': 1
+  };
+  function guestActionAllowed(act, t) {
+    if (GUEST_ACT_ALLOW[act]) return true;
+    if (act === 'terms-tab') return (t.getAttribute('data-t') || 'list') === 'list';
+    if (act === 'lpn-tab' || act === 'rn-tab') return (t.getAttribute('data-tab') || 'guide') === 'guide';
+    return false;
+  }
+  function guestFeatureLabel(act, t) {
+    if (!act) return '';
+    if (act.indexOf('osce') === 0) return 'OSCE 실전 모의시험';
+    if (act.indexOf('terms') === 0) {
+      if (act === 'terms-tab') return (t.getAttribute('data-t') === 'wrong') ? '단어장 오답 노트' : '단어장 4지선다 퀴즈';
+      if (act === 'terms-quiz-start' || act === 'terms-quiz-pick' || act === 'terms-quiz-next' || act === 'terms-quiz-retry' || act === 'terms-quiz-wrongstart') return '단어장 4지선다 퀴즈';
+      if (act === 'terms-speak') return '단어 발음 듣기';
+      if (act === 'terms-mark' || act === 'terms-wrong-remove') return '단어장 암기 체크 · 오답 노트';
+      if (act === 'terms-add' || act === 'terms-del') return '내 단어 카드 추가';
+      if (act === 'terms-hide' || act === 'terms-row-reveal') return '단어장 뜻 가리기';
+      return '의학용어 단어장 학습';
+    }
+    if (act === 'fav') return '즐겨찾기';
+    if (act === 'open-weak') return '취약 카드 모아보기';
+    if (act === 'open-scripts' || act.indexOf('tts') === 0) return '환자 안내 멘트 · 음성 듣기';
+    if (act === 'open-grades' || act === 'grades-save' || act === 'grade-toggle' || act === 'grade-tab' || act === 'tut-finish') return '학년별 진도 설정';
+    if (act === 'check' || act === 'tasktab' || act.indexOf('memo-') === 0 || act.indexOf('quiz-') === 0) return '술기 체크리스트 · 순서 퀴즈';
+    if (act.indexOf('timer') === 0 || act === 'mark' || act.indexOf('sup-') === 0 || act === 'aseptic') return '실기 타이머 · 감독관 채점';
+    if (act.indexOf('card-') === 0) return '암기 카드 학습';
+    if (act.indexOf('sim-') === 0) return '상황 시나리오 실습';
+    if (act.indexOf('lab-') === 0 || act.indexOf('hyg-') === 0 || act.indexOf('waste-') === 0 || act.indexOf('rx-') === 0 || act.indexOf('gfx-') === 0 || act === 'fluid-tap' || act === 'fluid-confirm') return '그래픽 실습 시뮬레이터';
+    if (act.indexOf('lpn') === 0) return '간호조무사 국시 연습';
+    if (act.indexOf('rn') === 0) return '간호사 국시 연습';
+    if (act.indexOf('chart') === 0) return '차팅(간호기록) 연습';
+    if (act.indexOf('pill-') === 0 || act.indexOf('shift-') === 0 || act.indexOf('sbar-') === 0 || act === 'routine-toggle' || act === 'routine-reset') return '간호사 실무 도구';
+    if (act.indexOf('hours-') === 0) return '이수시간 · 졸업기준 트래커';
+    return '';
+  }
+  function guestLockedRouteInfo(r) {
+    if (!r) return null;
+    if (r.view === 'osce') return { label: 'OSCE 실전 모의시험', back: '#/' };
+    if (r.view === 'charting') return { label: '차팅(간호기록) 연습', back: '#/' };
+    if (r.view === 'hours') return { label: '이수시간 · 졸업기준 트래커', back: '#/' };
+    if (r.view === 'weak') return { label: '취약 카드 모아보기', back: '#/' };
+    if (r.view === 'grades') return { label: '학년별 진도 설정', back: '#/' };
+    if (r.view === 'nurse' && r.tool) return { label: '간호사 실무 도구', back: '#/nurse' };
+    if (r.view === 'skill' && r.mode === 'sim') return { label: '그래픽 실습 시뮬레이터', back: '#/s/' + r.id + '/tasks' };
+    return null;
+  }
   var SCHOOLS = Array.isArray(window.NS_SCHOOLS) ? window.NS_SCHOOLS : [];
   var NURSING_CLINICAL_HOURS = 1080; /* 전국 간호학과 임상실습 이수시간 공통 고정 */
   var DEFAULT_TARGETS = { clinical: NURSING_CLINICAL_HOURS, volunteer: 40, coreSkillPass: 80 };
@@ -371,8 +430,10 @@
       topToolsHTML() + '</nav>';
   }
 
-  /* v10.1 — 상단 툴바: 프로필(→ #/profile) · 설정(⚙ 설정 팝오버) */
+  /* v10.1 — 상단 툴바: 프로필(→ #/profile) · 설정(⚙ 설정 팝오버)
+     v1.2.2 — 비로그인(둘러보기)일 때는 프로필 대신 ‘로그인’ 버튼을 설정 버튼 바로 옆에 둔다. 로그인 후에는 로그인 버튼을 렌더링하지 않는다. */
   function topToolsHTML(inline) {
+    var guest = isGuest();
     var prof = currentProfile();
     var uname = (prof.display_name || '').trim();
     var av = AUTH ? AUTH.avatarHTML('sm') : '';
@@ -382,13 +443,17 @@
     };
     if (inline) {
       return '<span class="top-tools top-tools-inline">' +
-        (AUTH ? '<a class="top-user" href="#/profile" id="page-user" aria-label="' + lbl + '" title="' + esc(uname || '내 정보') + '">' + av + '</a>' : '') +
+        (guest
+          ? '<a class="top-login top-login-inline" href="#/login" id="page-login" aria-label="로그인 · 회원가입" title="로그인"><span aria-hidden="true">🔑</span><span class="tl-tx">로그인</span></a>'
+          : (AUTH ? '<a class="top-user" href="#/profile" id="page-user" aria-label="' + lbl + '" title="' + esc(uname || '내 정보') + '">' + av + '</a>' : '')) +
         gear('page-settings') +
       '</span>';
     }
-    /* 와이드 상단 통합 바: [👤 프로필 · ⚙️ 설정 · ? 도움말] */
+    /* 와이드 상단 통합 바: 비로그인 [🔑 로그인 · ⚙️ 설정 · ? 도움말] / 로그인 [👤 프로필 · ⚙️ 설정 · ? 도움말] */
     return '<span class="top-tools top-tools-wide">' +
-      (AUTH ? '<a class="top-user top-user-pill" href="#/profile" id="top-user" aria-label="' + lbl + '" title="' + esc(uname || '내 정보') + '">' + av + '<span class="tu-tx">프로필</span></a>' : '') +
+      (guest
+        ? '<a class="top-login top-login-pill" href="#/login" id="top-login" aria-label="로그인 · 회원가입" title="로그인"><span aria-hidden="true">🔑</span><span class="tl-tx">로그인</span></a>'
+        : (AUTH ? '<a class="top-user top-user-pill" href="#/profile" id="top-user" aria-label="' + lbl + '" title="' + esc(uname || '내 정보') + '">' + av + '<span class="tu-tx">프로필</span></a>' : '')) +
       gear('top-settings') +
       '<a class="top-help" href="#/tutorial" id="top-help" aria-label="사용법 튜토리얼 · 도움말" title="도움말"><span aria-hidden="true">?</span> 도움말</a>' +
     '</span>';
@@ -397,18 +462,21 @@
   /* v1.0.0 — ⚙ 설정 팝오버(드롭다운): 설정 버튼 바로 아래 우측 정렬, 화면 밖으로 삐져나가지 않게 자동 배치 */
   function settingsPopHTML() {
     var m = effectiveMode();
+    var guest = isGuest();
     var themeSeg = (window.NS_THEME && window.NS_THEME.segHTML) ? window.NS_THEME.segHTML('pop') : '';
     return '<div class="settings-pop" id="settings-pop" role="dialog" aria-modal="false" aria-label="빠른 설정" tabindex="-1">' +
         '<div class="sp-head"><b>⚙️ 설정</b><button type="button" class="sp-x" data-act="settings-close" id="settings-close" aria-label="설정 닫기">×</button></div>' +
         '<div class="sp-sec"><span class="sp-lab">화면 테마</span>' + themeSeg + '</div>' +
         '<div class="sp-list">' +
           '<button type="button" class="sp-item" data-act="mode-toggle" id="sp-mode"><span class="sp-ic" aria-hidden="true">' + (m === 'nurse' ? '🩺' : '🎓') + '</span><span class="sp-tx"><b>모드 전환</b><small>현재: ' + (m === 'nurse' ? '간호사 모드' : '학생 모드') + ' · 누르면 ' + (m === 'nurse' ? '학생 모드' : '간호사 모드') + '로 전환</small></span><span class="sp-pill' + (m === 'nurse' ? ' nurse' : '') + '">' + (m === 'nurse' ? '간호사' : '학생') + '</span></button>' +
-          '<a class="sp-item" href="#/profile" id="sp-profile" data-act="settings-close"><span class="sp-ic" aria-hidden="true">👤</span><span class="sp-tx"><b>내 정보 관리</b><small>프로필 · 학교 · 학년</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
+          (guest
+            ? '<a class="sp-item" href="#/login" id="sp-login"><span class="sp-ic" aria-hidden="true">🔑</span><span class="sp-tx"><b>로그인 · 회원가입</b><small>로그인하면 모든 기능을 이용할 수 있어요</small></span><span class="sp-go" aria-hidden="true">→</span></a>'
+            : '<a class="sp-item" href="#/profile" id="sp-profile" data-act="settings-close"><span class="sp-ic" aria-hidden="true">👤</span><span class="sp-tx"><b>내 정보 관리</b><small>프로필 · 학교 · 학년</small></span><span class="sp-go" aria-hidden="true">→</span></a>') +
           '<a class="sp-item" href="#/install" id="sp-install" data-act="settings-close"><span class="sp-ic" aria-hidden="true">📱</span><span class="sp-tx"><b>홈 화면에 추가</b><small>앱처럼 전체 화면으로 쓰기</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
           '<a class="sp-item" href="#/tutorial" id="sp-tutorial" data-act="settings-close"><span class="sp-ic" aria-hidden="true">📖</span><span class="sp-tx"><b>튜토리얼 다시 보기</b><small>실제 화면으로 사용법 보기</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
           '<a class="sp-item" href="#/contact" id="sp-contact" data-act="settings-close"><span class="sp-ic" aria-hidden="true">🤝</span><span class="sp-tx"><b>비즈니스 · 제휴 문의</b><small>도입 상담 · 협업 · 광고 제안</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
         '</div>' +
-        (AUTH ? '<button type="button" class="sp-item sp-logout" data-act="auth-logout" id="sp-logout"><span class="sp-ic" aria-hidden="true">🚪</span><span class="sp-tx"><b>로그아웃</b><small>이 기기에서 로그아웃</small></span><span class="sp-go" aria-hidden="true">→</span></button>' : '') +
+        (AUTH && !guest ? '<button type="button" class="sp-item sp-logout" data-act="auth-logout" id="sp-logout"><span class="sp-ic" aria-hidden="true">🚪</span><span class="sp-tx"><b>로그아웃</b><small>이 기기에서 로그아웃</small></span><span class="sp-go" aria-hidden="true">→</span></button>' : '') +
       '</div>';
   }
   function positionSettingsPop() {
@@ -654,6 +722,21 @@
       '<div class="em-actions"><button class="btn" data-act="exit-cancel" id="exit-cancel">계속 풀기</button><button class="btn danger" data-act="exit-confirm" id="exit-confirm">그만두기</button></div>' +
     '</div></div>';
   }
+  /* v1.2.2 — 비로그인 둘러보기에서 기능을 누를 때 뜨는 로그인 유도 모달 */
+  function guestLockModalHTML(glk) {
+    var feat = (glk && glk.feature) ? String(glk.feature) : '';
+    return '<div class="exit-modal-wrap guest-lock-wrap" id="guest-lock-modal" data-act="guest-lock-backdrop">' +
+      '<div class="exit-modal guest-lock-card" role="dialog" aria-modal="true" aria-labelledby="guest-lock-title">' +
+        '<div class="em-ic glk-ic" aria-hidden="true">🔒</div>' +
+        '<h2 id="guest-lock-title">로그인 후 이용할 수 있는 기능이에요</h2>' +
+        '<p id="guest-lock-desc">' + (feat ? '‘' + esc(feat) + '’ 기능은 ' : '이 기능은 ') + '회원가입·로그인 후 이용할 수 있어요.<br>지금은 둘러보기만 할 수 있어요.</p>' +
+        '<div class="glk-actions">' +
+          '<a class="btn primary block glk-login" href="#/login" id="guest-lock-login" data-act="guest-lock-login">🔑 로그인 · 회원가입</a>' +
+          '<button type="button" class="btn ghost block" id="guest-lock-close" data-act="guest-lock-close">계속 둘러보기</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
   function resetOngoingExam(kind) {
     if (kind === 'osce') { osce = null; lab = null; ui.labDrawer = null; stopOsceTicker(); }
     else if (kind === 'lpn-mock') { lpnSess.mock = null; }
@@ -712,6 +795,7 @@
       if (['calc', 'shift', 'sbar', 'pill'].indexOf(nt) === -1) nt = '';
       return { view: 'nurse', tool: nt };
     }
+    if (p[0] === 'login') return { view: 'login' };
     if (p[0] === 'privacy') return { view: 'privacy' };
     return { view: 'home' };
   }
@@ -853,7 +937,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v1.2.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v1.2.2 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -868,32 +952,47 @@
       try { history.replaceState(null, '', '#/'); } catch (eS) { location.hash = '#/'; }
       r = { view: 'home' };
     }
-    /* v1.0.0 — 회원가입/로그인 게이트: 인증 전에는 모든 기능을 가립니다.
-       단, 최하단 공통 푸터에서 여는 개인정보 처리방침(#/privacy)과 제휴 문의(#/contact)는 로그인 전에도 열립니다. */
-    if (AUTH && !AUTH.isAuthed()) {
+    var guest = isGuest();
+    /* v1.2.2 — #/profile 직접 진입(게스트)은 로그인 화면으로, 로그인 상태의 #/login은 홈으로 */
+    if (guest && r.view === 'profile') {
+      try { history.replaceState(null, '', '#/login'); } catch (eP) { location.hash = '#/login'; }
+      r = { view: 'login' };
+    }
+    if (!guest && r.view === 'login') {
+      try { history.replaceState(null, '', '#/'); } catch (eL) { location.hash = '#/'; }
+      r = { view: 'home' };
+    }
+    /* v1.2.2 — 로그인 · 회원가입 화면(#/login): 비로그인 상태에서만 게이트를 보여 준다. */
+    if (guest && r.view === 'login') {
       if (timer && timer.running) pauseTimer(true);
       if (tts.auto || tts.speaking) stopTTS(true);
+      if (AUTH && AUTH.ui) AUTH.ui.guestLock = null;
       document.documentElement.dataset.authed = '0';
       document.documentElement.dataset.tabbar = '0';
       document.documentElement.removeAttribute('data-focus');
       var tbg = document.getElementById('tabbar');
       if (tbg) { tbg.innerHTML = ''; tbg.hidden = true; }
-      if (r.view === 'privacy' || r.view === 'contact') {
-        document.documentElement.dataset.view = r.view;
-        app.innerHTML = (r.view === 'privacy' ? privacyPageHTML() : contactHTML());
-        appendFooter();
-        lastKey = 'public:' + r.view;
-        window.scrollTo(0, 0);
-        return;
-      }
       document.documentElement.dataset.view = 'gate';
-      app.innerHTML = AUTH.gateHTML();
+      app.innerHTML = AUTH ? AUTH.gateHTML() : '';
       appendFooter();
       lastKey = 'gate';
+      window.scrollTo(0, 0);
       return;
     }
+    /* v1.2.2 — 비로그인 둘러보기: 실제 기능 화면(OSCE·차팅·이수시간·간호사 도구·시뮬레이터 등)으로 들어오면
+       ‘로그인 후 이용할 수 있는 기능이에요’ 안내를 띄우고 둘러보기 화면으로 돌려보낸다. */
+    if (guest) {
+      var glr = guestLockedRouteInfo(r);
+      if (glr) {
+        var backHash = glr.back || '#/';
+        try { history.replaceState(null, '', backHash); } catch (eG) { location.hash = backHash; }
+        if (AUTH && AUTH.ui) AUTH.ui.guestLock = { feature: glr.label, at: Date.now() };
+        r = route();
+        lastKey = '';
+      }
+    }
     /* 기본 모드가 간호사(현직 간호사 가입자)면 이 세션 첫 진입 때 간호사 페이지로 안내 */
-    if (r.view === 'home' && effectiveMode() === 'nurse') {
+    if (!guest && r.view === 'home' && effectiveMode() === 'nurse') {
       var landed = ''; try { landed = sessionStorage.getItem('ns.modeLanded') || ''; } catch (e) {}
       if (!landed) {
         try { sessionStorage.setItem('ns.modeLanded', '1'); } catch (e) {}
@@ -902,10 +1001,10 @@
         return;
       }
     }
-    document.documentElement.dataset.authed = '1';
+    document.documentElement.dataset.authed = guest ? '0' : '1';
     var key = r.view + ':' + (r.id || '') + (r.mode ? ':' + r.mode : '') + (r.view === 'nurse' ? ':' + (r.tool || '') : '');
     var changed = key !== lastKey;
-    var showTut = (r.view === 'home' && !isTutorialDone()) || r.view === 'tutorial';
+    var showTut = guest ? (r.view === 'tutorial') : ((r.view === 'home' && !isTutorialDone()) || r.view === 'tutorial');
     if (changed && (r.view === 'tutorial' || (r.view === 'home' && showTut))) ui.tutStep = 0;
     var _ft = document.getElementById('lab-toast');
     if (_ft && _ft.classList.contains('float')) _ft.remove();
@@ -965,6 +1064,9 @@
       app.insertAdjacentHTML('beforeend', settingsPopHTML());
       positionSettingsPop();
     }
+    /* v1.2.2 — 비로그인 기능 잠금 안내 모달 */
+    var __glk = (AUTH && AUTH.ui && AUTH.ui.guestLock) || null;
+    if (__glk) app.insertAdjacentHTML('beforeend', guestLockModalHTML(__glk));
 
     /* 상단 3탭 전환 시 방향에 맞는 슬라이드/페이드 모션 */
     var modeOrder = { home: 0, rn: 1, lpn: 2 };
@@ -1197,8 +1299,13 @@
         '<header class="top home-head">' +
           '<div class="home-brand"><h1><span class="home-logo-mark"><img src="assets/logo-192.png" alt="" width="30" height="30">Rnloom</span></h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
           '<span class="home-tools">' +
-            (AUTH ? '<a class="home-user" href="#/profile" id="home-user" aria-label="내 정보' + (uname ? ' · ' + esc(uname) : '') + '" title="' + esc(uname || '내 정보') + '">' + AUTH.avatarHTML('sm') + '</a>' : '') +
+            (isGuest()
+              ? ''
+              : (AUTH ? '<a class="home-user" href="#/profile" id="home-user" aria-label="내 정보' + (uname ? ' · ' + esc(uname) : '') + '" title="' + esc(uname || '내 정보') + '">' + AUTH.avatarHTML('sm') + '</a>' : '')) +
             '<a class="home-user home-install" href="#/install" id="home-install" aria-label="홈 화면에 추가 (앱처럼 쓰기)" title="홈 화면에 추가"><span aria-hidden="true">📱</span></a>' +
+            (isGuest()
+              ? '<a class="home-login" href="#/login" id="home-login" aria-label="로그인 · 회원가입" title="로그인"><span aria-hidden="true">🔑</span> 로그인</a>'
+              : '') +
             '<button type="button" class="help-link home-settings-link" data-act="settings-open" id="home-settings" aria-haspopup="dialog" aria-expanded="' + (ui.settingsOpen ? 'true' : 'false') + '" aria-controls="settings-pop" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span> 설정</button>' +
           '</span>' +
         '</header>' +
@@ -2710,7 +2817,7 @@
       '<summary class="terms-add-sum"><h3>➕ 내 카드 추가</h3><span class="small muted">내 카드 ' + customN + '장</span></summary>' +
       '<div class="terms-add-body">' +
       '<p class="small muted" style="margin-top:4px">한 줄에 하나씩 <b>용어 - 뜻</b> 형식으로 적어 주세요. 여러 개를 한 번에 붙여넣을 수 있어요. 추가한 카드는 <b>내 단어</b> 탭에 저장돼요.</p>' +
-      '<textarea id="terms-add" class="terms-add" rows="3" placeholder="예: 무기폐 - 폐포에 공기가 없어 쪼그라든 상태">' + esc(ui.termsDraft) + '</textarea>' +
+      '<textarea id="terms-add" class="terms-add" rows="3"' + (isGuest() ? ' readonly data-guest-lock="내 카드 추가"' : '') + ' placeholder="' + (isGuest() ? '로그인 후 내 카드를 추가할 수 있어요.' : '예: 무기폐 - 폐포에 공기가 없어 쪼그라든 상태') + '">' + esc(ui.termsDraft) + '</textarea>' +
       '<div class="quiz-actions" style="margin-top:8px"><button class="btn primary sm" data-act="terms-add">카드 추가</button></div>' +
       '<p class="small muted" id="terms-add-state" style="margin-top:6px" role="status">' + esc(ui.termsAddMsg || '추가한 카드는 이 기기에 저장돼요.') + '</p>' +
       '</div></details>';
@@ -2826,6 +2933,7 @@
     var wrongN = scope.filter(function (c) { return !!ws[c.id]; }).length;
     var mastered = termMasteryPct(scope, srs), learned = termLearnPct(scope, srs);
     var tab = ui.termsTab || 'list';
+    if (isGuest() && tab !== 'list') tab = 'list'; /* v1.2.2 — 비로그인 둘러보기는 단어 목록만 */
     var qtrim = String(q).trim();
     var html = '';
     html += (ui.termsMsg ? '<div class="lab-toast info" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '');
@@ -2940,7 +3048,7 @@
       '</section>' +
       '<div class="terms-tabs" role="tablist" aria-label="과목별 단어장 탭" id="terms-tabs">' + tabs + '</div>' +
       '<label class="searchbox terms-searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
-        '<input id="terms-search" type="search" inputmode="search" autocomplete="off" placeholder="단어 검색: 용어·약어·뜻·어원 (예: brady, NPO, 혈압)" value="' + esc(q) + '" aria-label="단어장 검색">' +
+        '<input id="terms-search" type="search" inputmode="search" autocomplete="off" placeholder="' + (isGuest() ? '로그인 후 단어 검색을 이용할 수 있어요.' : '단어 검색: 용어·약어·뜻·어원 (예: brady, NPO, 혈압)') + '" value="' + esc(q) + '"' + (isGuest() ? ' readonly data-guest-lock="단어장 검색"' : '') + ' aria-label="단어장 검색">' +
       '</label>' +
       '<div id="terms-region">' + termsRegionHTML() + '</div>' +
       '</div>';
@@ -3384,7 +3492,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.2.1 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.2.2 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -4032,6 +4140,7 @@
     if (!LPN) return topNavHTML('skills') + '<div class="page"><div class="empty"><b>간호조무사 준비 데이터를 불러오지 못했어요.</b></div></div>';
     var tab = ui.lpnTab;
     if (['guide', 'practice', 'mock', 'wrong'].indexOf(tab) === -1) tab = 'guide';
+    if (isGuest()) tab = 'guide'; /* v1.2.2 — 비로그인 둘러보기는 시험 가이드만 */
     var inner = tab === 'practice' ? lpnPracticeHTML() : tab === 'mock' ? lpnMockHTML() : tab === 'wrong' ? lpnWrongHTML() : lpnGuideHTML();
     var tabs = [['guide', '시험 가이드'], ['practice', '과목별 연습'], ['mock', '모의고사'], ['wrong', '오답노트']];
     var wn = lpnWrongCount('all');
@@ -4399,6 +4508,7 @@
     if (!RN) return topNavHTML('skills') + '<div class="page"><div class="empty"><b>간호사 국시 준비 데이터를 불러오지 못했어요.</b></div></div>';
     var tab = ui.rnTab;
     if (['guide', 'practice', 'mock', 'wrong'].indexOf(tab) === -1) tab = 'guide';
+    if (isGuest()) tab = 'guide'; /* v1.2.2 — 비로그인 둘러보기는 시험 가이드만 */
     var inner = tab === 'practice' ? rnPracticeHTML() : tab === 'mock' ? rnMockHTML() : tab === 'wrong' ? rnWrongHTML() : rnGuideHTML();
     var tabs = [['guide', '시험 가이드'], ['practice', '과목별 연습'], ['mock', '모의고사'], ['wrong', '오답노트']];
     var wn = rnWrongCount('all');
@@ -6862,6 +6972,25 @@
   }
 
   /* ───────── 이벤트 ───────── */
+  /* v1.2.2 — 비로그인 둘러보기에서 잠긴 입력칸(단어장 검색·내 카드·댓글 등)을 누르면 로그인 안내 (캡처 단계) */
+  function onGuestLockedControl(e) {
+    if (!isGuest()) return;
+    var el = e.target && e.target.closest ? e.target.closest('[data-guest-lock]') : null;
+    if (!el) return;
+    e.preventDefault();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation(); else e.stopPropagation();
+    if (AUTH && AUTH.ui && AUTH.ui.guestLock) return;
+    guestLock(el.getAttribute('data-guest-lock') || '');
+  }
+  document.addEventListener('click', onGuestLockedControl, true);
+  document.addEventListener('focusin', function (e) {
+    if (!isGuest()) return;
+    var el = e.target && e.target.closest ? e.target.closest('[data-guest-lock]') : null;
+    if (!el) return;
+    try { if (e.target.blur) e.target.blur(); } catch (err) {}
+    if (AUTH && AUTH.ui && AUTH.ui.guestLock) return;
+    guestLock(el.getAttribute('data-guest-lock') || '');
+  }, true);
   /* 설정 팝오버 바깥 영역 클릭 시 닫기 (캡처 단계에서 먼저 판단) */
   document.addEventListener('click', function (e) {
     if (!ui.settingsOpen) return;
@@ -6901,6 +7030,22 @@
     }
     var act = t.getAttribute('data-act');
     var r = route();
+
+    /* v1.2.2 — 비로그인 둘러보기: 탐색(허용 목록) 외의 실제 기능은 ‘로그인 후 이용할 수 있는 기능이에요’ 안내 후 중단 */
+    if (isGuest() && !guestActionAllowed(act, t)) { guestLock(guestFeatureLabel(act, t)); return; }
+    /* v1.2.2 — 게스트 잠금 안내 모달 */
+    if (act === 'guest-lock-close') { if (AUTH && AUTH.closeGuestLock) AUTH.closeGuestLock(); return; }
+    if (act === 'guest-lock-backdrop') {
+      var glkNow = AUTH && AUTH.ui && AUTH.ui.guestLock;
+      if (e.target === t && glkNow && Date.now() - (glkNow.at || 0) > 250 && AUTH.closeGuestLock) AUTH.closeGuestLock();
+      return;
+    }
+    if (act === 'guest-lock-login') {
+      if (AUTH) { if (AUTH.ui) AUTH.ui.guestLock = null; AUTH.ui.mode = 'login'; AUTH.ui.error = ''; AUTH.ui.notice = ''; }
+      ui.settingsOpen = false; ui.settingsAnchor = null;
+      if (location.hash === '#/login') render(); else location.hash = '#/login';
+      return;
+    }
 
     /* ── v1.0.0 ⚙ 설정 팝오버(드롭다운) ── */
     if (act === 'settings-open') {
@@ -8086,6 +8231,7 @@
   });
 
   document.addEventListener('input', function (e) {
+    if (isGuest() && e.target && (e.target.id === 'terms-search' || e.target.id === 'terms-add')) return; /* v1.2.2 — 비로그인 입력 잠금 */
     if (window.NS_NURSE && NS_NURSE.onInput && NS_NURSE.onInput(e)) return;
     if (window.NS_CHARTING && NS_CHARTING.onInput && NS_CHARTING.onInput(e)) return;
     /* v1.0.0 — 회원가입 비밀번호 규칙(대문자·소문자·특수문자·8자 이상) 실시간 배지 */
@@ -8172,6 +8318,7 @@
   window.addEventListener('resize', function () { if (ui.settingsOpen) positionSettingsPop(); });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && AUTH && AUTH.ui && AUTH.ui.guestLock) { e.preventDefault(); if (AUTH.closeGuestLock) AUTH.closeGuestLock(); return; }
     if (e.key === 'Escape' && ui.settingsOpen) { e.preventDefault(); ui.settingsOpen = false; ui.settingsAnchor = null; rerender(); return; }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     var t = e.target;
@@ -8198,6 +8345,7 @@
   });
 
   window.addEventListener('hashchange', function () {
+    if (AUTH && AUTH.ui && AUTH.ui.guestLock) AUTH.ui.guestLock = null; /* v1.2.2 — 화면 이동 시 잠금 안내 닫기 */
     ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {}
     var newHash = location.hash || '#/';
     var rn2 = route();
@@ -8423,7 +8571,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.2.1', route: route, rerender: rerender };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.2.2', route: route, rerender: rerender };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

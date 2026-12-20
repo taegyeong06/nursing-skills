@@ -22,7 +22,7 @@
     onStudyPulled: null,
     persist: true,
     banned: null,
-    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '', autoLogin: true, avatarBusy: false, avatarMsg: '', avatarErr: '', emailMsg: '', emailExists: false, accountErr: '', accountMsg: '', accountBusy: false },
+    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '', autoLogin: true, avatarBusy: false, avatarMsg: '', avatarErr: '', emailMsg: '', emailExists: false, accountErr: '', accountMsg: '', accountBusy: false, guestLock: null },
     _refreshPromise: null
   };
 
@@ -294,6 +294,40 @@
   A.isAuthed = function () { return !!A.session && !!A.session.access_token; };
   A.sessionUser = function () { return A.session ? A.session.user : null; };
   A.profileData = function () { return A.profile; };
+  /* v1.2.2 — 비로그인 둘러보기(게스트) + 기능 잠금 */
+  A.isGuest = function () { return !A.isAuthed(); };
+  A.guestLock = function (feature) {
+    A.ui.guestLock = { feature: String(feature == null ? '' : feature).slice(0, 60), at: Date.now() };
+    emit();
+  };
+  A.closeGuestLock = function () {
+    if (!A.ui.guestLock) return;
+    A.ui.guestLock = null;
+    emit();
+  };
+  /* 비로그인 둘러보기에서 공개 읽기 RPC(커뮤니티 목록 등)를 anon 키로만 호출 */
+  A.anonRpc = function (fn, body) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+        if (!res.ok) {
+          var err = new Error((data && (data.message || data.error_description || data.msg || data.error)) || ('HTTP ' + res.status));
+          err.status = res.status; err.data = data; err.code = (data && (data.error_code || data.error)) || ('http_' + res.status);
+          throw err;
+        }
+        return data;
+      });
+    }).catch(function (err) {
+      if (err && err.status) throw err;
+      var e = new Error('network'); e.code = 'network';
+      throw e;
+    });
+  };
 
   A.setMode = function (m) { A.ui.mode = m === 'signup' ? 'signup' : 'login'; A.ui.error = ''; A.ui.notice = ''; emit(); };
   A.openPrivacy = function () { A.ui.showPrivacy = true; emit(); };
@@ -1030,7 +1064,7 @@
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
         '<p>운영: Rnloom · 비즈니스·제휴 및 개인정보 문의는 <a class="pv-link" href="#/contact">비즈니스·제휴 문의</a> 페이지를 이용해 주세요.</p>' +
         '<h3>11. 처리방침의 변경</h3>' +
-        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 · 최종 개정: 2026년 12월 20일 (v1.2.1).</p>' +
+        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 · 최종 개정: 2026년 12월 20일 (v1.2.2).</p>' +
         '<p class="small muted">근거 법령: 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법 — 필수/선택 분리), 제30조(개인정보 처리방침).</p>';
   };
   A.privacyHTML = function () {
@@ -1057,6 +1091,7 @@
     function sel(v, cur) { return v === cur ? ' selected' : ''; }
     var html = '<div class="gate-wrap" data-view="gate">' +
       '<header class="gate-brand"><img class="gate-logo" src="assets/logo-192.png" alt="Rnloom 로고" width="44" height="44"><div><h1>Rnloom</h1><p>Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div></header>' +
+      '<a class="gate-browse-back" href="#/" id="gate-browse-back"><span aria-hidden="true">←</span> 둘러보기로 돌아가기</a>' +
       '<div class="gate-theme-row" id="gate-theme-row"><span class="theme-cap">화면 테마</span>' + ((window.NS_THEME && window.NS_THEME.segHTML) ? window.NS_THEME.segHTML() : '') + '</div>' +
       '<section class="gate-hero">' +
         '<h2>이용자들의 수요를 조사하기 위해<br>회원가입을 받고 있어요</h2>' +

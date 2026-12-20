@@ -37,9 +37,14 @@
     });
   }
   function auth() { return window.NS_AUTH || null; }
+  function isGuest() { var A = auth(); return !!(A && A.isAuthed && !A.isAuthed()); }
+  function guestLock(feature) { var A = auth(); if (A && A.guestLock) A.guestLock(feature || '커뮤니티 · 건의사항'); }
   function rpc(name, body) {
     var A = auth();
-    if (!A || !A.rpc) { var e = new Error('로그인이 필요해요.'); e.code = 'auth'; return Promise.reject(e); }
+    if (!A) { var e = new Error('로그인이 필요해요.'); e.code = 'auth'; return Promise.reject(e); }
+    /* v1.2.2 — 비로그인 둘러보기에서는 공개 읽기 RPC를 anon 키로 호출(쓰기는 서버에서도 거부) */
+    if (A.isAuthed && !A.isAuthed() && A.anonRpc) return A.anonRpc(name, body || {});
+    if (!A.rpc) { var e2 = new Error('로그인이 필요해요.'); e2.code = 'auth'; return Promise.reject(e2); }
     return A.rpc(name, body || {});
   }
   function errMsg(e) {
@@ -361,9 +366,10 @@
     var comments = (d.comments || []).length
       ? d.comments.map(commentHTML).join('')
       : '<p class="cm-no-comments">아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>';
+    var guestNow = isGuest();
     var composer = '<div class="cm-comment-form">' +
         '<label class="cm-sr-only" for="cm-comment-input">댓글 입력</label>' +
-        '<textarea id="cm-comment-input" data-cm-field="comment" rows="2" maxlength="1000" placeholder="서로를 존중하는 댓글을 남겨 주세요.">' + esc(d.commentDraft || '') + '</textarea>' +
+        '<textarea id="cm-comment-input" data-cm-field="comment" rows="2" maxlength="1000" placeholder="' + (guestNow ? '로그인 후 댓글을 작성할 수 있어요.' : '서로를 존중하는 댓글을 남겨 주세요.') + '"' + (guestNow ? ' readonly data-guest-lock="댓글 작성"' : '') + '>' + esc(d.commentDraft || '') + '</textarea>' +
         '<div class="cm-comment-foot"><span class="cm-msg err" id="cm-comment-err" role="alert"' + (d.commentErr ? '' : ' hidden') + '>' + esc(d.commentErr || '') + '</span>' +
           '<button type="button" class="btn primary sm" data-cm-act="comment-submit" id="cm-comment-submit"' + (d.commentBusy ? ' disabled' : '') + '>' + (d.commentBusy ? '등록 중…' : '댓글 등록') + '</button></div>' +
       '</div>';
@@ -524,6 +530,7 @@
 
   /* ── 액션 ── */
   function openCompose(view, mode, id) {
+    if (isGuest()) { guestLock(view === 'feedback' ? '건의사항 작성' : '커뮤니티 글쓰기'); return; }
     ensureBanned();
     var c = { view: view, mode: mode || 'new', id: id || null, category: view === 'feedback' ? 'bug' : 'tip', title: '', body: '', busy: false, error: '' };
     if (mode === 'edit') {
@@ -579,6 +586,7 @@
     if (focusId) { var el = document.getElementById(focusId); if (el) { try { el.focus(); } catch (e) {} } }
   }
   function submitCompose() {
+    if (isGuest()) { guestLock('커뮤니티 글쓰기'); return; }
     var c = state.compose; if (!c || c.busy) return;
     composeFromDOM();
     var st = composeErrorState(c);
@@ -631,6 +639,7 @@
     paint();
   }
   function submitReport() {
+    if (isGuest()) { guestLock('신고하기'); return; }
     var r = state.report; if (!r || r.busy) return;
     var radios = document.querySelectorAll('input[name="cm-report-reason"]');
     for (var i = 0; i < radios.length; i++) { if (radios[i].checked) { r.reason = radios[i].value; break; } }
@@ -648,6 +657,7 @@
   }
   function askConfirm(cfg) { state.confirm = cfg; paint(); }
   function doConfirmYes() {
+    if (isGuest()) { guestLock('삭제'); return; }
     var c = state.confirm; if (!c || c.busy) return;
     c.busy = true; paint();
     var fn = c.fn, body = c.body;
@@ -665,10 +675,17 @@
   }
 
   /* ── 이벤트 ── */
+  var GUEST_LOCK_CM = {
+    'compose': '커뮤니티 글쓰기', 'compose-cat': '커뮤니티 글쓰기', 'compose-submit': '커뮤니티 글쓰기',
+    'comment-submit': '댓글 작성', 'like': '좋아요', 'report': '신고하기', 'report-submit': '신고하기',
+    'edit-post': '게시글 수정', 'del-post': '게시글 삭제', 'del-comment': '댓글 삭제',
+    'edit-feedback': '건의사항 수정', 'del-feedback': '건의사항 삭제', 'confirm-yes': '삭제'
+  };
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[data-cm-act]') : null;
     if (!t) return;
     var act = t.getAttribute('data-cm-act');
+    if (isGuest() && GUEST_LOCK_CM[act]) { guestLock(GUEST_LOCK_CM[act]); return; }
     if (act === 'sheet-backdrop') { if (e.target === t) { state.compose = null; state.confirm = null; state.report = null; paint(); } return; }
     if (act === 'sheet-close') { state.compose = null; state.confirm = null; state.report = null; paint(); return; }
     if (act === 'kb-hide') { hideKeyboard(); return; }
@@ -732,6 +749,7 @@
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function toggleLike() {
+    if (isGuest()) { guestLock('좋아요'); return; }
     var d = state.detail; if (!d || !d.post || d.likeBusy) return;
     d.likeBusy = true; paint();
     rpc('community_toggle_like', { p_post_id: d.id }).then(function (r) {
@@ -746,6 +764,7 @@
     }).catch(function (e) { var d2 = state.detail; if (d2) d2.likeBusy = false; toast(errMsg(e), 'err'); paint(); });
   }
   function submitComment() {
+    if (isGuest()) { guestLock('댓글 작성'); return; }
     var d = state.detail; if (!d || d.commentBusy) return;
     var body = String(d.commentDraft || '').trim();
     if (!body) { d.commentErr = '댓글을 입력해 주세요.'; paint(); return; }
@@ -769,6 +788,7 @@
   function onFieldInput(e) {
     var f = e.target && e.target.getAttribute ? e.target.getAttribute('data-cm-field') : null;
     if (!f) return;
+    if (isGuest() && f !== 'q') return;
     var v = e.target.value || '';
     if (f === 'q') {
       var view = e.target.getAttribute('data-view') || state.view;
