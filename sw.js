@@ -7,7 +7,7 @@
    ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요. */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v1.2.3-2026-12-20-terms-hide-mean-quiz-clean';
+var SW_VERSION = 'rnloom-pwa-v1.3.0-2026-12-20-lab-ysite-shift-nanda';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;
@@ -24,6 +24,7 @@ var APP_SHELL = [
   './charting-data.js', './charting.js',
   './qa-deep-lpn.js', './qa-deep-rn.js', './qa-deep-data.js', './schools-data.js',
   './illustrations.js', './gfx-deep-data.js', './gfx-v120-data.js', './audio-map.js', './profanity.js', './pill-db.js',
+  './lab-ref-data.js', './iv-ysite-data.js', './sbar-templates-data.js', './nanda-data.js', './nanda.js',
   './ad-slot.js', './theme.js', './pwa.js', './brand-links.js', './site-footer.js', './auth.js', './community.js', './nurse.js', './app.js',
   './assets/logo-64.png', './assets/logo-192.png', './assets/logo-512.png',
   './assets/logo-maskable-192.png', './assets/logo-maskable-512.png',

@@ -47,8 +47,12 @@
     },
     shiftMonth: curMonthStr(),
     shiftClearArm: '',
-    sbar: { editId: null, name: '', room: '', s: '', b: '', a: '', r: '' },
+    shiftPat: { start: todayStr(), end: '', days: '', pattern: 'D-D-E-E-N-N-OFF-OFF', msg: '' },
+    shiftPng: { lastAt: 0, lastName: '', bytes: 0 },
+    sbar: { editId: null, name: '', room: '', s: '', b: '', a: '', r: '', tplId: '' },
     pill: { cat: 'all', color: 'all', shape: 'all', score: 'all', q: '', photo: '', zoom: 1, limit: 40, ai: { status: '', result: null, matched: null, error: '' }, live: { q: '', status: '', data: null, error: '' } },
+    lab: { q: '', cat: 'all', openId: '', abga: { ph: '', pco2: '', hco3: '', pao2: '', sao2: '', result: null, error: '' }, quiz: null, quizScore: { ok: 0, total: 0 }, lastCopied: '' },
+    iv: { a: 'ceftriaxone', b: 'lr' },
     lastCopied: ''
   };
 
@@ -365,6 +369,25 @@
           '<button type="button" class="btn sm ghost nshift-clear' + (arm ? ' armed' : '') + '" data-act="shift-clear" id="nshift-clear">' + (arm ? '한 번 더 누르면 지워요' : '이 달 비우기') + '</button>' +
         '</div>' +
         shiftCalendarHTML(ym) + shiftLegendHTML() +
+        '<div class="nshift-png-row">' +
+          '<button type="button" class="btn primary nshift-png-btn" data-act="shift-png" id="shift-png">🖼️ 공유용 달력 PNG 저장</button>' +
+          '<span class="small muted">오늘 테두리·버튼 없이 깔끔한 공유용 달력 카드(월·D/E/N/OFF 개수 요약 포함)</span>' +
+        '</div>' +
+      '</section>' +
+      '<section class="card ncard" id="shift-pattern-card">' +
+        '<div class="ncard-hd"><h3>🔁 반복 패턴 자동 채우기</h3><span class="tag">D · E · N · OFF</span></div>' +
+        '<div class="nshift-pat-presets" role="group" aria-label="근무 패턴 프리셋">' + SHIFT_PAT_PRESETS.map(function (pr, i) {
+          return '<button type="button" class="nshift-pat-preset' + (st.shiftPat.pattern === pr.pat ? ' on' : '') + '" data-act="shift-pattern-preset" data-pat="' + esc(pr.pat) + '" id="shift-preset-' + i + '">' + esc(pr.label) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="ncalc-grid3">' +
+          '<label class="nfield"><span>시작 날짜</span><input id="shift-pat-start" data-shiftpat="start" type="date" value="' + esc(st.shiftPat.start || todayStr()) + '"></label>' +
+          '<label class="nfield"><span>종료 날짜 (비우면 이번 달 말)</span><input id="shift-pat-end" data-shiftpat="end" type="date" value="' + esc(st.shiftPat.end || '') + '"></label>' +
+          '<label class="nfield"><span>일수 (비우면 날짜 기준)</span><input id="shift-pat-days" data-shiftpat="days" type="number" inputmode="numeric" min="1" max="366" step="1" placeholder="예: 28" value="' + esc(st.shiftPat.days || '') + '"></label>' +
+        '</div>' +
+        '<label class="nfield"><span>근무 패턴 (D·E·N·OFF를 -·공백·쉼표로 구분)</span><input id="shift-pat-pattern" data-shiftpat="pattern" type="text" maxlength="120" autocomplete="off" placeholder="예: D-D-E-E-N-N-OFF-OFF" value="' + esc(st.shiftPat.pattern || '') + '"></label>' +
+        '<p class="shift-pat-hint">프리셋을 누르거나 직접 조합해 보세요. <b>D</b> 데이 · <b>E</b> 이브닝 · <b>N</b> 나이트 · <b>OFF</b>(또는 O·휴) 휴무 — 시작일부터 종료일(또는 이번 달 말·입력한 일수)까지 패턴을 반복해 한 번에 채워요.</p>' +
+        '<p class="cm-msg err" id="shift-pat-msg" role="alert"' + (st.shiftPat.msg ? '' : ' hidden') + '>' + esc(st.shiftPat.msg || '') + '</p>' +
+        '<div class="shift-pat-acts"><button type="button" class="btn primary" data-act="shift-pattern-apply" id="shift-pattern-apply">🔁 패턴 적용</button></div>' +
       '</section>' +
       '<section class="card ncard" id="nshift-wage-card">' +
         '<div class="ncard-hd"><h3>💰 수당 기준 입력</h3><span class="tag">통상시급 · 가산율</span></div>' +
@@ -384,6 +407,186 @@
     var s = shiftSummary(st.shiftMonth);
     var el = document.getElementById('nshift-summary');
     if (el) { el.outerHTML = shiftSummaryHTML(s); }
+  }
+
+  /* ── v1.3.0: 반복 패턴 자동 채우기 + 공유용 달력 PNG ── */
+  var SHIFT_PAT_PRESETS = [
+    { label: 'D-D-E-E-N-N-OFF-OFF', pat: 'D-D-E-E-N-N-OFF-OFF' },
+    { label: 'D-E-N-OFF', pat: 'D-E-N-OFF' },
+    { label: 'D-D-E-N-OFF', pat: 'D-D-E-N-OFF' },
+    { label: 'D-D-N-N-OFF-OFF', pat: 'D-D-N-N-OFF-OFF' }
+  ];
+  function ymdToDate(s) {
+    var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
+    return d;
+  }
+  function dateToYmd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function shiftMonthEnd(ym) { var p = ym.split('-'); var d = new Date(+p[0], +p[1], 0); return dateToYmd(d); }
+  function parseShiftPattern(str) {
+    var raw = String(str || '').trim();
+    if (!raw) return { ok: false, tokens: [], msg: '근무 패턴을 입력해 주세요. 예: D-D-E-E-N-N-OFF-OFF' };
+    var parts = raw.split(/[\s,\/\-·|]+/).filter(Boolean);
+    var tokens = [];
+    for (var i = 0; i < parts.length; i++) {
+      var tk = parts[i].toUpperCase();
+      if (tk === 'D' || tk === 'DAY') tokens.push('D');
+      else if (tk === 'E' || tk === 'EVENING') tokens.push('E');
+      else if (tk === 'N' || tk === 'NIGHT') tokens.push('N');
+      else if (tk === 'OFF' || tk === 'O' || tk === '휴' || tk === '휴무' || tk === 'X') tokens.push('OFF');
+      else return { ok: false, tokens: [], msg: '알 수 없는 근무 코드예요: ‘' + parts[i] + '’ (D·E·N·OFF만 사용할 수 있어요)' };
+    }
+    if (!tokens.length) return { ok: false, tokens: [], msg: '근무 패턴을 입력해 주세요. 예: D-D-E-E-N-N-OFF-OFF' };
+    return { ok: true, tokens: tokens, msg: '' };
+  }
+  function readShiftPatDOM() {
+    var g = function (id) { var el = document.getElementById(id); return el ? el.value : null; };
+    var s = g('shift-pat-start'), e = g('shift-pat-end'), d = g('shift-pat-days'), p = g('shift-pat-pattern');
+    if (s !== null) st.shiftPat.start = s;
+    if (e !== null) st.shiftPat.end = e;
+    if (d !== null) st.shiftPat.days = d;
+    if (p !== null) st.shiftPat.pattern = p;
+  }
+  function applyShiftPattern() {
+    readShiftPatDOM();
+    var parsed = parseShiftPattern(st.shiftPat.pattern);
+    if (!parsed.ok) { st.shiftPat.msg = parsed.msg; return { ok: false, msg: parsed.msg }; }
+    var startStr = String(st.shiftPat.start || '').trim() || todayStr();
+    var sd = ymdToDate(startStr);
+    if (!sd) { st.shiftPat.msg = '시작 날짜를 올바르게 입력해 주세요 (YYYY-MM-DD).'; return { ok: false, msg: st.shiftPat.msg }; }
+    var endStr = String(st.shiftPat.end || '').trim();
+    var daysInput = parseInt(String(st.shiftPat.days || '').trim(), 10);
+    var ed;
+    if (isFinite(daysInput) && daysInput > 0) {
+      if (daysInput > 366) { st.shiftPat.msg = '일수는 1~366일까지만 채울 수 있어요.'; return { ok: false, msg: st.shiftPat.msg }; }
+      ed = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() + daysInput - 1);
+    } else if (endStr) {
+      ed = ymdToDate(endStr);
+      if (!ed) { st.shiftPat.msg = '종료 날짜를 올바르게 입력해 주세요 (YYYY-MM-DD).'; return { ok: false, msg: st.shiftPat.msg }; }
+    } else {
+      ed = ymdToDate(shiftMonthEnd(st.shiftMonth));
+    }
+    if (!ed || ed.getTime() < sd.getTime()) { st.shiftPat.msg = '종료 날짜는 시작 날짜와 같거나 이후여야 해요.'; return { ok: false, msg: st.shiftPat.msg }; }
+    var span = Math.round((ed.getTime() - sd.getTime()) / 86400000) + 1;
+    if (span > 731) { st.shiftPat.msg = '한 번에 최대 2년(731일)까지만 채울 수 있어요.'; return { ok: false, msg: st.shiftPat.msg }; }
+    var o = readShift();
+    var cur = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate());
+    var applied = 0;
+    for (var i = 0; i < span; i++) {
+      o.shifts[dateToYmd(cur)] = parsed.tokens[i % parsed.tokens.length];
+      applied++;
+      cur.setDate(cur.getDate() + 1);
+    }
+    saveShift(o);
+    st.shiftPat.msg = '';
+    return { ok: true, applied: applied, start: startStr, end: dateToYmd(ed), pattern: parsed.tokens.join('-'), tokens: parsed.tokens };
+  }
+
+  var PNG_FONT = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
+  function rrectPath(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+  function buildShiftCanvas(ym) {
+    var mm = ym || st.shiftMonth;
+    var p = mm.split('-'), y = +p[0], m = +p[1];
+    var first = new Date(y, m - 1, 1).getDay();
+    var days = new Date(y, m, 0).getDate();
+    var rows = Math.ceil((first + days) / 7);
+    var o = readShift();
+    var counts = { D: 0, E: 0, N: 0, OFF: 0 };
+    for (var d = 1; d <= days; d++) {
+      var sv0 = o.shifts[mm + '-' + pad2(d)];
+      if (sv0 && (sv0 === 'OFF' || SHIFTS[sv0])) counts[sv0]++;
+    }
+    var W = 1080, pad = 56, gridTop = 290, cellGap = 10, cw = (W - pad * 2 - cellGap * 6) / 7, ch = 118;
+    var gridH = rows * ch + (rows - 1) * cellGap;
+    var legendY = gridTop + gridH + 52;
+    var H = legendY + 112;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    if (!ctx) return cv;
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    /* 제목 */
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#191F28'; ctx.font = '800 54px ' + PNG_FONT;
+    ctx.fillText(y + '년 ' + m + '월 근무표', pad, 102);
+    ctx.fillStyle = '#8B95A1'; ctx.font = '700 22px ' + PNG_FONT;
+    ctx.fillText('Rnloom · 3교대 근무표', pad, 142);
+    /* D/E/N/OFF 요약 칩 */
+    var sx = pad, sy = 176, shh = 54;
+    var items = [['D', 'D', '#E8F3FF', '#1B64DA'], ['E', 'E', '#FFF2DD', '#A85B00'], ['N', 'N', '#E8E8FF', '#3B3BA8'], ['OFF', 'OFF', '#EEF0F3', '#6B7684']];
+    ctx.font = '800 24px ' + PNG_FONT; ctx.textAlign = 'center';
+    for (var ii = 0; ii < items.length; ii++) {
+      var it = items[ii];
+      var tx = it[0] + '  ' + counts[it[0]] + '일';
+      var tw = Math.max(132, ctx.measureText(tx).width + 44);
+      rrectPath(ctx, sx, sy, tw, shh, 27); ctx.fillStyle = it[2]; ctx.fill();
+      ctx.fillStyle = it[3]; ctx.fillText(tx, sx + tw / 2, sy + 36);
+      sx += tw + 12;
+    }
+    /* 요일 헤더 */
+    var heads = ['일', '월', '화', '수', '목', '금', '토'];
+    ctx.font = '800 24px ' + PNG_FONT; ctx.textAlign = 'center';
+    for (var c = 0; c < 7; c++) {
+      ctx.fillStyle = c === 0 ? '#F04452' : c === 6 ? '#3182F6' : '#8B95A1';
+      ctx.fillText(heads[c], pad + c * (cw + cellGap) + cw / 2, gridTop - 18);
+    }
+    /* 날짜 셀 */
+    var chipBg = { D: '#E8F3FF', E: '#FFF2DD', N: '#E8E8FF', OFF: '#E9ECEF' };
+    var chipFg = { D: '#1B64DA', E: '#A85B00', N: '#3B3BA8', OFF: '#6B7684' };
+    for (var i = 0; i < rows * 7; i++) {
+      var r = Math.floor(i / 7), col = i % 7;
+      var x = pad + col * (cw + cellGap), yy = gridTop + r * (ch + cellGap);
+      rrectPath(ctx, x, yy, cw, ch, 18); ctx.fillStyle = '#F7F8FA'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#E5E8EB'; ctx.stroke();
+      var dayNum = i - first + 1;
+      if (dayNum < 1 || dayNum > days) continue;
+      var ymd = mm + '-' + pad2(dayNum);
+      var sv = o.shifts[ymd] || '';
+      ctx.font = '800 22px ' + PNG_FONT; ctx.textAlign = 'left';
+      ctx.fillStyle = col === 0 ? '#F04452' : col === 6 ? '#3182F6' : '#191F28';
+      ctx.fillText(String(dayNum), x + 12, yy + 30);
+      if (sv && chipBg[sv]) {
+        ctx.textAlign = 'center';
+        ctx.font = '800 ' + (sv === 'OFF' ? '24px' : '30px') + ' ' + PNG_FONT;
+        var tw2 = Math.max(52, ctx.measureText(sv).width + 24);
+        var cx2 = x + (cw - tw2) / 2, cy2 = yy + 58;
+        rrectPath(ctx, cx2, cy2, tw2, 42, 12); ctx.fillStyle = chipBg[sv]; ctx.fill();
+        ctx.fillStyle = chipFg[sv]; ctx.fillText(sv, x + cw / 2, cy2 + 30);
+      }
+    }
+    /* 범례 · 푸터 */
+    ctx.textAlign = 'left'; ctx.font = '700 22px ' + PNG_FONT; ctx.fillStyle = '#4E5968';
+    ctx.fillText('D 데이 07–15 · E 이브닝 15–23 · N 나이트 23–07 · OFF 휴무', pad, legendY + 6);
+    ctx.strokeStyle = '#E5E8EB'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad, legendY + 34); ctx.lineTo(W - pad, legendY + 34); ctx.stroke();
+    ctx.fillStyle = '#8B95A1'; ctx.font = '600 20px ' + PNG_FONT;
+    ctx.fillText('Rnloom — 간호술·OSCE 스튜디오 · rnloom.pages.dev', pad, legendY + 76);
+    return cv;
+  }
+  function downloadShiftPNG(ym) {
+    var mm = ym || st.shiftMonth;
+    var cv = buildShiftCanvas(mm);
+    var dataUrl = cv.toDataURL('image/png');
+    var name = 'rnloom-shift-' + mm + '.png';
+    try {
+      var a = document.createElement('a');
+      a.href = dataUrl; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { document.body.removeChild(a); } catch (e) {} }, 500);
+    } catch (e) {}
+    st.shiftPng = { lastAt: Date.now(), lastName: name, bytes: Math.round(dataUrl.length * 0.75) };
+    toast('공유용 달력 PNG를 저장했어요 · ' + monthLabel(mm));
+    return { name: name, bytes: st.shiftPng.bytes, dataUrl: dataUrl };
   }
 
   /* ════════════════════════ ③ SBAR 인수인계 + 루틴 체크리스트 ════════════════════════ */
@@ -472,6 +675,7 @@
         '<div class="ncard-hd"><h3>📝 환자별 SBAR 메모</h3><span class="tag">' + list.length + '명 저장</span></div>' +
         '<div class="sbar-list" id="sbar-list">' + listHTML + '</div>' +
       '</section>' +
+      sbarTemplatesHTML() +
       '<section class="card ncard" id="sbar-edit-card">' +
         '<div class="ncard-hd"><h3>' + (editing ? '✏️ 인수인계 수정' : '➕ 새 인수인계 작성') + '</h3><span class="tag">S · B · A · R</span></div>' +
         '<div class="ncalc-grid2">' +
@@ -490,6 +694,21 @@
     if (!ms) return '';
     var d = new Date(ms);
     return (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  var SBAR_TPLS = Array.isArray(window.NS_SBAR_TPLS) ? window.NS_SBAR_TPLS : [];
+  function sbarTemplatesHTML() {
+    if (!SBAR_TPLS.length) return '';
+    return '<section class="card ncard" id="sbar-tpl-card">' +
+      '<div class="ncard-hd"><h3>⚡ 상황별 노티 예시 멘트</h3><span class="tag">누르면 S·B·A·R에 바로 채워짐</span></div>' +
+      '<p class="small muted sbar-tpl-lead">자주 보고하는 병동 상황 템플릿이에요. 누르면 아래 입력칸에 바로 채워지고, <b>○○</b> 부분만 환자 정보로 바꿔 노티하면 돼요.</p>' +
+      '<div class="sbar-tpl-grid" role="group" aria-label="SBAR 상황별 템플릿">' + SBAR_TPLS.map(function (tp) {
+        return '<button type="button" class="sbar-tpl-btn' + (st.sbar.tplId === tp.id ? ' on' : '') + '" data-act="sbar-tpl" data-id="' + esc(tp.id) + '" id="sbar-tpl-' + esc(tp.id) + '"><span class="sbar-tpl-ic" aria-hidden="true">' + tp.ic + '</span><b>' + esc(tp.label) + '</b></button>';
+      }).join('') + '</div>' +
+    '</section>';
+  }
+  function findSbarTpl(id) {
+    for (var i = 0; i < SBAR_TPLS.length; i++) if (SBAR_TPLS[i].id === id) return SBAR_TPLS[i];
+    return null;
   }
   function sbarCardHTMLWrap() {
     return '<div class="nurse-tool-page" data-tool="sbar">' +
@@ -992,6 +1211,576 @@
     if (vl) vl.textContent = st.pill.zoom.toFixed(1) + '×';
   }
 
+  /* ════════════════════════ ⑤ 임상 검사수치(Lab) · Panic Value · ABGA 판독 (v1.3.0) ════════════════════════ */
+  var LAB_REF = window.NS_LAB_REF || { categories: [], tests: [] };
+  var LAB_CATS = LAB_REF.categories || [];
+  var LAB_TESTS = LAB_REF.tests || [];
+  var LAB_CAT_LABEL = {};
+  var LAB_CAT_IC = {};
+  LAB_CATS.forEach(function (c) { LAB_CAT_LABEL[c.key] = c.label; LAB_CAT_IC[c.key] = c.ic; });
+
+  function isGuestNow() { return !!(window.NS_AUTH && NS_AUTH.isAuthed && !NS_AUTH.isAuthed()); }
+
+  function labHay(t) {
+    return [t.name, t.abbr, t.unit, t.normal, t.id, (t.aliases || []).join(' '), t.high || '', t.low || '', t.tip || '', t.nursing || '',
+      LAB_CAT_LABEL[t.cat] || '', (t.aliases || []).join(' ')].join(' ').toLowerCase();
+  }
+  function labNormQ(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '').replace(/[⁺⁻+\-\/()]/g, ''); }
+  function labScore(t, q, nq) {
+    var ab = String(t.abbr || '').toLowerCase(), nm = String(t.name || '').toLowerCase(), al = (t.aliases || []).join(' ').toLowerCase();
+    if (ab === q || labNormQ(ab) === nq) return 0;
+    if (ab.indexOf(q) === 0 || (nq && labNormQ(ab).indexOf(nq) === 0)) return 1;
+    if (nm.indexOf(q) !== -1 || al.indexOf(q) !== -1) return 2;
+    return 3;
+  }
+  function filteredLab() {
+    var stt = st.lab;
+    var q = String(stt.q || '').trim().toLowerCase();
+    var nq = labNormQ(q);
+    var shortQ = q.length <= 2;
+    var out = LAB_TESTS.filter(function (t) {
+      if (stt.cat && stt.cat !== 'all' && t.cat !== stt.cat) return false;
+      if (!q) return true;
+      if (shortQ) {
+        /* 1~2글자 검색은 약어·이름·별칭에서만 매칭 (예: K → K⁺, Hb → Hb) */
+        var sh = [t.abbr, t.name, t.id, (t.aliases || []).join(' ')].join(' ').toLowerCase();
+        if (sh.indexOf(q) !== -1) return true;
+        return !!(nq && labNormQ(sh).indexOf(nq) !== -1);
+      }
+      if (labHay(t).indexOf(q) !== -1) return true;
+      if (nq && nq.length >= 2 && labNormQ(labHay(t)).indexOf(nq) !== -1) return true;
+      return false;
+    });
+    if (q) out.sort(function (a, b) { return labScore(a, q, nq) - labScore(b, q, nq); });
+    return out;
+  }
+  function labHasPanic(t) { return t.panicLow != null || t.panicHigh != null; }
+  function labPanicBadge(t) {
+    if (!labHasPanic(t)) return '';
+    return '<span class="lab-panic-badge" title="Panic Value — 즉시 의사 노티 기준">🚨 Panic ' + esc(t.panicText || '') + '</span>';
+  }
+  function labUnitExtra(t) { return (t.unit && String(t.normal || '').indexOf(t.unit) === -1) ? t.unit : ''; }
+  function labItemHTML(t) {
+    var open = st.lab.openId === t.id;
+    var guest = isGuestNow();
+    var cat = LAB_CAT_LABEL[t.cat] || t.cat;
+    var ux = labUnitExtra(t);
+    var h = '<article class="lab-item' + (open ? ' open' : '') + '" id="lab-item-' + esc(t.id) + '" data-lab="' + esc(t.id) + '">' +
+      '<button type="button" class="lab-item-hd" data-act="lab-open" data-id="' + esc(t.id) + '" id="lab-open-' + esc(t.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="lab-item-top"><b class="lab-name">' + esc(t.name) + '</b><code class="lab-abbr">' + esc(t.abbr) + '</code><span class="lab-cat">' + (LAB_CAT_IC[t.cat] || '') + ' ' + esc(cat) + '</span></span>' +
+        '<span class="lab-item-sub"><span class="lab-normal">정상 <b>' + esc(t.normal) + '</b></span>' + (ux ? '<span class="lab-unit">' + esc(ux) + '</span>' : '') + '</span>' +
+        '<span class="lab-item-badges">' + (labHasPanic(t) ? labPanicBadge(t) : '<span class="lab-no-panic">Panic 기준 없음</span>') + '<span class="lab-chev" aria-hidden="true">' + (open ? '▴' : '▾') + '</span></span>' +
+      '</button>';
+    if (open) {
+      h += '<div class="lab-detail" id="lab-detail-' + esc(t.id) + '">' +
+        '<dl class="lab-dl">' +
+          '<div><dt>정상 범위</dt><dd>' + esc(t.normal) + (labUnitExtra(t) ? ' (' + esc(labUnitExtra(t)) + ')' : '') + '</dd></div>' +
+          '<div><dt>Panic Value</dt><dd class="' + (labHasPanic(t) ? 'lab-dl-panic' : '') + '">' + esc(t.panicText || '기준 없음') + '</dd></div>' +
+          '<div><dt>높을 때</dt><dd>' + esc(t.high || '–') + '</dd></div>' +
+          '<div><dt>낮을 때</dt><dd>' + esc(t.low || '–') + '</dd></div>' +
+        '</dl>' +
+        '<p class="lab-tip"><b>🚨 즉시 노티 가이드</b> ' + esc(t.tip || '') + '</p>' +
+        '<p class="lab-nursing"><b>🩺 간호 포인트</b> ' + esc(t.nursing || '') + '</p>' +
+        '<div class="lab-detail-acts"><button type="button" class="btn sm primary lab-copy-btn" data-act="lab-copy" data-id="' + esc(t.id) + '" id="lab-copy-' + esc(t.id) + '"' + (guest ? ' data-guest-lock="검사수치 항목 복사"' : '') + '>📋 이 항목 복사</button></div>' +
+      '</div>';
+    }
+    return h + '</article>';
+  }
+  function labListHTML() {
+    var list = filteredLab();
+    if (!list.length) {
+      return '<div class="empty lab-empty" id="lab-empty"><b>조건에 맞는 검사 항목이 없어요</b><p>다른 검색어(예: K, 나트륨, Hb, ABGA, 트로포닌)나 계통 칩을 선택해 보세요.</p></div>';
+    }
+    return list.map(labItemHTML).join('');
+  }
+  function labCatsHTML() {
+    var h = '<div class="lab-cats" role="group" aria-label="검사 계통 필터">' +
+      '<button type="button" class="lab-cat-chip' + (st.lab.cat === 'all' ? ' on' : '') + '" data-act="lab-cat" data-cat="all" id="lab-cat-all" aria-pressed="' + (st.lab.cat === 'all') + '">전체 <small>' + LAB_TESTS.length + '</small></button>';
+    LAB_CATS.forEach(function (c) {
+      var n = LAB_TESTS.filter(function (t) { return t.cat === c.key; }).length;
+      h += '<button type="button" class="lab-cat-chip' + (st.lab.cat === c.key ? ' on' : '') + '" data-act="lab-cat" data-cat="' + esc(c.key) + '" id="lab-cat-' + esc(c.key) + '" aria-pressed="' + (st.lab.cat === c.key) + '">' + c.ic + ' ' + esc(c.label) + ' <small>' + n + '</small></button>';
+    });
+    return h + '</div>';
+  }
+  function updateLabListDOM() {
+    var el = document.getElementById('lab-list');
+    if (el) el.innerHTML = labListHTML();
+    var cnt = document.getElementById('lab-count');
+    if (cnt) cnt.textContent = filteredLab().length + ' / ' + LAB_TESTS.length + '종';
+    var chips = document.querySelectorAll('.lab-cat-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute('data-cat') === st.lab.cat;
+      chips[i].classList.toggle('on', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function labItemText(t) {
+    return '[검사수치] ' + t.name + ' (' + t.abbr + ')' +
+      '\n정상 범위: ' + t.normal + (t.unit ? ' (' + t.unit + ')' : '') +
+      '\nPanic Value: ' + (t.panicText || '기준 없음') +
+      '\n높을 때: ' + (t.high || '–') +
+      '\n낮을 때: ' + (t.low || '–') +
+      '\n즉시 노티 가이드: ' + (t.tip || '') +
+      '\n간호 포인트: ' + (t.nursing || '');
+  }
+
+  /* ── ABGA 산-염기 자동 판독 ── */
+  var ABGA_KEYS = {
+    'resp-acid': '호흡성 산증', 'met-acid': '대사성 산증',
+    'resp-alk': '호흡성 알칼리증', 'met-alk': '대사성 알칼리증',
+    'mixed': '혼합형 산-염기 장애'
+  };
+  var ABGA_ALL_CATS = ['호흡성 산증', '대사성 산증', '호흡성 알칼리증', '대사성 알칼리증', '혼합형 산-염기 장애'];
+  function abgaFmt(v) { return String(Math.round(v * 10) / 10); }
+  function abgaInterpret(ph, pco2, hco3, pao2, sao2) {
+    var out = { ok: true, ph: ph, pco2: pco2, hco3: hco3, pao2: (pao2 != null && isFinite(pao2)) ? pao2 : null, sao2: (sao2 != null && isFinite(sao2)) ? sao2 : null };
+    var phStr = (Math.round(ph * 100) / 100).toFixed(2);
+    var phState = ph < 7.35 ? 'acid' : (ph > 7.45 ? 'alk' : 'normal');
+    var phLabel = phState === 'acid' ? '산혈증 (pH ' + phStr + ')' : phState === 'alk' ? '알칼리혈증 (pH ' + phStr + ')' : 'pH 정상 범위 (' + phStr + ')';
+    var respAcid = pco2 > 45, respAlk = pco2 < 35;
+    var metAcid = hco3 < 22, metAlk = hco3 > 26;
+    var key = 'normal', name = '정상 산-염기 균형';
+    var compensation = 'pH·PaCO2·HCO3⁻ 모두 정상 범위예요.';
+    if (phState === 'acid') {
+      if (respAcid && metAcid) {
+        key = 'mixed'; name = '혼합형 산-염기 장애 (호흡성 산증 + 대사성 산증)';
+        compensation = '호흡성 인자(PaCO2 ↑)와 대사성 인자(HCO3⁻ ↓)가 모두 산증 방향이에요. 단독 질환으로 설명되지 않아 각 원인을 함께 교정해야 해요.';
+      } else if (respAcid) {
+        key = 'resp-acid'; name = '호흡성 산증';
+        var dP = pco2 - 40, acuteH = 24 + 0.1 * dP, chronH = 24 + 0.35 * dP;
+        if (hco3 >= chronH - 2.5) compensation = '만성(신장 보상) — 만성 예상 HCO3⁻ 약 ' + abgaFmt(chronH) + ', 실제 ' + hco3 + ' mEq/L로 신장 보상이 이루어졌어요.';
+        else if (hco3 <= acuteH + 2) compensation = '급성(보상 미약) — 급성 예상 HCO3⁻ 약 ' + abgaFmt(acuteH) + ' (정상 22–26), 실제 ' + hco3 + ' mEq/L. HCO3⁻ 보상은 아직 크지 않아요.';
+        else compensation = '보상 범위 밖 — 급성 예상 ' + abgaFmt(acuteH) + ' · 만성 예상 ' + abgaFmt(chronH) + ', 실제 ' + hco3 + ' mEq/L로 추가 대사성 알칼리증 또는 혼합형 가능성을 확인하세요.';
+      } else if (metAcid) {
+        key = 'met-acid'; name = '대사성 산증';
+        var expP = 1.5 * hco3 + 8, lo = expP - 2, hi = expP + 2;
+        if (pco2 > hi) compensation = '호흡성 보상 부족(추가 호흡성 산증 가능) — Winter 공식 예상 PaCO2 ' + abgaFmt(lo) + '~' + abgaFmt(hi) + ' mmHg, 실제 ' + pco2 + ' mmHg로 예상보다 높아요.';
+        else if (pco2 < lo) compensation = '호흡성 알칼리증 동반(보상 과다) — Winter 공식 예상 PaCO2 ' + abgaFmt(lo) + '~' + abgaFmt(hi) + ' mmHg, 실제 ' + pco2 + ' mmHg로 예상보다 낮아요.';
+        else compensation = '호흡성 보상 적절 — Winter 공식(1.5 × HCO3⁻ + 8 ± 2): 예상 PaCO2 ' + abgaFmt(lo) + '~' + abgaFmt(hi) + ' mmHg, 실제 ' + pco2 + ' mmHg.';
+      } else {
+        key = 'met-acid'; name = '산혈증 (원인 인자 확인 필요)';
+        compensation = 'pH는 산성이지만 PaCO2·HCO3⁻가 뚜렷한 산증 방향이 아니에요. 보상 중 상태·검사 오류를 재확인하세요.';
+      }
+    } else if (phState === 'alk') {
+      if (respAlk && metAlk) {
+        key = 'mixed'; name = '혼합형 산-염기 장애 (호흡성 알칼리증 + 대사성 알칼리증)';
+        compensation = '호흡성 인자(PaCO2 ↓)와 대사성 인자(HCO3⁻ ↑)가 모두 알칼리증 방향이에요. 혼합형으로 원인을 함께 교정해야 해요.';
+      } else if (respAlk) {
+        key = 'resp-alk'; name = '호흡성 알칼리증';
+        var dP2 = 40 - pco2, acuteH2 = 24 - 0.2 * dP2, chronH2 = 24 - 0.4 * dP2;
+        if (hco3 <= chronH2 + 2.5) compensation = '만성(신장 보상) — 만성 예상 HCO3⁻ 약 ' + abgaFmt(chronH2) + ', 실제 ' + hco3 + ' mEq/L.';
+        else if (hco3 >= acuteH2 - 2) compensation = '급성(보상 미약) — 급성 예상 HCO3⁻ 약 ' + abgaFmt(acuteH2) + ', 실제 ' + hco3 + ' mEq/L.';
+        else compensation = '보상 범위 밖 — 급성 예상 ' + abgaFmt(acuteH2) + ' · 만성 예상 ' + abgaFmt(chronH2) + ', 실제 ' + hco3 + ' mEq/L로 추가 대사성 산증 또는 혼합형을 확인하세요.';
+      } else if (metAlk) {
+        key = 'met-alk'; name = '대사성 알칼리증';
+        var expP2 = 0.7 * hco3 + 21, lo2 = expP2 - 2, hi2 = expP2 + 2;
+        if (pco2 > hi2) compensation = '호흡성 산증 동반(보상 과다) — 예상 PaCO2 ' + abgaFmt(lo2) + '~' + abgaFmt(hi2) + ' mmHg, 실제 ' + pco2 + ' mmHg로 예상보다 높아요.';
+        else if (pco2 < lo2) compensation = '호흡성 보상 부족(추가 호흡성 알칼리증 가능) — 예상 PaCO2 ' + abgaFmt(lo2) + '~' + abgaFmt(hi2) + ' mmHg, 실제 ' + pco2 + ' mmHg로 예상보다 낮아요.';
+        else compensation = '호흡성 보상 적절 — 예상 PaCO2(0.7 × HCO3⁻ + 21 ± 2): ' + abgaFmt(lo2) + '~' + abgaFmt(hi2) + ' mmHg, 실제 ' + pco2 + ' mmHg.';
+      } else {
+        key = 'met-alk'; name = '알칼리혈증 (원인 인자 확인 필요)';
+        compensation = 'pH는 알칼리성이지만 PaCO2·HCO3⁻가 뚜렷한 알칼리증 방향이 아니에요. 보상 중 상태·검사 오류를 재확인하세요.';
+      }
+    } else {
+      if (respAcid && metAlk) { key = 'resp-acid'; name = '보상된 호흡성 산증 (또는 대사성 알칼리증)'; compensation = 'pH는 정상이지만 PaCO2 ↑·HCO3⁻ ↑ — 만성 호흡성 산증의 신장 보상 또는 대사성 알칼리증의 호흡성 보상을 구분하려면 PaO2·임상 맥락(COPD 등)을 확인하세요.'; }
+      else if (respAlk && metAcid) { key = 'met-acid'; name = '보상된 대사성 산증 (또는 호흡성 알칼리증)'; compensation = 'pH는 정상이지만 PaCO2 ↓·HCO3⁻ ↓ — 대사성 산증의 호흡성 보상 또는 만성 호흡성 알칼리증의 신장 보상을 구분하려면 임상 맥락을 확인하세요.'; }
+      else if (respAcid) { key = 'resp-acid'; name = '호흡성 산증 (보상되어 pH 정상 경계)'; compensation = 'PaCO2 ↑ 단독 — 초기·경미한 호흡성 산증 또는 보상 상태일 수 있어요.'; }
+      else if (respAlk) { key = 'resp-alk'; name = '호흡성 알칼리증 (보상되어 pH 정상 경계)'; compensation = 'PaCO2 ↓ 단독 — 경미한 호흡성 알칼리증 또는 보상 상태일 수 있어요.'; }
+      else if (metAcid) { key = 'met-acid'; name = '대사성 산증 (보상되어 pH 정상)'; compensation = 'HCO3⁻ ↓ 단독 — 만성 대사성 산증이 호흡성 보상으로 pH가 정상 범위에 있을 수 있어요.'; }
+      else if (metAlk) { key = 'met-alk'; name = '대사성 알칼리증 (보상되어 pH 정상)'; compensation = 'HCO3⁻ ↑ 단독 — 만성 대사성 알칼리증이 호흡성 보상으로 pH가 정상 범위에 있을 수 있어요.'; }
+      else { key = 'normal'; name = '정상 산-염기 균형'; compensation = 'pH·PaCO2·HCO3⁻ 모두 정상 범위예요.'; }
+    }
+    out.phState = phState; out.phLabel = phLabel; out.key = key; out.name = name; out.compensation = compensation;
+    out.quizCat = ABGA_KEYS[key] || '정상 산-염기 균형';
+    out.oxy = '';
+    if (out.pao2 != null) {
+      if (out.pao2 < 50) out.oxy = '중증 저산소혈증 (PaO2 ' + out.pao2 + ' mmHg) — 즉시 산소·원인 평가';
+      else if (out.pao2 < 60) out.oxy = '저산소혈증 · 호흡부전 (PaO2 ' + out.pao2 + ' mmHg)';
+      else if (out.pao2 < 80) out.oxy = '경도 저산소혈증 (PaO2 ' + out.pao2 + ' mmHg)';
+      else if (out.pao2 <= 100) out.oxy = 'PaO2 ' + out.pao2 + ' mmHg — 실내공기 기준 정상 범위';
+      else out.oxy = 'PaO2 ' + out.pao2 + ' mmHg — 고농도 산소 공급 상태 확인(FiO2 고려)';
+    }
+    if (out.sao2 != null) {
+      if (out.sao2 < 85) out.oxy += (out.oxy ? ' · ' : '') + 'SaO2 ' + out.sao2 + '% — 중증 저산소혈증, 즉시 보고';
+      else if (out.sao2 < 90) out.oxy += (out.oxy ? ' · ' : '') + 'SaO2 ' + out.sao2 + '% — 저산소혈증';
+      else out.oxy += (out.oxy ? ' · ' : '') + 'SaO2 ' + out.sao2 + '% — 90% 이상 유지';
+    }
+    out.notice = '노티 팁: pH ' + phStr + ', PaCO2 ' + pco2 + ' mmHg, HCO3⁻ ' + hco3 + ' mEq/L로 ' + name + ' 소견입니다. 현재 호흡수·SpO2·의식·산소 유량을 함께 보고하세요.';
+    return out;
+  }
+  function labAbgaResultHTML() {
+    var ab = st.lab.abga;
+    if (ab.error) return '<div class="lab-abga-out err" id="lab-abga-out" role="alert"><b>⚠ ' + esc(ab.error) + '</b></div>';
+    var r = ab.result;
+    if (!r) return '<div class="lab-abga-out empty" id="lab-abga-out"><span class="lab-abga-hint">pH · PaCO2 · HCO3⁻를 입력하고 <b>판독하기</b>를 누르면 호흡성/대사성 산증·알칼리증과 보상 여부를 바로 판독해요.</span></div>';
+    return '<div class="lab-abga-out" id="lab-abga-out" data-disorder="' + esc(r.key) + '" data-phstate="' + esc(r.phState) + '">' +
+      '<div class="lab-abga-top"><span class="tag ' + (r.phState === 'acid' ? 'danger' : r.phState === 'alk' ? 'key' : 'ok') + '">' + esc(r.phLabel) + '</span><span class="lab-abga-sum">PaCO2 <b>' + r.pco2 + '</b> · HCO3⁻ <b>' + r.hco3 + '</b></span></div>' +
+      '<h4 class="lab-abga-name" id="lab-abga-name">' + esc(r.name) + '</h4>' +
+      '<p class="lab-abga-comp" id="lab-abga-comp"><b>보상 평가</b> ' + esc(r.compensation) + '</p>' +
+      (r.oxy ? '<p class="lab-abga-oxy" id="lab-abga-oxy"><b>산소화</b> ' + esc(r.oxy) + '</p>' : '') +
+      '<p class="lab-abga-notice" id="lab-abga-notice">' + esc(r.notice) + '</p>' +
+    '</div>';
+  }
+  function runLabAbga() {
+    var ab = st.lab.abga;
+    function readNum(id, cur) { var el = document.getElementById(id); return el ? el.value : cur; }
+    ab.ph = String(readNum('lab-abga-ph', ab.ph) || '').trim();
+    ab.pco2 = String(readNum('lab-abga-pco2', ab.pco2) || '').trim();
+    ab.hco3 = String(readNum('lab-abga-hco3', ab.hco3) || '').trim();
+    ab.pao2 = String(readNum('lab-abga-pao2', ab.pao2) || '').trim();
+    ab.sao2 = String(readNum('lab-abga-sao2', ab.sao2) || '').trim();
+    var ph = parseFloat(ab.ph), pco2 = parseFloat(ab.pco2), hco3 = parseFloat(ab.hco3);
+    var pao2 = ab.pao2 === '' ? null : parseFloat(ab.pao2), sao2 = ab.sao2 === '' ? null : parseFloat(ab.sao2);
+    if (!isFinite(ph) || !isFinite(pco2) || !isFinite(hco3)) { ab.result = null; ab.error = 'pH · PaCO2 · HCO3⁻ 세 가지를 모두 숫자로 입력해 주세요.'; return { ok: false, error: ab.error }; }
+    if (ph < 6.5 || ph > 8.0) { ab.result = null; ab.error = 'pH는 6.5~8.0 사이여야 합니다.'; return { ok: false, error: ab.error }; }
+    if (pco2 < 5 || pco2 > 150) { ab.result = null; ab.error = 'PaCO2는 5~150 mmHg 사이여야 합니다.'; return { ok: false, error: ab.error }; }
+    if (hco3 < 1 || hco3 > 60) { ab.result = null; ab.error = 'HCO3⁻는 1~60 mEq/L 사이여야 합니다.'; return { ok: false, error: ab.error }; }
+    if (ab.pao2 !== '' && (!isFinite(pao2) || pao2 < 10 || pao2 > 700)) { ab.result = null; ab.error = 'PaO2는 10~700 mmHg 사이로 입력해 주세요(선택).'; return { ok: false, error: ab.error }; }
+    if (ab.sao2 !== '' && (!isFinite(sao2) || sao2 < 10 || sao2 > 100)) { ab.result = null; ab.error = 'SaO2는 10~100% 사이로 입력해 주세요(선택).'; return { ok: false, error: ab.error }; }
+    ab.error = '';
+    ab.result = abgaInterpret(ph, pco2, hco3, pao2, sao2);
+    return { ok: true, result: ab.result };
+  }
+  function updateLabAbgaDOM() {
+    var host = document.getElementById('lab-abga-result');
+    if (host) host.innerHTML = labAbgaResultHTML();
+  }
+
+  /* ── 랜덤 ABGA · Lab Panic 판독 퀴즈 ── */
+  var LAB_ABGA_QUIZ_CASES = [
+    { ph: 7.28, pco2: 58, hco3: 25, pao2: 62, sao2: 90 },
+    { ph: 7.30, pco2: 30, hco3: 14, pao2: 92, sao2: 97 },
+    { ph: 7.49, pco2: 29, hco3: 23, pao2: 96, sao2: 98 },
+    { ph: 7.47, pco2: 42, hco3: 31, pao2: 88, sao2: 96 },
+    { ph: 7.21, pco2: 58, hco3: 17, pao2: 55, sao2: 85 },
+    { ph: 7.53, pco2: 25, hco3: 33, pao2: 94, sao2: 98 },
+    { ph: 7.37, pco2: 62, hco3: 34, pao2: 70, sao2: 93 },
+    { ph: 7.33, pco2: 24, hco3: 12, pao2: 90, sao2: 97 },
+    { ph: 7.42, pco2: 24, hco3: 14, pao2: 95, sao2: 98 }
+  ];
+  function shuffleArr(a) { var r = a.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+  function labDecimals(t) {
+    if (t.id === 'ph') return 2;
+    var mx = Math.abs(t.max);
+    if (mx <= 0.02) return 3;
+    if (mx <= 2) return 2;
+    if (mx < 50) return 1;
+    return 0;
+  }
+  function labRound(t, v) { var p = Math.pow(10, labDecimals(t)); return Math.round(v * p) / p; }
+  function classifyLabVal(t, v) {
+    if ((t.panicLow != null && v <= t.panicLow) || (t.panicHigh != null && v >= t.panicHigh)) return 'panic';
+    if (v < t.min || v > t.max) return 'abnormal';
+    return 'normal';
+  }
+  function genLabQuizValue(t) {
+    var targets = ['normal', 'abnormal', 'panic'];
+    var dec = labDecimals(t);
+    var step = Math.pow(10, -dec);
+    function rawFor(target) {
+      var v;
+      if (target === 'normal') {
+        return t.min + (t.max - t.min) * (0.2 + Math.random() * 0.6);
+      }
+      if (target === 'abnormal') {
+        var canLow = t.min > 0 && (t.panicLow == null || t.min > t.panicLow + step);
+        var canHigh = (t.panicHigh == null || t.panicHigh > t.max + step);
+        if (canLow && canHigh) canHigh = Math.random() < 0.5;
+        else if (canLow) canHigh = false;
+        else if (!canHigh) return null;
+        if (!canHigh) {
+          var lo = (t.panicLow != null) ? t.panicLow : (t.min - (t.max - t.min) * 0.6);
+          if (lo < 0) lo = 0;
+          v = lo + (t.min - lo) * (0.3 + Math.random() * 0.45);
+        } else {
+          var hi = (t.panicHigh != null) ? t.panicHigh : (t.max + (t.max - t.min) * 0.8);
+          v = t.max + (hi - t.max) * (0.3 + Math.random() * 0.45);
+        }
+        return v;
+      }
+      if (target === 'panic') {
+        var lowOk = t.panicLow != null, highOk = t.panicHigh != null;
+        if (lowOk && highOk) highOk = Math.random() < 0.5;
+        if (lowOk && !highOk) {
+          var pLo = Math.max(t.panicLow * 0.5, t.panicLow - (t.min - t.panicLow) * 0.9);
+          if (pLo < 0.01) pLo = 0.01;
+          v = pLo + (t.panicLow - pLo) * (0.3 + Math.random() * 0.55);
+          return v;
+        }
+        if (highOk) {
+          var pHi = t.panicHigh + Math.max(t.panicHigh - t.max, step * 4) * 0.6;
+          v = t.panicHigh + (pHi - t.panicHigh) * (0.25 + Math.random() * 0.55);
+          return v;
+        }
+        return null;
+      }
+      return null;
+    }
+    for (var tryI = 0; tryI < 60; tryI++) {
+      var target = targets[Math.floor(Math.random() * targets.length)];
+      var raw = rawFor(target);
+      if (raw == null || !isFinite(raw) || raw <= 0) continue;
+      var val = labRound(t, raw);
+      if (val > 0 && classifyLabVal(t, val) === target) return { value: val, cls: target };
+    }
+    /* 결정적 폴백: 정상 중간값 */
+    var mid = labRound(t, (t.min + t.max) / 2);
+    return { value: mid, cls: classifyLabVal(t, mid) };
+  }
+  function makeAbgaQuiz() {
+    var c = LAB_ABGA_QUIZ_CASES[Math.floor(Math.random() * LAB_ABGA_QUIZ_CASES.length)];
+    var res = abgaInterpret(c.ph, c.pco2, c.hco3, c.pao2, c.sao2);
+    var correct = res.quizCat;
+    var wrong = shuffleArr(ABGA_ALL_CATS.filter(function (x) { return x !== correct; })).slice(0, 3);
+    var options = shuffleArr(wrong.concat([correct]));
+    return {
+      type: 'abga', tag: '💨 ABGA 판독 퀴즈',
+      prompt: '다음 동맥혈가스분석(ABGA) 결과의 주된 산-염기 장애는?',
+      context: ['pH ' + c.ph, 'PaCO2 ' + c.pco2 + ' mmHg', 'HCO3⁻ ' + c.hco3 + ' mEq/L', 'PaO2 ' + c.pao2 + ' mmHg', 'SaO2 ' + c.sao2 + '%'],
+      options: options, answer: options.indexOf(correct), picked: null,
+      explain: res.name + ' — ' + res.compensation + (res.oxy ? ' / ' + res.oxy : ''),
+      cat: correct
+    };
+  }
+  function makePanicQuiz() {
+    var pool = LAB_TESTS.filter(function (t) { return labHasPanic(t); });
+    var t = pool[Math.floor(Math.random() * pool.length)];
+    var g = genLabQuizValue(t);
+    var clsLabel = { normal: '정상 범위', abnormal: '정상은 아니지만 즉시 보고(Panic) 기준은 아님', panic: '🚨 Panic value — 즉시 의사에게 노티' };
+    var opts = ['정상 범위', '정상은 아니지만 즉시 보고(Panic) 기준은 아님', '🚨 Panic value — 즉시 의사에게 노티'];
+    var correctIdx = g.cls === 'panic' ? 2 : (g.cls === 'abnormal' ? 1 : 0);
+    var verdict = g.cls === 'panic' ? 'Panic value예요 — 즉시 담당의·당직에게 노티하고 원인·재검·처방을 확인하세요.'
+      : g.cls === 'abnormal' ? '즉시 보고(Panic) 기준은 아니지만 정상 범위를 벗어난 이상 수치예요 — 원인·추세를 확인하고 담당의에게 보고할지 판단하세요.'
+      : '정상 범위예요 — 현재 상태를 유지하며 추적 관찰합니다.';
+    return {
+      type: 'panic', tag: '🚨 Panic Value 퀴즈',
+      prompt: '다음 검사 결과의 임상 판정으로 가장 적절한 것은?',
+      context: [t.name + ' (' + t.abbr + ') : ' + g.value + (t.unit ? ' ' + t.unit : ''), '정상 범위: ' + t.normal, 'Panic 기준: ' + (t.panicText || '–')],
+      options: opts, answer: correctIdx, picked: null,
+      explain: verdict + ' · ' + (t.tip || ''),
+      testId: t.id, val: g.value, cls: g.cls
+    };
+  }
+  function startLabQuiz(type) {
+    st.lab.quiz = (type === 'panic') ? makePanicQuiz() : makeAbgaQuiz();
+    return st.lab.quiz;
+  }
+  function labQuizBodyHTML() {
+    var q = st.lab.quiz;
+    var guest = isGuestNow();
+    if (!q) return '<div class="lab-quiz-intro" id="lab-quiz-intro"><span>위 버튼을 눌러 랜덤 문제를 시작하세요. ABGA 산-염기 판독과 Panic Value 판정이 번갈아 출제돼요.</span></div>';
+    var picked = q.picked;
+    var h = '<div class="lab-quiz-q" id="lab-quiz-q" data-type="' + esc(q.type) + '">' +
+      '<span class="tag key">' + esc(q.tag) + '</span>' +
+      '<p class="lab-quiz-prompt" id="lab-quiz-prompt">' + esc(q.prompt) + '</p>' +
+      '<div class="lab-quiz-context">' + (q.context || []).map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
+      '<div class="lab-quiz-opts" role="group" aria-label="퀴즈 보기">';
+    (q.options || []).forEach(function (op, i) {
+      var cls = 'lab-quiz-opt';
+      if (picked != null) {
+        if (i === q.answer) cls += ' correct';
+        else if (i === picked) cls += ' wrong';
+      }
+      h += '<button type="button" class="' + cls + '" data-act="lab-quiz-opt" data-i="' + i + '" id="lab-quiz-opt-' + i + '"' + (picked != null ? ' disabled' : (guest ? ' data-guest-lock="랜덤 판독 퀴즈"' : '')) + '><b>' + String.fromCharCode(65 + i) + '</b><span>' + esc(op) + '</span></button>';
+    });
+    h += '</div>';
+    if (picked != null) {
+      var ok = picked === q.answer;
+      h += '<div class="lab-quiz-fb ' + (ok ? 'ok' : 'no') + '" id="lab-quiz-fb" role="status"><b>' + (ok ? '✅ 정답!' : '❌ 아쉬워요 — 정답은 ' + String.fromCharCode(65 + q.answer) + '번') + '</b><p>' + esc(q.explain) + '</p></div>' +
+        '<div class="lab-quiz-next-row"><button type="button" class="btn primary" data-act="lab-quiz-next" id="lab-quiz-next"' + (guest ? ' data-guest-lock="랜덤 판독 퀴즈"' : '') + '>다음 문제 →</button></div>';
+    }
+    return h + '</div>';
+  }
+  function updateLabQuizDOM() {
+    var body = document.getElementById('lab-quiz-body');
+    if (body) body.innerHTML = labQuizBodyHTML();
+    var sc = document.getElementById('lab-quiz-score');
+    if (sc) sc.textContent = '정답 ' + st.lab.quizScore.ok + ' / ' + st.lab.quizScore.total;
+  }
+  function labCardHTML() {
+    var guest = isGuestNow();
+    var ab = st.lab.abga;
+    var gl = function (label) { return guest ? ' readonly data-guest-lock="' + label + '"' : ''; };
+    var gbtn = function (label) { return guest ? ' data-guest-lock="' + label + '"' : ''; };
+    return '<div class="nurse-tool-page" data-tool="lab">' +
+      nurseToolHead('lab', '🧪 임상 검사수치 · Panic Value · ABGA 판독', 'CBC · 전해질 · 신·간기능 · 심근효소 · 염증 · ABGA 정상범위와 즉시 노티 기준, 검색·ABGA 자동 판독·랜덤 퀴즈') +
+      '<section class="card ncard" id="lab-ref-card">' +
+        '<div class="ncard-hd"><h3>🔎 임상 검사수치 빠른 검색</h3><span class="tag" id="lab-count">' + filteredLab().length + ' / ' + LAB_TESTS.length + '종</span></div>' +
+        '<label class="nfield lab-search-field"><span>항목명 · 약어 · 키워드 검색 (예: K, 나트륨, Hb, ABGA, 트로포닌)</span>' +
+          '<input id="lab-search" type="search" inputmode="search" autocomplete="off" placeholder="' + (guest ? '로그인 후 검색을 이용할 수 있어요.' : '예: K, 나트륨, Hb, ABGA, 트로포닌') + '" value="' + esc(st.lab.q) + '"' + gl('임상 검사수치 검색') + ' aria-label="임상 검사수치 검색">' +
+        '</label>' +
+        labCatsHTML() +
+        '<p class="lab-legend"><span class="lab-panic-badge">🚨 Panic</span>은 <b>즉시 의사 노티(Critical Value)</b> 기준이에요. 수치는 성인·일반 기준이며 병원 검사실 기준을 우선 확인하세요.</p>' +
+        '<div class="lab-list" id="lab-list">' + labListHTML() + '</div>' +
+      '</section>' +
+      '<section class="card ncard" id="lab-abga-card">' +
+        '<div class="ncard-hd"><h3>💨 ABGA 산-염기 자동 판독기</h3><span class="tag">pH · PaCO2 · HCO3⁻</span></div>' +
+        '<div class="ncalc-grid3 lab-abga-inputs">' +
+          '<label class="nfield"><span>pH (7.35–7.45)</span><input id="lab-abga-ph" data-lab-abga="ph" type="number" inputmode="decimal" step="0.01" min="6.5" max="8" placeholder="예: 7.32" value="' + esc(ab.ph) + '"' + gl('ABGA 수치 입력') + '></label>' +
+          '<label class="nfield"><span>PaCO2 (mmHg, 35–45)</span><input id="lab-abga-pco2" data-lab-abga="pco2" type="number" inputmode="decimal" step="0.1" min="5" max="150" placeholder="예: 48" value="' + esc(ab.pco2) + '"' + gl('ABGA 수치 입력') + '></label>' +
+          '<label class="nfield"><span>HCO3⁻ (mEq/L, 22–26)</span><input id="lab-abga-hco3" data-lab-abga="hco3" type="number" inputmode="decimal" step="0.1" min="1" max="60" placeholder="예: 20" value="' + esc(ab.hco3) + '"' + gl('ABGA 수치 입력') + '></label>' +
+          '<label class="nfield"><span>PaO2 (mmHg, 선택 80–100)</span><input id="lab-abga-pao2" data-lab-abga="pao2" type="number" inputmode="decimal" step="0.1" min="10" max="700" placeholder="예: 78" value="' + esc(ab.pao2) + '"' + gl('ABGA 수치 입력') + '></label>' +
+          '<label class="nfield"><span>SaO2 (%, 선택 95–100)</span><input id="lab-abga-sao2" data-lab-abga="sao2" type="number" inputmode="decimal" step="0.1" min="10" max="100" placeholder="예: 94" value="' + esc(ab.sao2) + '"' + gl('ABGA 수치 입력') + '></label>' +
+        '</div>' +
+        '<div class="lab-abga-acts"><button type="button" class="btn primary" data-act="lab-abga-run" id="lab-abga-run"' + gbtn('ABGA 산-염기 판독') + '>💨 산-염기 판독하기</button></div>' +
+        '<div class="lab-abga-result-host" id="lab-abga-result" aria-live="polite">' + labAbgaResultHTML() + '</div>' +
+        '<p class="ncalc-warn">보상 판정은 급성·만성 예상치(ΔHCO3⁻)와 Winter 공식(대사성 산증)·대사성 알칼리증 예상 PaCO2를 이용한 참고 판독이에요. 실제 치료는 ABGA 추세·임상 상태·담당의 판단을 따르세요.</p>' +
+      '</section>' +
+      '<section class="card ncard" id="lab-quiz-card">' +
+        '<div class="ncard-hd"><h3>🎲 랜덤 ABGA · Panic 수치 판독 퀴즈</h3><span class="tag" id="lab-quiz-score">정답 ' + st.lab.quizScore.ok + ' / ' + st.lab.quizScore.total + '</span></div>' +
+        '<div class="lab-quiz-types" role="group" aria-label="퀴즈 종류">' +
+          '<button type="button" class="btn sm" data-act="lab-quiz-new" data-type="abga" id="lab-quiz-abga"' + gbtn('랜덤 판독 퀴즈') + '>💨 ABGA 판독 퀴즈</button>' +
+          '<button type="button" class="btn sm" data-act="lab-quiz-new" data-type="panic" id="lab-quiz-panic"' + gbtn('랜덤 판독 퀴즈') + '>🚨 Panic Value 퀴즈</button>' +
+        '</div>' +
+        '<div class="lab-quiz-body" id="lab-quiz-body" aria-live="polite">' + labQuizBodyHTML() + '</div>' +
+      '</section>' +
+    '</div>';
+  }
+
+  /* ════════════════════════ ⑥ 수액·주사약 Y-site 호환 · 희석액 가이드 (v1.3.0) ════════════════════════ */
+  var IV_DATA = window.NS_IV_DATA || { categories: [], fluids: [], drugs: [], pairs: {}, highlights: [], fluidTips: [] };
+  var IV_DRUGS = IV_DATA.drugs || [];
+  var IV_FLUIDS = IV_DATA.fluids || [];
+  var IV_PAIRS = IV_DATA.pairs || {};
+  var IV_HIGHLIGHTS = IV_DATA.highlights || [];
+  var IV_FLUID_TIPS = IV_DATA.fluidTips || [];
+  var IV_CATS = IV_DATA.categories || [];
+  var IV_CAT_LABEL = {}, IV_CAT_IC = {};
+  IV_CATS.forEach(function (c) { IV_CAT_LABEL[c.key] = c.label; IV_CAT_IC[c.key] = c.ic; });
+  var IV_FLUID_MAP = {}, IV_DRUG_MAP = {};
+  IV_FLUIDS.forEach(function (f) { IV_FLUID_MAP[f.id] = f; });
+  IV_DRUGS.forEach(function (d) { IV_DRUG_MAP[d.id] = d; });
+
+  var IV_STATUS = {
+    C: { code: 'C', status: 'compatible', ic: '✅', title: '호환 가능 (Compatible)', tip: 'Y-site 동시 투여가 가능한 조합이에요. 투여 전후 0.9% NS로 라인 확인·혼탁·침전·변색 여부를 관찰하세요.' },
+    I: { code: 'I', status: 'incompatible', ic: '⛔', title: '금기 · 침전 주의 (Incompatible)', tip: '같은 라인·Y-site로 섞지 마세요. 라인을 분리하고 각 약물 투여 전후 0.9% NS로 충분히 플러시하세요.' },
+    D: { code: 'D', status: 'conditional', ic: '⚠️', title: '조건부 · 라인 분리 권장 (Conditional)', tip: '근거가 상충하거나 농도·제형에 따라 달라져요. 가능하면 라인을 분리하고, 같은 라인 사용 시 약사 확인 후 침전·변색을 관찰하세요.' }
+  };
+  function ivFind(id) { return IV_DRUG_MAP[id] || IV_FLUID_MAP[id] || null; }
+  function ivIsFluid(id) { return !!IV_FLUID_MAP[id]; }
+  function ivPairKey(a, b) { return [a, b].sort().join('|'); }
+  function ivEvaluate(aId, bId) {
+    var a = ivFind(aId), b = ivFind(bId);
+    if (!a || !b) return { ok: false, message: '두 항목을 모두 선택해 주세요.' };
+    var res = { ok: true, a: a, b: b, aIsFluid: ivIsFluid(aId), bIsFluid: ivIsFluid(bId) };
+    function set(code, why) {
+      var meta = IV_STATUS[code] || IV_STATUS.D;
+      res.code = meta.code; res.status = meta.status; res.ic = meta.ic; res.title = meta.title; res.why = why; res.tip = meta.tip;
+      return res;
+    }
+    if (res.aIsFluid && res.bIsFluid) return set('D', '수액과 수액을 한 라인에서 섞는 것은 권장되지 않아요. 수액 종류를 바꿀 때는 라인을 새로 연결하거나 처방을 확인하세요.');
+    if (res.aIsFluid || res.bIsFluid) {
+      var fluid = res.aIsFluid ? a : b, drug = res.aIsFluid ? b : a;
+      var avoid = (drug.avoid || []).filter(function (x) { return x.id === fluid.id; })[0];
+      if (avoid) return set('I', avoid.why);
+      var note = drug.fluidNotes && drug.fluidNotes[fluid.id];
+      if (note) {
+        var code = note.status === 'compatible' ? 'C' : note.status === 'incompatible' ? 'I' : 'D';
+        return set(code, note.why);
+      }
+      if ((drug.diluents || []).indexOf(fluid.id) !== -1) {
+        return set('C', drug.name + '의 추천 희석액이에요. ' + (drug.dilution ? '희석·투여 방법: ' + drug.dilution : ''));
+      }
+      return set('D', drug.name + '은(는) ' + fluid.name + ' 희석에 대한 허가·문헌 근거가 내장 DB에 없어요. ' + (drug.diluents || []).map(function (d) { return (IV_FLUID_MAP[d] && IV_FLUID_MAP[d].short) || d; }).join(' 또는 ') + ' 사용을 권장합니다.');
+    }
+    var pair = IV_PAIRS[ivPairKey(aId, bId)];
+    if (pair) return set(pair.s, pair.why);
+    return set('D', '이 두 약물 조합은 내장 DB에 직접 호환 자료가 없어요. 원칙적으로 라인을 분리하고, 같은 라인을 쓸 때는 약사 확인 후 투여 전후 0.9% NS로 플러시·침전 여부를 관찰하세요.');
+  }
+  function ivDrugChips(drug) {
+    return (drug.diluents || []).map(function (fid) {
+      var f = IV_FLUID_MAP[fid];
+      return '<span class="iv-fluid-chip ok">💧 ' + esc(f ? f.short : fid) + '</span>';
+    }).join('');
+  }
+  function ivDrugInfoHTML(drug) {
+    if (!drug || !drug.diluents) return '';
+    return '<div class="iv-drug-info" id="iv-a-info">' +
+      '<div class="iv-di-hd"><b>' + esc(drug.name) + '</b><span class="tag">' + (IV_CAT_IC[drug.cat] || '') + ' ' + esc(IV_CAT_LABEL[drug.cat] || '') + '</span></div>' +
+      '<p class="iv-di-line"><b>추천 희석액</b> ' + ivDrugChips(drug) + '</p>' +
+      (drug.dilution ? '<p class="iv-di-line"><b>희석·용량</b> ' + esc(drug.dilution) + '</p>' : '') +
+      (drug.rate ? '<p class="iv-di-line"><b>투여 속도</b> ' + esc(drug.rate) + '</p>' : '') +
+      '<div class="iv-di-tags">' +
+        (drug.light ? '<span class="iv-tag' + (/차광/.test(drug.light) && !/불필요/.test(drug.light) ? ' warn' : '') + '">☀ ' + esc(drug.light) + '</span>' : '') +
+        (drug.filter ? '<span class="iv-tag' + (!/불필요/.test(drug.filter) ? ' warn' : '') + '">🧪 필터: ' + esc(drug.filter) + '</span>' : '') +
+        (drug.phlebitis ? '<span class="iv-tag' + (/높음/.test(drug.phlebitis) ? ' warn' : '') + '">🩹 정맥염: ' + esc(drug.phlebitis) + '</span>' : '') +
+        (drug.line ? '<span class="iv-tag">🧷 ' + esc(drug.line) + '</span>' : '') +
+      '</div>' +
+      ((drug.cautions || []).length ? '<ul class="iv-di-cautions">' + drug.cautions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
+    '</div>';
+  }
+  function ivResultHTML() {
+    var r = ivEvaluate(st.iv.a, st.iv.b);
+    if (!r.ok) return '<div class="iv-result empty" id="iv-result"><span>' + esc(r.message) + '</span></div>';
+    var nameA = r.a.name, nameB = r.b.name;
+    return '<div class="iv-result s-' + esc(r.status) + (r.code === 'D' ? ' s-conditional' : '') + '" id="iv-result" data-status="' + esc(r.status) + '" data-code="' + esc(r.code) + '">' +
+      '<div class="iv-result-hd"><span class="iv-result-ic" aria-hidden="true">' + r.ic + '</span><b id="iv-result-title">' + esc(r.title) + '</b><span class="tag iv-code-tag">' + esc(r.code) + '</span></div>' +
+      '<p class="iv-pair"><b>A</b> ' + esc(nameA) + ' <span class="iv-x" aria-hidden="true">↔</span> <b>B</b> ' + esc(nameB) + (r.bIsFluid ? ' <small>(수액)</small>' : '') + '</p>' +
+      '<p class="iv-why" id="iv-why">' + esc(r.why) + '</p>' +
+      '<p class="iv-tip" id="iv-tip">' + esc(r.tip) + '</p>' +
+    '</div>';
+  }
+  function ivSelectHTML(which) {
+    var cur = st.iv[which];
+    var guest = isGuestNow();
+    var lock = guest ? ' data-guest-lock="Y-site 호환성 검사"' : '';
+    var h = '<select id="iv-' + which + '" data-iv="' + which + '" aria-label="' + (which === 'a' ? '약물 A' : '약물 B 또는 수액') + '"' + lock + '>';
+    if (which === 'b') {
+      h += '<optgroup label="💧 수액 (희석·혼합)">' + IV_FLUIDS.map(function (f) {
+        return '<option value="' + esc(f.id) + '"' + (cur === f.id ? ' selected' : '') + '>' + esc(f.short) + '</option>';
+      }).join('') + '</optgroup>';
+    }
+    IV_CATS.forEach(function (c) {
+      var ds = IV_DRUGS.filter(function (d) { return d.cat === c.key; });
+      if (!ds.length) return;
+      h += '<optgroup label="' + c.ic + ' ' + esc(c.label) + '">' + ds.map(function (d) {
+        return '<option value="' + esc(d.id) + '"' + (cur === d.id ? ' selected' : '') + '>' + esc(d.name) + '</option>';
+      }).join('') + '</optgroup>';
+    });
+    return h + '</select>';
+  }
+  function ivDrugListHTML() {
+    return IV_DRUGS.map(function (d) {
+      return '<details class="iv-drug-item" id="iv-drug-' + esc(d.id) + '" data-drug="' + esc(d.id) + '">' +
+        '<summary class="iv-drug-sum"><span class="iv-drug-cat">' + (IV_CAT_IC[d.cat] || '') + '</span><b>' + esc(d.name) + '</b><span class="iv-drug-fluids">' + (d.diluents || []).map(function (fid) { return '<span class="iv-mini-chip">' + esc((IV_FLUID_MAP[fid] && IV_FLUID_MAP[fid].short) || fid) + '</span>'; }).join('') + '</span></summary>' +
+        '<div class="iv-drug-body">' + ivDrugInfoHTML(d) + '</div>' +
+      '</details>';
+    }).join('');
+  }
+  function ivCardHTML() {
+    return '<div class="nurse-tool-page" data-tool="iv">' +
+      nurseToolHead('iv', '💧 수액·주사약 Y-site 호환 · 희석액 가이드', '추천 희석액·금기 수액, 두 약물/수액 Y-site 호환성 즉시 검사, 차광·필터·정맥염·단독 라인 주의 팁') +
+      '<section class="card ncard" id="iv-check-card">' +
+        '<div class="ncard-hd"><h3>🔬 배합 · 희석 호환성 검사</h3><span class="tag">약물 ↔ 약물 또는 약물 ↔ 수액</span></div>' +
+        '<div class="ncalc-grid2 iv-select-grid">' +
+          '<label class="nfield"><span>약물 A</span>' + ivSelectHTML('a') + '</label>' +
+          '<label class="nfield"><span>약물 B 또는 수액</span>' + ivSelectHTML('b') + '</label>' +
+        '</div>' +
+        '<div class="iv-result-host" id="iv-result-host" aria-live="polite">' + ivResultHTML() + '</div>' +
+        '<div id="iv-a-info-host">' + ivDrugInfoHTML(IV_DRUG_MAP[st.iv.a]) + '</div>' +
+        '<p class="ncalc-warn">호환성은 <b>농도·제형·온도·희석 수액·혼합 순서</b>에 따라 달라질 수 있어요. 교육·참고용 DB이므로 실제 투여 전 병원 프로토콜·약사·제품 설명서를 반드시 확인하세요.</p>' +
+      '</section>' +
+      '<section class="card ncard" id="iv-highlight-card">' +
+        '<div class="ncard-hd"><h3>🚫 대표 금기 · 침전 주의 조합</h3><span class="tag">병동 빈도순</span></div>' +
+        '<ul class="iv-hl-list">' + IV_HIGHLIGHTS.map(function (h) {
+          return '<li class="iv-hl-item"><div class="iv-hl-top"><span class="iv-hl-ic">⛔</span><b>' + esc(h.a) + '</b><span aria-hidden="true">↔</span><b>' + esc(h.b) + '</b></div><p>' + esc(h.why) + '</p></li>';
+        }).join('') + '</ul>' +
+      '</section>' +
+      '<section class="card ncard" id="iv-drugdb-card">' +
+        '<div class="ncard-hd"><h3>💉 주요 주사약 · 희석액 · 주의 팁 (' + IV_DRUGS.length + '종)</h3><span class="tag">눌러서 펼치기</span></div>' +
+        '<p class="small muted iv-db-lead">병동에서 자주 쓰는 항생제 · 승압제/응급약 · 전해질 · 이뇨제 · 진통/진정 · 항구토약의 추천 희석액과 차광·필터·정맥염·단독 라인 팁을 확인하세요.</p>' +
+        '<div class="iv-drug-list" id="iv-drug-list">' + ivDrugListHTML() + '</div>' +
+      '</section>' +
+      '<section class="card ncard" id="iv-fluid-tips-card">' +
+        '<div class="ncard-hd"><h3>💧 수액별 한 줄 주의</h3><span class="tag">' + IV_FLUIDS.length + '종 수액</span></div>' +
+        '<ul class="iv-fluid-tips">' + IV_FLUIDS.map(function (f) {
+          var tipObj = IV_FLUID_TIPS.filter(function (x) { return x.id === f.id; })[0];
+          return '<li><b>' + esc(f.short) + '</b><span>' + esc((tipObj && tipObj.tip) || f.note) + '</span></li>';
+        }).join('') + '</ul>' +
+      '</section>' +
+    '</div>';
+  }
+
   /* ════════════════════════ 공통 헤더 / 대시보드 ════════════════════════ */
   function nurseToolHead(tool, title, sub) {
     return '<header class="nurse-head nurse-tool-head">' +
@@ -1013,6 +1802,8 @@
       { id: 'shift', ic: '📋', name: '3교대 근무표 & 수당 계산기', desc: 'D/E/N/OFF 달력 입력, 야간·휴일·연장 수당 자동 계산', chips: [nShift ? '기록 ' + nShift + '일' : '근무표 입력', '야간·휴일·연장 수당'] },
       { id: 'sbar', ic: '📝', name: '인수인계(SBAR) · 병동 루틴', desc: '환자별 S·B·A·R 저장·원클릭 복사, 출근→퇴근 루틴 체크리스트', chips: [nSbar ? 'SBAR ' + nSbar + '명' : 'SBAR 템플릿', '루틴 ' + routineDone + '/' + ROUTINE.length] },
       { id: 'pill', ic: '💊', name: '알약 사진·낱알 식별', desc: 'AI 사진 자동 판독, 색상·모양·분할선·각인·계열 즉시 필터, 공식 낱알검색 연결', chips: [PILLS.length + '개 낱알 DB', 'AI 사진 판독', '공식 사이트'] },
+      { id: 'lab', ic: '🧪', name: '임상 검사수치 · Panic Value · ABGA', desc: 'CBC·전해질·신·간기능·심근효소·염증·ABGA 정상범위와 즉시 노티 기준, 검색·ABGA 산-염기 자동 판독·랜덤 퀴즈', chips: [LAB_TESTS.length + '개 검사', 'Panic value', 'ABGA 판독·퀴즈'] },
+      { id: 'iv', ic: '💧', name: '수액·주사약 Y-site 호환 · 희석액 가이드', desc: '추천 희석액·금기 수액, 두 약물/수액 Y-site 호환성 즉시 검사, 차광·필터·정맥염·단독 라인 주의 팁', chips: [IV_DRUGS.length + '개 약물', 'Y-site 검사', '희석액 가이드'] },
       { id: 'charting', href: '#/charting', ic: '🗒️', name: '간호기록지(차팅) 실전 연습', desc: '실제 병동 차팅지 양식에 직접 작성·첨삭, 랜덤 차팅 읽기·해석 훈련', chips: ['작성 연습 15케이스', '약어 퀵 삽입', '읽기·해석 18세트'] },
     ];
     return '<div class="page nurse-page" id="nurse-page" data-tool="dash">' +
@@ -1021,7 +1812,7 @@
           '<div class="nurse-head-tx"><span class="nurse-kicker">Rnloom for Nurses</span><h1 id="nurse-title">현직 간호사 실무</h1></div>' +
           '<a class="nurse-switch-btn" href="#/" id="nurse-to-student" data-act="mode-to-student">🎓 학생 탭으로 이동 →</a>' +
         '</div>' +
-        '<p class="nurse-lead">병동에서 한 손으로 바로 쓰는 계산기 · 근무표 · 인수인계 · 낱알 식별 · 차팅(간호기록) 연습</p>' +
+        '<p class="nurse-lead">병동에서 한 손으로 바로 쓰는 계산기 · 근무표 · 인수인계 · 낱알 식별 · 검사수치(Lab) · 수액 Y-site · 차팅(간호기록) 연습</p>' +
       '</header>' +
       '<div class="nurse-tools" role="list" aria-label="간호사 실무 도구">' + tools.map(function (t) {
         return '<a class="nurse-tool-card" href="' + (t.href || ('#/nurse/' + t.id)) + '" id="nurse-tool-' + t.id + '" data-tool="' + t.id + '" role="listitem">' +
@@ -1041,11 +1832,17 @@
     if (tool === 'shift') return shiftCardHTML();
     if (tool === 'sbar') return sbarCardHTMLWrap();
     if (tool === 'pill') return pillCardHTML();
+    if (tool === 'lab') return labCardHTML();
+    if (tool === 'iv') return ivCardHTML();
     return dashHTML();
   }
 
   function afterRender(tool) {
     if (tool === 'calc') { try { updateCalcDOM(); } catch (e) {} }
+    if (tool === 'lab') {
+      var ls = document.getElementById('lab-search');
+      if (ls && String(st.lab.q || '') !== ls.value) ls.value = st.lab.q || '';
+    }
     if (tool === 'pill') {
       ['pill-photo-input', 'pill-camera-input'].forEach(function (id) {
         var inp = document.getElementById(id);
@@ -1182,6 +1979,24 @@
       updatePillZoomDOM();
       return true;
     }
+    if (t.id === 'lab-search') {
+      if (isGuestNow()) { if (window.NS_AUTH && NS_AUTH.guestLock) NS_AUTH.guestLock('임상 검사수치 검색'); return true; }
+      st.lab.q = t.value;
+      updateLabListDOM();
+      return true;
+    }
+    if (t.hasAttribute('data-lab-abga')) {
+      if (isGuestNow()) { if (window.NS_AUTH && NS_AUTH.guestLock) NS_AUTH.guestLock('ABGA 수치 입력'); return true; }
+      var abk = t.getAttribute('data-lab-abga');
+      st.lab.abga[abk] = t.value;
+      return true;
+    }
+    if (t.hasAttribute('data-shiftpat')) {
+      var skk = t.getAttribute('data-shiftpat');
+      st.shiftPat[skk] = t.value;
+      if (st.shiftPat.msg) { st.shiftPat.msg = ''; var pm = document.getElementById('shift-pat-msg'); if (pm) { pm.hidden = true; pm.textContent = ''; } }
+      return true;
+    }
     return false;
   }
 
@@ -1204,6 +2019,20 @@
       var ck = t.getAttribute('data-ncalc');
       st.calc[ck] = t.value;
       updateCalcDOM();
+      return true;
+    }
+    if (t.hasAttribute('data-iv')) {
+      if (isGuestNow()) { if (window.NS_AUTH && NS_AUTH.guestLock) NS_AUTH.guestLock('Y-site 호환성 검사'); return true; }
+      var ivk = t.getAttribute('data-iv');
+      st.iv[ivk] = t.value;
+      var host = document.getElementById('iv-result-host');
+      if (host) host.innerHTML = ivResultHTML();
+      var ih = document.getElementById('iv-a-info-host');
+      if (ih) ih.innerHTML = ivDrugInfoHTML(IV_DRUG_MAP[st.iv.a]);
+      return true;
+    }
+    if (t.hasAttribute('data-shiftpat')) {
+      st.shiftPat[t.getAttribute('data-shiftpat')] = t.value;
       return true;
     }
     return false;
@@ -1244,7 +2073,35 @@
       toast(monthLabel(st.shiftMonth) + ' 근무표를 비웠어요');
       rerender(); return true;
     }
+    if (act === 'shift-pattern-preset') {
+      readShiftPatDOM();
+      st.shiftPat.pattern = t.getAttribute('data-pat') || 'D-D-E-E-N-N-OFF-OFF';
+      st.shiftPat.msg = '';
+      rerender(); return true;
+    }
+    if (act === 'shift-pattern-apply') {
+      var ap = applyShiftPattern();
+      if (!ap.ok) { rerender(); return true; }
+      toast(ap.start.slice(5).replace('-', '/') + '~' + ap.end.slice(5).replace('-', '/') + ' · ' + ap.applied + '일을 패턴으로 채웠어요');
+      rerender(); return true;
+    }
+    if (act === 'shift-png') {
+      downloadShiftPNG(st.shiftMonth);
+      return true;
+    }
     /* ── SBAR · 루틴 ── */
+    if (act === 'sbar-tpl') {
+      var tpl = findSbarTpl(t.getAttribute('data-id'));
+      if (tpl) {
+        st.sbar.s = tpl.s || ''; st.sbar.b = tpl.b || ''; st.sbar.a = tpl.a || ''; st.sbar.r = tpl.r || '';
+        st.sbar.tplId = tpl.id;
+        rerender();
+        var ec = document.getElementById('sbar-edit-card');
+        if (ec && ec.scrollIntoView) try { ec.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+        toast('‘' + tpl.label + '’ 템플릿을 채웠어요. ○○ 부분만 환자 정보로 바꿔 노티하세요');
+      }
+      return true;
+    }
     if (act === 'routine-toggle') {
       var rid = t.getAttribute('data-id');
       var data = readSbar();
@@ -1392,6 +2249,52 @@
       copyText(t.getAttribute('data-text') || '', '각인을 클립보드에 복사했어요');
       return true;
     }
+    /* ── v1.3.0 Lab ── */
+    if (act === 'lab-open') {
+      var lid = t.getAttribute('data-id') || '';
+      st.lab.openId = (st.lab.openId === lid) ? '' : lid;
+      updateLabListDOM();
+      return true;
+    }
+    if (act === 'lab-cat') {
+      st.lab.cat = t.getAttribute('data-cat') || 'all';
+      updateLabListDOM();
+      return true;
+    }
+    if (act === 'lab-copy') {
+      var lcid = t.getAttribute('data-id') || '';
+      var ltest = null;
+      for (var li = 0; li < LAB_TESTS.length; li++) if (LAB_TESTS[li].id === lcid) ltest = LAB_TESTS[li];
+      if (ltest) { st.lab.lastCopied = labItemText(ltest); copyText(st.lab.lastCopied, '‘' + ltest.name + '’ 내용을 클립보드에 복사했어요'); }
+      return true;
+    }
+    if (act === 'lab-abga-run') {
+      runLabAbga();
+      updateLabAbgaDOM();
+      return true;
+    }
+    if (act === 'lab-quiz-new') {
+      startLabQuiz(t.getAttribute('data-type') === 'panic' ? 'panic' : 'abga');
+      updateLabQuizDOM();
+      return true;
+    }
+    if (act === 'lab-quiz-opt') {
+      var qz = st.lab.quiz;
+      if (!qz || qz.picked != null) return true;
+      var pi = parseInt(t.getAttribute('data-i'), 10);
+      if (!(pi >= 0 && pi < qz.options.length)) return true;
+      qz.picked = pi;
+      st.lab.quizScore.total++;
+      if (pi === qz.answer) st.lab.quizScore.ok++;
+      updateLabQuizDOM();
+      return true;
+    }
+    if (act === 'lab-quiz-next') {
+      var curQ = st.lab.quiz;
+      startLabQuiz(curQ && curQ.type === 'panic' ? 'panic' : 'abga');
+      updateLabQuizDOM();
+      return true;
+    }
     if (act === 'sns-soon') return true; /* app.js 공통 처리 */
     return false;
   }
@@ -1400,7 +2303,9 @@
     var s = shiftSummary(st.shiftMonth);
     return {
       tool: (window.NS_APP && NS_APP.route ? NS_APP.route().tool : '') || '',
-      shift: { month: st.shiftMonth, summary: s, raw: readShift() },
+      shift: { month: st.shiftMonth, summary: s, raw: readShift(), pat: { start: st.shiftPat.start, end: st.shiftPat.end, days: st.shiftPat.days, pattern: st.shiftPat.pattern, msg: st.shiftPat.msg }, png: { lastAt: st.shiftPng.lastAt, lastName: st.shiftPng.lastName, bytes: st.shiftPng.bytes } },
+      lab: { q: st.lab.q, cat: st.lab.cat, openId: st.lab.openId, count: filteredLab().length, total: LAB_TESTS.length, abga: { result: st.lab.abga.result, error: st.lab.abga.error }, quiz: st.lab.quiz ? { type: st.lab.quiz.type, prompt: st.lab.quiz.prompt, options: st.lab.quiz.options, answer: st.lab.quiz.answer, picked: st.lab.quiz.picked, explain: st.lab.quiz.explain } : null, quizScore: { ok: st.lab.quizScore.ok, total: st.lab.quizScore.total }, lastCopied: st.lab.lastCopied },
+      iv: (function () { var r = ivEvaluate(st.iv.a, st.iv.b); return { a: st.iv.a, b: st.iv.b, result: r.ok ? { status: r.status, code: r.code, title: r.title, why: r.why } : r }; })(),
       sbar: { data: readSbar(), draft: Object.assign({}, st.sbar) },
       pill: { filter: { cat: st.pill.cat || 'all', color: st.pill.color, shape: st.pill.shape, score: st.pill.score, q: st.pill.q }, count: filteredPills().length, total: PILLS.length, limit: pillShownLimit(), hasPhoto: !!st.pill.photo, zoom: st.pill.zoom, ai: st.pill.ai ? { status: st.pill.ai.status, error: st.pill.ai.error, matched: (st.pill.ai.result && st.pill.ai.result.matched) || null, hasOfficial: !!(st.pill.ai.result && st.pill.ai.result.official && st.pill.ai.result.official.items && st.pill.ai.result.official.items.length) } : null, live: st.pill.live ? { q: st.pill.live.q, status: st.pill.live.status, error: st.pill.live.error, total: st.pill.live.data ? st.pill.live.data.total : 0, items: st.pill.live.data && st.pill.live.data.items ? st.pill.live.data.items.length : 0 } : null },
       calc: Object.assign({}, st.calc),
@@ -1421,6 +2326,14 @@
     _pillIdentifyUrl: pillIdentifyUrl,
     _pillSearchUrl: pillSearchUrl,
     _pillLiveForTest: function (q, force) { return runPillLiveSearch(q == null ? st.pill.q : q, force !== false); },
-    _pillLiveResetForTest: function () { for (var k in PILL_LIVE_CACHE) delete PILL_LIVE_CACHE[k]; if (pillLiveTimer) { clearTimeout(pillLiveTimer); pillLiveTimer = null; } }
+    _pillLiveResetForTest: function () { for (var k in PILL_LIVE_CACHE) delete PILL_LIVE_CACHE[k]; if (pillLiveTimer) { clearTimeout(pillLiveTimer); pillLiveTimer = null; } },
+    _abgaForTest: function (ph, pco2, hco3, pao2, sao2) { return abgaInterpret(ph, pco2, hco3, pao2, sao2); },
+    _ivEvalForTest: function (a, b) { var r = ivEvaluate(a, b); return r.ok ? { status: r.status, code: r.code, title: r.title, why: r.why } : r; },
+    _labQuizForTest: function (type) { return startLabQuiz(type); },
+    _shiftPngForTest: function (ym) { return buildShiftCanvas(ym || st.shiftMonth).toDataURL('image/png'); },
+    _shiftPatParseForTest: function (str) { return parseShiftPattern(str); },
+    LAB_TESTS: LAB_TESTS, IV_DRUGS: IV_DRUGS, IV_FLUIDS: IV_FLUIDS, SBAR_TPLS: SBAR_TPLS,
+    _setLabStateForTest: function (o) { if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { st.lab[k] = o[k]; }); },
+    _setIvForTest: function (a, b) { if (a) st.iv.a = a; if (b) st.iv.b = b; }
   };
 })();

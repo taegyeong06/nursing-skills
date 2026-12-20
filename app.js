@@ -29,6 +29,7 @@
     'open-tutorial': 1, 'tut-next': 1, 'tut-prev': 1, 'tut-skip': 1, 'tut-grade': 1,
     'open': 1,
     'terms-subject': 1, 'terms-sort-open': 1, 'terms-sort-close': 1, 'terms-sort-backdrop': 1, 'terms-sort-set': 1, 'terms-listfilter': 1, 'terms-top': 1, 'terms-clearq': 1,
+    'lab-cat': 1, 'lab-open': 1, 'nanda-domain': 1, 'nanda-open': 1,
     'badge-view': 1, 'install-tab': 1, 'install-now': 1, 'sns-soon': 1, 'contact-send': 1,
     'auth-mode': 1, 'auth-privacy-open': 1, 'auth-privacy-close': 1, 'auth-privacy-backdrop': 1, 'auth-recover': 1, 'auth-resend': 1, 'pw-toggle': 1,
     'guest-lock-close': 1, 'guest-lock-login': 1, 'guest-lock-backdrop': 1
@@ -59,6 +60,14 @@
     if (act.indexOf('timer') === 0 || act === 'mark' || act.indexOf('sup-') === 0 || act === 'aseptic') return '실기 타이머 · 감독관 채점';
     if (act.indexOf('card-') === 0) return '암기 카드 학습';
     if (act.indexOf('sim-') === 0) return '상황 시나리오 실습';
+    /* v1.3.0 — 임상 검사수치(Lab) · Y-site · NANDA */
+    if (act === 'lab-search') return '임상 검사수치 검색';
+    if (act === 'lab-copy') return '검사수치 항목 복사';
+    if (act === 'lab-abga-run') return 'ABGA 산-염기 판독';
+    if (act.indexOf('lab-quiz') === 0) return '랜덤 ABGA · Panic 판독 퀴즈';
+    if (act.indexOf('lab-') === 0 && act !== 'lab-item' && act !== 'lab-next' && act.indexOf('lab-ord') !== 0 && act !== 'lab-num-submit' && act !== 'lab-opt' && act !== 'lab-prep-done' && act !== 'lab-retry') return '임상 검사수치 · ABGA';
+    if (act.indexOf('iv-') === 0) return 'Y-site 호환성 검사';
+    if (act.indexOf('nanda-') === 0) return (act === 'nanda-copy') ? 'NANDA 간호진단 원클릭 복사' : 'NANDA 간호진단';
     if (act.indexOf('lab-') === 0 || act.indexOf('hyg-') === 0 || act.indexOf('waste-') === 0 || act.indexOf('rx-') === 0 || act.indexOf('gfx-') === 0 || act === 'fluid-tap' || act === 'fluid-confirm') return '그래픽 실습 시뮬레이터';
     if (act.indexOf('lpn') === 0) return '간호조무사 국시 연습';
     if (act.indexOf('rn') === 0) return '간호사 국시 연습';
@@ -74,7 +83,7 @@
     if (r.view === 'hours') return { label: '이수시간 · 졸업기준 트래커', back: '#/' };
     if (r.view === 'weak') return { label: '취약 카드 모아보기', back: '#/' };
     if (r.view === 'grades') return { label: '학년별 진도 설정', back: '#/' };
-    if (r.view === 'nurse' && r.tool) return { label: '간호사 실무 도구', back: '#/nurse' };
+    if (r.view === 'nurse' && r.tool && r.tool !== 'lab' && r.tool !== 'iv') return { label: '간호사 실무 도구', back: '#/nurse' };
     if (r.view === 'skill' && r.mode === 'sim') return { label: '그래픽 실습 시뮬레이터', back: '#/s/' + r.id + '/tasks' };
     return null;
   }
@@ -790,9 +799,10 @@
     if (p[0] === 'lpn') return { view: 'lpn' };
     if (p[0] === 'rn') return { view: 'rn' };
     if (p[0] === 'hours') return { view: 'hours' };
+    if (p[0] === 'nanda') return { view: 'nanda' };
     if (p[0] === 'nurse') {
       var nt = p[1] || '';
-      if (['calc', 'shift', 'sbar', 'pill'].indexOf(nt) === -1) nt = '';
+      if (['calc', 'shift', 'sbar', 'pill', 'lab', 'iv'].indexOf(nt) === -1) nt = '';
       return { view: 'nurse', tool: nt };
     }
     if (p[0] === 'login') return { view: 'login' };
@@ -803,7 +813,7 @@
   /* 하단 탭바는 메인 화면(홈·간호사 국시·간호조무사 국시·단어장·기록)에서만 노출 */
   function tabbarVisibleFor(r, showTut) {
     if (showTut) return false;
-    if (r.view === 'home' || r.view === 'terms' || r.view === 'record' || r.view === 'community' || r.view === 'feedback' || r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact' || r.view === 'nurse' || r.view === 'privacy') return true;
+    if (r.view === 'home' || r.view === 'terms' || r.view === 'record' || r.view === 'community' || r.view === 'feedback' || r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact' || r.view === 'nurse' || r.view === 'nanda' || r.view === 'privacy') return true;
     if (r.view === 'lpn') {
       if (ui.lpnTab === 'practice' && lpnSess.practice) return false;
       if (ui.lpnTab === 'mock' && lpnSess.mock && !lpnSess.mock.submitted) return false;
@@ -937,7 +947,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v1.2.3 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v1.3.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -1056,6 +1066,7 @@
     else if (r.view === 'rn') app.innerHTML = rnViewHTML();
     else if (r.view === 'hours') app.innerHTML = hoursViewHTML();
     else if (r.view === 'nurse') app.innerHTML = topNavHTML('skills') + (window.NS_NURSE ? NS_NURSE.html(r.tool || '') : '<div class="page"><div class="empty"><b>불러오는 중…</b></div></div>');
+    else if (r.view === 'nanda') app.innerHTML = topNavHTML('skills') + (window.NS_NANDA ? NS_NANDA.html() : '<div class="page"><div class="empty"><b>불러오는 중…</b></div></div>');
     else if (r.view === 'privacy') app.innerHTML = privacyPageHTML();
     else app.innerHTML = skillHTML(r);
     if (footerVisibleFor(r, showTut)) appendFooter(); else clearFooter();
@@ -1098,6 +1109,7 @@
     syncOsceTicker();
     syncPaceTicker();
     if (r.view === 'nurse' && window.NS_NURSE && NS_NURSE.afterRender) { try { NS_NURSE.afterRender(r.tool || ''); } catch (e) {} }
+    if (r.view === 'nanda' && window.NS_NANDA && NS_NANDA.afterRender) { try { NS_NANDA.afterRender(); } catch (e) {} }
     if (window.NS_COMMUNITY && NS_COMMUNITY.afterAppRender) { try { NS_COMMUNITY.afterAppRender(); } catch (e) {} }
     if (changed) window.scrollTo(0, 0);
     else restoreScrollState(__scrollState, true);
@@ -1330,6 +1342,10 @@
           '</div>' +
           '<span class="hero-art"><img class="hero-img" src="assets/hero.webp" alt="환자를 돌보는 간호사 일러스트" width="960" height="540" loading="eager"></span>' +
         '</section>' +
+        '<nav class="home-practical" aria-label="임상·실습 도구 바로가기">' +
+          '<a class="home-tool-card" href="#/nurse/lab" id="home-lab"><span class="htc-ic" aria-hidden="true">🧪</span><span class="htc-tx"><b>검사수치 · ABGA</b><small>Panic value 즉시 노티 · 산-염기 판독</small></span><span class="htc-go" aria-hidden="true">→</span></a>' +
+          '<a class="home-tool-card" href="#/nanda" id="home-nanda"><span class="htc-ic" aria-hidden="true">📝</span><span class="htc-tx"><b>NANDA 간호진단</b><small>케이스스터디 도우미 · 원클릭 복사</small></span><span class="htc-go" aria-hidden="true">→</span></a>' +
+        '</nav>' +
         '<div class="search-row">' +
           '<label class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
             '<input id="skill-search" type="search" inputmode="search" placeholder="술기 이름 검색 (예: 도뇨, 투약, 흡인)" value="' + esc(ui.q) + '" aria-label="술기 검색">' +
@@ -3604,7 +3620,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.2.3 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.3.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -7187,6 +7203,7 @@
       return;
     }
     if (window.NS_NURSE && NS_NURSE.onClick && NS_NURSE.onClick(act, t)) return;
+    if (window.NS_NANDA && NS_NANDA.onClick && NS_NANDA.onClick(act, t)) return;
     if (window.NS_CHARTING && NS_CHARTING.onClick && NS_CHARTING.onClick(act, t)) return;
 
     /* ── v1.0.0 모의고사 이탈 확인 모달 ── */
@@ -8270,6 +8287,7 @@
 
   document.addEventListener('change', function (e) {
     if (window.NS_NURSE && NS_NURSE.onChange && NS_NURSE.onChange(e)) return;
+    if (window.NS_NANDA && NS_NANDA.onChange && NS_NANDA.onChange(e)) return;
     if (window.NS_CHARTING && NS_CHARTING.onChange && NS_CHARTING.onChange(e)) return;
     if (e.target && e.target.id === 'gate-email' && AUTH && AUTH.checkEmail) {
       AUTH.checkEmail(e.target.value);
@@ -8352,6 +8370,7 @@
   document.addEventListener('input', function (e) {
     if (isGuest() && e.target && (e.target.id === 'terms-search' || e.target.id === 'terms-add')) return; /* v1.2.2 — 비로그인 입력 잠금 */
     if (window.NS_NURSE && NS_NURSE.onInput && NS_NURSE.onInput(e)) return;
+    if (window.NS_NANDA && NS_NANDA.onInput && NS_NANDA.onInput(e)) return;
     if (window.NS_CHARTING && NS_CHARTING.onInput && NS_CHARTING.onInput(e)) return;
     /* v1.0.0 — 회원가입 비밀번호 규칙(대문자·소문자·특수문자·8자 이상) 실시간 배지 */
     if (e.target && e.target.id === 'gate-password' && AUTH && AUTH.pwChecks) {
@@ -8666,6 +8685,7 @@
     },
     nurseInfo: function () { return window.NS_NURSE ? NS_NURSE.info() : null; },
     chartingInfo: function () { return window.NS_CHARTING ? NS_CHARTING.info() : null; },
+    nandaInfo: function () { return window.NS_NANDA ? NS_NANDA.info() : null; },
     privacyInfo: function () { var c = document.getElementById('privacy-card'); return { present: !!c, title: (document.querySelector('#privacy-page h2') || {}).textContent || '', len: c ? c.innerText.length : 0 }; },
     authInfo: function () {
       return AUTH ? { authed: AUTH.isAuthed(), email: (AUTH.sessionUser() || {}).email || null, profile: AUTH.profileData(), offline: !!AUTH.offline, persist: !!AUTH.persist, sessionPersist: AUTH.session ? !!AUTH.session.persist : null, hasRefresh: !!(AUTH.session && AUTH.session.refresh_token), avatarMsg: AUTH.ui.avatarMsg || '', avatarErr: AUTH.ui.avatarErr || '', ui: { mode: AUTH.ui.mode, error: AUTH.ui.error, notice: AUTH.ui.notice, showPrivacy: !!AUTH.ui.showPrivacy, verifyEmail: AUTH.ui.verifyEmail, autoLogin: AUTH.ui.autoLogin !== false } } : null;
@@ -8720,7 +8740,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.2.3', route: route, rerender: rerender };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.3.0', route: route, rerender: rerender };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

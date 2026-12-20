@@ -1,8 +1,31 @@
-# Rnloom — Nursing Skills & OSCE Studio (v1.2.3)
+# Rnloom — Nursing Skills & OSCE Studio (v1.3.0)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v1.2.3** 으로 통일합니다. (v1.2.3: 단어장 뜻 가리기 한글 완전 가림 · 용어 데이터 영문/한글 100% 보강 · 퀴즈 언어 분리(영문 문제↔한글 보기))
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v1.3.0** 으로 통일합니다. (v1.3.0: 임상 검사수치(Lab)·Panic Value·ABGA 판독 / 수액·주사약 Y-site 호환·희석액 가이드 / 3교대 근무표 반복 패턴·공유용 달력 PNG / NANDA 간호진단 31종·SBAR 상황별 노티 예시)
+
+## 2026-12-20 🚀 v1.3.0 — Lab·Panic Value·ABGA · Y-site 배합 가이드 · 3교대 패턴/PNG · NANDA 케이스스터디 도우미
+
+- **🧪 임상 검사수치(Lab) · 즉시 노티(Panic Value) · ABGA 판독 (`#/nurse/lab`, 홈·학생 탭에서도 진입)**
+  - `lab-ref-data.js`: CBC(WBC·RBC·Hb·Hct·Plt·MCV), 전해질(Na⁺·K⁺·Cl⁻·Ca²⁺·Mg²⁺·Phos), 신기능(BUN·Cr·eGFR), 간기능(AST·ALT·ALP·T-Bil·Alb), 혈당(Glucose·HbA1c), 응고(PT/INR·aPTT·Fibrinogen·D-dimer), 심근효소(Troponin I/T·CK-MB·BNP·NT-proBNP), 염증(CRP·PCT·ESR), ABGA(pH·PaCO2·PaO2·HCO3⁻·SaO2·Lactate) **40종** — 정상 범위·높을 때/낮을 때 임상 의미·Panic 기준·즉시 노티 가이드·간호 포인트.
+  - 항목명·약어·한글 별칭(`K`, `나트륨`, `Hb`, `ABGA`, `트로포닌`) 검색 + 계통별 칩 필터, **🚨 Panic Value 배지**(K⁺ <2.5 또는 >6.0, Hb <7.0, Plt <20k, Glucose <40 또는 >400 등)와 “언제·무엇을 확인해 의사에게 어떻게 노티할지” 한 줄 실무 팁 제공.
+  - **ABGA 산-염기 자동 판독기**: pH·PaCO2·HCO3⁻(+선택 PaO2·SaO2) 입력 → 호흡성/대사성 산증·알칼리증·혼합형 즉시 판독 + 급성/만성 보상(ΔHCO3⁻) 및 Winter 공식·대사성 알칼리증 예상 PaCO2 보상 평가 + 산소화 평가 + 노티 팁.
+  - **랜덤 판독 퀴즈**: ABGA 산-염기 판독 퀴즈 9개 케이스 풀 + Lab Panic/이상/정상 수치 3지선다 퀴즈, 정답/오답 피드백·점수 누적.
+- **💧 수액·주사약 Y-site 배합 금기 & 희석액 가이드 (`#/nurse/iv`)**
+  - `iv-ysite-data.js`: 주요 수액 6종(0.9% NS·5% DW·하트만/LR·0.45% NS·D5NS·D5½NS)·병동 빈용 주사약 **31종**(Ceftriaxone·Cefazolin·Cefepime·Piperacillin/Tazobactam·Meropenem·Vancomycin·Levofloxacin·Ciprofloxacin·Metronidazole·Norepinephrine·Dopamine·Dobutamine·Epinephrine·Vasopressin·Amiodarone·Nicardipine·Nitroglycerin·KCl·MgSO4·Calcium gluconate·Insulin·Furosemide·Heparin·Morphine·Fentanyl·Midazolam·Ondansetron·Pantoprazole·Dexamethasone·Acetaminophen IV·Sodium bicarbonate)의 추천 희석액·금기 수액·투여 속도·차광/냉장/필터/정맥염/단독 라인 주의 팁.
+  - **약물 A ↔ 약물 B(또는 수액) 호환성 즉시 검사**: ✅ 호환 가능 / ⛔ 금기·침전 주의 / ⚠️ 조건부·라인 분리 권장 + 이유·대처 팁. 예: Ceftriaxone + 하트만(LR)·Calcium gluconate → 금기(칼슘 침전), Ceftriaxone + Vancomycin → 금기, Amiodarone + 5% DW → 호환 / 0.9% NS → 조건부, Amiodarone + Heparin·Furosemide → 금기.
+  - 대표 금기 조합 카드 · 약물별 펼쳐보기 희석 가이드 · 수액별 한 줄 주의 · 참고용 DB 고지(투여 전 병원 프로토콜·약사 확인).
+- **📅 3교대 근무표 고도화 (`#/nurse/shift` 기존 화면 확장 — 새 페이지 없음)**
+  - **🔁 반복 패턴 자동 채우기**: 프리셋 4종(`D-D-E-E-N-N-OFF-OFF`, `D-E-N-OFF`, `D-D-E-N-OFF`, `D-D-N-N-OFF-OFF`) + 직접 조합 입력, 시작일~종료일/입력 일수/이번 달 말까지 패턴 반복 일괄 적용(잘못된 코드·날짜 안내).
+  - **🖼️ 공유용 달력 PNG 저장**: Canvas로 오늘 테두리·버튼 등 UI를 뺀 깔끔한 한 달 달력 카드(월 제목·D/E/N/OFF 개수 요약 칩·요일 헤더·날짜별 색깔 칩)를 1080px PNG로 다운로드(`rnloom-shift-YYYY-MM.png`).
+  - 기존 달력 클릭 입력·수당 입력·요약 계산 UI는 그대로 유지.
+- **📝 NANDA 간호진단 31종 · 케이스스터디 도우미 (`#/nanda`) + SBAR 상황별 노티 예시 (`#/nurse/sbar`)**
+  - `nanda-data.js`·`nanda.js`: 급성/만성 통증·비효율적 기도청결·비효율적 호흡양상·가스교환 장애·체액 부족/과다·감염/낙상/욕창/출혈/혈전/기도흡인/말초신경혈관 위험성·피부 통합성 장애·고체온·영양 불균형·수면 양상 장애·불안·지식 부족·변비/설사·배뇨 장애/요정체·활동 지속성 장애·자가간호 결핍·신체 기동성 장애·의사소통 장애·사회적 고립 위험성·혈당 불안정 위험성 **31종** — 정의·관련 요인·객관적/주관적 사정 근거·단기/장기 목표·간호중재+이론적 근거·원클릭 복사·검색·영역 필터.
+  - `sbar-templates-data.js`: 발열·저혈압/빈맥·SpO2 저하/호흡곤란·흉통·낙상·수술 후 출혈·검사 Panic Value·저혈당·정맥염/침윤·의식 저하/혼돈 **10종** 템플릿을 누르면 S·B·A·R 입력칸에 바로 채워짐.
+- **게스트 잠금(v1.2.2 일관성)**: `#/nurse/lab`, `#/nurse/iv`, `#/nanda`는 첫 진입 둘러보기 허용(목록·카테고리·상세 펼치기·약물 DB), 검색 입력·ABGA 판독·퀴즈·복사·Y-site 검사 선택 등 인터랙티브 기능은 로그인 유도 모달로 잠금. 기존 `#/nurse/calc|shift|sbar|pill`은 종전과 같이 도구 진입 자체가 잠금.
+- **홈·대시보드 진입**: 학생 홈에 `🧪 검사수치·ABGA`·`📝 NANDA 간호진단` 바로가기 카드, 간호사 대시보드에 `lab`·`iv` 도구 카드 추가.
+- **⚡ 캐시 무효화**: `index.html` 모든 `<script src>`·`styles.css` `?v=1.3.0`, `pwa.js` `sw.js?v=1.3.0`, `sw.js` `SW_VERSION = 'rnloom-pwa-v1.3.0-2026-12-20-lab-ysite-shift-nanda'`, `manifest.webmanifest` version 1.3.0(바로가기 2종 추가), 푸터·브랜드·개인정보 처리방침 `v1.3.0`.
+- **검증**: 신규 `tests/rnloom_v130_e2e.py` + 기존 회귀 테스트 v1.3.0 기대값 갱신 통과, 라이브 3곳 sha256 일치·스모크.
 
 ## 2026-12-20 🙈 v1.2.3 — 단어장 ‘뜻 가리기’ 한글 완전 가림 · 용어 데이터 영문/한글 100% 보강 · 퀴즈 언어 분리
 
