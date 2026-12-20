@@ -3056,7 +3056,7 @@
     var sentinel = document.getElementById('terms-list-sentinel'); if (!sentinel) return;
     var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 800;
     var guard = 0;
-    while (termsListState && termsListState.hasMore && guard < 40) {
+    while (termsListState && termsListState.hasMore && guard < 3) {
       var r0 = sentinel.getBoundingClientRect();
       if (r0.top >= vh + 600) break;
       termsRenderMore(TERMS_PAGE_SIZE);
