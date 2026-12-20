@@ -1793,37 +1793,10 @@
     '</header>';
   }
   function dashHTML() {
-    var shift = readShift(), sbar = readSbar();
-    var nShift = Object.keys(shift.shifts || {}).filter(function (k) { return shift.shifts[k]; }).length;
-    var nSbar = (sbar.patients || []).length;
-    var routineDone = ROUTINE.filter(function (r) { return sbar.routine[r.id]; }).length;
-    var tools = [
-      { id: 'calc', ic: '💉', name: '투약 속도·용량 계산기', desc: '수액 gtt/min · mL/hr, 소아 mg/kg/day, 고위험 약물 mcg/kg/min ↔ mL/hr', chips: ['수액 속도', '소아 용량', '고위험 약물'] },
-      { id: 'shift', ic: '📋', name: '3교대 근무표 & 수당 계산기', desc: 'D/E/N/OFF 달력 입력, 야간·휴일·연장 수당 자동 계산', chips: [nShift ? '기록 ' + nShift + '일' : '근무표 입력', '야간·휴일·연장 수당'] },
-      { id: 'sbar', ic: '📝', name: '인수인계(SBAR) · 병동 루틴', desc: '환자별 S·B·A·R 저장·원클릭 복사, 출근→퇴근 루틴 체크리스트', chips: [nSbar ? 'SBAR ' + nSbar + '명' : 'SBAR 템플릿', '루틴 ' + routineDone + '/' + ROUTINE.length] },
-      { id: 'pill', ic: '💊', name: '알약 사진·낱알 식별', desc: 'AI 사진 자동 판독, 색상·모양·분할선·각인·계열 즉시 필터, 공식 낱알검색 연결', chips: [PILLS.length + '개 낱알 DB', 'AI 사진 판독', '공식 사이트'] },
-      { id: 'lab', ic: '🧪', name: '임상 검사수치 · Panic Value · ABGA', desc: 'CBC·전해질·신·간기능·심근효소·염증·ABGA 정상범위와 즉시 노티 기준, 검색·ABGA 산-염기 자동 판독·랜덤 퀴즈', chips: [LAB_TESTS.length + '개 검사', 'Panic value', 'ABGA 판독·퀴즈'] },
-      { id: 'iv', ic: '💧', name: '수액·주사약 Y-site 호환 · 희석액 가이드', desc: '추천 희석액·금기 수액, 두 약물/수액 Y-site 호환성 즉시 검사, 차광·필터·정맥염·단독 라인 주의 팁', chips: [IV_DRUGS.length + '개 약물', 'Y-site 검사', '희석액 가이드'] },
-      { id: 'charting', href: '#/charting', ic: '🗒️', name: '간호기록지(차팅) 실전 연습', desc: '실제 병동 차팅지 양식에 직접 작성·첨삭, 랜덤 차팅 읽기·해석 훈련', chips: ['작성 연습 15케이스', '약어 퀵 삽입', '읽기·해석 18세트'] },
-    ];
-    return '<div class="page nurse-page" id="nurse-page" data-tool="dash">' +
-      '<header class="nurse-head">' +
-        '<div class="nurse-head-row">' +
-          '<div class="nurse-head-tx"><span class="nurse-kicker">Rnloom for Nurses</span><h1 id="nurse-title">현직 간호사 실무</h1></div>' +
-          '<a class="nurse-switch-btn" href="#/" id="nurse-to-student" data-act="mode-to-student">🎓 학생 탭으로 이동 →</a>' +
-        '</div>' +
-        '<p class="nurse-lead">병동에서 한 손으로 바로 쓰는 계산기 · 근무표 · 인수인계 · 낱알 식별 · 검사수치(Lab) · 수액 Y-site · 차팅(간호기록) 연습</p>' +
-      '</header>' +
-      '<div class="nurse-tools" role="list" aria-label="간호사 실무 도구">' + tools.map(function (t) {
-        return '<a class="nurse-tool-card" href="' + (t.href || ('#/nurse/' + t.id)) + '" id="nurse-tool-' + t.id + '" data-tool="' + t.id + '" role="listitem">' +
-          '<span class="ntc-ic" aria-hidden="true">' + t.ic + '</span>' +
-          '<span class="ntc-body"><b class="ntc-name">' + esc(t.name) + '</b><span class="ntc-desc">' + esc(t.desc) + '</span>' +
-            '<span class="ntc-chips">' + t.chips.map(function (c) { return '<span class="ntc-chip">' + esc(c) + '</span>'; }).join('') + '</span></span>' +
-          '<span class="ntc-go" aria-hidden="true">→</span>' +
-        '</a>';
-      }).join('') + '</div>' +
-      '<p class="nurse-note small muted">입력한 근무표·수당 기준·SBAR 메모·루틴 체크는 이 기기에 저장되고 로그인한 계정의 학습 데이터(profiles.study_data)로 자동 동기화돼요. 계산 결과는 참고용이며 투약·수당은 병원 프로토콜과 취업규칙을 확인하세요.</p>' +
-    '</div>';
+    /* v2.0.0 — 모던 클리니컬 대시보드(타이틀 바 · 파스텔 D-Day · 오늘의 근무 · 원형 퀵 런처 4구 · 인라인 퀵 도구 · 전체 실무 도구 7종).
+       대시보드 마크업은 app.js의 NS_V2.nurseDashHTML()이 만들고, 이 파일의 근무표·계산기 데이터와 연동합니다. */
+    if (window.NS_V2 && window.NS_V2.nurseDashHTML) return window.NS_V2.nurseDashHTML();
+    return '<div class="page nurse-page" id="nurse-page" data-tool="dash"><div class="empty"><b>불러오는 중…</b></div></div>';
   }
 
   /* ════════════════════════ 공개 API: app.js 연동 ════════════════════════ */
@@ -2315,6 +2288,7 @@
 
   window.NS_NURSE = {
     html: toolHTML, afterRender: afterRender, onInput: onInput, onChange: onChange, onClick: onClick, info: info,
+    readShift: readShift, shiftSummary: shiftSummary, SHIFTS: SHIFTS, abga: abgaInterpret, ivEvaluate: ivEvaluate,
     PILLS: PILLS, ROUTINE: ROUTINE, DRUGS: DRUGS, HOLIDAYS: HOLIDAYS,
     copyText: copyText, buildSbarText: sbarText,
     state: st,

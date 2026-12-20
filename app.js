@@ -42,6 +42,7 @@
   }
   function guestFeatureLabel(act, t) {
     if (!act) return '';
+    if (act.indexOf('v2-') === 0) return '홈 퀵 도구';
     if (act.indexOf('osce') === 0) return 'OSCE 실전 모의시험';
     if (act.indexOf('terms') === 0) {
       if (act === 'terms-tab') return (t.getAttribute('data-t') === 'wrong') ? '단어장 오답 노트' : '단어장 4지선다 퀴즈';
@@ -832,7 +833,7 @@
   /* v1.1.2 — 스크롤 위치 보존(아이폰 Safari 스크롤 맨 위 튐 버그 수정)
      render()가 app.innerHTML를 통째로 바꾸면 window 스크롤뿐 아니라 .lab-scroll·.osce-brief-page·.gfx-modal 같은
      내부 스크롤 컨테이너의 scrollTop도 0으로 재생성된다. 렌더 전에 캡처해 같은 화면이면 그대로 복원한다. */
-  var SCROLL_KEEP = '.lab-scroll, .osce-brief-page, .gfx-modal, .term-list, .hud-drawer, .school-results, .cm-sheet-bd, .settings-pop, .grade-panel';
+  var SCROLL_KEEP = '.lab-scroll, .osce-brief-page, .gfx-modal, .term-list, .hud-drawer, .school-results, .cm-sheet-bd, .settings-pop, .grade-panel, .v2-dday-strip, .v2-chiprow';
   var scrollRestoreToken = 0;
   function scrollContextSig() {
     var sig = lastKey || '';
@@ -947,7 +948,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v1.3.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.0.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -1298,72 +1299,480 @@
     '</div></div>';
   }
 
+  /* ═══════════════════════════════════════════════════════════════════════════════
+     v2.0.0 — Rnloom Clinical Dashboard (학생·간호사 홈 · 인라인 퀵 도구 위젯)
+     ─ 딥 네이비 펄스 로고 타이틀 바 · 파스텔 D-Day 스트립 · 오늘의 현황 ·
+       원형 파스텔 퀵 런처 4구 · 인라인 탭 전환형 퀵 도구(수액 속도 · ABGA · 단어 검색 · Y-site · SBAR)
+     ═══════════════════════════════════════════════════════════════════════════════ */
+  var V2_EXAM = { date: '2027-01-22', label: '제67회 간호사 국시' };
+  var V2_ICONS = {
+    pulse: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+    hours: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    exam: '<path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z"/><path d="M7 11.6V16c1.6 1.4 3.3 2 5 2s3.4-.6 5-2v-4.4"/>',
+    flame: '<path d="M12 3.5c.6 3-1.6 4.6-2.6 6.4A5.6 5.6 0 0 0 12 20.5a5.9 5.9 0 0 0 5.9-5.9c0-2.3-1.2-4-2.6-5.3.1 1.4-.6 2.5-1.7 3.1.3-2.6-.4-6-1.6-8.9Z"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+    play: '<rect x="3" y="4.5" width="18" height="12.5" rx="2.6"/><path d="M10 8.3l4.2 2.4-4.2 2.4Z"/><path d="M8.5 20h7"/>',
+    pen: '<path d="M4 20h4l10.5-10.5a2.12 2.12 0 0 0-3-3L5 17v3Z"/><path d="M13.5 7.5l3 3"/>',
+    notes: '<rect x="5" y="3.5" width="14" height="17" rx="2.6"/><path d="M9 8.2h6M9 12h6M9 15.8h3.5"/>',
+    flask: '<path d="M9 3.5h6"/><path d="M10 3.5v6l-5 8.6a1.6 1.6 0 0 0 1.4 2.4h11.2a1.6 1.6 0 0 0 1.4-2.4L14 9.5v-6"/><path d="M7.5 15.2h9"/>',
+    drop: '<path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5Z"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    pill: '<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/>',
+    moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/>',
+    wallet: '<rect x="3.5" y="6" width="17" height="13" rx="2.8"/><path d="M3.5 10h17"/><circle cx="16.5" cy="14.5" r="1"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    sbar: '<path d="M4 5.5h16v10.5H11l-4.5 3.5V16H4Z"/>'
+  };
+  function v2Icon(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (V2_ICONS[name] || '') + '</svg>';
+  }
+  function v2DaysUntil(ds) {
+    var now = new Date();
+    var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return Math.round((ymdToMs(ds, 0) - t0) / 86400000);
+  }
+  function v2DdayLabel(d) { return d > 0 ? ('D-' + d) : (d === 0 ? 'D-DAY' : ('D+' + (-d))); }
+  function v2KoDate(d) {
+    var wd = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wd[d.getDay()];
+  }
+  function v2ShortDate(ds) {
+    var p = String(ds).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return (+p[1]) + '.' + (+p[2]) + ' (' + ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] + ')';
+  }
+  function v2DdHTML(o) {
+    return '<a class="v2-dd t-' + o.tone + '" href="' + o.href + '" role="listitem"' + (o.id ? ' id="' + o.id + '"' : '') + ' aria-label="' + esc(o.aria || (o.title + ' ' + o.day + ' ' + (o.sub || ''))) + '">' +
+      '<span class="v2-dd-top"><span class="v2-dd-ic" aria-hidden="true">' + v2Icon(o.icon) + '</span><b class="v2-dd-day">' + esc(o.day) + '</b></span>' +
+      '<b class="v2-dd-title">' + esc(o.title) + '</b>' +
+      '<span class="v2-dd-sub">' + esc(o.sub || '') + '</span>' +
+      (o.extra || '') +
+    '</a>';
+  }
+  function v2QuickHTML(o) {
+    return '<a class="v2-ql ' + o.tone + (o.cls ? ' ' + o.cls : '') + '" href="' + o.href + '"' + (o.id ? ' id="' + o.id + '"' : '') + ' aria-label="' + esc(o.aria || o.name) + '">' +
+      '<span class="v2-ql-ic" aria-hidden="true">' + v2Icon(o.icon) + '</span>' +
+      '<span class="v2-ql-tx"><b>' + esc(o.name) + '</b><small>' + esc(o.sub || '') + '</small></span>' +
+    '</a>';
+  }
+
+  /* ── 인라인 퀵 도구 위젯 상태 (탭 전환·입력값 유지) ── */
+  var v2Tool = {
+    tab: 'rate',
+    rate: { vol: '500', dur: '8', drop: '20' },
+    abga: { ph: '7.40', pco2: '40', hco3: '24' },
+    term: { q: '' },
+    iv: { a: 'ceftriaxone', b: 'lr' },
+    sbar: { id: 'fever' }
+  };
+  function v2TabsFor(mode) {
+    return mode === 'nurse'
+      ? [['rate', '수액 속도'], ['abga', 'ABGA'], ['iv', 'Y-site'], ['sbar', 'SBAR']]
+      : [['rate', '수액 속도'], ['abga', 'ABGA'], ['term', '단어 검색']];
+  }
+  function v2ToolTabFor(mode) {
+    var tabs = v2TabsFor(mode), want = v2Tool.tab || 'rate';
+    for (var i = 0; i < tabs.length; i++) if (tabs[i][0] === want) return want;
+    return tabs[0][0];
+  }
+  function v2RateCalc() {
+    var r = v2Tool.rate;
+    var vol = parseFloat(r.vol), dur = parseFloat(r.dur), drop = parseFloat(r.drop) || 20;
+    var ok = isFinite(vol) && isFinite(dur) && vol >= 0 && dur > 0;
+    var mlhr = ok ? vol / dur : 0;
+    var gtt = ok ? vol * drop / (dur * 60) : 0;
+    return { ok: ok, mlhr: mlhr, gtt: gtt };
+  }
+  function v2AbgaCalc() {
+    var a = v2Tool.abga;
+    var ph = parseFloat(a.ph), pco2 = parseFloat(a.pco2), hco3 = parseFloat(a.hco3);
+    if (!isFinite(ph) || !isFinite(pco2) || !isFinite(hco3)) return { ok: false, name: 'pH · PaCO2 · HCO3⁻ 를 모두 입력해 주세요', note: '' };
+    if (ph < 6.5 || ph > 8.0 || pco2 < 5 || pco2 > 150 || hco3 < 3 || hco3 > 60) return { ok: false, name: '입력값이 범위를 벗어났어요', note: 'pH 6.5–8.0 · PaCO2 5–150 mmHg · HCO3⁻ 3–60 mEq/L 범위로 입력해 주세요.' };
+    var N = window.NS_NURSE;
+    if (N && N.abga) {
+      try { var r = N.abga(ph, pco2, hco3); return { ok: true, name: r.name, note: r.compensation || '', key: r.key || '' }; } catch (e) {}
+    }
+    var acid = ph < 7.35, alk = ph > 7.45;
+    var name = !acid && !alk ? '정상 산-염기 균형' : (acid ? (pco2 > 45 ? '호흡성 산증' : (hco3 < 22 ? '대사성 산증' : '산혈증')) : (pco2 < 35 ? '호흡성 알칼리증' : (hco3 > 26 ? '대사성 알칼리증' : '알칼리혈증')));
+    return { ok: true, name: name, note: '', key: '' };
+  }
+  function v2TermMatches(q) {
+    q = String(q || '').trim().toLowerCase();
+    if (!q) return null;
+    var out = [];
+    for (var i = 0; i < TERMS.length && out.length < 4; i++) {
+      var x = TERMS[i];
+      if (!x) continue;
+      var hay = (x.t + ' ' + x.m + ' ' + (x.pr || '') + ' ' + (x.et || '') + ' ' + (x.ex || '')).toLowerCase();
+      if (hay.indexOf(q) !== -1) out.push(x);
+    }
+    return out;
+  }
+  function v2TermOutHTML(q) {
+    var rows = v2TermMatches(q);
+    if (!q || !String(q).trim()) return '<div class="v2-term-empty">용어 · 약어 · 뜻을 입력하면 10,017장 단어장에서 바로 찾아드려요. <b>예: brady, NPO, 혈압</b></div>';
+    if (!rows.length) return '<div class="v2-term-empty">‘' + esc(String(q).trim()) + '’에 맞는 단어를 찾지 못했어요. 다른 검색어로 시도해 보세요.</div>';
+    return rows.map(function (x) {
+      return '<div class="v2-term-row"><b>' + esc(x.t) + '</b><span>' + esc(x.m) + '</span></div>';
+    }).join('');
+  }
+  function v2IvCalc() {
+    var N = window.NS_NURSE;
+    if (!N || !N.ivEvaluate) return { status: 'conditional', title: '배합 데이터를 불러오는 중이에요', why: '' };
+    var r = N.ivEvaluate(v2Tool.iv.a, v2Tool.iv.b);
+    if (!r || !r.ok) return { status: 'conditional', title: (r && r.message) || '두 항목을 모두 선택해 주세요', why: '' };
+    return { status: r.status, title: r.title, why: r.why || '', tip: r.tip || '' };
+  }
+  function v2IvOptions(which) {
+    var N = window.NS_NURSE || {};
+    var cur = which === 'a' ? v2Tool.iv.a : v2Tool.iv.b;
+    var h = '';
+    if (which === 'b') {
+      h += '<optgroup label="수액">' + (N.IV_FLUIDS || []).map(function (f) {
+        return '<option value="' + esc(f.id) + '"' + (cur === f.id ? ' selected' : '') + '>' + esc(f.short || f.name || f.id) + '</option>';
+      }).join('') + '</optgroup>';
+    }
+    h += '<optgroup label="주사약">' + (N.IV_DRUGS || []).map(function (d) {
+      return '<option value="' + esc(d.id) + '"' + (cur === d.id ? ' selected' : '') + '>' + esc(d.name || d.id) + '</option>';
+    }).join('') + '</optgroup>';
+    return h;
+  }
+  function v2SbarOutHTML() {
+    var N = window.NS_NURSE || {};
+    var list = N.SBAR_TPLS || (window.NS_SBAR_TPLS || []);
+    var tpl = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === v2Tool.sbar.id) tpl = list[i];
+    if (!tpl) tpl = list[0];
+    if (!tpl) return '<div class="v2-term-empty">상황별 노티 템플릿을 불러오는 중이에요.</div>';
+    return [['S', tpl.s], ['B', tpl.b], ['A', tpl.a], ['R', tpl.r]].map(function (row) {
+      return '<div class="v2-sbar-row"><b>' + row[0] + '</b><span>' + esc(row[1]) + '</span></div>';
+    }).join('');
+  }
+  function v2ToolPanelHTML(tab, mode) {
+    var guest = isGuest();
+    var ro = guest ? ' readonly' : '';
+    if (tab === 'rate') {
+      var rc = v2RateCalc(), r = v2Tool.rate;
+      return '<div class="v2-tool-hd"><b>수액 속도 계산기</b><span class="v2-tool-formula">mL/hr = 수액량 ÷ 시간(h) · gtt/min = 수액량 × 점적계수 ÷ 시간(분)</span></div>' +
+        '<div class="v2-tool-form">' +
+          '<label class="v2-f"><span>수액량 (mL)</span><input id="v2-rate-vol" data-v2-input="rate.vol" type="number" inputmode="decimal" min="0" step="10" value="' + esc(r.vol) + '"' + ro + ' aria-label="수액량 mL"></label>' +
+          '<label class="v2-f"><span>주입 시간 (hr)</span><input id="v2-rate-dur" data-v2-input="rate.dur" type="number" inputmode="decimal" min="0" step="0.5" value="' + esc(r.dur) + '"' + ro + ' aria-label="주입 시간 시간"></label>' +
+          '<label class="v2-f"><span>점적계수</span><select id="v2-rate-drop" data-v2-input="rate.drop" aria-label="점적계수 gtt/mL">' +
+            [['20', '20 · 성인'], ['15', '15 · 성인'], ['60', '60 · 소아']].map(function (o) { return '<option value="' + o[0] + '"' + (r.drop === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+          '</select></label>' +
+        '</div>' +
+        '<div class="v2-tool-res" role="status" aria-live="polite">' +
+          '<div><span>시간당 속도</span><b id="v2-rate-mlhr">' + (rc.ok ? fmtNumDec(rc.mlhr, 1) + ' <small>mL/hr</small>' : '– <small>mL/hr</small>') + '</b></div>' +
+          '<div><span>분당 방울</span><b id="v2-rate-gtt">' + (rc.ok ? fmtNumDec(rc.gtt, 1) + ' <small>gtt/min</small>' : '– <small>gtt/min</small>') + '</b></div>' +
+        '</div>' +
+        (guest ? '<div class="v2-tool-lock">🔒 로그인 후 값을 입력해 직접 계산할 수 있어요.</div>' : '') +
+        '<div class="v2-tool-foot"><a class="v2-tool-more" href="#/nurse/calc" id="v2-rate-more">전체 투약 계산기 →</a></div>';
+    }
+    if (tab === 'abga') {
+      var ac = v2AbgaCalc(), a = v2Tool.abga;
+      return '<div class="v2-tool-hd"><b>ABGA 산-염기 판독</b><span class="v2-tool-formula">pH · PaCO2 · HCO3⁻ 를 입력하면 즉시 판독해요</span></div>' +
+        '<div class="v2-tool-form">' +
+          '<label class="v2-f"><span>pH</span><input id="v2-abga-ph" data-v2-input="abga.ph" type="number" inputmode="decimal" min="0" max="14" step="0.01" value="' + esc(a.ph) + '"' + ro + ' aria-label="pH"></label>' +
+          '<label class="v2-f"><span>PaCO2 (mmHg)</span><input id="v2-abga-pco2" data-v2-input="abga.pco2" type="number" inputmode="decimal" min="0" step="1" value="' + esc(a.pco2) + '"' + ro + ' aria-label="PaCO2 mmHg"></label>' +
+          '<label class="v2-f"><span>HCO3⁻ (mEq/L)</span><input id="v2-abga-hco3" data-v2-input="abga.hco3" type="number" inputmode="decimal" min="0" step="1" value="' + esc(a.hco3) + '"' + ro + ' aria-label="HCO3 mEq/L"></label>' +
+        '</div>' +
+        '<div class="v2-tool-res one" role="status" aria-live="polite"><div><span>판독 결과</span><b id="v2-abga-out">' + esc(ac.name) + '</b></div></div>' +
+        '<p class="v2-tool-note" id="v2-abga-note">' + esc(ac.note || '') + '</p>' +
+        (guest ? '<div class="v2-tool-lock">🔒 로그인 후 값을 입력해 직접 판독할 수 있어요.</div>' : '') +
+        '<div class="v2-tool-foot"><a class="v2-tool-more" href="#/nurse/lab" id="v2-abga-more">전체 Lab · ABGA →</a></div>';
+    }
+    if (tab === 'term') {
+      return '<div class="v2-tool-hd"><b>의학용어 퀵 검색</b><span class="v2-tool-formula">10,017장 단어장에서 용어 · 약어 · 뜻을 바로 찾아요</span></div>' +
+        '<label class="v2-search">' + v2Icon('search') + '<input id="v2-term-q" data-v2-input="term.q" type="search" inputmode="search" autocomplete="off" placeholder="용어 · 약어 · 뜻 (예: brady, NPO, 혈압)" value="' + esc(v2Tool.term.q) + '"' + ro + ' aria-label="의학용어 퀵 검색"></label>' +
+        '<div class="v2-term-out" id="v2-term-out" aria-live="polite">' + v2TermOutHTML(v2Tool.term.q) + '</div>' +
+        (guest ? '<div class="v2-tool-lock">🔒 로그인 후 단어를 검색할 수 있어요.</div>' : '') +
+        '<div class="v2-tool-foot"><a class="v2-tool-more" href="#/terms" id="v2-term-more">단어장 전체 보기 →</a></div>';
+    }
+    if (tab === 'iv') {
+      var iv = v2IvCalc();
+      return '<div class="v2-tool-hd"><b>Y-site 배합 호환 검사</b><span class="v2-tool-formula">두 약물 · 수액을 고르면 호환성과 이유를 바로 알려드려요</span></div>' +
+        '<div class="v2-tool-form two">' +
+          '<label class="v2-f"><span>약물 A</span><select id="v2-iv-a" data-v2-input="iv.a" aria-label="약물 A">' + v2IvOptions('a') + '</select></label>' +
+          '<label class="v2-f"><span>약물 B · 수액</span><select id="v2-iv-b" data-v2-input="iv.b" aria-label="약물 B 또는 수액">' + v2IvOptions('b') + '</select></label>' +
+        '</div>' +
+        '<div class="v2-tool-res one" id="v2-iv-res" data-st="' + esc(iv.status) + '" role="status" aria-live="polite"><div><span>호환성</span><b id="v2-iv-out">' + esc(iv.title) + '</b></div></div>' +
+        '<p class="v2-tool-note" id="v2-iv-note">' + esc(iv.why || '') + '</p>' +
+        (guest ? '<div class="v2-tool-lock">🔒 로그인 후 조합을 바꿔가며 검사할 수 있어요.</div>' : '') +
+        '<div class="v2-tool-foot"><a class="v2-tool-more" href="#/nurse/iv" id="v2-iv-more">Y-site 가이드 전체 보기 →</a></div>';
+    }
+    var N = window.NS_NURSE || {};
+    var tpls = N.SBAR_TPLS || (window.NS_SBAR_TPLS || []);
+    var sel = v2Tool.sbar.id;
+    return '<div class="v2-tool-hd"><b>SBAR 노티 예시</b><span class="v2-tool-formula">상황을 고르면 S · B · A · R 초안을 바로 보여드려요</span></div>' +
+      '<div class="v2-tool-form one"><label class="v2-f"><span>상황 선택</span><select id="v2-sbar-id" data-v2-input="sbar.id" aria-label="SBAR 상황 템플릿">' +
+        tpls.map(function (tp) { return '<option value="' + esc(tp.id) + '"' + (tp.id === sel ? ' selected' : '') + '>' + esc((tp.ic ? tp.ic + ' ' : '') + tp.label) + '</option>'; }).join('') +
+      '</select></label></div>' +
+      '<div class="v2-sbar-out" id="v2-sbar-out" aria-live="polite">' + v2SbarOutHTML() + '</div>' +
+      (guest ? '<div class="v2-tool-lock">🔒 로그인 후 상황별 SBAR 예시를 볼 수 있어요.</div>' : '') +
+      '<div class="v2-tool-foot"><a class="v2-tool-more" href="#/nurse/sbar" id="v2-sbar-more">인수인계 도구 열기 →</a></div>';
+  }
+  function v2InlineToolsHTML(mode) {
+    mode = mode === 'nurse' ? 'nurse' : 'student';
+    var tabs = v2TabsFor(mode), tab = v2ToolTabFor(mode);
+    var guest = isGuest();
+    var lock = guest ? ' data-guest-lock="홈 퀵 도구"' : '';
+    return '<section class="v2-sec v2-tools" aria-labelledby="v2-tools-h" id="v2-tools-' + mode + '">' +
+      '<div class="v2-sec-head"><h3 id="v2-tools-h">퀵 도구</h3><span class="v2-sec-note">화면 이동 없이 바로 계산 · 조회</span></div>' +
+      '<div class="v2-chiprow" role="tablist" aria-label="퀵 도구 선택"' + lock + '>' + tabs.map(function (t) {
+        var on = t[0] === tab;
+        return '<button type="button" class="v2-tchip' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-act="v2-tool-tab" data-t="' + t[0] + '" id="v2-tab-' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="v2-toolcard' + (guest ? ' is-locked' : '') + '" id="v2-tool-card" data-tab="' + tab + '"' + lock + '>' + v2ToolPanelHTML(tab, mode) + '</div>' +
+    '</section>';
+  }
+  function v2ToolRefresh(which) {
+    var el;
+    if (which === 'rate') {
+      var rc = v2RateCalc();
+      if ((el = document.getElementById('v2-rate-mlhr'))) el.innerHTML = rc.ok ? (fmtNumDec(rc.mlhr, 1) + ' <small>mL/hr</small>') : '– <small>mL/hr</small>';
+      if ((el = document.getElementById('v2-rate-gtt'))) el.innerHTML = rc.ok ? (fmtNumDec(rc.gtt, 1) + ' <small>gtt/min</small>') : '– <small>gtt/min</small>';
+      return;
+    }
+    if (which === 'abga') {
+      var ac = v2AbgaCalc();
+      if ((el = document.getElementById('v2-abga-out'))) el.textContent = ac.name;
+      if ((el = document.getElementById('v2-abga-note'))) { el.textContent = ac.note || ''; el.className = 'v2-tool-note' + (ac.ok ? '' : ' warn'); }
+      return;
+    }
+    if (which === 'term') {
+      if ((el = document.getElementById('v2-term-out'))) el.innerHTML = v2TermOutHTML(v2Tool.term.q);
+      return;
+    }
+    if (which === 'iv') {
+      var iv = v2IvCalc();
+      if ((el = document.getElementById('v2-iv-out'))) el.textContent = iv.title;
+      if ((el = document.getElementById('v2-iv-note'))) el.textContent = iv.why || '';
+      if ((el = document.getElementById('v2-iv-res'))) el.setAttribute('data-st', iv.status);
+      return;
+    }
+    if (which === 'sbar') {
+      if ((el = document.getElementById('v2-sbar-out'))) el.innerHTML = v2SbarOutHTML();
+      return;
+    }
+  }
+  function v2ToolInput(e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return false;
+    var key = t.getAttribute('data-v2-input');
+    if (!key) return false;
+    if (isGuest()) return true;
+    var parts = key.split('.');
+    if (parts.length === 2 && v2Tool[parts[0]] && typeof v2Tool[parts[0]] === 'object') {
+      v2Tool[parts[0]][parts[1]] = t.value;
+      v2ToolRefresh(parts[0]);
+    }
+    return true;
+  }
+
+  /* ── 학생 모드 대시보드 ── */
+  function v2StudentDashHTML(hs) {
+    var now = new Date();
+    var prof = currentProfile();
+    var uname = (prof.display_name || '').trim();
+    var guest = isGuest();
+    var pace = paceCompute();
+    var srs = readSRS(); var nowMs = Date.now(); var dueN = 0, learnedN = 0;
+    Object.keys(srs).forEach(function (k) { var r = srs[k]; if (!r || typeof r !== 'object') return; if ((r.reps || 0) > 0) learnedN++; if (typeof r.due === 'number' && r.due <= nowMs) dueN++; });
+    var wrongN = termWrongIds().length;
+    var osc = store.get('osce', null); if (!osc || typeof osc !== 'object' || Array.isArray(osc)) osc = {};
+    var oscRuns = +osc.runs || 0, oscPass = +osc.passCount || 0, oscBest = +osc.best || 0;
+    var streak = streakDays(), dayCount = studyDayCount();
+    var days = readDays();
+    var doneSkills = 0;
+    ALL.forEach(function (sk) { var st = skillStat(sk); if (sk.steps.length && st.done >= sk.steps.length) doneSkills++; });
+    var examDays = v2DaysUntil(V2_EXAM.date);
+    var wk = '';
+    for (var wi = 6; wi >= 0; wi--) {
+      var wd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - wi);
+      var won = !!(days[dateKey(wd)] > 0);
+      wk += '<i class="' + (won ? 'on' : '') + (wi === 0 ? ' today' : '') + '"></i>';
+    }
+    var dday = '<section class="v2-sec" aria-label="D-Day 목표">' +
+      '<div class="v2-sec-head"><h3>D-Day</h3><a class="v2-sec-more" href="#/record">학습 기록 <span aria-hidden="true">›</span></a></div>' +
+      '<div class="v2-dday-strip" id="v2-dday-strip" role="list">' +
+        v2DdHTML({ tone: 'sky', icon: 'hours', href: '#/hours', id: 'v2-dd-hours', day: pace.configured ? pace.ddayText : '–', title: '임상실습 1,080h', sub: pace.configured ? ('누적 ' + fmtNumDec(pace.earned, 1) + 'h · ' + pace.pct.toFixed(1) + '%') : '입학 · 졸업년월 설정하기' }) +
+        v2DdHTML({ tone: 'blush', icon: 'exam', href: '#/rn', id: 'v2-dd-exam', day: v2DdayLabel(examDays), title: '간호사 국시', sub: '제67회 · 2027.01.22' }) +
+        v2DdHTML({ tone: 'butter', icon: 'flame', href: '#/record', id: 'v2-dd-streak', day: streak + '일', title: '학습 연속일', sub: '누적 학습 ' + dayCount + '일' + (days[dateKey(now)] ? ' · 오늘 완료' : ' · 오늘도 이어가요'), extra: '<span class="v2-dd-week" aria-hidden="true">' + wk + '</span>' }) +
+        v2DdHTML({ tone: 'mint', icon: 'target', href: '#/osce', id: 'v2-dd-osce', day: oscRuns ? (oscBest + '점') : '–', title: 'OSCE 최고점', sub: oscRuns ? ('응시 ' + oscRuns + '회 · 합격 ' + oscPass + '회') : '첫 모의시험 도전' }) +
+      '</div>' +
+    '</section>';
+    var today = '<section class="v2-today" aria-labelledby="v2-today-h" id="v2-today">' +
+      '<div class="v2-today-head"><h3 id="v2-today-h">오늘의 학습</h3><span class="v2-today-date">' + v2ShortDate(dateKey(now)) + '</span></div>' +
+      '<div class="v2-today-grid">' +
+        '<a class="v2-tsub" href="#/terms" id="v2-today-terms"><span class="v2-tsub-lab">오늘 복습 단어</span><b>' + dueN + '<small>장</small></b><span class="v2-tsub-sub">외운 단어 ' + learnedN + '장 · 오답 ' + wrongN + '</span></a>' +
+        '<a class="v2-tsub" href="#/record" id="v2-today-progress"><span class="v2-tsub-lab">술기 진도</span><b>' + hs.pct + '<small>%</small></b><span class="v2-tsub-sub">' + hs.done + '/' + hs.total + '단계 · 완료 ' + doneSkills + '/' + ALL.length + '술기</span><div class="bar"><i style="width:' + hs.pct + '%"></i></div></a>' +
+        '<a class="v2-tsub wide" href="' + (hs.weak > 0 ? '#/weak' : '#/osce') + '" id="v2-today-weak"><span class="v2-tsub-lab">취약 카드 · OSCE</span><b>취약 ' + hs.weak + '장</b><span class="v2-tsub-sub">' + (oscRuns ? ('OSCE 최고 ' + oscBest + '점 · 합격 ' + oscPass + '회') : 'OSCE 아직 응시 전 · 첫 모의시험 도전') + '</span><span class="v2-tsub-go" aria-hidden="true">›</span></a>' +
+      '</div>' +
+    '</section>';
+    var quick = '<section class="v2-sec" aria-labelledby="v2-q4-h">' +
+      '<div class="v2-sec-head"><h3 id="v2-q4-h">바로가기</h3><span class="v2-sec-note">실습 · 임상 도구</span></div>' +
+      '<div class="v2-quick4" id="v2-quick4">' +
+        v2QuickHTML({ tone: 't-blush', icon: 'play', href: '#/osce', id: 'v2-ql-osce', cls: 'hero-cta', name: 'OSCE 모의시험', sub: '실전 26,400+', aria: 'OSCE 실전 모의시험' }) +
+        v2QuickHTML({ tone: 't-butter', icon: 'pen', href: '#/charting', id: 'home-charting', cls: 'hero-link chart', name: '차팅 연습', sub: '작성 · 읽기', aria: '차팅 연습' }) +
+        v2QuickHTML({ tone: 't-mint', icon: 'notes', href: '#/nanda', id: 'home-nanda', name: 'NANDA 도우미', sub: '31종 진단', aria: 'NANDA 간호진단 도우미' }) +
+        v2QuickHTML({ tone: 't-lilac', icon: 'flask', href: '#/nurse/lab', id: 'home-lab', name: 'Lab · ABGA', sub: 'Panic · 산-염기', aria: '임상 검사수치 · ABGA' }) +
+      '</div>' +
+    '</section>';
+    return '<div class="v2-greet"><div><span class="v2-greet-kick">CLINICAL DASHBOARD</span><h2>' + (guest ? '오늘의 학습 대시보드' : (uname ? esc(uname) + '님의 오늘' : '나의 오늘')) + '</h2></div><span class="v2-greet-date">' + v2KoDate(now) + '</span></div>' +
+      dday + today + quick + v2InlineToolsHTML('student');
+  }
+
+  /* ── 간호사 모드 대시보드 ── */
+  function v2NurseDashHTML() {
+    var N = window.NS_NURSE || {};
+    var SH = N.SHIFTS || { D: { name: '데이', time: '07:00–15:00' }, E: { name: '이브닝', time: '15:00–23:00' }, N: { name: '나이트', time: '23:00–07:00' }, OFF: { name: '휴무', time: '' } };
+    var shift = (N.readShift ? N.readShift() : null) || {};
+    var sh = shift.shifts || {};
+    var now = new Date();
+    var ym = now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+    var sum = null; try { sum = N.shiftSummary ? N.shiftSummary(ym) : null; } catch (e) {}
+    var counts = (sum && sum.counts) || { D: 0, E: 0, N: 0, OFF: 0, work: 0 };
+    var totalHours = sum ? sum.totalHours : 0, totalPay = sum ? sum.total : 0;
+    function codeOf(ds) { var c = sh[ds]; return (c === 'D' || c === 'E' || c === 'N' || c === 'OFF') ? c : ''; }
+    function dayAt(n) { return dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n)); }
+    var nextWork = null, nextOff = null;
+    for (var i = 0; i < 120; i++) {
+      var ds = dayAt(i), c = codeOf(ds);
+      if (c && c !== 'OFF' && !nextWork) nextWork = { i: i, c: c, ds: ds };
+      if (c === 'OFF' && !nextOff) nextOff = { i: i, ds: ds };
+      if (nextWork && nextOff) break;
+    }
+    var offRun = 0;
+    if (nextOff) { for (var j = nextOff.i; j < 120; j++) { if (codeOf(dayAt(j)) === 'OFF') offRun++; else break; } }
+    var payTxt = totalPay >= 10000 ? ((Math.round(totalPay / 1000) / 10).toLocaleString('ko-KR') + '만원') : (Math.round(totalPay).toLocaleString('ko-KR') + '원');
+    var dday = '<section class="v2-sec" aria-label="D-Day 근무">' +
+      '<div class="v2-sec-head"><h3>D-Day</h3><a class="v2-sec-more" href="#/nurse/shift">근무표 <span aria-hidden="true">›</span></a></div>' +
+      '<div class="v2-dday-strip" id="v2-dday-strip" role="list">' +
+        v2DdHTML({ tone: 'sky', icon: 'cal', href: '#/nurse/shift', id: 'v2-dd-work', day: nextWork ? v2DdayLabel(nextWork.i) : '–', title: nextWork ? ('다음 근무 · ' + (SH[nextWork.c] ? SH[nextWork.c].name : nextWork.c)) : '다음 근무', sub: nextWork ? (v2ShortDate(nextWork.ds) + ' ' + ((SH[nextWork.c] && SH[nextWork.c].time) || '')) : '근무표를 입력해 주세요' }) +
+        v2DdHTML({ tone: 'mint', icon: 'sun', href: '#/nurse/shift', id: 'v2-dd-off', day: nextOff ? v2DdayLabel(nextOff.i) : '–', title: '다음 휴무', sub: nextOff ? (v2ShortDate(nextOff.ds) + (offRun > 1 ? ' · ' + offRun + '일 연속 휴무' : '')) : '휴무 표시가 없어요' }) +
+        v2DdHTML({ tone: 'lilac', icon: 'moon', href: '#/nurse/shift', id: 'v2-dd-night', day: counts.N + '회', title: '이번 달 야간근무', sub: '이번 달 근무 ' + counts.work + '일 · ' + totalHours + 'h' }) +
+        v2DdHTML({ tone: 'butter', icon: 'wallet', href: '#/nurse/shift', id: 'v2-dd-pay', day: payTxt, title: '이번 달 예상 수당', sub: '야간 · 휴일 · 연장 포함' }) +
+      '</div>' +
+    '</section>';
+    function shiftTile(label, code, key) {
+      var info = code && SH[code] ? SH[code] : null;
+      return '<a class="v2-tsub v2-shift-tile' + (code ? ' has-' + code : '') + '" href="#/nurse/shift" id="v2-shift-' + key + '">' +
+        '<span class="v2-tsub-lab">' + label + '</span>' +
+        (info
+          ? '<span class="v2-shift-row"><b class="v2-shift-b">' + code + '</b><b class="v2-shift-name">' + esc(info.name) + '</b></span><span class="v2-tsub-sub">' + esc(info.time || '쉬는 날') + '</span>'
+          : '<span class="v2-shift-row"><b class="v2-shift-b sh-b-none">–</b><b class="v2-shift-name">미입력</b></span><span class="v2-tsub-sub">근무표에서 선택</span>') +
+      '</a>';
+    }
+    var today = '<section class="v2-today" aria-labelledby="v2-ntoday-h" id="v2-today">' +
+      '<div class="v2-today-head"><h3 id="v2-ntoday-h">오늘의 근무</h3><span class="v2-today-date">' + v2ShortDate(dateKey(now)) + '</span></div>' +
+      '<div class="v2-today-grid two">' + shiftTile('오늘', codeOf(dayAt(0)), 'today') + shiftTile('내일', codeOf(dayAt(1)), 'tomorrow') + '</div>' +
+      '<a class="v2-today-foot" href="#/nurse/shift" id="v2-month-sum"><span>이번 달 근무 <b>' + counts.work + '일</b> · 총 <b>' + totalHours + 'h</b> · 야간 <b>' + counts.N + '회</b></span><span class="v2-go">근무표 <span aria-hidden="true">›</span></span></a>' +
+    '</section>';
+    var quick = '<section class="v2-sec" aria-labelledby="v2-q4-h">' +
+      '<div class="v2-sec-head"><h3 id="v2-q4-h">임상 도구</h3><span class="v2-sec-note">병동에서 한 손으로</span></div>' +
+      '<div class="v2-quick4" id="v2-quick4">' +
+        v2QuickHTML({ tone: 't-sky', icon: 'flask', href: '#/nurse/lab', id: 'v2-ql-lab', name: 'ABGA · Lab', sub: 'Panic · 산-염기' }) +
+        v2QuickHTML({ tone: 't-mint', icon: 'drop', href: '#/nurse/iv', id: 'v2-ql-iv', name: 'Y-site 배합', sub: '31종 호환 검사' }) +
+        v2QuickHTML({ tone: 't-butter', icon: 'cal', href: '#/nurse/shift', id: 'v2-ql-shift', name: '3교대 근무표', sub: '패턴 · 달력 PNG' }) +
+        v2QuickHTML({ tone: 't-lilac', icon: 'pill', href: '#/nurse/pill', id: 'v2-ql-pill', name: '알약 AI 판독', sub: '467종 + 사진' }) +
+      '</div>' +
+    '</section>';
+    var tools = [
+      { id: 'calc', ic: '💉', name: '투약 속도·용량 계산기', desc: '수액 gtt/min · mL/hr, 소아 mg/kg/day, 고위험 약물 mcg/kg/min ↔ mL/hr', chips: ['수액 속도', '소아 용량', '고위험 약물'] },
+      { id: 'shift', ic: '📋', name: '3교대 근무표 & 수당 계산기', desc: 'D/E/N/OFF 달력 입력, 야간·휴일·연장 수당 자동 계산', chips: [counts.work ? '기록 ' + counts.work + '일' : '근무표 입력', '야간·휴일·연장 수당'] },
+      { id: 'sbar', ic: '📝', name: '인수인계(SBAR) · 병동 루틴', desc: '환자별 S·B·A·R 저장·원클릭 복사, 출근→퇴근 루틴 체크리스트', chips: ['SBAR 템플릿 10종', '병동 루틴'] },
+      { id: 'pill', ic: '💊', name: '알약 사진·낱알 식별', desc: 'AI 사진 자동 판독, 색상·모양·분할선·각인·계열 즉시 필터, 공식 낱알검색 연결', chips: [(N.PILLS ? N.PILLS.length : 467) + '개 낱알 DB', 'AI 사진 판독', '공식 사이트'] },
+      { id: 'lab', ic: '🧪', name: '임상 검사수치 · Panic Value · ABGA', desc: 'CBC·전해질·신·간기능·심근효소·염증·ABGA 정상범위와 즉시 노티 기준, 검색·ABGA 산-염기 자동 판독·랜덤 퀴즈', chips: [(N.LAB_TESTS ? N.LAB_TESTS.length : 40) + '개 검사', 'Panic value', 'ABGA 판독·퀴즈'] },
+      { id: 'iv', ic: '💧', name: '수액·주사약 Y-site 호환 · 희석액 가이드', desc: '추천 희석액·금기 수액, 두 약물/수액 Y-site 호환성 즉시 검사, 차광·필터·정맥염·단독 라인 주의 팁', chips: [(N.IV_DRUGS ? N.IV_DRUGS.length : 31) + '개 약물', 'Y-site 검사', '희석액 가이드'] },
+      { id: 'charting', href: '#/charting', ic: '🗒️', name: '간호기록지(차팅) 실전 연습', desc: '실제 병동 차팅지 양식에 직접 작성·첨삭, 랜덤 차팅 읽기·해석 훈련', chips: ['작성 연습 15케이스', '약어 퀵 삽입', '읽기·해석 18세트'] }
+    ].map(function (t) {
+      return '<a class="nurse-tool-card" href="' + (t.href || ('#/nurse/' + t.id)) + '" id="nurse-tool-' + t.id + '" data-tool="' + t.id + '" role="listitem">' +
+        '<span class="ntc-ic" aria-hidden="true">' + t.ic + '</span>' +
+        '<span class="ntc-body"><b class="ntc-name">' + esc(t.name) + '</b><span class="ntc-desc">' + esc(t.desc) + '</span>' +
+          '<span class="ntc-chips">' + t.chips.map(function (c) { return '<span class="ntc-chip">' + esc(c) + '</span>'; }).join('') + '</span></span>' +
+        '<span class="ntc-go" aria-hidden="true">→</span>' +
+      '</a>';
+    }).join('');
+    return '<div class="page nurse-page v2-home v2-nurse-home" id="nurse-page" data-tool="dash">' +
+      '<header class="nurse-head v2-topbar">' +
+        '<div class="v2-brand"><a class="v2-brand-link" href="#/nurse"><img class="v2-logo" src="assets/logo-192.png" alt="" width="30" height="30"><span class="v2-brand-tx"><b>Rnloom</b><small>Rnloom for Nurses</small></span></a></div>' +
+        '<span class="v2-topbar-tools">' + topToolsHTML(true) + '</span>' +
+      '</header>' +
+      '<div class="v2-greet"><div><span class="v2-greet-kick">RNLOOM FOR NURSES</span><h1 id="nurse-title">간호사 실무 대시보드</h1></div>' +
+        '<div class="v2-greet-side"><span class="v2-greet-date">' + v2KoDate(now) + '</span><a class="nurse-switch-btn v2-tool-pill" href="#/" id="nurse-to-student" data-act="mode-to-student">🎓 학생 탭으로 이동</a></div></div>' +
+      dday + today + quick + v2InlineToolsHTML('nurse') +
+      '<section class="v2-sec" aria-labelledby="v2-ntools-h">' +
+        '<div class="v2-sec-head"><h3 id="v2-ntools-h">전체 실무 도구</h3><span class="v2-sec-note">7종</span></div>' +
+        '<div class="nurse-tools" role="list" aria-label="간호사 실무 도구">' + tools + '</div>' +
+      '</section>' +
+      '<p class="nurse-note small muted">입력한 근무표·수당 기준·SBAR 메모·루틴 체크는 이 기기에 저장되고 로그인한 계정의 학습 데이터(profiles.study_data)로 자동 동기화돼요. 계산 결과는 참고용이며 투약·수당은 병원 프로토콜과 취업규칙을 확인하세요.</p>' +
+    '</div>';
+  }
+
+  window.NS_V2 = {
+    icon: v2Icon,
+    inlineToolsHTML: v2InlineToolsHTML,
+    nurseDashHTML: v2NurseDashHTML,
+    toolTab: function (mode) { return v2ToolTabFor(mode); }
+  };
+
   function homeHTML() {
     var hs = homeStats();
     var filters = [['all', '전체'], ['fav', '★ 즐겨찾기'], ['하', '난이도 하'], ['중', '난이도 중'], ['상', '난이도 상']];
     var prof = currentProfile();
     var uname = (prof.display_name || '').trim() || '학습자';
+    var guest = isGuest();
     var html = '' +
       topNavHTML('skills') +
-      '<div class="page home">' +
-        '<div class="home-mode-row"><div class="home-mode">' + modeSwitchHTML('skills') + '</div>' +
-          '<a class="mode-jump-btn to-nurse" href="#/nurse" id="home-to-nurse" data-act="mode-to-nurse" aria-label="간호사 탭으로 이동">🩺 간호사 탭으로 이동 →</a></div>' +
-        '<header class="top home-head">' +
-          '<div class="home-brand"><h1><span class="home-logo-mark"><img src="assets/logo-192.png" alt="" width="30" height="30">Rnloom</span></h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
-          '<span class="home-tools">' +
-            (isGuest()
+      '<div class="page home v2-home" id="home-page">' +
+        '<header class="top home-head v2-topbar">' +
+          '<div class="home-brand v2-brand"><h1><span class="home-logo-mark"><img src="assets/logo-192.png" alt="" width="30" height="30">Rnloom</span></h1><p class="lead">Nursing Skills &amp; OSCE Studio · 간호술·OSCE·국가시험 통합 실습</p></div>' +
+          '<span class="home-tools v2-topbar-tools">' +
+            (guest
               ? ''
               : (AUTH ? '<a class="home-user" href="#/profile" id="home-user" aria-label="내 정보' + (uname ? ' · ' + esc(uname) : '') + '" title="' + esc(uname || '내 정보') + '">' + AUTH.avatarHTML('sm') + '</a>' : '')) +
             '<a class="home-user home-install" href="#/install" id="home-install" aria-label="홈 화면에 추가 (앱처럼 쓰기)" title="홈 화면에 추가"><span aria-hidden="true">📱</span></a>' +
-            (isGuest()
+            (guest
               ? '<a class="home-login" href="#/login" id="home-login" aria-label="로그인 · 회원가입" title="로그인"><span aria-hidden="true">🔑</span> 로그인</a>'
               : '') +
             '<button type="button" class="help-link home-settings-link" data-act="settings-open" id="home-settings" aria-haspopup="dialog" aria-expanded="' + (ui.settingsOpen ? 'true' : 'false') + '" aria-controls="settings-pop" aria-label="설정" title="설정"><span aria-hidden="true">⚙️</span> 설정</button>' +
           '</span>' +
         '</header>' +
-        (function () {
-          var qb = [['all', '전체'], ['1', '1학년'], ['2', '2학년'], ['3', '3학년'], ['4', '4학년']].map(function (g) {
-            var on = (ui.grade || 'all') === g[0];
-            var n = g[0] === 'all' ? ALL.length : gradeCount(g[0]);
-            return '<button class="qb-btn' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-act="grade-filter" data-g="' + g[0] + '" id="qb-' + g[0] + '">' + g[1] + (g[0] === 'all' ? '' : '<span class="qb-n">' + n + '</span>') + '</button>';
-          }).join('');
-          return '<nav class="quickbar" role="tablist" aria-label="학년별 퀵바">' + qb + '</nav>' +
-            '<div class="qb-edit-row"><span class="qb-hint" id="qb-hint">' + (ui.grade === 'all' ? '내 학년별 진도를 정리하면 퀵바로 모아 볼 수 있어요' : GRADE_LABELS[ui.grade] + '에 배정한 술기만 보고 있어요') + '</span><a class="qb-edit" href="#/grades" id="qb-edit">진도 설정</a></div>';
-        })() +
-        '<section class="hero-card" aria-label="오늘의 연습">' +
-          '<div class="hero-txt">' +
-            '<span class="hero-kick">오늘도 하나씩</span>' +
-            '<h2>실습처럼 연습하고<br>시험처럼 확인해요</h2>' +
-            '<div class="hero-chips"><span class="hero-chip">진도 ' + hs.pct + '%</span><span class="hero-chip">취약 카드 ' + hs.weak + '</span></div>' +
-            '<div class="hero-actions">' +
-              '<a class="hero-cta" href="#/osce"><span aria-hidden="true">🎲</span> 실전 모의시험</a>' +
-              '<a class="hero-link chart" href="#/charting" id="home-charting"><span aria-hidden="true">✍️</span> 차팅 연습</a>' +
-            '</div>' +
-          '</div>' +
-          '<span class="hero-art"><img class="hero-img" src="assets/hero.webp" alt="환자를 돌보는 간호사 일러스트" width="960" height="540" loading="eager"></span>' +
-        '</section>' +
-        '<nav class="home-practical" aria-label="임상·실습 도구 바로가기">' +
-          '<a class="home-tool-card" href="#/nurse/lab" id="home-lab"><span class="htc-ic" aria-hidden="true">🧪</span><span class="htc-tx"><b>검사수치 · ABGA</b><small>Panic value 즉시 노티 · 산-염기 판독</small></span><span class="htc-go" aria-hidden="true">→</span></a>' +
-          '<a class="home-tool-card" href="#/nanda" id="home-nanda"><span class="htc-ic" aria-hidden="true">📝</span><span class="htc-tx"><b>NANDA 간호진단</b><small>케이스스터디 도우미 · 원클릭 복사</small></span><span class="htc-go" aria-hidden="true">→</span></a>' +
-        '</nav>' +
-        '<div class="search-row">' +
-          '<label class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
-            '<input id="skill-search" type="search" inputmode="search" placeholder="술기 이름 검색 (예: 도뇨, 투약, 흡인)" value="' + esc(ui.q) + '" aria-label="술기 검색">' +
-            (ui.q ? '<button class="icon-btn search-clear" data-act="clearq" aria-label="검색어 지우기">×</button>' : '') +
-          '</label>' +
+        '<div class="home-mode-row v2-mode-row">' +
+          '<div class="home-mode">' + modeSwitchHTML('skills') + '</div>' +
+          '<a class="mode-jump-btn to-nurse v2-nurse-jump" href="#/nurse" id="home-to-nurse" data-act="mode-to-nurse" aria-label="간호사 실무 탭으로 이동">' + v2Icon('pulse') + '<span>간호사</span></a>' +
         '</div>' +
-        '<div class="filter-row" role="tablist" aria-label="술기 필터">' + filters.map(function (f) {
-          return '<button class="chip' + (ui.filter === f[0] ? ' picked' : '') + '" data-act="filter" data-f="' + f[0] + '" role="tab" aria-selected="' + (ui.filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
-        }).join('') + '</div>' +
-        (hs.weak > 0 ? '<button class="weak-banner" data-act="open-weak"><span class="wb-ic" aria-hidden="true">📌</span><span class="wb-t">취약 카드 ' + hs.weak + '장 모아 보기</span><span class="wb-go" aria-hidden="true">→</span></button>' : '') +
-        '<div id="list-region">' + listHTML() + '</div>' +
-        '<details class="footnote"><summary>참고 · 20항목(제4.1판)과 18항목 개정 안내</summary><div class="body">' +
-          '<p>이 사이트는 한국간호교육평가원 <b>핵심기본간호술 평가항목 프로토콜 제4.1판(2017)</b>의 20항목을 기준으로 합니다. 항목명·난이도·제한 시간·단계별 수행항목·핵심(필수) 항목은 해당 프로토콜을 따랐습니다.</p>' +
-          '<p>2022학년도 입학생부터는 핵심간호술이 18항목으로 개편되었습니다(수술 전·후 간호, 입원관리하기, 보호 장구 착용 및 폐기물관리가 빠지고 통증관리, 욕창관리 및 낙상예방간호, 배액관 관리가 포함). 학교와 입학 연도에 따라 적용 항목이 다르니 재학 중인 학교의 기준을 함께 확인하세요.</p>' +
-          '<p>실기 감점·합격 기준(80점, 핵심 항목 누락 시 실격 등)은 학교별 평가표에 따라 달라질 수 있어, 이 연습장의 셀프 채점은 일반적인 대학 기준을 참고한 것입니다.</p>' +
-          '<p><b>확장 임상 술기 10종</b>은 공식 20항목과 구분되는 3·4학년 전공·시뮬레이션 실습 참고 자료이며, 홈 퀵바의 학년별 진도에서 공식 20종과 함께 배정할 수 있습니다.</p>' +
-        '</div></details>' +
-        (AD_SLOT && AD_SLOT.html ? AD_SLOT.html('homeBottom') : '') +
+        v2StudentDashHTML(hs) +
+        '<section class="v2-lib" id="v2-lib" aria-labelledby="v2-lib-h">' +
+          '<div class="v2-sec-head"><h3 id="v2-lib-h">핵심기본간호술</h3><span class="v2-sec-note">공식 20종 · 확장 임상 10종</span></div>' +
+          (function () {
+            var qb = [['all', '전체'], ['1', '1학년'], ['2', '2학년'], ['3', '3학년'], ['4', '4학년']].map(function (g) {
+              var on = (ui.grade || 'all') === g[0];
+              var n = g[0] === 'all' ? ALL.length : gradeCount(g[0]);
+              return '<button class="qb-btn' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-act="grade-filter" data-g="' + g[0] + '" id="qb-' + g[0] + '">' + g[1] + (g[0] === 'all' ? '' : '<span class="qb-n">' + n + '</span>') + '</button>';
+            }).join('');
+            return '<nav class="quickbar" role="tablist" aria-label="학년별 퀵바">' + qb + '</nav>' +
+              '<div class="qb-edit-row"><span class="qb-hint" id="qb-hint">' + (ui.grade === 'all' ? '내 학년별 진도를 정리하면 퀵바로 모아 볼 수 있어요' : GRADE_LABELS[ui.grade] + '에 배정한 술기만 보고 있어요') + '</span><a class="qb-edit" href="#/grades" id="qb-edit">진도 설정</a></div>';
+          })() +
+          '<div class="search-row">' +
+            '<label class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
+              '<input id="skill-search" type="search" inputmode="search" placeholder="술기 이름 검색 (예: 도뇨, 투약, 흡인)" value="' + esc(ui.q) + '" aria-label="술기 검색">' +
+              (ui.q ? '<button class="icon-btn search-clear" data-act="clearq" aria-label="검색어 지우기">×</button>' : '') +
+            '</label>' +
+          '</div>' +
+          '<div class="filter-row" role="tablist" aria-label="술기 필터">' + filters.map(function (f) {
+            return '<button class="chip' + (ui.filter === f[0] ? ' picked' : '') + '" data-act="filter" data-f="' + f[0] + '" role="tab" aria-selected="' + (ui.filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
+          }).join('') + '</div>' +
+          (hs.weak > 0 ? '<button class="weak-banner" data-act="open-weak"><span class="wb-ic" aria-hidden="true">📌</span><span class="wb-t">취약 카드 ' + hs.weak + '장 모아 보기</span><span class="wb-go" aria-hidden="true">→</span></button>' : '') +
+          '<div id="list-region">' + listHTML() + '</div>' +
+          '<details class="footnote"><summary>참고 · 20항목(제4.1판)과 18항목 개정 안내</summary><div class="body">' +
+            '<p>이 사이트는 한국간호교육평가원 <b>핵심기본간호술 평가항목 프로토콜 제4.1판(2017)</b>의 20항목을 기준으로 합니다. 항목명·난이도·제한 시간·단계별 수행항목·핵심(필수) 항목은 해당 프로토콜을 따랐습니다.</p>' +
+            '<p>2022학년도 입학생부터는 핵심간호술이 18항목으로 개편되었습니다(수술 전·후 간호, 입원관리하기, 보호 장구 착용 및 폐기물관리가 빠지고 통증관리, 욕창관리 및 낙상예방간호, 배액관 관리가 포함). 학교와 입학 연도에 따라 적용 항목이 다르니 재학 중인 학교의 기준을 함께 확인하세요.</p>' +
+            '<p>실기 감점·합격 기준(80점, 핵심 항목 누락 시 실격 등)은 학교별 평가표에 따라 달라질 수 있어, 이 연습장의 셀프 채점은 일반적인 대학 기준을 참고한 것입니다.</p>' +
+            '<p><b>확장 임상 술기 10종</b>은 공식 20항목과 구분되는 3·4학년 전공·시뮬레이션 실습 참고 자료이며, 홈 퀵바의 학년별 진도에서 공식 20종과 함께 배정할 수 있습니다.</p>' +
+          '</div></details>' +
+          (AD_SLOT && AD_SLOT.html ? AD_SLOT.html('homeBottom') : '') +
+        '</section>' +
       '</div>';
     return html;
   }
@@ -3706,7 +4115,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.3.1 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.0.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -7288,6 +7697,18 @@
       else location.hash = nextHash;
       return;
     }
+    /* ── v2.0.0 홈 인라인 퀵 도구: 탭 전환(화면 이동 없이 위젯만 교체, 스크롤 위치 유지) ── */
+    if (act === 'v2-tool-tab') {
+      var v2t = t.getAttribute('data-t') || 'rate';
+      var v2sy = window.scrollY || window.pageYOffset || 0;
+      v2Tool.tab = v2t;
+      render();
+      window.scrollTo(0, v2sy);
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(function () { var r2 = route(); if (r2.view === 'home' || r2.view === 'nurse') window.scrollTo(0, v2sy); });
+      }
+      return;
+    }
     if (window.NS_NURSE && NS_NURSE.onClick && NS_NURSE.onClick(act, t)) return;
     if (window.NS_NANDA && NS_NANDA.onClick && NS_NANDA.onClick(act, t)) return;
     if (window.NS_CHARTING && NS_CHARTING.onClick && NS_CHARTING.onClick(act, t)) return;
@@ -8372,6 +8793,7 @@
   });
 
   document.addEventListener('change', function (e) {
+    if (typeof v2ToolInput === 'function' && v2ToolInput(e)) return;
     if (window.NS_NURSE && NS_NURSE.onChange && NS_NURSE.onChange(e)) return;
     if (window.NS_NANDA && NS_NANDA.onChange && NS_NANDA.onChange(e)) return;
     if (window.NS_CHARTING && NS_CHARTING.onChange && NS_CHARTING.onChange(e)) return;
@@ -8455,6 +8877,7 @@
 
   document.addEventListener('input', function (e) {
     if (isGuest() && e.target && (e.target.id === 'terms-search' || e.target.id === 'terms-add')) return; /* v1.2.2 — 비로그인 입력 잠금 */
+    if (typeof v2ToolInput === 'function' && v2ToolInput(e)) return;
     if (window.NS_NURSE && NS_NURSE.onInput && NS_NURSE.onInput(e)) return;
     if (window.NS_NANDA && NS_NANDA.onInput && NS_NANDA.onInput(e)) return;
     if (window.NS_CHARTING && NS_CHARTING.onInput && NS_CHARTING.onInput(e)) return;
@@ -8831,7 +9254,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.3.1', route: route, rerender: rerender };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.0.0', route: route, rerender: rerender };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
