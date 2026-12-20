@@ -1,8 +1,25 @@
-# Rnloom — Nursing Skills & OSCE Studio (v1.2.2)
+# Rnloom — Nursing Skills & OSCE Studio (v1.2.3)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v1.2.2** 으로 통일합니다. (v1.2.2: 비로그인 둘러보기(게스트 프리뷰) 우선 · 비로그인 기능 잠금 · 헤더 ⚙️ 설정 옆 ‘로그인’ 버튼(로그인 후 숨김) · 로그인 화면 #/login·← 둘러보기로 돌아가기)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v1.2.3** 으로 통일합니다. (v1.2.3: 단어장 뜻 가리기 한글 완전 가림 · 용어 데이터 영문/한글 100% 보강 · 퀴즈 언어 분리(영문 문제↔한글 보기))
+
+## 2026-12-20 🙈 v1.2.3 — 단어장 ‘뜻 가리기’ 한글 완전 가림 · 용어 데이터 영문/한글 100% 보강 · 퀴즈 언어 분리
+
+- **🙈 단어장 ‘뜻 가리기’ 전면 수정 (`app.js`, `styles.css`)**
+  - 기본(OFF): 기존처럼 제목 `활력징후 (Vital signs)` + 한글 뜻·어원·임상 예문을 모두 함께 표시.
+  - **뜻 가리기 ON**: 제목 속 한글 단어까지 포함해 **한글 단어·한글 뜻·어원·임상 예문을 전부 가리고 순수 영문 의학용어·약어만** 표시합니다. 예) `활력징후 (Vital signs)` → `Vital signs`, `SpO2 (말초산소포화도)` → `SpO2`, `BMI (체질량지수)` → `BMI`. 한글은 `display:none`이 아니라 **DOM에 아예 렌더링하지 않아** 텍스트·화면 어디에도 남지 않습니다.
+  - **개별 카드 탭 또는 `뜻 보기 · 탭해서 확인` 버튼** → 그 카드만 한글 용어(`활력징후`)·뜻·어원·임상이 드러나고, **카드를 다시 탭하거나 `뜻 다시 가리기`** → 다시 가려집니다. 4,109행 전체를 다시 그리지 않고 해당 행만 제자리 갱신.
+  - 용어 제목 표기 전수 파싱: `한글 (English)` · `English (한글)` · `English (Full, 한글)` · `약어 (Full name)` · `한글 (약어, Full name)` · `cardi(o)- (심장)` 등 어원 표기까지 영문만 깔끔히 추출(`termEn`/`termKoTerm`).
+- **📚 용어 데이터 전수 재검토·보강 (`terms-data.js`, `terms-v120-1.js`, `terms-v120-3.js`) — 4,109장 100% 영문 의학용어 + 한글 뜻 보유**
+  - 한글만 있고 영문 의학용어가 없던 카드 **23장**에 정확한 영문 용어 추가: `수축기 혈압 (Systolic blood pressure)` · `이완기 혈압 (Diastolic blood pressure)` · `고혈압 (Hypertension)` · `저혈압 (Hypotension)` · `아네로이드 혈압계 (Aneroid sphygmomanometer)` · `코르트코프음 (Korotkoff sound)` · `액와 체온 (Axillary temperature)` · `고막 체온 (Tympanic temperature)` · `투약카드 (Medication card)` · `인슐린 (Insulin)` · `롤러 조절기 (Roller clamp)` · `수혈세트 (Blood transfusion set)` · `급성 수혈 반응 (Acute transfusion reaction)` · `손상성 폐기물 (Sharps waste)` · `단순도뇨 (Straight catheterization)` · `기관 내 흡인 (Endotracheal suctioning)` · `산소유량계 (Oxygen flowmeter)` · `습윤병 (Humidifier bottle)` · `멸균장갑 (Sterile gloves)` · `니트로글리세린 (Nitroglycerin)` · `항생제 감수성 검사 (Antimicrobial susceptibility test)` · `의료폐기물 분리 (Medical waste segregation)` · `자살위험 사정 (Suicide risk assessment)`.
+  - 영문만 있고 한글 뜻이 없던 `ISBAR` 카드에 한글 뜻 추가, `BUN/Cr 비 (BUN/Cr ratio)`·`간호사국가시험 (Korean Nurse Licensure Examination, KNLE)` 표기 정리.
+- **🧠 단어장 퀴즈 언어 분리 (`app.js`)**
+  - `용어 → 뜻`: 문제는 **순수 영문 용어·약어만** (`Vital signs`), 4지선다 보기는 **순수 한글 뜻만**.
+  - `뜻 → 용어`: 문제는 **순수 한글 뜻만**, 4지선다 보기는 **순수 영문 용어·약어만**.
+  - 순수 영문 용어와 순수 한글 뜻이 깔끔하게 분리되지 않는 예외(영문 약어·단위가 섞인 정의 등)는 퀴즈 문제·보기 풀에서 안전하게 제외(출제 가능 3,703장, 과목별 331~534장). `오답만 다시 퀴즈`도 동일 규칙 적용.
+- **⚡ 캐시 무효화**: `index.html` 모든 `<script src>`·`styles.css` `?v=1.2.3`, `pwa.js` `sw.js?v=1.2.3`, `sw.js` `SW_VERSION = 'rnloom-pwa-v1.2.3-2026-12-20-terms-hide-mean-quiz-clean'`, `manifest.webmanifest` version 1.2.3, 푸터·브랜드·개인정보 처리방침 `v1.2.3`.
+- **검증**: `tests/rnloom_v120_e2e.py` · `tests/rnloom_terms_tut_pop_e2e.py`(뜻 가리기 ON 한글 완전 가림·개별 탭 확인·퀴즈 언어 분리 단언 추가) · `tests/rnloom_v122_guest_e2e.py` · `tests/rnloom_v121_compat_e2e.py` 갱신 통과, `tests/rnloom_v123_terms_hide_e2e.py` 신규(데이터 100% 보강 감사·뜻 가리기 OFF/ON/개별 탭·퀴즈 용어→뜻/뜻→용어/오답만 다시 퀴즈 검증·스크린샷).
 
 ## 2026-12-20 🔑 v1.2.2 — 비로그인 둘러보기(게스트 프리뷰) · 기능 잠금 · 헤더 로그인 버튼
 

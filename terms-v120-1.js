@@ -33,7 +33,7 @@
     ['PaO₂', '동맥혈 산소분압 — 정상 80~100 mmHg', '검사 수치', 'partial pressure of oxygen', 'PaO₂ 62 mmHg로 저산소혈증을 확인했다.'],
     ['PaCO₂', '동맥혈 이산화탄소분압 — 정상 35~45 mmHg', '검사 수치', 'partial pressure of carbon dioxide', 'PaCO₂ 52 mmHg로 환기 부전을 평가했다.'],
     ['SaO₂', '동맥혈 산소포화도 — 정상 95~100%', '검사 수치', 'saturation of arterial oxygen', 'SaO₂ 91%로 산소 공급을 조정했다.'],
-    ['BUN/Cr 비', 'BUN과 크레아티닌 비율 — 탈수·신전성 질환 감별(정상 10~20:1)', '검사 수치', 'ratio(비율)', 'BUN/Cr 비 24:1로 탈수 가능성을 평가했다.'],
+    ['BUN/Cr 비 (BUN/Cr ratio)', 'BUN과 크레아티닌 비율 — 탈수·신전성 질환 감별(정상 10~20:1)', '검사 수치', 'ratio(비율)', 'BUN/Cr 비 24:1로 탈수 가능성을 평가했다.'],
     ['Glu (Glucose)', '혈당 — 공복 70~100 mg/dL', '검사 수치', 'glukus(단)', 'Glu 280 mg/dL로 고혈당 처치를 시행했다.'],
     ['HbA1c', '당화혈색소 — 최근 2~3개월 평균 혈당(목표 <7%)', '검사 수치', 'hemoglobin A1c', 'HbA1c 8.9%로 혈당 조절이 불량했다.'],
     ['AST (SGOT)', '아스파르테이트아미노전달효소 — 간·심근 손상(정상 5~40 U/L)', '검사 수치', 'aspartate aminotransferase', 'AST 320 U/L로 급성 간손상을 의심했다.'],

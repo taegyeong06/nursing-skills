@@ -269,7 +269,7 @@
     ['Nursing intervention', '간호중재 — 목표 달성을 위한 행위', '간호관리', 'intervenire(사이에 오다)', 'Nursing intervention으로 체위 변경·통증 관리를 시행했다.'],
     ['Evaluation', '평가 — 목표 달성 여부 확인', '간호관리', 'evaluate(평가하다)', 'Evaluation에서 통증 점수가 8점에서 3점으로 감소했다.'],
     ['SBAR', 'SBAR 보고 — Situation/Background/Assessment/Recommendation', '간호관리', 'situation, background, assessment, recommendation', 'SBAR 형식으로 의사에게 활력징후·의심 진단·요청을 보고했다.'],
-    ['ISBAR', 'ISBAR — Identify/Situation/Background/Assessment/Recommendation', '간호관리', 'identify+Situation+Background+Assessment+Recommendation', 'ISBAR로 환자 식별 정보를 먼저 확인했다.'],
+    ['ISBAR', '인수인계 표준 의사소통 도구 — 환자 식별·상황·배경·사정·요청 순서로 보고한다', '간호관리', 'identify+Situation+Background+Assessment+Recommendation', 'ISBAR로 환자 식별 정보를 먼저 확인했다.'],
     ['Handoff', '인수인계 — 환자 정보·상태 전달', '간호관리', 'hand(손)+off(넘김)', 'Handoff 시 활력징후·투약·배액·주의사항을 인계했다.'],
     ['Delegation', '위임 — 간호 업무 배분', '간호관리', 'delegare(맡기다)', 'Delegation 시 업무 범위·교육·평가를 확인했다.'],
     ['Triage', '분류 — 중증도 우선순위', '간호관리', 'trier(고르다)', 'Triage로 응급도별 진료 우선순위를 정했다.'],

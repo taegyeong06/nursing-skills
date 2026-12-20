@@ -4819,3 +4819,20 @@ html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
 @media (max-width: 370px) {
   .top-login { padding: 0 9px; font-size: 12px; }
 }
+
+/* ───────────────────────── v1.2.3: 단어장 뜻 가리기(한글 완전 가림) · 퀴즈 언어 분리 ───────────────────────── */
+/* 뜻 가리기 ON·미공개 카드: 제목은 순수 영문 용어만, 한글(제목·뜻·어원·임상)은 DOM에 렌더링하지 않음 */
+.terms-page .term-row.hm-hidden .tr-main { cursor: pointer; }
+.terms-page .term-row.hm-hidden .tr-term { letter-spacing: 0; }
+.tr-term-masked { letter-spacing: .12em; color: var(--text-muted); }
+.terms-page .tr-main[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
+.tr-mean-hidden:active { transform: scale(.98); }
+.tr-mean-hidden:hover { border-color: var(--accent); color: var(--accent-ink); }
+/* 뜻 가리기 ON에서 개별 카드를 펼쳤을 때: 영문 제목 아래에 한글 용어 → 뜻 → 어원 → 임상 순서로 표시 */
+.tr-ko { display: block; font-size: 13.5px; font-weight: 800; color: var(--accent-ink); margin-top: 3px; letter-spacing: -.01em; }
+.tr-hide-again { display: inline-flex; align-items: center; margin-top: 6px; border: 1px dashed var(--border-strong); background: var(--surface-2); color: var(--text-muted); border-radius: 9px; padding: 3px 9px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.tr-hide-again:hover { border-color: var(--accent); color: var(--accent-ink); }
+.terms-page .term-row.hm-revealed { background: var(--accent-soft, var(--surface-2)); border-radius: 12px; }
+/* 퀴즈: 용어 → 뜻(영문 문제) / 뜻 → 용어(한글 문제) 프롬프트 타이포 */
+.tqc-prompt[lang="en"] { letter-spacing: -.01em; word-break: break-word; }
+.quiz-opt span[lang] { overflow-wrap: anywhere; }

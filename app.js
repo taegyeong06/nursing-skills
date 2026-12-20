@@ -937,7 +937,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v1.2.2 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v1.2.3 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -2642,6 +2642,72 @@
     list.forEach(function (c) { if (rr[c.id] && rr[c.id].reps > 0) l++; });
     return Math.round(l / list.length * 100);
   }
+  /* ───────── v1.2.3 — 용어 제목(t)을 ‘순수 영문 용어’와 ‘한글 용어’로 분리 ─────────
+     지원 형식: '한글 (English)', 'English (한글)', 'English (Full, 한글)', '약어 (Full name)',
+     '한글 (약어, Full name)', 'cardi(o)- (심장)', 'hyper- (고-)', 'English' 단독 등.
+     · termEn(t)     → 제목에서 뽑은 순수 영문 의학용어·약어 (한글 미포함)
+     · termKoTerm(t) → 제목에서 뽑은 한글 용어 (영문 전용 제목이면 '')
+     · termKoMean(c) → 카드의 한글 뜻(정의)
+     · termQuizEligible(c) → 퀴즈 문제·보기 풀로 쓸 수 있는 카드(순수 영문 용어 + 순수 한글 뜻) */
+  var TERM_KO_RE = /[가-힣]/;
+  var TERM_EN_RE = /[A-Za-z]/;
+  function termHasKo(s) { return TERM_KO_RE.test(String(s == null ? '' : s)); }
+  function termHasEn(s) { return TERM_EN_RE.test(String(s == null ? '' : s)); }
+  function parseTermTitle(t) {
+    var s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+    if (!s) return { en: '', ko: '' };
+    var groups = [], re = /\(([^()]*)\)/g, m;
+    while ((m = re.exec(s))) groups.push({ start: m.index, end: re.lastIndex, inner: m[1].trim() });
+    var outside = s.replace(/\([^()]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    var outHasKo = termHasKo(outside);
+    var koParts = [], en = '';
+    if (outHasKo) {
+      /* 바깥이 한글: 괄호 안의 영문만 영문 용어로 사용 (예: 활력징후 (Vital signs), ACE 억제제 (ACE inhibitor)) */
+      var enGroups = [];
+      groups.forEach(function (g) {
+        if (termHasKo(g.inner)) koParts.push(g.inner);
+        else if (termHasEn(g.inner)) enGroups.push(g.inner);
+      });
+      if (enGroups.length) en = enGroups.join(' ');
+      else en = outside.replace(/[가-힣]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!koParts.length) koParts.push(outside);
+    } else {
+      /* 바깥이 영문: 영문 제목은 그대로 두고, 한글이 든 괄호는 제거(혼합 괄호 'MI, 심근경색'은 영문 'MI'만 남김) */
+      var buf = [], pos = 0, extra = [];
+      groups.forEach(function (g) {
+        buf.push(s.slice(pos, g.start));
+        if (!termHasKo(g.inner)) {
+          buf.push('(' + g.inner + ')');
+        } else {
+          var keep = [];
+          g.inner.split(',').forEach(function (seg) {
+            seg = seg.trim(); if (!seg) return;
+            if (termHasKo(seg)) koParts.push(seg);
+            else if (termHasEn(seg) || /\d/.test(seg)) keep.push(seg);
+          });
+          if (keep.length) extra.push('(' + keep.join(', ') + ')');
+        }
+        pos = g.end;
+      });
+      buf.push(s.slice(pos));
+      en = buf.join('').replace(/\s+/g, ' ').trim();
+      if (extra.length) en = (en + ' ' + extra.join(' ')).replace(/\s+/g, ' ').trim();
+    }
+    en = en.replace(/^[\s,;·/]+|[\s,;·/]+$/g, '').trim();
+    return { en: en, ko: koParts.join(', ').replace(/\s+/g, ' ').trim() };
+  }
+  function termEn(t) { return parseTermTitle(t).en; }
+  function termKoTerm(t) { return parseTermTitle(t).ko; }
+  function termKoMean(c) { return String((c && c.m) || '').replace(/\s+/g, ' ').trim(); }
+  function termQuizEligible(c) {
+    if (!c) return false;
+    var en = termEn(c.t), mean = termKoMean(c);
+    if (!en || !termHasEn(en) || termHasKo(en)) return false;
+    if (!mean || !termHasKo(mean)) return false;
+    /* ‘순수 한글 뜻’만 퀴즈 문제·보기로 사용 — 영문 약어·단위가 섞인 정의는 풀에서 안전하게 제외 */
+    if (termHasEn(mean)) return false;
+    return true;
+  }
   function termSpeakText(c) {
     if (!c) return '';
     var t = String(c.t || '');
@@ -2773,31 +2839,55 @@
     else if (f === 'wrong') list = list.filter(function (c) { return !!ws[c.id]; });
     return list;
   }
-  function termSpeakBtnHTML(c, extraCls) {
-    return '<button type="button" class="tr-speak' + (extraCls ? ' ' + extraCls : '') + '" data-act="terms-speak" data-id="' + esc(c.id) + '" aria-label="' + esc(c.t) + ' 발음 듣기" title="발음 듣기">🔊</button>';
+  function termSpeakBtnHTML(c, extraCls, labelOverride) {
+    var label = labelOverride || c.t;
+    return '<button type="button" class="tr-speak' + (extraCls ? ' ' + extraCls : '') + '" data-act="terms-speak" data-id="' + esc(c.id) + '" aria-label="' + esc(label) + ' 발음 듣기" title="발음 듣기">🔊</button>';
+  }
+  /* v1.2.3 — 카드 본문(제목·뜻·어원·임상) HTML. 뜻 가리기 ON·미공개 상태에서는
+     한글(제목 속 한글 단어·뜻·어원·임상)을 아예 렌더링하지 않고 순수 영문 용어 + ‘뜻 보기’ 버튼만 표시합니다. */
+  function termRowMainInnerHTML(x, opts) {
+    opts = opts || {};
+    var hideOn = !!ui.termsHideMean;
+    var revealed = !!(ui.termsRevealed && ui.termsRevealed[x.id]);
+    var hidden = hideOn && !revealed;
+    var showSub = !!opts.showSub;
+    var en = termEn(x.t);
+    var koTerm = termKoTerm(x.t);
+    var title = hideOn ? (en || '•••') : x.t;
+    var html = '<div class="tr-head"><b class="tr-term' + (hidden && !en ? ' tr-term-masked' : '') + '">' + esc(title) + '</b>' +
+      termSpeakBtnHTML(x, '', hidden ? (en || '용어') : '') +
+      (showSub ? '<span class="tag term-subj">' + esc(termSubjectLabel(x.s)) + '</span>' : '') + '</div>';
+    if (hidden) {
+      html += '<button type="button" class="tr-mean tr-mean-hidden" data-act="terms-row-reveal" data-id="' + esc(x.id) + '" aria-expanded="false">뜻 보기 · 탭해서 확인</button>';
+    } else {
+      if (hideOn && koTerm) html += '<span class="tr-ko">' + esc(koTerm) + '</span>';
+      html += '<span class="tr-mean">' + esc(x.m) + '</span>';
+      if (x.et) html += '<small class="tr-et">어원 · ' + esc(x.et) + '</small>';
+      if (x.ex) html += '<small class="tr-ex">임상 · ' + esc(x.ex) + '</small>';
+      if (hideOn) html += '<button type="button" class="tr-hide-again" data-act="terms-row-reveal" data-id="' + esc(x.id) + '" aria-expanded="true">뜻 다시 가리기</button>';
+    }
+    return html;
   }
   function termRowHTML(x, opts) {
     opts = opts || {};
     var srs = opts.srs || readSRS(), ws = opts.ws || termWrongSet();
     var known = termIsKnown(x.id, srs);
     var wrong = !!ws[x.id];
-    var collapsed = !!(ui.termsHideMean && !(ui.termsRevealed && ui.termsRevealed[x.id]));
+    var hideOn = !!ui.termsHideMean;
+    var revealed = !!(ui.termsRevealed && ui.termsRevealed[x.id]);
+    var hidden = hideOn && !revealed;
     var showSub = !!opts.showSub;
-    var row = '<div class="term-row' + (known ? ' known' : '') + (wrong ? ' wrong' : '') + '" data-term-id="' + esc(x.id) + '" data-term-subject="' + esc(x.s) + '">' +
-      '<div class="tr-main">' +
-        '<div class="tr-head"><b class="tr-term">' + esc(x.t) + '</b>' + termSpeakBtnHTML(x) +
-          (showSub ? '<span class="tag term-subj">' + esc(termSubjectLabel(x.s)) + '</span>' : '') + '</div>' +
-        (collapsed
-          ? '<button type="button" class="tr-mean tr-mean-hidden" data-act="terms-row-reveal" data-id="' + esc(x.id) + '">뜻 보기 · 탭해서 확인</button>'
-          : '<span class="tr-mean">' + esc(x.m) + '</span>') +
-        (x.et ? '<small class="tr-et">어원 · ' + esc(x.et) + '</small>' : '') +
-        (x.ex ? '<small class="tr-ex">임상 · ' + esc(x.ex) + '</small>' : '') +
-      '</div>' +
+    var rowAttr = hideOn
+      ? ' data-act="terms-row-reveal" data-id="' + esc(x.id) + '" role="button" tabindex="0" aria-label="' + (hidden ? '뜻 보기' : '뜻 다시 가리기') + '"'
+      : '';
+    var delLabel = hidden ? '카드 삭제' : (x.t + ' 카드 삭제');
+    var row = '<div class="term-row' + (known ? ' known' : '') + (wrong ? ' wrong' : '') + (hidden ? ' hm-hidden' : '') + (hideOn && revealed ? ' hm-revealed' : '') + '" data-term-id="' + esc(x.id) + '" data-term-subject="' + esc(x.s) + '">' +
+      '<div class="tr-main"' + rowAttr + '>' + termRowMainInnerHTML(x, { showSub: showSub }) + '</div>' +
       (wrong ? '<span class="tag warn tr-wrong-badge">오답</span>' : '') +
       (opts.wrongNote
         ? '<button type="button" class="btn sm tr-wrong-rm" data-act="terms-wrong-remove" data-id="' + esc(x.id) + '">오답 해제</button>'
         : '<button type="button" class="btn sm tr-mark' + (known ? ' on' : '') + '" data-act="terms-mark" data-id="' + esc(x.id) + '" data-v="' + (known ? 'unknown' : 'known') + '" aria-pressed="' + (known ? 'true' : 'false') + '">' + (known ? '✓ 외웠어요' : '외웠어요') + '</button>') +
-      (x.custom ? '<button class="icon-btn term-del" data-act="terms-del" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 카드 삭제">×</button>' : '') +
+      (x.custom ? '<button class="icon-btn term-del" data-act="terms-del" data-id="' + esc(x.id) + '" aria-label="' + esc(delLabel) + '">×</button>' : '') +
     '</div>';
     return row;
   }
@@ -2828,7 +2918,7 @@
       var sc = termScope(subject);
       return '<section class="card terms-quiz-intro" id="terms-quiz-intro"><div class="tqi-art" aria-hidden="true">🧠</div>' +
         '<h3>' + esc(termSubjectMeta(subject).name) + ' 4지선다 퀴즈</h3>' +
-        '<p class="small muted">이 과목 단어 ' + sc.length + '개에서 무작위로 <b>10문제</b>를 출제합니다. 뜻 맞추기와 영문(용어) 맞추기가 섞여 나오며, 틀린 단어는 자동으로 <b>오답 노트</b>에 저장돼요.</p>' +
+        '<p class="small muted">이 과목 단어 ' + sc.length + '장 중에서 무작위로 <b>10문제</b>를 출제합니다. <b>영문 용어 → 한글 뜻</b>과 <b>한글 뜻 → 영문 용어</b>가 섞여 나오며, 문제에는 해당 언어만 표시돼요. 틀린 단어는 자동으로 <b>오답 노트</b>에 저장됩니다.</p>' +
         '<button type="button" class="btn primary block" data-act="terms-quiz-start" id="terms-quiz-start">퀴즈 시작 · 10문제</button></section>';
     }
     if (qz.error) {
@@ -2855,13 +2945,13 @@
     var optsHtml = it.opts.map(function (o, oi) {
       var cls = 'quiz-opt';
       if (answered) { if (o.ok) cls += ' correct'; else if (oi === it.pick) cls += ' wrong'; else cls += ' dim'; }
-      return '<button type="button" class="' + cls + '" data-act="terms-quiz-pick" data-i="' + oi + '"' + (answered ? ' disabled' : '') + '><span class="qo-n">' + ['A', 'B', 'C', 'D'][oi] + '</span><span>' + esc(o.t) + '</span></button>';
+      return '<button type="button" class="' + cls + '" data-act="terms-quiz-pick" data-i="' + oi + '"' + (answered ? ' disabled' : '') + '><span class="qo-n">' + ['A', 'B', 'C', 'D'][oi] + '</span><span lang="' + (it.type === 't2m' ? 'ko' : 'en') + '">' + esc(o.t) + '</span></button>';
     }).join('');
     var wrongSoFar = qz.wrongIds.map(function (id) { var c = allTerms().filter(function (x) { return x.id === id; })[0]; return c ? { id: c.id, t: c.t, m: c.m } : null; }).filter(Boolean);
     return '<section class="card terms-quiz-card" id="terms-quiz-card">' +
       '<div class="tqc-hd"><span class="tag key">' + (it.type === 't2m' ? '용어 → 뜻' : '뜻 → 용어') + '</span><span class="small muted">' + (qz.idx + 1) + ' / ' + qz.items.length + '</span></div>' +
       '<div class="tqc-bar"><i style="width:' + Math.round((qz.idx) / qz.items.length * 100) + '%"></i></div>' +
-      '<p class="tqc-prompt term-q" lang="ko">' + esc(it.type === 't2m' ? it.term : it.mean) + '</p>' +
+      '<p class="tqc-prompt term-q" id="terms-quiz-prompt" lang="' + (it.type === 't2m' ? 'en' : 'ko') + '">' + esc(it.prompt) + '</p>' +
       '<div class="quiz-opts">' + optsHtml + '</div>' +
       (answered
         ? '<div class="lab-fb ' + (it.opts[it.pick].ok ? 'ok' : 'bad') + '"><b>' + (it.opts[it.pick].ok ? '정답!' : '오답 — 오답 노트에 저장했어요') + '</b>' + (it.opts[it.pick].ok ? '' : ' 정답은 ' + esc(it.opts[it.ansIdx].t) + '') + '</div>' +
@@ -2873,9 +2963,10 @@
   function termsWrongNoteHTML(subject) {
     var all = termScope(subject), ws = termWrongSet(), srs = readSRS();
     var list = all.filter(function (c) { return !!ws[c.id]; });
+    var eligN = list.filter(termQuizEligible).length;
     var head = '<div class="terms-wrong-head"><div><h3>오답 노트 <span class="small muted">(' + list.length + '개)</span></h3>' +
       '<p class="small muted">퀴즈에서 틀리거나 오답으로 저장된 단어예요. 발음 듣기·오답 해제·오답만 다시 퀴즈로 복습할 수 있어요.</p></div>' +
-      (list.length >= 4 ? '<button type="button" class="btn primary sm" data-act="terms-quiz-wrongstart" id="terms-wrong-quiz">오답만 다시 퀴즈</button>' : '') + '</div>';
+      (eligN >= 4 ? '<button type="button" class="btn primary sm" data-act="terms-quiz-wrongstart" id="terms-wrong-quiz">오답만 다시 퀴즈</button>' : '') + '</div>';
     if (!list.length) {
       return '<div class="terms-wrong-wrap" id="terms-wrong-note">' + head +
         '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
@@ -2986,20 +3077,41 @@
     return html;
   }
   function termQuizShuffle(a) { var r = a.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+  /* v1.2.3 — 퀴즈 보기 4개(정답 1 + 오답 3)를 같은 언어끼리 구성합니다.
+     용어 → 뜻: 영문 용어 문제 + 순수 한글 뜻 보기 / 뜻 → 용어: 순수 한글 뜻 문제 + 순수 영문 용어 보기 */
+  function termQuizOptsFor(c, pool, type) {
+    var correct = type === 't2m' ? termKoMean(c) : termEn(c.t);
+    var seen = {}; seen[correct] = 1;
+    var wrongs = [];
+    var others = termQuizShuffle(pool.filter(function (x) { return x.id !== c.id; }));
+    for (var i = 0; i < others.length && wrongs.length < 3; i++) {
+      var v = type === 't2m' ? termKoMean(others[i]) : termEn(others[i].t);
+      if (!v || seen[v]) continue;
+      seen[v] = 1; wrongs.push(v);
+    }
+    if (wrongs.length < 3) return null;
+    var opts = [{ t: correct, ok: true }].concat(wrongs.map(function (w) { return { t: w, ok: false }; }));
+    return termQuizShuffle(opts);
+  }
   function termQuizStart(subject, wrongOnly) {
-    var pool = termScope(subject);
+    /* v1.2.3 — 순수 영문 용어와 순수 한글 뜻이 모두 있는 카드만 문제·보기 풀로 사용(예외 항목은 안전하게 제외) */
+    var pool = termScope(subject).filter(termQuizEligible);
     if (wrongOnly) { var ws = termWrongSet(); pool = pool.filter(function (c) { return !!ws[c.id]; }); }
     if (pool.length < 4) { ui.termsQuiz = { subject: subject, wrongOnly: !!wrongOnly, error: wrongOnly ? '오답이 4개 이상 모이면 오답 퀴즈를 풀 수 있어요.' : '4지선다 퀴즈를 만들려면 단어가 4개 이상 필요해요.' }; return; }
     var picked = termQuizShuffle(pool).slice(0, Math.min(10, pool.length));
-    var items = picked.map(function (c) {
+    var items = [];
+    picked.forEach(function (c) {
       var type = Math.random() < 0.5 ? 't2m' : 'm2t';
-      var others = termQuizShuffle(pool.filter(function (x) { return x.id !== c.id; }));
-      var wrongs = [], seen = {}; seen[type === 't2m' ? c.m : c.t] = 1;
-      others.forEach(function (o) { if (wrongs.length < 3) { var v = type === 't2m' ? o.m : o.t; if (!seen[v]) { seen[v] = 1; wrongs.push(o); } } });
-      var opts = [{ t: type === 't2m' ? c.m : c.t, ok: true }].concat(wrongs.map(function (w) { return { t: type === 't2m' ? w.m : w.t, ok: false }; }));
-      opts = termQuizShuffle(opts);
-      return { id: c.id, term: c.t, mean: c.m, type: type, opts: opts, ansIdx: opts.findIndex(function (o) { return o.ok; }), pick: null };
+      var opts = termQuizOptsFor(c, pool, type);
+      if (!opts) return;
+      var en = termEn(c.t), mean = termKoMean(c);
+      items.push({
+        id: c.id, term: c.t, mean: mean, en: en, type: type,
+        prompt: type === 't2m' ? en : mean,
+        opts: opts, ansIdx: opts.findIndex(function (o) { return o.ok; }), pick: null
+      });
     });
+    if (items.length < 4) { ui.termsQuiz = { subject: subject, wrongOnly: !!wrongOnly, error: '4지선다 퀴즈를 만들 수 있는 단어가 부족해요.' }; return; }
     ui.termsQuiz = { subject: subject, wrongOnly: !!wrongOnly, items: items, idx: 0, correct: 0, wrongIds: [], done: false };
   }
   /* 검색어·과목·탭·모드가 바뀌면 다시 그리는 영역 (검색 입력칸은 바깥에 두어 포커스 유지) */
@@ -3492,7 +3604,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.2.2 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.2.3 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -8007,15 +8119,22 @@
     }
     if (act === 'terms-row-reveal' && r.view === 'terms') {
       var trid = t.getAttribute('data-id');
+      if (!trid && t.closest) { var trr = t.closest('.term-row'); trid = trr ? trr.getAttribute('data-term-id') : ''; }
+      if (!trid) return;
       if (!ui.termsRevealed) ui.termsRevealed = {};
-      ui.termsRevealed[trid] = true;
+      var trShow = !ui.termsRevealed[trid];
+      if (trShow) ui.termsRevealed[trid] = true; else delete ui.termsRevealed[trid];
       var trc = termById(trid);
-      /* 한 줄의 뜻만 펼치므로 4,109행 전체를 다시 그리지 않고 그 자리에서 교체 */
-      if (trc && t.parentNode) {
-        var tsp = document.createElement('span');
-        tsp.className = 'tr-mean';
-        tsp.textContent = trc.m;
-        t.parentNode.replaceChild(tsp, t);
+      var trRow = t.closest ? t.closest('.term-row') : null;
+      var trMain = trRow ? trRow.querySelector('.tr-main') : null;
+      /* 한 줄만 제자리에서 갱신 — 4,109행 전체를 다시 그리지 않는다.
+         뜻 가리기 ON·미공개 상태에서는 한글을 DOM에도 넣지 않고(완전 가림) 영문 용어만 보여 줍니다. */
+      if (trc && trRow && trMain) {
+        var trHadSub = !!trMain.querySelector('.term-subj');
+        trMain.innerHTML = termRowMainInnerHTML(trc, { showSub: trHadSub });
+        trRow.classList.toggle('hm-hidden', !trShow);
+        trRow.classList.toggle('hm-revealed', trShow);
+        trMain.setAttribute('aria-label', trShow ? '뜻 다시 가리기' : '뜻 보기');
       } else rerender();
       return;
     }
@@ -8325,6 +8444,12 @@
     if (t && t.getAttribute && t.getAttribute('data-act') === 'open') {
       e.preventDefault();
       location.hash = '#/s/' + t.getAttribute('data-id') + '/tasks';
+      return;
+    }
+    /* v1.2.3 — 뜻 가리기 ON 상태의 카드(role=button tr-main)를 키보드로도 펼치기/가리기 */
+    if (t && t.getAttribute && t.getAttribute('data-act') === 'terms-row-reveal' && t.classList && t.classList.contains('tr-main')) {
+      e.preventDefault();
+      if (t.click) t.click();
     }
   });
 
@@ -8449,8 +8574,32 @@
         tab: ui.termsTab || 'list', sort: ui.termsSort || 'default', sortOpen: !!ui.termsSortOpen, hideMean: !!ui.termsHideMean, listFilter: ui.termsListFilter || 'all',
         wrongIds: termWrongIds(), wrongCount: termWrongIds().length, scopeWrong: sc0.filter(function (c) { return !!termWrongSet()[c.id]; }).length,
         masteryPct: termMasteryPct(sc0, srs), lastSpoken: ui.termsLastSpoken || null,
-        quiz: qz && qz.subject === subj ? { idx: qz.idx, total: qz.items ? qz.items.length : 0, done: !!qz.done, correct: qz.correct, wrongIds: qz.wrongIds.slice(), error: qz.error || '' } : null,
+        quiz: qz && qz.subject === subj ? { idx: qz.idx, total: qz.items ? qz.items.length : 0, done: !!qz.done, correct: qz.correct, wrongIds: qz.wrongIds.slice(), error: qz.error || '',
+          wrongOnly: !!qz.wrongOnly,
+          cur: (qz.items && qz.items[qz.idx] && !qz.done) ? { id: qz.items[qz.idx].id, type: qz.items[qz.idx].type, prompt: qz.items[qz.idx].prompt, en: qz.items[qz.idx].en, mean: qz.items[qz.idx].mean, opts: qz.items[qz.idx].opts.map(function (o) { return { t: o.t, ok: !!o.ok }; }), ansIdx: qz.items[qz.idx].ansIdx, pick: qz.items[qz.idx].pick } : null,
+          items: qz.items ? qz.items.map(function (it) { return { id: it.id, type: it.type, prompt: it.prompt, en: it.en, mean: it.mean, term: it.term, opts: it.opts.map(function (o) { return o.t; }), ans: it.opts[it.ansIdx] ? it.opts[it.ansIdx].t : '', pick: it.pick }; }) : [] } : null,
+        quizPool: sc0.filter(termQuizEligible).length,
+        revealedIds: Object.keys(ui.termsRevealed || {}),
         termsV120Added: window.NS_TERMS_V120_ADDED || 0 };
+    },
+    termParts: function (t) { var p = parseTermTitle(t); return { en: p.en, ko: p.ko }; },
+    termAudit: function () {
+      /* 기본 제공 4,109장(내 카드 제외) 전수 감사 */
+      var all = allTerms().filter(function (c) { return !c.custom; });
+      var noEn = [], badEn = [], noKo = [], badKo = [];
+      var bySub = {};
+      all.forEach(function (c) {
+        var p = parseTermTitle(c.t), mean = termKoMean(c);
+        if (!p.en) noEn.push(c.id); else if (!termHasEn(p.en) || termHasKo(p.en)) badEn.push(c.id);
+        if (!mean) noKo.push(c.id); else if (!termHasKo(mean)) badKo.push(c.id);
+      });
+      TERM_SUBJECTS.forEach(function (s) {
+        if (s.id === 'all' || s.id === 'custom') return;
+        var sc = termScope(s.id);
+        bySub[s.id] = { total: sc.length, quizPool: sc.filter(termQuizEligible).length };
+      });
+      var quizPool = all.filter(termQuizEligible);
+      return { total: all.length, noEn: noEn, badEn: badEn, noKo: noKo, badKo: badKo, quizPoolTotal: quizPool.length, bySub: bySub };
     },
     recordInfo: function () {
       var d = recordData();
@@ -8571,7 +8720,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.2.2', route: route, rerender: rerender };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.2.3', route: route, rerender: rerender };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
