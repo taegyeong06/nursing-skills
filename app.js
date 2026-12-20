@@ -3066,6 +3066,7 @@
   }
   function termsInitProgressive() {
     if (termsListObserver) { try { termsListObserver.disconnect(); } catch (e) {} termsListObserver = null; }
+    if (window.__nsTermsScrollPump) { window.removeEventListener('scroll', window.__nsTermsScrollPump); window.__nsTermsScrollPump = null; }
     var st = termsListState; if (!st || !st.hasMore) return;
     var sentinel = document.getElementById('terms-list-sentinel'); if (!sentinel) return;
     if (typeof IntersectionObserver === 'function') {
@@ -3077,6 +3078,20 @@
       termsListObserver.observe(sentinel);
       /* 초기 관찰 시점에 이미 화면 근처라도 콜백이 오지 않는 환경을 위해 한 번 확인 */
       termsPumpMore();
+      /* 스크롤바를 빠르게 끌거나 플릭하면 감시 요소가 화면을 건너뛰어 교차 콜백이 오지 않을 수 있어
+         스크롤 이벤트에서도 한 번 더 확인합니다(디바운스된 요청에 의해 rAF 단위로만 실행). */
+      if (window.__nsTermsScrollPump) { window.removeEventListener('scroll', window.__nsTermsScrollPump); window.__nsTermsScrollPump = null; }
+      if (termsListState && termsListState.hasMore) {
+        var pumpOnScroll = function () {
+          if (!termsListState || !termsListState.hasMore) { window.removeEventListener('scroll', pumpOnScroll); window.__nsTermsScrollPump = null; return; }
+          if (window.__nsTermsPumpBusy) return;
+          window.__nsTermsPumpBusy = true;
+          var run = function () { window.__nsTermsPumpBusy = false; termsPumpMore(); };
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else setTimeout(run, 16);
+        };
+        window.__nsTermsScrollPump = pumpOnScroll;
+        window.addEventListener('scroll', pumpOnScroll, { passive: true });
+      }
     } else {
       var onScroll = function () {
         if (!termsListState || !termsListState.hasMore) { window.removeEventListener('scroll', onScroll); return; }
