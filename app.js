@@ -60,7 +60,7 @@
     if (act.indexOf('timer') === 0 || act === 'mark' || act.indexOf('sup-') === 0 || act === 'aseptic') return '실기 타이머 · 감독관 채점';
     if (act.indexOf('card-') === 0) return '암기 카드 학습';
     if (act.indexOf('sim-') === 0) return '상황 시나리오 실습';
-    /* v1.3.0 — 임상 검사수치(Lab) · Y-site · NANDA */
+    /* v1.3.1 — 임상 검사수치(Lab) · Y-site · NANDA */
     if (act === 'lab-search') return '임상 검사수치 검색';
     if (act === 'lab-copy') return '검사수치 항목 복사';
     if (act === 'lab-abga-run') return 'ABGA 산-염기 판독';
@@ -947,7 +947,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v1.3.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v1.3.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 20일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -3029,8 +3029,65 @@
     if (toast && ui.termsMsg) toast.textContent = ui.termsMsg;
     return true;
   }
+  /* v1.3.1 — 단어 목록이 5,300장을 넘어 모바일에서 한 번에 그리면 버벅이므로
+     첫 묶음만 렌더링하고 목록 끝의 감시 요소(#terms-list-sentinel)가 보이면 IntersectionObserver로
+     다음 묶음을 이어 붙입니다('더 보기' 버튼 없음). 검색·정렬·필터가 바뀌면 첫 묶음부터 다시 그립니다. */
+  var TERMS_PAGE_SIZE = 80;
+  var termsListState = null;      /* { sig, list, rendered, srs, ws, showSub, hasMore } */
+  var termsListObserver = null;
+  function termsRenderMore(n) {
+    var st = termsListState; if (!st || !st.hasMore) return st ? st.rendered : 0;
+    var wrap = document.getElementById('terms-list-wrap'); if (!wrap) return st.rendered;
+    var sentinel = document.getElementById('terms-list-sentinel');
+    var end = Math.min(st.list.length, st.rendered + (n || TERMS_PAGE_SIZE));
+    var html = '';
+    for (var i = st.rendered; i < end; i++) html += termRowHTML(st.list[i], { srs: st.srs, ws: st.ws, showSub: st.showSub });
+    if (sentinel && sentinel.parentNode === wrap) sentinel.insertAdjacentHTML('beforebegin', html);
+    else wrap.insertAdjacentHTML('beforeend', html);
+    st.rendered = end;
+    st.hasMore = st.rendered < st.list.length;
+    if (!st.hasMore && sentinel && sentinel.parentNode) sentinel.parentNode.removeChild(sentinel);
+    return st.rendered;
+  }
+  /* 감시 요소가 여전히 화면 근처에 있으면(빠른 스크롤·큰 화면) 다음 묶음을 이어서 채웁니다.
+     IntersectionObserver는 교차 상태가 바뀔 때만 알려 주므로, 화면을 채운 뒤에도 가까우면 계속 채워야 합니다. */
+  function termsPumpMore() {
+    var st = termsListState; if (!st || !st.hasMore) return;
+    var sentinel = document.getElementById('terms-list-sentinel'); if (!sentinel) return;
+    var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 800;
+    var guard = 0;
+    while (termsListState && termsListState.hasMore && guard < 40) {
+      var r0 = sentinel.getBoundingClientRect();
+      if (r0.top >= vh + 600) break;
+      termsRenderMore(TERMS_PAGE_SIZE);
+      if (!document.getElementById('terms-list-sentinel')) break;
+      guard++;
+    }
+  }
+  function termsInitProgressive() {
+    if (termsListObserver) { try { termsListObserver.disconnect(); } catch (e) {} termsListObserver = null; }
+    var st = termsListState; if (!st || !st.hasMore) return;
+    var sentinel = document.getElementById('terms-list-sentinel'); if (!sentinel) return;
+    if (typeof IntersectionObserver === 'function') {
+      termsListObserver = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) { termsPumpMore(); break; }
+        }
+      }, { root: null, rootMargin: '600px 0px', threshold: 0 });
+      termsListObserver.observe(sentinel);
+      /* 초기 관찰 시점에 이미 화면 근처라도 콜백이 오지 않는 환경을 위해 한 번 확인 */
+      termsPumpMore();
+    } else {
+      var onScroll = function () {
+        if (!termsListState || !termsListState.hasMore) { window.removeEventListener('scroll', onScroll); return; }
+        termsPumpMore();
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      termsPumpMore();
+    }
+  }
   /* v1.2.1 — '전체'도 개별 과목과 같은 상세 뷰(단어 목록 · 퀴즈 · 오답 노트)로 바로 열고,
-     단어는 더 보기 없이 한 번에 전부 렌더링합니다(4,109장 = 단일 innerHTML + content-visibility). */
+     단어는 v1.3.1부터 첫 묶음 + IntersectionObserver 점진 렌더링으로 표시합니다. */
   function termsSubjectViewHTML(subject) {
     var all = allTerms(), srs = readSRS();
     var q = ui.termsQ || '', customN = all.filter(function (c) { return c.custom; }).length;
@@ -3042,6 +3099,8 @@
     var tab = ui.termsTab || 'list';
     if (isGuest() && tab !== 'list') tab = 'list'; /* v1.2.2 — 비로그인 둘러보기는 단어 목록만 */
     var qtrim = String(q).trim();
+    termsListState = null;
+    if (termsListObserver) { try { termsListObserver.disconnect(); } catch (e) {} termsListObserver = null; }
     var html = '';
     html += (ui.termsMsg ? '<div class="lab-toast info" role="status" style="margin-top:10px">' + esc(ui.termsMsg) + '</div>' : '');
     if (qtrim) {
@@ -3078,18 +3137,30 @@
           '<span class="terms-count small muted" id="terms-count">' + Number(sorted.length).toLocaleString('en-US') + '장</span>' +
         '</div>' +
         '<div class="terms-chips terms-list-chips" role="group" aria-label="단어 목록 필터">' + filterChips + '</div>' +
-        (sorted.length
-          ? '<div class="term-list" id="terms-list-wrap">' + sorted.map(function (c) { return termRowHTML(c, { srs: srs, ws: ws, showSub: isAll }); }).join('') + '</div>' +
-            '<div class="terms-top-wrap"><button type="button" class="btn sm terms-top-btn" data-act="terms-top" id="terms-top">↑ 맨 위로</button></div>'
-          : '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
-            (qtrim
-              ? '<h3>검색 결과가 없어요</h3><p class="small muted" style="margin-top:4px">“' + esc(qtrim) + '”에 맞는 용어가 없어요. 다른 검색어를 입력해 보세요.</p><button type="button" class="btn sm" data-act="terms-clearq" id="terms-clearq2">검색어 지우기</button>'
-              : '<h3>표시할 단어가 없어요</h3><p class="small muted" style="margin-top:4px">검색어나 필터를 바꿔 보세요.</p>') +
-            '</div>') +
+        (function () {
+          if (!sorted.length) {
+            return '<div class="card term-done" id="term-done"><img class="done-art" src="assets/study.webp" alt="" width="640" height="360">' +
+              (qtrim
+                ? '<h3>검색 결과가 없어요</h3><p class="small muted" style="margin-top:4px">“' + esc(qtrim) + '”에 맞는 용어가 없어요. 다른 검색어를 입력해 보세요.</p><button type="button" class="btn sm" data-act="terms-clearq" id="terms-clearq2">검색어 지우기</button>'
+                : '<h3>표시할 단어가 없어요</h3><p class="small muted" style="margin-top:4px">검색어나 필터를 바꿔 보세요.</p>') +
+              '</div>';
+          }
+          var firstN = Math.min(sorted.length, TERMS_PAGE_SIZE);
+          var firstHtml = '';
+          for (var fi = 0; fi < firstN; fi++) firstHtml += termRowHTML(sorted[fi], { srs: srs, ws: ws, showSub: isAll });
+          termsListState = {
+            sig: [subject, String(q), ui.termsSort || 'default', ui.termsListFilter || 'all', isAll ? '1' : '0'].join('|'),
+            list: sorted, rendered: firstN, srs: srs, ws: ws, showSub: isAll, hasMore: sorted.length > firstN
+          };
+          return '<div class="term-list" id="terms-list-wrap">' + firstHtml +
+            (sorted.length > firstN ? '<div id="terms-list-sentinel" class="terms-list-sentinel" aria-hidden="true" style="height:1px"></div>' : '') + '</div>' +
+            '<div class="terms-top-wrap"><button type="button" class="btn sm terms-top-btn" data-act="terms-top" id="terms-top">↑ 맨 위로</button></div>';
+        })() +
       '</section>';
       html += termsSortModalHTML();
     }
     html += termsAddCardHTML(customN);
+    if (tab === 'list' && termsListState && termsListState.hasMore) setTimeout(termsInitProgressive, 0);
     return html;
   }
   function termQuizShuffle(a) { var r = a.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
@@ -3620,7 +3691,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.3.0 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v1.3.1 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -8589,6 +8660,9 @@
       var qz = ui.termsQuiz;
       return { total: all.length, custom: all.filter(function (c) { return c.custom; }).length, due: all.filter(function (c) { return isTermDue(c.id); }).length, learned: Object.keys(srs).length, reveal: !!ui.termsReveal, filter: ui.termsFilter, mode: mode, subject: subj, q: tq0, scope: sc0.filter(function (c) { return termMatches(c, tq0); }).length, scopeTotal: sc0.length, dueScope: sc0.filter(function (c) { return isTermDue(c.id); }).length, queue: termQueue(subj, mode, tq0).length, counts: tcounts, subjects: TERM_SUBJECTS.map(function (x) { return { id: x.id, name: x.name, count: tcounts[x.id] || 0 } }), listAll: true, listLimit: 0, listOpen: false, srs: srs,
         domRows: (function () { var w = document.getElementById('terms-list-wrap'); return w ? w.querySelectorAll('.term-row').length : 0; })(),
+        progressive: true, pageSize: TERMS_PAGE_SIZE,
+        listRendered: termsListState ? termsListState.rendered : 0, listTotal: termsListState ? termsListState.list.length : 0,
+        listHasMore: !!(termsListState && termsListState.hasMore), listObserver: !!termsListObserver,
         speech: { unlocked: !!termSpeech.unlocked, synth: !!(window.speechSynthesis && window.SpeechSynthesisUtterance), voices: termSpeech.voices.length },
         tab: ui.termsTab || 'list', sort: ui.termsSort || 'default', sortOpen: !!ui.termsSortOpen, hideMean: !!ui.termsHideMean, listFilter: ui.termsListFilter || 'all',
         wrongIds: termWrongIds(), wrongCount: termWrongIds().length, scopeWrong: sc0.filter(function (c) { return !!termWrongSet()[c.id]; }).length,
@@ -8602,6 +8676,8 @@
         termsV120Added: window.NS_TERMS_V120_ADDED || 0 };
     },
     termParts: function (t) { var p = parseTermTitle(t); return { en: p.en, ko: p.ko }; },
+    termsListMore: function (n) { return termsRenderMore(n || TERMS_PAGE_SIZE); },
+    termsListMoreAll: function () { var guard = 0; while (termsListState && termsListState.hasMore && guard < 600) { termsRenderMore(500); guard++; } return termsListState ? termsListState.rendered : 0; },
     termAudit: function () {
       /* 기본 제공 4,109장(내 카드 제외) 전수 감사 */
       var all = allTerms().filter(function (c) { return !c.custom; });
@@ -8740,7 +8816,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.3.0', route: route, rerender: rerender };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '1.3.1', route: route, rerender: rerender };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

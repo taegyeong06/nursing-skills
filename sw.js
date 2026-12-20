@@ -7,7 +7,7 @@
    ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요. */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v1.3.0-2026-12-20-lab-ysite-shift-nanda';
+var SW_VERSION = 'rnloom-pwa-v1.3.1-2026-12-20-terms-5900-progressive';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;
@@ -17,7 +17,7 @@ var SCOPE = new URL('./', self.location.href);
 var APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './styles.css',
   './data-1.js', './data-2.js', './data-3.js', './data-4.js',
-  './scripts-data.js', './terms-data.js', './terms-v120-1.js', './terms-v120-2.js', './terms-v120-3.js', './terms-v120-4.js', './terms-v120-data.js', './lab-data.js', './gfx-data.js',
+  './scripts-data.js', './terms-data.js', './terms-v120-1.js', './terms-v120-2.js', './terms-v120-3.js', './terms-v120-4.js', './terms-v120-data.js', './terms-v131-1.js', './terms-v131-2.js', './terms-v131-3.js', './terms-v131-4.js', './terms-v131-5.js', './terms-v131-6.js', './terms-v131-7.js', './terms-v131-8.js', './terms-v131-9.js', './terms-v131-data.js', './lab-data.js', './gfx-data.js',
   './extra-skills-data.js', './extra-skills-plus.js',
   './clinical-deep-1.js', './clinical-deep-2.js', './clinical-deep-3.js',
   './osce-data.js', './osce-extra-data.js', './osce-scenario-data.js', './osce-v120-pool-1.js', './osce-v120-pool-2.js', './osce-v120-pool-3.js', './osce-v120-data.js', './lpn-data.js', './rn-data.js',
