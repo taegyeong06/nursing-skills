@@ -265,7 +265,7 @@
     if (S.phase === 'prep') return [0.55, 0.5];
     var st = curStep(); if (!st) return [0.5, 0.5];
     if (st.type === 'angle') return ANGLE_UV[st.mode] || [0.55, 0.30];
-    if (st.type === 'hold' && st.variant === 'cpr') return [0.5, 0.46];
+    if (st.type === 'hold' && st.variant === 'cpr') return (D25.anchorUV && D25.anchorUV.cpr_hands) || [0.39, 0.60];
     if (st.type === 'slider' && st.variant === 'bed') return [0.5, 0.58];
     if (st.type === 'vitals_thermo') return S.id === 28 ? ((D25.anchorUV && D25.anchorUV.newborn) || [0.42, 0.50]) : ((D25.anchorUV && D25.anchorUV.thermo_axilla) || [0.52, 0.42]);
     if (st.type === 'gauge_bp') return D25.bpDial || [0.425, 0.36];
