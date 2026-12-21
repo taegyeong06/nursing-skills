@@ -43,6 +43,7 @@
   function guestFeatureLabel(act, t) {
     if (!act) return '';
     if (act.indexOf('v2-') === 0) return '홈 퀵 도구';
+    if (act.indexOf('video-') === 0) return '술기 2분 영상';
     if (act.indexOf('osce') === 0) return 'OSCE 실전 모의시험';
     if (act.indexOf('terms') === 0) {
       if (act === 'terms-tab') return (t.getAttribute('data-t') === 'wrong') ? '단어장 오답 노트' : '단어장 4지선다 퀴즈';
@@ -948,7 +949,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.0.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.0.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -964,6 +965,7 @@
       r = { view: 'home' };
     }
     var guest = isGuest();
+    if (videoModal && guest) closeVideoModal(); /* v2.0.1 — 로그아웃 등으로 게스트가 되면 열린 영상 팝업 닫기 */
     /* v1.2.2 — #/profile 직접 진입(게스트)은 로그인 화면으로, 로그인 상태의 #/login은 홈으로 */
     if (guest && r.view === 'profile') {
       try { history.replaceState(null, '', '#/login'); } catch (eP) { location.hash = '#/login'; }
@@ -1805,6 +1807,7 @@
         '<nav class="modes" aria-label="학습 모드">' + modes.map(function (m) {
           return '<a href="#/s/' + sk.id + '/' + m[0] + '" class="' + (r.mode === m[0] ? 'on' : '') + '"' + (r.mode === m[0] ? ' aria-current="page"' : '') + '>' + m[1] + '</a>';
         }).join('') + '</nav>' +
+        (skillVideoInfo(sk.id) ? '<div class="skill-video-bar"><button type="button" class="skill-video-btn" id="skill-video-btn"' + videoBtnAttrs(skillVideoInfo(sk.id)) + ' aria-label="' + esc(sk.name) + ' 2분 핵심 영상 보기"><span class="svb-play" aria-hidden="true">▶</span><span class="svb-tx"><b>🎬 2분 핵심 영상 보기</b><small>' + esc(sk.name) + ' · OSCE 핵심 술기 흐름</small></span></button></div>' : '') +
         '<div class="skill-body">' + body + '</div>' +
       '</div>';
   }
@@ -4115,7 +4118,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.0.0 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.0.1 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -5230,6 +5233,87 @@
     if (act === 'rn-wrong-redo-all') { rnStartPractice('all', 'wrong'); rerender(); window.scrollTo(0, 0); return; }
   }
 
+  /* ───────── v2.0.1 — OSCE·술기 2분 핵심 영상 (공통 가이드 1편 + 핵심기본간호술 1~20번) ─────────
+     · assets/videos/*.mp4 는 720×1280 스트리밍용(각 20MB 이하 · faststart). 서비스 워커 프리캐시에서 제외하고
+       <video controls playsinline preload="metadata"> 온디맨드 재생만 사용합니다.
+     · 확장 임상 술기 10종(21~30번)은 아직 영상이 없으므로 버튼을 만들지 않습니다(빈 버튼·404 금지). */
+  var VIDEO_DIR = 'assets/videos/';
+  var VIDEO_GUIDE_FILE = 'osce_guide_shorts_2m.mp4';
+  var SKILL_VIDEO_FILES = {
+    1: 'osce_01_vital_signs.mp4', 2: 'osce_02_oral_medication.mp4', 3: 'osce_03_im_injection.mp4',
+    4: 'osce_04_sc_injection.mp4', 5: 'osce_05_id_injection.mp4', 6: 'osce_06_iv_infusion.mp4',
+    7: 'osce_07_blood_transfusion.mp4', 8: 'osce_08_ng_feeding.mp4', 9: 'osce_09_straight_cath.mp4',
+    10: 'osce_10_indwelling_cath.mp4', 11: 'osce_11_enema.mp4', 12: 'osce_12_preop_care.mp4',
+    13: 'osce_13_postop_care.mp4', 14: 'osce_14_admission_care.mp4', 15: 'osce_15_ppe_waste.mp4',
+    16: 'osce_16_spo2_ekg.mp4', 17: 'osce_17_nasal_cannula.mp4', 18: 'osce_18_et_suction.mp4',
+    19: 'osce_19_trach_care.mp4', 20: 'osce_20_bls_aed.mp4'
+  };
+  function skillVideoInfo(id) {
+    var f = SKILL_VIDEO_FILES[id], sk = BY_ID[id];
+    if (!f || !sk) return null;
+    return {
+      kind: 'skill', id: id, num: pad2(id), file: VIDEO_DIR + f, title: sk.name,
+      kicker: '🎬 핵심기본간호술 ' + pad2(id) + '번 · 2분 핵심 영상'
+    };
+  }
+  function guideVideoInfo() {
+    return { kind: 'guide', file: VIDEO_DIR + VIDEO_GUIDE_FILE, title: 'OSCE 2분 핵심 가이드', kicker: '🎬 OSCE 실전 모의시험 · 공통 가이드' };
+  }
+  function videoGuestLabel(info) { return info && info.kind === 'guide' ? 'OSCE 2분 핵심 가이드 영상' : '술기 2분 영상'; }
+  function videoBtnAttrs(info) {
+    return ' data-act="video-open" data-vkind="' + info.kind + '"' + (info.kind === 'skill' ? ' data-vid="' + info.id + '"' : '') +
+      (isGuest() ? ' data-guest-lock="' + esc(videoGuestLabel(info)) + '"' : '');
+  }
+  function videoInfoFromBtn(t) {
+    var kind = t.getAttribute('data-vkind') || '';
+    if (kind === 'guide') return guideVideoInfo();
+    if (kind === 'skill') return skillVideoInfo(+t.getAttribute('data-vid'));
+    return null;
+  }
+  var videoModal = null;      /* 열려 있는 영상 팝업 정보 { kind, id, file, title, kicker } */
+  var videoLastFocus = null;  /* 닫을 때 초점을 돌려줄 버튼 */
+  function videoModalHTML(info) {
+    return '<div class="sv-wrap" id="skill-video-modal" data-act="video-backdrop">' +
+      '<div class="sv-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-title" aria-describedby="sv-sub">' +
+        '<div class="sv-head">' +
+          '<div class="sv-head-t"><span class="sv-kicker" id="sv-sub">' + esc(info.kicker) + '</span><b class="sv-title" id="sv-title">' + esc(info.title) + '</b></div>' +
+          '<button type="button" class="sv-close" id="sv-close" data-act="video-close" aria-label="영상 닫기">✕</button>' +
+        '</div>' +
+        '<div class="sv-stage">' +
+          '<video id="skill-video-el" class="sv-video" src="' + esc(info.file) + '" controls playsinline webkit-playsinline preload="metadata" aria-label="' + esc(info.title) + ' 2분 영상"></video>' +
+        '</div>' +
+        '<p class="sv-foot">닫으면 재생이 바로 멈춰요 · 언제든 다시 볼 수 있어요</p>' +
+      '</div>' +
+    '</div>';
+  }
+  /* 닫을 때 반드시 일시정지 + 소스 해제(닫힌 뒤 소리가 남지 않게) */
+  function stopSkillVideo() {
+    var el = document.getElementById('skill-video-el');
+    if (!el) return;
+    try { el.pause(); } catch (e) {}
+    try { el.removeAttribute('src'); el.load(); } catch (e2) {}
+  }
+  function closeVideoModal() {
+    stopSkillVideo();
+    var m = document.getElementById('skill-video-modal');
+    if (m && m.parentNode) m.parentNode.removeChild(m);
+    videoModal = null;
+    try { document.documentElement.classList.remove('sv-open'); } catch (e) {}
+    if (videoLastFocus && videoLastFocus.focus) { try { videoLastFocus.focus({ preventScroll: true }); } catch (e2) {} }
+    videoLastFocus = null;
+  }
+  function openVideoModal(info) {
+    if (!info) return;
+    if (isGuest()) { guestLock(videoGuestLabel(info)); return; }
+    if (videoModal) closeVideoModal();
+    videoLastFocus = (document.activeElement && document.activeElement.focus) ? document.activeElement : null;
+    videoModal = info;
+    document.body.insertAdjacentHTML('beforeend', videoModalHTML(info));
+    try { document.documentElement.classList.add('sv-open'); } catch (e) {}
+    var btn = document.getElementById('sv-close');
+    if (btn && btn.focus) { try { btn.focus({ preventScroll: true }); } catch (e2) {} }
+  }
+
   /* ───────── ④-b 랜덤 OSCE 실전 모의시험 (ns.osce) ───────── */
   function osceActive() { return !!(osce && osce.case); }
   function osceLabCase(id) { return (osce && osce.case && osce.stage === 'sim' && osce.case.skill === id) ? osce.case : null; }
@@ -5461,11 +5545,16 @@
       var rec = has && saved.bySkill ? saved.bySkill[sk.id] : null;
       var cases = OS ? OS.countForSkill(sk.id) : 0;
       var scnN = (OS && OS.scenarioCountForSkill) ? OS.scenarioCountForSkill(sk.id) : 0;
-      return '<button class="osce-skill-card" data-act="osce-start-skill" data-id="' + sk.id + '" aria-label="' + esc(sk.name) + ' 랜덤 모의시험 시작">' +
+      var card = '<button class="osce-skill-card" data-act="osce-start-skill" data-id="' + sk.id + '" aria-label="' + esc(sk.name) + ' 랜덤 모의시험 시작">' +
         '<span class="osc-num">' + pad2(sk.id) + '</span>' +
         '<span class="osc-body"><span class="osc-name">' + esc(sk.name) + '</span>' +
         '<span class="osc-meta">' + (rec ? 'OSCE 최고 ' + rec.best + '점 · ' + rec.runs + '회 · 시나리오 ' + scnN + '종' : '랜덤 케이스 ' + cases + '개 · 시나리오 ' + scnN + '종') + '</span></span>' +
         '<span class="osc-go" aria-hidden="true">→</span></button>';
+      /* v2.0.1 — 핵심기본간호술 1~20번 카드 옆에만 🎬 영상 보기 버튼(21~30번 확장 술기는 영상 없음 → 미노출) */
+      var vi = skillVideoInfo(sk.id);
+      return '<div class="osce-skill-item' + (vi ? ' has-video' : '') + '" data-skill="' + sk.id + '">' + card +
+        (vi ? '<button type="button" class="osce-video-btn" id="osce-video-' + sk.id + '"' + videoBtnAttrs(vi) + ' aria-label="' + esc(sk.name) + ' 2분 영상 보기"><span class="ovb-ic" aria-hidden="true">🎬</span><span class="ovb-tx">영상 보기</span></button>' : '') +
+        '</div>';
     }).join('');
     return '<div class="focus-shell osce-shell"><div class="page osce-page osce-pick-page">' +
       osceTopbarHTML('실전 모의시험', '', '<a class="osce-home-link" href="#/">홈</a>', 'osce-home') +
@@ -5474,7 +5563,10 @@
         '<div class="osce-pick-copy"><span class="osce-kicker">랜덤 임상 시나리오 · 스토리형 OSCE</span>' +
           '<h2>술기를 고르면<br>인계부터 보고까지<br>이야기가 매번 달라져요</h2>' +
           '<p>인계 → 물품 준비 → 환자 사정·확인 설명 → 맞춤 처치 → 시술 중 반응·랜덤 돌발 대처 → SBAR 보고·간호기록까지 하나의 임상 스토리로 이어집니다. 술기마다 4가지 시나리오 × 환자 상태(알레르기·연령·바이탈·복용약) 맞춤 물품·처치 × 랜덤 돌발 이벤트가 매번 다르게 배정됩니다.</p></div>' +
-        '<button class="btn primary osce-random-btn" data-act="osce-random"><span aria-hidden="true">🎲</span> 랜덤 1종 뽑기</button>' +
+        '<div class="osce-pick-actions">' +
+          '<button type="button" class="osce-guide-video-btn" id="osce-guide-video"' + videoBtnAttrs(guideVideoInfo()) + ' aria-label="OSCE 2분 핵심 가이드 영상 보기"><span aria-hidden="true">🎬</span> OSCE 2분 핵심 가이드</button>' +
+          '<button class="btn primary osce-random-btn" data-act="osce-random"><span aria-hidden="true">🎲</span> 랜덤 1종 뽑기</button>' +
+        '</div>' +
       '</section>' +
       '<div class="osce-pick-head"><h3>시험 볼 술기 선택</h3><span class="small muted">' + (OS && OS.skills ? OS.skills.length : 20) + '종 · 케이스 ' + (OS ? OS.count : 0) + '개 · 시나리오 ' + (OS && OS.scenarioCount ? OS.scenarioCount : 0) + '종 · 돌발 이벤트 ' + (OS && OS.eventCount ? OS.eventCount : 0) + '종 · 환자 조건 ' + (OS && OS.modCount ? OS.modCount : 0) + '종</span></div>' +
       '<div class="osce-skill-grid">' + tiles + '</div>' +
@@ -5691,6 +5783,7 @@
           : '<div class="osce-case-pill"><span>랜덤 케이스</span><b>' + esc(c.label) + '</b></div>') +
       '</section>' +
       handoffHtml +
+      (skillVideoInfo(c.skill) ? '<button type="button" class="osce-brief-video-btn" id="osce-brief-video"' + videoBtnAttrs(skillVideoInfo(c.skill)) + ' aria-label="' + esc(sk ? sk.name : '') + ' 2분 영상 보기"><span class="obv-title"><span aria-hidden="true">🎬</span> 이 술기 2분 핵심 영상 보기</span><span class="obv-sub">실습 시작 전에 핵심 술기 흐름을 빠르게 확인해요</span></button>' : '') +
       '<div class="osce-stage">' +
         '<section class="osce-room-card" aria-label="병실 그래픽"><div class="osce-card-label"><span>병실 상황</span><span class="live-dot">● LIVE</span></div>' + osceRoomSVG(c) + '<div class="osce-room-caption">' + esc(c.story) + '</div></section>' +
         '<section class="osce-monitor-card" aria-label="생체징후 모니터">' + vitalMonitorHTML(c) + '</section>' +
@@ -7669,6 +7762,10 @@
       if (location.hash === '#/login') render(); else location.hash = '#/login';
       return;
     }
+    /* v2.0.1 — 술기 2분 영상 재생 팝업: 열기 · 닫기(✕·배경 클릭) */
+    if (act === 'video-open') { var vinfo = videoInfoFromBtn(t); if (vinfo) openVideoModal(vinfo); return; }
+    if (act === 'video-close') { closeVideoModal(); return; }
+    if (act === 'video-backdrop') { if (e.target === t) closeVideoModal(); return; }
 
     /* ── v1.0.0 ⚙ 설정 팝오버(드롭다운) ── */
     if (act === 'settings-open') {
@@ -8965,6 +9062,7 @@
   window.addEventListener('resize', function () { if (ui.settingsOpen) positionSettingsPop(); });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && videoModal) { e.preventDefault(); closeVideoModal(); return; }
     if (e.key === 'Escape' && AUTH && AUTH.ui && AUTH.ui.guestLock) { e.preventDefault(); if (AUTH.closeGuestLock) AUTH.closeGuestLock(); return; }
     if (e.key === 'Escape' && ui.settingsOpen) { e.preventDefault(); ui.settingsOpen = false; ui.settingsAnchor = null; rerender(); return; }
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -8998,6 +9096,7 @@
   });
 
   window.addEventListener('hashchange', function () {
+    if (videoModal) closeVideoModal(); /* v2.0.1 — 화면 이동 시 열린 영상 팝업은 일시정지 후 닫기 */
     if (AUTH && AUTH.ui && AUTH.ui.guestLock) AUTH.ui.guestLock = null; /* v1.2.2 — 화면 이동 시 잠금 안내 닫기 */
     ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {}
     var newHash = location.hash || '#/';
@@ -9254,7 +9353,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.0.0', route: route, rerender: rerender };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.0.1', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

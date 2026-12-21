@@ -4,10 +4,12 @@
    - 이미지·음성(logo, webp, mp3): 캐시 우선(런타임 캐시)
    - API·인증(Supabase 등 외부 origin, /api/, /auth): 절대 캐시하지 않고 네트워크로만 통과
    - 새 버전 설치 시 skipWaiting() + clients.claim()으로 구버전 코드 고착 방지
-   ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요. */
+   ※ 앱 파일을 수정해 배포할 때는 아래 SW_VERSION을 올려 주세요.
+   ※ v2.0.1: 술기 2분 영상 21편(용량 약 190MB)은 용량이 커서 APP_SHELL 프리캐시에 넣지 않고
+     <video preload="metadata"> 온디맨드 스트리밍으로 재생합니다(모바일 SW 설치 실패·용량 초과 방지). */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v2.0.0-2026-12-21-clinical-dashboard';
+var SW_VERSION = 'rnloom-pwa-v2.0.1-2026-12-21-skill-videos';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;
