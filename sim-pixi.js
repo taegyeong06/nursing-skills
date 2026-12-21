@@ -167,7 +167,8 @@
           var gtt = vol * df / (hrs * 60); var r = Math.max(1, Math.round(gtt));
           st.min = 0; st.max = Math.max(40, Math.ceil(gtt * 1.8 / 5) * 5); st.step = 1; st.target = [Math.max(1, r - 1), r + 1]; st.unit = 'gtt/min';
           var fluidName = (boot.med && boot.med.fluid && boot.med.fluid.name) || '수액';
-          fluidName = String(fluidName).replace(/\s*수액백$/, '');
+          fluidName = String(fluidName).replace(/\s*수액백$/, '').replace(/\s*\d[\d,]*\s*mL\s*$/, '').trim();
+          if (!fluidName) fluidName = '수액';
           st.q = fluidName + ' ' + vol + 'mL를 ' + hrs + '시간 동안 ' + df + 'gtt/mL 수액세트로 정맥주입할 때 분당 점적속도(gtt/min)를 맞추세요.';
           st.fb = '(' + vol + ' mL × ' + df + ' gtt/mL) ÷ (' + hrs + '시간 × 60분) ≈ ' + gtt.toFixed(1) + ' → ' + r + ' gtt/min입니다. 처방 용량·시간·점적계수로 계산해 롤러 클램프를 조절합니다.';
         }

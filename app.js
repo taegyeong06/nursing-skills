@@ -9423,7 +9423,9 @@
       /* osceFinish()가 읽는 lab 상태 형태로 채워 성적표를 산출한 뒤 성적표 화면으로 전환 */
       lab = { id: payload.id, errors: payload.errors || [], orderErrors: payload.orderErrors || [], hygCount: payload.hygCount || 0, hygCount_: 0, score: payload.score,
         steps: payload.steps || [], picks: payload.picks || {}, checklist: payload.checklist || [], log: payload.log || [], phase: 'done', done: true, total: (payload.steps || []).length,
-        stepIdx: Math.max(0, (payload.steps || []).length - 1), startAt: payload.startAt, osce: true };
+        stepIdx: Math.max(0, (payload.steps || []).length - 1), startAt: payload.startAt, osce: true,
+        /* v2.5.2 — 성적표 전환 뒤에도 NS_DEBUG.labInfo()가 오류 없이 읽히도록 최소 필드 유지 */
+        tray: {}, wrong: {}, items: [], rxText: '', rxChecked: true, graded: false };
       osceFinish();
       render();
       window.scrollTo(0, 0);
