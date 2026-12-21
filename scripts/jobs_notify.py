@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Rnloom v2.1.0 — 수집된 병원 공고를 사이트 알림 피드 + Brevo 이메일 알림으로 전달하는 워크플로 스크립트
+"""Rnloom v2.1.1 — 수집된 병원 공고를 사이트 알림 피드 + Brevo 이메일 알림으로 전달하는 워크플로 스크립트
 
 GitHub Actions(.github/workflows/jobs-cron.yml)에서 수집 직후 실행:
     python3 scripts/jobs_notify.py --data jobs-data.json --run tmp_jobs_run.json --endpoint https://rnloom.pages.dev/api/jobs-notify

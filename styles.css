@@ -5525,6 +5525,9 @@ html[data-theme="dark"] .jobs-cats .job-chip.on { color: #0B0F17; }
 .jc-apply { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px; border-radius: 12px; background: var(--brand-navy); color: #fff; font-size: 13.5px; font-weight: 800; text-decoration: none; white-space: nowrap; flex: 0 0 auto; }
 html[data-theme="dark"] .jc-apply { background: var(--accent); color: #0B0F17; }
 .jc-apply:active { opacity: .85; }
+/* v2.1.1 — 게스트는 지원하기·공고 제목이 <button>으로 렌더(로그인 잠금). 앵커와 동일한 모양 유지 */
+button.jc-title { width: 100%; margin: 0; padding: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; appearance: none; -webkit-appearance: none; }
+button.jc-apply { border: 0; font-family: inherit; cursor: pointer; appearance: none; -webkit-appearance: none; }
 
 .jobs-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 30px 16px; text-align: center; color: var(--text-muted); font-size: 13px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 18px; line-height: 1.55; }
 .jobs-empty b { color: var(--text); font-size: 15px; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Rnloom v2.1.0 — 공공기관(알리오) 공식 병원 간호직 채용공고 자동 수집기
+"""Rnloom v2.1.1 — 공공기관(알리오) 공식 병원 간호직 채용공고 자동 수집기
 
 출처: 재정경제부 알리오 공공기관 채용정보시스템 (https://job.alio.go.kr) 공개 목록/상세.
       로그인·API 키 없이 공개 페이지를 서버에서 조회합니다. 사설 구인사이트는 사용하지 않습니다.
@@ -517,7 +517,7 @@ def main():
     new_items = [it for it in items if it['id'] in set(new_ids)]
 
     data = {
-        'version': '2.1.0',
+        'version': '2.1.1',
         'source': SOURCE_ID,
         'sourceName': SOURCE_NAME,
         'sourceOrg': SOURCE_ORG,
