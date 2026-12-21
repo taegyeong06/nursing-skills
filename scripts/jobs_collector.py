@@ -378,6 +378,36 @@ def build_item(row, det, today):
     return item
 
 
+def build_item_fallback(row, today):
+    """상세 페이지를 일시적으로 못 받았을 때 목록 정보만으로 최소 항목 구성(정상 공고 누락 방지)."""
+    title = row.get('title') or ''
+    org = row.get('org') or ''
+    if not title:
+        return None
+    meta = {'근무지': row.get('location', ''), '고용형태': row.get('employment', ''), '채용기간': '', '등록일': row.get('posted', ''), '채용구분': ''}
+    cls = classify(title, meta, [], '')
+    if not cls:
+        return None
+    end_d = parse_ymd(row.get('deadlineText'))
+    if not end_d or end_d < today:
+        return None
+    regions = norm_regions(row.get('location', ''))
+    alio_url = VIEW_URL + str(row['idx'])
+    posted = parse_ymd(row.get('posted', ''))
+    return {
+        'id': SOURCE_ID + '-' + str(row['idx']),
+        'source': SOURCE_ID, 'sourceName': SOURCE_NAME,
+        'title': title, 'hospital': build_hospital(org, title), 'org': org,
+        'regions': regions, 'location': row.get('location', ''),
+        'employment': row.get('employment', ''), 'career': '',
+        'category': cls['category'], 'tags': cls['tags'],
+        'deadline': end_d.isoformat(), 'startDate': '',
+        'postedAt': posted.isoformat() if posted else '',
+        'period': row.get('deadlineText', ''), 'people': '',
+        'fields': [title], 'url': alio_url, 'applyUrl': alio_url, 'applySource': 'alio',
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='jobs-data.json')
@@ -410,15 +440,23 @@ def main():
 
     items = []
     for i, r in enumerate(cand, 1):
+        det = None
         try:
             det = parse_detail(r['idx'])
-            it = build_item(r, det, today)
+        except Exception as e1:
+            time.sleep(0.8)
+            try:
+                det = parse_detail(r['idx'])
+            except Exception as e2:
+                log('  detail error (retry failed, list fallback)', r['idx'], str(e2)[:100])
+        try:
+            it = build_item(r, det, today) if det else build_item_fallback(r, today)
             if it:
                 items.append(it)
             if args.debug:
                 log('  ', 'KEEP' if it else 'skip', r['idx'], r['org'], '|', r['title'][:60])
         except Exception as e:
-            log('  detail error', r['idx'], str(e)[:120])
+            log('  build error', r['idx'], str(e)[:120])
         time.sleep(0.12)
 
     # 중복 제거 + 정렬(마감 임박 순)
