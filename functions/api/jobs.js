@@ -1,4 +1,4 @@
-/* Rnloom v2.3.0 — 지역별 병원 채용공고 API (Cloudflare Pages Function: GET /api/jobs)
+/* Rnloom v2.4.0 — 지역별 병원 채용공고 API (Cloudflare Pages Function: GET /api/jobs)
    - GitHub Actions 수집 워커(scripts/jobs_collector.py)가 2시간마다 갱신하는 jobs-data.json 스냅샷을
      같은 배포(정적 자산)에서 읽어 필터링해 돌려줍니다.
    - 쿼리: ?region=seoul|all · ?category=rn_new|rn_exp|lpn · ?q=검색어 · ?active=1(마감일 오늘 이후만)
@@ -59,7 +59,7 @@ export async function onRequestGet(context) {
   }
   return json({
     ok: true,
-    version: data.version || '2.3.0',
+    version: data.version || '2.4.0',
     source: data.source || 'alio',
     sourceName: data.sourceName || '알리오 공공기관 채용정보',
     sourceOrg: data.sourceOrg || '재정경제부 알리오(ALIO)',

@@ -953,7 +953,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.3.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.4.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -1057,6 +1057,7 @@
 
     var focus = showTut || r.view === 'grades' || r.view === 'osce' || r.view === 'charting' || !!(r.view === 'skill' && r.mode === 'sim' && LAB[r.id]);
     if (window.NS_JOBS && NS_JOBS.onRoute) { try { NS_JOBS.onRoute(showTut ? 'tutorial' : r.view); } catch (eJ) {} }
+    if (window.NS_SIM3D && window.NS_SIM3D.active()) { try { window.NS_SIM3D.unmount(); } catch (e) {} }
     if (showTut) app.innerHTML = tutorialHTML();
     else if (r.view === 'grades') app.innerHTML = gradesViewHTML();
     else if (r.view === 'home') app.innerHTML = homeHTML();
@@ -1114,8 +1115,9 @@
     if (changed) lastView = (showTut ? 'tutorial' : r.view);
     if (r.view === 'skill' && r.mode === 'timer') syncTimerUI();
     if (r.view === 'skill' && r.mode === 'tasks' && ui.taskTab === 'scripts') syncTTSUI();
-    if (r.view === 'skill' && r.mode === 'sim' && ui.simTab === 'lab') { try { initGfxStep(); } catch (e) {} }
-    if (r.view === 'osce' && osce && osce.stage === 'sim') { try { initGfxStep(); } catch (e) {} }
+    /* v2.4.0 — Three.js 3D 하이브리드 풀스크린 시뮬레이터(NS_SIM3D) 마운트 */
+    var __s3dHost = document.getElementById('sim3d-host');
+    if (__s3dHost && window.NS_SIM3D && window.NS_APP_SIM) { try { window.NS_SIM3D.mount(__s3dHost, window.NS_APP_SIM); } catch (eS3) { if (window.console) console.error('[sim3d]', eS3); } }
     if (r.view === 'charting' && window.NS_CHARTING && NS_CHARTING.afterRender) { try { NS_CHARTING.afterRender(); } catch (e) {} }
     syncOsceTicker();
     syncPaceTicker();
@@ -1800,7 +1802,8 @@
        실전 체험은 랜덤 OSCE 실전 모의시험(#/osce)으로 집중합니다. */
     /* 레거시 딥링크(#/s/:id/sim)는 기존 그래픽 실습 화면을 그대로 열되, 화면의 모드 탭에서는 제거됨 */
     if (r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[sk.id]) {
-      return '<div class="focus-shell lab-shell">' + labHTML(sk) + '</div>';
+      /* v2.4.0 — 기존 세로 카드(labHTML/.lab-shell) 완전 폐기: Three.js 3D 풀스크린 시뮬레이터 전용 호스트 */
+      return '<div id="sim3d-host" class="sim3d-host"></div>';
     }
     var modes = [['tasks', '체크리스트'], ['timer', '타이머'], ['cards', '암기']];
     var body = '';
@@ -4131,7 +4134,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.3.0 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.4.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -5532,7 +5535,7 @@
       var sk = BY_ID[osce.case.skill];
       if (!sk || !LAB[sk.id]) { osce.stage = 'brief'; return osceBriefHTML(); }
       if (!lab || lab.id !== sk.id) resetLab(sk.id);
-      return '<div class="focus-shell osce-shell lab-shell">' + labHTML(sk) + '</div>' + (osce.chartOpen ? osceChartModalHTML() : '');
+      return '<div id="sim3d-host" class="sim3d-host"></div>' + (osce.chartOpen ? osceChartModalHTML() : '');
     }
     return osceBriefHTML();
   }
@@ -6248,7 +6251,7 @@
   function labTrayCount() { return lab ? Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).length : 0; }
   /* OSCE 실전 모의시험 진행 중에는 점수·감점·정오 경고를 일절 보여주지 않는다.
      (감점은 내부 로그에만 조용히 누적하고, 최종 성적표에서 한 번에 공개) */
-  function osceQuietMode() { return false; /* v2.3.0 — OSCE 모의시험에서도 점수·감점 토스트를 실시간 표시 */ }
+  function osceQuietMode() { return false; /* v2.4.0 — OSCE 모의시험에서도 점수·감점 토스트를 실시간 표시 */ }
   function labAddError(kind, text, pts, meta) {
     meta = meta || {};
     var step = (lab.phase === 'run' && curStep) ? curStep() : null;
@@ -8561,7 +8564,7 @@
       return;
     }
 
-    /* v2.3.0 — 실시간 환자 대화 응대 선택 */
+    /* v2.4.0 — 실시간 환자 대화 응대 선택 */
     if (act === 'sim-dlg-opt' && lab && lab.simDlg && !lab.simDlg.answered) {
       var dgi = +t.getAttribute('data-i');
       var dopt = lab.simDlg.opts[dgi];
@@ -8577,7 +8580,7 @@
       }
       syncScoreDom(); rerender(); return;
     }
-    /* v2.3.0 — 단계별 준비 물품 트레이 직접 적용 */
+    /* v2.4.0 — 단계별 준비 물품 트레이 직접 적용 */
     if (act === 'sim-tray-item' && lab && lab.phase === 'run' && !lab.graded) {
       var tstep = curStep();
       var tlist = (SIM23 && SIM23.trayFor) ? SIM23.trayFor(lab.id, tstep, lab.stepIdx, lab.steps) : null;
@@ -8599,7 +8602,7 @@
       }
       syncScoreDom(); rerender(); return;
     }
-    /* v2.3.0 — 자기소개 / 대상자 확인 (손위생 누락 시 즉시 −2점) */
+    /* v2.4.0 — 자기소개 / 대상자 확인 (손위생 누락 시 즉시 −2점) */
     if ((act === 'sim-intro' || act === 'sim-identify') && lab) {
       var pname = (lab.oscePatient && lab.oscePatient.name) || '대상자';
       var firstTouch = lab.hygiene;
@@ -9337,6 +9340,66 @@
 
   /* 테스트용 최소 핸들 (화면에는 영향 없음) */
   window.NS_UI = { topToolsHTML: function (inline) { return topToolsHTML(!!inline); }, topNavHTML: function (active) { return topNavHTML(active || ''); } };
+  /* ───────── v2.4.0 — Three.js 3D 시뮬레이터(NS_SIM3D) ↔ 앱 브리지 ───────── */
+  window.NS_APP_SIM = {
+    skillId: function () { var r = route(); if (r.view === 'osce' && osce && osce.case) return osce.case.skill; return r.id || 0; },
+    isOsce: function () { var r = route(); return !!(r.view === 'osce' && osce && osce.stage === 'sim' && osce.case); },
+    remainSec: function () { return osceRemainSec(); },
+    osceCase: function () { return osce ? osce.case : null; },
+    boot: function (skillId, forceNew) {
+      var r = route();
+      var isO = (r.view === 'osce' && osce && osce.case && osce.stage === 'sim');
+      var id = skillId || (isO ? osce.case.skill : r.id);
+      if (!LAB[id] || !BY_ID[id]) return null;
+      if (forceNew || !lab || lab.id !== id) resetLab(id);
+      var oc = isO ? osce.case : null;
+      var med = medOf(id);
+      return {
+        skillId: id, skillName: BY_ID[id].name, isOsce: isO,
+        caseId: oc ? (oc.id + '|' + (oc.scenario && oc.scenario.id || '')) : '',
+        labRef: lab, steps: cloneSteps(lab.steps), items: cloneSteps(lab.items), rxText: lab.rxText || '',
+        med: med ? cloneSteps(med) : null, patient: oc ? cloneSteps(oc.patient) : null, vitals: oc ? cloneSteps(oc.vitals) : null,
+        osceCase: oc ? { id: oc.id, complaint: oc.complaint, label: oc.label } : null
+      };
+    },
+    finishPractice: function (id, res) {
+      var prev = store.get('lab.' + id, null) || {};
+      var best = Math.max(typeof prev.best === 'number' ? prev.best : 0, res.pct);
+      var bestTimeSec = prev.bestTimeSec != null ? prev.bestTimeSec : null;
+      if (bestTimeSec == null || res.elapsed < bestTimeSec) bestTimeSec = res.elapsed;
+      var rec = { best: best, last: res.pct, at: Date.now(), bestTimeSec: bestTimeSec, runs: (typeof prev.runs === 'number' ? prev.runs : 0) + 1, passCount: (typeof prev.passCount === 'number' ? prev.passCount : 0) + (res.pass ? 1 : 0) };
+      store.set('lab.' + id, rec);
+      markActivity();
+      return rec;
+    },
+    finishOsce: function (payload) {
+      if (!osce || !osce.case) return;
+      /* osceFinish()가 읽는 lab 상태 형태로 채워 성적표를 산출한 뒤 성적표 화면으로 전환 */
+      lab = { id: payload.id, errors: payload.errors || [], orderErrors: payload.orderErrors || [], hygCount: payload.hygCount || 0, hygCount_: 0, score: payload.score,
+        steps: payload.steps || [], picks: payload.picks || {}, checklist: payload.checklist || [], log: payload.log || [], phase: 'done', done: true, total: (payload.steps || []).length,
+        stepIdx: Math.max(0, (payload.steps || []).length - 1), startAt: payload.startAt, osce: true };
+      osceFinish();
+      render();
+      window.scrollTo(0, 0);
+    },
+    osceFromLab: function (id) {
+      osceStartSkill(id);
+      if (location.hash === '#/osce') render(); else location.hash = '#/osce';
+      window.scrollTo(0, 0);
+    },
+    goScenario: function () {
+      ui.simTab = 'scenario'; try { sessionStorage.setItem('ns.simTab', 'scenario'); } catch (e) {}
+      if (window.NS_SIM3D && window.NS_SIM3D.active()) window.NS_SIM3D.unmount();
+      rerender();
+      window.scrollTo(0, 0);
+    },
+    exit: function () {
+      var r = route();
+      if (r.view === 'osce' && osce && osce.stage === 'sim') { requestExit('osce', {}); return; }
+      location.hash = '#/s/' + (r.id || '') + '/tasks';
+    }
+  };
+
   window.NS_DEBUG = {
     setRemain: function (sec) {
       if (!timer) return;
@@ -9355,12 +9418,14 @@
     ttsInfo: function () { var a = tts.audioEl; return { supported: tts.supported, hasAudio: tts.hasAudio, mode: tts.mode, hasAudioEl: !!a, audioSrc: a ? (a.src || '') : '', idx: tts.idx, auto: tts.auto, speaking: tts.speaking, gap: tts.gap, skId: tts.skId, msg: tts.msg, plays: ((store.get('tts.stats', null) || {}).plays) || 0, audioCreates: tts.audioCreates, audioPaused: a ? !!a.paused : null, audioTime: a ? (+a.currentTime || 0) : null, audioDuration: a && isFinite(a.duration) && a.duration > 0 ? a.duration : null, audioEnded: a ? !!a.ended : null, audioReady: a ? (a.readyState || 0) : null }; },
     memoInfo: function (id) { return readMemos(id || (route().id || 0)); },
     labJump: function (i) {
+      if (window.NS_SIM3D && window.NS_SIM3D.active()) { window.NS_SIM3D.jump(i); return; }
       if (!lab) return;
       lab.phase = 'run'; lab.stepIdx = Math.max(0, Math.min(lab.steps.length - 1, i));
       labEnterStep(); lab.msg = ''; lab.msgKind = 'info';
       render();
     },
     labInfo: function () {
+      if (window.NS_SIM3D && window.NS_SIM3D.active()) return window.NS_SIM3D.debugInfo();
       return lab ? {
         id: lab.id, phase: lab.phase, stepIdx: lab.stepIdx, total: lab.total, score: lab.score, graded: lab.graded, done: lab.done,
         osce: !!lab.osce, rxText: lab.rxText || '', patient: lab.oscePatient || null,
@@ -9565,7 +9630,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.3.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.4.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

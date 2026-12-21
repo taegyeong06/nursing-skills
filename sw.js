@@ -9,7 +9,7 @@
      <video preload="metadata"> 온디맨드 스트리밍으로 재생합니다(모바일 SW 설치 실패·용량 초과 방지). */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v2.3.0-2026-12-21-sim-illustrated';
+var SW_VERSION = 'rnloom-pwa-v2.4.0-2026-12-21-threejs-3d-sim';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;
@@ -25,9 +25,10 @@ var APP_SHELL = [
   './osce-data.js', './osce-extra-data.js', './osce-scenario-data.js', './osce-v120-pool-1.js', './osce-v120-pool-2.js', './osce-v120-pool-3.js', './osce-v120-data.js', './lpn-data.js', './rn-data.js',
   './charting-data.js', './charting.js',
   './qa-deep-lpn.js', './qa-deep-rn.js', './qa-deep-data.js', './schools-data.js',
-  './illustrations.js', './gfx-deep-data.js', './gfx-v120-data.js', './sim-v230-data.js', './audio-map.js', './profanity.js', './pill-db.js',
+  './illustrations.js', './gfx-deep-data.js', './gfx-v120-data.js', './sim-v230-data.js', './sim-v240-data.js', './sim3d-engine.js', './audio-map.js', './profanity.js', './pill-db.js',
   './lab-ref-data.js', './iv-ysite-data.js', './sbar-templates-data.js', './nanda-data.js', './nanda.js',
   './ad-slot.js', './theme.js', './pwa.js', './brand-links.js', './site-footer.js', './jobs.js', './auth.js', './community.js', './nurse.js', './app.js',
+  './assets/vendor/pixi.min.js',
   './assets/logo-64.png', './assets/logo-192.png', './assets/logo-512.png',
   './assets/logo-maskable-192.png', './assets/logo-maskable-512.png',
   './assets/favicon.png', './assets/favicon-32.png',
