@@ -1011,32 +1011,22 @@
     var step = S.phase === 'run' ? curStep() : null;
     var list = (step && S23.trayFor) ? S23.trayFor(S.id, step, S.stepIdx, S.steps) : null;
     var mine = S.trayOrder.filter(function (k) { return S.tray[k]; }).map(function (k) { return +k; });
-    /* 실제 스테인리스 쟁반 일러스트(키드니 트레이) 배경 + 그 안에 담긴 물품 그림 오브젝트만 — 글씨 목록 없음 */
-    var h = '<aside class="s3d-traypanel" id="s3d-traypanel" aria-label="쟁반과 준비한 물품(끌어다 사용)">';
-    h += '<div class="s3d-tp-tray">' +
-      '<svg class="s3d-tp-bg" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><defs>' +
-        '<linearGradient id="s3dTrayBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6fafc"/><stop offset=".45" stop-color="#cfdbe3"/><stop offset="1" stop-color="#93a7b5"/></linearGradient>' +
-        '<linearGradient id="s3dTrayIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8797"/><stop offset=".25" stop-color="#a9bcc9"/><stop offset="1" stop-color="#dfe9ef"/></linearGradient>' +
-      '</defs>' +
-      '<path d="M50 3 C76 3 97 16 97 36 C97 52 90 62 90 78 L90 222 C90 238 97 248 97 264 C97 284 76 297 50 297 C24 297 3 284 3 264 C3 248 10 238 10 222 L10 78 C10 62 3 52 3 36 C3 16 24 3 50 3 Z" fill="url(#s3dTrayBg)" stroke="#ffffff" stroke-width="2.4"/>' +
-      '<path d="M50 11 C71 11 88 21 88 37 C88 50 82 61 82 78 L82 222 C82 239 88 250 88 263 C88 279 71 289 50 289 C29 289 12 279 12 263 C12 250 18 239 18 222 L18 78 C18 61 12 50 12 37 C12 21 29 11 50 11 Z" fill="url(#s3dTrayIn)" stroke="rgba(255,255,255,.65)" stroke-width="1.2"/>' +
-      '</svg>' +
-      '<div class="s3d-tp-objs" id="s3d-trayobjs">';
+    var h = '<aside class="s3d-traypanel" id="s3d-traypanel" aria-label="물품 트레이(끌어다 사용)">';
+    h += '<div class="s3d-tp-hd"><span class="s3d-tp-trayic">' + trayMiniSvg() + '</span><b>물품 트레이</b></div>';
+    h += '<div class="s3d-tp-objs" id="s3d-trayobjs">';
     if (list && list.length) {
       list.forEach(function (it, i) {
         var key = (step.tag || ('s' + S.stepIdx)) + '|' + S.stepIdx + '|' + i; var on = !!S.simTrayUsed[key];
-        h += '<button type="button" class="s3d-obj s3d-trayobj sim-tray-item' + (it[1] ? ' need' : ' trap') + (on ? ' used' : '') + '" data-act="sim-tray-item" data-i="' + i + '" data-drag="traystep" aria-label="' + esc(it[0]) + (it[1] ? ' — 무대로 끌어다 적용' : '') + '" title="' + esc(it[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="sti-ic" aria-hidden="true">' + itemGlyph(it[0]) + '</span>' + (on ? '<i class="s3d-obj-ok" aria-hidden="true">✓</i>' : '') + '</button>';
+        h += '<button type="button" class="s3d-obj s3d-trayobj sim-tray-item' + (it[1] ? ' need' : ' trap') + (on ? ' used' : '') + '" data-act="sim-tray-item" data-i="' + i + '" data-drag="traystep" aria-label="' + esc(it[0]) + (it[1] ? ' — 무대로 끌어다 적용' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="s3d-oci"><span class="sti-ic" aria-hidden="true">' + itemGlyph(it[0]) + '</span></span><span class="s3d-obj-nm">' + esc(it[0]) + '</span>' + (on ? '<i class="s3d-obj-ok" aria-hidden="true">✓</i>' : '') + '</button>';
       });
       if (mine.length) h += '<i class="s3d-tp-div" aria-hidden="true"></i>';
     }
     mine.forEach(function (pi) {
       var it = S.items[pi]; if (!it) return;
-      h += '<button type="button" class="s3d-obj tray-obj s3d-trayobj" data-act="tray-use" data-i="' + pi + '" data-drag="trayitem" aria-label="' + esc(it.name) + ' — 무대로 끌어다 사용" title="' + esc(it.name) + '"><span class="sti-ic" aria-hidden="true">' + itemGlyph(it.name) + '</span></button>';
+      h += '<button type="button" class="s3d-obj tray-obj s3d-trayobj" data-act="tray-use" data-i="' + pi + '" data-drag="trayitem" aria-label="' + esc(it.name) + ' — 무대로 끌어다 사용"><span class="s3d-oci"><span class="sti-ic" aria-hidden="true">' + itemGlyph(it.name) + '</span></span><span class="s3d-obj-nm">' + esc(it.name) + '</span></button>';
     });
-    if (!mine.length && !(list && list.length)) h += '<span class="s3d-tp-empty" aria-hidden="true">·</span>';
-    h += '</div></div>';
-    h += '<div class="s3d-tp-ct" aria-hidden="true"><b>' + (mine.length + (list ? list.filter(function (x) { return x[1]; }).length : 0)) + '</b></div>';
-    h += '</aside>';
+    if (!mine.length && !(list && list.length)) h += '<span class="s3d-tp-empty">담은 물품 없음</span>';
+    h += '</div></aside>';
     return h;
   }
 
@@ -3126,8 +3116,8 @@
     var t = PIXI.Texture.from(c); P.texCache[key] = t; return t;
   }
   function rr(x, a, b, w, h, r) { r = Math.min(r || 0, w / 2, h / 2); x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
-  var OL = '#2f4b57';
-  function ink(x, w) { x.strokeStyle = OL; x.lineJoin = 'round'; x.lineCap = 'round'; x.lineWidth = w || 3.4; }
+  var OL = '#4d6b78';
+  function ink(x, w) { x.strokeStyle = OL; x.lineJoin = 'round'; x.lineCap = 'round'; x.lineWidth = Math.max(1.4, (w || 3.4) * 0.58); }
 
   /* ── 2D 벡터 물품 일러스트(외곽선·음영·디테일) ── */
   function itemTexture(kind) {
@@ -3507,12 +3497,6 @@
       var hands = new PIXI.Sprite(cprHandsTexture()); hands.anchor.set(.5, 0.62); var hw2 = Math.min(sz.w, sz.h) * 0.42; hands.width = hw2; hands.height = hw2 * 1.12; hands.position.set(ap.x, ap.y); P.propC.addChild(hands); P.live.hands = hands;
       var ringC = new PIXI.Graphics(); P.propC.addChild(ringC); P.live.cprRing = ringC;
       P.live.chestR = Math.min(sz.w, sz.h) * 0.2;
-    }
-    // 현재 단계 물품 미니 쟁반 (무대 왼쪽 아래)
-    var list = S23.trayFor ? S23.trayFor(S.id, step, S.stepIdx, S.steps) : null;
-    if (list && list.length) {
-      var mt = new PIXI.Sprite(propTexture('tray')); mt.anchor.set(.5); var mw = Math.min(sz.w * 0.26, 150); mt.width = mw; mt.height = mw * 150 / 240; mt.position.set(sz.w * 0.17, sz.h * 0.86); mt.alpha = 0.92; P.propC.addChild(mt); P.live.miniTray = mt;
-      list.forEach(function (it, i) { var sp2 = new PIXI.Sprite(itemTexture(itemKind(it[0]))); sp2.anchor.set(.5); sp2.width = sp2.height = mw * 0.36; sp2.position.set(mt.x - mw * 0.26 + i * mw * 0.26, mt.y - 3); P.propC.addChild(sp2); });
     }
   }
   function cprHandsTexture() {
