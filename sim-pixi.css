@@ -212,9 +212,13 @@ html[data-theme="dark"] .sp-tray { border-color: var(--sp-line); }
 .sp-tray-hd b { font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 4px; }
 .sp-tray-hd small { font-size: 9.5px; font-weight: 600; color: var(--sp-ink2); }
 .sp-tray-hd svg { width: 16px; height: 10px; flex: none; }
-.sp-tray-list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; padding: 6px 1px 2px; scrollbar-width: none; }
-.sp-tray-list::-webkit-scrollbar { display: none; }
-.sp-tray-item { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px 5px; border-radius: 14px; border: 1px solid var(--sp-line); background: var(--sp-panel-solid); cursor: grab; touch-action: none; transition: transform .12s, border-color .12s, box-shadow .12s; }
+/* v2.5.4 — 물품 보관함·트레이 세로 터치 스크롤 허용(iOS Safari pan-y). 기본 스크롤바는 숨기고 우측 끝 얇은 반투명 인디케이터(.sp-tray-ind)를 JS로 표시 */
+.sp-tray-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; padding: 6px 8px 4px 1px; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
+.sp-tray-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.sp-tray-ind { position: absolute; z-index: 3; width: 4px; border-radius: 999px; background: rgba(14, 147, 132, .42); pointer-events: none; display: none; }
+html[data-theme="dark"] .sp-tray-ind { background: rgba(95, 224, 207, .45); }
+.sp-tray-item { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px 5px; border-radius: 14px; border: 1px solid var(--sp-line); background: var(--sp-panel-solid); cursor: pointer; touch-action: pan-y; transition: transform .12s, border-color .12s, box-shadow .12s; }
+.sp-tray-item[data-drag] { cursor: grab; touch-action: pan-y; }
 .sp-tray-item:hover { border-color: rgba(14, 147, 132, .5); box-shadow: 0 4px 12px rgba(8, 60, 70, .12); transform: translateY(-1px); }
 .sp-tray-item img { width: 44px; height: 44px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(15, 60, 70, .12)); }
 .sp-tray-item b { font-size: 9.5px; font-weight: 700; line-height: 1.18; text-align: center; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

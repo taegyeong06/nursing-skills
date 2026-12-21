@@ -624,6 +624,7 @@
     rnTab: (function () { try { return sessionStorage.getItem('ns.rnTab') || 'guide'; } catch (e) { return 'guide'; } })(),
     rnSubject: (function () { try { return sessionStorage.getItem('ns.rnSubject') || 'adult'; } catch (e) { return 'adult'; } })(),
     exitConfirm: null,
+    simMaint: false,
     badgeView: 'done',
     installTab: null,
     installMsg: '',
@@ -748,6 +749,34 @@
           '<a class="btn primary block glk-login" href="#/login" id="guest-lock-login" data-act="guest-lock-login">🔑 로그인 · 회원가입</a>' +
           '<button type="button" class="btn ghost block" id="guest-lock-close" data-act="guest-lock-close">계속 둘러보기</button>' +
         '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  /* ───────── v2.5.4 — 술기 시뮬레이터 전면 개편(패치) 중 임시 점검 ─────────
+     관리자(NS_AUTH.isAdmin)를 제외한 모든 사용자(비로그인 포함)는 술기 시뮬레이터 연습 모드(#/s/:id/sim)와
+     OSCE 모의시험(#/osce)에 들어갈 수 없고, 패치 중 안내 모달을 띄운다.
+     체크리스트·타이머·암기·2분 핵심 영상·단어장·채용공고·실무 도구는 그대로 이용할 수 있다. */
+  var SIM_MAINT = {
+    on: true,
+    title: '술기 시뮬레이터 패치 중',
+    body: '더 완성도 높은 실습 환경을 위해 시뮬레이터를 전면 개편하고 있어요. 완료되는 대로 바로 열어 드릴게요!',
+    note: '2분 핵심 영상과 의학용어·채용공고는 계속 이용하실 수 있어요.'
+  };
+  function simMaintAdmin() { try { return !!(window.NS_AUTH && NS_AUTH.isAdmin && NS_AUTH.isAdmin()); } catch (e) { return false; } }
+  function simMaintBlocked(r) {
+    if (!SIM_MAINT.on) return false;
+    if (simMaintAdmin()) return false;
+    if (!r) r = route();
+    return r.view === 'osce' || (r.view === 'skill' && r.mode === 'sim');
+  }
+  function simMaintModalHTML() {
+    return '<div class="exit-modal-wrap sim-maint-wrap" id="sim-maint-modal">' +
+      '<div class="exit-modal sim-maint-card" role="dialog" aria-modal="true" aria-labelledby="sim-maint-title" aria-describedby="sim-maint-desc">' +
+        '<div class="em-ic" aria-hidden="true">🛠️</div>' +
+        '<h2 id="sim-maint-title">' + SIM_MAINT.title + '</h2>' +
+        '<p id="sim-maint-desc">' + SIM_MAINT.body + '</p>' +
+        '<p class="sim-maint-note">' + SIM_MAINT.note + '</p>' +
+        '<div class="em-actions"><button type="button" class="btn primary block" id="sim-maint-ok" data-act="sim-maint-ok">확인</button></div>' +
       '</div>' +
     '</div>';
   }
@@ -953,7 +982,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.5.3 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.5.4 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -995,6 +1024,14 @@
       lastKey = 'gate';
       window.scrollTo(0, 0);
       return;
+    }
+    /* v2.5.4 — 술기 시뮬레이터 패치 중: 관리자가 아니면 시뮬레이터·OSCE 진입을 막고 홈에 점검 안내 모달을 띄운다 */
+    if (simMaintAdmin()) ui.simMaint = false;
+    if (simMaintBlocked(r)) {
+      try { history.replaceState(null, '', '#/'); } catch (eM) { location.hash = '#/'; }
+      ui.simMaint = true;
+      r = { view: 'home' };
+      lastKey = '';
     }
     /* v1.2.2 — 비로그인 둘러보기: 실제 기능 화면(OSCE·차팅·이수시간·간호사 도구·시뮬레이터 등)으로 들어오면
        ‘로그인 후 이용할 수 있는 기능이에요’ 안내를 띄우고 둘러보기 화면으로 돌려보낸다. */
@@ -1090,6 +1127,7 @@
     /* v1.2.2 — 비로그인 기능 잠금 안내 모달 */
     var __glk = (AUTH && AUTH.ui && AUTH.ui.guestLock) || null;
     if (__glk) app.insertAdjacentHTML('beforeend', guestLockModalHTML(__glk));
+    if (ui.simMaint) app.insertAdjacentHTML('beforeend', simMaintModalHTML());
 
     /* 상단 3탭 전환 시 방향에 맞는 슬라이드/페이드 모션 */
     var modeOrder = { home: 0, rn: 1, lpn: 2 };
@@ -4134,7 +4172,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.5.3 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.5.4 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -5250,10 +5288,10 @@
     if (act === 'rn-wrong-redo-all') { rnStartPractice('all', 'wrong'); rerender(); window.scrollTo(0, 0); return; }
   }
 
-  /* ───────── v2.0.1 → v2.5.3 — OSCE·술기 2분 핵심 영상 (공통 가이드 1편 + 핵심기본간호술 1~20번 + 확장 임상 술기 21~30번 = 31편) ─────────
+  /* ───────── v2.0.1 → v2.5.4 — OSCE·술기 2분 핵심 영상 (공통 가이드 1편 + 핵심기본간호술 1~20번 + 확장 임상 술기 21~30번 = 31편) ─────────
      · assets/videos/*.mp4 는 720×1280 스트리밍용(각 20MB 이하 · faststart). 서비스 워커 프리캐시에서 제외하고
        <video controls playsinline preload="metadata"> 온디맨드 재생만 사용합니다.
-     · 확장 임상 술기 10종(21~30번)까지 30종 전 술기에 영상이 연결됩니다(2026-12-22 v2.5.3). */
+     · 확장 임상 술기 10종(21~30번)까지 30종 전 술기에 영상이 연결됩니다(2026-12-22 v2.5.4). */
   var VIDEO_DIR = 'assets/videos/';
   var VIDEO_GUIDE_FILE = 'osce_guide_shorts_2m.mp4';
   var SKILL_VIDEO_FILES = {
@@ -7943,6 +7981,10 @@
     var act = t.getAttribute('data-act');
     var r = route();
 
+    /* v2.5.4 — 술기 시뮬레이터 패치 중 안내 모달: 확인 버튼으로 닫기 · OSCE/시뮬 진입 액션은 게스트 로그인 안내보다 먼저 패치 안내 */
+    if (act === 'sim-maint-ok') { ui.simMaint = false; rerender(); return; }
+    if (simMaintBlocked() && (act === 'open-osce' || act.indexOf('osce-') === 0)) { ui.simMaint = true; rerender(); return; }
+
     /* v1.2.2 — 비로그인 둘러보기: 탐색(허용 목록) 외의 실제 기능은 ‘로그인 후 이용할 수 있는 기능이에요’ 안내 후 중단 */
     if (isGuest() && !guestActionAllowed(act, t)) { guestLock(guestFeatureLabel(act, t)); return; }
     /* v1.2.2 — 게스트 잠금 안내 모달 */
@@ -9682,7 +9724,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.5.3', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.5.4', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

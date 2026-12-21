@@ -4847,6 +4847,15 @@ html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
 .glk-actions .btn { min-height: 48px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .guest-lock-card .glk-login { background: var(--accent); color: #FFFFFF; }
 .guest-lock-card .glk-login:active { background: var(--accent-ink); }
+/* v2.5.4 — 술기 시뮬레이터 패치 중 안내 모달 (.exit-modal 재사용) */
+.sim-maint-wrap { z-index: 240; }
+.sim-maint-card { max-width: 400px; }
+.sim-maint-card .em-ic { background: var(--accent-soft); color: var(--accent-ink); }
+.sim-maint-card h2 { line-height: 1.35; word-break: keep-all; }
+.sim-maint-card p { word-break: keep-all; }
+.sim-maint-card .sim-maint-note { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--fill, rgba(0, 0, 0, .04)); font-size: 12.5px; font-weight: 700; color: var(--ink-2); line-height: 1.5; }
+.sim-maint-card .em-actions { grid-template-columns: 1fr; }
+.sim-maint-card .em-actions .btn { min-height: 50px; font-size: 15px; }
 @media (max-width: 370px) {
   .top-login { padding: 0 9px; font-size: 12px; }
 }
