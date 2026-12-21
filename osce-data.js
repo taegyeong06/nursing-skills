@@ -20,8 +20,21 @@
       senior: ['김영수', '이만복', '박상철', '최종수', '정길동', '강대식', '조병철', '윤석호', '장상용', '임재석', '한동수', '오광수']
     }
   };
-  function ageGroupOf(age) { return age <= 12 ? 'child' : age <= 19 ? 'teen' : age <= 39 ? 'young' : age <= 59 ? 'mid' : 'senior'; }
-  function nameForAge(rng, sex, age) { return pick(rng, NAMES_BY_AGE[sex === 'F' ? 'F' : 'M'][ageGroupOf(age)]); }
+  function ageGroupOf(age) { return age <= 1 ? 'newborn' : age <= 12 ? 'child' : age <= 19 ? 'teen' : age <= 39 ? 'young' : age <= 59 ? 'mid' : 'senior'; }
+  function nameForAge(rng, sex, age) { var g = ageGroupOf(age); if (g === 'newborn') g = 'child'; return pick(rng, NAMES_BY_AGE[sex === 'F' ? 'F' : 'M'][g]); }
+  /* v2.5.1 — 병동·병원 표기를 실제 임상 단위에 맞춘다 (응급실·외래·중환자실·분만실 등에 'N병동 XX호'를 붙이지 않음) */
+  function roomFor(ward, rng) {
+    var w = String(ward == null ? '' : ward).trim() || '내과';
+    var n = ri(rng, 3, 9), num = pad2(ri(rng, 1, 36));
+    if (/병동$/.test(w)) return w + ' ' + n + '층 ' + num + '호';
+    if (/외래$/.test(w)) return w + ' ' + ri(rng, 1, 9) + '진료실';
+    if (w === '응급실') return '응급실 ' + n + '구역 ' + num + '번 베드';
+    if (/중환자실$/.test(w)) return w + ' ' + n + '구역 ' + num + '호';
+    if (w === '분만실') return '분만실 ' + ri(rng, 1, 6) + '번 분만실';
+    if (w === '신생아실') return '신생아실 ' + num + '호 베드';
+    if (w === '직원보건실' || w === '심폐소생팀') return w;
+    return w + ' ' + n + '병동 ' + num + '호';
+  }
   var NAMES_F = [], NAMES_M = [];
   Object.keys(NAMES_BY_AGE.F).forEach(function (g) { NAMES_F = NAMES_F.concat(NAMES_BY_AGE.F[g]); });
   Object.keys(NAMES_BY_AGE.M).forEach(function (g) { NAMES_M = NAMES_M.concat(NAMES_BY_AGE.M[g]); });
@@ -2787,7 +2800,7 @@
     var sex = pickSex(tpl, rng);
     var age = pickAge(tpl, rng);
     var name = nameForAge(rng, sex, age);
-    var room = tpl.ward + ' ' + ri(rng, 3, 9) + '병동 ' + pad2(ri(rng, 1, 36)) + '호';
+    var room = roomFor(tpl.ward, rng);
     var regNo = '2026' + ri(rng, 1000, 9999);
     var allergy = (rng() < 0.38) ? pick(rng, ALLERGENS) : '없음';
     var v = {};

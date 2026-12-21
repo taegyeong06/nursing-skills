@@ -1,4 +1,4 @@
-/* Rnloom v2.5.0 — 시뮬레이터 캘리브레이션 데이터 (NS_SIM25_DATA)
+/* Rnloom v2.5.1 — 시뮬레이터 캘리브레이션 데이터 (NS_SIM25_DATA)
    · 2026-12-22 새로 생성한 43종 세미실사 2D 메디컬 일러스트(assets/sim/*.webp)에 맞춰
      기존 360×220 부위 좌표계를 장면별 프레임(sceneFrame)·라벨별 좌표(zoneOverrides)로 보정.
    · 무대 앵커(anchorUV): 장면별 시술 부위 정규화 좌표(0~1, 이미지 기준).
@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var DATA = {
-    version: '2.5.0',
+    version: '2.5.1',
 
     /* 장면 좌표 프레임: 새 좌표 = [cx + (x-180)*sx, cy + (y-110)*sy] (360×220 기준) */
     sceneFrame: {

@@ -9,7 +9,7 @@
      <video preload="metadata"> 온디맨드 스트리밍으로 재생합니다(모바일 SW 설치 실패·용량 초과 방지). */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v2.5.0-2026-12-22-pixi-2d-nursekit';
+var SW_VERSION = 'rnloom-pwa-v2.5.1-2026-12-22-pixi-2d-nursekit';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;

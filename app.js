@@ -953,7 +953,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.5.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.5.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -1115,7 +1115,7 @@
     if (changed) lastView = (showTut ? 'tutorial' : r.view);
     if (r.view === 'skill' && r.mode === 'timer') syncTimerUI();
     if (r.view === 'skill' && r.mode === 'tasks' && ui.taskTab === 'scripts') syncTTSUI();
-    /* v2.5.0 — PixiJS 2D 풀스크린 시뮬레이터(NS_SIM2D) 마운트 */
+    /* v2.5.1 — PixiJS 2D 풀스크린 시뮬레이터(NS_SIM2D) 마운트 */
     var __s3dHost = document.getElementById('sim2d-host');
     if (__s3dHost && window.NS_SIM2D && window.NS_APP_SIM) { try { window.NS_SIM2D.mount(__s3dHost, window.NS_APP_SIM); } catch (eS3) { if (window.console) console.error('[sim2d]', eS3); } }
     if (r.view === 'charting' && window.NS_CHARTING && NS_CHARTING.afterRender) { try { NS_CHARTING.afterRender(); } catch (e) {} }
@@ -1802,7 +1802,7 @@
        실전 체험은 랜덤 OSCE 실전 모의시험(#/osce)으로 집중합니다. */
     /* 레거시 딥링크(#/s/:id/sim)는 기존 그래픽 실습 화면을 그대로 열되, 화면의 모드 탭에서는 제거됨 */
     if (r.mode === 'sim' && ui.simTab !== 'scenario' && LAB[sk.id]) {
-      /* v2.5.0 — 기존 세로 카드(labHTML/.lab-shell) 완전 폐기: PixiJS 2D 풀스크린 시뮬레이터 전용 호스트 */
+      /* v2.5.1 — 기존 세로 카드(labHTML/.lab-shell) 완전 폐기: PixiJS 2D 풀스크린 시뮬레이터 전용 호스트 */
       return '<div id="sim2d-host" class="sim2d-host"></div>';
     }
     var modes = [['tasks', '체크리스트'], ['timer', '타이머'], ['cards', '암기']];
@@ -4134,7 +4134,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.5.0 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.5.1 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -5769,50 +5769,86 @@
     if (!c || !c.judgement || !c.judgement.length) return '';
     var li = c.judgement.map(function (j) { return '<li>' + esc(j) + '</li>'; }).join('');
     var nb = (window.NS_OSCE && NS_OSCE.judgeNormals || []).map(function (r) { return '<div class="dn-row"><span class="dn-k">' + esc(r[0]) + '</span><span class="dn-v">' + esc(r[1]) + '</span></div>'; }).join('');
-    return '<details class="card fold osc-judge" open><summary>🩺 활력징후·상태 임상 판단 근거 (숫자 → 판단 → 행동)</summary><div class="fold-body"><ul class="deep-ul judge-ul">' + li + '</ul>' +
-      (nb ? '<h3 class="section-title">정상 범위 기준표</h3><div class="deep-normals">' + nb + '</div>' : '') + '</div></details>';
+    return '<details class="ob2-fold osc-judge"><summary><span>🩺 활력징후·상태 임상 판단 근거</span><small>숫자 → 판단 → 행동 · 정상 범위 기준표</small></summary><div class="ob2-fold-body"><ul class="deep-ul judge-ul">' + li + '</ul>' +
+      (nb ? '<div class="deep-normals">' + nb + '</div>' : '') + '</div></details>';
   }
 
+  function osceVitalTiles(v, f) {
+    function tile(k, val, unit, abn) {
+      return '<div class="ob2-vt' + (abn ? ' abn' : '') + '"><small>' + k + '</small><b>' + val + '<em>' + unit + '</em></b></div>';
+    }
+    var arr = !!f.arrest;
+    return '<div class="ob2-vgrid">' +
+      tile('HR', arr ? '—' : v.hr, '회/분', f.hrHigh || f.hrLow || arr) +
+      tile('BP', arr ? '—' : (v.sys + '/' + v.dia), 'mmHg', f.bpHigh || f.bpLow || arr) +
+      tile('RR', arr ? '—' : v.rr, '회/분', f.rrHigh || f.rrLow || arr) +
+      tile('BT', v.bt != null ? Number(v.bt).toFixed(1) : '—', '℃', f.btHigh || f.btLow) +
+      tile('SpO₂', arr ? '—' : v.spo2, '%', f.spo2Low || arr) +
+    '</div>';
+  }
+
+  /* v2.5.1 — 임상 대시보드/EMR 2단 컴팩트 브리핑 (핵심만 한눈에 + 근거·기준표는 접힌 아코디언 + 바로 실습 시작) */
   function osceBriefHTML() {
-    var c = osce.case, p = c.patient, v = c.vitals, bm = condBadgeMeta(c.cond), sk = BY_ID[c.skill];
+    var c = osce.case, p = c.patient, v = c.vitals, f = c.flags || {}, bm = condBadgeMeta(c.cond), sk = BY_ID[c.skill];
     var scn = c.scenario || null;
-    var bubble = '<div class="osce-patient-say">' + ART.patientAvatar() +
-      '<div class="say-bubble"><b>' + esc(p.name) + ' · ' + p.age + '세' + (p.allergy !== '없음' ? ' · <span class="osce-allergy">⚠ ' + esc(p.allergy) + '</span>' : '') + '</b><span>' + esc(c.complaint) + '</span></div></div>';
-    var handoffHtml = scn ? (
-      '<section class="osce-scn-handoff" id="osce-handoff" aria-label="직전 근무자 인계와 EMR 단서">' +
-        '<div class="sch-hd"><span class="scn-arc arc-' + scn.arc + '">' + esc(scn.arcLabel) + '</span><span class="sch-step">STEP 1 · 인계 &amp; 병실 진입</span></div>' +
-        '<p class="sch-hand"><b>🔄 직전 근무자 인계</b><span>' + esc(String(scn.handoff).replace(/^직전 근무자 인계:\s*/, '')) + '</span></p>' +
-        '<p class="sch-clue"><b>🔎 EMR·바이탈 단서</b><span>' + esc(scn.clue) + '</span></p>' +
-        '<p class="sch-flow">이번 시험은 <b>인계 → 물품 준비 → 환자 사정·판단 → 시술 중 반응 → 보고·간호기록</b> 순서의 임상 스토리로 진행됩니다.</p>' +
-      '</section>') : '';
-    /* v9.0 — 브리핑 화면을 [스크롤 본문] + [하단 고정 푸터] 2단 flex로 분리해
-       폴더블 가로(짧은 높이)에서도 '환자 팔찌·EMR 차트' 카드·안내 멘트가 '실습 시작' 버튼에 가려지지 않게 함 */
+    var emr = c.emr || {};
+    var fields = c.rxFields && c.rxFields.length ? c.rxFields : null;
+    var RLAB = ['등록번호', '대상자명', '약명', '용량', '투여경로', '시간'];
+    var rxRows = '';
+    if (fields && fields.length >= 6) {
+      rxRows = fields.slice(2, 6).map(function (fstr, i) {
+        var lb = RLAB[i + 2] || '처방';
+        var tx = String(fstr).replace(new RegExp('^' + lb + '\\s*'), '');
+        return '<div class="ob2-rxrow"><small>' + lb + '</small><b>' + esc(tx) + '</b></div>';
+      }).join('');
+    } else {
+      rxRows = '<div class="ob2-rxrow wide"><small>처방·오더</small><b>' + esc(emr.order || c.rxText || '-') + '</b></div>';
+    }
+    var clueRaw = scn && scn.clue ? String(scn.clue).replace(/^EMR:\s*/, '') : '';
+    var clueParts = clueRaw.split(/\s+·\s+/).filter(Boolean);
+    var clueHtml = clueParts.length ? '<div class="ob2-clue"><b>🔎 EMR·시나리오 단서</b><div class="ob2-clue-list">' + clueParts.map(function (t) {
+      var extra = /^EMR 추가:/.test(t);
+      var cls = extra ? ' extra' : (/알레르기/.test(t) ? ' alg' : '');
+      return '<span class="ob2-clue-it' + cls + '">' + esc(t.replace(/^EMR 추가:\s*/, '')) + '</span>';
+    }).join('') + '</div></div>' : '';
+    var handoff = scn && scn.handoff ? String(scn.handoff).replace(/^직전 근무자 인계:\s*/, '') : '';
+    var ageTag = p.ageGroup === 'newborn' ? ' · 신생아' : p.ageGroup === 'child' ? ' · 소아' : p.ageGroup === 'senior' ? ' · 고령' : '';
+    var allergy = p.allergy && p.allergy !== '없음';
     return '<div class="focus-shell osce-shell osce-brief-shell" id="osce-brief-shell">' +
       '<div class="page osce-page osce-brief-page" id="osce-brief-scroll">' +
       osceTopbarHTML('실전 모의시험', (sk ? sk.name : ''), '<span class="osce-limit-pill">⏱ ' + osceLimitStr(osce.limitSec) + '</span>', 'osce-picker') +
       osceStepbarHTML(1) +
-      '<section class="osce-brief-head">' +
-        '<div><span class="osce-status-badge ' + bm[2] + '"><span aria-hidden="true">' + bm[0] + '</span> ' + bm[1] + '</span>' +
-        '<h2>' + esc(p.name) + ' <small>' + (p.sex === 'F' ? '여' : '남') + '/' + p.age + '세</small></h2>' +
-        '<p class="small muted">' + esc(p.room) + ' · 등록번호 ' + esc(p.regNo) + '</p></div>' +
-        (scn
-          ? '<div class="osce-case-pill"><span>랜덤 시나리오</span><b>' + esc(scn.arcShort) + '</b><small>' + esc(c.label) + '</small></div>'
-          : '<div class="osce-case-pill"><span>랜덤 케이스</span><b>' + esc(c.label) + '</b></div>') +
+      '<section class="osce-brief-head ob2-head">' +
+        '<div class="ob2-id">' +
+          '<span class="osce-status-badge ' + bm[2] + '"><span aria-hidden="true">' + bm[0] + '</span> ' + bm[1] + '</span>' +
+          '<h2>' + esc(p.name) + ' <small>' + (p.sex === 'F' ? '여' : '남') + ' / ' + p.age + '세' + ageTag + '</small></h2>' +
+          '<p class="small muted">' + esc(p.room) + ' · 등록번호 ' + esc(p.regNo) + '</p>' +
+        '</div>' +
+        '<div class="ob2-tags">' +
+          '<span class="ob2-alg' + (allergy ? ' warn' : '') + '">' + (allergy ? '⚠ 알레르기 ' + esc(p.allergy) : '알레르기 없음') + '</span>' +
+          (scn ? '<span class="ob2-scn arc-' + scn.arc + '"><b>시나리오 ' + scn.arc + ' · ' + esc(scn.arcShort) + '</b><small>' + esc(c.label) + '</small></span>'
+                : '<span class="ob2-scn"><b>랜덤 케이스</b><small>' + esc(c.label) + '</small></span>') +
+        '</div>' +
       '</section>' +
-      handoffHtml +
-      (skillVideoInfo(c.skill) ? '<button type="button" class="osce-brief-video-btn" id="osce-brief-video"' + videoBtnAttrs(skillVideoInfo(c.skill)) + ' aria-label="' + esc(sk ? sk.name : '') + ' 2분 영상 보기"><span class="obv-title"><span aria-hidden="true">🎬</span> 이 술기 2분 핵심 영상 보기</span><span class="obv-sub">실습 시작 전에 핵심 술기 흐름을 빠르게 확인해요</span></button>' : '') +
-      '<div class="osce-stage">' +
-        '<section class="osce-room-card" aria-label="병실 그래픽"><div class="osce-card-label"><span>병실 상황</span><span class="live-dot">● LIVE</span></div>' + osceRoomSVG(c) + '<div class="osce-room-caption">' + esc(c.story) + '</div></section>' +
-        '<section class="osce-monitor-card" aria-label="생체징후 모니터">' + vitalMonitorHTML(c) + '</section>' +
+      '<div class="ob2-grid">' +
+        '<section class="ob2-card ob2-vitals" aria-label="환자 상태와 활력징후">' +
+          '<div class="ob2-card-hd"><b>🩺 환자 상태 · 활력징후</b><small>' + esc(p.room) + '</small></div>' +
+          osceVitalTiles(v, f) +
+          '<div class="ob2-dx"><small>진단</small><b>' + esc(emr.dx || c.label || (sk ? sk.name : '')) + '</b></div>' +
+          (c.complaint ? '<div class="ob2-say"><span aria-hidden="true">💬</span><p>“' + esc(c.complaint) + '”</p></div>' : '') +
+        '</section>' +
+        '<section class="ob2-card ob2-order" aria-label="처방과 인계 단서">' +
+          '<div class="ob2-card-hd"><b>💊 처방 확인 · EMR</b><button type="button" class="ob2-mini" data-act="osce-chart" aria-label="환자 팔찌와 EMR 차트 확대해서 보기">🪪 팔찌·차트</button></div>' +
+          '<div class="ob2-rxgrid">' + rxRows + '</div>' +
+          clueHtml +
+        '</section>' +
       '</div>' +
-      bubble +
+      (handoff ? '<div class="ob2-handoff" id="osce-handoff"><b>🔄 직전 근무자 인계</b><span>' + esc(handoff) + '</span></div>' : '') +
       osceJudgeHTML(c) +
-      '<button class="osce-chart-card" data-act="osce-chart" aria-label="환자 팔찌와 EMR 차트 확대해서 보기">' +
-        '<span class="osce-chart-mini"><svg viewBox="0 0 64 44" aria-hidden="true"><rect x="2" y="8" width="60" height="28" rx="7" fill="#FFFFFF" stroke="#B9D4CF" stroke-width="2"></rect><circle cx="15" cy="22" r="5" fill="#0E9384"></circle><path d="M25 17h27M25 22h22M25 27h29" stroke="#9DB8B4" stroke-width="2" stroke-linecap="round"></path></svg></span>' +
-        '<span class="osce-chart-tx"><b>환자 팔찌 · EMR 차트</b><span>' + esc(p.name) + ' · ' + esc(p.regNo) + ' · ' + (p.allergy !== '없음' ? '알레르기 ' + esc(p.allergy) : '알레르기 없음') + '</span></span>' +
-        '<span class="osce-chart-go" aria-hidden="true">확대</span>' +
-      '</button>' +
-      '<div class="osce-brief-note" id="osce-brief-note">처방 수치와 시나리오 단서는 실습 중 <b>실제 술기·판단</b>에 반영됩니다. 채점 결과는 시험 종료 후 성적표에서 한 번에 확인할 수 있어요. 제한시간은 실습 시작과 동시에 흐릅니다.</div>' +
+      '<details class="ob2-fold ob2-flow"><summary><span>🗺 진행 순서 · 안내</span><small>제한시간은 실습 시작과 동시에 흐릅니다</small></summary><div class="ob2-fold-body">' +
+        (scn ? '<p>이번 시험은 <b>인계 → 물품 준비 → 환자 사정·판단 → 시술 중 반응 → 보고·간호기록</b> 순서로 진행됩니다.</p>' : '') +
+        '<p class="small muted" id="osce-brief-note">처방 수치와 시나리오 단서는 실습 중 <b>실제 술기·판단</b>에 반영됩니다. 채점 결과는 시험 종료 후 성적표에서 한 번에 확인할 수 있어요.</p></div></details>' +
+      (skillVideoInfo(c.skill) ? '<button type="button" class="osce-brief-video-btn ob2-video" id="osce-brief-video"' + videoBtnAttrs(skillVideoInfo(c.skill)) + ' aria-label="' + esc(sk ? sk.name : '') + ' 2분 영상 보기"><span class="obv-title"><span aria-hidden="true">🎬</span> 이 술기 2분 핵심 영상 보기</span><span class="obv-sub">실습 시작 전에 핵심 술기 흐름을 빠르게 확인해요</span></button>' : '') +
       '</div>' +
       '<div class="osce-bottom-bar" id="osce-brief-footer"><button class="btn primary block" id="osce-begin" data-act="osce-begin">이 환자 상태와 처방을 확인하고 실습 시작 →</button></div>' +
       '</div>' + osceChartModalHTML();
@@ -6196,8 +6232,18 @@
     function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
     var correct = data.supplies.map(function (n) { return { name: rename[n] || n, ok: true }; });
     if (oc) correct = patientPrepItems(correct, id, oc);
+    /* v2.5.1 — 유사 중복 물품(공백 차이·같은 계열 카테터/멸균장갑)이 함정 물품으로 다시 뜨지 않게 정규화 비교 */
+    var _normItem = function (x) { return String(x).replace(/\s+/g, ''); };
+    var _dupFam = function (x) { var t = _normItem(x); if (/혈관카테터|말초정맥관|정맥카테터/.test(t)) return 'ivcatheter'; if (/멸균장갑/.test(t)) return 'sterileglove'; return ''; };
+    var _supFams = data.supplies.map(_dupFam);
     var pool = LAB_POOL.filter(function (n) {
-      return data.supplies.indexOf(n) === -1 && !data.supplies.some(function (s) { return s.indexOf(n) !== -1 || n.indexOf(s) !== -1; });
+      var nn = _normItem(n);
+      if (data.supplies.some(function (s) {
+        var ss = _normItem(s);
+        return ss === nn || s.indexOf(n) !== -1 || n.indexOf(s) !== -1 || ss.indexOf(nn) !== -1 || nn.indexOf(ss) !== -1;
+      })) return false;
+      var f = _dupFam(n); if (f && _supFams.indexOf(f) !== -1) return false;
+      return true;
     });
     var distract = seededShuffle(pool, rnd).slice(0, 6).map(function (n) { return { name: n, ok: false }; });
     if (oc) {
@@ -6251,7 +6297,7 @@
   function labTrayCount() { return lab ? Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).length : 0; }
   /* OSCE 실전 모의시험 진행 중에는 점수·감점·정오 경고를 일절 보여주지 않는다.
      (감점은 내부 로그에만 조용히 누적하고, 최종 성적표에서 한 번에 공개) */
-  function osceQuietMode() { return false; /* v2.5.0 — OSCE 모의시험에서도 점수·감점 토스트를 실시간 표시 */ }
+  function osceQuietMode() { return false; /* v2.5.1 — OSCE 모의시험에서도 점수·감점 토스트를 실시간 표시 */ }
   function labAddError(kind, text, pts, meta) {
     meta = meta || {};
     var step = (lab.phase === 'run' && curStep) ? curStep() : null;
@@ -8564,7 +8610,7 @@
       return;
     }
 
-    /* v2.5.0 — 실시간 환자 대화 응대 선택 */
+    /* v2.5.1 — 실시간 환자 대화 응대 선택 */
     if (act === 'sim-dlg-opt' && lab && lab.simDlg && !lab.simDlg.answered) {
       var dgi = +t.getAttribute('data-i');
       var dopt = lab.simDlg.opts[dgi];
@@ -8580,7 +8626,7 @@
       }
       syncScoreDom(); rerender(); return;
     }
-    /* v2.5.0 — 단계별 준비 물품 트레이 직접 적용 */
+    /* v2.5.1 — 단계별 준비 물품 트레이 직접 적용 */
     if (act === 'sim-tray-item' && lab && lab.phase === 'run' && !lab.graded) {
       var tstep = curStep();
       var tlist = (SIM23 && SIM23.trayFor) ? SIM23.trayFor(lab.id, tstep, lab.stepIdx, lab.steps) : null;
@@ -8602,7 +8648,7 @@
       }
       syncScoreDom(); rerender(); return;
     }
-    /* v2.5.0 — 자기소개 / 대상자 확인 (손위생 누락 시 즉시 −2점) */
+    /* v2.5.1 — 자기소개 / 대상자 확인 (손위생 누락 시 즉시 −2점) */
     if ((act === 'sim-intro' || act === 'sim-identify') && lab) {
       var pname = (lab.oscePatient && lab.oscePatient.name) || '대상자';
       var firstTouch = lab.hygiene;
@@ -9340,7 +9386,7 @@
 
   /* 테스트용 최소 핸들 (화면에는 영향 없음) */
   window.NS_UI = { topToolsHTML: function (inline) { return topToolsHTML(!!inline); }, topNavHTML: function (active) { return topNavHTML(active || ''); } };
-  /* ───────── v2.5.0 — PixiJS 2D 시뮬레이터(NS_SIM2D) ↔ 앱 브리지 ───────── */
+  /* ───────── v2.5.1 — PixiJS 2D 시뮬레이터(NS_SIM2D) ↔ 앱 브리지 ───────── */
   window.NS_APP_SIM = {
     skillId: function () { var r = route(); if (r.view === 'osce' && osce && osce.case) return osce.case.skill; return r.id || 0; },
     isOsce: function () { var r = route(); return !!(r.view === 'osce' && osce && osce.stage === 'sim' && osce.case); },
@@ -9630,7 +9676,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.5.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.5.1', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

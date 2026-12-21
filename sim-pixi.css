@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   Rnloom v2.5.0 — 시뮬레이터 (PixiJS 2D 게임 엔진 + 널스킷 스타일 가로 풀스크린 UI)
+   Rnloom v2.5.1 — 시뮬레이터 (PixiJS 2D 게임 엔진 + 널스킷 스타일 가로 풀스크린 UI)
    · 100dvh 가로 무대 + 상단 1줄 HUD + 우측 단일 물품 트레이 + 하단 플로팅 칩
    · 기본 타겟: PC(1280×800·1024×768), 태블릿(1024×768·1180×820·768×1024),
      아이폰 가로(844×390·932×430)
@@ -589,7 +589,7 @@ html[data-theme="dark"] .sp-bpdial { background: rgba(24, 42, 47, .92); }
 }
 
 
-/* ── v2.5.0 — 물품 보관함(2열 그리드) · 카트 라벨 · 간호기록지 · mL 배지 ── */
+/* ── v2.5.1 — 물품 보관함(2열 그리드) · 카트 라벨 · 간호기록지 · mL 배지 ── */
 .sp-tray-item small { display: block; min-height: 10px; font-size: 8.5px; font-weight: 700; color: var(--sp-ink2); line-height: 1; }
 .sp-tray-item.sel { border-color: #3b86f2; background: #edf4ff; box-shadow: inset 0 0 0 1.5px rgba(59, 134, 242, .35); }
 html[data-theme="dark"] .sp-tray-item.sel { background: rgba(30, 70, 130, .45); border-color: #5b9cf6; }
@@ -692,7 +692,7 @@ html[data-theme="dark"] .sp-rec-resp.on { background: rgba(30, 70, 130, .45); co
   .sp-root *, .sp-root *::before, .sp-root *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 
-/* v2.5.0 — 부위 마커 정리(작고 투명하게) · 읽기 전용 EMR 처방 행 */
+/* v2.5.1 — 부위 마커 정리(작고 투명하게) · 읽기 전용 EMR 처방 행 */
 .sp-zone { background: rgba(255, 255, 255, .42); border-color: rgba(255, 255, 255, .8); box-shadow: 0 4px 12px rgba(8, 50, 60, .18); }
 .sp-zone b { width: 20px; height: 20px; font-size: 10px; background: rgba(14, 147, 132, .82); }
 .sp-zone-lb { font-size: 9px; padding: 2px 6px; background: rgba(255, 255, 255, .78); }
@@ -703,7 +703,7 @@ html[data-theme="dark"] .sp-rec-resp.on { background: rgba(30, 70, 130, .45); co
   .sp-zone-lb { font-size: 8px; padding: 1px 4px; }
 }
 
-/* v2.5.0 — HUD: 제목·안내가 길어도 우측 배지(물과 비누·손소독제·점수) 절대 안 잘림 */
+/* v2.5.1 — HUD: 제목·안내가 길어도 우측 배지(물과 비누·손소독제·점수) 절대 안 잘림 */
 .sp-head { min-width: 0; max-width: 100%; overflow: hidden; }
 .sp-hud { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
 .sp-title { flex: 0 1 auto; max-width: 24%; min-width: 0; overflow: hidden; }
@@ -712,3 +712,28 @@ html[data-theme="dark"] .sp-rec-resp.on { background: rgba(30, 70, 130, .45); co
 .sp-hud-right { flex: 0 0 auto; margin-left: auto; }
 @media (max-width: 1100px) { .sp-title { max-width: 20%; } .sp-title b { font-size: 14px; } .sp-instr { font-size: 12px; padding: 7px 10px; } .sp-hygbtn { padding: 0 7px; } }
 @media (max-height: 480px) { .sp-title { max-width: 19%; } .sp-title b { font-size: 12.5px; } .sp-title small { font-size: 9px; } }
+
+/* v2.5.1 — hotspot 직접 터치 유도 펄스 (객관식 A/B/C 원형 버튼 제거 · 글자·라벨 없음 · 연습 모드 전용) */
+.sp-zones-hint { position: absolute; inset: 0; pointer-events: none; }
+.sp-zone-pulse { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  border: 2px dashed rgba(14, 147, 132, .78); background: radial-gradient(circle, rgba(14, 147, 132, .16) 0%, rgba(14, 147, 132, .04) 55%, rgba(14, 147, 132, 0) 72%);
+  animation: spZonePulse 1.9s ease-in-out infinite; }
+@keyframes spZonePulse { 0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.9); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .sp-zone-pulse { animation: none; opacity: .8; } }
+
+/* v2.5.1 — CPR 인공호흡(폐 팽창) 연출 */
+.sp-lung { position: absolute; transform: translate(-50%, -56%); pointer-events: none; z-index: 4; transition: opacity .2s; opacity: .92; }
+.sp-lung svg { width: 100%; height: auto; display: block; }
+.sp-lung .sp-lung-tra { fill: rgba(255, 255, 255, .55); stroke: rgba(190, 90, 140, .45); stroke-width: 2.5; }
+.sp-lung .sp-lung-left, .sp-lung .sp-lung-right { fill: rgba(244, 143, 177, calc(.28 + var(--bp, 0) * .55)); stroke: rgba(199, 70, 120, .8); stroke-width: 2.5; transform-origin: 100px 78px; transform: scale(calc(.86 + var(--bp, 0) * .22)); transition: transform .08s linear, fill .08s linear; }
+.sp-lung.inflate .sp-lung-left, .sp-lung.inflate .sp-lung-right { filter: drop-shadow(0 0 8px rgba(244, 143, 177, .7)); }
+.sp-lung-cap { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -6px); white-space: nowrap; padding: 2px 8px; border-radius: 10px; background: rgba(255, 255, 255, .92); border: 1px solid rgba(199, 70, 120, .45); color: #B0366A; font-size: 11px; font-weight: 800; }
+.sp-holdbtn.breath { border-color: rgba(199, 70, 120, .75); }
+
+/* v2.5.1 — 각도 단계 피부 고정·각도 배지 (널스킷 스타일) */
+.sp-pinch, .sp-angle-badge, .sp-angle-hint { position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 4; white-space: nowrap; }
+.sp-pinch { padding: 4px 9px; border-radius: 12px; background: rgba(255, 255, 255, .92); border: 1px solid rgba(14, 147, 132, .5); color: #0C7A6C; font-size: 11.5px; font-weight: 800; box-shadow: 0 4px 12px -6px rgba(8, 50, 60, .35); }
+.sp-angle-badge { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 10px; border-radius: 14px; background: rgba(255, 255, 255, .95); border: 1px solid rgba(44, 76, 163, .45); color: #1E3A86; box-shadow: 0 4px 12px -6px rgba(8, 30, 80, .35); }
+.sp-angle-badge b { font-size: 18px; font-weight: 900; line-height: 1.05; }
+.sp-angle-badge small { font-size: 10px; font-weight: 800; opacity: .8; }
+.sp-angle-hint { padding: 3px 9px; border-radius: 10px; background: rgba(15, 30, 58, .78); color: #EAF2FF; font-size: 10.5px; font-weight: 700; }

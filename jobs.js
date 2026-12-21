@@ -1,5 +1,5 @@
-/* Rnloom v2.5.0 — 지역별 병원 채용공고(#/jobs) · 관심 지역 공고 알람
-   - v2.5.0: ‘지원하기 ↗’·공고 제목 원문 이동은 로그인 회원만 가능(게스트 DOM에는 외부 <a href> 미노출 → 버튼 + v1.2.2 게스트 잠금 모달). 게스트도 #/jobs 목록·필터·검색 둘러보기는 그대로 허용.
+/* Rnloom v2.5.1 — 지역별 병원 채용공고(#/jobs) · 관심 지역 공고 알람
+   - v2.5.1: ‘지원하기 ↗’·공고 제목 원문 이동은 로그인 회원만 가능(게스트 DOM에는 외부 <a href> 미노출 → 버튼 + v1.2.2 게스트 잠금 모달). 게스트도 #/jobs 목록·필터·검색 둘러보기는 그대로 허용.
    - 공고 데이터: 같은 배포의 /api/jobs(Cloudflare Function) 또는 jobs-data.json(GitHub Pages)
      · GitHub Actions(scripts/jobs_collector.py)가 2시간마다 알리오 공공기관 채용정보에서 병원 간호직 공고를 수집·갱신
    - 알람 상태(DB profiles): job_alarm_enabled(켜짐) · job_alarm_consented(동의 이력 — 한 번 true가 되면 끄더라도 유지)
@@ -189,7 +189,7 @@
     if (A && A.guestLock) A.guestLock('관심 지역 병원 공고 알림');
     else location.hash = '#/login';
   }
-  /* v2.5.0 — 게스트가 지원하기·원문 보기를 누르면 외부 이동 대신 v1.2.2 게스트 잠금 모달 */
+  /* v2.5.1 — 게스트가 지원하기·원문 보기를 누르면 외부 이동 대신 v1.2.2 게스트 잠금 모달 */
   function guestApplyNotice(feature) {
     var A = AUTH();
     if (A && A.guestLock) A.guestLock(feature || '병원 채용공고 지원하기');
@@ -388,7 +388,7 @@
     var apply = j.applyUrl || j.url || '#/jobs';
     var url = j.url || apply;
     var guest = isGuestNow();
-    /* v2.5.0 — 게스트에게는 외부 URL을 href로 노출하지 않는다(버튼 + 로그인 잠금 모달) */
+    /* v2.5.1 — 게스트에게는 외부 URL을 href로 노출하지 않는다(버튼 + 로그인 잠금 모달) */
     var lockBase = ' data-guest-lock="병원 채용공고 지원하기" data-jobs-act="job-apply" data-job-id="' + esc(j.id) + '"';
     var titleEl = guest
       ? '<button type="button" class="jc-title jc-title-btn" data-guest-lock="병원 채용공고 원문 보기" data-jobs-act="job-apply" data-job-id="' + esc(j.id) + '">' + esc(j.title || '') + '</button>'

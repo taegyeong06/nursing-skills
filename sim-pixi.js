@@ -8,7 +8,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.5.0';
+  var VERSION = '2.5.1';
   var D = window.NS_SIM24_DATA || {};
   var D25 = window.NS_SIM25_DATA || {};
   var S23 = window.NS_SIM23 || {};
@@ -44,6 +44,7 @@
     [/주사기|주사침|주사바늘|바늘|앰플|주사용|증류수/, 'syringe'],
     [/알코올\s*솜|소독솜|클로르헥시딘\s*소독솜|소독\s*솜/, 'swab'],
     [/지혈대|토니켓/, 'tourniquet'],
+    [/혈관\s*카테터|말초정맥관|정맥\s*카테터|angiocath|IV\s*카테터/i, 'iv_catheter'],
     [/카테터|도뇨관|비위관|직장튜브|흡인\s*카테터|L-tube|유치도뇨|단순도뇨|흡인\s*세트/, 'catheter'],
     [/투명.*드레싱|투명\s*필름|폴리우레탄|드레싱|반창고|테이프|고정끈|전극/, 'dressing'],
     [/마스크/, 'mask'],
@@ -337,7 +338,7 @@
     var hy = S.hyg; var cur = hy.step || 0;
     if (stepIdx === cur) {
       hy.rubP = clamp((hy.rubP || 0) + (amount || 0), 0, 1);
-      var need = (hy.method === 'soap' ? (HYG_CFG.soapRubNeed || 420) : (HYG_CFG.gelRubNeed || 380));
+      var need = (hy.method === 'soap' ? (HYG_CFG.soapRubNeed || 300) : (HYG_CFG.gelRubNeed || 270));
       hy.prog = (hy.method === 'soap') ? ((cur + hy.rubP) / 7) : ((cur + hy.rubP) / 6);
       if (amount > 0.01 && Math.random() < 0.5) { var p0 = hygRegionPx(cur); pixiBurst('foam', p0.u, p0.v, 3, 0xe6fbff); }
       if (hy.rubP >= 0.999) {
@@ -483,7 +484,7 @@
   /* ═══════════════════════════════════════════════════════════════
      단계 진행
      ═══════════════════════════════════════════════════════════════ */
-  function isDripRateStep(step) { return !!(step && step.type === 'slider' && (step.variant === 'drip' || /gtt/i.test(step.unit || ''))); }
+  function isDripRateStep(step) { return !!(step && step.type === 'slider' && step.variant === 'drip'); }
   function sliderInitial(step) {
     var min = step.min, max = step.max, span = max - min;
     function snap(x) { x = min + Math.round((x - min) / step.step) * step.step; return Math.max(min, Math.min(max, Math.round(x * 1e6) / 1e6)); }
@@ -496,7 +497,7 @@
   function stepEnter(idx) {
     S.stepIdx = idx; S.graded = false; S.pick = null; S.numVal = ''; S.order = []; S.orderPool = [];
     S.gfx = { stage: 0, note: '', ok: null, val: 0, phase: 'idle', angle: 45, depth: 0, opened: [], sel: null, sorted: {}, points: [], cov: 0, maxR: 0, dryEnd: 0,
-      sliderVal: null, cprCount: 0, cprBpm: 0, cprDepth: 0, cprWarned: false, cprSpeedBad: false, taps: [], holdVal: 0, holdStart: 0, touching: false,
+      sliderVal: null, cprCount: 0, cprBpm: 0, cprDepth: 0, cprWarned: false, cprSpeedBad: false, cprPhase: 'comp', cprBreath: 0, breathP: 0, taps: [], holdVal: 0, holdStart: 0, touching: false,
       bpT0: 0, bpP: null, bpMarkS: false, bpMarkD: false, dropCount: 0, measuredGtt: 0, _inRangeT: 0 };
     var step = curStep();
     if (step && step.type === 'order') { S.orderPool = step.items.map(function (_, i) { return i; }); S.orderPool = shuffle(S.orderPool); }
@@ -693,7 +694,13 @@
       S.gfx.sorted[id] = bin; S.gfx.ok = true;
       toast(it.label + ' → ' + (bin === 'sharp' ? '손상성 폐기물 ✓' : '일반 의료폐기물 ✓'), 'ok');
       var left = (step.items || []).filter(function (x) { return !S.gfx.sorted[x.id]; });
-      if (!left.length) { completeStep(true); S.hygiene = false; S.hygAfter = true; paintHud(); toast('폐기물 분리배출 완료', 'info', '시술 후에도 손위생이 필요해요. 상단 버튼으로 마무리하세요.'); }
+      if (!left.length) {
+        completeStep(true);
+        var isLast = (S.stepIdx >= (S.total || 0) - 1);
+        if (isLast) { S.hygiene = false; S.hygAfter = true; }
+        paintHud();
+        toast('폐기물 분리배출 완료', 'ok', isLast ? '시술 후 손위생으로 마무리하세요.' : '다음 단계로 이어서 진행하세요.');
+      }
       paintAll();
     } else {
       addError('gfx', '폐기물 분류 오류: ' + it.label + ' → ' + (bin === 'sharp' ? '손상성' : '일반'), 2, { item: '폐기물 분류 오류' });
@@ -860,7 +867,10 @@
   }
   function cprDown() {
     if (!S || S.graded) return; if (!armOK()) { if (DR) DR = null; armHint(); return; }
-    var gh = S.gfx; gh.touching = true; gh.holdStart = performance.now(); gh.holdVal = 0; gh.holdActive = true;
+    var gh = S.gfx;
+    /* v2.5.1 — 30회 압박 후 인공호흡 2회: 기도 열림 → 누르는 동안 불어넣기 → 가슴(폐)이 올라와요 */
+    if (gh.cprPhase === 'breath') { gh.touching = true; gh.holdStart = performance.now(); gh.breathP = 0; liveCpr(); return; }
+    gh.touching = true; gh.holdStart = performance.now(); gh.holdVal = 0; gh.holdActive = true;
     labTouch('환자');
     gh.taps = gh.taps || []; var now = performance.now(); gh.taps.push(now); if (gh.taps.length > 8) gh.taps.shift();
     gh.cprCount = (gh.cprCount || 0) + 1;
@@ -880,13 +890,26 @@
       var finalBpm = Math.round(gh.cprBpm || 0);
       var okCpr = finalBpm >= 100 && finalBpm <= 120 && !gh.cprSpeedBad;
       if (!okCpr && !gh.cprWarned) { addError('gfx', '가슴압박 속도 이탈: ' + finalBpm + '회/분 (정답 100~120회/분)', 2, { item: '가슴압박 속도 오류' }); toast('압박 속도가 분당 100~120회를 벗어남 · −2점', 'warn', '현재 ' + finalBpm + '회/분'); }
-      completeStep(okCpr);
+      if (okCpr) {
+        gh.cprPhase = 'breath'; gh.cprBreath = 0; gh.breathP = 0; gh.touching = false; gh.cprOk = true;
+        toast('30회 가슴압박 완료', 'ok', '이제 기도를 열고, 입에 대고 누르는 동안 숨을 불어넣으세요 (2회).');
+        paintAll();
+      } else completeStep(false);
     }
   }
   function cprUp() {
     if (!S) return;
     var gh = S.gfx; if (!gh.touching) return;
     gh.touching = false; gh.holdActive = false;
+    if (gh.cprPhase === 'breath') {
+      var bp = gh.breathP || 0;
+      if (bp >= 0.72) {
+        gh.cprBreath = (gh.cprBreath || 0) + 1; gh.breathP = 0;
+        if (gh.cprBreath >= 2) { completeStep(!!gh.cprOk); }
+        else { toast('1회 인공호흡 완료', 'ok', '한 번 더 불어넣으세요.'); paintAll(); }
+      } else { gh.breathP = 0; toast('조금 더 길게 불어넣어 주세요', 'info', '누르는 동안 가슴이 올라오는지 보세요.'); paintAll(); }
+      return;
+    }
     var step = curStep(); if (!step || step.variant !== 'cpr') return;
     if (S.graded) return;
     var heldMs = performance.now() - gh.holdStart;
@@ -1112,12 +1135,16 @@
       h += '</div><span class="sp-ruler-read">눈금을 눌러 위치를 정하세요</span></div>';
       return h;
     }
+    /* v2.5.1 — 객관식 A/B/C 선택지 제거: 해부학적 부위를 무대에서 직접 터치. 연습 모드에서만 정답 부위에 글자 없는 은은한 유도 펄스를 띄운다 */
     var L2 = bgLayout(curBgName());
-    h += '<div class="sp-zones">';
-    resolveZones(step, stt).forEach(function (z, i) {
-      var x = L2.x + (z.x / 360) * L2.w, y = L2.y + (z.y / 220) * L2.h; var d = Math.max(26, (z.r / 360) * L2.w * 1.5);
-      var L = 'ABCDEFGH'.charAt(i) || String(i + 1);
-      h += '<button type="button" class="sp-zone" data-act="gfx-hot" data-i="' + i + '" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + d.toFixed(0) + 'px;height:' + d.toFixed(0) + 'px" aria-label="' + esc(L + ' · ' + (z.label || '')) + '"><b>' + L + '</b><span class="sp-zone-lb">' + esc(z.label || '') + '</span></button>';
+    var zs = resolveZones(step, stt);
+    var showHint = !S || !S.isOsce;
+    h += '<div class="sp-zones sp-zones-hint" aria-hidden="true">';
+    zs.forEach(function (z, i) {
+      if (!z.ok || !showHint) return;
+      var x = L2.x + (z.x / 360) * L2.w, y = L2.y + (z.y / 220) * L2.h;
+      var d = Math.max(40, (z.r / 360) * L2.w * 2.3);
+      h += '<span class="sp-zone-pulse" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + d.toFixed(0) + 'px;height:' + d.toFixed(0) + 'px"></span>';
     });
     h += '</div>';
     return h;
@@ -1167,7 +1194,10 @@
         '<div class="sp-card-val"><span id="angle-val">' + ang + '</span><em>° · 깊이 </em><span id="depth-val">' + dep + '</span><em>%</em></div>' +
         '<div class="sp-angle-dial"><i id="angle-needle" style="transform:rotate(' + (ang - 90) + 'deg)"></i><em>' + ang + '°</em></div>' +
         '<div class="sp-meter"><i id="depth-bar" style="width:' + dep + '%"></i><span class="sp-zone-t" style="left:' + step.depMin + '%;width:' + (step.depMax - step.depMin) + '%"></span></div>' +
-        '<div class="sp-card-note">↔ 드래그 = 각도 · ↕ 드래그 = 깊이</div></div>';
+        '<div class="sp-card-note">↔ 드래그 = 각도 · ↕ 드래그 = 깊이</div></div>' +
+        '<div class="sp-pinch" style="left:' + (ap.x - Math.min(sz.w, sz.h) * 0.20).toFixed(1) + 'px;top:' + (ap.y + Math.min(sz.w, sz.h) * 0.14).toFixed(1) + 'px">✋ 피부 고정</div>' +
+        '<div class="sp-angle-badge" id="angle-badge" style="left:' + (ap.x + Math.min(sz.w, sz.h) * 0.16).toFixed(1) + 'px;top:' + (ap.y - Math.min(sz.w, sz.h) * 0.20).toFixed(1) + 'px"><b id="angle-badge-v">' + ang + '°</b><small>목표 ' + step.angMin + '~' + step.angMax + '°</small></div>' +
+        ((step.mode === 'iv' || step.mode === 'cath' || step.mode === 'sc') ? '<div class="sp-angle-hint" style="left:' + ap.x.toFixed(1) + 'px;top:' + (ap.y + Math.min(sz.w, sz.h) * 0.26).toFixed(1) + 'px">' + (step.mode === 'sc' ? '90°로 찌른 뒤 깊이만 조절' : '45°로 찌른 뒤 15~30°로 낮춰 넣기') + '</div>' : '');
     } else if (step.type === 'slider') {
       var sv = g.sliderVal == null ? sliderInitial(step) : g.sliderVal;
       var span = step.max - step.min; var pctV = clamp((sv - step.min) / Math.max(1e-6, span), 0, 1) * 100;
@@ -1182,11 +1212,24 @@
           '<div class="sp-card-fb' + (inR ? ' ok' : '') + '" id="drip-fb">' + (inR ? '✅ 적정 속도예요! 잘하고 있습니다' : ('처방 목표 ' + step.target[0] + '~' + step.target[1] + ' gtt/min')) + '</div></div>';
       } else {
         if (step.variant === 'syringe') h += '<div class="sp-mlbadge" id="ml-badge" style="left:' + (ap.x - Math.min(sz.w, sz.h) * 0.02).toFixed(1) + 'px;top:' + (ap.y - Math.min(sz.w, sz.h) * 0.19).toFixed(1) + 'px"><b>' + (step.fmt ? Number(sv).toFixed(step.fmt) : Math.round(sv)) + '</b> / ' + step.target[1] + ' ' + esc(step.unit || 'mL') + '</div>';
-        h += '<div class="sp-card" id="sl-card"><div class="sp-card-hd"><b>' + esc(step.tag || '수치 조절') + '</b><small>' + (step.variant === 'bed' ? '위·아래로 드래그' : '좌우로 드래그') + '</small></div>' +
+        var isPen = step.variant2 === 'insulin';
+        h += '<div class="sp-card" id="sl-card"><div class="sp-card-hd"><b>' + esc(step.tag || '수치 조절') + '</b><small>' + (step.variant === 'bed' ? '위·아래로 드래그' : isPen ? '펜 다이얼을 돌려 용량 맞추기 ↔' : '좌우로 드래그') + '</small></div>' +
           '<div class="sp-card-val" id="sl-val">' + esc(sliderText(step, sv)) + '</div>' +
           '<div class="sp-meter"><i id="sl-bar" style="width:' + pctV.toFixed(1) + '%"></i><span class="sp-zone-t" style="left:' + zL.toFixed(1) + '%;width:' + zW.toFixed(1) + '%"></span></div>' +
           '<div class="sp-card-note" id="sl-fb">목표 ' + esc(sliderText(step, step.target[0]) + ' ~ ' + sliderText(step, step.target[1])) + '</div></div>';
       }
+    } else if (step.type === 'hold' && step.variant === 'cpr' && g.cprPhase === 'breath') {
+      var bcnt = Math.min(2, g.cprBreath || 0);
+      var mx = ap.x - Math.min(sz.w, sz.h) * 0.24, my = ap.y - Math.min(sz.w, sz.h) * 0.10;
+      var lw = Math.min(sz.w, sz.h) * 0.42;
+      h += '<div class="sp-lung" id="sp-lung" style="left:' + ap.x.toFixed(1) + 'px;top:' + ap.y.toFixed(1) + 'px;width:' + lw.toFixed(0) + 'px;--bp:' + (g.breathP || 0).toFixed(3) + '">' +
+        '<svg viewBox="0 0 200 120" aria-hidden="true"><path class="sp-lung-tra" d="M100 14 V52 M100 52 C84 40 62 40 52 56 C40 76 46 102 68 106 C90 110 98 94 100 78 C102 94 110 110 132 106 C154 102 160 76 148 56 C138 40 116 40 100 52 Z"/><path class="sp-lung-left" d="M96 54 C82 44 64 44 56 58 C46 76 52 98 70 102 C88 106 96 92 97 78 Z"/><path class="sp-lung-right" d="M104 54 C118 44 136 44 144 58 C154 76 148 98 130 102 C112 106 104 92 103 78 Z"/></svg>' +
+        '<span class="sp-lung-cap">' + (bcnt >= 2 ? '가슴이 올라와요' : '폐 팽창') + '</span></div>' +
+        '<div class="sp-card" id="cpr-card"><div class="sp-card-hd"><b>인공호흡</b><small id="breath-lbl">' + ((g.breathP || 0) >= 0.72 ? '가슴이 올라와요 ✓' : ((g.breathP || 0) > 0.12 ? '불어넣는 중…' : '기도 열림 · 입에 대고 누르기')) + '</small></div>' +
+        '<div class="sp-card-row" style="margin-top:0"><div class="sp-card-cell"><small>호흡 횟수</small><b><span id="breath-cnt">' + bcnt + '</span><em>/2</em></b></div></div>' +
+        '<div class="sp-meter"><i id="breath-bar" style="width:' + Math.round((g.breathP || 0) * 100) + '%"></i><span class="sp-zone-t" style="left:72%;width:28%"></span></div>' +
+        '<div class="sp-card-note">① 기도 열기(머리 젖히기) → ② 입에 대고 누르는 동안 불어넣기 → 가슴이 올라오면 뗍니다</div></div>' +
+        '<button type="button" class="sp-holdbtn cpr breath' + (S.graded ? ' done' : '') + '" data-hold="cpr" style="left:' + mx.toFixed(1) + 'px;top:' + my.toFixed(1) + 'px" aria-label="환자 입에 대고 누르고 있어 숨 불어넣기"><span class="sp-cpr-tx">' + (S.graded ? '완료' : '기도 열고<br>불어넣기') + '</span></button>';
     } else if (step.type === 'hold' && step.variant === 'cpr') {
       var bpm = Math.round(g.cprBpm || 0), cnt = Math.min(30, g.cprCount || 0), dpt = g.cprDepth || 0;
       h += '<div class="sp-card" id="cpr-card"><div class="sp-card-hd"><b>가슴압박</b><small id="cpr-sub">' + (S.graded ? '완료' : '흉부를 연타하세요') + '</small></div>' +
@@ -1292,7 +1335,7 @@
 
   /* ── 하단 플로팅 칩 ── */
   function chipsHTML() {
-    if (!S || S.phase === 'done' || S.hyg.open) return '';
+    if (!S || S.phase !== 'run' || S.graded || S.hyg.open) return '';
     var d = S.simIdDone || {};
     var emrOn = S.emrOpen || S.rxOpen || (S.phase === 'run' && curStep() && curStep().type === 'rx');
     var need = S.med && !S.rxChecked;
@@ -1450,9 +1493,17 @@
     if (bEl) bEl.style.width = Math.max(2, Math.min(100, bpm / 180 * 100)).toFixed(1) + '%';
     if (mt) mt.className = 'sp-meter' + ((bpm && (bpm < 100 || bpm > 120)) ? ' bad' : '');
   }
+  function liveBreath() {
+    if (!S) return; var g = S.gfx; var p = clamp(g.breathP || 0, 0, 1);
+    var lung = $('sp-lung'); if (lung) { lung.style.setProperty('--bp', p.toFixed(3)); lung.className = 'sp-lung' + (p > 0.12 ? ' inflate' : ''); }
+    var bar = $('breath-bar'); if (bar) bar.style.width = Math.round(p * 100) + '%';
+    var lb = $('breath-lbl'); if (lb) lb.textContent = p >= 0.72 ? '가슴이 올라와요 ✓' : (p > 0.12 ? '불어넣는 중…' : '기도 열림 · 입에 대고 누르기');
+    var cnt = $('breath-cnt'); if (cnt) cnt.textContent = String(Math.min(2, g.cprBreath || 0));
+  }
   function liveAngle() {
     if (!S) return; var g = S.gfx; var a = g.angle == null ? 45 : g.angle, d = g.depth || 0;
-    var av = $('angle-val'), dv = $('depth-val'), nd = $('angle-needle'), db = $('depth-bar');
+    var av = $('angle-val'), dv = $('depth-val'), nd = $('angle-needle'), db = $('depth-bar'), ab = $('angle-badge-v');
+    if (ab) ab.textContent = a + '°';
     if (av) av.textContent = a; if (dv) dv.textContent = d;
     if (nd) nd.style.transform = 'rotate(' + (a - 90) + 'deg)';
     if (db) db.style.width = d + '%';
@@ -1547,9 +1598,22 @@
       return { app: app, root: root, bgC: bgC, propC: propC, fxC: fxC, t: 0, tex: {}, live: {}, bursts: [], tweens: [], drops: [], prep: null, pressPulse: 0, hp: { x: 0, y: 0, tx: 0, ty: 0 }, dripAcc: 0, dripTimes: [] };
     } catch (e) { return null; }
   }
+  function bindCanvasPointer(cv) {
+    if (!cv || cv.__nsBound) return; cv.__nsBound = true;
+    cv.addEventListener('pointerdown', onCanvasDown);
+    cv.addEventListener('pointermove', onCanvasMove);
+    cv.addEventListener('pointerup', onCanvasUp);
+    cv.addEventListener('pointercancel', onCanvasCancel);
+    cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
   function initFallback() {
     var canvas = M.refs.canvas; var ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) {}
-    if (!ctx) { try { var nc = canvas.cloneNode(false); canvas.parentNode.replaceChild(nc, canvas); M.refs.canvas = nc; ctx = nc.getContext('2d'); } catch (e2) {} }
+    if (!ctx) {
+      try {
+        var nc = canvas.cloneNode(false); canvas.parentNode.replaceChild(nc, canvas); M.refs.canvas = nc; ctx = nc.getContext('2d');
+        bindCanvasPointer(nc);  /* v2.5.1 — WebGL 컨텍스트 로스트로 캔버스를 교체해도 포인터 리스너가 끊기지 않게 재바인딩 */
+      } catch (e2) {}
+    }
     if (!ctx) return null;
     return { ctx: ctx, t: 0, bursts: [], pressPulse: 0 };
   }
@@ -1558,6 +1622,7 @@
     if (M.P) { try { M.P.app.destroy(false, { children: true, texture: false, baseTexture: false }); } catch (e) {} M.P = null; }
     window.__NS_SIM2D_NO_WEBGL = true;
     M.fb = initFallback(); resizeCanvas(); lastSceneSig = ''; buildWorld();
+    try { window.NS_SIM2D._mode = 'canvas2d'; window.NS_SIM2D._fallback = true; } catch (e) {}
   }
   function ctex(key, w, h, drawFn) {
     var P = M.P; if (P.tex[key]) return P.tex[key];
@@ -1570,8 +1635,30 @@
   function dropTex() { return ctex('fx:drop', 32, 40, function (x, w, h) { var g = x.createLinearGradient(0, 2, 0, 36); g.addColorStop(0, '#e2f6ff'); g.addColorStop(1, '#4fb6e8'); x.fillStyle = g; x.beginPath(); x.moveTo(16, 2); x.quadraticCurveTo(32, 22, 16, 36); x.quadraticCurveTo(0, 22, 16, 2); x.fill(); }); }
   function shadowTex() { return ctex('fx:shadow', 120, 44, function (x) { var g = x.createRadialGradient(60, 22, 3, 60, 22, 58); g.addColorStop(0, 'rgba(10,40,44,.4)'); g.addColorStop(1, 'rgba(10,40,44,0)'); x.fillStyle = g; x.save(); x.translate(0, 22); x.scale(1, 0.36); x.translate(0, -22); x.beginPath(); x.arc(60, 22, 58, 0, Math.PI * 2); x.fill(); x.restore(); }); }
   function checkTex() { return ctex('fx:check', 120, 120, function (x) { x.clearRect(0, 0, 120, 120); x.fillStyle = 'rgba(15,163,127,.95)'; x.beginPath(); x.arc(60, 60, 52, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 10; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(36, 62); x.lineTo(54, 80); x.lineTo(86, 44); x.stroke(); }); }
-  function bgTex(name) { var P = M.P; var k = 'bg:' + name; if (!P.tex[k]) P.tex[k] = PIXI.Texture.from('assets/sim/' + name + '.webp'); return P.tex[k]; }
-  function toolTex(kind) { var P = M.P; var k = 'tool:' + kind; if (!P.tex[k]) P.tex[k] = PIXI.Texture.from(TOOL_DIR + kind + '.webp'); return P.tex[k]; }
+  function bgTex(name) {
+    var P = M.P; var k = 'bg:' + name;
+    if (!P.tex[k]) {
+      P.tex[k] = PIXI.Texture.from('assets/sim/' + name + '.webp');
+      P.texOrder = P.texOrder || []; P.texOrder.push(k);
+      while (P.texOrder.length > 6) {
+        var oldK = P.texOrder.shift(); if (oldK === k) continue;
+        var ot = P.tex[oldK]; if (ot) { try { ot.destroy(true); } catch (e) {} delete P.tex[oldK]; }
+      }
+    }
+    return P.tex[k];
+  }
+  function toolTex(kind) {
+    var P = M.P; var k = 'tool:' + kind;
+    if (!P.tex[k]) {
+      P.tex[k] = PIXI.Texture.from(TOOL_DIR + kind + '.webp');
+      P.texOrder = P.texOrder || []; P.texOrder.push(k);
+      while (P.texOrder.length > 12) {
+        var oldK2 = P.texOrder.shift(); if (oldK2 === k) continue;
+        var ot2 = P.tex[oldK2]; if (ot2) { try { ot2.destroy(true); } catch (e) {} delete P.tex[oldK2]; }
+      }
+    }
+    return P.tex[k];
+  }
   function mkSprite(tex) { var s = new PIXI.Sprite(tex); s.anchor.set(0.5); return s; }
   function tsSize(spr, w, h) { spr.scale.set((w || h) / 240, (h || w) / 240); return spr; }
 
@@ -1858,6 +1945,18 @@
     var a = anchorPx(); var R = 0.27 * Math.min(stageSize().w, stageSize().h);
     return { x: 0.5 + ((uv.x - a.x) / R) * 0.29, y: 0.5 + ((uv.y - a.y) / R) * 0.29 };
   }
+  /* 무대 좌표 → 해부학적 부위(zone) 히트 판정 (360×220 기준 좌표계) */
+  function zoneAtUV(uv, step, stt) {
+    var L = bgLayout(curBgName()); if (!L || !L.w || !L.h) return -1;
+    var zx = (uv.x - L.x) / L.w * 360, zy = (uv.y - L.y) / L.h * 220;
+    var zs = resolveZones(step, stt), best = -1, bd = 1;
+    for (var i = 0; i < zs.length; i++) {
+      var z = zs[i]; var rr = Math.max(z.r || 20, 16) * 1.6;
+      var d = Math.hypot(zx - z.x, zy - z.y) / rr;
+      if (d <= 1 && d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
   function onCanvasDown(e) {
     if (!M || !S) return;
     try { M.refs.canvas.setPointerCapture(e.pointerId); } catch (er) {}
@@ -1878,6 +1977,16 @@
     var st = curStep(); if (!st) return;
     if (st.type === 'angle') { DR = { mode: 'angle', sx: e.clientX, sy: e.clientY, a0: S.gfx.angle == null ? 45 : S.gfx.angle, d0: S.gfx.depth || 0, moved: false }; return; }
     if (st.type === 'slider') { DR = { mode: 'slider', sx: e.clientX, sy: e.clientY, v0: S.gfx.sliderVal == null ? sliderInitial(st) : S.gfx.sliderVal, moved: false }; return; }
+    if (st.type === 'hotspot') {
+      var stgs = st.stages || [st]; var ssi = S.gfx.stage || 0; var stt0 = stgs[ssi] || stgs[stgs.length - 1];
+      if ((stt0.kind || 'zones') === 'zones') {
+        var zIdx = zoneAtUV(uv, st, stt0);
+        if (zIdx >= 0) { hotTap(zIdx); DR = { mode: 'none' }; return; }
+        if (armOK()) { toast('그 부위는 처치 대상이 아니에요', 'info', st.stageHint || '환자 몸에서 처치·확인할 부위를 직접 눌러 주세요.'); }
+        DR = { mode: 'none' }; return;
+      }
+      DR = { mode: 'none' }; return;
+    }
     if (st.type === 'disinfect' && S.gfx.phase === 'scrub') { DR = { mode: 'dis' }; var lp = disLocalFromEv(uv); disinfectAddPoint(lp.x, lp.y); return; }
     if (st.type === 'hold' && st.variant === 'cpr') {
       var a = anchorPx(); var d = Math.hypot(uv.x - a.x, uv.y - a.y);
@@ -1898,7 +2007,7 @@
     var movedPx = DR.sx != null ? Math.hypot(e.clientX - DR.sx, e.clientY - DR.sy) : 0; if (movedPx > 6) DR.moved = true;
     if (DR.mode === 'hyg_rub' && S && S.hyg.open && S.hyg.phase === 'rub') {
       var hy = S.hyg; var curI = hy.step || 0; var rIdx = hygRegionAtStage(e.clientX, e.clientY);
-      if (rIdx === curI) { var last = hy._lastUV; var dist = last ? Math.hypot((uv.u - last.u) * stageSize().w, (uv.v - last.v) * stageSize().h) : 0; var need = hy.method === 'soap' ? (HYG_CFG.soapRubNeed || 420) : (HYG_CFG.gelRubNeed || 380); if (dist > 1) hygTouchRegion(curI, Math.min(0.08, dist / need)); hy._rubHold = false; }
+      if (rIdx === curI) { var last = hy._lastUV; var dist = last ? Math.hypot((uv.u - last.u) * stageSize().w, (uv.v - last.v) * stageSize().h) : 0; var need = hy.method === 'soap' ? (HYG_CFG.soapRubNeed || 300) : (HYG_CFG.gelRubNeed || 270); if (dist > 1) hygTouchRegion(curI, Math.min(0.09, dist / need)); hy._rubHold = true; }
       hy._lastUV = uv;
     } else if (DR.mode === 'angle' && S && !S.graded) {
       var dx = e.clientX - DR.sx, dy = e.clientY - DR.sy; setAngle(clamp(DR.a0 + dx * 0.42, 0, 90), clamp(DR.d0 - dy * 0.5, 0, 100));
@@ -2202,7 +2311,7 @@
       if (S) {
         // 손위생 헹굼/문지름 유지
         if (S.hyg.open && S.hyg.phase === 'rinse' && S.hyg._holding) hygRinseHold(dt * 1000);
-        if (S.hyg.open && S.hyg._rubDown && S.hyg._rubHold && S.hyg.phase === 'rub') hygTouchRegion(S.hyg.step || 0, dt * 0.55);
+        if (S.hyg.open && S.hyg._rubDown && S.hyg._rubHold && S.hyg.phase === 'rub') hygTouchRegion(S.hyg.step || 0, dt * 0.72);
         // 누르고 있기
         if (HL.active && S.phase === 'run' && !S.graded) {
           var st = curStep();
@@ -2216,7 +2325,12 @@
         }
         if (S.phase === 'run' && !S.graded) {
           var st2 = curStep();
-          if (st2 && st2.type === 'hold' && st2.variant === 'cpr' && S.gfx.touching) { S.gfx.holdVal = Math.min(150, (S.gfx.holdVal || 0) + 55 * dt); if (performance.now() - S.gfx.holdStart > 160) { S.gfx.val = S.gfx.holdVal; } }
+          (function () {
+            if (st2 && st2.type === 'hold' && st2.variant === 'cpr' && S.gfx.touching) {
+              if (S.gfx.cprPhase === 'breath') { S.gfx.breathP = Math.min(1, (performance.now() - S.gfx.holdStart) / 1300); liveBreath(); }
+              else { S.gfx.holdVal = Math.min(150, (S.gfx.holdVal || 0) + 55 * dt); if (performance.now() - S.gfx.holdStart > 160) { S.gfx.val = S.gfx.holdVal; } }
+            }
+          })();
           if (isDripRateStep(st2) && gstepInRange(st2)) { S.gfx._inRangeT = (S.gfx._inRangeT || 0) + dt; if (S.gfx._inRangeT >= 1.6) sliderSubmit(); }
           else if (S.gfx) S.gfx._inRangeT = 0;
           if (st2 && st2.type === 'gauge_bp' && S.gfx.phase === 'measuring') tickBp();
@@ -2246,7 +2360,7 @@
       checklist: S.checklist.map(function (c) { return { k: c.k, t: c.t, s: c.state }; }), log: S.log.slice(),
       steps: S.steps.map(function (st) { return stepInfo(st); }), cur: curStep() ? stepInfo(curStep()) : null, picks: Object.assign({}, S.picks || {}),
       scenario: (S.isOsce && M && M.bridge && M.bridge.osceCase) ? M.bridge.osceCase().scenario : null,
-      gfx: { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, sliderVal: g.sliderVal, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length, dropCount: g.dropCount || 0, measuredGtt: Math.round(g.measuredGtt || 0), cprCount: g.cprCount || 0, cprBpm: g.cprBpm || 0, cprDepth: g.cprDepth || 0, cprWarned: !!g.cprWarned },
+      gfx: { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, sliderVal: g.sliderVal, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length, dropCount: g.dropCount || 0, measuredGtt: Math.round(g.measuredGtt || 0), cprCount: g.cprCount || 0, cprBpm: g.cprBpm || 0, cprDepth: g.cprDepth || 0, cprWarned: !!g.cprWarned, cprPhase: g.cprPhase || 'comp', cprBreath: g.cprBreath || 0, breathP: g.breathP || 0 },
       simDlg: S.simDlg ? { uid: S.simDlg.uid, who: S.simDlg.who, say: S.simDlg.say, answered: !!S.simDlg.answered, ok: S.simDlg.ok, pick: S.simDlg.pick, opts: S.simDlg.opts.map(function (o) { return { t: o.t, ok: !!o.ok }; }), fb: S.simDlg.fb || '', react: S.simDlg.react || '' } : null,
       simTrayUsed: Object.keys(S.simTrayUsed || {}), simIdDone: Object.assign({}, S.simIdDone || {}), hygAfter: !!S.hygAfter,
       mode: M ? (M.P ? 'pixi' : 'canvas2d') : 'none', phase24: S.hyg.open ? 'hygiene' : S.phase, toast: S.msg ? { text: S.msg.text, detail: S.msg.detail, kind: S.msg.kind } : null, delta: S.delta || 0, recordOpen: !!S.recordOpen
@@ -2268,7 +2382,14 @@
     if (name === 'hygRegions') {
       return hygRegions().map(function (zones) { var z = zones[0]; var pp = hygFromImgUV(z[0], z[1]); var q = P(pp.x, pp.y); q.halfW = z[2] * pp.sw * sz.w; q.halfH = z[3] * pp.sh * sz.h; return q; });
     }
-    if (name === 'zone') { var el = M.refs.overlay.querySelector('.sp-zone[data-i="' + (extra || 0) + '"]'); if (!el) return null; var zr = el.getBoundingClientRect(); return { x: zr.left + zr.width / 2, y: zr.top + zr.height / 2, w: zr.width, h: zr.height }; }
+    if (name === 'zone') {
+      var stp = curStep(); if (!stp || stp.type !== 'hotspot') return null;
+      var stgs = stp.stages || [stp]; var si2 = (S.gfx.stage || 0); var st1 = stgs[si2] || stgs[stgs.length - 1];
+      var zs1 = resolveZones(stp, st1); var zi = (extra == null) ? zs1.findIndex(function (z) { return z.ok; }) : extra;
+      var z1 = zs1[zi]; if (!z1) return null;
+      var L1 = bgLayout(curBgName()); var px1 = L1.x + (z1.x / 360) * L1.w, py1 = L1.y + (z1.y / 220) * L1.h;
+      return { x: r.left + px1, y: r.top + py1, w: Math.max(40, (z1.r / 360) * L1.w * 1.6), h: Math.max(40, (z1.r / 360) * L1.w * 1.6), i: zi };
+    }
     if (name === 'bin') { var be = M.refs.overlay.querySelector('.sp-binbtn[data-bin="' + (extra || 'sharp') + '"]'); if (!be) return null; var br = be.getBoundingClientRect(); return { x: br.left + br.width / 2, y: br.top + br.height / 2, w: br.width, h: br.height }; }
     if (name === 'next') { var ne = M.refs.nextwrap.querySelector('.sp-next:not(.sub)'); if (!ne) return null; var nr = ne.getBoundingClientRect(); return { x: nr.left + nr.width / 2, y: nr.top + nr.height / 2, w: nr.width, h: nr.height }; }
     if (name === 'chest') { var a2 = anchorPx(); return P(a2.x, a2.y); }
@@ -2289,7 +2410,8 @@
     emrTap: emrTap, emrConfirm: emrConfirm, rxStepDone: rxStepDone, nextStep: nextStep, startHold: startHold, endHold: endHold, cprDown: cprDown, cprUp: cprUp,
     recordToggle: recordToggle, recordResp: recordResp, recordSubmit: recordSubmit, openRecord: openRecord,
     _setHoldVal: function (v) { if (S && S.gfx) S.gfx.val = v; },
-    _forceComplete: function (ok) { if (S && S.phase === 'run' && !S.graded) { if (!ok && S.gfx) S.gfx.armed = true; completeStep(ok !== false); } }
+    _forceComplete: function (ok) { if (S && S.phase === 'run' && !S.graded) { if (!ok && S.gfx) S.gfx.armed = true; completeStep(ok !== false); } },
+    _drag: function () { return DR ? { mode: DR.mode, sx: DR.sx, sy: DR.sy, v0: DR.v0, moved: DR.moved } : null; }
   };
   window.NS_SIM3D = window.NS_SIM2D; // 구 브리지 호환
 })();

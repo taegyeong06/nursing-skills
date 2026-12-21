@@ -1966,6 +1966,8 @@
     if ((skill === 16 || skill === 17 || skill === 21 || skill === 23 || skill === 25 || skill === 26 || skill === 30) && arc === 'D' && age < 60) return false;
     if (skill === 18 && arc === 'D' && age > 12) return false;
     if (skill === 22 && arc === 'D' && age > 13) return false;
+    if (skill === 15 && arc === 'D' && age > 12) return false;
+    if (skill === 14 && arc === 'D' && age < 60) return false;
     return true;
   }
   function pickArc(skill, rng, forceArc, c) {
@@ -2161,6 +2163,113 @@
     return { id: chosen.id, b: raw.b, q: raw.q, opts: shuffleOpts(opts, rng) };
   }
 
+
+  /* ── v2.5.1: 나이·병동·처방·물품 데이터 모순 정규화 ── */
+  function normalizeTplAge(tpl) {
+    if (!tpl || tpl.__ageNorm) return;
+    tpl.__ageNorm = 1;
+    var aw = tpl.ageW;
+    if (!aw || !aw.length) return;
+    var ped = /소아|영유아|신생아|학령기|아동|초등/.test((tpl.label || '') + ' ' + (tpl.ward || ''));
+    var out = [];
+    aw.forEach(function (r) {
+      var a = r[0], b = r[1], w = r[2];
+      if (ped) { if (a >= 18) return; out.push([a, b, w]); }
+      else { if (b < 14) return; if (a < 14) a = 14; out.push([a, b, w]); }
+    });
+    if (out.length) tpl.ageW = out;
+  }
+  function rxFieldVal(c, key) {
+    var f = (c.rxFields || []).filter(function (x) { return String(x).indexOf(key) === 0; })[0] || '';
+    return String(f).slice(key.length).trim();
+  }
+  function mapScnStrings(o, fn) {
+    if (typeof o === 'string') return fn(o);
+    if (Array.isArray(o)) { for (var i = 0; i < o.length; i++) o[i] = mapScnStrings(o[i], fn); return o; }
+    if (o && typeof o === 'object') { Object.keys(o).forEach(function (k) { if (k === 'id' || k === 'arc') return; o[k] = mapScnStrings(o[k], fn); }); return o; }
+    return o;
+  }
+  /* 시나리오 원문에 하드코딩된 처방 수치를 실제 케이스 처방·계산값에 맞춘다 */
+  function adaptScenario(c, scn, arc) {
+    var skill = c.skill;
+    var fn = null;
+    if (skill === 2) {
+      var t2 = rxFieldVal(c, '시간'); // 예: 09:00
+      if (t2) { fn = function (x) { return x.replace(/08:00/g, t2); }; }
+    } else if (skill === 4) {
+      var d4 = rxFieldVal(c, '용량'); // 예: 8단위 / 12단위
+      if (d4 && /단위/.test(d4)) { fn = function (x) { return x.replace(/(8|10|12|14|16)단위/g, d4); }; }
+    } else if (skill === 6) {
+      var calc = c.calc || null;
+      var base = String((c.fluid && c.fluid.name) || '').replace(/\s*수액백\s*$/, '');
+      var rxShort = calc ? (base + ' ' + calc.vol + 'mL/' + calc.hours + '시간(' + calc.factor + 'gtt/mL)') : base;
+      var heart = /심부전/.test(String((c.emr && c.emr.dx) || '') + ' ' + String(c.label || ''));
+      fn = function (x) {
+        var y = x.replace(/0\.9% NS\s*100mL\/hr/g, rxShort).replace(/100mL\/hr/g, '');
+        if (heart) y = y.replace(/탈수로 /g, '').replace(/탈수로?[ ·]*/g, '');
+        return y;
+      };
+    } else if (skill === 7) {
+      var dose7 = rxFieldVal(c, '용량'); // 예: 1unit(300mL)
+      var tm7 = rxFieldVal(c, '시간'); var mh = tm7.match(/(\d+)\s?시간/); var h7 = mh ? mh[1] + '시간' : '';
+      fn = function (x) {
+        var y = x;
+        if (dose7) y = y.replace(/PRC\s*1\s*단위/g, 'PRC ' + dose7);
+        if (h7) y = y.replace(/4시간/g, h7);
+        return y;
+      };
+    } else if (skill === 8) {
+      var vol8 = rxFieldVal(c, '용량'); var tm8 = rxFieldVal(c, '시간'); var mm = tm8.match(/(\d+)\s?분/); var min8 = mm ? mm[1] + '분' : '';
+      fn = function (x) {
+        return x.replace(/(간헐적\s*)?위관영양\s*\d+mL(\s*q\d+h)?/g, function (m0) {
+          return (m0.indexOf('간헐적') === 0 ? '간헐적 위관영양 ' : '위관영양 ') + (vol8 || '250mL') + (min8 ? ' / ' + min8 : '');
+        });
+      };
+    } else if (skill === 17) {
+      if (arc === 'B') {
+        c.emr = c.emr || {}; c.emr.dx = '만성 COPD 급성 악화';
+        c.label = 'COPD 고유량 산소 처방';
+        c.rxText = String(c.rxText || '').replace(/분당\s*[\d.]+\s*L/, '분당 6L');
+        c.vitals = c.vitals || {}; c.vitals.spo2 = 89;
+        fn = function (x) { return x; };
+      } else {
+        var fm = String(c.rxText || '').match(/분당\s*([\d.]+)\s*L/); var flow = fm ? fm[1] : '2';
+        fn = function (x) { return x.replace(/2L\/min/g, flow + 'L/min'); };
+      }
+    } else if (skill === 22) {
+      if (!(c.rxFields && c.rxFields.length)) {
+        var p22 = c.patient || {};
+        c.rxFields = ['등록번호 ' + (p22.regNo || ''), '대상자명 ' + (p22.name || ''), '약명 인슐린 펜(RI)', '용량 10단위', '투여경로 피하주사(SC)', '시간 식전 30분'];
+        c.rxText = String(c.rxText || '').replace(/인슐린 펜 피하주사/, '인슐린 펜 10단위 피하주사');
+      }
+    }
+    if (fn) mapScnStrings(scn, fn);
+  }
+  /* EMR 단서를 케이스의 실제 진단·처방·알레르기 + 시나리오 고유 단서로 재구성 (하드코딩 처방 문구 제거) */
+  function composeClue(c, scn) {
+    var parts = [];
+    var dx = (c.emr && c.emr.dx) || c.label || '';
+    if (dx) parts.push(dx);
+    var orderShort = '';
+    if (c.rxFields && c.rxFields.length >= 6) {
+      orderShort = ['약명', '용량', '투여경로', '시간'].map(function (k) { return rxFieldVal(c, k); }).filter(Boolean).join(' ');
+    } else if (c.emr && c.emr.order) orderShort = c.emr.order;
+    if (orderShort) parts.push('처방 ' + orderShort);
+    var al = c.patient && c.patient.allergy;
+    parts.push('알레르기 ' + (al && al !== '없음' ? al : '없음'));
+    var raw = String(scn.clue || '').replace(/^EMR:\s*/, '');
+    var clauses = raw.split(/\s*·\s*/).filter(Boolean), ctx = [];
+    clauses.forEach(function (cl, i) {
+      if (/^알레르기/.test(cl)) return;
+      if (/^Hb\s/i.test(cl) && /Hb/.test(dx)) return;
+      if (i === 0 && cl.length <= 16 && !/(mg\/dL|%|℃|mmHg|회\/분|g\/dL)/.test(cl) && !/중|있음|없음|금기|주의|필요|예정|병력|호소/.test(cl)) return;
+      if (/처방|투여|PO\s*\d|IV\b|IM\b|SC\b|PRC|PPD|인슐린|Diclofenac|mL|gtt|L\/min|단위|q\d+h/.test(cl) && !/금기|주의|알레르기|금지/.test(cl)) return;
+      ctx.push(cl);
+    });
+    if (ctx.length) parts.push(ctx.join(' · '));
+    return 'EMR: ' + parts.join(' · ');
+  }
+
   function materialize(skill, arc, rng) {
     var raw = RAW[skill][arc];
     var meta = ARC_META[arc];
@@ -2183,10 +2292,12 @@
     c.complaint = scn.first;
     applyPatch(c, raw.patch);
     c.emr = c.emr || {};
+    adaptScenario(c, scn, arc);
     /* v1.1.2 — 환자 상태 모디파이어(알레르기·연령·바이탈·복용약·금식 등) + 맞춤 대사·랜덤 돌발 이벤트 */
     var mods = computeMods(c, rng);
     scn.mods = mods;
     scn.modLabels = mods.map(function (x) { return MOD_META[x].label; });
+    scn.clue = composeClue(c, scn);
     var modClue = mods.map(function (x) { return MOD_META[x].clue; });
     if (modClue.length) scn.clue = scn.clue + ' · EMR 추가: ' + modClue.join(' · ');
     scn.talk = makeTalk(c, scn, rng, mods);
@@ -2220,6 +2331,7 @@
   };
   var _buildCase = OS.buildCase;
   OS.buildCase = function (tpl, rng, forceArc) {
+    normalizeTplAge(tpl);
     var c = _buildCase(tpl, rng);
     return attachScenario(c, rng, forceArc);
   };
