@@ -702,3 +702,13 @@ html[data-theme="dark"] .sp-rec-resp.on { background: rgba(30, 70, 130, .45); co
   .sp-zone b { width: 16px; height: 16px; font-size: 8px; }
   .sp-zone-lb { font-size: 8px; padding: 1px 4px; }
 }
+
+/* v2.5.0 — HUD: 제목·안내가 길어도 우측 배지(물과 비누·손소독제·점수) 절대 안 잘림 */
+.sp-head { min-width: 0; max-width: 100%; overflow: hidden; }
+.sp-hud { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
+.sp-title { flex: 0 1 auto; max-width: 24%; min-width: 0; overflow: hidden; }
+.sp-instr { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.sp-instr > span:last-child { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-hud-right { flex: 0 0 auto; margin-left: auto; }
+@media (max-width: 1100px) { .sp-title { max-width: 20%; } .sp-title b { font-size: 14px; } .sp-instr { font-size: 12px; padding: 7px 10px; } .sp-hygbtn { padding: 0 7px; } }
+@media (max-height: 480px) { .sp-title { max-width: 19%; } .sp-title b { font-size: 12.5px; } .sp-title small { font-size: 9px; } }

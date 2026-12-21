@@ -1,12 +1,12 @@
 {
- "version": "2.4.0",
+ "version": "2.5.0",
  "source": "alio",
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-22T01:39:59+09:00",
- "fetchedAt": "2026-12-22T01:39:59+09:00",
- "hash": "d3ed90363bb286fa",
+ "updatedAt": "2026-12-21T15:15:12+09:00",
+ "fetchedAt": "2026-12-21T15:15:12+09:00",
+ "hash": "a37256b4b5def8bf",
  "total": 12,
  "counts": {
   "rn": 11,
@@ -15,6 +15,37 @@
   "lpn": 3
  },
  "jobs": [
+  {
+   "id": "alio-308091",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "칠곡경북대학교병원 2026년 12월 3차 임시직원 채용공고(행정, 물리치료사, 약사, 간호사)",
+   "hospital": "칠곡경북대학교병원",
+   "org": "경북대학교병원",
+   "regions": [
+    "daegu"
+   ],
+   "location": "대구",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2026-12-21",
+   "startDate": "2026-12-16",
+   "postedAt": "2026-12-16",
+   "period": "26.12.16 ~ 26.12.21",
+   "people": "5명",
+   "fields": [
+    "간호사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308091",
+   "applyUrl": "https://www.knuch.kr:442/content/04info/11_01.asp?proc_type=view&b_num=5107&rtn_url=%2Fcontent%2F04info%2F11%5F01%2Easp",
+   "applySource": "institution"
+  },
   {
    "id": "alio-307527",
    "source": "alio",
@@ -327,40 +358,6 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308128",
    "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308128",
-   "applySource": "alio"
-  },
-  {
-   "id": "alio-308235",
-   "source": "alio",
-   "sourceName": "알리오 공공기관 채용정보",
-   "title": "분당서울대학교병원 직원(계약사무직, 계약간호직, 계약보건직, 계약기술직) 채용공고",
-   "hospital": "분당서울대학교병원",
-   "org": "분당서울대학교병원",
-   "regions": [
-    "gyeonggi"
-   ],
-   "location": "경기",
-   "employment": "비정규직",
-   "career": "신입+경력",
-   "category": "rn",
-   "tags": [
-    "rn",
-    "rn_new",
-    "rn_exp"
-   ],
-   "deadline": "2026-12-31",
-   "startDate": "2026-12-22",
-   "postedAt": "2026-12-22",
-   "period": "26.12.22 ~ 26.12.31",
-   "people": "11명",
-   "fields": [
-    "간호본부",
-    "건강증진센터",
-    "시설팀",
-    "연구행정팀"
-   ],
-   "url": "https://job.alio.go.kr/recruitview.do?idx=308235",
-   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308235",
    "applySource": "alio"
   },
   {
