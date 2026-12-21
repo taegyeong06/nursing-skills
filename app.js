@@ -12,6 +12,7 @@
   var LAB = window.NS_LAB || {};
   var LAB_POOL = window.NS_LAB_POOL || [];
   var ART = window.NS_ART || {};
+  var SIM23 = window.NS_SIM23 || null;
   var LPN = window.NS_LPN || null;
   var RN = window.NS_RN || null;
   var PROF = window.NS_PROFANITY || null;
@@ -70,7 +71,7 @@
     if (act.indexOf('lab-') === 0 && act !== 'lab-item' && act !== 'lab-next' && act.indexOf('lab-ord') !== 0 && act !== 'lab-num-submit' && act !== 'lab-opt' && act !== 'lab-prep-done' && act !== 'lab-retry') return '임상 검사수치 · ABGA';
     if (act.indexOf('iv-') === 0) return 'Y-site 호환성 검사';
     if (act.indexOf('nanda-') === 0) return (act === 'nanda-copy') ? 'NANDA 간호진단 원클릭 복사' : 'NANDA 간호진단';
-    if (act.indexOf('lab-') === 0 || act.indexOf('hyg-') === 0 || act.indexOf('waste-') === 0 || act.indexOf('rx-') === 0 || act.indexOf('gfx-') === 0 || act === 'fluid-tap' || act === 'fluid-confirm') return '그래픽 실습 시뮬레이터';
+    if (act.indexOf('sim-') === 0 || act.indexOf('lab-') === 0 || act.indexOf('hyg-') === 0 || act.indexOf('waste-') === 0 || act.indexOf('rx-') === 0 || act.indexOf('gfx-') === 0 || act === 'fluid-tap' || act === 'fluid-confirm') return '그래픽 실습 시뮬레이터';
     if (act.indexOf('lpn') === 0) return '간호조무사 국시 연습';
     if (act.indexOf('rn') === 0) return '간호사 국시 연습';
     if (act.indexOf('chart') === 0) return '차팅(간호기록) 연습';
@@ -952,7 +953,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.2.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.3.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -4130,7 +4131,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.2.0 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.3.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -6219,7 +6220,8 @@
       hygOrder: null, orderErrors: [], hygWrongN: 0,
       rxOpen: false, rxDone: {}, rxChecked: !med,
       fluidOpen: null, fluidDone: {}, fluidChecked: {},
-      log: [], checklist: [], gfx: {}, _toastT: null
+      log: [], checklist: [], gfx: {}, _toastT: null,
+      simDlg: null, simDlgSeen: {}, simTrayUsed: {}, simIdDone: {}, hygAfter: false, _autoPrepT: null
     };
     lab.checklist.push({ k: 'hyg', t: '손위생 수행', state: 'todo' });
     if (med) lab.checklist.push({ k: 'rx', t: '처방(투약카드) 6항목 확인', state: 'todo' });
@@ -6228,6 +6230,7 @@
     if (oc) nurseSay('처방과 알레르기를 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.');
     else if (med) nurseSay('투약카드를 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.');
     else nurseSay('처방을 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.');
+    simDlgSet('prep', null);
   }
 
   function labEnterStep() {
@@ -6240,11 +6243,12 @@
       for (var i = lab.orderPool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = lab.orderPool[i]; lab.orderPool[i] = lab.orderPool[j]; lab.orderPool[j] = t; }
     }
     if (step && step.type === 'disinfect') { lab.gfx.phase = 'scrub'; }
+    simDlgSet('run', step);
   }
   function labTrayCount() { return lab ? Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).length : 0; }
   /* OSCE 실전 모의시험 진행 중에는 점수·감점·정오 경고를 일절 보여주지 않는다.
      (감점은 내부 로그에만 조용히 누적하고, 최종 성적표에서 한 번에 공개) */
-  function osceQuietMode() { return !!(lab && lab.osce && osce && osce.stage === 'sim'); }
+  function osceQuietMode() { return false; /* v2.3.0 — OSCE 모의시험에서도 점수·감점 토스트를 실시간 표시 */ }
   function labAddError(kind, text, pts, meta) {
     meta = meta || {};
     var step = (lab.phase === 'run' && curStep) ? curStep() : null;
@@ -6290,9 +6294,11 @@
     if (lab.hygiene) return true;
     if (!lab.hygDeducted) {
       lab.hygDeducted = true;
-      labAddError('hygiene', '손위생 전에 ' + what + '을(를) 만짐', 2, { item: '손위생', stage: '손위생' });
+      var hReason = (SIM23 && SIM23.hygReason) ? SIM23.hygReason(lab, lab.phase, curStep()) : '손위생 누락 (−2점)';
+      labAddError('hygiene', hReason.replace(/\s*\(−2점\)/, '') + ' — ' + what + '을(를) 접촉', 2, { item: '손위생 누락', stage: '손위생', category: '손위생' });
       labCheck('hyg', 'fail');
-      if (!osceQuietMode()) { labToast('⚠ 손위생 전에 ' + what + '을(를) 만졌어요 — −2점', 'warn'); syncScoreDom(); }
+      labToast('⚠ ' + hReason + ' · ' + what + ' 접촉', 'warn');
+      syncScoreDom();
     }
     return false;
   }
@@ -6300,12 +6306,12 @@
   /* 손위생 완료 */
   function hygieneDone() {
     if (!lab) return;
-    lab.hygiene = true; lab.hygDeducted = false; lab.hygCount++;
+    lab.hygiene = true; lab.hygDeducted = false; lab.hygCount++; lab.hygAfter = false;
     lab.hygOpen = null; lab.hygPhase = 'rub'; lab.hygProg = 0;
     labCheck('hyg', 'ok');
     nurseSay(lab._hygMethod === 'gel' ? '손소독제로 손위생을 마쳤습니다.' : '물과 비누로 손위생을 마쳤습니다.');
     patientSay('손이 깨끗해 보여서 좋아요.');
-    if (!osceQuietMode()) labToast('손위생 완료 — 깨끗한 손으로 시작합니다.', 'ok');
+    labToast('손위생 완료 — 깨끗한 손으로 시작합니다.', 'ok');
     rerender();
   }
 
@@ -6383,7 +6389,25 @@
   }
   function gfxSceneSVG(name, zones) {
     var art = ART.scene(name);
-    return '<svg viewBox="0 0 360 220" class="gfx-svg scene" role="img" aria-label="' + esc(name) + '">' + art + (zones ? zones : '') + '</svg>';
+    return '<svg viewBox="0 0 360 220" class="gfx-svg scene sim-scene-svg" role="img" aria-label="' + esc(name) + '">' + art + (zones ? zones : '') + '</svg>';
+  }
+  function simAsset(name) {
+    if (SIM23 && SIM23.scenes && SIM23.scenes[name] && SIM23.scenes[name].src) return SIM23.scenes[name].src;
+    return 'assets/sim/' + name + '.webp';
+  }
+  function simBgName(step) {
+    if (SIM23 && SIM23.bgFor) return SIM23.bgFor(lab ? lab.id : 0, step);
+    return (step && step.scene) || 'bed';
+  }
+  function simDlgSet(phase, step) {
+    if (!lab) return;
+    if (!lab.simDlgSeen) lab.simDlgSeen = {};
+    var d = (SIM23 && SIM23.dialogueFor) ? SIM23.dialogueFor(lab.id, phase, step) : null;
+    if (!d || lab.simDlgSeen[d._uid]) { lab.simDlg = null; return; }
+    lab.simDlgSeen[d._uid] = 1;
+    lab.simDlg = { uid: d._uid, who: d.who || '환자', say: d.say, at: phase === 'prep' ? 'prep' : ((step && step.tag) || ''),
+      opts: d.opts.map(function (o) { return { t: o[0], ok: !!o[1], react: o[2] || '', fb: o[3] || '' }; }),
+      answered: false, pick: null, ok: null, fb: '', react: '' };
   }
 
   /* ── 홀드 게이지 장식 아이콘 ── */
@@ -6439,36 +6463,18 @@
   }
   function gfxBedArt(val) {
     var deg = Math.max(0, Math.min(90, +val || 0));
-    var art = '<rect x="0" y="0" width="320" height="200" rx="18" fill="#EFF8F6"/>';
-    /* 바닥 · 침대 프레임(고정) */
-    art += '<line x1="8" y1="194" x2="312" y2="194" stroke="#D6E2EE" stroke-width="3"/>';
-    art += '<rect x="16" y="96" width="11" height="76" rx="5" fill="#9FB2C6"/>';
-    art += '<rect x="296" y="116" width="11" height="56" rx="5" fill="#9FB2C6"/>';
-    art += '<rect x="24" y="140" width="278" height="28" rx="10" fill="#DCE7F2"/>';
-    art += '<rect x="24" y="140" width="278" height="8" rx="4" fill="#EEF4FA"/>';
-    art += '<rect x="64" y="168" width="9" height="16" rx="3" fill="#9FB2C6"/>';
-    art += '<rect x="262" y="168" width="9" height="16" rx="3" fill="#9FB2C6"/>';
-    art += '<circle cx="68.5" cy="187" r="7" fill="#8A9DB2"/><circle cx="68.5" cy="187" r="2.6" fill="#5C6F84"/>';
-    art += '<circle cx="266.5" cy="187" r="7" fill="#8A9DB2"/><circle cx="266.5" cy="187" r="2.6" fill="#5C6F84"/>';
-    /* 하지 덮개(고정) */
-    art += '<path d="M178 146 Q236 134 296 148 L296 166 Q238 172 178 164 Z" fill="#BFE6DB"/>';
-    art += '<path d="M178 146 Q196 141 212 143 L212 168 Q194 167 178 164 Z" fill="#DDF3ED"/>';
-    /* 0° 기준선 · 각도 가이드 호 */
-    art += '<line x1="' + GFX_BED_HX + '" y1="' + GFX_BED_HY + '" x2="74" y2="' + GFX_BED_HY + '" stroke="#B7CBDD" stroke-width="1.6" stroke-dasharray="4 4"/>';
-    art += '<path d="M132 136 A46 46 0 0 1 178 90" fill="none" stroke="#C7D3DF" stroke-width="2" stroke-dasharray="3 4"/>';
-    art += '<path id="bed-arc" d="' + gfxBedArcPath(deg) + '" fill="none" stroke="#0E9384" stroke-width="3" stroke-linecap="round"/>';
-    /* 회전 그룹: 등받이 + 환자 몸통·베개·머리 */
-    art += '<g id="bed-back" transform="rotate(' + deg + ' ' + GFX_BED_HX + ' ' + GFX_BED_HY + ')">';
-    art +=   '<rect class="bed-backrest" x="74" y="136" width="104" height="28" rx="10" fill="#DCE7F2"/>';
-    art +=   '<rect x="74" y="136" width="104" height="8" rx="4" fill="#EEF4FA"/>';
-    art +=   '<path class="bed-torso" d="M118 136 Q122 118 140 112 L164 112 Q176 120 178 136 L178 164 Q150 168 118 162 Q112 150 118 136 Z" fill="#DDF3ED"/>';
-    art +=   '<path d="M122 136 Q126 121 142 116 L160 116 Q170 122 172 134" fill="none" stroke="#BFE6DB" stroke-width="4" stroke-linecap="round"/>';
-    art +=   '<rect class="bed-pillow" x="76" y="108" width="72" height="30" rx="12" fill="#FFFFFF" stroke="#C6D4E2" stroke-width="2"/>';
-    art +=   '<circle class="bed-head" cx="110" cy="110" r="15" fill="#F6C9B0"/>';
-    art +=   '<path d="M95 106 Q110 88 125 106 Q117 99 110 101 Q103 99 95 106 Z" fill="#6B5B55"/>';
-    art +=   '<path d="M99 117 q11 7 22 0" stroke="#DE9F84" stroke-width="1.7" fill="none" opacity=".7"/>';
-    art += '</g>';
-    return art;
+    var fowlerOp = Math.max(0, Math.min(1, (deg - 15) / 45));
+    var r = 46, rad = deg * Math.PI / 180;
+    var arc = deg >= 0.5 ? ('M' + (GFX_BED_HX - r) + ' ' + GFX_BED_HY + ' A' + r + ' ' + r + ' 0 0 1 ' + (GFX_BED_HX - r * Math.cos(rad)).toFixed(1) + ' ' + (GFX_BED_HY - r * Math.sin(rad)).toFixed(1)) : '';
+    return '<image class="sim-bg-img" href="assets/sim/bed.webp" x="0" y="0" width="320" height="200" preserveAspectRatio="xMidYMid slice"/>' +
+      '<image id="bed-fowler-layer" class="bed-fowler-layer" href="assets/sim/bed_fowler.webp" x="0" y="0" width="320" height="200" preserveAspectRatio="xMidYMid slice" opacity="' + fowlerOp.toFixed(2) + '"/>' +
+      '<rect class="sim-dim" x="0" y="0" width="320" height="200" rx="18" fill="rgba(6,32,30,.12)"/>' +
+      '<g class="bed-gauge-glass"><circle cx="' + GFX_BED_HX + '" cy="' + GFX_BED_HY + '" r="64" fill="rgba(255,255,255,.78)"/></g>' +
+      '<line x1="' + GFX_BED_HX + '" y1="' + GFX_BED_HY + '" x2="' + (GFX_BED_HX - 46) + '" y2="' + GFX_BED_HY + '" stroke="#8CA6B8" stroke-width="2" stroke-dasharray="4 4"/>' +
+      '<path d="M132 136 A46 46 0 0 1 178 90" fill="none" stroke="#C7D3DF" stroke-width="2" stroke-dasharray="3 4"/>' +
+      '<path id="bed-arc" d="' + arc + '" fill="none" stroke="#0E9384" stroke-width="4" stroke-linecap="round"/>' +
+      '<g id="bed-arm" transform="rotate(' + (-deg) + ' ' + GFX_BED_HX + ' ' + GFX_BED_HY + ')" style="transition:transform .16s ease"><line x1="' + GFX_BED_HX + '" y1="' + GFX_BED_HY + '" x2="' + (GFX_BED_HX - 38) + '" y2="' + GFX_BED_HY + '" stroke="#0E9384" stroke-width="4" stroke-linecap="round"/><circle cx="' + (GFX_BED_HX - 38) + '" cy="' + GFX_BED_HY + '" r="5" fill="#0E9384"/></g>' +
+      '<circle cx="' + GFX_BED_HX + '" cy="' + GFX_BED_HY + '" r="6" fill="#123B3A"/>';
   }
   function gfxSliderSVG(step, val) {
     var min = step.min, max = step.max, v = Math.max(min, Math.min(max, val));
@@ -6476,7 +6482,7 @@
     var lt = (step.target[0] - min) / (max - min) * 100, rt = (step.target[1] - min) / (max - min) * 100;
     var vt = gfxSliderValText(step, v);
     var unit = step.unit || '';
-    var art = '<rect x="0" y="0" width="320" height="200" rx="18" fill="#EFF8F6"/>';
+    var art = '<image class="sim-bg-img" href="' + simAsset(simBgName(step)) + '" x="0" y="0" width="320" height="200" preserveAspectRatio="xMidYMid slice"/><rect class="sim-dim" x="0" y="0" width="320" height="200" rx="18" fill="rgba(6,32,30,.22)"/>';
     var varType = step.variant || 'gauge';
     var head = '<text x="160" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#4C6B66">' + esc(step.tag || '수치 조절') + '</text>';
     var readout = '<text x="250" y="96" text-anchor="middle" font-size="22" font-weight="800" fill="#0E6E66" id="slider-val">' + esc(vt) + '</text>' +
@@ -6556,6 +6562,28 @@
     return '<svg viewBox="0 0 320 200" class="gfx-svg" role="img" aria-label="' + esc(step.tag || '수치 조절') + '">' + art + head + readout + '</svg>';
   }
 
+  function cprWidgetHTML(step, fbHtml) {
+    var bg = simAsset('cpr_hands');
+    var g = lab.gfx || {};
+    var cnt = g.cprCount || 0, bpm = g.cprBpm || 0, depth = g.cprDepth != null ? g.cprDepth : 0;
+    var doneH = g.phase === 'done' || lab.graded;
+    return '<div class="gfx-stage sim-stage cpr-stage">' +
+      '<svg viewBox="0 0 320 200" class="gfx-svg sim-bg-svg" role="img" aria-label="가슴압박 속도와 깊이">' +
+        '<image href="' + bg + '" x="0" y="0" width="320" height="200" preserveAspectRatio="xMidYMid slice"/>' +
+        '<rect class="sim-dim" x="0" y="0" width="320" height="200" rx="18" fill="rgba(6,32,30,.18)"/>' +
+      '</svg>' +
+      '<button id="gauge-hold" class="gfx-hold-btn cpr-chest-hit' + (doneH ? ' done' : '') + '" type="button" aria-label="환자 흉부를 반복해서 눌러 가슴압박하기">' +
+        '<span class="cpr-pulse" aria-hidden="true"></span><span class="cpr-hit-tx">' + (doneH ? '압박 완료' : '흉부 연타') + '</span></button>' +
+      '<div class="cpr-hud" aria-live="polite">' +
+        '<div class="cpr-cell"><small>압박 속도</small><b id="hold-val">' + (bpm ? Math.round(bpm) : 0) + '<em>회/분</em></b><span class="cpr-range">적정 100~120</span></div>' +
+        '<div class="cpr-cell"><small>압박 횟수</small><b id="cpr-count">' + Math.min(30, cnt) + '<em>/30</em></b></div>' +
+        '<div class="cpr-cell"><small>압박 깊이</small><b id="cpr-depth">' + (depth ? depth.toFixed(1) : '0.0') + '<em>cm</em></b><span class="cpr-range">적정 5~6</span></div>' +
+      '</div>' +
+      '<div class="cpr-meter"><span class="cpr-target"></span><i id="cpr-bpm-bar" style="width:' + Math.min(100, bpm ? (bpm / 160 * 100) : 0).toFixed(1) + '%"></i></div>' +
+    '</div>' +
+    (lab.graded ? fbHtml : '<p class="gfx-hint">환자 흉부를 100~120회/분 속도로 리듬감 있게 연타하세요. 30회를 채우면 완료됩니다.</p>');
+  }
+
   /* ── 각 그래픽 단계 본문 ── */
   function labGfxBodyHTML(step) {
     var g = lab.gfx;
@@ -6574,7 +6602,7 @@
         if (!quiet && !slOk) slFb = '<div class="lab-fb bad"><b>확인 필요</b> 조절값 ' + esc(gfxSliderValText(step, slv)) + ' — 목표 ' + esc(gfxSliderValText(step, step.target[0])) + '~' + esc(gfxSliderValText(step, step.target[1])) + '<div class="ans">' + esc(step.fb || '') + '</div></div>';
         else slFb = fbHtml;
       }
-      return '<div class="gfx-stage gfx-slider-stage"><div class="gfx-slider-svg" id="gfx-slider-svg">' + gfxSliderSVG(step, slv) + '</div>' +
+      return '<div class="gfx-stage sim-stage gfx-slider-stage"><div class="gfx-slider-svg" id="gfx-slider-svg">' + gfxSliderSVG(step, slv) + '</div>' +
         '<div class="gfx-slider-ticks"><span>' + esc(gfxSliderValText(step, step.min).replace(/ [^ ]+$/, '')) + '</span><span class="gfx-slider-target" style="left:' + ((step.target[0] - step.min) / (step.max - step.min) * 100).toFixed(1) + '%;width:' + ((step.target[1] - step.target[0]) / (step.max - step.min) * 100).toFixed(1) + '%"></span><span>' + esc(gfxSliderValText(step, step.max).replace(/ [^ ]+$/, '')) + '</span></div>' +
         (lab.graded ? '' : '<input type="range" id="gfx-slider" class="gfx-slider-range" min="' + step.min + '" max="' + step.max + '" step="' + step.step + '" value="' + slv + '" data-gfx="slider" aria-label="' + esc(step.tag || '수치 조절') + '" aria-valuetext="' + esc(gfxSliderValText(step, slv)) + '">') +
         '</div>' +
@@ -6584,35 +6612,30 @@
       var med = medOf(lab.id);
       var fields = med ? med.fields : ['등록번호', '대상자명', '약명', '용량', '투여경로', '시간'];
       var doneN = fields.filter(function (_, i) { return !!lab.rxDone[i]; }).length;
+      var R5 = ['대상자 확인', '대상자 확인', '약물 확인', '용량 확인', '투여경로 확인', '투여 시간 확인'];
       var rows = fields.map(function (f, i) {
         var on = !!lab.rxDone[i];
         return '<button class="rx-field' + (on ? ' on' : '') + '" data-act="rx-tap" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-          '<span class="rx-icwrap">' + ART.rxFieldIcon(i) + '</span><span class="rx-txt">' + esc(f) + '</span><span class="mk">' + (on ? '✓' : '') + '</span></button>';
+          '<span class="rx-icwrap">' + ART.rxFieldIcon(i) + '</span><span class="rx-txt"><em class="rx-r5">' + (R5[i] || '확인') + '</em>' + esc(f) + '</span><span class="mk">' + (on ? '✓' : '') + '</span></button>';
       }).join('');
-      return '<div class="rx-card"><div class="rx-hd"><b>투약·처방 카드</b><span>' + doneN + ' / ' + fields.length + ' 확인</span></div>' + rows + '</div>' +
-        '<p class="gfx-hint">6항목을 모두 눌러 확인해야 처방 확인이 끝나요.</p>' +
+      return '<div class="rx-card sim-5r"><div class="rx-hd"><b>5 Rights 대조 카드</b><span>' + doneN + ' / ' + fields.length + ' 확인</span></div>' + rows + '</div>' +
+        '<p class="gfx-hint">5 Rights(대상자·약물·용량·경로·시간)와 등록번호를 모두 눌러 대조해야 처방 확인이 끝나요.</p>' +
         (lab.graded ? fbHtml : '<div class="gfx-actions"><button class="btn primary block" data-act="rx-step-done"' + (doneN === fields.length && !lab.rxOpen ? '' : ' disabled') + '>처방 확인 완료</button></div>');
     }
     if (step.type === 'vitals_thermo') {
       var doneT = g.phase === 'done';
-      return '<div class="gfx-stage gfx-thermo"><svg viewBox="0 0 320 190" class="gfx-svg" role="img" aria-label="전자 체온계">' +
-        '<defs><linearGradient id="tgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#E4EFF3"></stop></linearGradient></defs>' +
-        '<rect x="0" y="0" width="320" height="190" rx="18" fill="#EFF8F6"></rect>' +
-
-        '<rect x="36" y="64" width="196" height="62" rx="31" fill="#FFFFFF" stroke="#BFD0DD" stroke-width="2.5"></rect>' +
-        '<rect x="36" y="64" width="196" height="62" rx="31" fill="url(#tgrad)" opacity=".55"></rect>' +
-        '<rect x="52" y="78" width="112" height="34" rx="8" fill="#DDF3EE" stroke="#8FBFB7" stroke-width="1.6"></rect>' +
-        '<text x="108" y="103" text-anchor="middle" font-size="22" font-weight="800" fill="#0C6E63" id="thermo-read">' + (doneT ? esc(step.temp + '℃') : '--.-') + '</text>' +
-        '<circle cx="188" cy="95" r="12" fill="#0E9384"></circle><circle cx="188" cy="95" r="5" fill="#7EDCCB"></circle>' +
-        '<rect x="230" y="86" width="56" height="18" rx="9" fill="#D7E2EA" stroke="#BFD0DD" stroke-width="1.5"></rect>' +
-        '<circle cx="288" cy="95" r="11" fill="#A9D9E8" stroke="#7FB8D0" stroke-width="2"></circle>' +
-        '<circle cx="288" cy="95" r="4" fill="#FFFFFF" opacity=".8"></circle>' +
-        '<text x="160" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#4C6B66">액와(겨드랑이) 전자 체온계</text>' +
-        '<text x="160" y="52" text-anchor="middle" font-size="11" fill="#7E9A95">' + (doneT ? '측정 완료 · 표시음 후 1~2분 더 두어요' : '버튼을 누르고 있으면 측정해요') + '</text>' +
-        '<rect x="34" y="158" width="252" height="12" rx="6" fill="#DCEAE7"></rect>' +
-        '<rect id="thermo-bar" x="34" y="158" width="' + Math.round(252 * (doneT ? 1 : (g.val || 0))) + '" height="12" rx="6" fill="#0E9384"></rect>' +
+      var bgT = simAsset(simBgName(step));
+      return '<div class="gfx-stage sim-stage gfx-thermo"><svg viewBox="0 0 320 190" class="gfx-svg sim-bg-svg" role="img" aria-label="전자 체온계">' +
+        '<image href="' + bgT + '" x="0" y="0" width="320" height="190" preserveAspectRatio="xMidYMid slice"/>' +
+        '<rect class="sim-dim" x="0" y="0" width="320" height="190" rx="18" fill="rgba(6,32,30,.18)"/>' +
+        '<g class="glass-readout"><rect x="58" y="96" width="204" height="66" rx="18" fill="rgba(255,255,255,.88)"/>' +
+        '<text x="160" y="120" text-anchor="middle" font-size="11" font-weight="800" fill="#0C6E63">' + (lab.id === 28 ? '신생아 액와 체온' : '액와(겨드랑이) 전자 체온계') + '</text>' +
+        '<text x="160" y="149" text-anchor="middle" font-size="24" font-weight="800" fill="#0C6E63" id="thermo-read">' + (doneT ? esc(step.temp + '℃') : (g.val > 0 ? '· · ·' : '--.-')) + '</text></g>' +
+        '<text x="160" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">' + (doneT ? '측정 완료 · 표시음 후 1~2분 더 두어요' : '누르고 있으면 측정해요') + '</text>' +
+        '<rect x="58" y="92" width="204" height="6" rx="3" fill="rgba(255,255,255,.55)"></rect>' +
+        '<rect id="thermo-bar" x="58" y="92" width="' + Math.round(204 * (doneT ? 1 : (g.val || 0))) + '" height="6" rx="3" fill="#0E9384"></rect>' +
         '</svg></div>' +
-        (doneT ? '' : '<button class="gfx-hold-btn" data-hold="thermo" id="thermo-hold"><span class="hold-ic" aria-hidden="true">👆</span>누르고 있으면 체온 측정…</button>') +
+        (doneT ? '' : '<button class="gfx-hold-btn" data-hold="thermo" id="thermo-hold"><span class="hold-ic" aria-hidden="true">👆</span>' + (lab.holdPressed ? '측정 중…' : '누르고 있으면 체온 측정…') + '</button>') +
         (lab.graded ? fbHtml : '');
     }
     if (step.type === 'hotspot') {
@@ -6634,8 +6657,8 @@
       var head = ((stages.length > 1 && !lab.graded) ? '<div class="gfx-prompt">' + esc(stt.prompt) + '</div>' : '');
       var note = (!lab.graded && g.note && !quiet) ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'ok') + '">' + esc(g.note) + '</div>' : '';
       var svgWrap = kind === 'ruler'
-        ? '<div class="gfx-stage gfx-ruler-wrap" data-act="gfx-ruler" role="button" tabindex="0" aria-label="팔 눈금 위에서 지혈대 위치 선택">' + zhtml + '</div>'
-        : '<div class="gfx-stage">' + zhtml + '</div>';
+        ? '<div class="gfx-stage sim-stage gfx-ruler-wrap" data-act="gfx-ruler" role="button" tabindex="0" aria-label="팔 눈금 위에서 지혈대 위치 선택">' + zhtml + '</div>'
+        : '<div class="gfx-stage sim-stage sim-hotspot-stage">' + zhtml + '</div>';
       var hfb = fbHtml;
       if (lab.graded && g.ok === false && !quiet) {
         hfb = '<div class="lab-fb bad"><b>확인 필요</b> ' + esc(g.note || '') + '<div class="ans"><b>정답 안내: </b>' + esc(step.fb || '') + '</div></div>';
@@ -6643,6 +6666,7 @@
       return head + svgWrap + legendHtml + dots + note + (lab.graded ? hfb : '');
     }
     if (step.type === 'hold') {
+      if (step.variant === 'cpr') return cprWidgetHTML(step, fbHtml);
       var v = g.val || 0;
       var pctH = Math.max(0, Math.min(100, v / step.scaleMax * 100));
       var doneH = g.phase === 'done';
@@ -6715,8 +6739,11 @@
           '<text x="136" y="122" text-anchor="middle" font-size="10.5" fill="#7E9AB0">목표 ' + step.target[0] + '~' + step.target[1] + ' ' + esc(step.unit || '') + '</text>' +
           holdDecor(step.variant);
       }
-      return '<div class="gfx-stage"><svg viewBox="0 0 320 200" class="gfx-svg" role="img" aria-label="게이지">' + artH + '</svg></div>' +
-        (lab.graded ? '' : '<button class="gfx-hold-btn" data-hold="gauge" id="gauge-hold"><span class="hold-ic" aria-hidden="true">👆</span>누르고 있으면 진행…</button>') +
+      var bgH = simAsset(simBgName(step));
+      artH = artH.replace(/^<rect x="0" y="0" width="320" height="200" rx="18" fill="#[0-9A-Fa-f]+"\/>/, '');
+      artH = '<image class="sim-bg-img" href="' + bgH + '" x="0" y="0" width="320" height="200" preserveAspectRatio="xMidYMid slice"/><rect class="sim-dim" x="0" y="0" width="320" height="200" rx="18" fill="rgba(6,32,30,.26)"/>' + artH;
+      return '<div class="gfx-stage sim-stage sim-hold-stage"><svg viewBox="0 0 320 200" class="gfx-svg sim-bg-svg" role="img" aria-label="게이지">' + artH + '</svg></div>' +
+        (lab.graded ? '' : '<button class="gfx-hold-btn" data-hold="gauge" id="gauge-hold"><span class="hold-ic" aria-hidden="true">👆</span>' + (step.variant === 'suction' ? '누르고 있으면 흡인 (10~15초)' : (step.variant === 'o2' ? '누르고 있어 유량 조절' : '누르고 있으면 진행…')) + '</button>') +
         ((!lab.graded && g.note && !quiet) ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'info') + '">' + esc(g.note) + '</div>' : '') +
         (lab.graded ? fbHtml : '<p class="gfx-hint">누르고 있는 동안 수치가 올라가요. 목표 구간에서 손을 떼세요.</p>');
     }
@@ -6730,8 +6757,9 @@
           '<text x="216" y="52" font-size="12" font-weight="700" fill="#B4532A">수축기</text>' +
           '<text x="216" y="72" font-size="12" font-weight="700" fill="#4E86C6">이완기</text>';
       }
-      var bodyBP = '<div class="gfx-stage"><svg viewBox="0 0 320 200" class="gfx-svg" role="img" aria-label="아네로이드 혈압계">' +
-        '<rect x="0" y="0" width="320" height="200" rx="18" fill="#F6FAFD"/>' +
+      var bodyBP = '<div class="gfx-stage sim-stage sim-bp-stage"><svg viewBox="0 0 320 200" class="gfx-svg sim-bg-svg" role="img" aria-label="아네로이드 혈압계">' +
+        '<image class="sim-bg-img" href="' + simAsset(simBgName(step)) + '" x="0" y="0" width="320" height="200" preserveAspectRatio="xMidYMid slice"/>' +
+        '<rect class="sim-dim" x="0" y="0" width="320" height="200" rx="18" fill="rgba(6,32,30,.22)"/>' +
         '<circle cx="130" cy="104" r="88" fill="#E4EDF3" stroke="#C3D2DF" stroke-width="3"/>' +
         '<circle cx="130" cy="104" r="82" fill="#FFFFFF" stroke="#C7D3DF" stroke-width="2"/>' +
         '<circle cx="130" cy="104" r="' + rad2 + '" fill="none" stroke="#E5EBF0" stroke-width="2"/>' +
@@ -6769,101 +6797,71 @@
     }
     if (step.type === 'disinfect') {
       var pts = g.points || [];
-      var trail = pts.map(function (p) { return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="16" fill="rgba(56,189,248,.3)"/>'; }).join('');
+      var trail = pts.map(function (p) { return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="16" fill="rgba(56,189,248,.34)"/>'; }).join('');
       var pctD = Math.round((g.cov || 0) * 100);
       var dry = g.phase === 'dry';
       var doneD = g.phase === 'done';
       var dryLeft = dry ? Math.max(0, Math.ceil((g.dryEnd - Date.now()) / 1000)) : 0;
-      var hairs = '';
-      for (var hi = 0; hi < 26; hi++) {
-        var ha = (hi * 47) % 360 * Math.PI / 180, hr = 96 + (hi * 13) % 38;
-        var hx = 150 + Math.cos(ha) * hr, hy = 150 + Math.sin(ha) * hr;
-        hairs += '<path d="M' + hx.toFixed(0) + ' ' + hy.toFixed(0) + 'l' + (Math.cos(ha) * 8).toFixed(1) + ' ' + (Math.sin(ha) * 8).toFixed(1) + '" stroke="#C99A80" stroke-width="1.2" opacity=".38"/>';
-      }
-      return '<div class="gfx-stage gfx-disinfect-stage"><svg id="gfx-disinfect" viewBox="0 0 300 300" class="gfx-svg touch-none" role="img" aria-label="원형 소독 캔버스">' +
-        '<defs><radialGradient id="skingrad" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#FBEBDD"></stop><stop offset="1" stop-color="#F1D4BF"></stop></radialGradient></defs>' +
-        '<rect x="0" y="0" width="300" height="300" rx="22" fill="url(#skingrad)"/>' + hairs +
-        '<circle cx="150" cy="150" r="90" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".7"/>' +
-        '<circle cx="150" cy="150" r="72" fill="none" stroke="#B58E76" stroke-width="2" stroke-dasharray="7 6"/>' +
-        '<circle cx="150" cy="150" r="45" fill="none" stroke="#B58E76" stroke-width="1.5" stroke-dasharray="4 5"/>' +
+      return '<div class="gfx-stage sim-stage gfx-disinfect-stage"><svg id="gfx-disinfect" viewBox="0 0 300 300" class="gfx-svg sim-bg-svg touch-none" role="img" aria-label="원형 소독 캔버스">' +
+        '<image class="sim-bg-img" href="' + simAsset('disinfect_skin') + '" x="0" y="0" width="300" height="300" preserveAspectRatio="xMidYMid slice"/>' +
+        '<rect class="sim-dim" x="0" y="0" width="300" height="300" rx="22" fill="rgba(255,255,255,.38)"/>' +
+        '<circle cx="150" cy="150" r="90" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity=".85"/>' +
+        '<circle cx="150" cy="150" r="72" fill="none" stroke="#0E9384" stroke-width="2.5" stroke-dasharray="7 6"/>' +
+        '<circle cx="150" cy="150" r="45" fill="none" stroke="#0E9384" stroke-width="1.8" stroke-dasharray="4 5"/>' +
         '<g id="disinfect-trail" pointer-events="none">' + trail + '</g>' +
-        (!doneD && !dry ? '<circle cx="150" cy="150" r="10" fill="#2563EB"/><circle cx="150" cy="150" r="20" fill="none" stroke="#2563EB" stroke-width="2" opacity=".5" class="pulse-dot"/>' : '') +
-        '<text x="150" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#7A6152" id="disinfect-pct">덮은 면적 ' + pctD + '% · 지름 ' + ((g.maxR || 0) * 2 / 18).toFixed(1) + 'cm</text>' +
+        (!doneD && !dry ? '<circle cx="150" cy="150" r="10" fill="#2563EB"/><circle cx="150" cy="150" r="20" fill="none" stroke="#2563EB" stroke-width="2.5" opacity=".6" class="pulse-dot"/>' : '') +
+        '<rect x="46" y="266" width="208" height="24" rx="12" fill="rgba(255,255,255,.86)"/>' +
+        '<text x="150" y="282" text-anchor="middle" font-size="12" font-weight="800" fill="#0B5E57" id="disinfect-pct">덮은 면적 ' + pctD + '% · 지름 ' + ((g.maxR || 0) * 2 / 18).toFixed(1) + 'cm</text>' +
         (doneD ? '<g><circle cx="150" cy="150" r="30" fill="#0E9384"/><path d="M134 150l12 12 20-24" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' : '') +
         '</svg></div>' +
         (doneD ? '' :
           dry ? '<div class="gfx-note info" id="disinfect-dry">💨 소독액 건조 중… <b id="dry-left">' + dryLeft + '</b>초 (문지르지 말고 기다리세요)</div>' :
-            '<p class="gfx-hint">파란 점에서 시작해 바깥쪽으로 원을 그리며 문지르세요. (목표 지름 5~8cm)</p>') +
+            '<p class="gfx-hint">파란 점을 누른 채 바깥쪽으로 원을 그리며 문지르세요. (목표 지름 5~8cm)</p>') +
         (lab.graded ? fbHtml : '');
     }
     if (step.type === 'angle') {
       var ang = g.angle == null ? 45 : g.angle, dep = g.depth || 0;
       var len = 26 + dep * 1.15;
       var a = ang * Math.PI / 180;
-      var tipX = 236 - len * Math.cos(a), tipY = 70 + len * Math.sin(a);
       var mode = step.mode || 'iv';
       var isCath = mode === 'cath';
+      var ax = isCath ? 176 : 236, ay = isCath ? 204 : 66;
+      var tipX = ax - len * Math.cos(a), tipY = ay + len * Math.sin(a);
       var hubCol = mode === 'im' ? '#F4A340' : mode === 'id' ? '#E5556E' : mode === 'sc' ? '#4A90D9' : mode === 'cath' ? '#F4A340' : '#5BB98C';
       var liqCol = mode === 'im' ? '#F7C873' : mode === 'sc' ? '#9BD4EF' : mode === 'id' ? '#F4B8C0' : mode === 'cath' ? '#BFE8DA' : '#8FD3C7';
       var grad = '';
       for (var gi = 1; gi <= 8; gi++) grad += '<line x1="' + (8 + gi * 10) + '" y1="-9" x2="' + (8 + gi * 10) + '" y2="' + (gi % 2 === 0 ? -2 : -4) + '" stroke="#9FB2C6" stroke-width="1.3"/>';
-      var skinArt = '';
-      if (isCath) {
-        skinArt = '<rect x="0" y="0" width="320" height="220" rx="18" fill="#FDF1F4"/>' +
-          '<path d="M40 200Q48 132 100 108Q160 82 214 110Q244 128 256 170Q260 196 250 210L60 212Z" fill="#F8E3E0" opacity=".8"/>' +
-          '<path d="M52 182Q60 138 102 118Q156 94 204 120Q228 134 238 164" fill="none" stroke="#E8BFC0" stroke-width="8" stroke-linecap="round" opacity=".7"/>' +
-          /* urethra channel */
-          '<path d="M110 168Q150 136 236 70Q280 38 320 20" fill="none" stroke="#F6C9B0" stroke-width="22" stroke-linecap="round"/>' +
-          '<path d="M110 168Q150 136 236 70Q280 38 320 20" fill="none" stroke="#F3BEA2" stroke-width="9" stroke-linecap="round"/>' +
-          /* bladder */
-          '<path d="M44 150Q36 96 92 82Q158 68 180 112Q194 144 168 176Q134 200 84 194Q50 186 44 150Z" fill="#F8D7C4" stroke="#DE9F84" stroke-width="2.5"/>' +
-          '<path d="M62 150Q60 112 100 102Q148 94 162 124Q170 148 150 166Q120 180 86 174Q64 168 62 150Z" fill="#FBE3A0" opacity=".85"/>' +
-          '<text x="108" y="150" text-anchor="middle" font-size="13" font-weight="800" fill="#9A6B2E">방광</text>' +
-          '<text x="274" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#A0604E" transform="rotate(-36 274 92)">요도</text>' +
-          '<path d="M60 98Q70 66 108 56" fill="none" stroke="#E8BFC0" stroke-width="7" stroke-linecap="round" opacity=".8"/>';
-      } else {
-        var veinY = mode === 'iv' ? 108 : 0;
-        skinArt = '<rect x="0" y="0" width="320" height="220" rx="18" fill="#FDF6EF"/>' +
-          '<rect x="0" y="70" width="320" height="18" fill="#F7D3BF"/>' +
-          '<rect x="0" y="88" width="320" height="32" fill="#F3B6A3"/>' +
-          '<rect x="0" y="120" width="320" height="58" fill="#FBE2C4"/>' +
-          '<rect x="0" y="178" width="320" height="42" fill="#E58D86"/>' +
-          '<path d="M0 70h320" stroke="#E8A98F" stroke-width="2"/>' +
-          '<path d="M0 88Q40 85 80 88T160 88T240 88T320 88" fill="none" stroke="#E39A88" stroke-width="1.5" opacity=".8"/>' +
-          '<path d="M0 120Q40 123 80 120T160 120T240 120T320 120" fill="none" stroke="#E6B48E" stroke-width="1.5" opacity=".8"/>' +
-          '<path d="M0 178Q40 174 80 178T160 178T240 178T320 178" fill="none" stroke="#C9736C" stroke-width="1.8" opacity=".8"/>' +
-          /* fat droplets */
-          '<g fill="#F6CE9F" opacity=".8"><circle cx="36" cy="140" r="7"/><circle cx="78" cy="158" r="6"/><circle cx="120" cy="138" r="7"/><circle cx="170" cy="160" r="6"/><circle cx="220" cy="140" r="7"/><circle cx="272" cy="158" r="6"/><circle cx="300" cy="136" r="5"/></g>' +
-          /* muscle striations */
-          '<g stroke="#D2766F" stroke-width="1.6" opacity=".7"><path d="M10 190h60M90 190h60M170 190h60M250 190h60M30 204h60M110 204h60M190 204h60M270 204h40"/></g>' +
-          /* hair on skin */
-          '<g stroke="#B98A70" stroke-width="1.4" stroke-linecap="round" opacity=".65"><path d="M26 70l-3-9M62 70l2-8M104 70l-2-9M150 70l3-8M190 70l-2-9M282 70l2-8M306 70l-2-7"/></g>' +
-          (mode === 'iv' ? '<path d="M10 112C70 100 120 114 170 108S280 98 320 110" fill="none" stroke="#6B9FD9" stroke-width="9" stroke-linecap="round" opacity=".85"/><path d="M10 112C70 100 120 114 170 108S280 98 320 110" fill="none" stroke="#9CC4EC" stroke-width="3" stroke-linecap="round" opacity=".8"/>' : '') +
-          '<text x="8" y="84" font-size="10" font-weight="700" fill="#9A6B52">표피</text>' +
-          '<text x="8" y="108" font-size="10" font-weight="700" fill="#9A5F52">진피</text>' +
-          '<text x="8" y="152" font-size="10" font-weight="700" fill="#9A7438">피하조직</text>' +
-          '<text x="8" y="202" font-size="10" font-weight="700" fill="#FBE3D5">근육층</text>';
-      }
-      var wheal = (mode === 'id' && lab.graded && g.ok && !quiet) ? '<g class="gfx-wheal"><ellipse cx="' + tipX.toFixed(1) + '" cy="' + (tipY - 3).toFixed(1) + '" rx="24" ry="11" fill="#F9D3C0" stroke="#D08F72" stroke-width="1.8"/><ellipse cx="' + (tipX - 4).toFixed(1) + '" cy="' + (tipY - 6).toFixed(1) + '" rx="9" ry="4" fill="#FDE7DA" opacity=".9"/><text x="' + tipX.toFixed(1) + '" y="' + (tipY - 18).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#A85B3E">팽진 5~6mm</text></g>' : '';
-      var flash = (mode === 'iv' && lab.graded && g.ok && !quiet) ? '<g><circle cx="' + tipX.toFixed(1) + '" cy="' + tipY.toFixed(1) + '" r="8" fill="#D6453D" opacity=".9"/><path d="M' + (tipX - 26).toFixed(1) + ' ' + (tipY - 6).toFixed(1) + 'q10 -10 22 6" fill="none" stroke="#D6453D" stroke-width="2.4" stroke-linecap="round"/><text x="' + (tipX - 10).toFixed(1) + '" y="' + (tipY - 24).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#B23B34">혈액 역류 ✓</text></g>' : '';
+      var bgA = simAsset(isCath ? 'cath_anatomy' : 'skin_layers');
+      var layerTags = isCath ? '' :
+        '<g class="ang-layers" font-family="Pretendard, sans-serif" font-size="10" font-weight="800">' +
+          '<rect x="8" y="52" width="58" height="20" rx="10" fill="rgba(255,255,255,.86)"/><text x="37" y="66" text-anchor="middle" fill="#9A5F52">표피</text>' +
+          '<rect x="8" y="94" width="58" height="20" rx="10" fill="rgba(255,255,255,.86)"/><text x="37" y="108" text-anchor="middle" fill="#9A5F52">진피</text>' +
+          '<rect x="8" y="140" width="66" height="20" rx="10" fill="rgba(255,255,255,.86)"/><text x="41" y="154" text-anchor="middle" fill="#9A7438">피하조직</text>' +
+          '<rect x="8" y="188" width="58" height="20" rx="10" fill="rgba(255,255,255,.86)"/><text x="37" y="202" text-anchor="middle" fill="#7A3B36">근육층</text>' +
+        '</g>';
+      var wheal = (mode === 'id' && lab.graded && g.ok) ? '<g class="gfx-wheal"><ellipse cx="' + tipX.toFixed(1) + '" cy="' + (tipY - 3).toFixed(1) + '" rx="24" ry="11" fill="#F9D3C0" stroke="#D08F72" stroke-width="1.8"/><text x="' + tipX.toFixed(1) + '" y="' + (tipY - 18).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#A85B3E">팽진 5~6mm</text></g>' : '';
+      var flash = (mode === 'iv' && lab.graded && g.ok) ? '<g><circle cx="' + tipX.toFixed(1) + '" cy="' + tipY.toFixed(1) + '" r="8" fill="#D6453D" opacity=".9"/><text x="' + (tipX - 10).toFixed(1) + '" y="' + (tipY - 24).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#B23B34">혈액 역류 ✓</text></g>' : '';
       var units = isCath ? '' : '<line x1="0" y1="-9" x2="0" y2="9" stroke="#8FA3B8" stroke-width="2"/>';
-      return '<div class="gfx-stage"><svg viewBox="0 0 320 220" class="gfx-svg" id="gfx-angle-svg" role="img" aria-label="' + (isCath ? '도뇨관 삽입 방향' : '주사기 각도와 깊이') + '">' +
-        skinArt + wheal + flash +
-        '<g id="angle-needle" transform="translate(236,70) rotate(' + (-ang) + ')" pointer-events="none">' +
+      return '<div class="gfx-stage sim-stage angle-stage"><svg viewBox="0 0 320 220" class="gfx-svg sim-bg-svg" id="gfx-angle-svg" role="img" aria-label="' + (isCath ? '도뇨관 삽입 방향' : '주사기 각도와 깊이') + '">' +
+        '<image class="sim-bg-img" href="' + bgA + '" x="0" y="0" width="320" height="220" preserveAspectRatio="xMidYMid slice"/>' +
+        '<rect class="sim-dim" x="0" y="0" width="320" height="220" rx="18" fill="rgba(6,32,30,.16)"/>' +
+        layerTags + wheal + flash +
+        '<g id="angle-needle" data-mode="' + esc(mode) + '" data-cx="' + ax + '" data-cy="' + ay + '" transform="translate(' + ax + ',' + ay + ') rotate(' + (isCath ? (90 - ang) : -ang) + ')" pointer-events="none" style="transition:transform .12s ease">' +
           '<rect x="92" y="-4" width="34" height="8" rx="2" fill="#B8C7D6"/>' +
           '<rect x="118" y="-13" width="9" height="26" rx="3.5" fill="#8FA3B8"/>' +
           '<rect x="0" y="-10" width="94" height="20" rx="4" fill="#FFFFFF" stroke="#8FA3B8" stroke-width="2"/>' +
           '<rect x="7" y="-6.5" width="52" height="13" rx="3" fill="' + liqCol + '"/>' +
           grad +
           '<rect x="-3" y="-16" width="6" height="32" rx="3" fill="#C7D3DF"/>' +
-          '<line id="angle-shaft" x1="0" y1="0" x2="-' + len.toFixed(1) + '" y2="0" stroke="#5E7388" stroke-width="3" stroke-linecap="round"/>' +
+          '<line id="angle-shaft" x1="0" y1="0" x2="-' + len.toFixed(1) + '" y2="0" stroke="#5E7388" stroke-width="' + (isCath ? '4.5' : '3') + '" stroke-linecap="round"/>' +
           '<g id="angle-tip" transform="translate(-' + len.toFixed(1) + ',0)"><path d="M0 0L7 -2.4L7 1.2Z" fill="#3E5164"/></g>' +
           '<path id="angle-hub" d="M0 -5L-14 -3.2L-14 3.2L0 5Z" fill="' + hubCol + '"/>' +
           units +
         '</g>' +
+        '<g class="angle-readout-glass"><rect x="176" y="10" width="132" height="26" rx="13" fill="rgba(255,255,255,.86)"/><text x="242" y="27" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B5E57" id="angle-readout">' + ang + '° · 깊이 ' + dep + '%</text></g>' +
         '</svg></div>' +
         (lab.graded ? '' :
-          '<div class="gfx-sliders">' +
+          '<div class="gfx-sliders sim-glass-dock">' +
             '<label><span>각도 <output id="ang-out">' + ang + '°</output></span><input type="range" id="ang-range" min="0" max="90" step="1" value="' + ang + '" data-gfx="angle" aria-label="삽입 각도"></label>' +
             '<label><span>깊이 <output id="dep-out">' + dep + '%</output></span><input type="range" id="dep-range" min="0" max="100" step="1" value="' + dep + '" data-gfx="depth" aria-label="삽입 깊이"></label>' +
           '</div>' +
@@ -6882,15 +6880,9 @@
           '<text x="' + labelPos[0] + '" y="' + labelPos[1] + '" text-anchor="middle" font-size="11" class="drape-t">' + (isOpen ? '✓' : ['바깥쪽', '왼쪽', '오른쪽', '몸 쪽'][fi]) + '</text>' +
         '</g>';
       }
-      return '<div class="gfx-stage"><svg viewBox="0 0 360 220" class="gfx-svg" role="img" aria-label="멸균 포">' +
-        '<defs><linearGradient id="drapebg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF3F8"></stop><stop offset="1" stop-color="#DCEAF2"></stop></linearGradient></defs>' +
-        '<rect x="0" y="0" width="360" height="220" rx="18" fill="url(#drapebg)"/>' +
-        '<ellipse cx="180" cy="206" rx="130" ry="10" fill="#C4D6E2" opacity=".5"/>' +
-        '<rect x="86" y="80" width="188" height="104" rx="10" fill="#FFFFFF" stroke="#9FB2C6" stroke-width="2"/>' +
-        '<rect x="104" y="98" width="56" height="30" rx="6" fill="#E6F1F8" stroke="#B7CBDD" stroke-width="1.6"/>' +
-        '<rect x="176" y="104" width="58" height="50" rx="6" fill="#F7E3D0" stroke="#D9B9A0" stroke-width="1.6"/>' +
-        '<circle cx="196" cy="122" r="9" fill="#9CC4E4" opacity=".8"/><circle cx="214" cy="136" r="9" fill="#9CC4E4" opacity=".8"/>' +
-        '<text x="180" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#5C6F84">멸균 물품</text>' +
+      return '<div class="gfx-stage sim-stage drape-stage"><svg viewBox="0 0 360 220" class="gfx-svg sim-bg-svg" role="img" aria-label="멸균 포">' +
+        '<image class="sim-bg-img" href="' + simAsset('drape_field') + '" x="0" y="0" width="360" height="220" preserveAspectRatio="xMidYMid slice"/>' +
+        '<rect class="sim-dim" x="0" y="0" width="360" height="220" rx="18" fill="rgba(6,32,30,.12)"/>' +
         flapHtml + '</svg></div>' +
         (lab.graded ? fbHtml : '<p class="gfx-hint">무균 순서(몸에서 먼 쪽 → 양옆 → 몸 쪽)대로 귀퉁이를 누르세요.</p>' + ((g.note && !quiet) ? '<div class="gfx-note ' + (g.ok === false ? 'bad' : 'ok') + '">' + esc(g.note) + '</div>' : ''));
     }
@@ -6904,7 +6896,7 @@
       var binRows = function (kind) {
         return items.filter(function (it) { return sorted[it.id] === kind; }).map(function (it) { return '<li>' + esc(it.label) + ' ✓</li>'; }).join('');
       };
-      return '<div class="gfx-waste">' +
+      return '<div class="gfx-waste sim-stage sim-waste-stage">' +
         '<div class="waste-items" id="waste-items">' + (rest.length ? chipHtml : '<span class="small muted">모두 분류했어요</span>') + '</div>' +
         '<div class="waste-bins">' +
           '<button class="waste-bin sharp" data-act="waste-bin" data-bin="sharp" aria-label="손상성 폐기물함"><span class="wb-ic" aria-hidden="true">' + ART.itemIcon('손상성 폐기물 용기') + '</span><b>손상성 폐기물</b><span class="wb-sub">바늘·카테터·주사침</span><ul>' + binRows('sharp') + '</ul></button>' +
@@ -6999,12 +6991,12 @@
       (oc ? '<button class="hud-back" data-act="osce-exit" aria-label="모의시험 나가기">←</button>' : '<a class="hud-back" href="#/s/' + lab.id + '/tasks" aria-label="나가기">←</a>') +
       '<span class="hud-gap"></span>' +
       (oc ? '<span class="osce-hud-clock' + (rem < 0 ? ' over' : rem <= 60 ? ' warn' : '') + '" id="osce-clock" title="OSCE 남은 시간">' + osceClockText(rem) + '</span>' : '') +
-      (quiet ? '' : '<b class="lab-score' + (lab.score < 80 ? ' low' : lab.score < 95 ? ' mid' : '') + '">' + lab.score + '점</b>') +
+      '<b class="lab-score' + (lab.score < 80 ? ' low' : lab.score < 95 ? ' mid' : '') + '" id="sim-score">' + lab.score + '점</b>' +
       '<span class="hud-step" title="진행 단계">' + esc(stepTxt) + '</span>' +
       '<button class="hud-btn ic" data-act="drawer" data-d="check" aria-expanded="' + (ui.labDrawer === 'check' ? 'true' : 'false') + '" aria-label="체크리스트 열기">✓<small>' + doneC + '</small></button>' +
       '<button class="hud-btn ic" data-act="drawer" data-d="log" aria-expanded="' + (ui.labDrawer === 'log' ? 'true' : 'false') + '" aria-label="대화 로그 열기">💬<small>' + lab.log.length + '</small></button>' +
       (med ? '<button class="hud-btn ic rx' + (lab.rxChecked ? ' done' : '') + '" data-act="rx-open" aria-label="처방 확인">💊</button>' : '') +
-      (quiet ? '' : '<div class="hud-bar"><i style="width:' + lab.score + '%"></i></div>') +
+      '<div class="hud-bar"><i style="width:' + lab.score + '%"></i></div>' +
       labDrawerHTML() +
     '</div>' + labHygBarHTML();
   }
@@ -7012,25 +7004,15 @@
   /* ── 손위생 전용 액션 바 (모의고사·실습 화면 상단, 한눈에 보이는 큰 버튼 2개 + 상태 배지) ── */
   function labHygBarHTML() {
     var done = !!lab.hygiene;
-    var method = lab._hygMethod === 'soap' ? '손씻기' : '손세정';
     var hygBtns = '<div class="hyg-acts">' +
-        '<button class="hyg-act soap" data-act="hyg-open" data-m="soap" aria-label="물과 비누로 손씻기"><span class="ha-ic" aria-hidden="true">🧼</span><span class="ha-tx"><b>물·비누 손씻기</b><small>흐르는 물 20초</small></span></button>' +
-        '<button class="hyg-act gel" data-act="hyg-open" data-m="gel" aria-label="알코올 손세정"><span class="ha-ic" aria-hidden="true">🧴</span><span class="ha-tx"><b>손세정 (알코올)</b><small>6단계 15초</small></span></button>' +
+        '<button class="hyg-act soap" data-act="hyg-open" data-m="soap" aria-label="물과 비누로 손씻기"><span class="ha-ic" aria-hidden="true">🧼</span><span class="ha-tx"><b>물과 비누</b><small>흐르는 물 20초</small></span></button>' +
+        '<button class="hyg-act gel" data-act="hyg-open" data-m="gel" aria-label="손소독제로 손위생"><span class="ha-ic" aria-hidden="true">🧴</span><span class="ha-tx"><b>손소독제</b><small>6단계 15초</small></span></button>' +
       '</div>';
-    if (osceQuietMode()) {
-      /* OSCE 무경고 모드: 경고 문구·앰버 배지·−2점 표시 없이 버튼만. 실시하면 조용히 '실시함'만 표시 */
-      return '<div class="hyg-bar osce-quiet' + (done ? ' done' : '') + '" id="hyg-bar">' +
-        (done ? '<div class="hyg-state" id="hud-hyg" role="status" aria-live="polite">' +
-          '<span class="hyg-ic" aria-hidden="true">✓</span>' +
-          '<span class="hyg-tx"><b>손위생 실시함</b></span></div>' : '') +
-        hygBtns +
-      '</div>';
-    }
     return '<div class="hyg-bar ' + (done ? 'done' : 'need') + '" id="hyg-bar">' +
       '<div class="hyg-state" id="hud-hyg" role="status" aria-live="polite">' +
         '<span class="hyg-ic" aria-hidden="true">' + (done ? '✓' : '⚠') + '</span>' +
-        '<span class="hyg-tx"><b>' + (done ? method + ' 완료' : '손위생 필요') + '</b>' +
-          '<small>' + (done ? '깨끗한 손 — 이어서 진행하세요' : '환자·물품을 만지기 전에 먼저 하세요 · 미실시 −2점') + '</small></span>' +
+        '<span class="hyg-tx"><b>' + (done ? '손위생 완료' : '손위생 필요') + '</b>' +
+          '<small>' + (done ? '깨끗한 손 — 이어서 진행' : '환자·물품 접촉 전 먼저! (−2점)') + '</small></span>' +
       '</div>' +
       hygBtns +
     '</div>';
@@ -7282,10 +7264,61 @@
     '</aside>';
   }
 
+  function simStageBg(name, cls) {
+    return '<img class="sim-stage-img ' + (cls || '') + '" src="' + simAsset(name) + '" alt="" draggable="false">';
+  }
+  function simPatientActionsHTML() {
+    if (!lab) return '';
+    var idn = lab.simIdDone || {};
+    return '<div class="sim-patient-actions" aria-label="환자 확인 액션">' +
+      '<button type="button" class="sim-pa-btn' + (idn.intro ? ' done' : '') + '" data-act="sim-intro">' + (idn.intro ? '✓ ' : '') + '자기소개</button>' +
+      '<button type="button" class="sim-pa-btn' + (idn.identify ? ' done' : '') + '" data-act="sim-identify">' + (idn.identify ? '✓ ' : '') + '대상자 확인</button>' +
+    '</div>';
+  }
+  function simDialogueHTML() {
+    var d = lab && lab.simDlg;
+    if (!d) return '';
+    var who = d.who || '환자';
+    var opts = d.opts.map(function (o, i) {
+      var cls = 'sim-dlg-opt';
+      if (d.answered) cls += (o.ok ? ' correct' : (d.pick === i ? ' wrong' : ' dim'));
+      return '<button type="button" class="' + cls + '" data-act="sim-dlg-opt" data-i="' + i + '"' + (d.answered ? ' disabled' : '') + '><b>' + ['A', 'B', 'C'][i] + '</b><span>' + esc(o.t) + '</span></button>';
+    }).join('');
+    var fb = '';
+    if (d.answered) {
+      fb = '<div class="sim-dlg-fb ' + (d.ok ? 'ok' : 'bad') + '"><b>' + (d.ok ? '✓ 적절한 응대' : '⚠ 부적절한 응대 −2점') + '</b> ' + esc(d.fb) +
+        (d.react ? '<div class="sim-dlg-react"><b>' + esc(who) + '</b> “' + esc(d.react) + '”</div>' : '') + '</div>';
+    }
+    return '<section class="sim-dlg' + (d.answered ? ' answered' : '') + '" id="sim-dlg" aria-label="실시간 환자 멘트 대응">' +
+      '<div class="sim-dlg-bubble"><span class="sim-dlg-who">' + esc(who) + '</span><p>“' + esc(d.say) + '”</p></div>' +
+      (!d.answered ? '<div class="sim-dlg-opts">' + opts + '</div><p class="sim-dlg-hint">환자에게 가장 적절한 간호사 응대를 고르세요.</p>' : fb) +
+    '</section>';
+  }
+  function simTrayHTML(step, stepIdx) {
+    if (!lab || !step || !SIM23 || !SIM23.trayFor) return '';
+    var list = SIM23.trayFor(lab.id, step, stepIdx, lab.steps);
+    if (!list || !list.length) return '';
+    var keyBase = (step.tag || ('s' + stepIdx)) + '|' + stepIdx;
+    var used = lab.simTrayUsed || {};
+    var items = list.map(function (it, i) {
+      var k = keyBase + '|' + i;
+      var btnCls = 'sim-tray-item' + (it[1] ? ' need' : ' trap') + (used[k] ? ' used' : '');
+      var icon = (ART && ART.itemIcon) ? ART.itemIcon(it[0]) : '';
+      return '<button type="button" class="' + btnCls + '" data-act="sim-tray-item" data-i="' + i + '" aria-pressed="' + (used[k] ? 'true' : 'false') + '">' +
+        '<span class="sti-ic" aria-hidden="true">' + icon + '</span><span class="sti-tx"><b>' + esc(it[0]) + '</b>' + (used[k] ? '<small>적용 완료 ✓</small>' : '') + '</span></button>';
+    }).join('');
+    var usedList = list.filter(function (it, i) { return used[keyBase + '|' + i]; }).map(function (it) { return it[0]; });
+    return '<aside class="sim-tray" id="sim-tray" aria-label="준비된 물품 트레이">' +
+      '<div class="sim-tray-hd"><b>준비된 물품 트레이</b><small>' + esc(step.tag || '') + '</small></div>' +
+      '<div class="sim-tray-list">' + items + '</div>' +
+      (usedList.length ? '<div class="sim-applied">적용: ' + esc(usedList.join(' · ')) + ' ✓</div>' : '') +
+    '</aside>';
+  }
+
   function labHTML(sk) {
     if (!lab || lab.id !== sk.id) resetLab(sk.id);
     if (!lab) return '<div class="empty">이 술기의 실습 데이터가 아직 없어요.</div>';
-    if (lab.done && lab.result) return '<div class="page lab-page done">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' + '<div class="lab-result-wrap lab-scroll" id="lab-scroll" data-sig="done">' + labResultHTML(sk) + '</div></div>';
+    if (lab.done && lab.result) return '<div class="page lab-page done sim-v230">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' + '<div class="lab-result-wrap lab-scroll" id="lab-scroll" data-sig="done">' + labResultHTML(sk) + '</div></div>';
     var data = LAB[sk.id];
     var oc = osceLabCase(sk.id);
     var scn = (oc && oc.scenario) ? oc.scenario : null;
@@ -7294,69 +7327,82 @@
 
     var patientLine = lastPatientLine();
     var sayTitle = oc ? (esc(oc.patient.name) + ' · ' + oc.patient.age + '세' + (oc.patient.allergy !== '없음' ? ' · <span class="osce-allergy">⚠ ' + esc(oc.patient.allergy) + '</span>' : '')) : '대상자';
-    var bubble = '<div class="lab-say">' + ART.patientAvatar() + '<div class="say-bubble"><b>' + sayTitle + '</b><span>' + esc(patientLine) + '</span></div></div>';
+    var bubble = '<div class="lab-say"><div class="say-bubble"><b>' + sayTitle + '</b><span>' + esc(patientLine) + '</span></div>' + ART.patientAvatar() + '</div>';
     var toastHtml = lab.msg ? '<div class="lab-toast ' + (lab.msgKind || 'info') + '" role="status">' + esc(lab.msg) + '</div>' : '';
     var modals = labHygModalHTML() + labRxModalHTML() + labFluidModalHTML();
+    var dlgHtml = simDialogueHTML();
+    var paHtml = simPatientActionsHTML();
 
     if (lab.phase === 'prep') {
       var picked = Object.keys(lab.tray).filter(function (k) { return lab.tray[k]; }).map(Number).sort(function (a, b) { return a - b; });
+      var needN = lab.items.filter(function (it) { return it.ok; }).length;
       var trayHtml = '<div class="lab-tray-items">' + (picked.length
         ? picked.map(function (i) { return '<span class="lab-tray-chip">' + ART.itemIcon(lab.items[i].name) + '<span>' + esc(lab.items[i].name) + '</span></span>'; }).join('')
-        : '<span class="small muted tray-empty">보관함에서 필요한 물품을 눌러 쟁반에 담으세요.</span>') + '</div>';
-      var grid = '<div class="lab-grid">' + lab.items.map(function (it, i) {
-        var inTray = !!lab.tray[i]; var bad = !!lab.wrong[i]; var qprep = osceQuietMode();
-        return '<button class="lab-item' + (inTray ? ' picked' : '') + (bad ? (qprep ? ' skipped' : ' wrong') : '') + '" data-act="lab-item" data-i="' + i + '" aria-pressed="' + (inTray ? 'true' : 'false') + '"' + (bad ? ' disabled' : '') + '>' +
+        : '<span class="small muted tray-empty">준비 테이블 위 물품을 눌러 트레이에 담으세요.</span>') + '</div>';
+      var grid = '<div class="lab-grid sim-prep-grid">' + lab.items.map(function (it, i) {
+        var inTray = !!lab.tray[i]; var bad = !!lab.wrong[i];
+        return '<button class="lab-item sim-prep-item' + (inTray ? ' picked' : '') + (bad ? ' wrong' : '') + '" data-act="lab-item" data-i="' + i + '" aria-pressed="' + (inTray ? 'true' : 'false') + '"' + (bad ? ' disabled' : '') + '>' +
           '<span class="lic" aria-hidden="true">' + ART.itemIcon(it.name) + '</span>' +
           '<span class="lnm">' + esc(it.name) + '</span>' +
-          '<span class="lstate" aria-hidden="true">' + (inTray ? '✓' : bad ? (qprep ? '–' : '✗') : '＋') + '</span>' +
+          '<span class="lstate" aria-hidden="true">' + (inTray ? '✓' : bad ? '✗' : '＋') + '</span>' +
         '</button>';
       }).join('') + '</div>';
-      var prepDoneLabel = picked.length ? (picked.length + '개 담음 · 준비 완료 →') : '물품 준비 완료';
-      return '<div class="page lab-page prep' + (oc ? ' in-osce' : '') + '">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' +
+      var prepDoneLabel = picked.length ? (picked.length + '개 담음 · 시술 무대 시작 →') : '물품을 트레이에 담아 주세요';
+      return '<div class="page lab-page prep sim-v230' + (oc ? ' in-osce' : '') + '">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' +
         '<div class="prep-scroll lab-scroll" id="lab-scroll" data-sig="' + lab.id + '-prep">' +
           (!oc ? '<button class="osce-from-lab" data-act="osce-from-lab" data-id="' + sk.id + '"><span aria-hidden="true">🎲</span> 다른 상황(랜덤 케이스)으로 연습</button>' : '') +
-          bubble + toastHtml +
-          (scn ? '<section class="lab-scn-strip" id="lab-scn-strip" aria-label="직전 근무자 인계와 EMR 단서">' +
-            '<div class="lss-hd"><span class="scn-arc arc-' + scn.arc + '">' + esc(scn.arcLabel) + '</span><span class="small muted">STEP 2 · 물품 준비 &amp; 환자 사정</span></div>' +
-            '<p class="lss-hand"><b>🔄 인계</b> ' + esc(scn.handoff) + '</p>' +
-            '<p class="lss-clue"><b>🔎 단서</b> ' + esc(scn.clue) + '</p>' +
-            '<p class="lss-hint">물품을 준비한 뒤 <b>환자 사정·대화 → 술기 → 시술 중 반응 → 보고·간호기록</b> 순서로 이어집니다.</p>' +
-          '</section>' : '') +
+          '<section class="card lab-store sim-prep-store">' +
+            '<div class="sim-prep-stage">' + simStageBg('prep_table') +
+              '<div class="sim-stage-top"><span class="tag key">STEP 2 · 물품 준비</span><span class="sim-stage-count">트레이 ' + picked.length + ' / ' + needN + '</span></div>' +
+              grid +
+            '</div>' +
+            '<aside class="card lab-tray sim-prep-tray"><div class="hd"><h3>쟁반 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요 ' + needN + '개</span></div>' + trayHtml + '</aside>' +
+          '</section>' +
+          paHtml + dlgHtml +
           '<div class="prep-left">' +
+            bubble + toastHtml +
+            (scn ? '<section class="lab-scn-strip" id="lab-scn-strip" aria-label="직전 근무자 인계와 EMR 단서">' +
+              '<div class="lss-hd"><span class="scn-arc arc-' + scn.arc + '">' + esc(scn.arcLabel) + '</span><span class="small muted">STEP 2 · 물품 준비 &amp; 환자 사정</span></div>' +
+              '<p class="lss-hand"><b>🔄 인계</b> ' + esc(scn.handoff) + '</p>' +
+              '<p class="lss-clue"><b>🔎 단서</b> ' + esc(scn.clue) + '</p>' +
+              '<p class="lss-hint">물품을 준비한 뒤 <b>환자 사정·대화 → 술기 → 시술 중 반응 → 보고·간호기록</b> 순서로 이어집니다.</p>' +
+            '</section>' : '') +
             '<section class="rx-banner">' +
               '<span class="rx-banner-ic" aria-hidden="true">📋</span>' +
               '<div class="rx-banner-tx"><span class="rx-banner-k">처방 · 상황' + (oc ? ' · 랜덤 시나리오' : '') + '</span><p>' + esc(lab.rxText || data.rx) + '</p></div>' +
               (oc ? '<span class="tag key">STEP 2</span>' : '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>') +
             '</section>' +
-            '<section class="card lab-tray">' +
-              '<div class="hd"><h3>쟁반 <span class="lab-tray-count">' + picked.length + '개</span></h3><span class="small muted">필요 ' + data.supplies.length + '개</span></div>' +
-              trayHtml +
-            '</section>' +
           '</div>' +
-          '<section class="card lab-store">' +
-            '<div class="hd"><h3>물품 보관함</h3><span class="small muted">그림을 보고 필요한 물품만 담으세요</span></div>' +
-            grid +
-          '</section>' +
         '</div>' +
         '<div class="lab-footer" id="lab-footer"><div class="sticky-finish"><button class="btn primary block" data-act="lab-prep-done"' + (picked.length ? '' : ' disabled') + '>' + prepDoneLabel + '</button></div></div>' +
         modals + '</div>';
     }
 
-    var gfxTypes = { rx: 1, vitals_thermo: 1, hotspot: 1, hold: 1, gauge_bp: 1, disinfect: 1, angle: 1, drape: 1, waste: 1, slider: 1 };
+    var gfxTypes = { vitals_thermo: 1, hotspot: 1, hold: 1, gauge_bp: 1, disinfect: 1, angle: 1, drape: 1, waste: 1, slider: 1 };
     var isGfx = !!(step && gfxTypes[step.type]);
     var qText = step ? step.q : '';
     if (step && step.type === 'hotspot' && step.stages && !lab.graded) {
       var stt = step.stages[lab.gfx.stage || 0] || step.stages[step.stages.length - 1];
       qText = (lab.gfx.stage ? (step.stages[lab.gfx.stage].prompt) : step.q) || stt.prompt;
     }
-    return '<div class="page lab-page run' + (isGfx ? ' is-gfx' : '') + (oc ? ' in-osce' : '') + '">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' +
-      '<div class="run-scroll lab-scroll" id="lab-scroll" data-sig="' + lab.id + '-run-' + lab.stepIdx + '">' +
-        bubble + toastHtml + labSideInfoHTML() +
-        '<section class="card lab-step' + (isGfx ? ' gfx' : '') + '">' +
-          '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span>' + (scn ? '<span class="osce-mini-arc scn-arc arc-' + scn.arc + '">' + esc(scn.arcShort) + '</span>' : '') + '<span class="small muted lab-step-no">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span>' + (oc ? '' : '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>') + '</div>' +
-          '<div class="lab-q">' + esc(qText || '') + '</div>' +
-          '<div class="lab-stage-body">' + labStepBodyHTML(step) + '</div>' +
-        '</section>' +
+    var choiceBg = '';
+    if (!isGfx && step) {
+      var bgName = (SIM23 && SIM23.bgFor) ? SIM23.bgFor(lab.id, step) : ((SIM23 && SIM23.defaultScene && SIM23.defaultScene[lab.id]) || 'bed');
+      choiceBg = '<div class="sim-choice-scene">' + simStageBg(bgName) + '</div>';
+    }
+    return '<div class="page lab-page run sim-v230' + (isGfx ? ' is-gfx' : '') + (oc ? ' in-osce' : '') + '">' + '<div class="lab-top" id="lab-top">' + labHudHTML() + '</div>' +
+      '<div class="run-scroll lab-scroll sim-v230-run" id="lab-scroll" data-sig="' + lab.id + '-run-' + lab.stepIdx + '">' +
+        '<div class="sim-run-main">' +
+          bubble +
+          '<section class="card lab-step' + (isGfx ? ' gfx sim-stage-card' : ' sim-choice-card') + '">' +
+            '<div class="hd"><span class="tag key">' + esc(step.tag || '실습 단계') + '</span>' + (scn ? '<span class="osce-mini-arc scn-arc arc-' + scn.arc + '">' + esc(scn.arcShort) + '</span>' : '') + '<span class="small muted lab-step-no">단계 ' + (lab.stepIdx + 1) + ' / ' + total + '</span>' + (oc ? '' : '<button class="mini-link" data-act="simtab" data-tab="scenario">상황 퀴즈</button>') + '</div>' +
+            '<div class="lab-q">' + esc(qText || '') + '</div>' +
+            choiceBg +
+            '<div class="lab-stage-body">' + labStepBodyHTML(step) + '</div>' +
+          '</section>' +
+          dlgHtml + toastHtml + paHtml + labSideInfoHTML() +
+        '</div>' +
+        simTrayHTML(step, lab.stepIdx) +
       '</div>' +
       (lab.graded ? '<div class="lab-footer" id="lab-footer"><div class="sticky-finish"><button class="btn primary block" data-act="lab-next">' + (lab.stepIdx === total - 1 ? '결과 보기' : '다음 단계 →') + '</button></div></div>' : '') +
       modals + '</div>';
@@ -7431,6 +7477,84 @@
     return true;
   }
 
+  function initCprStep(step) {
+    var gh = document.getElementById('gauge-hold');
+    if (!gh) return;
+    var bpmEl = document.getElementById('hold-val'), cntEl = document.getElementById('cpr-count'), depEl = document.getElementById('cpr-depth'), barEl = document.getElementById('cpr-bpm-bar');
+    var taps = [], touching = false;
+    lab.gfx.cprCount = lab.gfx.cprCount || 0; lab.gfx.cprBpm = lab.gfx.cprBpm || 0; lab.gfx.cprDepth = lab.gfx.cprDepth || 0;
+    var paintC = function () {
+      var bpm = Math.round(lab.gfx.cprBpm || 0);
+      if (bpmEl) bpmEl.innerHTML = bpm + '<em>회/분</em>';
+      if (cntEl) cntEl.innerHTML = Math.min(30, lab.gfx.cprCount || 0) + '<em>/30</em>';
+      if (depEl) depEl.innerHTML = (lab.gfx.cprDepth || 0).toFixed(1) + '<em>cm</em>';
+      if (barEl) barEl.style.width = Math.max(4, Math.min(100, (bpm / 160) * 100)).toFixed(1) + '%';
+      gh.classList.toggle('in-range', bpm >= 100 && bpm <= 120);
+    };
+    var startHold = 0, holdRaf = null, holdVal = 0, holdActive = false;
+    var stopHoldLoop = function () { if (holdRaf) cancelAnimationFrame(holdRaf); holdRaf = null; holdActive = false; };
+    var onDown = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (lab.graded) return;
+      touching = true; startHold = performance.now(); holdVal = 0; holdActive = true;
+      labTouch('환자');
+      try { gh.setPointerCapture(e.pointerId); } catch (er) {}
+      var last = performance.now();
+      var loop = function (now) {
+        if (!holdActive || lab.graded) return;
+        var dt = Math.max(0, now - last); last = now;
+        holdVal = Math.min(step.scaleMax, holdVal + step.rate * dt / 1000);
+        if (now - startHold > 160) { lab.gfx.val = holdVal; lab.gfx.cprBpm = holdVal; paintC(); }
+        if (holdVal >= step.scaleMax) { holdActive = false; gh.classList.remove('holding'); return; }
+        if (holdActive) holdRaf = requestAnimationFrame(loop);
+      };
+      holdRaf = requestAnimationFrame(loop);
+      gh.classList.add('pressing');
+    };
+    var onUp = function () {
+      if (!touching) return;
+      touching = false; gh.classList.remove('pressing');
+      var heldMs = performance.now() - startHold;
+      stopHoldLoop();
+      if (lab.graded) return;
+      if (heldMs >= 300) {
+        var v = holdVal;
+        if (v >= step.target[0] && v <= step.target[1]) { lab.gfx.cprBpm = v; lab.gfx.cprCount = 30; lab.gfx.cprDepth = 5.5; paintC(); completeGfx(true); rerender(); }
+        else if (v > step.target[1]) { lab.gfx.val = 0; lab.gfx.cprBpm = 0; lab.gfx.ok = false; labToast('너무 세게 오래 눌렀어요 — 속도를 100~120회/분에 맞추세요.', 'warn'); rerender(); }
+        else if (v > 0) { lab.gfx.ok = null; lab.gfx.cprBpm = 0; labToast('아직 목표보다 느려요 — 흉부를 조금 더 유지하거나 연타하세요.', 'info'); paintC(); }
+        return;
+      }
+      var now = performance.now();
+      taps.push(now); if (taps.length > 8) taps.shift();
+      lab.gfx.cprCount = (lab.gfx.cprCount || 0) + 1;
+      if (taps.length >= 2) {
+        var span = taps[taps.length - 1] - taps[0];
+        lab.gfx.cprBpm = Math.max(30, Math.min(240, 60000 / (span / (taps.length - 1))));
+      }
+      var bpmNow = Math.round(lab.gfx.cprBpm || 0);
+      lab.gfx.cprDepth = bpmNow >= 100 && bpmNow <= 120 ? 5.5 : (bpmNow > 120 ? 6.4 : 4.3);
+      paintC();
+      gh.classList.remove('beat'); void gh.offsetWidth; gh.classList.add('beat');
+      if (taps.length >= 4 && (bpmNow < 100 || bpmNow > 120) && !lab.gfx.cprWarned) {
+        lab.gfx.cprWarned = true; lab.gfx.cprSpeedBad = true;
+        var why = bpmNow < 100 ? ('너무 느린 압박 ' + bpmNow + '회/분') : ('너무 빠른 압박 ' + bpmNow + '회/분');
+        labAddError('gfx', '가슴압박 속도 이탈: ' + bpmNow + '회/분 (정답 100~120회/분)', 2, { item: '가슴압박 속도 오류' });
+        labToast('⚠ ' + why + ' (−2점) · 100~120회/분 속도를 유지하세요', 'warn'); syncScoreDom();
+      }
+      if (lab.gfx.cprCount >= 30) {
+        var finalBpm = Math.round(lab.gfx.cprBpm || 0);
+        var okCpr = finalBpm >= 100 && finalBpm <= 120 && !lab.gfx.cprSpeedBad;
+        if (!okCpr && !lab.gfx.cprWarned) labAddError('gfx', '가슴압박 속도 이탈: ' + finalBpm + '회/분 (정답 100~120회/분)', 2, { item: '가슴압박 속도 오류' });
+        completeGfx(okCpr);
+        rerender();
+      }
+    };
+    gh.addEventListener('pointerdown', onDown);
+    gh.addEventListener('pointerup', onUp);
+    gh.addEventListener('pointercancel', function () { touching = false; stopHoldLoop(); gh.classList.remove('pressing'); });
+    gh.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
   function initGfxStep() {
     if (!lab || lab.done) return;
     // 손위생 모달 홀드(비누) — 단계(phase)와 관계없이 최우선 바인딩
@@ -7446,7 +7570,7 @@
         var bar = document.getElementById('thermo-bar'), read = document.getElementById('thermo-read');
         bindHold(th, function (dt) {
           lab.gfx.val = Math.min(1, (lab.gfx.val || 0) + dt / 1300);
-          if (bar) bar.setAttribute('width', Math.round(252 * lab.gfx.val));
+          if (bar) bar.setAttribute('width', Math.round(204 * lab.gfx.val));
           if (read) read.textContent = (lab.gfx.val < 1 ? '· · ·' : (step.temp + '℃'));
           if (lab.gfx.val >= 1) {
             labTouch('환자');
@@ -7460,6 +7584,7 @@
       return;
     }
     if (step.type === 'hold') {
+      if (step.variant === 'cpr') { initCprStep(step); return; }
       var gh = document.getElementById('gauge-hold');
       if (!gh) return;
       var svg = gh.closest('.lab-step').querySelector('svg');
@@ -7601,20 +7726,27 @@
       var ar = document.getElementById('ang-range'), dr = document.getElementById('dep-range');
       if (!ar || !dr) return;
       var needleG = document.getElementById('angle-needle');
+      var isCathA = !!(needleG && needleG.getAttribute('data-mode') === 'cath');
       var paintA = function () {
         var ang = +ar.value, dep = +dr.value;
         lab.gfx.angle = ang; lab.gfx.depth = dep;
         var out1 = document.getElementById('ang-out'), out2 = document.getElementById('dep-out');
         if (out1) out1.textContent = ang + '°'; if (out2) out2.textContent = dep + '%';
         var len = 26 + dep * 1.15;
-        if (needleG) needleG.setAttribute('transform', 'translate(236,70) rotate(' + (-ang) + ')');
+        if (needleG) {
+          var cx = +needleG.getAttribute('data-cx') || 236, cy = +needleG.getAttribute('data-cy') || 66;
+          needleG.setAttribute('transform', 'translate(' + cx + ',' + cy + ') rotate(' + (isCathA ? (90 - ang) : -ang) + ')');
+        }
         var ln = document.getElementById('angle-shaft');
-        if (ln) { ln.setAttribute('x2', (-len).toFixed(1)); }
+        if (ln) ln.setAttribute('x2', (-len).toFixed(1));
         var tipG = document.getElementById('angle-tip');
         if (tipG) tipG.setAttribute('transform', 'translate(' + (-len).toFixed(1) + ',0)');
+        var readA = document.getElementById('angle-readout');
+        if (readA) readA.textContent = ang + '° · 깊이 ' + dep + '%';
       };
       ar.addEventListener('input', paintA);
       dr.addEventListener('input', paintA);
+      paintA();
       return;
     }
     if (step.type === 'slider') {
@@ -7626,16 +7758,14 @@
         lab.gfx.sliderVal = v;
         slr.setAttribute('aria-valuetext', gfxSliderValText(step, v));
         if (step.variant === 'bed') {
-          /* v1.2.1 — SVG를 통째로 다시 그리지 않고 회전 그룹·각도 표시만 갱신해야 CSS transition 모션이 살아 있어요 */
-          var bedBack = document.getElementById('bed-back');
-          if (bedBack) {
-            bedBack.setAttribute('transform', 'rotate(' + v + ' ' + GFX_BED_HX + ' ' + GFX_BED_HY + ')');
-            bedBack.style.transform = 'rotate(' + v + 'deg)';
-          }
+          var fowlerL = document.getElementById('bed-fowler-layer');
+          if (fowlerL) fowlerL.setAttribute('opacity', Math.max(0, Math.min(1, (v - 15) / 45)).toFixed(2));
+          var bedArm = document.getElementById('bed-arm');
+          if (bedArm) bedArm.setAttribute('transform', 'rotate(' + (-v) + ' ' + GFX_BED_HX + ' ' + GFX_BED_HY + ')');
           var bedRead = document.getElementById('slider-val');
           if (bedRead) bedRead.textContent = gfxSliderValText(step, v);
           var bedArc = document.getElementById('bed-arc');
-          if (bedArc) bedArc.setAttribute('d', gfxBedArcPath(v));
+          if (bedArc) bedArc.setAttribute('d', v < 0.5 ? '' : gfxBedArcPath(v));
           var bedSvg = document.getElementById('gfx-bed-angle');
           if (bedSvg) bedSvg.setAttribute('aria-label', (step.tag || '침상 각도') + ' · 침상 각도 ' + Math.round(v) + '도');
           return;
@@ -7688,7 +7818,7 @@
       var left = (step.items || []).filter(function (x) { return !lab.gfx.sorted[x.id]; });
       if (!left.length) {
         completeGfx(true);
-        lab.hygiene = false; // 폐기물 처리 후 손위생 필요
+        lab.hygiene = false; lab.hygAfter = true; // 폐기물 처리 후 손위생 필요
       }
       rerender();
     } else {
@@ -8431,6 +8561,57 @@
       return;
     }
 
+    /* v2.3.0 — 실시간 환자 대화 응대 선택 */
+    if (act === 'sim-dlg-opt' && lab && lab.simDlg && !lab.simDlg.answered) {
+      var dgi = +t.getAttribute('data-i');
+      var dopt = lab.simDlg.opts[dgi];
+      if (!dopt) return;
+      lab.simDlg.answered = true; lab.simDlg.pick = dgi; lab.simDlg.ok = !!dopt.ok; lab.simDlg.fb = dopt.fb; lab.simDlg.react = dopt.react;
+      nurseSay(dopt.t);
+      if (dopt.react) patientSay(dopt.react);
+      if (!dopt.ok) {
+        labAddError('scenario', '비치료적 의사소통: ' + dopt.t, 2, { item: '환자 응대 오류', category: '시나리오 판단', stage: '실시간 환자 대화' });
+        labToast('⚠ 부적절한 응대 — −2점 · ' + dopt.fb, 'warn');
+      } else {
+        labToast('✓ 적절한 응대 — ' + dopt.fb, 'ok');
+      }
+      syncScoreDom(); rerender(); return;
+    }
+    /* v2.3.0 — 단계별 준비 물품 트레이 직접 적용 */
+    if (act === 'sim-tray-item' && lab && lab.phase === 'run' && !lab.graded) {
+      var tstep = curStep();
+      var tlist = (SIM23 && SIM23.trayFor) ? SIM23.trayFor(lab.id, tstep, lab.stepIdx, lab.steps) : null;
+      var tii = +t.getAttribute('data-i');
+      var tit = tlist && tlist[tii];
+      if (!tit) return;
+      if (!tit[1]) {
+        var tpts = tit[3] || 2;
+        labAddError('wrong-item', tit[2] || ('잘못된 물품 적용: ' + tit[0]), tpts, { item: '물품 적용 오류', category: '물품·처방 확인', stage: 'STEP ' + (lab.stepIdx + 1) });
+        labToast('⚠ ' + (tit[2] || '잘못된 물품') + ' (−' + tpts + '점)', 'warn');
+        syncScoreDom(); rerender(); return;
+      }
+      var tk0 = (tstep.tag || ('s' + lab.stepIdx)) + '|' + lab.stepIdx + '|' + tii;
+      if (!lab.simTrayUsed[tk0]) {
+        labTouch(tstep.patient === false ? '물품' : '환자');
+        lab.simTrayUsed[tk0] = true;
+        nurseSay(tit[0] + '을(를) 적용했습니다.');
+        labToast('✓ ' + tit[0] + (tit[2] ? ' — ' + tit[2] : ' 적용 완료'), 'ok');
+      }
+      syncScoreDom(); rerender(); return;
+    }
+    /* v2.3.0 — 자기소개 / 대상자 확인 (손위생 누락 시 즉시 −2점) */
+    if ((act === 'sim-intro' || act === 'sim-identify') && lab) {
+      var pname = (lab.oscePatient && lab.oscePatient.name) || '대상자';
+      var firstTouch = lab.hygiene;
+      labTouch('환자');
+      if (firstTouch) {
+        lab.simIdDone[act === 'sim-intro' ? 'intro' : 'identify'] = true;
+        if (act === 'sim-intro') { nurseSay('안녕하세요, 오늘 담당 간호사입니다. 처치 전에 확인하겠습니다.'); patientSay('네, 선생님.'); }
+        else { nurseSay('성함과 등록번호를 여쭤봐도 될까요? 입원팔찌도 함께 확인하겠습니다.'); patientSay('네, ' + pname + '입니다.'); }
+        labToast(act === 'sim-intro' ? '✓ 자기소개 완료' : '✓ 대상자 확인 완료 — 입원팔찌·등록번호 대조', 'ok');
+      }
+      syncScoreDom(); rerender(); return;
+    }
     /* 실습 트레이 — 물품 준비 */
     if (act === 'lab-item' && lab && lab.phase === 'prep') {
       var lii = +t.getAttribute('data-i');
@@ -8439,7 +8620,7 @@
       if (lit.ok) {
         var lmed = medOf(lab.id);
         if (lab.tray[lii]) {
-          delete lab.tray[lii]; lab.msg = ''; rerender(); return;
+          delete lab.tray[lii]; if (lab._autoPrepT) { clearTimeout(lab._autoPrepT); lab._autoPrepT = null; } lab.msg = ''; rerender(); return;
         }
         var wasDedH = lab.hygDeducted;
         labTouch('물품');
@@ -8450,8 +8631,19 @@
           return;
         }
         lab.tray[lii] = true;
-        if (osceQuietMode()) { lab.msg = lit.name + '을(를) 트레이에 담았어요.'; lab.msgKind = 'info'; }
-        else { lab.msg = (warnH ? '⚠ 손위생 전에 물품을 만졌어요 — −2점 · ' : '') + lit.name + '을(를) 트레이에 담았어요.'; lab.msgKind = warnH ? 'warn' : 'info'; }
+        lab.msg = (warnH ? '⚠ ' + ((SIM23 && SIM23.hygReason) ? SIM23.hygReason(lab, lab.phase, curStep()) : '손위생 누락 (−2점)') + ' · ' : '') + lit.name + '을(를) 트레이에 담았어요.'; lab.msgKind = warnH ? 'warn' : 'info';
+        var okAll = lab.items.filter(function (x) { return x.ok; }).every(function (x) { return !!lab.tray[lab.items.indexOf(x)]; });
+        if (okAll) {
+          if (lab._autoPrepT) clearTimeout(lab._autoPrepT);
+          var _lid = lab.id;
+          lab._autoPrepT = setTimeout(function () {
+            lab._autoPrepT = null;
+            if (lab && lab.phase === 'prep' && lab.id === _lid && !lab.done) {
+              var pbtn = document.querySelector('[data-act="lab-prep-done"]');
+              if (pbtn && !pbtn.disabled) pbtn.click();
+            }
+          }, 1500);
+        }
       } else {
         var wasDedW = lab.hygDeducted;
         labTouch('물품');
@@ -8473,6 +8665,7 @@
       return;
     }
     if (act === 'lab-prep-done' && lab && lab.phase === 'prep') {
+      if (lab._autoPrepT) { clearTimeout(lab._autoPrepT); lab._autoPrepT = null; }
       if (!labTrayCount()) return;
       var lmedp = medOf(lab.id);
       if (lmedp && !lab.rxChecked) {
@@ -8484,11 +8677,8 @@
         if (it.ok && !lab.tray[idx]) { lmiss.push(it.name); labAddError('missing-item', '빠뜨린 물품: ' + it.name, 2, { item: '물품 누락', stage: '물품 준비' }); }
       });
       lab.phase = 'run'; lab.stepIdx = 0; labEnterStep();
-      if (osceQuietMode()) {
-        /* OSCE 무경고 모드: 누락 물품·손위생 미실시 경고 없이 조용히 진행 */
-        lab.msg = ''; lab.msgKind = 'info';
-      } else if (!lab.hygiene) {
-        lab.msg = '손위생을 하지 않은 채 환자를 만지면 −2점! 상단 🧼 비누·🧴 소독제 버튼으로 먼저 손위생을 하세요.';
+      if (!lab.hygiene) {
+        lab.msg = '손위생을 하지 않은 채 환자를 만지면 −2점! 상단 물과 비누 / 손소독제 버튼으로 먼저 손위생을 하세요.';
         lab.msgKind = 'warn';
       } else {
         lab.msg = lmiss.length ? '빠뜨린 물품 ' + lmiss.length + '개: ' + lmiss.join(', ') : '물품 준비 완료! 이제 실습 단계로 갑니다.';
@@ -9187,7 +9377,9 @@
         steps: lab.steps.map(function (st) { return { type: st.type, tag: st.tag || '', q: st.q || '', answer: st.answer, emergency: !!st.emergency, scenarioKind: st.scenarioKind || '', scenarioBanner: st.scenarioBanner || st.emergency || '', opts: (st.opts || []).map(function (o) { return { t: o.t, ok: !!o.ok }; }), stages: (st.stages || []).map(function (x) { return { kind: x.kind || 'zones', cmMin: (x.cmMin != null ? x.cmMin : null), cmMax: (x.cmMax != null ? x.cmMax : null), zones: (x.zones || []).map(function (z) { return !!z.ok; }) }; }), v120: !!st.v120, variant: st.variant || '', target: st.target || null, scaleMax: st.scaleMax || null, rate: st.rate || null, min: (st.min != null ? st.min : null), max: (st.max != null ? st.max : null), step: (st.step != null ? st.step : null), unit: st.unit || '', sys: (st.sys != null ? st.sys : null), dia: (st.dia != null ? st.dia : null), angMin: (st.angMin != null ? st.angMin : null), angMax: (st.angMax != null ? st.angMax : null), depMin: (st.depMin != null ? st.depMin : null), depMax: (st.depMax != null ? st.depMax : null), stagesN: (st.stages ? st.stages.length : 0) }; }),
         cur: (function () { var st = curStep(); return st ? { type: st.type, tag: st.tag || '', q: st.q || '', answer: st.answer, emergency: !!st.emergency, scenarioKind: st.scenarioKind || '', scenarioBanner: st.scenarioBanner || st.emergency || '', opts: (st.opts || []).map(function (o) { return { t: o.t, ok: !!o.ok }; }), stages: (st.stages || []).map(function (x) { return { kind: x.kind || 'zones', cmMin: (x.cmMin != null ? x.cmMin : null), cmMax: (x.cmMax != null ? x.cmMax : null), zones: (x.zones || []).map(function (z) { return !!z.ok; }) }; }), v120: !!st.v120, variant: st.variant || '', target: st.target || null, scaleMax: st.scaleMax || null, rate: st.rate || null, min: (st.min != null ? st.min : null), max: (st.max != null ? st.max : null), step: (st.step != null ? st.step : null), unit: st.unit || '', sys: (st.sys != null ? st.sys : null), dia: (st.dia != null ? st.dia : null), angMin: (st.angMin != null ? st.angMin : null), angMax: (st.angMax != null ? st.angMax : null), depMin: (st.depMin != null ? st.depMin : null), depMax: (st.depMax != null ? st.depMax : null), stagesN: (st.stages ? st.stages.length : 0) } : null; })(),
         picks: Object.assign({}, lab.picks || {}), scenario: (osce && osce.case && osce.case.scenario) || null,
-        gfx: (function () { var g = lab.gfx || {}; return { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, sliderVal: g.sliderVal, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length }; })()
+        gfx: (function () { var g = lab.gfx || {}; return { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, sliderVal: g.sliderVal, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length, cprCount: g.cprCount || 0, cprBpm: g.cprBpm || 0, cprDepth: g.cprDepth || 0, cprWarned: !!g.cprWarned }; })(),
+        simDlg: lab.simDlg ? { uid: lab.simDlg.uid, who: lab.simDlg.who, say: lab.simDlg.say, answered: !!lab.simDlg.answered, ok: lab.simDlg.ok, pick: lab.simDlg.pick, opts: lab.simDlg.opts.map(function (o) { return { t: o.t, ok: !!o.ok }; }), fb: lab.simDlg.fb || '', react: lab.simDlg.react || '' } : null,
+        simTrayUsed: Object.keys(lab.simTrayUsed || {}), simIdDone: Object.assign({}, lab.simIdDone || {}), hygAfter: !!lab.hygAfter
       } : null;
     },
     osceInfo: function () {
@@ -9373,7 +9565,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.2.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.3.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

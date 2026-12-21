@@ -5583,7 +5583,7 @@ button.jc-apply { border: 0; font-family: inherit; cursor: pointer; appearance: 
 .jm-foot .btn { flex: 1 1 0; min-height: 46px; width: auto; }
 @media (max-width: 350px) { .jm-foot { flex-direction: column; } .jobs-hero { flex-wrap: wrap; } .jobs-alert-btn { width: 100%; } }
 
-/* ───────────────────────── v2.2.0 인플루언서 코드입력 탭 ───────────────────────── */
+/* ───────────────────────── v2.3.0 인플루언서 코드입력 탭 ───────────────────────── */
 .gate-code-intro { background: var(--key-soft); border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); border-radius: 16px; padding: 12px 13px; margin-bottom: 4px; }
 .gate-code-intro b { display: block; font-size: 14px; font-weight: 800; letter-spacing: -.03em; color: var(--key-ink); }
 .gate-code-intro p { margin-top: 5px; font-size: 12px; line-height: 1.55; color: var(--text-2); word-break: keep-all; }
@@ -5593,3 +5593,517 @@ button.jc-apply { border: 0; font-family: inherit; cursor: pointer; appearance: 
 .gate-code-saved b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; letter-spacing: .01em; }
 #gate-code, #gate-nickname { text-transform: none; }
 #gate-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; font-weight: 700; text-transform: uppercase; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.3.0 — 3D 클리니컬 스테이지 시뮬레이터 (무대 직접 조작 · 실시간 대화)
+   ══════════════════════════════════════════════════════════════════════════ */
+.lab-page.sim-v230 {
+  --s23-glass: rgba(255,255,255,.86);
+  --s23-glass-2: rgba(255,255,255,.66);
+  --s23-line: rgba(15,118,110,.16);
+  --s23-ink: #0B3330;
+  --s23-sub: #4A6B67;
+  --s23-teal: #0E9384;
+  --s23-teal-d: #0A7569;
+  --s23-warn: #D9482F;
+  --s23-warn-bg: rgba(255,238,234,.94);
+  --s23-ok-bg: rgba(231,250,243,.94);
+  --s23-stage-bg: #dff1ee;
+  --s23-shadow: 0 10px 28px rgba(8,54,50,.12);
+}
+html[data-theme="dark"] .lab-page.sim-v230 {
+  --s23-glass: rgba(18,38,37,.84);
+  --s23-glass-2: rgba(18,38,37,.62);
+  --s23-line: rgba(125,211,201,.22);
+  --s23-ink: #E9FAF6;
+  --s23-sub: #A8C9C4;
+  --s23-teal: #34C8B3;
+  --s23-teal-d: #7FE3D2;
+  --s23-warn: #FF8A70;
+  --s23-warn-bg: rgba(70,24,18,.92);
+  --s23-ok-bg: rgba(10,54,46,.92);
+  --s23-stage-bg: #122826;
+  --s23-shadow: 0 10px 28px rgba(0,0,0,.36);
+}
+
+/* ── 상단: 컴팩트 반투명 손위생 바 + 점수 + 진행바 ── */
+.lab-page.sim-v230 .lab-top {
+  position: relative; top: auto; z-index: 40; flex: 0 0 auto;
+  width: 100%; margin: 0 auto; padding: 6px 10px 8px; max-width: 1240px;
+  background: var(--s23-glass);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--s23-line);
+  box-shadow: 0 4px 14px rgba(8,54,50,.06);
+}
+.lab-page.sim-v230 .sim-hud {
+  position: relative; height: 38px; min-height: 38px; margin: 0;
+  padding: 3px 8px; border-radius: 13px;
+  background: var(--s23-glass); border: 1px solid var(--s23-line);
+  display: flex; align-items: center; gap: 6px; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(8,54,50,.07);
+}
+.lab-page.sim-v230 .sim-hud .hud-back { width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; text-decoration: none; color: var(--s23-ink); }
+.lab-page.sim-v230 .sim-hud .hud-gap { display: none; }
+.lab-page.sim-v230 .sim-hud .lab-score {
+  font-size: 15px; font-weight: 900; letter-spacing: -.01em; color: var(--s23-teal-d);
+  padding: 2px 8px; border-radius: 9px; background: rgba(14,147,132,.10); white-space: nowrap;
+}
+.lab-page.sim-v230 .sim-hud .lab-score.mid { color: #B86A12; background: rgba(244,163,64,.14); }
+.lab-page.sim-v230 .sim-hud .lab-score.low { color: var(--s23-warn); background: rgba(217,72,47,.13); }
+.lab-page.sim-v230 .sim-hud .hud-step { font-size: 11.5px; font-weight: 800; color: var(--s23-sub); white-space: nowrap; }
+.lab-page.sim-v230 .sim-hud .hud-btn { width: 30px; height: 30px; border-radius: 10px; font-size: 13px; border: 1px solid var(--s23-line); background: var(--s23-glass-2); color: var(--s23-ink); }
+.lab-page.sim-v230 .sim-hud .hud-btn small { font-size: 8px; }
+.lab-page.sim-v230 .sim-hud .hud-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 4px; margin: 0; border-radius: 0 0 13px 13px;
+  background: rgba(14,147,132,.12); overflow: hidden;
+}
+.lab-page.sim-v230 .sim-hud .hud-bar i { display: block; height: 100%; background: linear-gradient(90deg, #22B8A2, #0E9384); transition: width .25s ease; }
+.lab-page.sim-v230 .hyg-bar {
+  position: relative; margin: 5px 0 0; padding: 4px 6px 4px 10px; min-height: 42px; height: 42px; max-height: 42px;
+  border-radius: 13px; background: var(--s23-glass); border: 1px solid var(--s23-line);
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; gap: 8px;
+  box-shadow: 0 4px 14px rgba(8,54,50,.07); overflow: hidden;
+}
+.lab-page.sim-v230 .hyg-bar.need { box-shadow: 0 0 0 1.5px rgba(14,147,132,.26), 0 4px 14px rgba(8,54,50,.08); }
+.lab-page.sim-v230 .hyg-bar.done { background: linear-gradient(90deg, var(--s23-ok-bg), var(--s23-glass)); }
+.lab-page.sim-v230 .hyg-state { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; padding: 0; background: transparent; border: 0; white-space: nowrap; }
+.lab-page.sim-v230 .hyg-state .hyg-ic { flex: 0 0 24px; width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; background: rgba(14,147,132,.14); color: var(--s23-teal-d); }
+.lab-page.sim-v230 .hyg-bar.need .hyg-state .hyg-ic { background: rgba(244,163,64,.18); color: #B86A12; }
+.lab-page.sim-v230 .hyg-state .hyg-tx { min-width: 0; display: block; }
+.lab-page.sim-v230 .hyg-state .hyg-tx b { display: block; font-size: 12.5px; font-weight: 900; color: var(--s23-ink); line-height: 1.15; }
+.lab-page.sim-v230 .hyg-state .hyg-tx small { display: block; font-size: 10px; color: var(--s23-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.lab-page.sim-v230 .hyg-acts { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; height: 31px; max-height: 31px; }
+.lab-page.sim-v230 .hyg-act {
+  display: inline-flex; align-items: center; gap: 5px; height: 31px !important; min-height: 31px !important; max-height: 31px !important; padding: 0 9px !important; margin: 0; box-sizing: border-box; line-height: 1;
+  border-radius: 10px; cursor: pointer; font-family: inherit; touch-action: manipulation;
+  border: 1.5px solid rgba(14,147,132,.28); background: var(--s23-glass); color: var(--s23-ink);
+  transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+}
+.lab-page.sim-v230 .hyg-act:active { transform: scale(.95); }
+.lab-page.sim-v230 .hyg-act .ha-ic { font-size: 15px; line-height: 1; display: inline-flex; align-items: center; }
+.lab-page.sim-v230 .hyg-act .ha-tx { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
+.lab-page.sim-v230 .hyg-act .ha-tx b { font-size: 11.5px; font-weight: 900; }
+.lab-page.sim-v230 .hyg-act .ha-tx small { font-size: 8px; color: var(--s23-sub); white-space: nowrap; }
+.lab-page.sim-v230 .hyg-act.soap { background: rgba(232,246,255,.88); border-color: rgba(56,132,200,.3); }
+html[data-theme="dark"] .lab-page.sim-v230 .hyg-act.soap { background: rgba(18,44,62,.86); }
+.lab-page.sim-v230 .hyg-act.gel { background: rgba(227,250,244,.9); border-color: rgba(14,147,132,.36); }
+html[data-theme="dark"] .lab-page.sim-v230 .hyg-act.gel { background: rgba(12,52,46,.86); }
+
+/* ── 실행 화면: 무대 중심 풀 스테이지 레이아웃 ── */
+.lab-page.sim-v230 .run-scroll.sim-v230-run {
+  width: 100%; max-width: 1240px; margin: 0 auto; padding: 8px 10px 14px;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; gap: 10px; align-items: start;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.lab-page.sim-v230 .sim-run-main { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+@media (min-width: 760px) {
+  .lab-page.sim-v230 .run-scroll.sim-v230-run { grid-template-columns: minmax(0, 1fr) 216px; gap: 12px; padding-top: 10px; }
+  .lab-page.sim-v230 .sim-tray { position: sticky; top: 96px; }
+}
+.lab-page.sim-v230 .lab-say {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 8px;
+  border-radius: 14px; background: var(--s23-glass-2); border: 1px solid var(--s23-line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.lab-page.sim-v230 .lab-say .say-bubble { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 2px 4px; background: transparent; border: 0; font-size: 12.5px; line-height: 1.32; }
+.lab-page.sim-v230 .lab-say .say-bubble b { font-size: 10px; font-weight: 800; color: var(--s23-teal-d); }
+.lab-page.sim-v230 .lab-say .say-bubble span { color: var(--s23-ink); font-weight: 600; }
+.lab-page.sim-v230 .lab-say svg, .lab-page.sim-v230 .lab-say img, .lab-page.sim-v230 .lab-say .avatar { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; }
+.lab-page.sim-v230 .lab-toast {
+  margin: 0; padding: 7px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 1.35;
+  background: var(--s23-glass); border: 1px solid var(--s23-line); color: var(--s23-ink);
+}
+.lab-page.sim-v230 .lab-toast.warn, .lab-page.sim-v230 .lab-toast.err { background: var(--s23-warn-bg); color: var(--s23-warn); border-color: rgba(217,72,47,.3); }
+.lab-page.sim-v230 .lab-toast.ok { background: var(--s23-ok-bg); color: var(--s23-teal-d); border-color: rgba(14,147,132,.3); }
+
+.lab-page.sim-v230 .sim-patient-actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+.lab-page.sim-v230 .sim-pa-btn {
+  height: 30px; padding: 0 11px; border-radius: 999px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  background: var(--s23-glass); border: 1px solid var(--s23-line); color: var(--s23-ink);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); touch-action: manipulation;
+}
+.lab-page.sim-v230 .sim-pa-btn.done { background: var(--s23-ok-bg); color: var(--s23-teal-d); border-color: rgba(14,147,132,.4); }
+
+/* 스테이지 카드 */
+.lab-page.sim-v230 .lab-step.sim-stage-card,
+.lab-page.sim-v230 .lab-step.sim-choice-card {
+  margin: 0; padding: 0; overflow: hidden; border-radius: 22px;
+  background: var(--s23-glass); border: 1px solid var(--s23-line);
+  box-shadow: var(--s23-shadow);
+}
+.lab-page.sim-v230 .lab-step.sim-stage-card .hd,
+.lab-page.sim-v230 .lab-step.sim-choice-card .hd {
+  margin: 0; padding: 8px 12px 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border: 0; background: transparent;
+}
+.lab-page.sim-v230 .lab-step .lab-step-no { margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--s23-sub); }
+.lab-page.sim-v230 .lab-step .lab-q {
+  margin: 0; padding: 3px 12px 8px; font-size: 13.5px; font-weight: 800; line-height: 1.4; color: var(--s23-ink); background: transparent; border: 0;
+}
+.lab-page.sim-v230 .lab-step .lab-q:empty { display: none; }
+.lab-page.sim-v230 .lab-stage-body { position: relative; padding: 0 8px 8px; background: transparent; border: 0; }
+.lab-page.sim-v230 .sim-choice-scene { position: relative; margin: 0 8px 8px; border-radius: 16px; overflow: hidden; aspect-ratio: 360 / 190; background: var(--s23-stage-bg); }
+.lab-page.sim-v230 .sim-choice-scene .sim-stage-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* 3D 일러스트 무대 공통 */
+.lab-page.sim-v230 .gfx-stage {
+  position: relative; width: 100%; max-width: 880px; margin: 0 auto;
+  aspect-ratio: 360 / 220; border-radius: 18px; overflow: hidden; background: var(--s23-stage-bg);
+  isolation: isolate;
+}
+.lab-page.sim-v230 .gfx-stage.gfx-slider-stage,
+.lab-page.sim-v230 .gfx-stage.sim-bp-stage,
+.lab-page.sim-v230 .gfx-stage.sim-hold-stage,
+.lab-page.sim-v230 .gfx-stage.gfx-thermo,
+.lab-page.sim-v230 .gfx-stage.drape-stage,
+.lab-page.sim-v230 .gfx-stage.cpr-stage { aspect-ratio: 320 / 200; }
+.lab-page.sim-v230 .gfx-stage.angle-stage { aspect-ratio: 320 / 220; }
+.lab-page.sim-v230 .gfx-stage.gfx-disinfect-stage { aspect-ratio: 1 / 1; max-width: min(100%, 440px); }
+.lab-page.sim-v230 .gfx-svg, .lab-page.sim-v230 .gfx-svg.scene, .lab-page.sim-v230 .sim-bg-svg { width: 100%; height: 100%; display: block; border-radius: inherit; }
+.lab-page.sim-v230 .sim-bg-img, .lab-page.sim-v230 .sim-scene-img { pointer-events: none; user-select: none; }
+.lab-page.sim-v230 .sim-dim { pointer-events: none; }
+.lab-page.sim-v230 .gfx-waste.sim-waste-stage { background: var(--s23-stage-bg); aspect-ratio: auto; min-height: 0; padding: 8px; }
+
+/* 슬라이더 무대: 일러스트 + 무대 하단 글래스 슬라이더 */
+.lab-page.sim-v230 .gfx-stage.gfx-slider-stage {
+  aspect-ratio: auto; overflow: visible; background: transparent; display: flex; flex-direction: column; gap: 0;
+}
+.lab-page.sim-v230 .gfx-slider-stage .gfx-slider-svg {
+  position: relative; width: 100%; aspect-ratio: 320 / 200; border-radius: 18px; overflow: hidden;
+  background: var(--s23-stage-bg); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.lab-page.sim-v230 .gfx-slider-stage .gfx-slider-svg svg { width: 100%; height: 100%; display: block; }
+.lab-page.sim-v230 .gfx-slider-stage .gfx-slider-ticks { display: none; }
+.lab-page.sim-v230 .gfx-slider-range {
+  position: relative; z-index: 6; width: min(94%, 620px); margin: -26px auto 8px; height: 30px; padding: 0 12px;
+  border-radius: 15px; background: var(--s23-glass); border: 1px solid var(--s23-line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 6px 18px rgba(6,48,44,.22); accent-color: var(--s23-teal); cursor: pointer;
+}
+html[data-theme="dark"] .lab-page.sim-v230 .gfx-slider-range { background: var(--s23-glass); }
+
+/* 무대 위 글래스 독(홀드 버튼·확인 버튼·각도 슬라이더) */
+.lab-page.sim-v230 .lab-stage-body > .gfx-hold-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  position: relative; z-index: 6; width: min(92%, 420px); margin: 8px auto 10px; min-height: 42px; padding: 0 14px;
+  border-radius: 15px; background: var(--s23-glass); border: 1px solid var(--s23-line); color: var(--s23-ink);
+  font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px rgba(6,48,44,.24); transition: transform .1s ease, background .15s ease;
+}
+.lab-page.sim-v230 .lab-stage-body > .gfx-hold-btn.pressing { transform: scale(.97); background: var(--s23-ok-bg); }
+.lab-page.sim-v230 .lab-stage-body > .gfx-actions {
+  position: relative; z-index: 6; width: min(92%, 420px); margin: 8px auto 8px; padding: 5px;
+  border-radius: 16px; background: var(--s23-glass); border: 1px solid var(--s23-line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 22px rgba(6,48,44,.22);
+}
+.lab-page.sim-v230 .lab-stage-body > .gfx-stage ~ .gfx-hold-btn { margin-top: -50px; }
+.lab-page.sim-v230 .lab-stage-body > .gfx-stage ~ .gfx-actions { margin-top: -50px; }
+.lab-page.sim-v230 .lab-stage-body > .gfx-actions .btn { margin: 0; height: 40px; border-radius: 12px; }
+.lab-page.sim-v230 .lab-stage-body > .gfx-sliders {
+  position: relative; z-index: 6; margin: 8px; padding: 8px 10px;
+  border-radius: 16px; background: var(--s23-glass); border: 1px solid var(--s23-line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 22px rgba(6,48,44,.22);
+  display: grid; gap: 6px;
+}
+.lab-page.sim-v230 .lab-stage-body > .gfx-sliders label { display: grid; gap: 3px; font-size: 11.5px; font-weight: 800; color: var(--s23-ink); }
+.lab-page.sim-v230 .lab-stage-body > .gfx-sliders input[type="range"] { width: 100%; accent-color: var(--s23-teal); }
+.lab-page.sim-v230 .lab-stage-body > .gfx-stage ~ .gfx-sliders { margin: -56px 8px 8px; }
+.lab-page.sim-v230 .lab-stage-body > [data-act="gfx-angle-submit"] {
+  position: relative; z-index: 6; display: block; width: min(92%, 420px); margin: 0 auto 8px; height: 40px; border-radius: 13px;
+}
+.lab-page.sim-v230 .lab-stage-body > .gfx-hint { margin: 6px 8px 2px; text-align: center; font-size: 11.5px; line-height: 1.4; color: var(--s23-sub); }
+.lab-page.sim-v230 .lab-stage-body > .gfx-note { margin: 6px auto 2px; max-width: 94%; text-align: center; padding: 6px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--s23-glass-2); color: var(--s23-ink); }
+.lab-page.sim-v230 .lab-stage-body > .gfx-note.bad, .lab-page.sim-v230 .lab-fb.bad { background: var(--s23-warn-bg); color: var(--s23-warn); }
+.lab-page.sim-v230 .lab-stage-body > .gfx-note.ok { background: var(--s23-ok-bg); color: var(--s23-teal-d); }
+.lab-page.sim-v230 .lab-fb { margin: 8px 2px 2px; padding: 9px 11px; border-radius: 14px; font-size: 12.5px; line-height: 1.45; background: var(--s23-ok-bg); color: var(--s23-teal-d); border: 1px solid rgba(14,147,132,.22); }
+.lab-page.sim-v230 .lab-fb.ok { background: var(--s23-ok-bg); color: var(--s23-teal-d); }
+.lab-page.sim-v230 .lab-fb.bad { border-color: rgba(217,72,47,.28); }
+.lab-page.sim-v230 .lab-fb .ans { margin-top: 4px; font-weight: 600; opacity: .92; }
+.lab-page.sim-v230 .gfx-prompt { margin: 0 0 6px; padding: 6px 10px; border-radius: 12px; background: var(--s23-glass-2); font-size: 12px; font-weight: 800; color: var(--s23-teal-d); text-align: center; }
+.lab-page.sim-v230 .gfx-steps-dots { display: flex; justify-content: center; gap: 6px; margin: 6px 0 2px; }
+.lab-page.sim-v230 .gfx-steps-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(14,147,132,.22); }
+.lab-page.sim-v230 .gfx-steps-dots i.done { background: rgba(14,147,132,.5); }
+.lab-page.sim-v230 .gfx-steps-dots i.now { background: var(--s23-teal); width: 16px; border-radius: 5px; }
+
+/* 핫스팟(부위 직접 터치) — 3D 일러스트 위에 또렷한 글래스 링 */
+.lab-page.sim-v230 .gfx-svg.scene .hz { cursor: pointer; }
+.lab-page.sim-v230 .gfx-svg.scene .hz .hz-c { fill: rgba(255,255,255,.34); stroke: rgba(255,255,255,.92); stroke-width: 2.4; filter: drop-shadow(0 2px 5px rgba(4,38,34,.35)); transition: fill .15s ease, stroke .15s ease; }
+.lab-page.sim-v230 .gfx-svg.scene .hz .hz-halo { fill: transparent; }
+.lab-page.sim-v230 .gfx-svg.scene .hz:hover .hz-c, .lab-page.sim-v230 .gfx-svg.scene .hz:active .hz-c { fill: rgba(255,255,255,.6); stroke: var(--s23-teal); }
+.lab-page.sim-v230 .gfx-svg.scene .hz .hz-d { fill: var(--s23-teal); stroke: #fff; stroke-width: 1.6; }
+.lab-page.sim-v230 .gfx-svg.scene .hz .hz-badge rect { fill: rgba(9,72,66,.88); }
+.lab-page.sim-v230 .gfx-svg.scene .hz .hz-badge text { fill: #fff; font-weight: 800; }
+.lab-page.sim-v230 .gfx-svg.scene .hz.ok .hz-c { stroke: #2AC2A8; }
+.lab-page.sim-v230 .hz-legend { display: flex; flex-wrap: wrap; gap: 4px 5px; margin: 7px 2px 0; padding: 0; }
+.lab-page.sim-v230 .hz-lg { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; background: var(--s23-glass-2); border: 1px solid var(--s23-line); font-size: 10px; font-weight: 700; color: var(--s23-sub); }
+.lab-page.sim-v230 .hz-lg b { width: 15px; height: 15px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--s23-teal); color: #fff; font-size: 9px; }
+
+/* 각도 무대 라벨 */
+.lab-page.sim-v230 .angle-readout-glass text { font-family: inherit; }
+.lab-page.sim-v230 #angle-shaft { transition: x2 .1s linear; }
+.lab-page.sim-v230 .bed-fowler-layer { transition: opacity .2s ease; }
+
+/* CPR 직접 연타 무대 */
+.lab-page.sim-v230 .gfx-stage.cpr-stage { overflow: hidden; }
+.lab-page.sim-v230 .cpr-chest-hit {
+  position: absolute; left: 50%; top: 56%; width: 34%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%);
+  border-radius: 50%; background: transparent; border: 2.5px solid rgba(255,255,255,.85); cursor: pointer;
+  z-index: 4; display: flex; align-items: center; justify-content: center; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 10px rgba(255,255,255,.16), inset 0 0 24px rgba(255,255,255,.22);
+  margin: 0; min-height: 0; padding: 0;
+}
+.lab-page.sim-v230 .cpr-chest-hit.pressing { transform: translate(-50%, -48%) scale(.94); box-shadow: 0 0 0 10px rgba(255,255,255,.26), inset 0 0 30px rgba(255,255,255,.4); }
+.lab-page.sim-v230 .cpr-chest-hit.beat { animation: s23-beat .18s ease; }
+.lab-page.sim-v230 .cpr-chest-hit.in-range { border-color: #4FE3CA; box-shadow: 0 0 0 10px rgba(79,227,202,.22), inset 0 0 26px rgba(79,227,202,.28); }
+.lab-page.sim-v230 .cpr-chest-hit.done { border-color: #4FE3CA; background: rgba(31,162,140,.22); }
+.lab-page.sim-v230 .cpr-hit-tx {
+  font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 5px rgba(0,0,0,.5);
+  background: rgba(6,38,34,.55); padding: 3px 7px; border-radius: 999px; pointer-events: none;
+}
+.lab-page.sim-v230 .cpr-pulse { position: absolute; inset: -6%; border-radius: 50%; border: 2px solid rgba(79,227,202,.0); pointer-events: none; }
+.lab-page.sim-v230 .cpr-chest-hit.beat .cpr-pulse { animation: s23-pulse .26s ease-out; }
+@keyframes s23-beat { 0% { transform: translate(-50%, -50%) scale(1); } 45% { transform: translate(-50%, -50%) scale(1.08) translateY(3px); } 100% { transform: translate(-50%, -50%) scale(1); } }
+@keyframes s23-pulse { 0% { border-color: rgba(79,227,202,.8); transform: scale(.92); } 100% { border-color: rgba(79,227,202,0); transform: scale(1.25); } }
+.lab-page.sim-v230 .cpr-hud {
+  position: absolute; left: 8px; right: 8px; top: 8px; z-index: 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; pointer-events: none;
+}
+.lab-page.sim-v230 .cpr-cell { padding: 5px 6px; border-radius: 12px; background: rgba(8,42,38,.58); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); text-align: center; border: 1px solid rgba(255,255,255,.18); }
+.lab-page.sim-v230 .cpr-cell small { display: block; font-size: 9px; font-weight: 700; opacity: .82; }
+.lab-page.sim-v230 .cpr-cell b { display: block; font-size: 17px; font-weight: 900; line-height: 1.15; letter-spacing: -.02em; }
+.lab-page.sim-v230 .cpr-cell b em { font-style: normal; font-size: 9px; font-weight: 700; margin-left: 2px; opacity: .85; }
+.lab-page.sim-v230 .cpr-cell .cpr-range { display: block; font-size: 8px; opacity: .78; }
+.lab-page.sim-v230 .cpr-meter { position: absolute; left: 10px; right: 10px; bottom: 8px; z-index: 5; height: 8px; border-radius: 5px; background: rgba(8,42,38,.5); overflow: hidden; pointer-events: none; }
+.lab-page.sim-v230 .cpr-meter .cpr-target { position: absolute; left: 62.5%; width: 12.5%; top: 0; bottom: 0; background: rgba(79,227,202,.35); }
+.lab-page.sim-v230 .cpr-meter i { display: block; height: 100%; background: linear-gradient(90deg, #F4A340, #2AC2A8); transition: width .14s ease; }
+
+/* 체온계 무대 */
+.lab-page.sim-v230 .gfx-thermo .glass-readout { filter: drop-shadow(0 4px 10px rgba(4,40,36,.25)); }
+
+/* 폐기물 무대 */
+.lab-page.sim-v230 .sim-waste-stage { border-radius: 18px; overflow: hidden; background-image: linear-gradient(rgba(8,42,38,.18), rgba(8,42,38,.24)), url("assets/sim/waste_bins.webp"); background-size: cover; background-position: center; }
+.lab-page.sim-v230 .sim-waste-stage .waste-item, .lab-page.sim-v230 .sim-waste-stage [data-bin] { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+/* RX 5 Rights 카드 */
+.lab-page.sim-v230 .lab-stage-body .rx-card { padding: 12px 12px 10px; background: var(--s23-glass); border-radius: 18px; border: 1px solid var(--s23-line); box-shadow: var(--s23-shadow); overflow: visible; min-width: 0; }
+.lab-page.sim-v230 .rx-card .rx-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.lab-page.sim-v230 .rx-card .rx-hd b { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.lab-page.sim-v230 .rx-card .rx-hd span { flex: 0 0 auto; font-size: 11px; white-space: nowrap; }
+.lab-page.sim-v230 .rx-card .rx-field { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.lab-page.sim-v230 .rx-card .rx-txt { min-width: 0; overflow-wrap: anywhere; }
+.lab-page.sim-v230 .sim-choice-card .lab-stage-body > .gfx-hint { text-align: center; }
+.lab-page.sim-v230 .sim-choice-card .lab-stage-body > .gfx-actions { width: 100%; max-width: 620px; margin: 8px auto 2px; }
+.lab-page.sim-v230 .sim-choice-card .lab-stage-body > .rx-card { width: 100%; max-width: 620px; margin: 0 auto; box-sizing: border-box; }
+@media (min-width: 760px) { .lab-page.sim-v230 .lab-stage-body > .rx-card { max-width: 620px; margin: 0 auto; } .lab-page.sim-v230 .lab-stage-body .rx-card + .gfx-hint { text-align: center; } .lab-page.sim-v230 .lab-stage-body .rx-card ~ .gfx-actions { width: min(92%, 620px); } }
+.lab-page.sim-v230 .lab-stage-body .rx-card .rx-hd b { font-weight: 900; }
+.lab-page.sim-v230 .rx-r5 { display: block; font-style: normal; font-size: 9px; font-weight: 800; color: var(--s23-teal-d); letter-spacing: .01em; }
+
+/* 비그래픽(선택·수치·순서) 단계 — 3D 장면 + 글래스 선택지 */
+.lab-page.sim-v230 .lab-step.sim-choice-card .lab-stage-body { padding-top: 2px; }
+.lab-page.sim-v230 .lab-step.sim-choice-card .simopts, .lab-page.sim-v230 .lab-step.sim-choice-card .lab-ord-ans, .lab-page.sim-v230 .lab-step.sim-choice-card .lab-num-row { position: relative; z-index: 3; }
+.lab-page.sim-v230 .lab-step.sim-choice-card .sim-choice-scene + .lab-stage-body { margin-top: -18px; z-index: 2; }
+.lab-page.sim-v230 .lab-step.sim-choice-card .lab-stage-body > .simopts { position: relative; z-index: 4; padding: 8px; border-radius: 18px; background: var(--s23-glass); border: 1px solid var(--s23-line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 22px rgba(6,48,44,.18); }
+
+/* ── 준비 단계: 3D 준비 테이블 위 물품 직접 터치 → 트레이 담기 ── */
+.lab-page.sim-v230 .prep-scroll.lab-scroll { width: 100%; max-width: 1240px; margin: 0 auto; padding: 12px 10px 14px; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; gap: 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+@media (min-width: 760px) {
+  .lab-page.sim-v230 .prep-scroll.lab-scroll { grid-template-columns: minmax(0, 1fr) 310px; grid-template-areas: "store main" "store main"; align-items: start; }
+  .lab-page.sim-v230 .prep-scroll .sim-prep-store { grid-area: store; }
+  .lab-page.sim-v230 .prep-scroll .prep-left { grid-area: main; }
+  .lab-page.sim-v230 .prep-scroll .sim-patient-actions, .lab-page.sim-v230 .prep-scroll .sim-dlg { grid-column: 1 / -1; }
+}
+.lab-page.sim-v230 .sim-prep-store {
+  margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; overflow: hidden;
+  background: var(--s23-glass); border: 1px solid var(--s23-line); border-radius: 22px; box-shadow: var(--s23-shadow);
+}
+.lab-page.sim-v230 .sim-prep-stage { position: relative; width: 100%; aspect-ratio: 360 / 250; min-height: 392px; overflow: hidden; background: var(--s23-stage-bg); }
+.lab-page.sim-v230 .sim-prep-stage .sim-stage-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lab-page.sim-v230 .sim-prep-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(4,40,36,.30) 0%, rgba(4,40,36,.06) 28%, rgba(4,40,36,.12) 100%); pointer-events: none; }
+.lab-page.sim-v230 .sim-stage-top { position: absolute; z-index: 3; left: 10px; right: 10px; top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+.lab-page.sim-v230 .sim-stage-top .tag.key { background: rgba(255,255,255,.86); color: #0A6B61; border: 1px solid rgba(14,147,132,.25); font-weight: 900; border-radius: 999px; padding: 3px 9px; }
+.lab-page.sim-v230 .sim-stage-count { font-size: 11px; font-weight: 900; color: #fff; background: rgba(8,52,47,.62); padding: 3px 9px; border-radius: 999px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.lab-page.sim-v230 .sim-prep-grid {
+  position: absolute; z-index: 4; left: 6px; right: 6px; bottom: 6px; top: auto;
+  max-height: 64%; margin: 0 auto; padding: 6px 6px 10px; max-width: 860px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); grid-auto-rows: min-content; gap: 4px;
+  overflow-y: auto; align-content: start; scrollbar-width: thin; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  border-radius: 16px; background: rgba(7,38,34,.26); border: 1px solid rgba(255,255,255,.24);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(4,38,34,.18);
+}
+.lab-page.sim-v230 .lab-item.sim-prep-item {
+  display: flex; flex-direction: row !important; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 4px; min-height: 30px; height: 32px; padding: 2px 7px 2px 5px; margin: 0; width: 100%; text-align: left; line-height: 1.15;
+  border-radius: 999px; background: rgba(255,255,255,.76); border: 1px solid rgba(255,255,255,.6);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #083B35; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(4,38,34,.14); font-family: inherit; transition: transform .1s ease, background .15s ease, opacity .15s ease;
+  touch-action: manipulation;
+}
+html[data-theme="dark"] .lab-page.sim-v230 .lab-item.sim-prep-item { background: rgba(20,44,42,.9); color: #E9FAF6; border-color: rgba(125,211,201,.22); }
+.lab-page.sim-v230 .lab-item.sim-prep-item:active { transform: scale(.96); }
+.lab-page.sim-v230 .lab-item.sim-prep-item .lic { flex: 0 0 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.lab-page.sim-v230 .lab-item.sim-prep-item .lic svg { width: 18px; height: 18px; }
+.lab-page.sim-v230 .lab-item.sim-prep-item .lnm { flex: 1 1 auto; min-width: 0; width: auto !important; height: auto !important; align-self: center; font-size: 10px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; }
+.lab-page.sim-v230 .lab-item.sim-prep-item .lstate { position: static !important; inset: auto !important; flex: 0 0 15px; width: 15px; height: 15px; margin-left: auto; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; background: rgba(14,147,132,.12); color: var(--s23-teal-d); }
+.lab-page.sim-v230 .lab-item.sim-prep-item.picked { background: rgba(223,248,241,.94); border-color: rgba(14,147,132,.5); opacity: .82; }
+html[data-theme="dark"] .lab-page.sim-v230 .lab-item.sim-prep-item.picked { background: rgba(12,64,56,.92); }
+.lab-page.sim-v230 .lab-item.sim-prep-item.picked .lstate { background: var(--s23-teal); color: #fff; }
+.lab-page.sim-v230 .lab-item.sim-prep-item.wrong { background: rgba(255,236,232,.9); border-color: rgba(217,72,47,.35); opacity: .72; color: #9C3826; }
+.lab-page.sim-v230 .lab-item.sim-prep-item.wrong .lstate { background: var(--s23-warn); color: #fff; }
+.lab-page.sim-v230 .sim-prep-store > .sim-prep-stage { grid-column: 1 / -1; }
+.lab-page.sim-v230 .sim-prep-tray {
+  margin: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+  background: var(--s23-glass); border-top: 1px solid var(--s23-line); box-shadow: none; border-radius: 0; min-width: 0;
+}
+.lab-page.sim-v230 .sim-prep-tray .hd { display: flex; align-items: center; gap: 6px; }
+.lab-page.sim-v230 .sim-prep-tray .hd h3 { margin: 0; font-size: 12.5px; font-weight: 900; color: var(--s23-ink); display: flex; align-items: center; gap: 4px; }
+.lab-page.sim-v230 .sim-prep-tray .lab-tray-count { display: inline-block; font-size: 11px; font-weight: 900; color: #075E56; background: rgba(14,147,132,.14); padding: 2px 8px; border-radius: 999px; margin-left: 4px; line-height: 1.2; }
+html[data-theme="dark"] .lab-page.sim-v230 .sim-prep-tray .lab-tray-count { color: #A8F5E7; background: rgba(52,200,179,.2); }
+.lab-page.sim-v230 .sim-prep-tray .lab-tray-items { display: flex; flex-wrap: wrap; gap: 5px; max-height: 128px; overflow-y: auto; }
+.lab-page.sim-v230 .sim-prep-tray .lab-tray-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; background: rgba(14,147,132,.10); border: 1px solid rgba(14,147,132,.2); font-size: 10px; font-weight: 800; color: var(--s23-ink); }
+.lab-page.sim-v230 .sim-prep-tray .lab-tray-chip svg { width: 14px; height: 14px; }
+.lab-page.sim-v230 .sim-prep-tray .tray-empty { font-size: 11px; }
+.lab-page.sim-v230 .prep-scroll .prep-left { display: flex; flex-direction: column; gap: 7px; min-width: 0; margin: 0; }
+.lab-page.sim-v230 .prep-scroll .rx-banner, .lab-page.sim-v230 .prep-scroll .lab-scn-strip { margin: 0; border-radius: 16px; background: var(--s23-glass); border: 1px solid var(--s23-line); }
+.lab-page.sim-v230 .prep-scroll .osce-from-lab { margin: 0; border-radius: 13px; background: var(--s23-glass); border: 1px solid var(--s23-line); color: var(--s23-ink); }
+.lab-page.sim-v230 .prep-scroll .lab-say { margin: 0; }
+
+/* ── 실시간 환자 멘트 + 간호사 응대 선택지 (글래스 패널) ── */
+.lab-page.sim-v230 .sim-dlg {
+  margin: 0; padding: 8px 10px 9px; border-radius: 18px;
+  background: var(--s23-glass); border: 1px solid var(--s23-line);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: var(--s23-shadow);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.lab-page.sim-v230 .sim-dlg-bubble { display: flex; align-items: flex-start; gap: 6px; }
+.lab-page.sim-v230 .sim-dlg-bubble .sim-dlg-who { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: #fff; background: var(--s23-teal); padding: 2px 7px; border-radius: 999px; margin-top: 2px; }
+.lab-page.sim-v230 .sim-dlg-bubble p { margin: 0; font-size: 13px; font-weight: 800; line-height: 1.4; color: var(--s23-ink); }
+.lab-page.sim-v230 .sim-dlg-opts { display: grid; grid-template-columns: 1fr; gap: 5px; }
+@media (min-width: 900px) { .lab-page.sim-v230 .sim-dlg-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lab-page.sim-v230 .sim-dlg-opt {
+  display: flex; align-items: flex-start; gap: 7px; width: 100%; text-align: left; padding: 7px 9px; margin: 0;
+  border-radius: 12px; background: var(--s23-glass-2); border: 1.5px solid var(--s23-line); color: var(--s23-ink);
+  font-family: inherit; font-size: 11.8px; font-weight: 700; line-height: 1.36; cursor: pointer; touch-action: manipulation;
+  transition: transform .1s ease, border-color .15s ease, background .15s ease;
+}
+.lab-page.sim-v230 .sim-dlg-opt b { flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--s23-teal); color: #fff; font-size: 10px; font-weight: 900; margin-top: 1px; }
+.lab-page.sim-v230 .sim-dlg-opt:hover { border-color: var(--s23-teal); background: var(--s23-ok-bg); }
+.lab-page.sim-v230 .sim-dlg-opt:active { transform: scale(.985); }
+.lab-page.sim-v230 .sim-dlg-opt.correct { background: var(--s23-ok-bg); border-color: rgba(14,147,132,.55); color: var(--s23-teal-d); }
+.lab-page.sim-v230 .sim-dlg-opt.wrong { background: var(--s23-warn-bg); border-color: rgba(217,72,47,.55); color: var(--s23-warn); }
+.lab-page.sim-v230 .sim-dlg-opt.wrong b { background: var(--s23-warn); }
+.lab-page.sim-v230 .sim-dlg-opt.dim { opacity: .45; }
+.lab-page.sim-v230 .sim-dlg-opt:disabled { cursor: default; }
+.lab-page.sim-v230 .sim-dlg-hint { margin: 0; font-size: 10px; color: var(--s23-sub); text-align: center; }
+.lab-page.sim-v230 .sim-dlg-fb { padding: 7px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 700; line-height: 1.4; }
+.lab-page.sim-v230 .sim-dlg-fb.ok { background: var(--s23-ok-bg); color: var(--s23-teal-d); }
+.lab-page.sim-v230 .sim-dlg-fb.bad { background: var(--s23-warn-bg); color: var(--s23-warn); }
+.lab-page.sim-v230 .sim-dlg-react { margin-top: 4px; font-size: 11px; opacity: .92; }
+.lab-page.sim-v230 .sim-dlg-react b { margin-right: 4px; }
+
+/* ── 준비된 물품 트레이 (우측/하단 컴팩트) ── */
+.lab-page.sim-v230 .sim-tray {
+  margin: 0; padding: 8px; border-radius: 18px;
+  background: var(--s23-glass); border: 1px solid var(--s23-line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: var(--s23-shadow); min-width: 0;
+}
+.lab-page.sim-v230 .sim-tray-hd { display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; }
+.lab-page.sim-v230 .sim-tray-hd b { font-size: 11.5px; font-weight: 900; color: var(--s23-ink); }
+.lab-page.sim-v230 .sim-tray-hd small { font-size: 9.5px; font-weight: 700; color: var(--s23-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab-page.sim-v230 .sim-tray-list { display: flex; flex-direction: column; gap: 5px; }
+.lab-page.sim-v230 .sim-tray-item {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 40px; padding: 5px 7px; margin: 0; text-align: left;
+  border-radius: 12px; background: var(--s23-glass-2); border: 1.5px solid var(--s23-line); color: var(--s23-ink);
+  font-family: inherit; cursor: pointer; touch-action: manipulation; transition: transform .1s ease, border-color .15s ease, background .15s ease;
+}
+.lab-page.sim-v230 .sim-tray-item.need { border-color: rgba(14,147,132,.34); }
+.lab-page.sim-v230 .sim-tray-item:active { transform: scale(.97); }
+.lab-page.sim-v230 .sim-tray-item .sti-ic { flex: 0 0 24px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; background: rgba(14,147,132,.12); }
+.lab-page.sim-v230 .sim-tray-item .sti-ic svg { width: 18px; height: 18px; }
+.lab-page.sim-v230 .sim-tray-item .sti-tx { min-width: 0; display: flex; flex-direction: column; line-height: 1.18; }
+.lab-page.sim-v230 .sim-tray-item .sti-tx b { font-size: 10.8px; font-weight: 800; overflow-wrap: anywhere; }
+.lab-page.sim-v230 .sim-tray-item .sti-tx small { font-size: 9px; font-weight: 700; color: var(--s23-teal-d); }
+.lab-page.sim-v230 .sim-tray-item.used { background: var(--s23-ok-bg); border-color: rgba(14,147,132,.5); }
+.lab-page.sim-v230 .sim-tray-item.used .sti-tx b { color: var(--s23-teal-d); }
+.lab-page.sim-v230 .sim-applied { margin-top: 6px; padding: 4px 7px; border-radius: 10px; background: var(--s23-ok-bg); color: var(--s23-teal-d); font-size: 9.5px; font-weight: 800; line-height: 1.3; }
+@media (max-width: 759px) {
+  .lab-page.sim-v230 .sim-tray { padding: 6px 8px; border-radius: 15px; }
+  .lab-page.sim-v230 .sim-tray-hd { flex-direction: row; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .lab-page.sim-v230 .sim-tray-list { flex-direction: row; gap: 5px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .lab-page.sim-v230 .sim-tray-item { flex: 0 0 auto; width: auto; max-width: 176px; min-height: 34px; padding: 4px 8px 4px 5px; border-radius: 11px; }
+  .lab-page.sim-v230 .sim-tray-item .sti-ic { flex: 0 0 20px; width: 20px; height: 20px; }
+  .lab-page.sim-v230 .sim-tray-item .sti-tx b { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 128px; }
+}
+.lab-page.sim-v230 .sim-applied { display: none; }
+@media (min-width: 760px) { .lab-page.sim-v230 .sim-applied { display: block; } }
+
+/* 사이드 정보·푸터 */
+.lab-page.sim-v230 .lab-side-info { display: none; }
+.lab-page.sim-v230 .lab-footer { position: relative; left: auto; right: auto; bottom: auto; z-index: 35; padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px)); background: var(--s23-glass); border-top: 1px solid var(--s23-line); }
+.lab-page.sim-v230 .lab-footer .sticky-finish { max-width: 560px; margin: 0 auto; }
+.lab-page.sim-v230 .lab-footer .btn { width: 100%; height: 44px; border-radius: 14px; font-weight: 900; }
+.lab-page.sim-v230 .mini-link { font-size: 10.5px; font-weight: 800; color: var(--s23-teal-d); background: transparent; border: 0; padding: 2px 4px; cursor: pointer; font-family: inherit; }
+
+/* 좁은 화면 미세 조정 */
+@media (max-width: 480px) {
+  .lab-page.sim-v230 .sim-prep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5px; row-gap: 4px; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item { min-width: 0; overflow: hidden; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item .lic { flex-shrink: 0; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item .lnm { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item .lstate { flex-shrink: 0; margin-left: auto; }
+}
+@media (max-width: 420px) {
+  .lab-page.sim-v230 .sim-hud .hud-step { font-size: 10.5px; }
+  .lab-page.sim-v230 .hyg-tx small { display: none; }
+  .lab-page.sim-v230 .hyg-act .ha-tx small { display: none; }
+  .lab-page.sim-v230 .hyg-state .hyg-tx b { font-size: 11.5px; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item .lnm { font-size: 9.8px; }
+  .lab-page.sim-v230 .cpr-cell b { font-size: 14px; }
+}
+@media (max-width: 760px) {
+  .lab-page.sim-v230 .prep-scroll .sim-prep-store { display: flex; flex-direction: column; }
+  .lab-page.sim-v230 .sim-prep-stage { aspect-ratio: 360 / 320; min-height: 308px; }
+  .lab-page.sim-v230 .sim-prep-grid { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); left: 5px; right: 5px; bottom: 5px; max-height: 66%; padding: 5px 5px 10px; gap: 4px; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item { min-height: 28px; height: 30px; padding: 2px 6px 2px 4px; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item .lnm { font-size: 9.6px; }
+}
+/* 가로·태블릿·PC: 무대 최대 크기 유지 + 트레이 우측 */
+@media (min-width: 1024px) {
+  .lab-page.sim-v230 .run-scroll.sim-v230-run { grid-template-columns: minmax(0, 1fr) 230px; padding-left: 16px; padding-right: 16px; }
+  .lab-page.sim-v230 .gfx-stage { max-width: 920px; }
+  .lab-page.sim-v230 .prep-scroll.lab-scroll { grid-template-columns: minmax(0, 1fr) 330px; padding-left: 16px; padding-right: 16px; }
+}
+@media (max-height: 480px) and (min-width: 680px) {
+  .lab-page.sim-v230 .lab-top { padding-top: 4px; padding-bottom: 3px; }
+  .lab-page.sim-v230 .sim-hud { height: 34px; min-height: 34px; }
+  .lab-page.sim-v230 .hyg-bar { height: 34px; min-height: 34px; margin-top: 4px; }
+  .lab-page.sim-v230 .hyg-act { height: 27px; }
+  .lab-page.sim-v230 .lab-step .lab-q { font-size: 12px; padding-bottom: 5px; }
+}
+/* 다크 모드 보정 */
+html[data-theme="dark"] .lab-page.sim-v230 .lab-step .lab-q,
+html[data-theme="dark"] .lab-page.sim-v230 .hyg-state .hyg-tx b,
+html[data-theme="dark"] .lab-page.sim-v230 .sim-tray-hd b,
+html[data-theme="dark"] .lab-page.sim-v230 .sim-dlg-bubble p,
+html[data-theme="dark"] .lab-page.sim-v230 .sim-dlg-opt,
+html[data-theme="dark"] .lab-page.sim-v230 .sim-tray-item,
+html[data-theme="dark"] .lab-page.sim-v230 .sim-pa-btn { color: var(--s23-ink); }
+html[data-theme="dark"] .lab-page.sim-v230 .lab-say { background: var(--s23-glass-2); }
+html[data-theme="dark"] .lab-page.sim-v230 .sim-tray,
+html[data-theme="dark"] .lab-page.sim-v230 .sim-dlg,
+html[data-theme="dark"] .lab-page.sim-v230 .lab-step.sim-stage-card,
+html[data-theme="dark"] .lab-page.sim-v230 .lab-step.sim-choice-card,
+html[data-theme="dark"] .lab-page.sim-v230 .sim-prep-store { border-color: var(--s23-line); }
+html[data-theme="dark"] .lab-page.sim-v230 .sim-dlg-bubble .sim-dlg-who { background: var(--s23-teal); color: #082D29; }
+html[data-theme="dark"] .lab-page.sim-v230 .lab-stage-body > .gfx-hold-btn,
+html[data-theme="dark"] .lab-page.sim-v230 .lab-stage-body > .gfx-actions { color: var(--s23-ink); }
+html[data-theme="dark"] .lab-page.sim-v230 .gfx-slider-stage .gfx-slider-svg { box-shadow: inset 0 0 0 1px rgba(125,211,201,.22); }
+
+/* v2.3.0 — 좁은 모바일(≤480px) 물품 준비 필: 2열 그리드 + 말줄임(텍스트↔+ 아이콘 겹침 0) */
+@media (max-width: 480px) {
+  .lab-page.sim-v230 .sim-prep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 5px !important; row-gap: 4px !important; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item { min-width: 0; overflow: hidden; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item .lic { flex: 0 0 18px; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item .lnm { flex: 1 1 0; min-width: 0; width: auto !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.8px; }
+  .lab-page.sim-v230 .lab-item.sim-prep-item .lstate { flex: 0 0 15px; margin-left: auto; }
+}
