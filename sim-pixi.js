@@ -8,7 +8,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.5.1';
+  var VERSION = '2.5.2';
   var D = window.NS_SIM24_DATA || {};
   var D25 = window.NS_SIM25_DATA || {};
   var S23 = window.NS_SIM23 || {};
@@ -118,9 +118,11 @@
   }
   function buildState(boot) {
     var patient = synthPatient(boot);
-    /* v2.5.0 — 연습 모드에서는 객관식/순서/수치 팝업 단계를 제거하고 100% 무대 직접 조작 단계만 진행 */
+    /* v2.5.0 — 연습 모드: 객관식/순서/수치 팝업 단계 제거, 100% 무대 직접 조작 단계만 진행
+       v2.5.2 — OSCE 실전 모의시험도 동일하게 choice/num/order/rx 객관식 카드를 100% 제거하고
+                실습(무대 직접 조작) + EMR·환자 대화 판단으로만 진행 */
     var stAir = clone(boot.steps || []);
-    if (!boot.isOsce) stAir = stAir.filter(function (x) { return ['choice', 'num', 'order', 'rx'].indexOf(x.type) === -1; });
+    stAir = stAir.filter(function (x) { return ['choice', 'num', 'order', 'rx'].indexOf(x.type) === -1; });
     var s = {
       id: boot.skillId, name: boot.skillName || '', isOsce: !!boot.isOsce, osceCaseId: boot.caseId || '',
       steps: stAir, total: stAir.length, items: clone(boot.items || []),
@@ -145,7 +147,54 @@
     s.log.push({ who: 'patient', text: s.lastSay });
     s.log.push({ who: 'nurse', text: (s.med ? '투약카드를 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.' : '처방을 확인한 뒤 손위생을 하고 물품을 준비하겠습니다.') });
     s.simDlg = null;
+    applyCaseSteps(s, boot);
     return s;
+  }
+
+  /* v2.5.2 — OSCE 케이스별 처방을 실습 단계에 자동 연동 (6번 수액 점적속도 · 4번 바이알 단위 · 22번 펜 · 혈당 수치) */
+  function applyCaseSteps(s, boot) {
+    if (!s || !s.isOsce) return;
+    var txt = String(boot.rxText || '');
+    var fields = (boot.med && boot.med.fields) || [];
+    var all = txt + ' ' + fields.join(' ');
+    for (var i = 0; i < s.steps.length; i++) {
+      var st = s.steps[i];
+      if (s.id === 6 && st.type === 'slider' && st.variant === 'drip') {
+        var mv = all.match(/(\d[\d,]*)\s*mL/), mh = all.match(/\((\d+(?:\.\d+)?)\s*시간\)/), mf = all.match(/(\d+)\s*gtt\/mL/);
+        if (!mh) mh = all.match(/(\d+(?:\.\d+)?)\s*시간/);
+        if (mv && mh && mf) {
+          var vol = +mv[1].replace(/,/g, ''), hrs = +mh[1], df = +mf[1];
+          var gtt = vol * df / (hrs * 60); var r = Math.max(1, Math.round(gtt));
+          st.min = 0; st.max = Math.max(40, Math.ceil(gtt * 1.8 / 5) * 5); st.step = 1; st.target = [Math.max(1, r - 1), r + 1]; st.unit = 'gtt/min';
+          var fluidName = (boot.med && boot.med.fluid && boot.med.fluid.name) || '수액';
+          fluidName = String(fluidName).replace(/\s*수액백$/, '');
+          st.q = fluidName + ' ' + vol + 'mL를 ' + hrs + '시간 동안 ' + df + 'gtt/mL 수액세트로 정맥주입할 때 분당 점적속도(gtt/min)를 맞추세요.';
+          st.fb = '(' + vol + ' mL × ' + df + ' gtt/mL) ÷ (' + hrs + '시간 × 60분) ≈ ' + gtt.toFixed(1) + ' → ' + r + ' gtt/min입니다. 처방 용량·시간·점적계수로 계산해 롤러 클램프를 조절합니다.';
+        }
+      }
+      if (s.id === 4 && st.type === 'draw') {
+        var mm = all.match(/(\d+(?:\.\d+)?)\s*단위/);
+        if (mm) { var dose = +mm[1]; st.dose = dose; st.unit = '단위'; st.stepV = 1; st.fmt = 0; st.max = Math.max(20, dose + 12); }
+        else if ((mm = all.match(/([\d,]+)\s*IU/i))) {
+          var du = +mm[1].replace(/,/g, ''); st.dose = du; st.unit = 'IU'; st.stepV = Math.max(10, Math.round(du / 20 / 10) * 10); st.fmt = 0; st.max = du + Math.max(400, du / 2);
+        } else if ((mm = all.match(/(\d+(?:\.\d+)?)\s*mL/))) {
+          var dm = +mm[1]; st.dose = dm; st.unit = 'mL'; st.stepV = 0.05; st.fmt = 2; st.max = Math.max(1, dm * 2);
+        }
+        st.q = '처방된 용량(' + st.dose + ' ' + st.unit + ')을 정확히 흡인하세요. 바이알을 거꾸로 들고 주사기 피스톤을 아래로 당깁니다.';
+        st.fb = '처방 용량 ' + st.dose + ' ' + st.unit + '을 정확히 흡인했습니다. 공기 방울을 제거하고 5R을 소리 내어 대조한 뒤 주입합니다.';
+      }
+      if (s.id === 22 && st.type === 'slider' && /인슐린\s*펜/.test(st.tag || '') && /용량/.test(st.tag || '')) {
+        var mp = all.match(/(\d+(?:\.\d+)?)\s*단위/); var dp = mp ? +mp[1] : 10;
+        st.min = 0; st.max = Math.max(30, dp + 20); st.step = 1; st.target = [dp, dp];
+        st.q = '인슐린 펜 처방이 "RI ' + dp + '단위 피하주사"입니다. 펜 다이얼을 돌려 용량 창을 ' + dp + '단위에 맞추세요.';
+        st.fb = '인슐린은 고위험 약물로 처방 용량(' + dp + '단위)을 펜 용량 창에서 소리 내어 확인한 뒤 복부에 주사합니다.';
+      }
+      if (st.type === 'meter') {
+        var mg = all.match(/혈당\s*(\d+)\s*mg\/dL/i);
+        if (mg) st.value = +mg[1];
+        st.fb = '혈당 ' + st.value + ' mg/dL — 손끝 측면 채혈 후 첫 방울을 닦고 두 번째 방울을 검사지 홈에 대면 측정됩니다. 결과는 기록하고 식후·식전 인슐린 용량 결정과 저·고혈당 보고 기준에 반영합니다.';
+      }
+    }
   }
 
   /* ─────────────── 실시간 환자 대화 ─────────────── */
@@ -233,6 +282,12 @@
   function bgLayout(name) {
     var sz = stageSize(); var A = BG_ASPECT; var zoom = 1;
     if (S && S.hyg.open && name === (HYG_CFG.image || 'handwash_hands')) zoom = HYG_CFG.zoom || 1.3;
+    /* v2.5.2 — 바이알 흡인·관장 피스톤은 하단 반응 칩과 겹치지 않도록 아래 44px을 비워 두고 맞춘다 */
+    if (name === 'insulin_vial' || name === 'enema_anatomy') {
+      var availH = Math.max(120, sz.h - 44); var sc2 = Math.min(sz.w / A, availH); var w2 = A * sc2, h2 = sc2;
+      var covSc = Math.max(sz.w / A, sz.h); var cw = A * covSc, ch = covSc;
+      return { contain: false, x: (sz.w - w2) / 2, y: 0, w: w2, h: h2, aspect: A, zoom: 1, cov: { x: (sz.w - cw) / 2, y: (sz.h - ch) / 2, w: cw, h: ch } };
+    }
     var ratio = (sz.w / sz.h) / A;
     var contain = zoom > 1 || ratio > 1.22 || ratio < 0.82;
     var sc = contain ? Math.min(sz.w / A, sz.h) * zoom : Math.max(sz.w / A, sz.h);
@@ -252,6 +307,9 @@
     if (S.phase === 'prep') return 'prep_table';
     if (S.phase === 'done') return (S23.defaultScene && S23.defaultScene[S.id]) || 'bed';
     var step = curStep(); if (!step) return 'bed';
+    if (step.type === 'meter') return 'finger';
+    if (step.type === 'draw') return 'insulin_vial';
+    if (step.type === 'piston') return 'enema_anatomy';
     if (step.type === 'hotspot') {
       var stages = step.stages || [step]; var stt = stages[S.gfx.stage || 0] || stages[stages.length - 1];
       return (stt && (stt.scene || step.scene)) || 'bed';
@@ -266,6 +324,10 @@
     if (S.phase === 'prep') return [0.55, 0.5];
     var st = curStep(); if (!st) return [0.5, 0.5];
     if (st.type === 'angle') return ANGLE_UV[st.mode] || [0.55, 0.30];
+    if (isPenDial(st)) return (D25.penAnchor || [0.70, 0.68]);
+    if (st.type === 'meter') return (D25.anchorUV && D25.anchorUV.meter) || [0.257, 0.762];
+    if (st.type === 'draw') return (D25.anchorUV && D25.anchorUV.draw) || [0.323, 0.585];
+    if (st.type === 'piston') return (D25.anchorUV && D25.anchorUV.piston) || [0.48, 0.79];
     if (st.type === 'hold' && st.variant === 'cpr') return (D25.anchorUV && D25.anchorUV.cpr_hands) || [0.39, 0.60];
     if (st.type === 'slider' && st.variant === 'bed') return [0.5, 0.58];
     if (st.type === 'vitals_thermo') return S.id === 28 ? ((D25.anchorUV && D25.anchorUV.newborn) || [0.42, 0.50]) : ((D25.anchorUV && D25.anchorUV.thermo_axilla) || [0.52, 0.42]);
@@ -498,7 +560,8 @@
     S.stepIdx = idx; S.graded = false; S.pick = null; S.numVal = ''; S.order = []; S.orderPool = [];
     S.gfx = { stage: 0, note: '', ok: null, val: 0, phase: 'idle', angle: 45, depth: 0, opened: [], sel: null, sorted: {}, points: [], cov: 0, maxR: 0, dryEnd: 0,
       sliderVal: null, cprCount: 0, cprBpm: 0, cprDepth: 0, cprWarned: false, cprSpeedBad: false, cprPhase: 'comp', cprBreath: 0, breathP: 0, taps: [], holdVal: 0, holdStart: 0, touching: false,
-      bpT0: 0, bpP: null, bpMarkS: false, bpMarkD: false, dropCount: 0, measuredGtt: 0, _inRangeT: 0 };
+      bpT0: 0, bpP: null, bpMarkS: false, bpMarkD: false, dropCount: 0, measuredGtt: 0, _inRangeT: 0,
+      drawVal: 0, pistonVal: 0, meterPhase: 'idle', meterVal: 0, meterPos: null, meterT: null };
     var step = curStep();
     if (step && step.type === 'order') { S.orderPool = step.items.map(function (_, i) { return i; }); S.orderPool = shuffle(S.orderPool); }
     if (step && step.type === 'disinfect') S.gfx.phase = 'scrub';
@@ -749,6 +812,90 @@
       toast('주사 각도·깊이 오류 · −' + (step.penalty || 2) + '점', 'warn', why);
       completeStep(false, why);
     }
+  }
+  /* ─────────── v2.5.2 널스킷 릴스 모션 카피: 혈당기 드래그 · 바이알 흡인 · 관장 피스톤 · 펜 다이얼 ─────────── */
+  function isPenDial(step) { return !!(step && step.type === 'slider' && step.variant === 'syringe' && /인슐린\s*펜/.test(step.tag || '') && /용량/.test(step.tag || '')); }
+  function meterStagePts() {
+    var dropUV = (D25.anchorUV && D25.anchorUV.meter) || [0.257, 0.762];
+    var startUV = (D25.anchorUV && D25.anchorUV.meterStart) || [0.635, 0.585];
+    var a = bgPt(dropUV[0], dropUV[1]); var b = bgPt(startUV[0], startUV[1]);
+    return { dropUV: dropUV, startUV: startUV, drop: a, start: b };
+  }
+  function meterStart() {
+    if (!S || S.graded) return; var step = curStep(); if (!step || step.type !== 'meter') return;
+    if (!armOK()) { armHint(); return; }
+    if (S.gfx.meterPhase !== 'idle') return;
+    labTouch('환자');
+    S.gfx.meterPhase = 'measuring'; S.gfx.meterT0 = nowMs();
+    nurseSay('혈당측정기를 혈액 방울에 대고 측정합니다.');
+    toast('측정 중…', 'info', '검사지 홈에 혈액이 닿았습니다. 잠시 기다려 주세요.');
+    paintHud(); paintOverlay();
+    var ref = S; var t = setTimeout(function () {
+      if (!S || S !== ref || S.graded) return;
+      var stp = curStep(); if (!stp || stp.type !== 'meter') return;
+      S.gfx.meterPhase = 'measured'; S.gfx.meterVal = stp.value != null ? stp.value : 184;
+      toast('혈당 ' + S.gfx.meterVal + ' mg/dL', 'ok', stp.fb || '');
+      completeStep(true, '');
+    }, 1200);
+    S.gfx.meterT = t;
+  }
+  function drawPlungerShift() { var step = curStep(); var max = step && step.max != null ? step.max : 20; var v = (S && S.gfx && S.gfx.drawVal) || 0; return clamp(v / Math.max(1e-6, max), 0, 1); }
+  function setDrawVal(v) {
+    if (!S || S.graded) return; var step = curStep(); if (!step || step.type !== 'draw') return;
+    var stp = step.stepV || step.step || 1; var min = step.min != null ? step.min : 0;
+    v = clamp(+v, min, step.max); v = min + Math.round((v - min) / stp) * stp; v = Math.round(v * 1e6) / 1e6;
+    S.gfx.drawVal = v; liveDraw(step);
+  }
+  function drawSubmit() {
+    if (!S || S.graded) return; var step = curStep(); if (!step || step.type !== 'draw') return;
+    if (!armOK()) { armHint(); return; }
+    labTouch('환자');
+    var v = S.gfx.drawVal || 0; var tgt = (step.dose != null) ? [step.dose, step.dose] : step.target;
+    var fmt = step.fmt ? Number(v).toFixed(step.fmt) : String(Math.round(v));
+    var ok = v >= tgt[0] - 1e-9 && v <= tgt[1] + 1e-9;
+    if (ok) completeStep(true);
+    else {
+      var want = step.fmt ? Number(tgt[0]).toFixed(step.fmt) : Math.round(tgt[0]);
+      addError('gfx', (step.tag || '용량') + ' 오류: ' + fmt + ' ' + (step.unit || '') + ' (목표 ' + want + ' ' + (step.unit || '') + ')', step.penalty || 2, { item: step.tag + ' 오류' });
+      toast('용량이 맞지 않아요 · −' + (step.penalty || 2) + '점', 'warn', '현재 ' + fmt + ' ' + (step.unit || '') + ' — 처방 목표 ' + want + ' ' + (step.unit || '') + '에 정확히 맞춰 주세요.');
+      completeStep(false, '');
+    }
+  }
+  function setPistonVal(v) {
+    if (!S || S.graded) return; var step = curStep(); if (!step || step.type !== 'piston') return;
+    v = clamp(+v, step.min || 0, step.max || 50); v = Math.round(v * 10) / 10;
+    S.gfx.pistonVal = v; livePiston(step);
+    if (v >= (step.target[0] || 43) - 1e-9) {
+      labTouch('환자');
+      toast(Math.round(v) + ' mL 주입 완료', 'ok', step.fb || '');
+      completeStep(true, '');
+    }
+  }
+  function angleLayerId(mode, ang, dep) {
+    if (mode === 'im') return 'muscle';
+    if (mode === 'sc') return 'subcut';
+    if (mode === 'id') return 'dermis';
+    if (mode === 'iv') return 'dermis';
+    return '';
+  }
+  function liveDraw(step) {
+    if (!S || !step || step.type !== 'draw') return;
+    var g = S.gfx; var v = g.drawVal || 0; var max = step.max || 20; var pct = clamp(v / Math.max(1e-6, max), 0, 1) * 100;
+    var el = $('draw-val'); if (el) el.textContent = step.fmt ? Number(v).toFixed(step.fmt) : String(Math.round(v));
+    var bar = $('draw-bar'); if (bar) bar.style.width = pct.toFixed(1) + '%';
+    var bub = $('draw-bubble'); if (bub) { bub.innerHTML = '<b>' + (step.fmt ? Number(v).toFixed(step.fmt) : Math.round(v)) + '</b><em>' + esc(step.unit || '단위') + '</em>'; }
+    var hn = $('draw-handle'); if (hn) { var sh = drawPlungerShift(); hn.style.top = (parseFloat(hn.getAttribute('data-y0')) + sh * (parseFloat(hn.getAttribute('data-span') || '60'))).toFixed(1) + 'px'; }
+    var fl = $('draw-fill'); if (fl) fl.style.height = (8 + pct * 46).toFixed(1) + '%';
+    var card = $('draw-fb'); if (card) { var ok = Math.abs(v - (step.dose != null ? step.dose : step.target[0])) < 1e-9; card.className = 'sp-card-note' + (ok ? ' ok' : ''); card.textContent = ok ? '✓ 처방 용량과 일치합니다 — 이 용량으로 뽑기를 누르세요' : ('목표 ' + (step.dose != null ? step.dose : step.target[0]) + ' ' + (step.unit || '단위')); }
+  }
+  function livePiston(step) {
+    if (!S || !step || step.type !== 'piston') return;
+    var g = S.gfx; var v = g.pistonVal || 0; var max = step.max || 50; var pct = clamp(v / Math.max(1e-6, max), 0, 1) * 100;
+    var el = $('piston-val'); if (el) el.textContent = Math.round(v);
+    var bar = $('piston-bar'); if (bar) bar.style.width = pct.toFixed(1) + '%';
+    var bub = $('piston-bubble'); if (bub) bub.innerHTML = Math.round(v) + '<em>/' + max + 'mL</em>';
+    var hn = $('piston-handle'); if (hn) hn.style.transform = 'translate(-50%, -50%) translateY(' + (-pct * 0.30).toFixed(1) + 'px)';
+    var fl = $('piston-fluid'); if (fl) fl.style.height = (pct * 0.72).toFixed(1) + '%';
   }
   function bpStart() {
     if (!S || S.graded) return; if (!armOK()) { armHint(); return; }
@@ -1190,14 +1337,84 @@
         '<div class="sp-card-note" id="dis-dry">' + (dry ? ('소독액 건조까지 <b id="dis-left">' + Math.max(0, Math.ceil((g.dryEnd - nowMs()) / 1000)) + '</b>초 — 기다려 주세요') : ('지름 ' + (((g.maxR || 0) * 2 * 22).toFixed(1)) + 'cm · 70% 이상 덮으면 완료')) + '</div></div>';
     } else if (step.type === 'angle') {
       var ang = g.angle == null ? 45 : g.angle, dep = g.depth || 0;
+      var mnA = Math.min(sz.w, sz.h); var ar = ang * Math.PI / 180;
+      var layerId = angleLayerId(step.mode, ang, dep);
+      var targetLb = { im: '근육층', sc: '피하조직', id: '진피', iv: '정맥(혈관)' }[step.mode] || '';
       h += '<div class="sp-card" id="angle-card"><div class="sp-card-hd"><b>주사 각도 · 깊이</b><small id="angle-sub">' + (S.graded ? '확인 완료' : '무대를 드래그') + '</small></div>' +
         '<div class="sp-card-val"><span id="angle-val">' + ang + '</span><em>° · 깊이 </em><span id="depth-val">' + dep + '</span><em>%</em></div>' +
         '<div class="sp-angle-dial"><i id="angle-needle" style="transform:rotate(' + (ang - 90) + 'deg)"></i><em>' + ang + '°</em></div>' +
         '<div class="sp-meter"><i id="depth-bar" style="width:' + dep + '%"></i><span class="sp-zone-t" style="left:' + step.depMin + '%;width:' + (step.depMax - step.depMin) + '%"></span></div>' +
-        '<div class="sp-card-note">↔ 드래그 = 각도 · ↕ 드래그 = 깊이</div></div>' +
-        '<div class="sp-pinch" style="left:' + (ap.x - Math.min(sz.w, sz.h) * 0.20).toFixed(1) + 'px;top:' + (ap.y + Math.min(sz.w, sz.h) * 0.14).toFixed(1) + 'px">✋ 피부 고정</div>' +
-        '<div class="sp-angle-badge" id="angle-badge" style="left:' + (ap.x + Math.min(sz.w, sz.h) * 0.16).toFixed(1) + 'px;top:' + (ap.y - Math.min(sz.w, sz.h) * 0.20).toFixed(1) + 'px"><b id="angle-badge-v">' + ang + '°</b><small>목표 ' + step.angMin + '~' + step.angMax + '°</small></div>' +
-        ((step.mode === 'iv' || step.mode === 'cath' || step.mode === 'sc') ? '<div class="sp-angle-hint" style="left:' + ap.x.toFixed(1) + 'px;top:' + (ap.y + Math.min(sz.w, sz.h) * 0.26).toFixed(1) + 'px">' + (step.mode === 'sc' ? '90°로 찌른 뒤 깊이만 조절' : '45°로 찌른 뒤 15~30°로 낮춰 넣기') + '</div>' : '');
+        '<div class="sp-card-note">↔ 드래그 = 각도 · ↕ 드래그 = 깊이' + (targetLb ? ' · 목표층 <b>' + targetLb + '</b>' : '') + '</div></div>' +
+        /* v2.5.2 — 피부 단면도 위 실시간 각도 바늘 안내선(회전) + 각도 아크 */
+        '<svg class="sp-needleguide ' + esc(step.mode || '') + '" style="left:' + ap.x.toFixed(1) + 'px;top:' + ap.y.toFixed(1) + 'px;width:' + (mnA * 0.52).toFixed(0) + 'px;height:' + (mnA * 0.52).toFixed(0) + 'px" viewBox="-100 -100 200 200" aria-hidden="true">' +
+          '<line x1="-96" y1="0" x2="96" y2="0" class="sp-ng-surface"/>' +
+          '<path class="sp-ng-arc" d="M 40 0 A 40 40 0 0 ' + (ang > 0 ? 1 : 0) + ' ' + (40 * Math.cos(ar)).toFixed(1) + ' ' + (40 * Math.sin(ar)).toFixed(1) + '"/>' +
+          '<line class="sp-ng-needle" x1="' + (-Math.cos(ar) * 78).toFixed(1) + '" y1="' + (-Math.sin(ar) * 78).toFixed(1) + '" x2="' + (Math.cos(ar) * (10 + dep * 0.42)).toFixed(1) + '" y2="' + (Math.sin(ar) * (10 + dep * 0.42)).toFixed(1) + '"/>' +
+          '<circle class="sp-ng-tip" cx="' + (Math.cos(ar) * (10 + dep * 0.42)).toFixed(1) + '" cy="' + (Math.sin(ar) * (10 + dep * 0.42)).toFixed(1) + '" r="4"/>' +
+          '<circle class="sp-ng-entry" cx="0" cy="0" r="3.6"/>' +
+          '<text class="sp-ng-txt" x="' + (56 * Math.cos(ar / 2)).toFixed(1) + '" y="' + (56 * Math.sin(ar / 2)).toFixed(1) + '">' + ang + '°</text>' +
+        '</svg>' +
+        (curBgName() === 'skin_layers' ? '<div class="sp-skinlabels" aria-hidden="true">' + (D25.skinLayers || []).map(function (ly) {
+          var lp = bgPt(ly.uv[0], ly.uv[1]);
+          return '<span class="sp-skinlayer' + (ly.id === layerId ? ' on' : '') + '" style="left:' + lp.x.toFixed(1) + 'px;top:' + lp.y.toFixed(1) + 'px">' + esc(ly.label) + '</span>';
+        }).join('') + '</div>' : '') +
+        /* v2.5.2 — 피하주사(SC) 핀치: 손가락으로 피부를 집어 올려 고정하는 연출을 뚜렷하게 */
+        '<div class="sp-pinchhand ' + (step.mode === 'sc' ? 'sc' : 'press') + (dep > 0 || S.graded ? ' active' : '') + '" style="left:' + (ap.x - mnA * 0.33).toFixed(1) + 'px;top:' + (ap.y + mnA * 0.20).toFixed(1) + 'px;width:' + (mnA * 0.27).toFixed(0) + 'px;height:' + (mnA * 0.20).toFixed(0) + 'px">' +
+          (step.mode === 'sc'
+            ? '<svg viewBox="0 0 160 120" aria-hidden="true"><path class="ph-fold" d="M52 56 Q80 28 108 56 Q96 70 80 70 Q64 70 52 56 Z"/><path class="ph-foldline" d="M58 54 Q80 40 102 54"/><g class="ph-finger ph-a"><rect x="16" y="20" width="78" height="30" rx="15"/><ellipse cx="22" cy="35" rx="14" ry="15"/></g><g class="ph-finger ph-b"><rect x="66" y="20" width="78" height="30" rx="15"/><ellipse cx="138" cy="35" rx="14" ry="15"/></g></svg>'
+            : '<svg viewBox="0 0 160 120" aria-hidden="true"><g class="ph-finger ph-a"><rect x="38" y="14" width="84" height="30" rx="15"/><ellipse cx="118" cy="29" rx="14" ry="15"/></g><path class="ph-foldline" d="M96 54 Q112 58 128 54"/></svg>') +
+          '<span class="sp-pinch-tx">' + (step.mode === 'sc' ? '🤏 피부 고정(핀치)' : '✋ 피부 고정') + '</span></div>' +
+        '<div class="sp-angle-badge" id="angle-badge" style="left:' + (ap.x + mnA * 0.16).toFixed(1) + 'px;top:' + (ap.y - mnA * 0.20).toFixed(1) + 'px"><b id="angle-badge-v">' + ang + '°</b><small>목표 ' + step.angMin + '~' + step.angMax + '°</small></div>' +
+        ((step.mode === 'iv' || step.mode === 'cath' || step.mode === 'sc') ? '<div class="sp-angle-hint" style="left:' + (ap.x + mnA * 0.10).toFixed(1) + 'px;top:' + (ap.y + mnA * 0.34).toFixed(1) + 'px">' + (step.mode === 'sc' ? '45°로 피부를 집어 올린 곳에 찌른 뒤 깊이만 조절' : '45°로 찌른 뒤 15~30°로 낮춰 넣기') + '</div>' : '');
+    } else if (step.type === 'meter') {
+      var mp2 = meterStagePts(); var mpos = S.gfx.meterPos || { x: mp2.start.x, y: mp2.start.y };
+      var mSize = clamp(Math.min(sz.w, sz.h) * 0.26, 96, 210);
+      var mphase = S.gfx.meterPhase || 'idle'; var mval = S.gfx.meterVal || step.value || 184;
+      var mdone = mphase === 'measured' || S.graded;
+      h += '<div class="sp-blooddrop' + (mdone ? ' done' : '') + (mphase === 'measuring' ? ' reading' : '') + '" style="left:' + mp2.drop.x.toFixed(1) + 'px;top:' + mp2.drop.y.toFixed(1) + 'px"><i></i><span>혈액 방울</span></div>' +
+        '<div class="sp-meterdrag' + (mdone ? ' done' : '') + (mphase === 'measuring' ? ' measuring' : '') + '" id="sp-meterdrag" data-dragdom="meter" role="button" aria-label="혈당측정기를 끌어 혈액 방울에 대기" style="left:' + (mpos.x - mSize / 2).toFixed(1) + 'px;top:' + (mpos.y - mSize * 0.32).toFixed(1) + 'px;width:' + mSize.toFixed(0) + 'px;height:' + (mSize * 0.72).toFixed(0) + 'px">' +
+          '<img src="' + TOOL_DIR + 'glucometer.webp" alt="" draggable="false"><span class="sp-meterstrip"></span>' +
+          (mphase === 'measuring' ? '<b class="sp-meterscan">측정 중…</b>' : '') + '</div>' +
+        '<div class="sp-card" id="meter-card"><div class="sp-card-hd"><b>혈당 측정</b><small>' + (mdone ? '측정 완료' : mphase === 'measuring' ? '측정 중…' : '혈당측정기 드래그') + '</small></div>' +
+          '<div class="sp-card-val" id="meter-val">' + (mdone ? (mval + ' <em>mg/dL</em>') : mphase === 'measuring' ? '측정 중<span class="sp-dots">…</span>' : '— <em>mg/dL</em>') + '</div>' +
+          '<div class="sp-card-note">' + (mdone ? '검사지에 혈액이 흡수되어 수치가 표시되었습니다.' : '혈당측정기를 손끝 혈액 방울 위로 끌어다 대세요.') + '</div></div>' +
+        '<div class="sp-dragtag" style="left:' + mp2.start.x.toFixed(1) + 'px;top:' + (mp2.start.y - mSize * 0.50).toFixed(1) + 'px">↔ 혈당측정기를 끌어 혈액 방울에 대세요</div>';
+    } else if (step.type === 'draw') {
+      var dstep = step; var dv = S.gfx.drawVal || 0; var dmax = dstep.max || 20; var dpct = clamp(dv / Math.max(1e-6, dmax), 0, 1) * 100;
+      var dFmt = function (x) { return dstep.fmt ? Number(x).toFixed(dstep.fmt) : String(Math.round(x)); };
+      var dTgt = dstep.dose != null ? dstep.dose : (dstep.target ? dstep.target[0] : 8);
+      var dOk = Math.abs(dv - dTgt) < 1e-9;
+      var Ld = bgLayout('insulin_vial'); var mnD = Math.min(sz.w, sz.h);
+      var barX = Ld.x + 0.323 * Ld.w; var barTop = Ld.y + 0.470 * Ld.h; var barBot = Ld.y + 0.800 * Ld.h; var barW = Ld.w * 0.030;
+      var handleY0 = Ld.y + 0.860 * Ld.h; var hSpan = Ld.h * 0.072;
+      var tgtPct = clamp(dTgt / Math.max(1e-6, dmax), 0, 1) * 100;
+      h += '<div class="sp-drawfill" id="draw-fill" style="left:' + (barX - barW / 2).toFixed(1) + 'px;top:' + (barTop + (barBot - barTop) * 0.14).toFixed(1) + 'px;width:' + barW.toFixed(1) + 'px;height:' + (8 + dpct * 0.46).toFixed(1) + '%"></div>' +
+        '<div class="sp-dragtag" style="left:' + (barX + Ld.w * 0.215).toFixed(1) + 'px;top:' + (barBot - Ld.h * 0.03).toFixed(1) + 'px">↕ 피스톤을 아래로 드래그해 용량을 뽑으세요</div>' +
+        '<div class="sp-mlbubble" id="draw-bubble" style="left:' + (barX - Ld.w * 0.115).toFixed(1) + 'px;top:' + (barTop - Ld.h * 0.02).toFixed(1) + 'px"><b>' + dFmt(dv) + '</b><em>' + esc(dstep.unit || '단위') + '</em></div>' +
+        '<div class="sp-drawhandle' + (S.graded ? ' done' : '') + '" id="draw-handle" data-dragdom="draw" role="slider" aria-label="주사기 피스톤을 아래로 당겨 용량 뽑기" aria-valuemin="0" aria-valuemax="' + dmax + '" aria-valuenow="' + dFmt(dv) + '" data-y0="' + handleY0.toFixed(1) + '" data-span="' + hSpan.toFixed(1) + '" style="left:' + barX.toFixed(1) + 'px;top:' + (handleY0 + (dpct / 100) * hSpan).toFixed(1) + 'px"><i></i></div>' +
+        '<div class="sp-card" id="draw-card"><div class="sp-card-hd"><b>인슐린 바이알 흡인</b><small>' + (S.graded ? '확인 완료' : '피스톤 ↕ 드래그') + '</small></div>' +
+          '<div class="sp-card-val"><span id="draw-val">' + dFmt(dv) + '</span><em> / ' + dFmt(dTgt) + ' ' + esc(dstep.unit || '단위') + '</em></div>' +
+          '<div class="sp-meter"><i id="draw-bar" style="width:' + dpct.toFixed(1) + '%"></i><span class="sp-zone-t" style="left:' + (tgtPct - 2.5).toFixed(1) + '%;width:5%"></span></div>' +
+          '<div class="sp-card-note' + (dOk ? ' ok' : '') + '" id="draw-fb">' + (dOk ? '✓ 처방 용량과 일치합니다 — 이 용량으로 뽑기를 누르세요' : ('목표 ' + dFmt(dTgt) + ' ' + esc(dstep.unit || '단위'))) + '</div></div>';
+    } else if (step.type === 'piston') {
+      var pstep = step; var pv = S.gfx.pistonVal || 0; var pmax = pstep.max || 50; var ppct = clamp(pv / Math.max(1e-6, pmax), 0, 1) * 100;
+      var ptgt = pstep.target ? pstep.target[0] : 43;
+      var Lp2 = bgLayout('enema_anatomy'); var apP = bgPt(0.480, 0.790);
+      var pH = Math.min(Lp2.h * 0.22, 165); var pW = pH * 120 / 260;
+      var syCx = apP.x + Lp2.w * 0.115; var pTop = apP.y - pH * 0.18; var pBarBot = pTop + (176 / 260) * pH;
+      var pOk = pv >= ptgt - 1e-9 || S.graded;
+      h += '<svg class="sp-piston-assembly" style="left:' + (syCx - pW / 2).toFixed(1) + 'px;top:' + pTop.toFixed(1) + 'px;width:' + pW.toFixed(0) + 'px;height:' + pH.toFixed(0) + 'px" viewBox="0 0 120 260" aria-hidden="true">' +
+          '<path class="pa-tube" d="M -150 34 Q -30 8 96 8"/>' +
+          '<rect class="pa-barrel" x="44" y="26" width="32" height="150" rx="9"/><rect class="pa-fluid" id="piston-fluid" x="47" y="30" width="26" height="0" rx="6"/>' +
+          '<g class="pa-ticks">' + (function () { var tk = ''; for (var ti = 0; ti <= 10; ti++) { tk += '<line x1="' + (ti % 5 === 0 ? 56 : 60) + '" y1="' + (36 + ti * 13) + '" x2="72" y2="' + (36 + ti * 13) + '"/>'; } return tk; })() + '</g>' +
+          '<rect class="pa-flange" x="32" y="176" width="56" height="8" rx="4"/>' +
+        '</svg>' +
+        '<div class="sp-pistonhandle' + (S.graded ? ' done' : '') + '" id="piston-handle" data-dragdom="piston" role="slider" aria-label="관장 주사기 피스톤을 위로 밀어 주입" aria-valuemin="0" aria-valuemax="' + pmax + '" aria-valuenow="' + Math.round(pv) + '" style="left:' + syCx.toFixed(1) + 'px;top:' + (pBarBot + pH * 0.06).toFixed(1) + 'px"><i></i><span>밀기</span></div>' +
+        '<div class="sp-mlbubble piston" id="piston-bubble" style="left:' + (apP.x - Lp2.w * 0.155).toFixed(1) + 'px;top:' + (apP.y - Lp2.h * 0.20).toFixed(1) + 'px">' + Math.round(pv) + '<em>/' + pmax + 'mL</em></div>' +
+        '<div class="sp-card" id="piston-card"><div class="sp-card-hd"><b>관장액 주입</b><small>' + (S.graded || pOk ? '주입 완료' : '피스톤 ↑ 드래그') + '</small></div>' +
+          '<div class="sp-card-val"><span id="piston-val">' + Math.round(pv) + '</span><em> / ' + pmax + ' mL</em></div>' +
+          '<div class="sp-meter"><i id="piston-bar" style="width:' + ppct.toFixed(1) + '%"></i><span class="sp-zone-t" style="left:' + (ptgt / pmax * 100).toFixed(1) + '%;width:' + ((pmax - ptgt) / pmax * 100).toFixed(1) + '%"></span></div>' +
+          '<div class="sp-card-note" id="piston-fb">직장·항문 단면도 — 피스톤을 위로 밀어 <b>' + ptgt + ' mL</b>까지 천천히 주입하세요</div></div>';
     } else if (step.type === 'slider') {
       var sv = g.sliderVal == null ? sliderInitial(step) : g.sliderVal;
       var span = step.max - step.min; var pctV = clamp((sv - step.min) / Math.max(1e-6, span), 0, 1) * 100;
@@ -1210,6 +1427,25 @@
           '<div class="sp-card-val" style="margin-top:6px">' + esc(sliderText(step, sv)) + ' <em id="sl-val-sub"></em></div>' +
           '<div class="sp-meter"><i id="sl-bar" style="width:' + pctV.toFixed(1) + '%"></i><span class="sp-zone-t" style="left:' + zL.toFixed(1) + '%;width:' + zW.toFixed(1) + '%"></span></div>' +
           '<div class="sp-card-fb' + (inR ? ' ok' : '') + '" id="drip-fb">' + (inR ? '✅ 적정 속도예요! 잘하고 있습니다' : ('처방 목표 ' + step.target[0] + '~' + step.target[1] + ' gtt/min')) + '</div></div>';
+      } else if (isPenDial(step)) {
+        /* v2.5.2 — 인슐린 펜: 실제 회전 다이얼 UI로 눈금(0~max)을 맞춘다 */
+        var penFrac = clamp((sv - step.min) / Math.max(1e-6, span), 0, 1);
+        var penDeg = -135 + penFrac * 270;
+        var mnP = Math.min(sz.w, sz.h); var dSize = clamp(mnP * 0.34, 150, 250);
+        var tickS = '';
+        for (var ti2 = 0; ti2 <= 30; ti2++) {
+          var ta = (-135 + ti2 / 30 * 270) * Math.PI / 180; var sA = Math.sin(ta), cA = -Math.cos(ta); var maj = ti2 % 5 === 0;
+          tickS += '<line class="' + (maj ? 'maj' : '') + '" x1="' + (sA * 43).toFixed(1) + '" y1="' + (cA * 43).toFixed(1) + '" x2="' + (sA * (maj ? 50 : 47)).toFixed(1) + '" y2="' + (cA * (maj ? 50 : 47)).toFixed(1) + '"/>';
+          if (maj) tickS += '<text x="' + (sA * 36).toFixed(1) + '" y="' + (cA * 36 + 3).toFixed(1) + '">' + ti2 + '</text>';
+        }
+        h += '<div class="sp-pendial" style="left:' + ap.x.toFixed(1) + 'px;top:' + ap.y.toFixed(1) + 'px;width:' + dSize.toFixed(0) + 'px;height:' + dSize.toFixed(0) + 'px">' +
+          '<svg viewBox="-60 -60 120 120" aria-hidden="true"><circle cx="0" cy="0" r="46" class="pd-ring"/><g class="pd-ticks">' + tickS + '</g>' +
+          '<g id="pen-knob" transform="rotate(' + penDeg.toFixed(1) + ')"><circle cx="0" cy="0" r="25" class="pd-knob"/><line x1="0" y1="0" x2="0" y2="-22" class="pd-pointer"/><circle cx="0" cy="-22" r="3.4" class="pd-dot"/></g></svg>' +
+          '<div class="sp-penwindow"><small>용량 창</small><b><span id="pen-val">' + (step.fmt ? Number(sv).toFixed(step.fmt) : Math.round(sv)) + '</span><em>단위</em></b></div></div>' +
+          '<div class="sp-card" id="sl-card"><div class="sp-card-hd"><b>인슐린 펜 다이얼</b><small>' + (S.graded ? '확인 완료' : '다이얼을 회전(드래그)') + '</small></div>' +
+          '<div class="sp-card-val"><span id="pen-val2">' + Math.round(sv) + '</span><em> / 목표 ' + step.target[0] + ' ' + esc(step.unit || '단위') + '</em></div>' +
+          '<div class="sp-meter"><i id="sl-bar" style="width:' + pctV.toFixed(1) + '%"></i><span class="sp-zone-t" style="left:' + zL.toFixed(1) + '%;width:' + Math.max(2, zW).toFixed(1) + '%"></span></div>' +
+          '<div class="sp-card-note" id="sl-fb">↻ 다이얼을 돌려 용량 창을 <b>' + step.target[0] + ' ' + esc(step.unit || '단위') + '</b>에 맞추세요</div></div>';
       } else {
         if (step.variant === 'syringe') h += '<div class="sp-mlbadge" id="ml-badge" style="left:' + (ap.x - Math.min(sz.w, sz.h) * 0.02).toFixed(1) + 'px;top:' + (ap.y - Math.min(sz.w, sz.h) * 0.19).toFixed(1) + 'px"><b>' + (step.fmt ? Number(sv).toFixed(step.fmt) : Math.round(sv)) + '</b> / ' + step.target[1] + ' ' + esc(step.unit || 'mL') + '</div>';
         var isPen = step.variant2 === 'insulin';
@@ -1357,6 +1593,7 @@
     var step = curStep(); if (!step) return '';
     if (S.graded) return '';
     if (step.type === 'angle') return '<button type="button" class="sp-next" data-act="gfx-angle-submit">삽입 확인</button>';
+    if (step.type === 'draw') return '<button type="button" class="sp-next" data-act="gfx-draw-submit">이 용량으로 뽑기</button>';
     if (step.type === 'slider' && !isDripRateStep(step)) return '<button type="button" class="sp-next" data-act="gfx-slider-submit">이 값으로 확인</button>';
     if (step.type === 'slider' && isDripRateStep(step)) return '<button type="button" class="sp-next sub" data-act="gfx-slider-submit">이 속도로 확정</button>';
     return '';
@@ -1463,6 +1700,13 @@
     var v = S.gfx.sliderVal == null ? sliderInitial(step) : S.gfx.sliderVal;
     var span = step.max - step.min; var pct = clamp((v - step.min) / Math.max(1e-6, span), 0, 1) * 100;
     var bar = $('sl-bar'); if (bar) bar.style.width = pct.toFixed(1) + '%';
+    if (isPenDial(step)) {
+      var kn = $('pen-knob'); if (kn) kn.setAttribute('transform', 'rotate(' + (-135 + pct / 100 * 270).toFixed(1) + ')');
+      var p1 = $('pen-val'); if (p1) p1.textContent = String(Math.round(v));
+      var p2 = $('pen-val2'); if (p2) p2.textContent = String(Math.round(v));
+      var fb = $('sl-fb'); if (fb) { var okp = v >= step.target[0] - 1e-9 && v <= step.target[1] + 1e-9; fb.className = 'sp-card-note' + (okp ? ' ok' : ''); fb.innerHTML = okp ? '✓ 처방 용량과 일치합니다 — 이 값으로 확인을 누르세요' : ('↻ 다이얼을 돌려 용량 창을 <b>' + step.target[0] + ' ' + esc(step.unit || '단위') + '</b>에 맞추세요'); }
+      return;
+    }
     if (!isDripRateStep(step)) { var el = $('sl-val'); if (el) el.textContent = sliderText(step, v); }
     var bad = $('ml-badge'); if (bad && step.variant === 'syringe') bad.innerHTML = '<b>' + (step.fmt ? Number(v).toFixed(step.fmt) : Math.round(v)) + '</b> / ' + step.target[1] + ' ' + esc(step.unit || 'mL');
   }
@@ -1507,6 +1751,20 @@
     if (av) av.textContent = a; if (dv) dv.textContent = d;
     if (nd) nd.style.transform = 'rotate(' + (a - 90) + 'deg)';
     if (db) db.style.width = d + '%';
+    var step = curStep();
+    var ar = a * Math.PI / 180; var ng = document.querySelector('.sp-needleguide');
+    if (ng) {
+      var nl = ng.querySelector('.sp-ng-needle'), tp = ng.querySelector('.sp-ng-tip'), arc = ng.querySelector('.sp-ng-arc'), tx = ng.querySelector('.sp-ng-txt');
+      if (nl) { nl.setAttribute('x1', (-Math.cos(ar) * 78).toFixed(1)); nl.setAttribute('y1', (-Math.sin(ar) * 78).toFixed(1)); nl.setAttribute('x2', (Math.cos(ar) * (10 + d * 0.42)).toFixed(1)); nl.setAttribute('y2', (Math.sin(ar) * (10 + d * 0.42)).toFixed(1)); }
+      if (tp) { tp.setAttribute('cx', (Math.cos(ar) * (10 + d * 0.42)).toFixed(1)); tp.setAttribute('cy', (Math.sin(ar) * (10 + d * 0.42)).toFixed(1)); }
+      if (arc) arc.setAttribute('d', 'M 40 0 A 40 40 0 0 ' + (a > 0 ? 1 : 0) + ' ' + (40 * Math.cos(ar)).toFixed(1) + ' ' + (40 * Math.sin(ar)).toFixed(1));
+      if (tx) { tx.setAttribute('x', (56 * Math.cos(ar / 2)).toFixed(1)); tx.setAttribute('y', (56 * Math.sin(ar / 2)).toFixed(1)); tx.textContent = a + '°'; }
+    }
+    if (step && step.type === 'angle') {
+      var lid = angleLayerId(step.mode, a, d);
+      var lays = document.querySelectorAll('.sp-skinlayer'); for (var li = 0; li < lays.length; li++) { var on = false; var idmap = ['epidermis', 'dermis', 'subcut', 'muscle']; on = idmap[li] === lid; lays[li].classList.toggle('on', on); }
+      var ph = document.querySelector('.sp-pinchhand'); if (ph && d > 0) ph.classList.add('active');
+    }
   }
   function liveDis() {
     if (!S) return; var g = S.gfx;
@@ -1547,6 +1805,8 @@
       if (bar) bar.style.width = (doneT ? 100 : Math.round((S.gfx.val || 0) * 100)) + '%';
       if (read) read.textContent = doneT ? (step.temp + '℃') : (S.gfx.val > 0 ? '· · ·' : '--.-');
     } else if (step.type === 'angle') liveAngle();
+    else if (step.type === 'draw') liveDraw(step);
+    else if (step.type === 'piston') livePiston(step);
     else if (step.type === 'slider') { liveSlider(step); liveDrip(step); }
   }
 
@@ -1976,7 +2236,23 @@
     if (S.phase !== 'run' || S.graded) { DR = { mode: 'none' }; return; }
     var st = curStep(); if (!st) return;
     if (st.type === 'angle') { DR = { mode: 'angle', sx: e.clientX, sy: e.clientY, a0: S.gfx.angle == null ? 45 : S.gfx.angle, d0: S.gfx.depth || 0, moved: false }; return; }
-    if (st.type === 'slider') { DR = { mode: 'slider', sx: e.clientX, sy: e.clientY, v0: S.gfx.sliderVal == null ? sliderInitial(st) : S.gfx.sliderVal, moved: false }; return; }
+    if (st.type === 'slider') {
+      if (isPenDial(st)) {
+        var apc = anchorPx(); DR = { mode: 'pendial', cx: apc.x, cy: apc.y, ang0: Math.atan2(uv.y - apc.y, uv.x - apc.x), v0: S.gfx.sliderVal == null ? sliderInitial(st) : S.gfx.sliderVal, moved: false };
+      } else DR = { mode: 'slider', sx: e.clientX, sy: e.clientY, v0: S.gfx.sliderVal == null ? sliderInitial(st) : S.gfx.sliderVal, moved: false };
+      return;
+    }
+    if (st.type === 'draw') { DR = { mode: 'draw', sx: e.clientX, sy: e.clientY, v0: S.gfx.drawVal || 0, moved: false }; return; }
+    if (st.type === 'piston') { DR = { mode: 'piston', sx: e.clientX, sy: e.clientY, v0: S.gfx.pistonVal || 0, moved: false }; return; }
+    if (st.type === 'meter') {
+      var mpts = meterStagePts(); var curM = S.gfx.meterPos || mpts.start;
+      var hitR = Math.min(stageSize().w, stageSize().h) * 0.26;
+      if (Math.hypot(uv.x - curM.x, uv.y - curM.y) <= hitR) {
+        if (!armOK()) { armHint(); DR = { mode: 'none' }; return; }
+        DR = { mode: 'meter', dx: uv.x - curM.x, dy: uv.y - curM.y, moved: false };
+      } else DR = { mode: 'none' };
+      return;
+    }
     if (st.type === 'hotspot') {
       var stgs = st.stages || [st]; var ssi = S.gfx.stage || 0; var stt0 = stgs[ssi] || stgs[stgs.length - 1];
       if ((stt0.kind || 'zones') === 'zones') {
@@ -2009,6 +2285,23 @@
       var hy = S.hyg; var curI = hy.step || 0; var rIdx = hygRegionAtStage(e.clientX, e.clientY);
       if (rIdx === curI) { var last = hy._lastUV; var dist = last ? Math.hypot((uv.u - last.u) * stageSize().w, (uv.v - last.v) * stageSize().h) : 0; var need = hy.method === 'soap' ? (HYG_CFG.soapRubNeed || 300) : (HYG_CFG.gelRubNeed || 270); if (dist > 1) hygTouchRegion(curI, Math.min(0.09, dist / need)); hy._rubHold = true; }
       hy._lastUV = uv;
+    } else if (DR.mode === 'pendial' && S && !S.graded) {
+      var stp = curStep(); var pcx = DR.cx, pcy = DR.cy;
+      var pa = Math.atan2(uv.y - pcy, uv.x - pcx); var pd = pa - DR.ang0; while (pd > Math.PI) pd -= Math.PI * 2; while (pd < -Math.PI) pd += Math.PI * 2;
+      var pspan = stp.max - stp.min; var pnv = DR.v0 + (pd / (1.5 * Math.PI)) * pspan; pnv = stp.min + Math.round((pnv - stp.min) / stp.step) * stp.step; setSliderVal(clamp(pnv, stp.min, stp.max));
+    } else if (DR.mode === 'draw' && S && !S.graded) {
+      var stD = curStep(); var szD = stageSize(); var pxStep = clamp(szD.h * 0.012, 5, 12);
+      setDrawVal(DR.v0 + ((e.clientY - DR.sy) / pxStep) * (stD.stepV || stD.step || 1));
+    } else if (DR.mode === 'piston' && S && !S.graded) {
+      var szP = stageSize(); var pxMl = clamp(szP.h * 0.0035, 1.4, 4);
+      setPistonVal(DR.v0 + (DR.sy - e.clientY) / pxMl);
+    } else if (DR.mode === 'meter' && S && !S.graded) {
+      var mx = uv.x - DR.dx, my = uv.y - DR.dy;
+      S.gfx.meterPos = { x: mx, y: my };
+      var me = $('sp-meterdrag'); if (me) { var msz = me.offsetWidth || 120; me.style.left = (mx - msz / 2).toFixed(1) + 'px'; me.style.top = (my - msz * 0.32).toFixed(1) + 'px'; }
+      if (Math.hypot(mx - meterStagePts().drop.x, my - meterStagePts().drop.y) < Math.min(stageSize().w, stageSize().h) * 0.14) me && me.classList.add('near');
+      else me && me.classList.remove('near');
+      DR.moved = true;
     } else if (DR.mode === 'angle' && S && !S.graded) {
       var dx = e.clientX - DR.sx, dy = e.clientY - DR.sy; setAngle(clamp(DR.a0 + dx * 0.42, 0, 90), clamp(DR.d0 - dy * 0.5, 0, 100));
     } else if (DR.mode === 'slider' && S && !S.graded) {
@@ -2022,6 +2315,12 @@
     if (DR) {
       if (DR.mode === 'cpr') cprUp();
       else if (DR.mode === 'hold') endHold();
+      else if (DR.mode === 'meter' && S && !S.graded) {
+        var mpts = meterStagePts(); var cm = S.gfx.meterPos || mpts.start;
+        var me = $('sp-meterdrag'); if (me) me.classList.remove('near');
+        if (Math.hypot(cm.x - mpts.drop.x, cm.y - mpts.drop.y) < Math.min(stageSize().w, stageSize().h) * 0.150) { S.gfx.meterPos = { x: mpts.drop.x, y: mpts.drop.y }; meterStart(); }
+        else { S.gfx.meterPos = null; toast('혈당측정기를 혈액 방울에 대 주세요', 'info', '검사지 끝을 손끝의 빨간 혈액 방울 위로 끌어다 놓으세요.'); paintOverlay(); }
+      }
     }
     if (S && S.hyg.open && S.hyg) { S.hyg._rubDown = false; S.hyg._rubHold = false; S.hyg._holding = false; if (S.hyg.phase === 'rinse') { var rb = $('hyg-rinse'); if (rb) rb.classList.remove('active'); } }
     DR = null;
@@ -2051,6 +2350,19 @@
         else if (kind === 'gauge' && st && st.type === 'hold') { startHold('gauge'); DOMD = { kind: 'hold', el: hb }; }
         else if (kind === 'thermo' && st && st.type === 'vitals_thermo') { startHold('thermo'); DOMD = { kind: 'hold', el: hb }; }
       }
+      return;
+    }
+    // v2.5.2 — 혈당측정기 드래그 · 인슐린 바이알 피스톤 · 관장 피스톤 (DOM 직접 드래그)
+    var dd = t.closest('[data-dragdom]');
+    if (dd && S && S.phase === 'run' && !S.graded && !S.hyg.open) {
+      var dkind = dd.getAttribute('data-dragdom');
+      if (!armOK()) { armHint(); return; }
+      e.preventDefault();
+      var drr = dd.getBoundingClientRect();
+      DOMD = { kind: dkind, el: dd, sx: e.clientX, sy: e.clientY, moved: false, offX: e.clientX - (drr.left + drr.width / 2), offY: e.clientY - (drr.top + drr.height / 2) };
+      if (dkind === 'draw') DOMD.v0 = S.gfx.drawVal || 0;
+      if (dkind === 'piston') DOMD.v0 = S.gfx.pistonVal || 0;
+      if (dkind === 'meter') dd.classList.add('grab');
       return;
     }
     // 눈금 자
@@ -2093,6 +2405,20 @@
       var lb = DOMD.el.querySelector('.sp-item-lb'); if (lb) lb.style.opacity = '0';
       // 트레이 위에 올리면 강조
       var trr = M.refs.tray.getBoundingClientRect(); DOMD.el.style.opacity = (e.clientX >= trr.left - 14 && e.clientX <= trr.right + 14 && e.clientY >= trr.top - 14 && e.clientY <= trr.bottom + 14) ? '0.25' : '1';
+    } else if (DOMD.kind === 'meter') {
+      var srM = M.refs.stage.getBoundingClientRect(); var szM = stageSize();
+      var mcx = clamp(e.clientX - srM.left - DOMD.offX, 16, szM.w - 16), mcy = clamp(e.clientY - srM.top - DOMD.offY, 16, szM.h - 16);
+      if (S) S.gfx.meterPos = { x: mcx, y: mcy };
+      var me2 = DOMD.el; var mw = me2.offsetWidth, mh2 = me2.offsetHeight;
+      me2.style.left = (mcx - mw / 2).toFixed(1) + 'px'; me2.style.top = (mcy - mh2 * 0.44).toFixed(1) + 'px';
+      var mpT = meterStagePts();
+      me2.classList.toggle('near', Math.hypot(mcx - mpT.drop.x, mcy - mpT.drop.y) < Math.min(szM.w, szM.h) * 0.16);
+    } else if (DOMD.kind === 'draw') {
+      var szD2 = stageSize(); var pxStep2 = clamp(szD2.h * 0.012, 5, 12); var stD2 = curStep();
+      if (stD2 && stD2.type === 'draw') setDrawVal(DOMD.v0 + ((e.clientY - DOMD.sy) / pxStep2) * (stD2.stepV || stD2.step || 1));
+    } else if (DOMD.kind === 'piston') {
+      var szP2 = stageSize(); var pxMl2 = clamp(szP2.h * 0.0035, 1.4, 4);
+      setPistonVal(DOMD.v0 + (DOMD.sy - e.clientY) / pxMl2);
     } else if (DOMD.kind === 'waste') {
       if (!DOMD.ghost) { DOMD.ghost = makeGhost((DOMD.el.querySelector('span') || {}).textContent || ''); DOMD.el.style.opacity = '0.4'; }
       DOMD.ghost.style.left = e.clientX + 'px'; DOMD.ghost.style.top = e.clientY + 'px';
@@ -2130,6 +2456,15 @@
       }
     } else if (d.kind === 'hold') { endHold(); if (d.el) d.el.classList.remove('active'); }
     else if (d.kind === 'cpr') cprUp();
+    else if (d.kind === 'meter') {
+      if (d.el) { d.el.classList.remove('grab'); d.el.classList.remove('near'); }
+      if (S && S.phase === 'run' && !S.graded) {
+        var mpT2 = meterStagePts(); var cmM = S.gfx.meterPos || mpT2.start;
+        var lim = Math.min(stageSize().w, stageSize().h) * 0.17;
+        if (Math.hypot(cmM.x - mpT2.drop.x, cmM.y - mpT2.drop.y) < lim) { S.gfx.meterPos = { x: mpT2.drop.x, y: mpT2.drop.y }; meterStart(); }
+        else { S.gfx.meterPos = null; toast('혈당측정기를 혈액 방울에 대 주세요', 'info', '검사지 끝을 손끝의 빨간 혈액 방울 위로 끌어다 놓으세요.'); paintOverlay(); }
+      }
+    }
     else if (d.kind === 'rinse') { if (S && S.hyg) S.hyg._holding = false; if (d.el) d.el.classList.remove('active'); var rb = $('hyg-rinse'); if (rb) rb.classList.remove('active'); }
   }
 
@@ -2177,6 +2512,7 @@
     'gfx-drape': function (t) { drapeTap(+t.getAttribute('data-i')); },
     'gfx-slider-submit': sliderSubmit,
     'gfx-angle-submit': angleSubmit,
+    'gfx-draw-submit': drawSubmit,
     'bp-start': bpStart,
     'bp-confirm': bpConfirm,
     'tray-use': function (t) { if (M._swallowClick && nowMs() - M._swallowClick < 400) return; trayUse(+t.getAttribute('data-i')); },
@@ -2345,8 +2681,8 @@
   /* ── 디버그/테스트 API ── */
   function stepInfo(st) {
     return { type: st.type || 'choice', tag: st.tag || '', q: st.q || '', answer: st.answer, emergency: !!st.emergency, scenarioKind: st.scenarioKind || '', scenarioBanner: st.scenarioBanner || st.emergency || '',
-      opts: (st.opts || []).map(function (o) { return { t: o.t, ok: !!o.ok }; }), stages: (st.stages || []).map(function (x) { return { kind: x.kind || 'zones', cmMin: (x.cmMin != null ? x.cmMin : null), cmMax: (x.cmMax != null ? x.cmMax : null), zones: (x.zones || []).map(function (z) { return !!z.ok; }) }; }),
-      v120: !!st.v120, variant: st.variant || '', target: st.target || null, scaleMax: st.scaleMax || null, rate: st.rate || null, min: (st.min != null ? st.min : null), max: (st.max != null ? st.max : null), step: (st.step != null ? st.step : null), unit: st.unit || '', sys: (st.sys != null ? st.sys : null), dia: (st.dia != null ? st.dia : null), angMin: (st.angMin != null ? st.angMin : null), angMax: (st.angMax != null ? st.angMax : null), depMin: (st.depMin != null ? st.depMin : null), depMax: (st.depMax != null ? st.depMax : null), stagesN: (st.stages ? st.stages.length : 0), mode: st.mode || '', wasteItems: (st.items || []).map(function (x) { return x && x.kind ? { id: x.id, label: x.label, kind: x.kind } : null; }).filter(Boolean), orderItems: (st.items || []).filter(function (x) { return typeof x === 'string'; }) };
+      opts: (st.opts || []).map(function (o) { return { t: o.t, ok: !!o.ok }; }), zones: (st.zones || []).map(function (z) { return !!z.ok; }), stages: (st.stages || []).map(function (x) { return { kind: x.kind || 'zones', cmMin: (x.cmMin != null ? x.cmMin : null), cmMax: (x.cmMax != null ? x.cmMax : null), zones: (x.zones || []).map(function (z) { return !!z.ok; }) }; }),
+      v120: !!st.v120, variant: st.variant || '', target: st.target || null, scaleMax: st.scaleMax || null, rate: st.rate || null, min: (st.min != null ? st.min : null), max: (st.max != null ? st.max : null), step: (st.step != null ? st.step : null), unit: st.unit || '', dose: (st.dose != null ? st.dose : null), stepV: (st.stepV != null ? st.stepV : null), value: (st.value != null ? st.value : null), sys: (st.sys != null ? st.sys : null), dia: (st.dia != null ? st.dia : null), angMin: (st.angMin != null ? st.angMin : null), angMax: (st.angMax != null ? st.angMax : null), depMin: (st.depMin != null ? st.depMin : null), depMax: (st.depMax != null ? st.depMax : null), stagesN: (st.stages ? st.stages.length : 0), mode: st.mode || '', wasteItems: (st.items || []).map(function (x) { return x && x.kind ? { id: x.id, label: x.label, kind: x.kind } : null; }).filter(Boolean), orderItems: (st.items || []).filter(function (x) { return typeof x === 'string'; }) };
   }
   function debugInfo() {
     if (!S) return null; var g = S.gfx || {};
@@ -2360,7 +2696,7 @@
       checklist: S.checklist.map(function (c) { return { k: c.k, t: c.t, s: c.state }; }), log: S.log.slice(),
       steps: S.steps.map(function (st) { return stepInfo(st); }), cur: curStep() ? stepInfo(curStep()) : null, picks: Object.assign({}, S.picks || {}),
       scenario: (S.isOsce && M && M.bridge && M.bridge.osceCase) ? M.bridge.osceCase().scenario : null,
-      gfx: { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, sliderVal: g.sliderVal, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length, dropCount: g.dropCount || 0, measuredGtt: Math.round(g.measuredGtt || 0), cprCount: g.cprCount || 0, cprBpm: g.cprBpm || 0, cprDepth: g.cprDepth || 0, cprWarned: !!g.cprWarned, cprPhase: g.cprPhase || 'comp', cprBreath: g.cprBreath || 0, breathP: g.breathP || 0 },
+      gfx: { stage: g.stage || 0, note: g.note || '', ok: g.ok, val: g.val || 0, phase: g.phase || '', angle: g.angle, depth: g.depth, sliderVal: g.sliderVal, opened: (g.opened || []).slice(), sel: g.sel || null, sorted: Object.assign({}, g.sorted || {}), cov: g.cov || 0, maxR: g.maxR || 0, points: (g.points || []).length, dropCount: g.dropCount || 0, measuredGtt: Math.round(g.measuredGtt || 0), cprCount: g.cprCount || 0, cprBpm: g.cprBpm || 0, cprDepth: g.cprDepth || 0, cprWarned: !!g.cprWarned, cprPhase: g.cprPhase || 'comp', cprBreath: g.cprBreath || 0, breathP: g.breathP || 0, drawVal: g.drawVal || 0, pistonVal: g.pistonVal || 0, meterPhase: g.meterPhase || 'idle', meterVal: g.meterVal || 0, meterPos: g.meterPos || null },
       simDlg: S.simDlg ? { uid: S.simDlg.uid, who: S.simDlg.who, say: S.simDlg.say, answered: !!S.simDlg.answered, ok: S.simDlg.ok, pick: S.simDlg.pick, opts: S.simDlg.opts.map(function (o) { return { t: o.t, ok: !!o.ok }; }), fb: S.simDlg.fb || '', react: S.simDlg.react || '' } : null,
       simTrayUsed: Object.keys(S.simTrayUsed || {}), simIdDone: Object.assign({}, S.simIdDone || {}), hygAfter: !!S.hygAfter,
       mode: M ? (M.P ? 'pixi' : 'canvas2d') : 'none', phase24: S.hyg.open ? 'hygiene' : S.phase, toast: S.msg ? { text: S.msg.text, detail: S.msg.detail, kind: S.msg.kind } : null, delta: S.delta || 0, recordOpen: !!S.recordOpen
@@ -2409,6 +2745,7 @@
     bpStart: bpStart, bpConfirm: bpConfirm, sliderSubmit: sliderSubmit, angleSubmit: angleSubmit,
     emrTap: emrTap, emrConfirm: emrConfirm, rxStepDone: rxStepDone, nextStep: nextStep, startHold: startHold, endHold: endHold, cprDown: cprDown, cprUp: cprUp,
     recordToggle: recordToggle, recordResp: recordResp, recordSubmit: recordSubmit, openRecord: openRecord,
+    setDraw: function (v) { setDrawVal(v); }, drawSubmit: drawSubmit, setPiston: function (v) { setPistonVal(v); }, meterStart: meterStart,
     _setHoldVal: function (v) { if (S && S.gfx) S.gfx.val = v; },
     _forceComplete: function (ok) { if (S && S.phase === 'run' && !S.graded) { if (!ok && S.gfx) S.gfx.armed = true; completeStep(ok !== false); } },
     _drag: function () { return DR ? { mode: DR.mode, sx: DR.sx, sy: DR.sy, v0: DR.v0, moved: DR.moved } : null; }

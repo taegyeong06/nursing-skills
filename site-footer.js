@@ -1,11 +1,11 @@
-/* Rnloom v2.5.1 — 모든 일반 페이지 최하단 공통 푸터
+/* Rnloom v2.5.2 — 모든 일반 페이지 최하단 공통 푸터
    - 개인정보 처리방침(#/privacy) · 관련 웹사이트 · 비즈니스·제휴 문의(#/contact)
    - 공식 SNS 채널 로고 버튼(인스타그램 · 유튜브 · Threads · 네이버 블로그) — brand-links.js URL 슬롯
    - v1.1.2 — 홈 히어로 🎲 실전 모의시험·✍️ 차팅 연습 버튼 정리 · OSCE 준비물/선택지 클릭 시 스크롤 유지(아이폰 스크롤 튐 수정)
    로그인/회원가입(gate) 화면에서도 auth.js가 이 모듈을 불러 씁니다. */
 (function () {
   'use strict';
-  var VERSION = '2.5.1';
+  var VERSION = '2.5.2';
 
   var SNS = [
     { key: 'instagram', label: '인스타그램', svg: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="2"></rect><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="17.4" cy="6.6" r="1.35" fill="currentColor"></circle></svg>' },

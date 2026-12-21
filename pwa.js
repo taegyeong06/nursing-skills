@@ -85,7 +85,7 @@
     if (!secure) return;
     var doReg = function () {
       try {
-        navigator.serviceWorker.register('sw.js?v=2.5.1', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=2.5.2', { scope: './', updateViaCache: 'none' }).then(function (reg) {
           try { if (reg && reg.update) reg.update(); } catch (e) {}
         }).catch(function () {});
       } catch (e) {}
