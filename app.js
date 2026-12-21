@@ -953,7 +953,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.5.2 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.5.3 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -4134,7 +4134,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.5.2 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.5.3 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -5250,10 +5250,10 @@
     if (act === 'rn-wrong-redo-all') { rnStartPractice('all', 'wrong'); rerender(); window.scrollTo(0, 0); return; }
   }
 
-  /* ───────── v2.0.1 — OSCE·술기 2분 핵심 영상 (공통 가이드 1편 + 핵심기본간호술 1~20번) ─────────
+  /* ───────── v2.0.1 → v2.5.3 — OSCE·술기 2분 핵심 영상 (공통 가이드 1편 + 핵심기본간호술 1~20번 + 확장 임상 술기 21~30번 = 31편) ─────────
      · assets/videos/*.mp4 는 720×1280 스트리밍용(각 20MB 이하 · faststart). 서비스 워커 프리캐시에서 제외하고
        <video controls playsinline preload="metadata"> 온디맨드 재생만 사용합니다.
-     · 확장 임상 술기 10종(21~30번)은 아직 영상이 없으므로 버튼을 만들지 않습니다(빈 버튼·404 금지). */
+     · 확장 임상 술기 10종(21~30번)까지 30종 전 술기에 영상이 연결됩니다(2026-12-22 v2.5.3). */
   var VIDEO_DIR = 'assets/videos/';
   var VIDEO_GUIDE_FILE = 'osce_guide_shorts_2m.mp4';
   var SKILL_VIDEO_FILES = {
@@ -5263,14 +5263,18 @@
     10: 'osce_10_indwelling_cath.mp4', 11: 'osce_11_enema.mp4', 12: 'osce_12_preop_care.mp4',
     13: 'osce_13_postop_care.mp4', 14: 'osce_14_admission_care.mp4', 15: 'osce_15_ppe_waste.mp4',
     16: 'osce_16_spo2_ekg.mp4', 17: 'osce_17_nasal_cannula.mp4', 18: 'osce_18_et_suction.mp4',
-    19: 'osce_19_trach_care.mp4', 20: 'osce_20_bls_aed.mp4'
+    19: 'osce_19_trach_care.mp4', 20: 'osce_20_bls_aed.mp4',
+    21: 'osce_21_12lead_ecg.mp4', 22: 'osce_22_bst_insulin_pen.mp4', 23: 'osce_23_wound_dressing.mp4',
+    24: 'osce_24_ltube_insertion.mp4', 25: 'osce_25_cvc_dressing.mp4', 26: 'osce_26_chest_tube.mp4',
+    27: 'osce_27_fetal_heart_sound.mp4', 28: 'osce_28_newborn_care.mp4', 29: 'osce_29_team_cpr.mp4',
+    30: 'osce_30_piv_insertion.mp4'
   };
   function skillVideoInfo(id) {
     var f = SKILL_VIDEO_FILES[id], sk = BY_ID[id];
     if (!f || !sk) return null;
     return {
       kind: 'skill', id: id, num: pad2(id), file: VIDEO_DIR + f, title: sk.name,
-      kicker: '🎬 핵심기본간호술 ' + pad2(id) + '번 · 2분 핵심 영상'
+      kicker: (sk.extra ? '🎬 확장 임상술기 ' : '🎬 핵심기본간호술 ') + pad2(id) + '번 · 2분 핵심 영상'
     };
   }
   function guideVideoInfo() {
@@ -9678,7 +9682,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.5.2', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.5.3', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
