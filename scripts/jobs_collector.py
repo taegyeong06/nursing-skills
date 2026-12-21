@@ -67,22 +67,37 @@ def log(*a):
     print(*a, flush=True)
 
 
-def http_get(url, timeout=20, ua=BROWSER_UA, referer=None):
+def _open_with_retry(req, timeout, retries=3, backoff=(2, 5)):
+    last = None
+    for i in range(retries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (400, 401, 403, 404, 410):
+                break
+        except Exception as e:
+            last = e
+        if i < retries - 1:
+            time.sleep(backoff[min(i, len(backoff) - 1)])
+    raise last if last else RuntimeError('request failed')
+
+
+def http_get(url, timeout=20, ua=BROWSER_UA, referer=None, retries=3):
     h = {'User-Agent': ua, 'Accept-Language': 'ko-KR,ko;q=0.9'}
     if referer:
         h['Referer'] = referer
     req = urllib.request.Request(url, headers=h)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status, r.read()
+    return _open_with_retry(req, timeout, retries=retries)
 
 
-def http_post(url, data, timeout=25, ua=BROWSER_UA):
+def http_post(url, data, timeout=25, ua=BROWSER_UA, retries=3):
     body = urllib.parse.urlencode(data).encode('utf-8')
     req = urllib.request.Request(url, data=body, headers={
         'User-Agent': ua, 'Content-Type': 'application/x-www-form-urlencoded',
         'Referer': url, 'Accept-Language': 'ko-KR,ko;q=0.9'})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status, r.read()
+    return _open_with_retry(req, timeout, retries=retries)
 
 
 def clean(s):
@@ -187,7 +202,7 @@ def fetch_list(keyword='간호', days=30, max_pages=8):
 
 
 def parse_detail(idx):
-    st, b = http_get(VIEW_URL + str(idx), timeout=25)
+    st, b = http_get(VIEW_URL + str(idx), timeout=18, retries=2)
     doc = LH.fromstring(b.decode('utf-8', 'ignore'))
     for bad in doc.xpath('//script|//style|//noscript'):
         bad.drop_tree()
