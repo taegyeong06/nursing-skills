@@ -952,7 +952,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.1.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.2.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -4130,7 +4130,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.1.1 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.2.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -8942,6 +8942,13 @@
       AUTH.signIn(lem, lpw, autoLogin).then(function (res) { lastKey = ''; render(); if (res && res.ok) window.scrollTo(0, 0); });
       return;
     }
+    if (form.id === 'gate-code-form') {
+      e.preventDefault();
+      var ccEl = document.getElementById('gate-code'); var cnEl = document.getElementById('gate-nickname');
+      var ccv = ccEl ? ccEl.value.trim() : ''; var cnv = cnEl ? cnEl.value.trim() : '';
+      AUTH.redeemInfluencer(ccv, cnv).then(function (res) { lastKey = ''; render(); if (res && res.ok) window.scrollTo(0, 0); });
+      return;
+    }
     if (form.id === 'gate-signup-form') {
       e.preventDefault();
       var d = AUTH.readSignupForm();
@@ -9366,7 +9373,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.1.1', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.2.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

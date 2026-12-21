@@ -5582,3 +5582,14 @@ button.jc-apply { border: 0; font-family: inherit; cursor: pointer; appearance: 
 .jm-foot { display: flex; gap: 8px; margin-top: 4px; }
 .jm-foot .btn { flex: 1 1 0; min-height: 46px; width: auto; }
 @media (max-width: 350px) { .jm-foot { flex-direction: column; } .jobs-hero { flex-wrap: wrap; } .jobs-alert-btn { width: 100%; } }
+
+/* ───────────────────────── v2.2.0 인플루언서 코드입력 탭 ───────────────────────── */
+.gate-code-intro { background: var(--key-soft); border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); border-radius: 16px; padding: 12px 13px; margin-bottom: 4px; }
+.gate-code-intro b { display: block; font-size: 14px; font-weight: 800; letter-spacing: -.03em; color: var(--key-ink); }
+.gate-code-intro p { margin-top: 5px; font-size: 12px; line-height: 1.55; color: var(--text-2); word-break: keep-all; }
+.gate-code-policy { font-size: 11.5px; line-height: 1.55; color: var(--text-muted); font-weight: 600; background: var(--fill); border-radius: 12px; padding: 9px 11px; word-break: keep-all; }
+.gate-code-policy b { color: var(--text); }
+.gate-code-saved { font-size: 11.5px; line-height: 1.5; color: var(--ok-ink); font-weight: 700; background: var(--ok-soft); border-radius: 12px; padding: 9px 11px; word-break: break-all; }
+.gate-code-saved b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; letter-spacing: .01em; }
+#gate-code, #gate-nickname { text-transform: none; }
+#gate-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; font-weight: 700; text-transform: uppercase; }

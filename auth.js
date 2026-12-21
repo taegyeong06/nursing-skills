@@ -1,4 +1,4 @@
-/* Rnloom v2.1.1 — Supabase Auth(REST) · 개인정보 보호법 동의 · 프로필/아바타 · 자동 로그인 · 학습데이터 동기화
+/* Rnloom v2.2.0 — Supabase Auth(REST) · 개인정보 보호법 동의 · 프로필/아바타 · 자동 로그인 · 학습데이터 동기화 · 인플루언서 일회용 코드 체험 로그인
    - 프론트엔드에는 anon(publishable) 공개 키만 사용합니다. service_role 키는 어디에도 없습니다.
    - 모든 요청은 HTTPS로 전송됩니다. */
 (function () {
@@ -10,6 +10,7 @@
   var SESSION_KEY = 'ns.auth';
   var PROFILE_KEY = 'ns.profile';
   var AUTOLOGIN_KEY = 'ns.autologin';
+  var CREDS_KEY = 'ns.influencer.creds';
   var AVATAR_BUCKET = 'avatars';
   var HOUR = 3600;
 
@@ -22,7 +23,7 @@
     onStudyPulled: null,
     persist: true,
     banned: null,
-    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '', autoLogin: true, avatarBusy: false, avatarMsg: '', avatarErr: '', emailMsg: '', emailExists: false, accountErr: '', accountMsg: '', accountBusy: false, guestLock: null },
+    ui: { mode: 'login', error: '', notice: '', busy: false, showPrivacy: false, verifyEmail: '', verifyKind: '', autoLogin: true, avatarBusy: false, avatarMsg: '', avatarErr: '', emailMsg: '', emailExists: false, accountErr: '', accountMsg: '', accountBusy: false, guestLock: null, codeDraft: null },
     _refreshPromise: null
   };
 
@@ -329,7 +330,7 @@
     });
   };
 
-  A.setMode = function (m) { A.ui.mode = m === 'signup' ? 'signup' : 'login'; A.ui.error = ''; A.ui.notice = ''; emit(); };
+  A.setMode = function (m) { A.ui.mode = (m === 'signup' || m === 'code') ? m : 'login'; A.ui.error = ''; A.ui.notice = ''; emit(); };
   A.openPrivacy = function () { A.ui.showPrivacy = true; emit(); };
   A.closePrivacy = function () { A.ui.showPrivacy = false; emit(); };
 
@@ -379,6 +380,86 @@
         A.ui.error = friendlyError(e);
         return { ok: false, error: A.ui.error };
       });
+  };
+
+  /* v2.2.0 — 인플루언서 일회용 초대 코드 체험 로그인 (코드 + 닉네임만 입력)
+     · Supabase RPC influencer_redeem 이 정식 auth.users 계정을 만들고 코드를 1회 사용 처리합니다.
+     · 받은 이메일·임시 비밀번호로 바로 정식 세션을 얻어 모든 기능을 동일하게 이용합니다.
+     · 같은 브라우저에서는 발급받은 체험 자격을 ns.influencer.creds 에 기억해 두어, 로그아웃 후에도
+       같은 코드·닉네임으로 다시 로그인할 수 있습니다(다른 기기에서는 1회 사용된 코드는 재사용 불가). */
+  function influencerCreds() {
+    var c = readJSON(CREDS_KEY);
+    return (c && typeof c === 'object' && !Array.isArray(c)) ? c : {};
+  }
+  function normInflCode(v) {
+    return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+  A.influencerCreds = influencerCreds;
+
+  A.redeemInfluencer = function (code, nickname) {
+    var rawCode = String(code == null ? '' : code).trim();
+    var key = normInflCode(rawCode);
+    var nick = String(nickname == null ? '' : nickname).replace(/\s+/g, ' ').trim();
+    A.ui.codeDraft = { code: rawCode, nickname: nick };
+    A.ui.error = ''; A.ui.notice = '';
+    if (!key || key.length < 8) { A.ui.error = '초대(인플루언서) 코드를 입력해 주세요. (예: RNL-ABCD-EFGH)'; emit(); return Promise.resolve({ ok: false, error: A.ui.error }); }
+    if (!nick) { A.ui.error = '닉네임을 입력해 주세요.'; emit(); return Promise.resolve({ ok: false, error: A.ui.error }); }
+    if (nick.length > 20) { A.ui.error = '닉네임은 20자 이내로 입력해 주세요.'; emit(); return Promise.resolve({ ok: false, error: A.ui.error }); }
+    if (window.NS_PROFANITY) { var pc = window.NS_PROFANITY.check(nick); if (!pc.ok) { A.ui.error = '닉네임: ' + pc.message; emit(); return Promise.resolve({ ok: false, error: A.ui.error }); } }
+
+    var creds = influencerCreds();
+    var saved = creds[key];
+    A.ui.busy = true; A.ui.autoLogin = true; A.persist = true;
+    setAutoLoginPref(true);
+    emit();
+
+    var prep;
+    if (saved && saved.email && saved.password) {
+      prep = Promise.resolve({ email: saved.email, password: saved.password, nickname: saved.nickname || nick, reused: true });
+    } else {
+      prep = A.anonRpc('influencer_redeem', { p_code: rawCode, p_nickname: nick }).then(function (r) {
+        if (!r || r.ok !== true) {
+          var ec = (r && r.error) || 'server_error';
+          var msg = (r && r.message) || '코드를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.';
+          if (ec === 'used') msg = '이미 사용된 일회용 코드예요. 코드는 한 번만 사용할 수 있고, 같은 브라우저에서 발급받았다면 로그아웃 후 같은 코드·닉네임으로 다시 로그인할 수 있어요. 다른 기기에서 사용했다면 운영진에게 새 코드를 요청해 주세요.';
+          if (ec === 'not_found') msg = '존재하지 않는 초대 코드예요. 코드를 다시 확인해 주세요.';
+          if (ec === 'revoked') msg = '회수된 초대 코드예요. 운영진에게 새 코드를 요청해 주세요.';
+          if (ec === 'expired') msg = '만료된 초대 코드예요. 운영진에게 새 코드를 요청해 주세요.';
+          if (ec === 'invalid_nickname' || ec === 'invalid_code') msg = (r && r.message) || msg;
+          var e = new Error(msg); e.code = ec; e.userMessage = msg; throw e;
+        }
+        creds[key] = { email: r.email, password: r.password, nickname: r.nickname || nick, code: r.code || rawCode.toUpperCase(), at: Date.now() };
+        writeJSON(CREDS_KEY, creds);
+        return { email: r.email, password: r.password, nickname: r.nickname || nick, reused: false };
+      });
+    }
+
+    return prep.then(function (c) {
+      return api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: c.email, password: c.password } }).then(function (d) {
+        saveSession(d, true); A.ui.busy = false; A.ui.error = ''; A.banned = null; A.ui.mode = 'login'; A.ui.codeDraft = null;
+        return fetchProfile().then(function () {
+          if (handleBanned()) return { ok: false, banned: true, error: A.bannedMessage() };
+          A.recordIp();
+          return applySignupMeta().then(function () { return A.pullStudy(); }).then(function () {
+            if (typeof A.onStudyPulled === 'function') { try { A.onStudyPulled(); } catch (e) {} }
+            A.ui.notice = c.reused ? '체험 계정으로 다시 로그인했어요. 어서 오세요, ' + (c.nickname || nick) + ' 님!' : '체험 계정이 만들어졌어요! 어서 오세요, ' + (c.nickname || nick) + ' 님! 코드는 사용 완료 처리됐어요.';
+            emit();
+            return { ok: true, reused: !!c.reused, nickname: c.nickname || nick };
+          });
+        });
+      }).catch(function (err) {
+        if (err && err.status === 400 && creds[key]) { delete creds[key]; writeJSON(CREDS_KEY, creds); }
+        A.ui.busy = false;
+        A.ui.error = (err && err.userMessage) ? err.userMessage : friendlyError(err);
+        emit();
+        return { ok: false, error: A.ui.error };
+      });
+    }).catch(function (err) {
+      A.ui.busy = false;
+      A.ui.error = (err && err.userMessage) ? err.userMessage : friendlyError(err);
+      emit();
+      return { ok: false, error: A.ui.error };
+    });
   };
 
   /* v1.0.0 — 비밀번호 재설정 메일 */
@@ -1066,7 +1147,7 @@
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
         '<p>운영: Rnloom · 비즈니스·제휴 및 개인정보 문의는 <a class="pv-link" href="#/contact">비즈니스·제휴 문의</a> 페이지를 이용해 주세요.</p>' +
         '<h3>11. 처리방침의 변경</h3>' +
-        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 · 최종 개정: 2026년 12월 21일 (v2.1.1).</p>' +
+        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 · 최종 개정: 2026년 12월 21일 (v2.2.0).</p>' +
         '<p class="small muted">근거 법령: 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법 — 필수/선택 분리), 제30조(개인정보 처리방침).</p>';
   };
   A.privacyHTML = function () {
@@ -1130,9 +1211,10 @@
       '</section>';
     } else {
       html += '<section class="gate-card">' +
-        '<div class="gate-tabs" role="tablist" aria-label="로그인 또는 회원가입">' +
+        '<div class="gate-tabs" role="tablist" aria-label="로그인 · 회원가입 · 코드입력">' +
           '<button class="gate-tab' + (mode === 'login' ? ' on' : '') + '" role="tab" aria-selected="' + (mode === 'login') + '" data-act="auth-mode" data-mode="login" id="gate-tab-login">로그인</button>' +
           '<button class="gate-tab' + (mode === 'signup' ? ' on' : '') + '" role="tab" aria-selected="' + (mode === 'signup') + '" data-act="auth-mode" data-mode="signup" id="gate-tab-signup">회원가입</button>' +
+          '<button class="gate-tab' + (mode === 'code' ? ' on' : '') + '" role="tab" aria-selected="' + (mode === 'code') + '" data-act="auth-mode" data-mode="code" id="gate-tab-code">코드입력</button>' +
         '</div>';
 
       if (ui.notice) html += '<p class="gate-note ok">' + esc(ui.notice) + '</p>';
@@ -1144,9 +1226,22 @@
           '<label class="gate-field"><span>비밀번호</span><span class="pw-wrap"><input id="gate-password" name="password" type="password" autocomplete="current-password" placeholder="8자 이상" required>' + pwToggleHTML('비밀번호 보기') + '</span></label>' +
           '<label class="gate-check gate-autologin"><input type="checkbox" id="gate-autologin"' + (ui.autoLogin !== false ? ' checked' : '') + '><span><b>자동 로그인 (로그인 상태 유지)</b></span></label>' +
           '<button class="btn primary block gate-submit" type="submit" id="gate-login-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '로그인 중…' : '로그인') + '</button>' +
-          '<p class="gate-small">계정이 없나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="signup">회원가입</button></p>' +
+          '<p class="gate-small">계정이 없나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="signup">회원가입</button> · <button type="button" class="link-btn" data-act="auth-mode" data-mode="code" id="gate-to-code">초대 코드로 체험하기</button></p>' +
           '<button type="button" class="link-btn gate-resend" data-act="auth-resend" data-email="' + esc(ui.lastEmail || '') + '">인증 메일을 못 받았나요? 다시 보내기</button>' +
           '<button type="button" class="link-btn gate-recover" data-act="auth-recover" id="gate-recover">비밀번호를 잊었나요? 재설정 메일 받기</button>' +
+        '</form>';
+      } else if (mode === 'code') {
+        var cd = ui.codeDraft || {};
+        var savedCreds = influencerCreds();
+        var savedKeys = Object.keys(savedCreds);
+        html += '<form class="gate-form gate-code-form" id="gate-code-form" novalidate>' +
+          '<div class="gate-code-intro"><b>🎟️ 초대(인플루언서) 코드로 체험하기</b><p>코드와 닉네임만 입력하면 이메일·비밀번호 없이 바로 체험 계정이 만들어져요. 모의시험·차팅·단어장·간호사 실무 도구·커뮤니티·병원 공고 지원까지 정식 회원과 똑같이 이용할 수 있어요.</p></div>' +
+          '<label class="gate-field"><span>초대(인플루언서) 코드 <em class="req">필수</em></span><input id="gate-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="RNL-XXXX-XXXX" value="' + esc(cd.code || '') + '" required></label>' +
+          '<label class="gate-field"><span>닉네임 <em class="req">필수</em></span><input id="gate-nickname" name="nickname" type="text" autocomplete="off" maxlength="20" placeholder="체험 계정에 표시할 닉네임 (예: 간호민지)" value="' + esc(cd.nickname || '') + '" required></label>' +
+          '<p class="gate-code-policy">코드는 <b>1회용</b>이에요. 한 번 사용한 코드는 다른 기기에서 다시 쓸 수 없어요. 같은 브라우저에서는 로그아웃 후에도 이 코드와 닉네임으로 다시 로그인할 수 있어요.</p>' +
+          (savedKeys.length ? '<p class="gate-code-saved" id="gate-code-saved">이 브라우저에서 발급받은 체험 코드: <b>' + savedKeys.map(function (k) { return esc((savedCreds[k] && savedCreds[k].code) || k); }).join(', ') + '</b></p>' : '') +
+          '<button class="btn primary block gate-submit" type="submit" id="gate-code-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '코드 확인 중…' : '코드로 체험 시작하기') + '</button>' +
+          '<p class="gate-small">이미 계정이 있나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="login">로그인</button></p>' +
         '</form>';
       } else {
         var curSchool = { id: dft.schoolId || '', name: dft.schoolName || '' };
@@ -1184,7 +1279,7 @@
             '</div>' +
           '</fieldset>' +
           '<button class="btn primary block gate-submit" type="submit" id="gate-signup-btn"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '가입하는 중…' : '회원가입') + '</button>' +
-          '<p class="gate-small">이미 계정이 있나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="login">로그인</button></p>' +
+          '<p class="gate-small">이미 계정이 있나요? <button type="button" class="link-btn" data-act="auth-mode" data-mode="login">로그인</button> · <button type="button" class="link-btn" data-act="auth-mode" data-mode="code">초대 코드로 체험하기</button></p>' +
         '</form>';
       }
       html += '</section>';
