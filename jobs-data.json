@@ -4,14 +4,14 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-21T15:08:06+09:00",
- "fetchedAt": "2026-12-21T15:08:06+09:00",
- "hash": "b572cd1c949112d5",
- "total": 11,
+ "updatedAt": "2026-12-21T15:15:12+09:00",
+ "fetchedAt": "2026-12-21T15:15:12+09:00",
+ "hash": "a37256b4b5def8bf",
+ "total": 12,
  "counts": {
-  "rn": 10,
-  "rn_new": 9,
-  "rn_exp": 9,
+  "rn": 11,
+  "rn_new": 10,
+  "rn_exp": 10,
   "lpn": 3
  },
  "jobs": [
@@ -327,6 +327,38 @@
    "url": "https://job.alio.go.kr/recruitview.do?idx=308108",
    "applyUrl": "https://www.knuch.kr:442/content/04info/11_01.asp?proc_type=view&b_num=5108&rtn_url=%2Fcontent%2F04info%2F11%5F01%2Easp",
    "applySource": "institution"
+  },
+  {
+   "id": "alio-308128",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "[전남광주혈액원] 비정규직 기간제(한시적) 간호사(순천센터) 채용 공고",
+   "hospital": "대한적십자사 전남광주혈액원",
+   "org": "대한적십자사",
+   "regions": [
+    "gwangju",
+    "jeonnam"
+   ],
+   "location": "전남광주",
+   "employment": "비정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2026-12-31",
+   "startDate": "2026-12-16",
+   "postedAt": "2026-12-16",
+   "period": "26.12.16 ~ 26.12.31",
+   "people": "1명",
+   "fields": [
+    "간호직(한시적근로자 간호사)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308128",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308128",
+   "applySource": "alio"
   },
   {
    "id": "alio-308110",
