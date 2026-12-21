@@ -1,4 +1,4 @@
-/* Rnloom v2.4.0 — 병원 채용공고 알림 워커 (Cloudflare Pages Function: POST /api/jobs-notify)
+/* Rnloom v2.5.0 — 병원 채용공고 알림 워커 (Cloudflare Pages Function: POST /api/jobs-notify)
    호출자: GitHub Actions(.github/workflows/jobs-cron.yml) — 공고 수집 직후 1회 POST.
    동작:
      1) Supabase RPC job_alert_worker_ingest 로 공유 토큰 검증 + 공고 피드(job_feed_items) 반영 +

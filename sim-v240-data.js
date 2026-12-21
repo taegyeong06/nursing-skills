@@ -1,11 +1,11 @@
-/* Rnloom v2.4.0 — Three.js 3D 하이브리드 시뮬레이터 데이터 (NS_SIM24_DATA)
+/* Rnloom v2.5.0 — Three.js 3D 하이브리드 시뮬레이터 데이터 (NS_SIM24_DATA)
    · 기존 술기 데이터(NS_LAB · NS_GFX · NS_SIM23 · NS_MED)는 그대로 활용하고,
      새 3D 엔진(sim3d-engine.js)이 3D 오브젝트·무대 배치·환자 기본값을 만드는 데 쓰는 메타만 담습니다. */
 (function () {
   'use strict';
 
   var DATA = {
-    version: '2.4.0',
+    version: '2.5.0',
 
     /* ── 3D 의료 물품 모델 매핑: 물품 이름의 키워드 → 3D 모델 종류 ── */
     itemModels: [
