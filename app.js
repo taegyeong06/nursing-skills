@@ -478,11 +478,13 @@
     return '<div class="settings-pop" id="settings-pop" role="dialog" aria-modal="false" aria-label="빠른 설정" tabindex="-1">' +
         '<div class="sp-head"><b>⚙️ 설정</b><button type="button" class="sp-x" data-act="settings-close" id="settings-close" aria-label="설정 닫기">×</button></div>' +
         '<div class="sp-sec"><span class="sp-lab">화면 테마</span>' + themeSeg + '</div>' +
+        '<div class="sp-sec sp-job-sec"><span class="sp-lab">병원 공고 알람</span><div id="sp-job-alarm">' + (window.NS_JOBS ? NS_JOBS.settingsBlockHTML() : '') + '</div></div>' +
         '<div class="sp-list">' +
           '<button type="button" class="sp-item" data-act="mode-toggle" id="sp-mode"><span class="sp-ic" aria-hidden="true">' + (m === 'nurse' ? '🩺' : '🎓') + '</span><span class="sp-tx"><b>모드 전환</b><small>현재: ' + (m === 'nurse' ? '간호사 모드' : '학생 모드') + ' · 누르면 ' + (m === 'nurse' ? '학생 모드' : '간호사 모드') + '로 전환</small></span><span class="sp-pill' + (m === 'nurse' ? ' nurse' : '') + '">' + (m === 'nurse' ? '간호사' : '학생') + '</span></button>' +
           (guest
             ? '<a class="sp-item" href="#/login" id="sp-login"><span class="sp-ic" aria-hidden="true">🔑</span><span class="sp-tx"><b>로그인 · 회원가입</b><small>로그인하면 모든 기능을 이용할 수 있어요</small></span><span class="sp-go" aria-hidden="true">→</span></a>'
             : '<a class="sp-item" href="#/profile" id="sp-profile" data-act="settings-close"><span class="sp-ic" aria-hidden="true">👤</span><span class="sp-tx"><b>내 정보 관리</b><small>프로필 · 학교 · 학년</small></span><span class="sp-go" aria-hidden="true">→</span></a>') +
+          '<a class="sp-item" href="#/jobs" id="sp-jobs" data-act="settings-close"><span class="sp-ic" aria-hidden="true">🏥</span><span class="sp-tx"><b>병원 채용공고</b><small>지역별 공공병원 간호직 공고</small></span><span class="jobs-badge" data-jobs-badge hidden></span><span class="sp-go" aria-hidden="true">→</span></a>' +
           '<a class="sp-item" href="#/install" id="sp-install" data-act="settings-close"><span class="sp-ic" aria-hidden="true">📱</span><span class="sp-tx"><b>홈 화면에 추가</b><small>앱처럼 전체 화면으로 쓰기</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
           '<a class="sp-item" href="#/tutorial" id="sp-tutorial" data-act="settings-close"><span class="sp-ic" aria-hidden="true">📖</span><span class="sp-tx"><b>튜토리얼 다시 보기</b><small>실제 화면으로 사용법 보기</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
           '<a class="sp-item" href="#/contact" id="sp-contact" data-act="settings-close"><span class="sp-ic" aria-hidden="true">🤝</span><span class="sp-tx"><b>비즈니스 · 제휴 문의</b><small>도입 상담 · 협업 · 광고 제안</small></span><span class="sp-go" aria-hidden="true">→</span></a>' +
@@ -796,6 +798,7 @@
     if (p[0] === 'settings') return { view: 'settings' };
     if (p[0] === 'install') return { view: 'install' };
     if (p[0] === 'contact') return { view: 'contact' };
+    if (p[0] === 'jobs') return { view: 'jobs' };
     if (p[0] === 'osce') return { view: 'osce' };
     if (p[0] === 'charting') return { view: 'charting', sub: p[1] || '' };
     if (p[0] === 'lpn') return { view: 'lpn' };
@@ -815,7 +818,7 @@
   /* 하단 탭바는 메인 화면(홈·간호사 국시·간호조무사 국시·단어장·기록)에서만 노출 */
   function tabbarVisibleFor(r, showTut) {
     if (showTut) return false;
-    if (r.view === 'home' || r.view === 'terms' || r.view === 'record' || r.view === 'community' || r.view === 'feedback' || r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact' || r.view === 'nurse' || r.view === 'nanda' || r.view === 'privacy') return true;
+    if (r.view === 'home' || r.view === 'terms' || r.view === 'record' || r.view === 'community' || r.view === 'feedback' || r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact' || r.view === 'nurse' || r.view === 'nanda' || r.view === 'privacy' || r.view === 'jobs') return true;
     if (r.view === 'lpn') {
       if (ui.lpnTab === 'practice' && lpnSess.practice) return false;
       if (ui.lpnTab === 'mock' && lpnSess.mock && !lpnSess.mock.submitted) return false;
@@ -949,7 +952,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.0.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.1.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -1052,6 +1055,7 @@
     }
 
     var focus = showTut || r.view === 'grades' || r.view === 'osce' || r.view === 'charting' || !!(r.view === 'skill' && r.mode === 'sim' && LAB[r.id]);
+    if (window.NS_JOBS && NS_JOBS.onRoute) { try { NS_JOBS.onRoute(showTut ? 'tutorial' : r.view); } catch (eJ) {} }
     if (showTut) app.innerHTML = tutorialHTML();
     else if (r.view === 'grades') app.innerHTML = gradesViewHTML();
     else if (r.view === 'home') app.innerHTML = homeHTML();
@@ -1071,12 +1075,15 @@
     else if (r.view === 'nurse') app.innerHTML = topNavHTML('skills') + (window.NS_NURSE ? NS_NURSE.html(r.tool || '') : '<div class="page"><div class="empty"><b>불러오는 중…</b></div></div>');
     else if (r.view === 'nanda') app.innerHTML = topNavHTML('skills') + (window.NS_NANDA ? NS_NANDA.html() : '<div class="page"><div class="empty"><b>불러오는 중…</b></div></div>');
     else if (r.view === 'privacy') app.innerHTML = privacyPageHTML();
+    else if (r.view === 'jobs') app.innerHTML = (window.NS_JOBS ? NS_JOBS.pageHTML() : '<div class="page"><div class="empty"><b>불러오는 중…</b></div></div>');
     else app.innerHTML = skillHTML(r);
     if (footerVisibleFor(r, showTut)) appendFooter(); else clearFooter();
+    if (window.NS_JOBS && NS_JOBS.paintBadges) { try { NS_JOBS.paintBadges(); } catch (eJB) {} }
     if (ui.exitConfirm) app.insertAdjacentHTML('beforeend', exitModalHTML());
     if (ui.settingsOpen) {
       app.insertAdjacentHTML('beforeend', settingsPopHTML());
       positionSettingsPop();
+      if (window.NS_JOBS && NS_JOBS.paintBadges) { try { NS_JOBS.paintBadges(); } catch (eJB) {} }
     }
     /* v1.2.2 — 비로그인 기능 잠금 안내 모달 */
     var __glk = (AUTH && AUTH.ui && AUTH.ui.guestLock) || null;
@@ -1097,7 +1104,7 @@
     if (focus) document.documentElement.setAttribute('data-focus', '1'); else document.documentElement.removeAttribute('data-focus');
     var tbe = document.getElementById('tabbar');
     if (tbe) {
-      var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : (r.view === 'community') ? 'community' : (r.view === 'feedback') ? 'feedback' : (r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact' || r.view === 'privacy') ? '' : 'skills';
+      var active = (r.view === 'terms') ? 'terms' : (r.view === 'record') ? 'record' : (r.view === 'community') ? 'community' : (r.view === 'feedback') ? 'feedback' : (r.view === 'profile' || r.view === 'settings' || r.view === 'install' || r.view === 'contact' || r.view === 'privacy' || r.view === 'jobs') ? '' : 'skills';
       if (tabOn) { tbe.hidden = false; tbe.innerHTML = tabbarHTML(active); }
       else { tbe.hidden = true; tbe.innerHTML = ''; }
     }
@@ -1113,6 +1120,7 @@
     syncPaceTicker();
     if (r.view === 'nurse' && window.NS_NURSE && NS_NURSE.afterRender) { try { NS_NURSE.afterRender(r.tool || ''); } catch (e) {} }
     if (r.view === 'nanda' && window.NS_NANDA && NS_NANDA.afterRender) { try { NS_NANDA.afterRender(); } catch (e) {} }
+    if (r.view === 'jobs' && window.NS_JOBS && NS_JOBS.afterRender) { try { NS_JOBS.afterRender(); } catch (e) {} }
     if (window.NS_COMMUNITY && NS_COMMUNITY.afterAppRender) { try { NS_COMMUNITY.afterAppRender(); } catch (e) {} }
     if (changed) window.scrollTo(0, 0);
     else restoreScrollState(__scrollState, true);
@@ -1571,6 +1579,10 @@
     return true;
   }
 
+  function v2JobsBannerHTML() {
+    return '<a class="v2-jobs-banner" href="#/jobs" id="v2-jobs-link"><span class="vjb-ic" aria-hidden="true">🏥</span><span class="vjb-tx"><b>병원 채용공고</b><small>지역별 공공병원 간호직 공고 · 관심 지역 알람</small></span><span class="jobs-badge" data-jobs-badge hidden></span><span class="vjb-go" aria-hidden="true">›</span></a>';
+  }
+
   /* ── 학생 모드 대시보드 ── */
   function v2StudentDashHTML(hs) {
     var now = new Date();
@@ -1621,7 +1633,7 @@
       '</div>' +
     '</section>';
     return '<div class="v2-greet"><div><span class="v2-greet-kick">CLINICAL DASHBOARD</span><h2>' + (guest ? '오늘의 학습 대시보드' : (uname ? esc(uname) + '님의 오늘' : '나의 오늘')) + '</h2></div><span class="v2-greet-date">' + v2KoDate(now) + '</span></div>' +
-      dday + today + quick + v2InlineToolsHTML('student');
+      dday + today + quick + v2JobsBannerHTML() + v2InlineToolsHTML('student');
   }
 
   /* ── 간호사 모드 대시보드 ── */
@@ -1702,7 +1714,7 @@
       '</header>' +
       '<div class="v2-greet"><div><span class="v2-greet-kick">RNLOOM FOR NURSES</span><h1 id="nurse-title">간호사 실무 대시보드</h1></div>' +
         '<div class="v2-greet-side"><span class="v2-greet-date">' + v2KoDate(now) + '</span><a class="nurse-switch-btn v2-tool-pill" href="#/" id="nurse-to-student" data-act="mode-to-student">🎓 학생 탭으로 이동</a></div></div>' +
-      dday + today + quick + v2InlineToolsHTML('nurse') +
+      dday + today + quick + v2JobsBannerHTML() + v2InlineToolsHTML('nurse') +
       '<section class="v2-sec" aria-labelledby="v2-ntools-h">' +
         '<div class="v2-sec-head"><h3 id="v2-ntools-h">전체 실무 도구</h3><span class="v2-sec-note">7종</span></div>' +
         '<div class="nurse-tools" role="list" aria-label="간호사 실무 도구">' + tools + '</div>' +
@@ -4118,7 +4130,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.0.1 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.1.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -4145,6 +4157,7 @@
             var m = effectiveMode();
             return '<button type="button" class="set-row set-row-mode" id="set-mode-toggle" data-act="mode-toggle"><span class="set-ic" aria-hidden="true">' + (m === 'nurse' ? '🩺' : '🎓') + '</span><span class="set-tx"><b>🎓 학생 모드 ↔ 🩺 간호사 모드 전환</b><small>현재: ' + (m === 'nurse' ? '현직 간호사 실무 모드' : '학생 모드') + ' · 누르면 ' + (m === 'nurse' ? '학생 모드' : '간호사 모드') + '로 전환해요</small></span><span class="set-mode-pill' + (m === 'nurse' ? ' nurse' : '') + '">' + (m === 'nurse' ? '간호사' : '학생') + '</span><span class="set-go" aria-hidden="true">→</span></button>';
           })() +
+          '<a class="set-row" href="#/jobs" id="set-jobs"><span class="set-ic" aria-hidden="true">🏥</span><span class="set-tx"><b>병원 채용공고 · 관심 지역 알람</b><small>공공병원·국립대병원·보훈·적십자병원 간호직 공고를 지역별로 확인하고 알림 받기</small></span><span class="jobs-badge" data-jobs-badge hidden></span><span class="set-go" aria-hidden="true">→</span></a>' +
           '<a class="set-row set-row-install" href="#/install" id="set-install"><span class="set-ic set-ic-install" aria-hidden="true">📱</span><span class="set-tx"><b>홈 화면에 추가 (앱처럼 쓰기)</b><small>아이폰·갤럭시 홈 화면에 추가해 주소창 없는 전체 화면 앱처럼 실행</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
           '<a class="set-row" href="#/profile" id="set-profile"><span class="set-ic" aria-hidden="true">👤</span><span class="set-tx"><b>내 정보 관리</b><small>프로필 사진 · 이름 · 학교 · 학년 · 수요조사 정보 · 로그아웃/탈퇴</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
           '<a class="set-row" href="#/grades" id="set-grades"><span class="set-ic" aria-hidden="true">🎓</span><span class="set-tx"><b>학년별 진도 설정</b><small>1·2·3·4학년에 배울 술기를 정리해 홈 퀵바로 모아 보기</small></span><span class="set-go" aria-hidden="true">→</span></a>' +
@@ -7711,7 +7724,7 @@
   document.addEventListener('click', function (e) {
     if (!ui.settingsOpen) return;
     var st = e.target;
-    if (st && st.closest && (st.closest('#settings-pop') || st.closest('[data-act="settings-open"]'))) return;
+    if (st && st.closest && (st.closest('#settings-pop') || st.closest('[data-act="settings-open"]') || st.closest('#jobs-modal-root'))) return;
     ui.settingsOpen = false; ui.settingsAnchor = null;
     rerender();
   }, true);
@@ -8944,7 +8957,7 @@
         return;
       }
       AUTH.ui.lastEmail = d.email;
-      AUTH.signUp(d.email, d.password, d.meta).then(function (res) { lastKey = ''; render(); if (res && res.ok) window.scrollTo(0, 0); });
+      AUTH.signUp(d.email, d.password, d.meta).then(function (res) { lastKey = ''; render(); if (res && res.ok) window.scrollTo(0, 0); if (res && res.ok && res.confirmed && window.NS_JOBS && NS_JOBS.onAuthChange) { try { NS_JOBS.onAuthChange(); } catch (eJ) {} } });
       return;
     }
   });
@@ -9353,7 +9366,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.0.1', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.1.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
@@ -9362,10 +9375,11 @@
   } catch (e) {}
 
   if (AUTH) {
-    AUTH.onChange = function () { render(); };
+    AUTH.onChange = function () { render(); try { if (window.NS_JOBS && NS_JOBS.onAuthChange) NS_JOBS.onAuthChange(); } catch (e) {} };
     AUTH.onStudyPulled = function () {
       syncDerivedStudy();
       try { initModeIfNeeded(); } catch (e) {}
+      try { if (window.NS_JOBS && NS_JOBS.onAuthChange) NS_JOBS.onAuthChange(); } catch (e) {}
       /* 서버 study_data 복원 후 현재 화면을 다시 그려 체크·진도·단어장이 즉시 반영되게 함 */
       try { quiz = null; sim = null; lab = null; lastKey = ''; render(); } catch (e) {}
       /* 로그인한 계정의 본인 학년(profiles.grade)을 홈 퀵바 기본 포커스에 반영 */
@@ -9377,9 +9391,11 @@
         }
       } catch (e) {}
     };
+    try { if (window.NS_JOBS && NS_JOBS.init) NS_JOBS.init(); } catch (e) {}
     AUTH.init().then(function () {
       syncDerivedStudy();
       try { initModeIfNeeded(); } catch (e) {}
+      try { if (window.NS_JOBS && NS_JOBS.onAuthChange) NS_JOBS.onAuthChange(); } catch (e) {}
       lastKey = '';
       render();
       document.documentElement.dataset.ready = '1';

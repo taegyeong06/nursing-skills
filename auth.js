@@ -1,4 +1,4 @@
-/* Rnloom v1.0.0 — Supabase Auth(REST) · 개인정보 보호법 동의 · 프로필/아바타 · 자동 로그인 · 학습데이터 동기화
+/* Rnloom v2.1.0 — Supabase Auth(REST) · 개인정보 보호법 동의 · 프로필/아바타 · 자동 로그인 · 학습데이터 동기화
    - 프론트엔드에는 anon(publishable) 공개 키만 사용합니다. service_role 키는 어디에도 없습니다.
    - 모든 요청은 HTTPS로 전송됩니다. */
 (function () {
@@ -124,7 +124,7 @@
   }
 
   /* ── 프로필(수요조사 컬럼만 — 이메일 컬럼은 API 권한 자체가 없음) ── */
-  var PROFILE_COLS = 'id,display_name,age,gender,affiliation_type,organization_name,school_id,school_name,avatar_url,grade,is_banned,ban_reason,survey_consent,privacy_agreed_at,created_at,study_data';
+  var PROFILE_COLS = 'id,display_name,age,gender,affiliation_type,organization_name,school_id,school_name,avatar_url,grade,is_banned,ban_reason,survey_consent,privacy_agreed_at,created_at,study_data,job_alarm_enabled,job_alarm_consented,job_alarm_consented_at,job_alarm_regions';
 
   var PW_RULE_MSG = '비밀번호는 영문 대문자·소문자·특수문자를 모두 포함한 8자리 이상으로 정해 주세요.';
   var DUP_EMAIL_HINT = '이미 가입된 이메일입니다. 로그인하거나 비밀번호 재설정을 이용해 주세요.';
@@ -1031,6 +1031,7 @@
         '<ul><li><b>필수 항목</b> — 이메일·비밀번호: 회원 식별, 로그인, 본인 확인(이메일 인증), 서비스 제공 및 계정 관리.</li>' +
         '<li><b>필수 항목(가입 시)</b> — 직업 여부·현재 소속 구분(간호학과 재학 중 · 간호학과 졸업자 · 현직 간호사 · 간호조무사 과정·준비생 · 간호학과 입학 준비생 · 기타): 학생/현직 간호사 모드 기본 설정, 연령대·진로·소속 분포 통계 및 서비스 개선에 이용합니다. <b>간호학과 재학 중</b>을 선택한 경우에는 <b>학년(1~4학년)과 학교</b>가 필수이며, 그 외의 경우 학교·학년은 선택 항목입니다. 학교를 선택하면 본인 학교의 임상실습·봉사시간·핵심술기 기준이 자동 적용됩니다.</li>' +
         '<li><b>선택 항목(동의 시에만 입력)</b> — 이름(또는 닉네임), 나이, 성별, 프로필 사진(아바타): 이용자 연령대·진로·소속 분포를 바탕으로 <b>간호학과·간호조무사 맞춤 학습 기능, 난이도 구성, 신규 콘텐츠 우선순위 등 서비스 개선</b> 목적으로만 이용합니다. 선택 항목은 동의한 경우에만 입력하며, 동의하지 않으면 입력하지 않고 가입할 수 있습니다.</li>' +
+        '<li><b>선택 동의(관심 지역 병원 채용공고 알림)</b> — 회원가입 화면 또는 설정의 병원 공고 알람에서 <b>선택 동의</b>한 경우에만 이메일 주소·관심 지역·알림 수신 동의 여부·시각을 저장하고, 관심 지역에 새 병원 채용공고가 수집됐을 때 <b>사이트 알림과 이메일 알림</b>을 발송하는 목적으로만 이용합니다. 알람을 꺼서 수신을 언제든 멈출 수 있으며, 동의하지 않아도 가입·이용에 제한이 없습니다.</li>' +
         '<li><b>부적절 콘텐츠·이용 제한 관리</b> — 부적절한 프로필 사진·닉네임·학교명·메모 등 운영 관리와 서비스 보호를 위해 <b>프로필 사진·이름·학교명 및 접속 IP</b>가 관리자에 의해 확인·차단될 수 있습니다. 위반 계정은 이용이 정지되며 차단된 접속 IP는 접속이 제한됩니다.</li>' +
         '<li><b>이수시간·봉사시간 기록</b> — 이용자가 기록한 이수시간·봉사시간 및 학교 목표 기준(이메일 등 식별 정보 제외)은 통계·서비스 개선 및 관리자 관리용으로 저장됩니다. 현직 간호사 실무 도구(근무표·수당 기준·SBAR 메모·병동 루틴·모드 설정)도 같은 학습 데이터로 저장됩니다.</li></ul>' +
         '<h3>2. 처리하는 개인정보의 항목</h3>' +
@@ -1038,12 +1039,13 @@
         '<tr><td>필수</td><td>이메일, 비밀번호(암호화 저장), 직업 여부·현재 소속 구분(6종), 개인정보 수집·이용 동의 여부, 동의 시각</td><td>필수 동의</td></tr>' +
         '<tr><td>필수(간호학과 재학 중)</td><td>본인 학년(1~4학년)과 학교(31개교 검색 선택 또는 기타 직접 입력) — 재학 중을 선택한 경우 둘 다 필수</td><td>필수 동의</td></tr>' +
         '<tr><td>선택</td><td>이름(닉네임), 나이, 성별 — 선택 동의를 체크한 경우에만 입력하며, 체크 시 해당 항목은 필수 입력입니다. 그 외 소속 구분의 학교·학년, 프로필 사진(아바타), 현직 간호사 실무 데이터(근무표·SBAR 메모·루틴 체크)는 선택 항목입니다.</td><td>선택 동의 (미동의 시 입력칸 숨김)</td></tr>' +
+        '<tr><td>선택(병원 공고 알림)</td><td>이메일 주소, 관심 지역, 알림 수신 동의 여부·동의 시각 — 선택 동의하고 알람을 켠 경우에만 사이트 알림·이메일 알림 발송에 이용합니다.</td><td>선택 동의 (동의 이력 보관 · 알람 끄기로 수신 중단)</td></tr>' +
         '<tr><td>이용 기록</td><td>이수시간·봉사시간 기록, 학교 목표 기준, 학습 데이터(진도·단어장·모의고사·모드 설정·근무표·SBAR) — 통계·서비스 개선 및 관리자 관리용</td><td>이용자가 직접 기록한 경우</td></tr>' +
         '<tr><td>보안·운영</td><td>접속 IP 주소 — 부적절 이용 차단·이용 정지된 계정 및 IP의 접속 제한</td><td>서비스 이용 과정에서 자동 생성</td></tr>' +
         '</tbody></table>' +
         '<p>수집 과정에서 IP 주소·접속 기록·기기 정보가 서비스 제공 및 보안을 위해 자동으로 생성될 수 있습니다. <b>프로필 사진·이름(닉네임)·학교명 및 접속 IP는 부적절한 이미지·닉네임·스팸 등 운영 관리를 위해 관리자가 확인하고 해당 계정을 이용 정지하거나 접속 IP를 차단할 수 있습니다.</b> 선택 항목(이름·나이·성별)은 <b>선택 동의를 체크한 경우에만 입력</b>하며, 동의하지 않으면 입력하지 않고 회원가입과 모든 기능을 그대로 이용할 수 있습니다. 동의하지 않아도 어떠한 불이익도 없습니다(제22조 제3항·제4항).</p>' +
         '<h3>3. 개인정보의 보유 및 이용 기간</h3>' +
-        '<p><b>회원 탈퇴 시 지체 없이 파기</b>합니다. 다만 관계 법령에 따라 보존해야 하는 경우 해당 기간 동안 보관 후 파기합니다. 선택 항목에 동의하지 않은 경우 해당 항목(이름·나이·성별)은 애초에 저장되지 않으며, 직업 여부·현재 소속 구분은 필수 항목으로 수집됩니다.</p>' +
+        '<p><b>회원 탈퇴 시 지체 없이 파기</b>합니다. 다만 관계 법령에 따라 보존해야 하는 경우 해당 기간 동안 보관 후 파기합니다. 선택 항목에 동의하지 않은 경우 해당 항목(이름·나이·성별)은 애초에 저장되지 않으며, 직업 여부·현재 소속 구분은 필수 항목으로 수집됩니다. 병원 공고 알림 동의 이력은 알람을 꺼도 보관되며(다시 켤 때 재동의를 받지 않기 위함), 알림 수신은 알람 끄기로 언제든 중단할 수 있고 회원 탈퇴 시 함께 파기됩니다.</p>' +
         '<h3>4. 개인정보의 파기 절차 및 방법</h3>' +
         '<p>탈퇴 요청 시 회원 계정과 프로필(선택 항목 포함), 학습 기록이 즉시 삭제됩니다. 전자적 파일은 복구할 수 없는 방법으로 삭제합니다.</p>' +
         '<h3>5. 개인정보의 제3자 제공</h3>' +
@@ -1064,7 +1066,7 @@
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
         '<p>운영: Rnloom · 비즈니스·제휴 및 개인정보 문의는 <a class="pv-link" href="#/contact">비즈니스·제휴 문의</a> 페이지를 이용해 주세요.</p>' +
         '<h3>11. 처리방침의 변경</h3>' +
-        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 · 최종 개정: 2026년 12월 21일 (v2.0.1).</p>' +
+        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 · 최종 개정: 2026년 12월 21일 (v2.1.0).</p>' +
         '<p class="small muted">근거 법령: 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법 — 필수/선택 분리), 제30조(개인정보 처리방침).</p>';
   };
   A.privacyHTML = function () {
@@ -1156,6 +1158,11 @@
           '<label class="gate-field"><span>비밀번호 확인 <em class="req">필수</em></span><span class="pw-wrap"><input id="gate-password2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" aria-describedby="gate-pw2-msg" required>' + pwToggleHTML('비밀번호 보기') + '</span></label>' +
           '<p class="gate-pw2-msg" id="gate-pw2-msg" role="status" aria-live="polite" hidden></p>' +
           '<label class="gate-check"><input type="checkbox" id="gate-consent-required"' + (dft.required ? ' checked' : '') + '><span><b>[필수]</b> 「개인정보 보호법」 제15조·제22조에 따라 <b>이메일·비밀번호·직업 여부 및 소속 구분(재학생은 학교·학년 포함)</b>의 수집·이용(회원 식별, 서비스 제공, 학생/간호사 모드 기본 설정, 학교 기준·이수시간 통계 적용, 탈퇴 시 지체 없이 파기)에 동의합니다.</span></label>' +
+          '<label class="gate-check gate-job-consent"><input type="checkbox" id="gate-consent-job-alert"' + (dft.jobAlert ? ' checked' : '') + '><span><b>[선택]</b> 관심 지역 병원 채용 공고 알림 수신 동의 <small>(사이트 알림 · 이메일 · 동의하지 않아도 가입할 수 있어요)</small></span></label>' +
+          '<div class="gate-job-regions" id="gate-job-regions"' + (dft.jobAlert ? '' : ' hidden') + '>' +
+            '<span class="gate-job-regions-lab">관심 지역 <small>여러 개 선택 · 선택하지 않으면 전체 지역</small></span>' +
+            '<div class="gate-job-chips jobs-chips" id="gate-job-chips" role="group" aria-label="관심 지역 선택">' + ((window.NS_JOBS && NS_JOBS.signupChipsHTML) ? NS_JOBS.signupChipsHTML() : '') + '</div>' +
+          '</div>' +
           '<button type="button" class="link-btn gate-privacy-link" data-act="auth-privacy-open">📄 개인정보 처리방침 전문 보기</button>' +
           '<section class="gate-req-block" id="gate-req-info" aria-label="가입 필수 정보">' +
             '<div class="gate-req-head"><b>가입 필수 정보</b><span>직업 여부 · 현재 소속 구분은 꼭 선택해 주세요</span></div>' +
@@ -1199,10 +1206,17 @@
     var pass2 = g('gate-password2');
     var required = c('gate-consent-required');
     var optional = c('gate-consent-optional');
+    var jobAlert = c('gate-consent-job-alert');
+    var jobRegions = [];
+    if (jobAlert) {
+      var jchips = document.querySelectorAll('#gate-job-chips .job-chip.on');
+      for (var jci = 0; jci < jchips.length; jci++) jobRegions.push(jchips[jci].getAttribute('data-region'));
+      if (!jobRegions.length) jobRegions = ['all'];
+    }
     var sp = A.readSchoolPicker('gate');
     var grade = g('gate-grade');
     var aff = g('gate-affiliation');
-    A.ui.draft = { email: email, name: g('gate-name'), ageRaw: g('gate-age'), gender: g('gate-gender'), aff: aff, schoolId: sp.school_id, schoolName: sp.school_name, required: required, optional: optional, grade: grade };
+    A.ui.draft = { email: email, name: g('gate-name'), ageRaw: g('gate-age'), gender: g('gate-gender'), aff: aff, schoolId: sp.school_id, schoolName: sp.school_name, required: required, optional: optional, grade: grade, jobAlert: jobAlert, jobRegions: jobRegions };
     if (!email || !/^\S+@\S+\.\S+$/.test(email)) return { ok: false, error: '올바른 이메일 주소를 입력해 주세요.' };
     if (!pwRuleOk(pass)) return { ok: false, error: PW_RULE_MSG };
     if (pass !== pass2) return { ok: false, error: '비밀번호가 일치하지 않습니다. 다시 확인해 주세요.' };
@@ -1229,6 +1243,7 @@
     if (grade) meta.grade = grade;
     if (sp.school_id) meta.school_id = sp.school_id;
     if (sp.school_name) { meta.school_name = sp.school_name; meta.organization_name = sp.school_name; }
+    if (jobAlert) { meta.job_alarm_consent = true; meta.job_alarm_regions = jobRegions; }
     if (optional) {
       /* 선택 정보 동의 시 이름·나이·성별은 모두 필수 */
       var name = g('gate-name').trim(); var ageRaw = g('gate-age').trim(); var gender = g('gate-gender');

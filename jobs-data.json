@@ -1,0 +1,431 @@
+{
+ "version": "2.1.0",
+ "source": "alio",
+ "sourceName": "알리오 공공기관 채용정보",
+ "sourceOrg": "재정경제부 알리오(ALIO)",
+ "sourceUrl": "https://job.alio.go.kr/recruit.do",
+ "updatedAt": "2026-12-21T14:17:18+09:00",
+ "fetchedAt": "2026-12-21T14:17:18+09:00",
+ "hash": "0a758d93b24ce802",
+ "total": 12,
+ "counts": {
+  "rn": 11,
+  "rn_new": 10,
+  "rn_exp": 10,
+  "lpn": 3
+ },
+ "jobs": [
+  {
+   "id": "alio-308091",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "칠곡경북대학교병원 2026년 12월 3차 임시직원 채용공고(행정, 물리치료사, 약사, 간호사)",
+   "hospital": "칠곡경북대학교병원",
+   "org": "경북대학교병원",
+   "regions": [
+    "daegu"
+   ],
+   "location": "대구",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2026-12-21",
+   "startDate": "2026-12-16",
+   "postedAt": "2026-12-16",
+   "period": "26.12.16 ~ 26.12.21",
+   "people": "5명",
+   "fields": [
+    "간호사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308091",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308091",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-307527",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "대한적십자사 인천사할린동포복지회관 계약직원(간호사) 채용 공고_육아휴직 대체",
+   "hospital": "대한적십자사",
+   "org": "대한적십자사",
+   "regions": [
+    "incheon"
+   ],
+   "location": "인천",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2026-12-22",
+   "startDate": "2026-12-01",
+   "postedAt": "2026-12-01",
+   "period": "26.12.01 ~ 26.12.22",
+   "people": "1명",
+   "fields": [
+    "간호사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=307527",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=307527",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-307951",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "대한적십자사 서울남부혈액원 비정규직 대체인력 간호사 채용 공고",
+   "hospital": "대한적십자사",
+   "org": "대한적십자사",
+   "regions": [
+    "seoul"
+   ],
+   "location": "서울",
+   "employment": "비정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new"
+   ],
+   "deadline": "2026-12-23",
+   "startDate": "2026-12-08",
+   "postedAt": "2026-12-08",
+   "period": "26.12.08 ~ 26.12.23",
+   "people": "4명",
+   "fields": [
+    "대체인력 간호사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=307951",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=307951",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308175",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "칠곡경북대학교병원 2026년 12월 4차 임시직원 채용공고(임상병리사, 행정, 간호사, 업무보조)",
+   "hospital": "칠곡경북대학교병원",
+   "org": "경북대학교병원",
+   "regions": [
+    "daegu"
+   ],
+   "location": "대구",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2026-12-23",
+   "startDate": "2026-12-18",
+   "postedAt": "2026-12-18",
+   "period": "26.12.18 ~ 26.12.23",
+   "people": "5명",
+   "fields": [
+    "간호사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308175",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308175",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308050",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "[부산보훈병원] 청년인턴(체험형-일반 간호조무사) 긴급채용공고",
+   "hospital": "한국보훈복지의료공단 부산보훈병원",
+   "org": "한국보훈복지의료공단",
+   "regions": [
+    "busan"
+   ],
+   "location": "부산",
+   "employment": "청년인턴(체험형)",
+   "career": "신입+경력",
+   "category": "lpn",
+   "tags": [
+    "lpn"
+   ],
+   "deadline": "2026-12-24",
+   "startDate": "2026-12-14",
+   "postedAt": "2026-12-14",
+   "period": "26.12.14 ~ 26.12.24",
+   "people": "1명",
+   "fields": [
+    "일반(간호조무사)-(1)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308050",
+   "applyUrl": "https://www.bohun.or.kr/busan/na/ntt/selectNttInfo.do?mi=33215&bbsId=1158&bbsSysId=busan&nttSn=192350",
+   "applySource": "institution"
+  },
+  {
+   "id": "alio-308046",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "부산대학교치과병원 계약직(간호직) 직원 모집 공고",
+   "hospital": "부산대학교치과병원",
+   "org": "부산대학교치과병원",
+   "regions": [
+    "gyeongnam"
+   ],
+   "location": "경남",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2026-12-28",
+   "startDate": "2026-12-14",
+   "postedAt": "2026-12-14",
+   "period": "26.12.14 ~ 26.12.28",
+   "people": "1명",
+   "fields": [
+    "간호직(97병동)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308046",
+   "applyUrl": "https://www.pnudh.co.kr/pnudh/board/view.do?cmnx=29&idx=542",
+   "applySource": "institution"
+  },
+  {
+   "id": "alio-308075",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "보건의료직 6급 간호사/응급구조사(중앙응급의료상황실) 채용 공고",
+   "hospital": "국립중앙의료원",
+   "org": "국립중앙의료원",
+   "regions": [
+    "gwangju",
+    "jeonnam",
+    "seoul",
+    "incheon",
+    "daejeon",
+    "daegu",
+    "busan",
+    "ulsan",
+    "gyeonggi",
+    "gangwon",
+    "chungnam",
+    "chungbuk",
+    "gyeongbuk",
+    "gyeongnam",
+    "jeonbuk",
+    "jeju",
+    "sejong"
+   ],
+   "location": "서울,인천,대전,대구,부산,울산,경기,강원,충남,충북,경북,경남,전북,제주,세종,전남광주",
+   "employment": "정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2026-12-29",
+   "startDate": "2026-12-14",
+   "postedAt": "2026-12-14",
+   "period": "26.12.14 ~ 26.12.29",
+   "people": "1명",
+   "fields": [
+    "보건의료직 6급 간호사/응급구조사(중앙응급의료상황실)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308075",
+   "applyUrl": "https://nmc.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=275317",
+   "applySource": "institution"
+  },
+  {
+   "id": "alio-308077",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "계약직(연구원/ 간호사 또는 응급구조사 또는 보건의료정보관리사/ 행정) 채용 공고",
+   "hospital": "국립중앙의료원",
+   "org": "국립중앙의료원",
+   "regions": [
+    "gwangju",
+    "jeonnam",
+    "seoul",
+    "incheon",
+    "daejeon",
+    "daegu",
+    "busan",
+    "ulsan",
+    "gyeonggi",
+    "gangwon",
+    "chungnam",
+    "chungbuk",
+    "gyeongbuk",
+    "gyeongnam",
+    "jeonbuk",
+    "jeju",
+    "sejong"
+   ],
+   "location": "서울,인천,대전,대구,부산,울산,경기,강원,충남,충북,경북,경남,전북,제주,세종,전남광주",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2026-12-29",
+   "startDate": "2026-12-14",
+   "postedAt": "2026-12-14",
+   "period": "26.12.14 ~ 26.12.29",
+   "people": "15명",
+   "fields": [
+    "3. 계약직 간호사/응급구조사(중앙응급의료센터)",
+    "4. 계약직 간호사/응급구조사(닥터헬기·현장이송팀)",
+    "5. 계약직 간호사/응급구조사(외상·필수의료관리팀)",
+    "6. 계약직 간호사/응급구조사/보건의료정보관리사(인천응급의료지원센터)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308077",
+   "applyUrl": "https://nmc.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=275320",
+   "applySource": "institution"
+  },
+  {
+   "id": "alio-308108",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "칠곡경북대학교병원 2026년 제4차 단기 결원 대체인력풀(간호사, 간호조무사, 청소) 모집 공고",
+   "hospital": "칠곡경북대학교병원",
+   "org": "경북대학교병원",
+   "regions": [
+    "daegu"
+   ],
+   "location": "대구",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp",
+    "lpn"
+   ],
+   "deadline": "2026-12-31",
+   "startDate": "2026-12-16",
+   "postedAt": "2026-12-16",
+   "period": "26.12.16 ~ 26.12.31",
+   "people": "13명",
+   "fields": [
+    "간호사",
+    "업무보조(간호조무사)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308108",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308108",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308128",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "[전남광주혈액원] 비정규직 기간제(한시적) 간호사(순천센터) 채용 공고",
+   "hospital": "대한적십자사 전남광주혈액원",
+   "org": "대한적십자사",
+   "regions": [
+    "gwangju",
+    "jeonnam"
+   ],
+   "location": "전남광주",
+   "employment": "비정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2026-12-31",
+   "startDate": "2026-12-16",
+   "postedAt": "2026-12-16",
+   "period": "26.12.16 ~ 26.12.31",
+   "people": "1명",
+   "fields": [
+    "간호직(한시적근로자 간호사)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308128",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308128",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308110",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "2026년 12월 기간제근로자 모집공고(간호직, 보건직, 사무직, 약무직, 기능직)",
+   "hospital": "국민건강보험공단 일산병원",
+   "org": "국민건강보험공단 일산병원",
+   "regions": [
+    "gyeonggi"
+   ],
+   "location": "경기",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp",
+    "lpn"
+   ],
+   "deadline": "2027-01-04",
+   "startDate": "2026-12-21",
+   "postedAt": "2026-12-21",
+   "period": "26.12.21 ~ 27.01.04",
+   "people": "13명",
+   "fields": [
+    "1. 간호사(외래지원부) - 단시간(4H)(1명)",
+    "2. 간호사(외래지원부) - 상근(1명)",
+    "3. 간호사(건강증진부) - 상근(1명)",
+    "4. 간호사(건강증진부) - 단시간(4H)(1명)",
+    "5. 간호사 또는 *보건직(물리치료사, 작업치료사, 사회복지사1급,영양사)(일차의료거점지원센터(T/F)) - 단시간(6H)(1명)",
+    "11. 간호조무사(병동간호부 등) - 3교대(1명)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308110",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308110",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308211",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "[남양주보훈요양원] 2026년 제1차 육아휴직대체(계약직) 사회복지직(간호사) 채용 공고",
+   "hospital": "한국보훈복지의료공단 남양주보훈요양원",
+   "org": "한국보훈복지의료공단",
+   "regions": [
+    "gyeonggi"
+   ],
+   "location": "경기",
+   "employment": "비정규직",
+   "career": "경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-05",
+   "startDate": "2026-12-21",
+   "postedAt": "2026-12-21",
+   "period": "26.12.21 ~ 27.01.05",
+   "people": "1명",
+   "fields": [
+    "사회복지직(간호사)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308211",
+   "applyUrl": "https://www.bohun.or.kr/main/na/ntt/selectNttInfo.do?mi=37032&nttSn=192573",
+   "applySource": "institution"
+  }
+ ]
+}
