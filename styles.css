@@ -4847,7 +4847,7 @@ html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
 .glk-actions .btn { min-height: 48px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .guest-lock-card .glk-login { background: var(--accent); color: #FFFFFF; }
 .guest-lock-card .glk-login:active { background: var(--accent-ink); }
-/* v2.5.4 — 술기 시뮬레이터 패치 중 안내 모달 (.exit-modal 재사용) */
+/* v2.5.5 — 술기 시뮬레이터 패치 중 안내 모달 (.exit-modal 재사용) */
 .sim-maint-wrap { z-index: 240; }
 .sim-maint-card { max-width: 400px; }
 .sim-maint-card .em-ic { background: var(--accent-soft); color: var(--accent-ink); }
