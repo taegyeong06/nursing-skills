@@ -4,13 +4,13 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-22T13:51:19+09:00",
- "fetchedAt": "2026-12-22T13:51:19+09:00",
- "hash": "a700efca8d2dc373",
- "total": 13,
+ "updatedAt": "2026-12-22T15:51:23+09:00",
+ "fetchedAt": "2026-12-22T15:51:23+09:00",
+ "hash": "38b5fc91056de2d3",
+ "total": 14,
  "counts": {
-  "rn": 12,
-  "rn_new": 10,
+  "rn": 13,
+  "rn_new": 11,
   "rn_exp": 11,
   "lpn": 3
  },
@@ -428,6 +428,36 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308211",
    "applyUrl": "https://www.bohun.or.kr/main/na/ntt/selectNttInfo.do?mi=37032&nttSn=192573",
+   "applySource": "institution"
+  },
+  {
+   "id": "alio-308267",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "2027-01(2027년 졸업예정간호사) 채용 공고",
+   "hospital": "강원대학교병원",
+   "org": "강원대학교병원",
+   "regions": [
+    "gangwon"
+   ],
+   "location": "강원",
+   "employment": "정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new"
+   ],
+   "deadline": "2027-01-05",
+   "startDate": "2026-12-22",
+   "postedAt": "2026-12-22",
+   "period": "26.12.22 ~ 27.01.05",
+   "people": "143명",
+   "fields": [
+    "간호직(2027년 졸업예정간호사)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308267",
+   "applyUrl": "https://knuh.fairyhr.com/announcement/detail/139",
    "applySource": "institution"
   },
   {
