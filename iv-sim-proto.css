@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.6.2 — 06번 정맥 수액 주입 '2D 벡터 황금 엔진' 스타일 (NS_IVSIM)
+   Rnloom v2.6.3 — 06번 정맥 수액 주입 '2D 벡터 황금 엔진' 스타일 (NS_IVSIM)
    ─ 모든 파츠를 동일한 외곽선·색면·셀 셰이딩의 순수 2D 벡터(SVG)로 통일.
    ─ 구성: 상단 1줄 미니멀 HUD → 단계 바(11단계) → 연한 하늘색 1줄 안내 →
            메인 벡터 무대(+좌상단 '옆에서 본 모습' 실시간 인셋, 오른손 조작 패드) → 우측 물품 트레이
@@ -48,14 +48,17 @@ html[data-ivsim] #footer { display: none !important; }
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
-/* Google iOS 앱(GSA/ UA) 전용: 하단 플로팅 툴바(~72px)가 웹뷰를 가려도 CTA·담은 물품·트레이·단계 카드가 다 보이도록 하단 예약 */
-.v2-root.v2-floater { --v2-floater-b: 76px; }
+/* Google iOS 앱(GSA/ UA) 전용(v2.6.3): 구글 앱 자체가 하단 툴바만큼 웹뷰 높이를 이미 줄여 주므로 76px 예약은 이중 여백(dead space)이었음 → 12px 호흡 여백만 둔다 */
+.v2-root.v2-floater { --v2-floater-b: 12px; }
 .v2-root.v2-floater .v2-tray-list { padding-bottom: 22px; }
 html[data-theme="dark"] .v2-root {
   --v2-bg: #0f2029; --v2-panel: #172c3a; --v2-ink: #e9f3fa; --v2-ink2: #9bb4c6; --v2-line: #2b4558;
   --v2-blue-soft: #1b3a54; --v2-blue-bar: #24405a; --v2-ok-soft: #123a30; --v2-warn-soft: #4a1f2b;
   --v2-shadow: 0 12px 30px rgba(0, 0, 0, .45);
 }
+/* v2.6.3 — 다크 모드에서 좌상단 [홈]·우상단 [기록지] SVG 아이콘 선이 어두워 안 보이던 것 보정(라이트 모드 유지) */
+html[data-theme="dark"] .v2-root .v2-home svg,
+html[data-theme="dark"] .v2-root .v2-chartbtn svg { stroke: var(--v2-ink); }
 .v2-root *, .v2-root *::before, .v2-root *::after { box-sizing: border-box; }
 .v2-root button { font-family: inherit; color: inherit; cursor: pointer; }
 .v2-root img, .v2-root svg { -webkit-user-drag: none; }
@@ -141,6 +144,9 @@ html[data-theme="dark"] .v2-root .v2-inset { background: rgba(23, 44, 58, .96); 
 .v2-root .v2-tray-item.sel::after { content: '✓'; position: absolute; top: 3px; right: 4px; width: 15px; height: 15px; border-radius: 50%; background: var(--v2-blue); color: #fff; font-size: 9px; font-weight: 800; display: grid; place-items: center; }
 .v2-root .v2-tray-item.armed { border-color: var(--v2-ok); background: var(--v2-ok-soft); box-shadow: 0 0 0 3px rgba(18, 144, 108, .16); }
 .v2-root .v2-tray-item.armed small { color: var(--v2-ok); }
+/* v2.6.3 — 5/11 소독솜 미선택 상태에서 팔을 만지면 트레이의 소독솜 버튼을 부드럽게 강조 펄스 */
+.v2-root .v2-tray-item.nudge { border-color: var(--v2-blue); animation: v2Nudge .62s ease-in-out; }
+@keyframes v2Nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 121, 191, 0); transform: scale(1); } 40% { box-shadow: 0 0 0 5px rgba(47, 121, 191, .36); transform: scale(1.05); } }
 .v2-root .v2-tray-item.bad { opacity: .55; }
 .v2-root .v2-tray-item.bad b { text-decoration: line-through; }
 .v2-root .v2-tray-ind { position: absolute; width: 4px; border-radius: 4px; background: rgba(47, 121, 191, .4); pointer-events: none; display: none; z-index: 3; }

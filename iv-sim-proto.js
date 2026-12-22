@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.6.2 — 06번 정맥 수액 주입 「2D 벡터 황금 엔진」(NS_IVSIM)
+   Rnloom v2.6.3 — 06번 정맥 수액 주입 「2D 벡터 황금 엔진」(NS_IVSIM)
    ─ IMG_0318 레퍼런스: 100% 통일된 깔끔한 2D 선·셀 셰이딩 SVG 화풍
    ─ 상단 1줄 미니멀 HUD · 11단계 파란 진행 바(X/11) · 1줄 안내 바
    ─ 메인 팔 무대 직접 조작(왼손 검지 피부 고정 + 오른손 패드 ↕ 각도 · → 넣기)
@@ -7,7 +7,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.6.2';
+  var VERSION = '2.6.3';
   var FW = 990, FH = 605;
   var OUT = '#3d5666', OUT2 = '#2c4658';
   var C = {
@@ -243,7 +243,7 @@
     }
     h += wristbandSVG();
     h += '<g id="v2-tourg"></g>';
-    if (o.dressing) h += dressingSVG(o.dressing);
+    h += '<g id="v2-dressingg"></g>'; /* v2.6.3 — 투명 필름 드레싱을 밀착률(smooth)에 따라 실시간 갱신(updateLive) */
     if (o.label) h += siteLabelSVG(o.label);
     if (o.tube) h += tubeToHubSVG(o.tube);
     if (o.focus) h += '<g id="v2-focusg">' + o.focus + '</g>';
@@ -261,24 +261,126 @@
       '<rect x="446" y="284" width="26" height="10" rx="3" fill="#dceefc" stroke="#8fb6d6" stroke-width="1.2"/>' +
       '</g>';
   }
-  function dressingSVG() {
-    return '<g>' +
-      '<rect x="' + (SITE.u - 62) + '" y="' + (SITE.v - 46) + '" width="124" height="92" rx="14" fill="rgba(232,245,253,.80)" stroke="#4b93cf" stroke-width="2.6"/>' +
-      '<rect x="' + (SITE.u - 50) + '" y="' + (SITE.v - 36) + '" width="100" height="72" rx="9" fill="rgba(255,255,255,.32)" stroke="rgba(75,147,207,.55)" stroke-width="1.6" stroke-dasharray="5 4"/>' +
-      '<path d="M' + (SITE.u - 38) + ' ' + (SITE.v - 22) + ' l 24 -3" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".9"/>' +
-      '</g>';
+  function dressingSVG(t) {
+    /* v2.6.3 — 투명 필름 드레싱: 밀착률 t(0~1)에 따라
+       0%: 들리운 점선 테두리 + 반투명 흰 기포·주름 + 들리운 그림자(모서리 말림)
+       중간: 진행률에 따라 기포·주름·그림자가 하나씩 사라지고 맑게
+       100%: 들리움 0, 얇은 광택 하이라이트 + 깔끔한 고정 테두리 + ✓ 배지 */
+    t = clamp(t == null ? 0 : t, 0, 1);
+    var lift = 1 - t;
+    var x = SITE.u - 62, y = SITE.v - 46, w = 124, h = 92, rx = 14;
+    var g = '<g>';
+    /* 1) 들리운 그림자 — lift가 클수록 아래·오른쪽으로 떠서 진하게 */
+    if (lift > 0.01) {
+      g += '<rect x="' + (x + 5 * lift).toFixed(1) + '" y="' + (y + 8 * lift).toFixed(1) + '" width="' + w + '" height="' + h + '" rx="' + rx + '" fill="rgba(16,54,84,' + (0.20 * lift).toFixed(3) + ')"/>';
+      g += '<rect x="' + (x + 2.5 * lift).toFixed(1) + '" y="' + (y + 4 * lift).toFixed(1) + '" width="' + w + '" height="' + h + '" rx="' + rx + '" fill="rgba(16,54,84,' + (0.16 * lift).toFixed(3) + ')"/>';
+    }
+    /* 2) 필름 몸체 — 들리울 때는 뿌옇고 두껍게, 밀착되면 얇고 맑게 */
+    g += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '" fill="rgba(238,249,255,' + (0.30 + 0.44 * lift).toFixed(3) + ')"/>';
+    /* 3) 들리운 테두리 (점선·두껍게, 바깥으로 살짝 뜸) → 밀착되면 사라짐 */
+    if (lift > 0.01) {
+      var e = 2.6 * lift;
+      g += '<rect x="' + (x - e).toFixed(1) + '" y="' + (y - e).toFixed(1) + '" width="' + (w + 2 * e).toFixed(1) + '" height="' + (h + 2 * e).toFixed(1) + '" rx="' + (rx + e).toFixed(1) + '" fill="none" stroke="#4b93cf" stroke-width="' + (1.2 + 2.2 * lift).toFixed(2) + '" stroke-dasharray="' + (3 + 5 * lift).toFixed(1) + ' ' + (2.5 + 4 * lift).toFixed(1) + '" opacity="' + (0.12 + 0.88 * lift).toFixed(3) + '"/>';
+    }
+    /* 4) 들리운 모서리 (필름 두 모서리가 살짝 말려 올라간 모습) */
+    if (lift > 0.04) {
+      var co = (0.9 * lift).toFixed(3);
+      g += '<path d="M ' + x + ' ' + (y + 30) + ' Q ' + (x + 2) + ' ' + (y + 8) + ' ' + (x + 30) + ' ' + y + ' L ' + (x + 24) + ' ' + (y + 22) + ' Q ' + (x + 10) + ' ' + (y + 14) + ' ' + x + ' ' + (y + 30) + ' Z" fill="#ffffff" stroke="#4b93cf" stroke-width="1.8" opacity="' + co + '"/>';
+      g += '<path d="M ' + (x + w) + ' ' + (y + h - 30) + ' Q ' + (x + w - 2) + ' ' + (y + h - 8) + ' ' + (x + w - 30) + ' ' + (y + h) + ' L ' + (x + w - 24) + ' ' + (y + h - 22) + ' Q ' + (x + w - 10) + ' ' + (y + h - 14) + ' ' + (x + w) + ' ' + (y + h - 30) + ' Z" fill="#ffffff" stroke="#4b93cf" stroke-width="1.8" opacity="' + co + '"/>';
+    }
+    /* 5) 기포 — 밀착률이 오를수록 하나씩 사라짐 */
+    var bubbles = [
+      [22, 22, 7.5, 0.28], [46, 15, 5.2, 0.12], [94, 20, 8.4, 0.20], [104, 44, 5.6, 0.42],
+      [26, 52, 6.4, 0.55], [74, 60, 7.8, 0.34], [50, 74, 5.4, 0.68], [100, 74, 6.6, 0.50],
+      [66, 34, 4.6, 0.80], [36, 38, 3.8, 0.90], [84, 46, 3.4, 0.96]
+    ];
+    bubbles.forEach(function (b) {
+      var op = clamp((b[3] - t) / 0.14, 0, 1);
+      if (op <= 0.01) return;
+      var cx = x + b[0], cy = y + b[1], r = b[2];
+      g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="rgba(255,255,255,' + (0.72 * op).toFixed(3) + ')" stroke="rgba(96,150,196,' + (0.8 * op).toFixed(3) + ')" stroke-width="1.4"/>';
+      g += '<circle cx="' + (cx - r * 0.32).toFixed(1) + '" cy="' + (cy - r * 0.32).toFixed(1) + '" r="' + (r * 0.24).toFixed(1) + '" fill="rgba(255,255,255,' + (0.95 * op).toFixed(3) + ')"/>';
+    });
+    /* 6) 주름 — 밀착률이 오를수록 사라짐 */
+    var wrinkles = [
+      ['M ' + (x + 16) + ' ' + (y + 64) + ' C ' + (x + 34) + ' ' + (y + 54) + ', ' + (x + 44) + ' ' + (y + 66) + ', ' + (x + 62) + ' ' + (y + 56), 0.46],
+      ['M ' + (x + 58) + ' ' + (y + 28) + ' C ' + (x + 72) + ' ' + (y + 20) + ', ' + (x + 84) + ' ' + (y + 30) + ', ' + (x + 102) + ' ' + (y + 18), 0.30],
+      ['M ' + (x + 24) + ' ' + (y + 32) + ' C ' + (x + 36) + ' ' + (y + 26) + ', ' + (x + 44) + ' ' + (y + 38) + ', ' + (x + 56) + ' ' + (y + 32), 0.66]
+    ];
+    wrinkles.forEach(function (wr) {
+      var op = clamp((wr[1] - t) / 0.16, 0, 1);
+      if (op <= 0.01) return;
+      g += '<path d="' + wr[0] + '" fill="none" stroke="rgba(255,255,255,' + (0.9 * op).toFixed(3) + ')" stroke-width="3.2" stroke-linecap="round"/>';
+      g += '<path d="' + wr[0] + '" fill="none" stroke="rgba(96,150,196,' + (0.55 * op).toFixed(3) + ')" stroke-width="1.1" stroke-linecap="round" transform="translate(0 2.4)"/>';
+    });
+    /* 7) 밀착 고정 테두리 + 얇은 광택 하이라이트 (밀착될수록 선명) */
+    var edgeOp = clamp((t - 0.25) / 0.55, 0, 1);
+    if (edgeOp > 0.01) {
+      g += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '" fill="none" stroke="#2f79b8" stroke-width="2.4" opacity="' + (0.92 * edgeOp).toFixed(3) + '"/>';
+      g += '<rect x="' + (x + 4) + '" y="' + (y + 4) + '" width="' + (w - 8) + '" height="' + (h - 8) + '" rx="' + (rx - 4) + '" fill="none" stroke="rgba(255,255,255,' + (0.9 * edgeOp).toFixed(3) + ')" stroke-width="1.5"/>';
+    }
+    var gloss = clamp((t - 0.30) / 0.45, 0, 1);
+    if (gloss > 0.01) {
+      g += '<path d="M ' + (x + 22) + ' ' + (y + 72) + ' L ' + (x + 58) + ' ' + (y + 18) + '" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="' + (0.60 * gloss).toFixed(3) + '"/>';
+      g += '<path d="M ' + (x + 38) + ' ' + (y + 78) + ' L ' + (x + 66) + ' ' + (y + 34) + '" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="' + (0.55 * gloss).toFixed(3) + '"/>';
+      g += '<path d="M ' + (x + 86) + ' ' + (y + 74) + ' L ' + (x + 102) + ' ' + (y + 52) + '" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" opacity="' + (0.5 * gloss).toFixed(3) + '"/>';
+    }
+    if (t >= 0.999) {
+      g += '<g><circle cx="' + (x + w - 20) + '" cy="' + (y + 20) + '" r="13" fill="#12906c" stroke="#ffffff" stroke-width="2.6"/>' +
+        '<path d="M ' + (x + w - 27) + ' ' + (y + 20) + ' l 4.6 5 l 9.2 -10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    }
+    g += '</g>';
+    return g;
   }
   function siteLabelSVG() {
     return '<g><rect x="' + (SITE.u + 58) + '" y="' + (SITE.v + 40) + '" width="112" height="30" rx="8" fill="#ffffff" stroke="#4b93cf" stroke-width="2.2"/>' +
       '<text x="' + (SITE.u + 114) + '" y="' + (SITE.v + 60) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#22598f">10:00 · 22G</text></g>';
   }
-  function hubPoint() { return { x: SITE.u + 10, y: SITE.v + 4 }; }
-  function tubeToHubSVG() {
+  /* v2.6.3 — thread/secure 단계 카테터 배치: shift(바늘끝 로컬 x)·각도·스타일렛 제거 여부 */
+  function cathGeom() {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'thread') {
+      var t = S.thread;
+      return { shift: (t.sub === 't2' || t.sub === 'done') ? 54 : t.threaded ? 64 : 84, ang: 15, noStylet: t.sub === 'done' || !!t.needleOut };
+    }
+    return { shift: 56, ang: 12, noStylet: true };
+  }
+  function cathPortPoint(g) {
+    /* v2.6.3 — 카테터 허브 뒤쪽(왼손 방향) 루어락 포트 중심: cath_vec.webp(900×205) px(318, 88) */
+    g = g || cathGeom();
+    var W2 = 310, Hs2 = W2 * 205 / 900, s2 = W2 / 900;
+    var ox = g.shift - 0.9978 * W2, oy = -0.439 * Hs2;
+    var lx = ox + 318 * s2, ly = oy + 88 * s2;
+    var rad = g.ang * Math.PI / 180, c = Math.cos(rad), sn = Math.sin(rad);
+    return { x: SITE.u + lx * c - ly * sn, y: SITE.v + lx * sn + ly * c, ang: g.ang };
+  }
+  function hubPoint() { return cathPortPoint(); }
+  function catheterDist(px, py) {
+    /* v2.6.3 — 수액세트 드롭 허용 영역: 허브 뒤쪽 포트 ↔ 천자 부위(SITE) 카테터 선분 */
     var hp = hubPoint();
-    var d = 'M 990 470 C 900 470 860 520 780 512 C 720 506 680 498 ' + (hp.x + 28) + ' ' + (hp.y + 6) + ' L ' + hp.x + ' ' + hp.y;
-    return '<g><path d="' + d + '" fill="none" stroke="' + OUT + '" stroke-width="12" stroke-linecap="round"/>' +
+    var vx = SITE.u - hp.x, vy = SITE.v - hp.y; var L2 = vx * vx + vy * vy || 1;
+    var t = clamp(((px - hp.x) * vx + (py - hp.y) * vy) / L2, 0, 1);
+    return Math.hypot(px - (hp.x + vx * t), py - (hp.y + vy * t));
+  }
+  function tubeToHubSVG() {
+    /* v2.6.3 — 수액 줄: 카테터 앞쪽(바늘/천자 방향)이 아니라 뒤쪽(왼쪽) 허브의 루어락 포트에 연결.
+       줄은 화면 오른쪽 아래 → 아래로 → 손목 왼편을 돌아 올라가 루어락 커넥터 꽁무니에 꽂힌다. */
+    var hp = cathPortPoint();
+    var a = hp.ang * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
+    var L = 46;
+    var tx = hp.x - ux * L * 0.72, ty = hp.y - uy * L * 0.72;   /* 줄 끝은 커넥터 안에 가려짐 */
+    var d = 'M 990 466 C 902 468 846 540 728 554 C 600 570 486 562 420 518 C 376 486 346 430 344 370 C 342 330 336 286 312 252 C 304 238 326 232 344 246 C 350 250 356 254 ' + tx.toFixed(1) + ' ' + ty.toFixed(1);
+    var g = '<g><path d="' + d + '" fill="none" stroke="' + OUT + '" stroke-width="12" stroke-linecap="round"/>' +
       '<path d="' + d + '" fill="none" stroke="#e6f4fd" stroke-width="7" stroke-linecap="round"/>' +
-      '<path d="' + d + '" fill="none" stroke="#8ec6f2" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g>';
+      '<path d="' + d + '" fill="none" stroke="#8ec6f2" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>';
+    /* 루어락 커넥터: 포트(+x=0)를 향해 뒤쪽(-x)에서 꽂히는 흰색/파란 커넥터 */
+    g += '<g transform="translate(' + hp.x.toFixed(1) + ' ' + hp.y.toFixed(1) + ') rotate(' + hp.ang + ')">' +
+      '<rect x="' + (-L) + '" y="-13" width="' + (L + 4) + '" height="26" rx="5" fill="#eef7fd" stroke="' + OUT + '" stroke-width="2.6"/>' +
+      '<rect x="' + (-L + 9) + '" y="-17" width="11" height="34" rx="4" fill="#cfe7f8" stroke="' + OUT + '" stroke-width="2.4"/>' +
+      '<rect x="-16" y="-15" width="12" height="30" rx="4" fill="#bfe0f5" stroke="' + OUT + '" stroke-width="2.4"/>' +
+      '<rect x="' + (-L - 16) + '" y="-8" width="18" height="16" rx="6" fill="#dceffb" stroke="' + OUT + '" stroke-width="2.4"/>' +
+      '</g></g>';
+    return g;
   }
   var FINGER_IMG = { w: 330, h: 270, tipX: 0.9608, tipY: 0.0297 };
   function fingerTip() {
@@ -419,14 +521,14 @@
     try { history.pushState({ v2ivsimGuard: 1, at: Date.now() }, '', location.href); M._guardPushed = true; } catch (e) {}
   }
   function onPopStateWin() {
-    if (!M || M.dead || !S || M.leaving) return;
+    if (!M || M.dead || !S || M.leaving || M._exiting) return;
     var onSim = ((location.hash || '#/') === M.simHash);
     if (!onSim) return; /* 다른 경로로 이동한 뒤로가기 → 앱 라우터가 언마운트 */
     if (S.done && S.result) { exitToHome(); return; }
     if (!M.exitAsk) { M.exitAsk = true; syncModals(); }
   }
   function onBeforeUnloadWin(e) {
-    if (!M || M.dead || !S || M.leaving) return;
+    if (!M || M.dead || !S || M.leaving || M._exiting) return;
     if (S.done && S.result) return;
     e.preventDefault(); e.returnValue = ''; return '';
   }
@@ -445,19 +547,26 @@
   function exitToHome() {
     if (!M) return;
     var br = M.bridge; var isO = !!(br && br.isOsce && br.isOsce());
-    M.leaving = true; M.exitAsk = false;
-    /* 가드·리스너·html[data-ivsim]·타이머·상태를 정리하고 홈(#/)으로 이동 */
+    /* v2.6.3 — 나가기 확정: _exiting 플래그 선점 → popstate 재인터셉트·beforeunload 차단 → 가드·리스너·DOM·세션 완전 정리 */
+    M._exiting = true; M.leaving = true; M.exitAsk = false;
+    try { window.removeEventListener('popstate', M._onPop); } catch (eP) {}
+    try { window.removeEventListener('beforeunload', M._onBeforeUnload); } catch (eB) {}
     try { unmount(false); } catch (e) {}
+    try { window.__IV2_SESSION = null; } catch (eS) {}
+    try { document.documentElement.removeAttribute('data-ivsim'); document.documentElement.removeAttribute('data-sim2d'); } catch (eA) {}
     if (isO && br && br.exit) { try { br.exit(); } catch (eO) {} return; }
-    try { location.replace('#/'); } catch (e2) { location.hash = '#/'; }
-    /* 같은 문서 해시 이동이라 hashchange가 확실히 동작하지만, 혹시 모를 경우를 위해 라우터 재렌더 보정 */
-    setTimeout(function () {
+    try { location.replace('#/'); } catch (e2) { try { location.hash = '#/'; } catch (e2b) {} }
+    /* 같은 문서 해시 이동이라 hashchange가 확실히 동작하지만, 인앱 웹뷰에서 해시 이동이 무시·지연되는 경우를 위해 홈 렌더를 강제 보정한다 */
+    var forceHome = function () {
       try {
-        if ((location.hash || '#/') === '#/' && document.documentElement.dataset.view !== 'home') {
-          window.dispatchEvent(new HashChangeEvent('hashchange'));
-        }
-      } catch (e3) {}
-    }, 60);
+        if ((location.hash || '#/') !== '#/') { try { location.replace('#/'); } catch (e4) { try { location.hash = '#/'; } catch (e4b) {} } }
+      } catch (e5) {}
+      try {
+        if (!document.getElementById('v2-root') && document.documentElement.dataset.view !== 'home' && window.NS_APP && typeof window.NS_APP.goHome === 'function') window.NS_APP.goHome();
+      } catch (e6) {}
+    };
+    setTimeout(forceHome, 60);
+    setTimeout(forceHome, 300);
   }
   function layoutFrame() {
     if (!M) return;
@@ -544,7 +653,12 @@
     }
     if (step === 'verify') return '손위생 후 입원팔찌의 성명·등록번호·생년월일을 EMR과 대조하고 환자에게 목적을 설명하세요.';
     if (step === 'tour') return S.tour.placed ? '정맥을 촉진해 천자할 정맥(요측피정맥)을 누르세요.' : '지혈대를 손목 위 12~15 cm 위치로 끌어다 놓으세요.';
-    if (step === 'dis') return S.dis.phase === 'dry' ? '자연 건조 중… 문지르거나 불지 마세요.' : '소독솜을 누른 채 중심에서 바깥으로 원을 그려 소독하세요. (32칸)';
+    if (step === 'dis') {
+      /* v2.6.3 — 소독솜(swab)을 먼저 선택·드래그해야만 피부 소독이 진행된다 */
+      if (S.dis.phase === 'dry') return '자연 건조 중… 문지르거나 불지 마세요.';
+      if (S.armed !== 'swab') return '먼저 오른쪽에서 알코올 솜(소독솜)을 선택한 뒤 팔 위를 원형으로 소독하세요.';
+      return '소독솜을 누른 채 중심에서 바깥으로 원을 그려 소독하세요. (32칸)';
+    }
     if (step === 'skinfix') return S.punc.fixed ? '피부 고정 완료 — 다음 단계로.' : '왼손(비우세손) 검지를 끌어 정맥 아래 피부를 눌러 당기며 고정하세요.';
     if (step === 'puncture') {
       if (S.punc.sub === 'insert') return '오른손 손가락을 위아래로 끌어 각도를 맞추고(15~30°), 앞으로 밀어 바늘을 넣으세요.';
@@ -561,7 +675,7 @@
       var sc = S.secure;
       if (!sc.conn) return '수액세트를 카테터 허브에 끌어다 연결하세요.';
       if (!sc.dressing) return '투명 필름 드레싱을 천자 부위에 끌어다 덮으세요.';
-      if (sc.smooth < 1) return '손가락으로 드레싱을 쓸어 밀착시키세요.';
+      if (sc.smooth < 1) return '가장자리를 쓸어 투명 필름 드레싱을 피부에 밀착시키세요.';
       if (!sc.label) return '부위 라벨(삽입일시·게이지)을 드레싱 위에 끌어다 붙이세요.';
       return '수액 연결·고정 완료 — 다음 단계로.';
     }
@@ -746,7 +860,9 @@
         { t: '부위 라벨 부착', ok: sc.label }
       ], 'top-right');
       if (sc.dressing && sc.smooth < 1) {
-        h += '<div class="v2-card v2-stepcard" style="left:1.2%;top:2%;min-width:150px;"><div class="t">드레싱 밀착</div><div class="v">' + Math.round(sc.smooth * 100) + '<small>%</small></div><div class="bar"><i style="width:' + Math.round(sc.smooth * 100) + '%"></i></div><div class="note">천자 부위 위를 좌우로 쓸어 밀착</div></div>';
+        h += '<div class="v2-card v2-stepcard" style="left:1.2%;top:2%;min-width:150px;"><div class="t">드레싱 밀착</div><div class="v"><span id="v2-dres-pct">' + Math.round(sc.smooth * 100) + '</span><small>%</small></div><div class="bar"><i id="v2-dres-bar" style="width:' + Math.round(sc.smooth * 100) + '%"></i></div><div class="note">가장자리를 쓸어 밀착하세요</div></div>';
+      } else if (sc.dressing && sc.smooth >= 1) {
+        h += '<div class="v2-card v2-stepcard" style="left:1.2%;top:2%;min-width:150px;"><div class="t">투명 필름 드레싱</div><div class="v" style="font-size:14px;color:#12906c;">밀착 완료 ✓</div><div class="note">기포·들뜸 없이 피부에 밀착됨</div></div>';
       }
     } else if (id === 'rate') {
       var r = S.rate;
@@ -902,14 +1018,33 @@
   }
   function catheterInner(shift, o) {
     o = o || {};
-    var W = 310, Hs = W * 205 / 900;
+    var W = 310, Hs = W * 205 / 900, sc = W / 900;
     var x = shift - 0.9978 * W, y = -0.439 * Hs;
-    var h = '<g clip-path="url(#v2CathClip)">' + img('cath_vec.webp', x, y, W, Hs);
+    var h = '';
+    if (o.noStylet) {
+      /* v2.6.3 — 바늘(스타일렛) 분리 후: 뒷마개·플래시 챔버(px 0~297)를 잘라내고 허브(플랜지·날개·포트)와 카테터 몸통만 남긴다.
+         카테터 튜브(px 598~790) 안의 금속 바늘도 맑은 튜브로 덮어 제거하고, 허브 뒤쪽(왼쪽)에 루어락 포트 입구를 그린다. */
+      var cutLx = x + 297 * sc;
+      h += '<defs><clipPath id="v2CathNoStyletClip"><rect x="' + cutLx.toFixed(1) + '" y="-190" width="' + Math.max(0, -cutLx).toFixed(1) + '" height="380"/></clipPath></defs>';
+      h += '<g clip-path="url(#v2CathNoStyletClip)">' + img('cath_vec.webp', x, y, W, Hs) + '</g>';
+      var tx1 = x + 598 * sc, tx2 = x + 790 * sc, ty1 = y + 73 * sc, ty2 = y + 103 * sc;
+      h += '<rect x="' + tx1.toFixed(1) + '" y="' + ty1.toFixed(1) + '" width="' + (tx2 - tx1).toFixed(1) + '" height="' + (ty2 - ty1).toFixed(1) + '" rx="3" fill="#dff4f2" stroke="' + OUT + '" stroke-width="1.6"/>';
+      h += '<path d="M ' + (tx1 + 2).toFixed(1) + ' ' + (ty1 + 3).toFixed(1) + ' H ' + (tx2 - 4).toFixed(1) + '" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>';
+      /* 허브 뒤쪽(왼쪽) 루어락 포트 입구 */
+      var pcx = x + 318 * sc, pcy = y + 88 * sc;
+      h += '<ellipse cx="' + pcx.toFixed(1) + '" cy="' + pcy.toFixed(1) + '" rx="8.3" ry="11.2" fill="#173b56" stroke="' + OUT + '" stroke-width="2"/>';
+      h += '<ellipse cx="' + (pcx + 0.5).toFixed(1) + '" cy="' + pcy.toFixed(1) + '" rx="5.4" ry="7.4" fill="#2b6ea3" opacity=".9"/>';
+      h += '<ellipse cx="' + (pcx + 1.0).toFixed(1) + '" cy="' + pcy.toFixed(1) + '" rx="2.8" ry="4.2" fill="#12293d"/>';
+    } else {
+      h += '<g clip-path="url(#v2CathClip)">' + img('cath_vec.webp', x, y, W, Hs);
+    }
     if (o.flash) {
+      h += '<g clip-path="url(#v2CathClip)">';
       h += '<rect x="' + (x + 0.545 * W).toFixed(1) + '" y="' + (y + 0.30 * Hs).toFixed(1) + '" width="' + (0.062 * W).toFixed(1) + '" height="' + (0.28 * Hs).toFixed(1) + '" rx="3" fill="rgba(214,54,60,.88)"/>';
       h += '<rect x="' + (x + 0.30 * W).toFixed(1) + '" y="' + (y + 0.335 * Hs).toFixed(1) + '" width="' + (0.17 * W).toFixed(1) + '" height="' + (0.20 * Hs).toFixed(1) + '" rx="4" fill="rgba(214,54,60,.5)"/>';
+      h += '</g>';
     }
-    h += '</g>';
+    if (!o.noStylet) h += '</g>';
     return h;
   }
   function puncTipY(angle, depth) { return 54 + 0.8 * depth * Math.sin(angle * Math.PI / 180); }
@@ -1025,14 +1160,28 @@
     if (id === 'thread' || id === 'secure') {
       var thr = S.thread, sec = S.secure;
       var needle = id === 'thread' && thr.sub !== 't2' && thr.sub !== 'done';
-      var shiftT = id === 'thread' ? (thr.sub === 't2' || thr.sub === 'done' ? 54 : thr.threaded ? 64 : 84) : 56;
-      var ang = id === 'thread' ? 15 : 12;
-      var tk = id + '|' + (id === 'thread' ? thr.sub + thr.threaded : 'sec' + sec.conn);
+      var cg0 = cathGeom();
+      var shiftT = cg0.shift;
+      var ang = cg0.ang;
+      var tk = id + '|' + (id === 'thread' ? thr.sub + thr.threaded : 'sec' + sec.conn) + '|' + (cg0.noStylet ? 'noStylet' : 'stylet');
       var cg2 = $('v2-cathg');
       if (cg2 && cg2.getAttribute('data-key') !== tk) {
         cg2.setAttribute('data-key', tk);
         cg2.setAttribute('transform', 'translate(' + SITE.u + ' ' + SITE.v + ') rotate(' + ang + ')');
-        cg2.innerHTML = catheterInner(shiftT, { flash: needle });
+        cg2.innerHTML = catheterInner(shiftT, { flash: needle, noStylet: cg0.noStylet });
+      }
+      if (id === 'secure') {
+        /* v2.6.3 — 투명 필름 드레싱을 밀착률에 따라 실시간 갱신(들뜸→기포·주름 소멸→광택 밀착) */
+        var dg = $('v2-dressingg');
+        if (dg) {
+          var dk = (sec.dressing ? 1 : 0) + '|' + Math.round(sec.smooth * 100);
+          if (dg.getAttribute('data-key') !== dk) {
+            dg.setAttribute('data-key', dk);
+            dg.innerHTML = sec.dressing ? dressingSVG(sec.smooth) : '';
+          }
+        }
+        var dp = $('v2-dres-pct'); if (dp) dp.textContent = String(Math.round(sec.smooth * 100));
+        var db = $('v2-dres-bar'); if (db) db.style.width = Math.round(sec.smooth * 100) + '%';
       }
       var ag2 = $('v2-angleg'); if (ag2 && ag2.innerHTML) ag2.innerHTML = '';
       /* 인셋(스레드 단계) */
@@ -1131,7 +1280,9 @@
   function hygInRing(hy, px, py, w, h) {
     var cur = HYG_STEPS[Math.min(5, hy.step)]; if (!cur) return false;
     var cx = cur.cx * w, cy = cur.cy * h;
-    return Math.abs(px - cx) <= w * 0.18 && Math.abs(py - cy) <= h * 0.28;
+    /* v2.6.3 — 보이는 파란 원(.v2-hyg-ring: 프레임 폭 30%·높이 48%의 타원) 내부만 문지름으로 인정 */
+    var nx = (px - cx) / (w * 0.15), ny = (py - cy) / (h * 0.24);
+    return (nx * nx + ny * ny) <= 1.0;
   }
   function hygMove(cx, cy) {
     var hy = hygState(); var d = S && S.drag;
@@ -1141,10 +1292,18 @@
     var px = cx - r.left, py = cy - r.top;
     var dx = cx - d.lastX, dy = cy - d.lastY; var dist = Math.sqrt(dx * dx + dy * dy);
     d.lastX = cx; d.lastY = cy;
-    if (!hygInRing(hy, px, py, r.width, r.height)) return;
+    /* v2.6.3 — 매 pointermove마다 현재 좌표가 현재 단계의 파란 원 안일 때만 이동 거리를 누적. 원 밖은 0% 증가 + 안내 */
+    if (!hygInRing(hy, px, py, r.width, r.height)) {
+      if (dist > 2.5 && performance.now() - (hy._outHintAt || 0) > 1600) {
+        hy._outHintAt = performance.now();
+        toast('파란 원(현재 부위) 안을 문지르세요', 'info');
+      }
+      return;
+    }
     /* v2.6.2 — 손가락 미세 떨림(수 px)이나 꾹 누르기는 이동으로 인정하지 않는다(이벤트당 2.5px 이상 실제 문지름만 누적) */
     if (dist < 2.5) return;
-    var need = Math.max(60, r.width * 0.30);
+    /* v2.6.3 — 게이지 속도 하향: 기존 프레임 폭 0.30(≈130px) → 0.75(약 2.5배, ≈340~390px). 실기기 손가락으로 1단계당 약 1.5~2초 문지름 */
+    var need = Math.max(120, r.width * 0.75);
     hy.need = need;
     hy.moved = Math.min(need, (hy.moved || 0) + Math.min(dist, 36));
     hy.prog = hy.moved / need;
@@ -1433,6 +1592,8 @@
     var t = e.target;
     /* 손위생 모달 바깥(어두운 배경) 클릭 → 닫기 */
     if (t.id === 'v2-hyg-cover') { closeHyg(); return; }
+    /* v2.6.3 — 이탈 확인 모달 배경은 '실제로 눌렀다가 뗐을 때'만 닫히도록 pointerdown 시각을 기록 */
+    if (t.id === 'v2-exitcover') { M._exitBgAt = performance.now(); return; }
     /* 손위생 모달 프레임: 파란 원 안에서만 시작 — 실제로 문질러 움직여야 진행된다(꾹 누르기 무효) */
     if (t.closest && t.closest('.v2-hyg-frame')) {
       var hy = hygState();
@@ -1445,7 +1606,7 @@
           try { e.preventDefault(); } catch (er) {}
         } else {
           hy.down = false;
-          toast('파란 원 안에서 손가락을 좌우·위아래로 문지르세요', 'info');
+          toast('파란 원(현재 부위) 안을 문지르세요', 'info');
         }
       }
       return;
@@ -1487,6 +1648,8 @@
     if (id === 'dis') {
       if (S.dis.phase === 'dry') { if (!S._once['dis-wipe']) { S._once['dis-wipe'] = true; addErr('skill', '건조 중에는 문지르거나 불지 마세요'); } return; }
       if (S.dis.phase !== 'scrub') return;
+      /* v2.6.3 — 알코올 솜(swab) 미선택 상태에서 팔을 만지면 진행 0% · 안내 토스트 + 트레이 소독솜 강조 펄스만 */
+      if (S.armed !== 'swab') { toast('먼저 오른쪽에서 알코올 솜을 선택하세요', 'info'); nudgeSwabTray(); return; }
       S.drag = { mode: 'scrub' }; scrubAt(uv); return;
     }
     if (id === 'skinfix') {
@@ -1557,6 +1720,7 @@
       var ta = S._tapAct; S._tapAct = null;
       if (e.type !== 'pointercancel' && ta.el && ta.el.isConnected && e.pointerId === ta.id && Math.hypot(e.clientX - ta.x, e.clientY - ta.y) < 14 && performance.now() - ta.t < 900) {
         M._lastAct = { el: ta.el, at: performance.now() };
+        M._lastTap = { x: e.clientX, y: e.clientY, at: performance.now() };
         M._supClickUntil = performance.now() + 450;
         (function () { var elRef = ta.el; setTimeout(function () { if (M && M._lastAct && M._lastAct.el === elRef) M._lastAct = null; }, 450); })();
         handleAct(ta.el.getAttribute('data-act'), ta.el);
@@ -1596,13 +1760,22 @@
   }
   function onClickRoot(e) {
     if (!M || !S) return;
+    /* v2.6.3 — 터치 pointerup에서 이미 처리한 탭의 지연 합성 click(같은 좌표)이 바뀐 버튼·모달 배경에 오인 도달하는 것 차단
+       (예: [지혈대 풀기] 탭 직후 같은 자리의 [카테터 전진]이 또 눌리는 이중 동작, [홈] 탭 클릭이 새 모달 배경에 떨어져 팝업만 닫히는 문제) */
+    if (M._lastTap && performance.now() - M._lastTap.at < 700 && Math.hypot((e.clientX || 0) - M._lastTap.x, (e.clientY || 0) - M._lastTap.y) <= 16) {
+      M._lastTap = null; M._supClickUntil = 0; return;
+    }
     /* v2.6.2 — pointerup에서 직접 처리한 터치 탭 직후 합성 click이 새로 뜬 모달 배경 등에 오인 도달하지 않도록 1회 무시 */
     if (M._supClickUntil && performance.now() < M._supClickUntil) {
       M._supClickUntil = 0;
       var tgtC = e.target;
       if (tgtC && (tgtC.id === 'v2-exitcover' || (tgtC.classList && tgtC.classList.contains('v2-cover')))) return;
     }
-    if (e.target && e.target.id === 'v2-exitcover') { stayInSim(); return; }
+    if (e.target && e.target.id === 'v2-exitcover') {
+      /* v2.6.3 — [홈] 탭 뒤 지연된 합성 click이 새 모달의 배경(#v2-exitcover)에 떨어져 stayInSim()으로 팝업만 닫히던 문제 방지: 배경을 직접 눌렀을 때만 닫는다 */
+      if (M._exitBgAt && performance.now() - M._exitBgAt < 900) { M._exitBgAt = 0; stayInSim(); }
+      return;
+    }
     /* v2.6.2 — [data-act] 버튼(홈·모달·스파이크 타겟·CTA 등)은 직전 드래그 억제(_supUntil)에 가로채이지 않는다 */
     var actEl0 = e.target.closest && e.target.closest('[data-act]');
     if (actEl0) {
@@ -1718,10 +1891,21 @@
     if (act === 'v2-open-record') { openRecord(); return; }
     if (act === 'v2-rec-close') { S.record.open = false; syncModals(); paintCta(); return; }
     if (act === 'v2-rec-check') {
-      var ci = Number(el.getAttribute('data-i')); S.record.checks[ci] = !S.record.checks[ci];
-      syncModals(); return;
+      var ci = Number(el.getAttribute('data-i'));
+      /* v2.6.3 — 체크 시 전체 모달을 다시 그려도 스크롤이 맨 위로 튀지 않게 기록지 스크롤 위치를 보존·복원 */
+      var scb0 = M.refs.fx.querySelector('.v2-rec-body'); var st0 = scb0 ? scb0.scrollTop : 0;
+      S.record.checks[ci] = !S.record.checks[ci];
+      syncModals();
+      var scb1 = M.refs.fx.querySelector('.v2-rec-body'); if (scb1) scb1.scrollTop = st0;
+      return;
     }
-    if (act === 'v2-rec-resp') { S.record.resp = el.getAttribute('data-v'); syncModals(); return; }
+    if (act === 'v2-rec-resp') {
+      var scb2 = M.refs.fx.querySelector('.v2-rec-body'); var st2 = scb2 ? scb2.scrollTop : 0;
+      S.record.resp = el.getAttribute('data-v');
+      syncModals();
+      var scb3 = M.refs.fx.querySelector('.v2-rec-body'); if (scb3) scb3.scrollTop = st2;
+      return;
+    }
     if (act === 'v2-rec-submit') {
       var doneN = S.record.checks.filter(Boolean).length;
       if (doneN < RECORD_CHECKS.length || !S.record.resp) return;
@@ -1740,8 +1924,17 @@
     toast('클램프 열림 — 수액 줄 끝까지 공기를 빼고 있어요', 'ok');
     paintScene(); paintInst(); paintTray();
   }
+  function nudgeSwabTray() {
+    /* v2.6.3 — 소독솜 미선택 시 우측 트레이의 소독솜 버튼을 부드럽게 펄스 */
+    if (!M || !M.root) return;
+    var el = M.root.querySelector(".v2-tray-item[data-tool='swab']");
+    if (!el) return;
+    el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
+    setTimeout(function () { if (el && el.classList) el.classList.remove('nudge'); }, 680);
+  }
   function scrubAt(uv) {
     var d = S.dis; if (d.phase !== 'scrub') return;
+    if (S.armed !== 'swab') return; /* v2.6.3 — 소독솜 미선택 시 어떤 경로로도 소독 칸이 칠해지지 않는다 */
     d.cur = uv;
     var px = uv.u * FW, py = uv.v * FH;
     for (var k = 0; k < 32; k++) {
@@ -1823,11 +2016,20 @@
       if (key === 'tourniquet') { S.armed = null; placeTourFromUV(uv); }
       return;
     }
+    if (id === 'dis') {
+      /* v2.6.3 — 소독솜을 트레이에서 팔 위로 끌어다 놓으면 선택(armed) 상태가 된다 */
+      if (key === 'swab') {
+        if (S.dis.phase === 'dry') { toast('자연 건조 중… 문지르지 마세요', 'info'); return; }
+        S.armed = 'swab';
+        toast('소독솜을 잡았어요 — 팔 위를 눌러 원형으로 소독하세요', 'info');
+        paintTray(); paintInst();
+      }
+      return;
+    }
     if (id === 'secure') {
       var sc = S.secure;
       var dSite = Math.hypot((uv.u - SITE.u / FW) * FW, (uv.v - SITE.v / FH) * FH);
-      var hp = hubPoint();
-      var dHub = Math.hypot((uv.u - hp.x / FW) * FW, (uv.v - hp.y / FH) * FH);
+      var dHub = catheterDist(uv.u * FW, uv.v * FH); /* v2.6.3 — 카테터 허브(뒤쪽 포트~천자 부위) 위에 놓으면 연결 */
       if (key === 'tubing') {
         if (sc.conn) return;
         if (dHub < 78) { sc.conn = true; S.armed = null; toast('수액세트 연결 ✓', 'ok'); paintScene(); paintOverlay(); paintTray(); paintInst(); }
