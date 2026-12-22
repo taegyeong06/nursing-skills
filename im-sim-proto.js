@@ -1967,6 +1967,20 @@
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
     S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null;
+    /* 단계 상태 전면 초기화(jump(0) 뒤 정상 완주해도 이전 단계 상태가 남지 않도록) */
+    S.prep2 = { sub: 'check', checked: false, swabbed: false, ml: 0, bubbles: 0, lockT: 0, holdT: 0 };
+    S.hyg = { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] };
+    S.hyg2 = { done: false, open: false, step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, phase: 'idle' };
+    S.verify = { matched: { name: false, reg: false, birth: false }, explained: false };
+    S.site = { sub: 'landmark', found: [], pick: null };
+    S.dis = { cov: 0, phase: 'scrub', cells: {}, cellT: {}, dryT: 0, done: false, cur: null };
+    S.skf = { hold: 0 };
+    S.punc = { angle: 45, depth: 0, sub: 'insert', fixed: false, done: false };
+    S.asp = { pull: 0, done: false };
+    S.inj = { ml: 2.0, injected: 0, done: false, fastAt: 0, sT: 0, sM: 2.0 };
+    S.wd = { out: false, sub: 'pull', pull: 0, press: 0, down: false, rubWarned: false };
+    S.waste = { sorted: { needle: false, swab: false, gloves: false }, wrong: {}, done: false };
+    S.record = { open: false, checks: [false, false, false, false, false, false, false, false, false], resp: '', note: '', submitted: false };
     if (M && !M.guardArmed) { M.guardArmed = true; S._guardArmed = true; pushHistoryGuard(); }
     if (i === 0) { S.phase = 'prep'; S.stepIdx = 0; S.prep = { sel: [], selMap: {}, wrong: [] }; paintAll(); return; }
     if (S.prep.sel.length === 0) {
