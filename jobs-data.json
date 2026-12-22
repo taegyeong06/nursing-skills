@@ -1,51 +1,20 @@
 {
- "version": "2.6.0",
+ "version": "2.7.0",
  "source": "alio",
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-22T17:47:40+09:00",
- "fetchedAt": "2026-12-22T17:47:40+09:00",
- "hash": "fd8098533b1bceea",
- "total": 16,
+ "updatedAt": "2026-12-23T00:23:58+09:00",
+ "fetchedAt": "2026-12-23T00:23:58+09:00",
+ "hash": "de3cbf16f37f2604",
+ "total": 15,
  "counts": {
-  "rn": 15,
-  "rn_new": 11,
-  "rn_exp": 13,
+  "rn": 14,
+  "rn_new": 10,
+  "rn_exp": 12,
   "lpn": 3
  },
  "jobs": [
-  {
-   "id": "alio-307527",
-   "source": "alio",
-   "sourceName": "알리오 공공기관 채용정보",
-   "title": "대한적십자사 인천사할린동포복지회관 계약직원(간호사) 채용 공고_육아휴직 대체",
-   "hospital": "대한적십자사",
-   "org": "대한적십자사",
-   "regions": [
-    "incheon"
-   ],
-   "location": "인천",
-   "employment": "비정규직",
-   "career": "신입+경력",
-   "category": "rn",
-   "tags": [
-    "rn",
-    "rn_new",
-    "rn_exp"
-   ],
-   "deadline": "2026-12-22",
-   "startDate": "2026-12-01",
-   "postedAt": "2026-12-01",
-   "period": "26.12.01 ~ 26.12.22",
-   "people": "1명",
-   "fields": [
-    "간호사"
-   ],
-   "url": "https://job.alio.go.kr/recruitview.do?idx=307527",
-   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=307527",
-   "applySource": "alio"
-  },
   {
    "id": "alio-307951",
    "source": "alio",
