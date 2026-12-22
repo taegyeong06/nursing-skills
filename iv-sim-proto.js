@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.6.4 — 06번 정맥 수액 주입 「2D 벡터 황금 엔진」(NS_IVSIM)
+   Rnloom v2.6.5 — 06번 정맥 수액 주입 「2D 벡터 황금 엔진」(NS_IVSIM)
    ─ IMG_0318 레퍼런스: 100% 통일된 깔끔한 2D 선·셀 셰이딩 SVG 화풍
    ─ 상단 1줄 미니멀 HUD · 11단계 파란 진행 바(X/11) · 1줄 안내 바
    ─ 메인 팔 무대 직접 조작(왼손 검지 피부 고정 + 오른손 패드 ↕ 각도 · → 넣기)
@@ -7,8 +7,18 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.6.4';
+  var VERSION = '2.6.5';
   var FW = 990, FH = 605;
+  /* v2.6.5 — 전체 호흡·조작 페이싱 상수 */
+  var COUNTDOWN_DUR = 3.0;      /* 단계 완료 후 3초 카운트다운 → 자동 전환 */
+  var SUB_LOCK = 0.9;           /* 소단계(2/11·8/11) 완료 직후 0.9초 확인 여유 */
+  var SKINFIX_HOLD = 0.8;       /* 6/11 피부 고정 유지 시간(초) */
+  var RATE_HOLD = 2.5;          /* 10/11 점적 안정화 유지 시간(초) */
+  var THREAD_ADV_SCENE = 38;    /* 8/11 카테터 전진 시각 이동(무대 px, 정맥 점선 방향) */
+  var THREAD_VEIN_DEG = -7;     /* 요측피정맥 점선 접선 방향(도) */
+  var THREAD_ADV_DRAG = 100;    /* 8/11 허브 전진에 필요한 드래그(client px) */
+  var THREAD_PULL_DRAG = 100;   /* 8/11 탐침 빼기 드래그(client px) */
+  var THREAD_PULL_SCENE = 118;  /* 8/11 탐침이 빠져나오는 시각 이동(무대 px) */
   var OUT = '#3d5666', OUT2 = '#2c4658';
   var C = {
     skin: '#f8d7c2', skinSh: '#ecb59d', skinHi: '#fdece1', nail: '#fce9dc',
@@ -164,11 +174,12 @@
       hyg: { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] },
       hyg2: { done: false, open: false, step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, phase: 'idle' },
       verify: { matched: { name: false, reg: false, birth: false }, explained: false, explainN: 0 },
-      prep2: { sub: 'label', label: false, spiked: false, level: 0, filling: false, clampOpen: false, prime: 0, priming: false, closed: false, overPen: false, openPen: false },
+      prep2: { sub: 'check', checked: false, label: false, spiked: false, level: 0, filling: false, clampOpen: false, prime: 0, priming: false, closed: false, overPen: false, openPen: false, lockT: 0 },
       tour: { placed: false, cm: 0, dragging: false, vein: null, released: false },
-      dis: { cov: 0, phase: 'idle', cells: {}, dryT: 0, done: false, swipes: 0, wipingPen: false },
+      dis: { cov: 0, phase: 'idle', cells: {}, cellT: {}, dryT: 0, done: false, swipes: 0, wipingPen: false },
       punc: { angle: 45, depth: 0, sub: 'insert', flash: false, fixed: false, dragMode: null, done: false },
-      thread: { sub: 't0', released: false, threaded: false, needleOut: false },
+      thread: { sub: 't0', released: false, threaded: false, needleOut: false, adv: 0, pull: 0, lockT: 0 },
+      skf: { hold: 0 }, complete: null,
       secure: { conn: false, dressing: false, smooth: 0, label: false, wiping: false, wipePen: false, dragging: null },
       rate: { gtt: 0, holdT: 0, done: false, dropAcc: 0, siteChecked: false, drag: false, y0: 0, g0: 0 },
       waste: { sorted: { needle: false, swab: false, gloves: false }, wrong: {}, done: false },
@@ -336,23 +347,46 @@
     return '<g><rect x="' + (SITE.u + 58) + '" y="' + (SITE.v + 40) + '" width="112" height="30" rx="8" fill="#ffffff" stroke="#4b93cf" stroke-width="2.2"/>' +
       '<text x="' + (SITE.u + 114) + '" y="' + (SITE.v + 60) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#22598f">10:00 · 22G</text></g>';
   }
-  /* v2.6.3 — thread/secure 단계 카테터 배치: shift(바늘끝 로컬 x)·각도·스타일렛 제거 여부 */
+  /* v2.6.5 — thread/secure 단계 카테터 배치: shift(바늘끝 로컬 x)·각도·스타일렛 제거·전진(adv)·탐침 빼기(pull) */
+  function cathLocalOffset(adv) {
+    /* 정맥 점선 방향(THREAD_VEIN_DEG)으로 adv×THREAD_ADV_SCENE 만큼 이동한 양을 카테터 회전(15°) 로컬 좌표로 변환 */
+    var a = clamp(adv || 0, 0, 1);
+    var wr = THREAD_VEIN_DEG * Math.PI / 180;
+    var wx = a * THREAD_ADV_SCENE * Math.cos(wr), wy = a * THREAD_ADV_SCENE * Math.sin(wr);
+    var ar = 15 * Math.PI / 180, c = Math.cos(ar), sn = Math.sin(ar);
+    return [wx * c + wy * sn, -wx * sn + wy * c];
+  }
   function cathGeom() {
-    var id = STEPS[curStepIdx()].id;
+    var id = (S && STEPS) ? STEPS[curStepIdx()].id : '';
     if (id === 'thread') {
       var t = S.thread;
-      return { shift: (t.sub === 't2' || t.sub === 'done') ? 54 : t.threaded ? 64 : 84, ang: 15, noStylet: t.sub === 'done' || !!t.needleOut };
+      var adv = t.sub === 't0' ? 0 : (t.sub === 't1' ? (t.adv || 0) : 1);
+      var pull = t.sub === 't2' ? (t.pull || 0) : (t.sub === 'done' || t.needleOut ? 1 : 0);
+      return { shift: 84, ang: 15, noStylet: t.sub === 't2' || t.sub === 'done' || !!t.needleOut, adv: adv, pull: pull };
     }
-    return { shift: 56, ang: 12, noStylet: true };
+    return { shift: 84, ang: 15, noStylet: true, adv: 1, pull: 1 };
+  }
+  function cathPoint(px, py, g) {
+    /* v2.6.5 — cath_vec.webp(900×205) 스프라이트의 (px,py) 픽셀을 무대 좌표로 변환 */
+    g = g || cathGeom();
+    var W2 = 310, Hs2 = W2 * 205 / 900, s2 = W2 / 900;
+    var lx = (g.shift - 0.9978 * W2) + (px || 0) * s2, ly = -0.439 * Hs2 + (py || 0) * s2;
+    var off = cathLocalOffset(g.adv || 0); lx += off[0]; ly += off[1];
+    var rad = g.ang * Math.PI / 180, c = Math.cos(rad), sn = Math.sin(rad);
+    return { x: SITE.u + lx * c - ly * sn, y: SITE.v + lx * sn + ly * c };
+  }
+  function styletCapPoint(g) {
+    g = g || cathGeom();
+    var pullLx = clamp(g.pull || 0, 0, 1) * THREAD_PULL_SCENE;
+    var p = cathPoint(42, 88, g);
+    var rad = g.ang * Math.PI / 180;
+    return { x: p.x - pullLx * Math.cos(rad), y: p.y - pullLx * Math.sin(rad) };
   }
   function cathPortPoint(g) {
     /* v2.6.3 — 카테터 허브 뒤쪽(왼손 방향) 루어락 포트 중심: cath_vec.webp(900×205) px(318, 88) */
     g = g || cathGeom();
-    var W2 = 310, Hs2 = W2 * 205 / 900, s2 = W2 / 900;
-    var ox = g.shift - 0.9978 * W2, oy = -0.439 * Hs2;
-    var lx = ox + 318 * s2, ly = oy + 88 * s2;
-    var rad = g.ang * Math.PI / 180, c = Math.cos(rad), sn = Math.sin(rad);
-    return { x: SITE.u + lx * c - ly * sn, y: SITE.v + lx * sn + ly * c, ang: g.ang };
+    var p = cathPoint(318, 88, g);
+    return { x: p.x, y: p.y, ang: g.ang };
   }
   function hubPoint() { return cathPortPoint(); }
   function catheterDist(px, py) {
@@ -653,29 +687,34 @@
     if (step === 'prep') return '물품 보관함에서 처치에 필요한 물품을 눌러 카트에 담으세요. 불필요한 물품은 −2점';
     if (step === 'prepare') {
       var p2 = S.prep2;
+      if (p2.sub === 'check') return '수액백을 육안으로 점검하세요 — 유통기한과 혼탁·부유물 여부를 확인하고 탭하세요.';
       if (p2.sub === 'label') return '수액백 라벨을 수액백의 라벨 자리로 끌어다 붙이세요. (성명·약물·속도·시작시간)';
       if (p2.sub === 'spike') return '수액세트 스파이크를 수액백 주입구에 꽂아 연결하세요.';
       if (p2.sub === 'prime') return p2.level < 0.28 ? '점적통을 누르고 있어 1/3~1/2 채우세요.' : '클램프를 눌러 열어 수액 줄 끝까지 공기를 빼세요.';
       return '수액 준비 완료 — 다음 단계로.';
     }
     if (step === 'verify') return '손위생 후 입원팔찌의 성명·등록번호·생년월일을 EMR과 대조하고 환자에게 목적을 설명하세요.';
-    if (step === 'tour') return S.tour.placed ? '정맥을 촉진해 천자할 정맥(요측피정맥)을 누르세요.' : '지혈대를 손목 위 12~15 cm 위치로 끌어다 놓으세요.';
+    if (step === 'tour') {
+      if (S.tour.placed) return '정맥을 촉진해 천자할 정맥(요측피정맥)을 누르세요.';
+      if (S.armed !== 'tourniquet') return '먼저 오른쪽에서 지혈대를 선택한 뒤 손목 위 12~15 cm에 결찰하세요.';
+      return '손목 위 12~15 cm 위치를 누르거나 끌어 지혈대를 결찰하세요.';
+    }
     if (step === 'dis') {
       /* v2.6.3 — 소독솜(swab)을 먼저 선택·드래그해야만 피부 소독이 진행된다 */
-      if (S.dis.phase === 'dry') return '자연 건조 중… 문지르거나 불지 마세요.';
+      if (S.dis.phase === 'dry' || S.dis.phase === 'done') return '자연 건조 중… 문지르거나 불지 마세요.';
       if (S.armed !== 'swab') return '먼저 오른쪽에서 알코올 솜(소독솜)을 선택한 뒤 팔 위를 원형으로 소독하세요.';
-      return '소독솜을 누른 채 중심에서 바깥으로 원을 그려 소독하세요. (32칸)';
+      return '소독솜을 누른 채 중심에서 바깥으로 두 바퀴 원을 그려 소독하세요. (32칸 · 2회씩)';
     }
-    if (step === 'skinfix') return S.punc.fixed ? '피부 고정 완료 — 다음 단계로.' : '왼손(비우세손) 검지를 끌어 정맥 아래 피부를 눌러 당기며 고정하세요.';
+    if (step === 'skinfix') return S.punc.fixed ? '피부 고정 완료 — 다음 단계로.' : '왼손(비우세손) 검지를 끌어 정맥 아래 피부를 누른 채 0.8초 유지하세요.';
     if (step === 'puncture') {
       if (S.punc.sub === 'insert') return '오른손 손가락을 위아래로 끌어 각도를 맞추고(15~30°), 앞으로 밀어 바늘을 넣으세요.';
-      if (S.punc.sub === 'flat') return '역혈(Flashback) 확인! 각도를 15° 이하로 낮추고 2~3 mm 더 전진하세요.';
+      if (S.punc.sub === 'flat') return '역혈(Flashback) 확인! 각도를 15° 이하로 낮추고 2~3 mm 더 천천히 전진하세요.';
       return '정맥 천자 완료 — 다음 단계로.';
     }
     if (step === 'thread') {
-      if (S.thread.sub === 't0') return '먼저 지혈대를 풀어 주세요. (지혈대를 먼저 풀지 않으면 혈종이 생겨요)';
-      if (S.thread.sub === 't1') return '허브를 고정하고 카테터를 끝까지 전진시키세요.';
-      if (S.thread.sub === 't2') return '스타일렛(바늘)을 빼서 손상성 폐기물로 분리하세요.';
+      if (S.thread.sub === 't0') return '파란 지혈대의 흰색 버클을 눌러(또는 바깥으로 당겨) 먼저 지혈대를 푸세요. 먼저 카테터를 밀면 혈종이 생겨요.';
+      if (S.thread.sub === 't1') return '파란 카테터 허브(날개)를 잡고 정맥 방향(→)으로 끌어 카테터를 끝까지 전진시키세요.';
+      if (S.thread.sub === 't2') return '뒤쪽 투명·금속 탐침(스타일렛) 마개를 잡고 왼쪽(←)으로 끌어 빼내세요.';
       return '카테터 거치 완료 — 다음 단계로.';
     }
     if (step === 'secure') {
@@ -687,7 +726,7 @@
       return '수액 연결·고정 완료 — 다음 단계로.';
     }
     if (step === 'rate') {
-      if (S.rate.done && !S.rate.siteChecked) return '주입 부위를 눌러 부종·침윤이 없는지 확인하세요.';
+      if (S.rate.done && !S.rate.siteChecked) return '주입 부위를 눌러 발적·부종·통증(침윤)이 없는지 확인하세요.';
       return '롤러클램프를 위아래로 끌어 처방 점적속도(21 gtt/min)에 맞추세요.';
     }
     if (step === 'record') {
@@ -698,7 +737,22 @@
     }
     return '';
   }
-  function paintInst() { if (M) M.refs.instTx.textContent = curInstruction(); }
+  function paintInst() {
+    if (!M) return;
+    if (S && S.complete) {
+      /* v2.6.5 — 단계 완료 후 3초 카운트다운(3→2→1) 표시 */
+      var c = S.complete, n = Math.max(1, Math.ceil(c.t));
+      M.refs.instTx.innerHTML = '<span class="v2-cd-in"><span class="v2-cd-ring"><i id="v2-cd-bar" style="width:' + Math.round((1 - c.t / c.dur) * 100) + '%;"></i></span><span class="v2-cd-tx">✓ ' + esc(c.msg) + ' — 다음 단계까지 <b id="v2-cd-n">' + n + '</b>초…</span></span>';
+      return;
+    }
+    M.refs.instTx.textContent = curInstruction();
+  }
+  function updateCountdownUI() {
+    if (!M || !S || !S.complete) return;
+    var c = S.complete, n = Math.max(1, Math.ceil(c.t));
+    var e = document.getElementById('v2-cd-n'); if (e && e.textContent !== String(n)) e.textContent = String(n);
+    var b = document.getElementById('v2-cd-bar'); if (b) b.style.width = Math.round((1 - c.t / c.dur) * 100) + '%';
+  }
   function paintHudScore() { paintHud(); }
 
   function rxCardHTML() {
@@ -749,7 +803,7 @@
   }
   function steps2HTML(items, cls) {
     var h = '<div class="v2-steps2 v2-noptr ' + (cls || '') + '">';
-    items.forEach(function (it) { h += '<span class="' + (it.ok ? 'ok' : '') + '">' + esc(it.t) + '</span>'; });
+    items.forEach(function (it) { h += '<span class="' + (it.ok ? 'ok' : '') + (it.now && !it.ok ? ' now' : '') + '">' + esc(it.t) + '</span>'; });
     return h + '</div>';
   }
   function padHTML() {
@@ -824,11 +878,15 @@
       var p2 = S.prep2;
       if (p2.label) h += bagLabelHTML('label-prep');
       h += '<div class="v2-card v2-primecard"><div class="t">💧 수액 준비</div>' +
-        '<div class="v" style="font-size:15px;"><span id="v2-p2lbl">' + (p2.sub === 'label' ? '① 라벨 부착' : p2.sub === 'spike' ? '② 스파이크 연결' : p2.sub === 'prime' ? '③ 점적통·프라이밍' : '④ 준비 완료') + '</span></div>' +
+        '<div class="v" style="font-size:15px;"><span id="v2-p2lbl">' + (p2.sub === 'check' ? '① 유통기한·외관 점검' : p2.sub === 'label' ? '② 라벨 부착' : p2.sub === 'spike' ? '③ 스파이크 연결' : p2.sub === 'prime' ? '④ 점적통·프라이밍' : '⑤ 준비 완료') + '</span></div>' +
         '<div class="note">점적통 <b id="v2-lvl">' + Math.round(p2.level * 100) + '%</b> · 프라이밍 <b id="v2-primepct">' + Math.round(p2.prime * 100) + '%</b></div>' +
         '<div class="bar"><span class="good" style="left:30%;width:25%;"></span><i id="v2-prime-needle" style="left:' + Math.round(clamp(p2.level, 0, 1) * 100) + '%;"></i></div></div>';
+      /* v2.6.5 — 라벨 부착 전 수액백 육안 점검(유통기한·혼탁/부유물) 확인 타겟 */
+      if (p2.sub === 'check' && p2.lockT <= 0) {
+        h += '<button type="button" class="v2-tgt v2-tgt-check" data-act="v2-check-tap" style="left:31%;top:45%;" aria-label="수액백 유통기한·혼탁·부유물 육안 점검"><span class="v2-tgt-ring"></span><span class="v2-tgt-lb"><b>수액백 육안 점검</b><em>유통기한 · 혼탁/부유물 확인 →</em></span></button>';
+      }
       /* v2.6.2 — 스파이크 연결 서브스텝: 수액백 주입구(고무마개)와 스파이크 끝을 깜박이는 링+라벨로 표시 */
-      if (p2.sub === 'spike') {
+      if (p2.sub === 'spike' && p2.lockT <= 0) {
         h += '<button type="button" class="v2-tgt v2-tgt-port" data-act="v2-spike-tap" style="left:32.6%;top:53.9%;" aria-label="수액백 주입구에 스파이크 연결"><span class="v2-tgt-ring"></span><span class="v2-tgt-lb"><b>수액백 주입구(고무마개)</b><em>여기를 눌러 연결</em></span></button>';
         h += '<button type="button" class="v2-tgt v2-tgt-spike" data-act="v2-spike-tap" style="left:32.6%;top:59.2%;" aria-label="스파이크 끝을 주입구로 연결"><span class="v2-tgt-ring sm"></span><span class="v2-tgt-lb"><b>스파이크 끝</b><em>주입구로 꽂기 →</em></span></button>';
       }
@@ -836,7 +894,7 @@
       h += '<div class="v2-verifypanel" id="v2-verifypanel">' + rxCardHTML() + wristCardHTML() + '</div>';
     } else if (id === 'tour') {
       h += rxCardHTML();
-      if (!S.tour.placed) h += '<div class="v2-hint">지혈대를 팔 위로 끌어다 놓으세요</div>';
+      if (!S.tour.placed) h += '<div class="v2-hint">' + (S.armed === 'tourniquet' ? '손목 위 12~15 cm 위치를 눌러 지혈대를 결찰하세요' : '오른쪽에서 지혈대를 먼저 선택하세요') + '</div>';
       else if (!S.tour.vein) {
         VEINS.forEach(function (v) { h += hotHTML(v.pt[0], v.pt[1], 44, v.short, 'data-act="v2-vein" data-k="' + v.key + '"', v.ok ? '' : 'warnhot'); });
       }
@@ -845,6 +903,7 @@
       h += '<div class="v2-swabcur" id="v2-swabcur">' + ic('swab') + '</div>';
     } else if (id === 'skinfix') {
       h += '<div class="v2-fixedtag" id="v2-fixedtag" style="left:' + ((SITE.u + 16) / FW * 100) + '%;top:' + ((SITE.v + 98) / FH * 100) + '%;display:none;">피부 고정됨</div>';
+      h += '<div class="v2-holdtag" id="v2-holdtag" style="left:' + ((SITE.u - 10) / FW * 100) + '%;top:' + ((SITE.v + 106) / FH * 100) + '%;display:none;">피부 고정 유지 <b id="v2-holdpct">0%</b><span class="hbar"><i id="v2-holdbar"></i></span></div>';
     } else if (id === 'puncture') {
       h += insetCardHTML();
       h += padHTML();
@@ -853,12 +912,33 @@
       h += '<div class="v2-fixedtag" style="left:' + ((SITE.u + 16) / FW * 100) + '%;top:' + ((SITE.v + 98) / FH * 100) + '%;">피부 고정됨</div>';
       h += '<div class="v2-card v2-stepcard" id="v2-punchcard" style="left:1.2%;top:33%;width:22%;"><div class="t">천자 각도</div><div class="v" id="v2-pc-ang">45°</div><div class="bar"><span class="good" style="left:18.2%;width:27.3%;"></span><i id="v2-pc-needle" style="left:73%"></i></div><div class="note" id="v2-pc-note">목표 15~30° · 깊이 0%</div></div>';
     } else if (id === 'thread') {
+      /* v2.6.5 — 상단 CTA 버튼 제거: 무대에서 직접 3동작(버클 풀기 → 허브 오른쪽 전진 → 탐침 왼쪽 빼기) */
+      var th = S.thread;
       h += steps2HTML([
-        { t: '① 지혈대 풀기', ok: S.thread.released },
-        { t: '② 허브 고정 · 카테터 전진', ok: S.thread.threaded },
-        { t: '③ 바늘 빼기 · 손상성 폐기', ok: S.thread.needleOut }
+        { t: '① 지혈대 풀기', ok: th.released, now: !th.released },
+        { t: '② 허브 고정 · 카테터 전진', ok: th.threaded, now: th.released && !th.threaded },
+        { t: '③ 바늘 빼기 · 손상성 폐기', ok: th.needleOut, now: th.threaded && !th.needleOut }
       ], 'top-right');
       h += insetCardHTML();
+      if (!th.released) {
+        var tqx = WRIST_X + S.tour.cm * CM_PX;
+        if (th.lockT <= 0) {
+          h += '<button type="button" class="v2-guide v2-buckle" style="left:' + (tqx / FW * 100).toFixed(2) + '%;top:' + (196 / FH * 100).toFixed(2) + '%;" aria-label="지혈대 버클을 눌러 풀기"><span class="g-ring"></span><span class="g-lb"><b>지혈대 버클</b><em>눌러서 풀기</em></span></button>';
+          h += '<div class="v2-hint">흰색 버클을 누르거나 바깥으로 당겨 지혈대를 푸세요</div>';
+        }
+      } else if (th.sub === 't1') {
+        if (th.lockT <= 0) {
+          var hpt = cathPoint(475, 100);
+          h += '<button type="button" class="v2-guide v2-hubguide" style="left:' + (hpt.x / FW * 100).toFixed(2) + '%;top:' + (hpt.y / FH * 100).toFixed(2) + '%;" aria-label="파란 카테터 허브를 오른쪽으로 밀기"><span class="g-ring wide"></span><span class="g-lb"><b>파란 허브</b><em>잡고 오른쪽으로 밀기 →</em></span></button>';
+          h += '<div class="v2-card v2-thcard" id="v2-thcard"><div class="t">카테터 전진</div><div class="v"><span id="v2-th-pct">' + Math.round((th.adv || 0) * 100) + '</span><small>%</small></div><div class="bar"><i id="v2-th-bar" style="width:' + Math.round((th.adv || 0) * 100) + '%"></i></div><div class="note">허브를 잡고 → 정맥 방향으로</div></div>';
+        }
+      } else if (th.sub === 't2') {
+        if (th.lockT <= 0) {
+          var cpt = styletCapPoint();
+          h += '<button type="button" class="v2-guide v2-styletguide" style="left:' + (cpt.x / FW * 100).toFixed(2) + '%;top:' + (cpt.y / FH * 100).toFixed(2) + '%;" aria-label="탐침 마개를 왼쪽으로 빼기"><span class="g-ring"></span><span class="g-lb"><b>탐침(스타일렛) 마개</b><em>잡고 왼쪽으로 빼기 ←</em></span></button>';
+          h += '<div class="v2-card v2-thcard" id="v2-thcard"><div class="t">탐침 빼기</div><div class="v"><span id="v2-th-pct">' + Math.round((th.pull || 0) * 100) + '</span><small>%</small></div><div class="bar"><i id="v2-th-bar" style="width:' + Math.round((th.pull || 0) * 100) + '%"></i></div><div class="note">마개를 잡고 ← 왼쪽으로</div></div>';
+        }
+      }
     } else if (id === 'secure') {
       var sc = S.secure;
       h += steps2HTML([
@@ -875,10 +955,10 @@
       var r = S.rate;
       h += '<div class="v2-card v2-ratecard" id="v2-ratecard"><div class="t">💧 점적속도</div><div class="v"><span id="v2-gtt">' + Math.round(r.gtt) + '</span><small>gtt/min</small></div>' +
         '<div class="bar"><span class="good" style="left:33.3%;width:3.4%;"></span><i id="v2-gtt-needle" style="left:' + clamp(r.gtt / 60 * 100, 0, 100) + '%;"></i></div>' +
-        '<div class="note">처방: (500 mL × 20 gtt/mL) ÷ (8시간 × 60분) = 20.8 → <b>21 gtt/min</b> (20~22)</div></div>';
+        '<div class="note" id="v2-rate-note">처방: (500 mL × 20 gtt/mL) ÷ (8시간 × 60분) = 20.8 → <b>21 gtt/min</b> (20~22)</div></div>';
       h += bagLabelHTML('label-infuse');
-      h += steps2HTML([{ t: '처방 속도 21 gtt/min로 조절', ok: r.done }, { t: '부종·침윤 없음 확인', ok: r.siteChecked }], 'top');
-      if (r.done && !r.siteChecked) h += hotHTML(708, 492, 74, '주입 부위 확인', 'data-act="v2-sitecheck"', 'hit');
+      h += steps2HTML([{ t: '처방 속도 21 gtt/min로 조절', ok: r.done }, { t: '발적·부종·통증 없음 확인', ok: r.siteChecked }], 'top');
+      if (r.done && !r.siteChecked) h += hotHTML(708, 492, 74, '발적·부종·통증 확인', 'data-act="v2-sitecheck"', 'hit');
     } else if (id === 'record') {
       var w = S.waste;
       var n = (w.sorted.needle ? 1 : 0) + (w.sorted.swab ? 1 : 0) + (w.sorted.gloves ? 1 : 0);
@@ -937,6 +1017,11 @@
   function paintCta() {
     if (!M) return;
     var i = curStepIdx(), id = STEPS[i].id, h = '';
+    if (S.complete) {
+      /* v2.6.5 — 카운트다운 중에는 [바로 다음 →] 스킵 버튼만 */
+      h = '<button type="button" class="v2-cta sub" data-act="v2-count-skip">바로 다음 →</button>';
+      M.refs.cta.innerHTML = h; return;
+    }
     if (id === 'prep') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
       var ready = S.prep.sel.length >= okN;
@@ -945,12 +1030,11 @@
       var v = S.verify; var ok = v.matched.name && v.matched.reg && v.matched.birth && v.explained;
       h = '<button type="button" class="v2-cta" data-act="v2-verify-done"' + (ok ? '' : ' disabled') + '>확인 완료 →</button>';
     } else if (id === 'thread') {
-      var t = S.thread;
-      if (t.sub === 't0') h = '<button type="button" class="v2-cta" data-act="v2-th-readv">카테터 전진</button><button type="button" class="v2-cta alt" data-act="v2-th-release">지혈대 풀기</button>';
-      else if (t.sub === 't1') h = '<button type="button" class="v2-cta" data-act="v2-th-thread">허브 고정 · 카테터 전진 →</button>';
-      else if (t.sub === 't2') h = '<button type="button" class="v2-cta" data-act="v2-th-needle">바늘 빼기 · 손상성 폐기 →</button>';
+      /* v2.6.5 — 8/11은 상단 CTA 버튼 없이 무대에서 직접 3동작 */
+      h = '';
     } else if (id === 'rate') {
-      if (!S.rate.done) h = '<button type="button" class="v2-cta" data-act="v2-rate-apply">속도 적용</button>';
+      /* v2.6.5 — 점적 속도는 목표 범위에서 2.5초 안정화 유지 후 자동 완료(적용 버튼 없음) */
+      h = '';
     } else if (id === 'record') {
       if (S.waste.done && !S.hyg2.done) h = '<button type="button" class="v2-cta" data-act="v2-final-hyg">마무리 손위생</button>';
       else if (S.waste.done && S.hyg2.done && !S.record.open && !S.done) h = '<button type="button" class="v2-cta" data-act="v2-open-record">간호기록지 작성 →</button>';
@@ -963,18 +1047,21 @@
      ═══════════════════════════════════════════════════════════════ */
   /* ── 수액 준비(2단계): 수액백 일러스트 + 라벨/클램프/점적통 액면 오버레이 ── */
   /* v2.6.2 — prep_scene.webp(990×605) 실측 좌표: 라벨 [273,140,93,75] · 점적통 [305,383,36,66] · 롤러클램프 중심 (329.5,520) 14° */
-  var PREP_UI = { label: [273, 140, 93, 75], chamber: [305, 383, 36, 66], drop: [322.5, 387], clamp: { cx: 329.5, cy: 520, w: 34, h: 104, angle: 14 } };
+  /* v2.6.5 — 클램프 정렬 보정: 수액 줄(회색 곡선)이 위→아래로 오른쪽('\\')으로 휘므로 SVG 회전각은 음수(-)여야 한다
+     실측 최적값 — 2/11: 중심(326.1,497) · -7.5° · 28×84 / 10/11: 중심(277.5,483) · -7.0° · 28×84 */
+  var PREP_UI = { label: [273, 140, 93, 75], chamber: [305, 383, 36, 66], drop: [322.5, 387], clamp: { cx: 326.1, cy: 497.0, w: 28, h: 84, angle: -7.5 } };
   /* v2.6.2 — 수액 줄 중심선을 일러스트 실제 픽셀에 맞춰 재보정:
      (322,452) 점적통 하단 → (322,480) → (329,520) → (343,560) → (374,600) → 화면 아래로 빠짐 →
      (613,604) 재진입 → (660,586.5) → (700,572.5) → (760,556.5) → (820,549.5) → (850,549.5) → (900,556.5) → (950,571) → (990,587) */
   var PRIME_PATH = 'M 322 452 L 322.5 480 C 323 492 323.8 498 325.5 505 C 327.8 514 330.8 527 335 540 C 338.5 552 347 566 355 578 C 361.5 587 371 597 383.5 610 C 430 636 540 644 590 616 C 598 610 605 605 614 602 C 634 595 650 590 670 582.5 C 700 572 730 563.5 760 556.5 C 790 552 820 549.5 850 549.5 C 880 552 920 561 950 571 C 966 576 980 582.5 990 587';
+  function clampKnobKf(gtt) { return 0.10 + (1 - clamp(gtt / 60, 0, 1)) * 0.74; }
   function clampSprite(cx, cy, w, h, gtt, angle) {
-    var kf = 0.24 + (1 - clamp(gtt / 60, 0, 1)) * 0.22;
-    var kh = h * 0.16;
+    var kf = clampKnobKf(gtt);
+    var kh = h * 0.14;
     var ky = -h / 2 + kf * h - kh / 2;
     return '<g transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + (angle || 0) + ')">' +
       img('clamp_vec.webp', -w / 2, -h / 2, w, h) +
-      '<rect id="v2-knob" x="' + (-w * 0.30).toFixed(1) + '" y="' + ky.toFixed(1) + '" width="' + (w * 0.60).toFixed(1) + '" height="' + kh.toFixed(1) + '" rx="' + (kh * 0.35).toFixed(1) + '" fill="#4a9be0" stroke="#1d4f80" stroke-width="2.2"/>' +
+      '<rect id="v2-knob" x="' + (-w * 0.34).toFixed(1) + '" y="' + ky.toFixed(1) + '" width="' + (w * 0.68).toFixed(1) + '" height="' + kh.toFixed(1) + '" rx="' + (kh * 0.42).toFixed(1) + '" fill="#4a9be0" stroke="#1d4f80" stroke-width="2" data-kf="' + kf.toFixed(3) + '"/>' +
       '<path d="M ' + (-w * 0.18).toFixed(1) + ' ' + (-h / 2 + kf * h).toFixed(1) + ' h ' + (w * 0.36).toFixed(1) + '" stroke="#cfe7fb" stroke-width="2" stroke-linecap="round"/></g>';
   }
   function prepareScene() {
@@ -994,7 +1081,7 @@
   }
   /* ── 점적속도(10단계): 수액 세트 + 연결된 팔 일러스트 ── */
   /* v2.6.2 — infuse_scene.webp 실측: 라벨 [221,177,80,72] · 점적통 [263,372,24,66] · 클램프 중심 (286,500) 13.5° */
-  var INF_UI = { label: [221, 177, 80, 72], chamber: [263, 372, 24, 66], drop: [275.5, 380], clamp: { cx: 286, cy: 500, w: 36, h: 104, angle: 13.5 } };
+  var INF_UI = { label: [221, 177, 80, 72], chamber: [263, 372, 24, 66], drop: [275.5, 380], clamp: { cx: 277.5, cy: 483.0, w: 28, h: 84, angle: -7.0 } };
   function infuseScene() {
     var r = S.rate, iu = INF_UI;
     var h = '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + img('infuse_scene.webp', 0, 0, 990, 605);
@@ -1003,7 +1090,7 @@
     h += '<rect x="' + iu.chamber[0] + '" y="' + (iu.chamber[1] + iu.chamber[3] - lh).toFixed(1) + '" width="' + iu.chamber[2] + '" height="' + lh.toFixed(1) + '" rx="5" fill="rgba(126,192,240,.78)"/>';
     h += '<circle id="v2-drop" cx="' + iu.drop[0] + '" cy="' + iu.drop[1] + '" r="4.6" fill="#6fb6ee" stroke="#22598f" stroke-width="1.4" opacity="0"/>';
     h += clampSprite(iu.clamp.cx, iu.clamp.cy, iu.clamp.w, iu.clamp.h, S.rate.gtt, iu.clamp.angle);
-    h += '<text x="320" y="478" font-size="12.5" font-weight="800" fill="#22598f">클램프</text>';
+    h += '<text x="314" y="462" font-size="12.5" font-weight="800" fill="#22598f">클램프</text>';
     return h;
   }
   /* ── 폐기물 분리(11단계): 폐기물함 일러스트 ── */
@@ -1026,8 +1113,9 @@
   function catheterInner(shift, o) {
     o = o || {};
     var W = 310, Hs = W * 205 / 900, sc = W / 900;
-    var x = shift - 0.9978 * W, y = -0.439 * Hs;
-    var h = '';
+    var off = o.off || [0, 0];
+    var x = shift - 0.9978 * W + off[0], y = -0.439 * Hs + off[1];
+    var h = '<g clip-path="url(#v2CathClip)">';   /* v2.6.5 — 클립 경계는 천자 부위(SITE)에 고정, 내용만 정맥 방향으로 전진 */
     if (o.noStylet) {
       /* v2.6.3 — 바늘(스타일렛) 분리 후: 뒷마개·플래시 챔버(px 0~297)를 잘라내고 허브(플랜지·날개·포트)와 카테터 몸통만 남긴다.
          카테터 튜브(px 598~790) 안의 금속 바늘도 맑은 튜브로 덮어 제거하고, 허브 뒤쪽(왼쪽)에 루어락 포트 입구를 그린다. */
@@ -1042,16 +1130,23 @@
       h += '<ellipse cx="' + pcx.toFixed(1) + '" cy="' + pcy.toFixed(1) + '" rx="8.3" ry="11.2" fill="#173b56" stroke="' + OUT + '" stroke-width="2"/>';
       h += '<ellipse cx="' + (pcx + 0.5).toFixed(1) + '" cy="' + pcy.toFixed(1) + '" rx="5.4" ry="7.4" fill="#2b6ea3" opacity=".9"/>';
       h += '<ellipse cx="' + (pcx + 1.0).toFixed(1) + '" cy="' + pcy.toFixed(1) + '" rx="2.8" ry="4.2" fill="#12293d"/>';
+      /* v2.6.5 — 스타일렛(뒷마개·플래시 챔버)을 왼쪽으로 빼는 중: 캡 부분만 잘라 왼쪽으로 이동·마무리 페이드 */
+      if (o.pull != null && o.pull < 1) {
+        var pullLx = clamp(o.pull, 0, 1) * THREAD_PULL_SCENE;
+        var fade = o.pull > 0.84 ? Math.max(0, (1 - o.pull) / 0.16) : 1;
+        var sx = x - pullLx;
+        var styClipX = sx - 4, styClipW = 300 * sc + 8;
+        h += '<defs><clipPath id="v2CathStyletClip"><rect x="' + styClipX.toFixed(1) + '" y="-190" width="' + styClipW.toFixed(1) + '" height="380"/></clipPath></defs>';
+        h += '<g opacity="' + fade.toFixed(3) + '"><g clip-path="url(#v2CathStyletClip)">' + img('cath_vec.webp', sx, y, W, Hs) + '</g></g>';
+      }
     } else {
-      h += '<g clip-path="url(#v2CathClip)">' + img('cath_vec.webp', x, y, W, Hs);
+      h += img('cath_vec.webp', x, y, W, Hs);
+      if (o.flash) {
+        h += '<rect x="' + (x + 0.545 * W).toFixed(1) + '" y="' + (y + 0.30 * Hs).toFixed(1) + '" width="' + (0.062 * W).toFixed(1) + '" height="' + (0.28 * Hs).toFixed(1) + '" rx="3" fill="rgba(214,54,60,.88)"/>';
+        h += '<rect x="' + (x + 0.30 * W).toFixed(1) + '" y="' + (y + 0.335 * Hs).toFixed(1) + '" width="' + (0.17 * W).toFixed(1) + '" height="' + (0.20 * Hs).toFixed(1) + '" rx="4" fill="rgba(214,54,60,.5)"/>';
+      }
     }
-    if (o.flash) {
-      h += '<g clip-path="url(#v2CathClip)">';
-      h += '<rect x="' + (x + 0.545 * W).toFixed(1) + '" y="' + (y + 0.30 * Hs).toFixed(1) + '" width="' + (0.062 * W).toFixed(1) + '" height="' + (0.28 * Hs).toFixed(1) + '" rx="3" fill="rgba(214,54,60,.88)"/>';
-      h += '<rect x="' + (x + 0.30 * W).toFixed(1) + '" y="' + (y + 0.335 * Hs).toFixed(1) + '" width="' + (0.17 * W).toFixed(1) + '" height="' + (0.20 * Hs).toFixed(1) + '" rx="4" fill="rgba(214,54,60,.5)"/>';
-      h += '</g>';
-    }
-    if (!o.noStylet) h += '</g>';
+    h += '</g>';
     return h;
   }
   function puncTipY(angle, depth) { return 54 + 0.8 * depth * Math.sin(angle * Math.PI / 180); }
@@ -1090,7 +1185,7 @@
       var lln = $('v2-chlvline'); if (lln) { lln.setAttribute('d', 'M ' + PREP_UI.chamber[0] + ' ' + (PREP_UI.chamber[1] + PREP_UI.chamber[3] - lyh).toFixed(1) + ' h ' + PREP_UI.chamber[2]); lln.setAttribute('opacity', p2.level > 0.01 ? '0.9' : '0'); }
       var pf = $('v2-primefill'); if (pf) { pf.setAttribute('stroke-dashoffset', (100 - clamp(p2.prime, 0, 1) * 100).toFixed(1)); pf.setAttribute('opacity', p2.prime > 0.01 ? '0.95' : '0'); }
       var kn2 = $('v2-knob');
-      if (kn2) { var kf2 = 0.24 + (1 - (p2.clampOpen ? 1 : 0)) * 0.22; var kh2 = PREP_UI.clamp.h * 0.16; kn2.setAttribute('y', (-PREP_UI.clamp.h / 2 + kf2 * PREP_UI.clamp.h - kh2 / 2).toFixed(1)); }
+      if (kn2) { var kf2 = clampKnobKf(p2.clampOpen ? 60 : 0); var kh2 = PREP_UI.clamp.h * 0.14; kn2.setAttribute('y', (-PREP_UI.clamp.h / 2 + kf2 * PREP_UI.clamp.h - kh2 / 2).toFixed(1)); kn2.setAttribute('data-kf', kf2.toFixed(3)); }
       var ll = $('v2-lvl'); if (ll) ll.textContent = Math.round(p2.level * 100) + '%';
       var pp = $('v2-primepct'); if (pp) pp.textContent = Math.round(p2.prime * 100) + '%';
       var pn = $('v2-prime-needle'); if (pn) pn.style.left = Math.round(clamp(p2.level, 0, 1) * 100) + '%';
@@ -1098,9 +1193,10 @@
     if (id === 'dis') {
       var cells = M.refs.svg.querySelectorAll('.v2-dcell');
       for (var k = 0; k < cells.length; k++) {
-        var on = !!S.dis.cells[k];
-        cells[k].setAttribute('fill', on ? '#3d8fd6' : 'rgba(255,255,255,.75)');
-        cells[k].setAttribute('stroke', on ? '#22598f' : '#7fb4e8');
+        var cnt = S.dis.cells[k] || 0;
+        /* v2.6.5 — 칸당 2회 문지름: 0 미소독(흰색) → 1회 옅은 파랑 → 2회 진한 파랑 */
+        cells[k].setAttribute('fill', cnt >= 2 ? '#3d8fd6' : cnt === 1 ? '#9cc8f0' : 'rgba(255,255,255,.75)');
+        cells[k].setAttribute('stroke', cnt >= 2 ? '#22598f' : cnt === 1 ? '#4b93cf' : '#7fb4e8');
       }
       var sw = $('v2-swabcur');
       if (sw) {
@@ -1110,10 +1206,10 @@
       }
       var dc = $('v2-discard');
       if (dc) {
-        var v = dc.querySelector('.v'); if (v) v.innerHTML = (S.dis.phase === 'dry' ? Math.ceil(S.dis.dryT * 10) / 10 : Math.round(S.dis.cov * 100)) + '<small>' + (S.dis.phase === 'dry' ? '초 건조' : '%') + '</small>';
-        var bi = dc.querySelector('.bar i'); if (bi) bi.style.width = (S.dis.phase === 'dry' ? (S.dis.dryT / 1.5 * 100) : S.dis.cov * 100) + '%';
+        var v = dc.querySelector('.v'); if (v) v.innerHTML = (S.dis.phase === 'dry' ? Math.max(0, Math.ceil(S.dis.dryT)) : Math.round(S.dis.cov * 100)) + '<small>' + (S.dis.phase === 'dry' ? '초 건조' : '%') + '</small>';
+        var bi = dc.querySelector('.bar i'); if (bi) bi.style.width = (S.dis.phase === 'dry' ? (S.dis.dryT / COUNTDOWN_DUR * 100) : S.dis.cov * 100) + '%';
         dc.classList.toggle('dry', S.dis.phase === 'dry');
-        var dn = $('v2-disnote'); if (dn) dn.textContent = S.dis.phase === 'dry' ? '자연 건조 중… 문지르지 마세요' : '중심 → 바깥 원형 (32칸) · 자연 건조';
+        var dn = $('v2-disnote'); if (dn) dn.textContent = S.dis.phase === 'dry' ? '자연 건조 중… 문지르지 마세요' : '중심 → 바깥 원형 2회 (32칸) · 자연 건조';
       }
     }
     if (id === 'puncture') {
@@ -1170,13 +1266,27 @@
       var cg0 = cathGeom();
       var shiftT = cg0.shift;
       var ang = cg0.ang;
-      var tk = id + '|' + (id === 'thread' ? thr.sub + thr.threaded : 'sec' + sec.conn) + '|' + (cg0.noStylet ? 'noStylet' : 'stylet');
+      var offT = cathLocalOffset(cg0.adv || 0);
+      var advK = Math.round((cg0.adv || 0) * 200);
+      var pullK = id === 'thread' && thr.sub === 't2' ? Math.round((thr.pull || 0) * 100) : 0;
+      var tk = id + '|' + (id === 'thread' ? thr.sub + (thr.threaded ? 'T' : '') + pullK : 'sec' + sec.conn) + '|' + (cg0.noStylet ? 'ns' : 'st') + '|' + advK;
       var cg2 = $('v2-cathg');
       if (cg2 && cg2.getAttribute('data-key') !== tk) {
         cg2.setAttribute('data-key', tk);
         cg2.setAttribute('transform', 'translate(' + SITE.u + ' ' + SITE.v + ') rotate(' + ang + ')');
-        cg2.innerHTML = catheterInner(shiftT, { flash: needle, noStylet: cg0.noStylet });
+        cg2.innerHTML = catheterInner(shiftT, { flash: needle, noStylet: cg0.noStylet, pull: cg0.pull, off: offT });
       }
+      if (id === 'thread') {
+        /* v2.6.5 — 8/11 진행률 카드 + 탐침 가이드 위치 실시간 추적 */
+        var prog = thr.sub === 't1' ? (thr.adv || 0) : (thr.sub === 't2' ? (thr.pull || 0) : 0);
+        var tpct = $('v2-th-pct'); if (tpct) tpct.textContent = String(Math.round(prog * 100));
+        var tbar = $('v2-th-bar'); if (tbar) tbar.style.width = Math.round(prog * 100) + '%';
+        var hgEl = document.querySelector('.v2-hubguide');
+        if (hgEl) { var hp0 = cathPoint(475, 100); hgEl.style.left = (hp0.x / FW * 100).toFixed(2) + '%'; hgEl.style.top = (hp0.y / FH * 100).toFixed(2) + '%'; }
+        var sgEl = document.querySelector('.v2-styletguide');
+        if (sgEl) { var cp0 = styletCapPoint(); sgEl.style.left = (cp0.x / FW * 100).toFixed(2) + '%'; sgEl.style.top = (cp0.y / FH * 100).toFixed(2) + '%'; }
+      }
+      if (id === 'skinfix' || id === 'skinfix2') { /* noop */ }
       if (id === 'secure') {
         /* v2.6.3 — 투명 필름 드레싱을 밀착률에 따라 실시간 갱신(들뜸→기포·주름 소멸→광택 밀착) */
         var dg = $('v2-dressingg');
@@ -1208,7 +1318,23 @@
       var ge = $('v2-gtt'); if (ge) ge.textContent = String(Math.round(r.gtt));
       var gn = $('v2-gtt-needle'); if (gn) gn.style.left = clamp(r.gtt / 60 * 100, 0, 100) + '%';
       var kn = $('v2-knob');
-      if (kn) { var kf3 = 0.24 + (1 - clamp(r.gtt / 60, 0, 1)) * 0.22; var kh3 = INF_UI.clamp.h * 0.16; kn.setAttribute('y', (-INF_UI.clamp.h / 2 + kf3 * INF_UI.clamp.h - kh3 / 2).toFixed(1)); }
+      if (kn) { var kf3 = clampKnobKf(r.gtt); var kh3 = INF_UI.clamp.h * 0.14; kn.setAttribute('y', (-INF_UI.clamp.h / 2 + kf3 * INF_UI.clamp.h - kh3 / 2).toFixed(1)); kn.setAttribute('data-kf', kf3.toFixed(3)); }
+      var rn = $('v2-rate-note');
+      if (rn) {
+        if (!r.done && r.gtt >= 20 && r.gtt <= 22) rn.innerHTML = '점적 안정화 유지 중… <b>' + Math.max(0, RATE_HOLD - r.holdT).toFixed(1) + '초</b> / ' + RATE_HOLD + '초 (그대로 두세요)';
+        else if (!r.done) rn.innerHTML = '처방: (500 mL × 20 gtt/mL) ÷ (8시간 × 60분) = 20.8 → <b>21 gtt/min</b> (20~22)';
+        else if (!r.siteChecked) rn.innerHTML = '처방 속도 21 gtt/min 안정화 확인 ✓ — 주입 부위를 확인하세요';
+      }
+    }
+    if (id === 'skinfix') {
+      /* v2.6.5 — 피부 고정 유지 게이지 */
+      var ht = $('v2-holdtag');
+      if (ht) {
+        var showH = !!S.drag && S.drag.mode === 'finger' && !S.punc.fixed;
+        ht.style.display = showH ? 'inline-flex' : 'none';
+        var hpct = $('v2-holdpct'); if (hpct) hpct.textContent = Math.round(Math.min(1, (S.skf.hold || 0) / SKINFIX_HOLD) * 100) + '%';
+        var hbar = $('v2-holdbar'); if (hbar) hbar.style.width = Math.round(Math.min(1, (S.skf.hold || 0) / SKINFIX_HOLD) * 100) + '%';
+      }
     }
     if (id === 'record') {
       var cr = $('v2-countchip'); /* 없음 */
@@ -1223,19 +1349,41 @@
     if (el !== M.lastClock) { M.lastClock = el; if (M.refs.elapsed) M.refs.elapsed.textContent = mmss(Math.min(el, 999)); }
     tickHyg(dt);
     var id = STEPS[curStepIdx()].id;
-    if (id === 'prepare') tickPrepare(dt);
-    if (id === 'dis') tickDis(dt);
-    if (id === 'rate') tickRate(dt);
+    if (S.complete) {
+      /* v2.6.5 — 단계 완료 3초 카운트다운 */
+      var c = S.complete; c.t -= dt;
+      if (id === 'dis') S.dis.dryT = Math.max(0, c.t);
+      if (c.t <= 0) finishCountdown(); else updateCountdownUI();
+    } else {
+      if (id === 'prepare') tickPrepare(dt);
+      if (id === 'dis') tickDis(dt);
+      if (id === 'rate') tickRate(dt);
+      if (id === 'skinfix') tickSkinfix(dt);
+      tickSubLocks(dt);
+    }
     updateLive();
     M.raf = requestAnimationFrame(loop);
+  }
+  function tickSubLocks(dt) {
+    var changed = false;
+    if (S.prep2 && S.prep2.lockT > 0) { S.prep2.lockT = Math.max(0, S.prep2.lockT - dt); if (S.prep2.lockT === 0) changed = true; }
+    if (S.thread && S.thread.lockT > 0) { S.thread.lockT = Math.max(0, S.thread.lockT - dt); if (S.thread.lockT === 0) changed = true; }
+    if (changed) { paintOverlay(); paintInst(); }
+  }
+  function tickSkinfix(dt) {
+    if (!S.drag || S.drag.mode !== 'finger' || S.punc.fixed) return;
+    var tf = fingerTip();
+    var near = Math.hypot(tf.x - FINGER_TARGET[0], tf.y - FINGER_TARGET[1]) < 44;
+    if (near) S.skf.hold = Math.min(SKINFIX_HOLD, (S.skf.hold || 0) + dt);
+    else S.skf.hold = 0;
   }
 
   /* ── 단계 타이머 ── */
   function tickPrepare(dt) {
     var p = S.prep2;
-    if (p.sub !== 'prime') return;
+    if (p.sub !== 'prime' || p.lockT > 0) return;
     if (p.filling) {
-      p.level = clamp(p.level + dt * 0.42, 0, 1);
+      p.level = clamp(p.level + dt * 0.26, 0, 1);   /* v2.6.5 — 0.42 → 0.26/s (천천히 차오름) */
       if (p.level > 0.64) {
         addErr('skill', '점적통이 너무 많이 찼어요 — 1/3~1/2만 채우세요', 'p2-over');
         p.level = 0.5; p.filling = false;
@@ -1243,23 +1391,17 @@
       paintInst();
     }
     if (p.priming) {
-      p.prime = clamp(p.prime + dt / 2.2, 0, 1);
+      p.prime = clamp(p.prime + dt / 4.5, 0, 1);     /* v2.6.5 — 2.2s → 4.5s 프라이밍 */
       if (p.prime >= 1) { p.priming = false; p.clampOpen = false; p.closed = true; p.sub = 'done'; toast('프라이밍 완료 — 클램프를 잠갔어요', 'ok'); completeStep('수액 준비 완료'); }
     }
   }
-  function tickDis(dt) {
-    var d = S.dis;
-    if (d.phase === 'dry') {
-      d.dryT -= dt;
-      if (d.dryT <= 0) { d.done = true; d.phase = 'done'; toast('자연 건조 완료', 'ok'); completeStep('피부 소독·건조 완료'); }
-    }
-  }
+  function tickDis(dt) { /* v2.6.5 — 자연 건조 3초 카운트다운은 S.complete가 담당 */ }
   function tickRate(dt) {
     var r = S.rate;
     if (!r.done) {
       if (r.gtt >= 20 && r.gtt <= 22) {
         r.holdT += dt;
-        if (r.holdT >= 1.6) { r.done = true; r.holdT = 0; toast('처방 속도 21 gtt/min 적용 ✓', 'ok'); paintOverlay(); paintCta(); paintInst(); }
+        if (r.holdT >= RATE_HOLD) { r.done = true; r.holdT = 0; toast('처방 속도 21 gtt/min 안정화 확인 ✓', 'ok'); paintOverlay(); paintCta(); paintInst(); }
       } else r.holdT = 0;
     } else if (!r.siteChecked) {
       /* 방울 낙하 */
@@ -1479,13 +1621,13 @@
      단계 전환 · 완료 · 결과
      ═══════════════════════════════════════════════════════════════ */
   function enterStep(i) {
-    S.phase = i === 0 ? 'prep' : 'run'; S.stepIdx = i; S.armed = null; S.drag = null; S.emrOpen = false;
+    S.phase = i === 0 ? 'prep' : 'run'; S.stepIdx = i; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null;
     var id = STEPS[i].id;
-    if (id === 'prepare') { S.prep2.sub = S.prep2.label ? (S.prep2.spiked ? (S.prep2.prime >= 1 ? 'done' : 'prime') : 'spike') : 'label'; S.prep2.filling = false; S.prep2.priming = false; }
-    if (id === 'dis') { S.dis = { cov: 0, phase: 'scrub', cells: {}, dryT: 0, done: false, cur: null }; }
-    if (id === 'skinfix') { S.punc.fixed = false; S.punc.dragMode = null; }
+    if (id === 'prepare') { S.prep2.sub = S.prep2.label ? (S.prep2.spiked ? (S.prep2.prime >= 1 ? 'done' : 'prime') : 'spike') : (S.prep2.checked ? 'label' : 'check'); S.prep2.filling = false; S.prep2.priming = false; S.prep2.lockT = 0; }
+    if (id === 'dis') { S.dis = { cov: 0, phase: 'scrub', cells: {}, cellT: {}, dryT: 0, done: false, cur: null }; }
+    if (id === 'skinfix') { S.punc.fixed = false; S.punc.dragMode = null; S.skf = { hold: 0 }; }
     if (id === 'puncture') { S.punc.angle = 45; S.punc.depth = 0; S.punc.sub = 'insert'; S.punc.flash = false; S.punc.done = false; }
-    if (id === 'thread') { S.thread = { sub: 't0', released: false, threaded: false, needleOut: false }; }
+    if (id === 'thread') { S.thread = { sub: 't0', released: false, threaded: false, needleOut: false, adv: 0, pull: 0, lockT: 0 }; }
     if (id === 'secure') { S.secure.conn = false; S.secure.dressing = false; S.secure.smooth = 0; S.secure.label = false; }
     if (id === 'rate') { S.rate.gtt = 0; S.rate.holdT = 0; S.rate.done = false; S.rate.siteChecked = false; S.rate.dropAcc = 0; if (!S.prep2.level) S.prep2.level = 0.45; }
     if (id === 'record') {
@@ -1498,11 +1640,23 @@
     paintAll();
   }
   function completeStep(msg) {
+    if (!S || S.done || S.complete) return;
     var i = curStepIdx();
     if (msg) toast(msg + ' ✓', 'ok');
+    S.drag = null;
     if (i >= 10) { openRecord(); return; }
-    enterStep(i + 1);
+    /* v2.6.5 — 바로 튕기지 않고 3초 카운트다운(3→2→1) 후 자동 전환 */
+    S.complete = { t: COUNTDOWN_DUR, dur: COUNTDOWN_DUR, next: i + 1, msg: msg || (STEPS[i].tag + ' 완료') };
+    paintInst(); paintCta(); paintOverlay();
   }
+  function finishCountdown() {
+    if (!M || !S || !S.complete) return;
+    var c = S.complete; S.complete = null;
+    var curId = STEPS[curStepIdx()].id;
+    if (curId === 'dis') { S.dis.done = true; S.dis.phase = 'done'; S.dis.cur = null; S.dis.dryT = 0; }
+    enterStep(c.next);
+  }
+  function skipCountdown() { if (S && S.complete) finishCountdown(); }
   function openRecord() { if (S.record.open || S.done) return; S.record.open = true; syncModals(); paintCta(); }
   function finish() {
     if (S.done) return;
@@ -1619,6 +1773,11 @@
       return;
     }
     if (t.closest && t.closest('#v2-fx')) return;
+    if (S.complete && t.closest && t.closest('#v2-frame')) {
+      /* v2.6.5 — 카운트다운 중 무대 터치: 진행 차단 + (5/11) 자연 건조 대기 안내 */
+      if (STEPS[curStepIdx()].id === 'dis') toast('아직 자연 건조 중이에요 — ' + Math.max(1, Math.ceil(S.complete.t)) + '초만 기다려 주세요', 'info');
+      return;
+    }
     if (t.closest && t.closest('[data-act]')) {
       /* v2.6.2 — touch-action:none 무대 안의 [data-act] 버튼(스파이크 타겟·핫스팟 등)은 터치 탭에서 click이 합성되지 않을 수 있어 pointerup에서 직접 처리한다 */
       var tapEl = t.closest('[data-act]');
@@ -1627,6 +1786,7 @@
     }
     var trIt = t.closest && t.closest('.v2-tray-item');
     if (trIt) {
+      if (S.complete) return;
       var key = trIt.getAttribute('data-tool');
       if (key === 'item' || !key) return;
       if (toolDone(key)) return;
@@ -1638,30 +1798,39 @@
     var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'prep' || id === 'verify') return;
     if (id === 'prepare') {
+      if (S.prep2.lockT > 0) return;
       if (S.prep2.sub === 'prime') {
-        if (uv.u > 0.28 && uv.u < 0.38 && uv.v > 0.58 && uv.v < 0.80) { S.prep2.filling = true; S.drag = { mode: 'pfill' }; return; }
-        if (uv.u > 0.29 && uv.u < 0.365 && uv.v > 0.735 && uv.v < 0.955) { toggleClamp(); return; }
+        if (uv.u > 0.28 && uv.u < 0.38 && uv.v > 0.60 && uv.v < 0.745) { S.prep2.filling = true; S.drag = { mode: 'pfill' }; return; }
+        if (uv.u > 0.295 && uv.u < 0.37 && uv.v > 0.745 && uv.v < 0.90) { toggleClamp(); return; }
       }
       if (S.armed === 'label' || S.armed === 'tubing') { dropAt(uv, S.armed); return; }
       return;
     }
     if (id === 'tour') {
-      if (S.armed === 'tourniquet' || !S.tour.placed || (S.tour.placed && Math.abs(uv.u * FW - (WRIST_X + S.tour.cm * CM_PX)) < 0.06 * FW)) {
+      /* v2.6.5 — 오른쪽 트레이에서 지혈대를 먼저 선택(armed==='tourniquet')해야만 무대 탭/드래그로 결찰된다 */
+      if (!S.tour.placed) {
+        if (S.armed !== 'tourniquet') { toast('먼저 오른쪽에서 지혈대를 선택하세요', 'info'); nudgeTray('tourniquet'); return; }
+        S.tour.dragging = true; S.tour.cm = clamp(Math.round(((uv.u * FW - WRIST_X) / CM_PX) * 2) / 2, 0, 30);
+        S.drag = { mode: 'tour' }; return;
+      }
+      if (Math.abs(uv.u * FW - (WRIST_X + S.tour.cm * CM_PX)) < 0.06 * FW) {
         S.tour.dragging = true; S.tour.cm = clamp(Math.round(((uv.u * FW - WRIST_X) / CM_PX) * 2) / 2, 0, 30);
         S.drag = { mode: 'tour' };
       }
       return;
     }
     if (id === 'dis') {
-      if (S.dis.phase === 'dry') { if (!S._once['dis-wipe']) { S._once['dis-wipe'] = true; addErr('skill', '건조 중에는 문지르거나 불지 마세요'); } return; }
+      if (S.dis.phase === 'dry' || S.dis.phase === 'done') { if (!S._once['dis-wipe']) { S._once['dis-wipe'] = true; addErr('skill', '건조 중에는 문지르거나 불지 마세요'); } return; }
       if (S.dis.phase !== 'scrub') return;
       /* v2.6.3 — 알코올 솜(swab) 미선택 상태에서 팔을 만지면 진행 0% · 안내 토스트 + 트레이 소독솜 강조 펄스만 */
-      if (S.armed !== 'swab') { toast('먼저 오른쪽에서 알코올 솜을 선택하세요', 'info'); nudgeSwabTray(); return; }
+      if (S.armed !== 'swab') { toast('먼저 오른쪽에서 알코올 솜을 선택하세요', 'info'); nudgeTray('swab'); return; }
       S.drag = { mode: 'scrub' }; scrubAt(uv); return;
     }
     if (id === 'skinfix') {
-      S.drag = { mode: 'finger', cur: [uv.u * FW, uv.v * FH - 24] }; updateLive(); return;
+      S.skf.hold = 0;
+      S.drag = { mode: 'finger', cur: [uv.u * FW, uv.v * FH - 24], hold: 0 }; updateLive(); return;
     }
+    if (id === 'thread') { threadPointerDown(e, t, uv); return; }
     if (id === 'puncture') {
       if (t.closest && t.closest('.v2-card')) return;
       S.drag = { mode: 'pad', x0: e.clientX, y0: e.clientY, a0: S.punc.angle, d0: S.punc.depth, told: false, tried: false };
@@ -1673,7 +1842,7 @@
       return;
     }
     if (id === 'rate') {
-      if (uv.u < 0.36 && uv.v > 0.70) { S.drag = { mode: 'clamp' }; updateRateFromUV(uv); }
+      if (uv.u > 0.22 && uv.u < 0.36 && uv.v > 0.68 && uv.v < 0.92) { S.drag = { mode: 'clamp' }; updateRateFromUV(uv); }
       return;
     }
     if (id === 'record') {
@@ -1699,11 +1868,38 @@
     if (d.mode === 'pfill') { return; }
     if (d.mode === 'scrub') { if (uv) scrubAt(uv); return; }
     if (d.mode === 'finger') { if (uv) { d.cur = [uv.u * FW, uv.v * FH - 24]; } return; }
+    if (d.mode === 'buckle') {
+      d.moved = Math.hypot(e.clientX - d.x0, e.clientY - d.y0);
+      if (d.moved > 16) releaseTourniquet();   /* 바깥으로 살짝 당기기/슬라이드 → 해제 */
+      return;
+    }
+    if (d.mode === 'early') {
+      if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 14) {
+        S.drag = null;
+        addErr('order', '지혈대를 먼저 풀지 않으면 혈종이 생겨요 — 지혈대를 먼저 푸세요', 'th-order');
+      }
+      return;
+    }
+    if (d.mode === 'hub') {
+      if (S.thread.sub !== 't1' || S.thread.lockT > 0) return;
+      var advN = clamp((d.a0 || 0) + (e.clientX - d.x0) / THREAD_ADV_DRAG, 0, 1);
+      if (advN !== S.thread.adv) { S.thread.adv = advN; updateLive(); }
+      if (advN >= 1) completeThread();
+      return;
+    }
+    if (d.mode === 'stylet') {
+      if (S.thread.sub !== 't2' || S.thread.lockT > 0) return;
+      var pullN = clamp((d.p0 || 0) + (d.x0 - e.clientX) / THREAD_PULL_DRAG, 0, 1);
+      if (pullN !== S.thread.pull) { S.thread.pull = pullN; updateLive(); }
+      if (pullN >= 1) completeStylet();
+      return;
+    }
     if (d.mode === 'pad') {
       var f = frameBox(); if (!f) return;
       var dy = d.y0 - e.clientY, dx = e.clientX - d.x0;
-      var a = clamp(d.a0 + dy * 55 / (0.35 * f.h), 5, 60);
-      var dd = d.d0 + dx * 150 / (0.30 * f.w);
+      /* v2.6.5 — 천자 각도/삽입을 더 세밀하게(같은 드래그 거리로 변화량 축소: 0.35→0.46 / 0.30→0.42) */
+      var a = clamp(d.a0 + dy * 55 / (0.46 * f.h), 5, 60);
+      var dd = d.d0 + dx * 150 / (0.42 * f.w);
       puncSet(a, dd, d);
       return;
     }
@@ -1712,8 +1908,9 @@
       var near = Math.hypot((uv.u - SITE.u / FW) * FW, (uv.v - SITE.v / FH) * FH) < 110;
       if (near) {
         var w = frameBox().w;
-        S.secure.smooth = clamp(S.secure.smooth + Math.abs(e.clientX - d.lastX) / (0.24 * w), 0, 1);
-        if (S.secure.smooth >= 1) { S.secure.smooth = 1; toast('투명 필름 드레싱 밀착 완료', 'ok'); S.drag = null; paintOverlay(); paintTray(); paintInst(); }
+        /* v2.6.5 — 드레싱 밀착을 2.3배 더 천천히(여러 번 쓸어야 기포가 하나씩 사라짐) */
+        S.secure.smooth = clamp(S.secure.smooth + Math.abs(e.clientX - d.lastX) / (0.55 * w), 0, 1);
+        if (S.secure.smooth >= 1) { S.secure.smooth = 1; toast('투명 필름 드레싱 밀착 완료 ✓', 'ok'); S.drag = null; paintOverlay(); paintTray(); paintInst(); }
       }
       d.lastX = e.clientX; return;
     }
@@ -1748,17 +1945,29 @@
     if (d.mode === 'pfill') { S.prep2.filling = false; return; }
     if (d.mode === 'tour') {
       S.tour.dragging = false;
-      if (uv && inFrame(uv, 0.03)) {
-        if (S.tour.cm >= 12 && S.tour.cm <= 15) { S.tour.placed = true; S.tour.vein = null; toast('지혈대 결찰 완료 (' + S.tour.cm.toFixed(1) + ' cm) — 정맥을 고르세요', 'ok'); paintScene(); paintOverlay(); paintInst(); }
-        else { S.tour.placed = false; addErr('tour', '지혈대는 손목 위 12~15 cm에 결찰하세요 (현재 ' + S.tour.cm.toFixed(1) + ' cm)', 'tour-cm'); paintScene(); paintOverlay(); paintInst(); }
-      } else S.tour.placed = false;
+      if (uv && inFrame(uv, 0.03)) placeTourFromUV(uv);
+      else S.tour.placed = false;
+      return;
+    }
+    if (d.mode === 'buckle') {
+      if (S.thread.sub === 't0' && S.thread.lockT <= 0 && (d.moved || 0) <= 16) releaseTourniquet();   /* 탭으로도 해제 */
+      return;
+    }
+    if (d.mode === 'hub') {
+      if (S.thread.sub === 't1' && (S.thread.adv || 0) > 0 && (S.thread.adv || 0) < 1) toast('허브를 잡고 오른쪽으로 끝까지(→) 밀어 주세요', 'info');
+      return;
+    }
+    if (d.mode === 'stylet') {
+      if (S.thread.sub === 't2' && (S.thread.pull || 0) > 0 && (S.thread.pull || 0) < 1) toast('탐침 마개를 왼쪽으로 끝까지(←) 빼 주세요', 'info');
       return;
     }
     if (d.mode === 'finger') {
       var cur = d.cur || fingerTip();
-      if (Math.hypot(cur[0] - FINGER_TARGET[0], cur[1] - FINGER_TARGET[1]) < 46) {
+      var nearF = Math.hypot(cur[0] - FINGER_TARGET[0], cur[1] - FINGER_TARGET[1]) < 46;
+      if (nearF && (S.skf.hold || 0) >= SKINFIX_HOLD - 0.03) {
         S.punc.fixed = true; updateLive(); completeStep('피부 고정 완료');
-      } else { toast('정맥 아래 지점으로 더 가까이 끌어 주세요', 'info'); updateLive(); }
+      } else if (nearF) { S.skf.hold = 0; toast('피부를 누른 채 ' + SKINFIX_HOLD + '초 유지해 주세요', 'info'); updateLive(); }
+      else { S.skf.hold = 0; toast('정맥 아래 지점으로 더 가까이 끌어 주세요', 'info'); updateLive(); }
       return;
     }
   }
@@ -1799,6 +2008,7 @@
     if (actEl) { handleAct(actEl.getAttribute('data-act'), actEl); return; }
     var trIt = e.target.closest && e.target.closest('.v2-tray-item');
     if (trIt) {
+      if (S.complete) return;
       var key = trIt.getAttribute('data-tool');
       if (key === 'item') {
         var idx = Number(trIt.getAttribute('data-i')); var it = S.items[idx]; if (!it) return;
@@ -1823,9 +2033,19 @@
     if (act === 'v2-home') { if (S.done && S.result) exitToHome(); else askExitConfirm(); return; }
     if (act === 'v2-exit-stay') { stayInSim(); return; }
     if (act === 'v2-exit-leave') { exitToHome(); return; }
+    if (act === 'v2-count-skip') { skipCountdown(); return; }
+    if (S.complete) return;   /* v2.6.5 — 카운트다운 중에는 스킵·홈·EMR 외의 조작 차단 */
+    if (act === 'v2-check-tap') {
+      /* v2.6.5 — 2/11 수액백 육안 점검(유통기한·혼탁/부유물) */
+      if (id !== 'prepare' || S.prep2.sub !== 'check' || S.prep2.lockT > 0) return;
+      S.prep2.checked = true; S.prep2.sub = 'label'; S.prep2.lockT = 0.8;
+      toast('육안 점검 완료 ✓ — 유통기한 정상 · 혼탁·부유물 없음', 'ok');
+      paintScene(); paintOverlay(); paintTray(); paintInst();
+      return;
+    }
     if (act === 'v2-spike-tap') {
-      if (id !== 'prepare' || S.prep2.sub !== 'spike') return;
-      S.prep2.spiked = true; S.prep2.sub = 'prime'; S.prep2.level = 0; S.armed = null;
+      if (id !== 'prepare' || S.prep2.sub !== 'spike' || S.prep2.lockT > 0) return;
+      S.prep2.spiked = true; S.prep2.sub = 'prime'; S.prep2.level = 0; S.prep2.lockT = SUB_LOCK; S.armed = null;
       toast('스파이크 연결 ✓ — 점적통을 눌러 1/3~1/2 채우세요', 'ok');
       paintScene(); paintOverlay(); paintTray(); paintInst();
       return;
@@ -1845,14 +2065,13 @@
     if (act === 'v2-prep-done') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
       if (S.prep.sel.length < okN) return;
-      enterStep(1); return;
+      completeStep('물품 준비 완료'); return;
     }
     if (act === 'v2-verify-done') {
       var v = S.verify;
       if (!(v.matched.name && v.matched.reg && v.matched.birth && v.explained)) return;
       if (S.hyg.count < 1) { addErr('hygiene', '환자 접촉 전 손위생을 먼저 수행하세요', 'verify-hyg'); return; }
       completeStep('손위생·환자 확인 완료');
-      if (curStepIdx() === 3) toast('지혈대를 손목 위 12~15 cm 위치로 끌어다 놓으세요', 'info');
       return;
     }
     if (act === 'v2-vein') {
@@ -1862,36 +2081,9 @@
       else { addErr('tour', vv.label + '은(는) 천자에 적절하지 않아요 — 요측피정맥을 고르세요', 'vein-' + vk); }
       return;
     }
-    if (act === 'v2-th-release') {
-      if (S.thread.sub !== 't0') return;
-      S.tour.released = true; S.thread.released = true; S.thread.sub = 't1';
-      toast('지혈대 해제 ✓ — 허브를 고정하고 카테터를 전진하세요', 'ok');
-      paintScene(); paintOverlay(); paintCta(); paintInst(); return;
-    }
-    if (act === 'v2-th-readv') {
-      if (S.thread.sub === 't0') { addErr('order', '지혈대를 먼저 풀어야 해요 — 순서 오류', 'th-order'); }
-      return;
-    }
-    if (act === 'v2-th-thread') {
-      if (S.thread.sub !== 't1') return;
-      S.thread.threaded = true; S.thread.sub = 't2';
-      toast('허브 고정 · 카테터 전진 완료 ✓', 'ok');
-      paintScene(); paintOverlay(); paintCta(); paintInst(); return;
-    }
-    if (act === 'v2-th-needle') {
-      if (S.thread.sub !== 't2') return;
-      S.thread.needleOut = true; S.thread.sub = 'done';
-      completeStep('지혈대 해제·카테터 전진·바늘 분리 완료'); return;
-    }
-    if (act === 'v2-rate-apply') {
-      var r = S.rate;
-      if (r.gtt >= 20 && r.gtt <= 22) { r.done = true; r.holdT = 0; toast('처방 속도 ' + Math.round(r.gtt) + ' gtt/min 적용 ✓', 'ok'); paintOverlay(); paintCta(); paintInst(); }
-      else { addErr('skill', '처방 점적속도는 21 gtt/min(20~22)입니다 — 클램프를 조절하세요', 'rate-wrong'); }
-      return;
-    }
     if (act === 'v2-sitecheck') {
       if (!S.rate.done) return;
-      S.rate.siteChecked = true; toast('부종·침윤 없음 확인 ✓', 'ok');
+      S.rate.siteChecked = true; toast('발적·부종·통증 없음 확인 ✓', 'ok');
       completeStep('점적속도 조절·부위 확인 완료'); return;
     }
     if (act === 'v2-final-hyg') { openHyg('final', 'gel'); return; }
@@ -1924,17 +2116,17 @@
 
   /* ── 단계별 핵심 상호작용 ── */
   function toggleClamp() {
-    var p = S.prep2; if (p.sub !== 'prime') return;
+    var p = S.prep2; if (p.sub !== 'prime' || p.lockT > 0) return;
     if (p.level < 0.28) { if (!S._once['p2-open']) { S._once['p2-open'] = true; addErr('skill', '점적통을 먼저 1/3~1/2 채운 뒤 클램프를 여세요'); } return; }
     if (p.level > 0.56) { p.level = 0.48; }
     p.clampOpen = true; p.priming = true;
     toast('클램프 열림 — 수액 줄 끝까지 공기를 빼고 있어요', 'ok');
     paintScene(); paintInst(); paintTray();
   }
-  function nudgeSwabTray() {
-    /* v2.6.3 — 소독솜 미선택 시 우측 트레이의 소독솜 버튼을 부드럽게 펄스 */
+  function nudgeTray(key) {
+    /* v2.6.3 — 도구 미선택 시 우측 트레이의 해당 버튼을 부드럽게 펄스 (v2.6.5 — 지혈대·소독솜 공용) */
     if (!M || !M.root) return;
-    var el = M.root.querySelector(".v2-tray-item[data-tool='swab']");
+    var el = M.root.querySelector(".v2-tray-item[data-tool='" + key + "']");
     if (!el) return;
     el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
     setTimeout(function () { if (el && el.classList) el.classList.remove('nudge'); }, 680);
@@ -1943,16 +2135,19 @@
     var d = S.dis; if (d.phase !== 'scrub') return;
     if (S.armed !== 'swab') return; /* v2.6.3 — 소독솜 미선택 시 어떤 경로로도 소독 칸이 칠해지지 않는다 */
     d.cur = uv;
-    var px = uv.u * FW, py = uv.v * FH;
+    var px = uv.u * FW, py = uv.v * FH, nowT = performance.now();
+    /* v2.6.5 — 브러시 반경 19→13, 칸당 2회 문지름(0.3초 간격)이어야 완전 소독: 한 번 쓱 그어지지 않는다 */
     for (var k = 0; k < 32; k++) {
-      if (d.cells[k]) continue;
+      if ((d.cells[k] || 0) >= 2) continue;
       var ang = (k % 16) / 16 * Math.PI * 2, ring = k < 16 ? 27 : 55;
       var cx = SITE.u + Math.cos(ang) * ring, cy = SITE.v + Math.sin(ang) * ring;
-      if (Math.hypot(px - cx, py - cy) < 19) d.cells[k] = true;
+      if (Math.hypot(px - cx, py - cy) < 13) {
+        if (nowT - (d.cellT[k] || 0) > 300) { d.cells[k] = Math.min(2, (d.cells[k] || 0) + 1); d.cellT[k] = nowT; }
+      }
     }
-    var n = 0; for (var k2 = 0; k2 < 32; k2++) if (d.cells[k2]) n++;
+    var n = 0; for (var k2 = 0; k2 < 32; k2++) if ((d.cells[k2] || 0) >= 2) n++;
     d.cov = n / 32;
-    if (d.cov >= 0.88) { d.phase = 'dry'; d.dryT = 1.5; d.cur = null; toast('소독 완료 — 자연 건조를 기다리세요', 'ok'); paintInst(); }
+    if (d.cov >= 0.88) { d.phase = 'dry'; d.dryT = COUNTDOWN_DUR; d.cur = null; completeStep('피부 소독 완료 — 자연 건조'); paintInst(); }
   }
   function puncSet(a, dd, d) {
     var p = S.punc; if (p.sub === 'advance' || p.sub === 'done') return;
@@ -1986,22 +2181,74 @@
   }
   function updateRateFromUV(uv) {
     var r = S.rate; if (r.done) return;
-    r.gtt = Math.round(clamp((0.915 - uv.v) / 0.17 * 60, 0, 60));
+    /* v2.6.5 — 새 클램프(28×84, 7°)의 세로 범위에 맞춘 위치 매핑 + 목표(20~22) 부근 마그넷 스냅 */
+    var c = INF_UI.clamp, rad = c.angle * Math.PI / 180;
+    var top = c.cy - (c.h / 2) * Math.cos(rad), bot = c.cy + (c.h / 2) * Math.cos(rad);
+    var frac = clamp((uv.v * FH - top) / (bot - top), 0, 1);
+    var g = (1 - frac) * 60;
+    if (g >= 18 && g <= 24) g = 21;
+    r.gtt = Math.round(g);
   }
   function placeTourFromUV(uv) {
     var cm = clamp(Math.round(((uv.u * FW - WRIST_X) / CM_PX) * 2) / 2, 0, 30);
-    S.tour.cm = cm;
-    if (cm >= 12 && cm <= 15) { S.tour.placed = true; S.tour.vein = null; toast('지혈대 결찰 완료 (' + cm.toFixed(1) + ' cm) — 정맥을 고르세요', 'ok'); paintScene(); paintOverlay(); paintInst(); }
+    S.tour.cm = cm; S.tour.dragging = false;
+    if (cm >= 12 && cm <= 15) { S.tour.placed = true; S.tour.vein = null; S.armed = null; toast('지혈대 결찰 완료 (' + cm.toFixed(1) + ' cm) — 정맥을 고르세요', 'ok'); paintScene(); paintOverlay(); paintTray(); paintInst(); }
     else { S.tour.placed = false; addErr('tour', '지혈대는 손목 위 12~15 cm에 결찰하세요 (현재 ' + cm.toFixed(1) + ' cm)', 'tour-cm'); paintScene(); paintOverlay(); paintInst(); }
+  }
+  /* ── v2.6.5 — 8/11 직접 실습 3동작(버클 풀기 → 허브 오른쪽 전진 → 탐침 왼쪽 빼기) ── */
+  function threadPointerDown(e, t, uv) {
+    var th = S.thread;
+    if (S.complete || !th || th.lockT > 0) return;
+    if (t.closest && t.closest('.v2-card')) return;
+    var px = uv.u * FW, py = uv.v * FH;
+    if (th.sub === 't0') {
+      var tqx = WRIST_X + S.tour.cm * CM_PX;
+      if (Math.hypot(px - tqx, py - 196) < 50) { S.drag = { mode: 'buckle', x0: e.clientX, y0: e.clientY, moved: 0 }; return; }
+      var hub0 = cathPoint(475, 100), cap0 = styletCapPoint();
+      if (Math.hypot(px - hub0.x, py - hub0.y) < 74 || Math.hypot(px - cap0.x, py - cap0.y) < 58) {
+        /* 지혈대를 풀기 전에 카테터를 밀려는 시도 → 이동하면 혈종 경고·감점 */
+        S.drag = { mode: 'early', x0: e.clientX, y0: e.clientY };
+      }
+      return;
+    }
+    if (th.sub === 't1') {
+      var hub1 = cathPoint(475, 100);
+      if (Math.hypot(px - hub1.x, py - hub1.y) < 78) S.drag = { mode: 'hub', x0: e.clientX, a0: th.adv || 0 };
+      return;
+    }
+    if (th.sub === 't2') {
+      var cap1 = styletCapPoint();
+      if (Math.hypot(px - cap1.x, py - cap1.y) < 66) S.drag = { mode: 'stylet', x0: e.clientX, p0: th.pull || 0 };
+      return;
+    }
+  }
+  function releaseTourniquet() {
+    if (!S || S.thread.sub !== 't0') return;
+    S.tour.released = true; S.thread.released = true; S.thread.sub = 't1'; S.thread.lockT = SUB_LOCK; S.drag = null;
+    toast('지혈대 해제 ✓ — 이제 파란 허브를 잡고 오른쪽(→)으로 밀어 카테터를 전진하세요', 'ok');
+    paintOverlay(); paintCta(); paintInst(); updateLive();
+  }
+  function completeThread() {
+    if (!S || S.thread.sub !== 't1') return;
+    S.thread.adv = 1; S.thread.threaded = true; S.thread.sub = 't2'; S.thread.pull = 0; S.thread.lockT = SUB_LOCK; S.drag = null;
+    toast('허브 고정 · 카테터 전진 완료 ✓ — 이제 뒤쪽 탐침 마개를 왼쪽(←)으로 빼세요', 'ok');
+    paintOverlay(); paintCta(); paintInst(); updateLive();
+  }
+  function completeStylet() {
+    if (!S || S.thread.sub !== 't2') return;
+    S.thread.pull = 1; S.thread.needleOut = true; S.thread.sub = 'done'; S.drag = null;
+    completeStep('지혈대 해제·카테터 전진·바늘 분리 완료');
+    paintScene(); paintOverlay(); paintCta(); paintInst(); updateLive();
   }
   function dropAt(uv, key) {
     var id = STEPS[curStepIdx()].id;
     if (id === 'prepare') {
       var p2 = S.prep2;
+      if (p2.lockT > 0) return;
       if (key === 'label') {
         if (p2.sub !== 'label') return;
         if (uv.u > 0.22 && uv.u < 0.43 && uv.v > 0.11 && uv.v < 0.47) {
-          p2.label = true; p2.sub = 'spike'; S.armed = null;
+          p2.label = true; p2.sub = 'spike'; p2.lockT = SUB_LOCK; S.armed = null;
           toast('수액백 라벨 부착 ✓ — 성명·약물·21 gtt/min·10:00 확인', 'ok');
           paintScene(); paintOverlay(); paintTray(); paintInst();
         } else toast('수액백의 라벨 자리(왼쪽 위)로 끌어다 놓으세요', 'info');
@@ -2011,7 +2258,7 @@
         if (!p2.label) { toast('먼저 수액백 라벨을 부착하세요', 'info'); return; }
         if (p2.sub !== 'spike') return;
         if (uv.u > 0.26 && uv.u < 0.39 && uv.v > 0.46 && uv.v < 0.63) {
-          p2.spiked = true; p2.sub = 'prime'; S.armed = null; S.prep2.level = 0;
+          p2.spiked = true; p2.sub = 'prime'; S.armed = null; S.prep2.level = 0; p2.lockT = SUB_LOCK;
           toast('스파이크 연결 ✓ — 점적통을 눌러 1/3~1/2 채우세요', 'ok');
           paintScene(); paintOverlay(); paintTray(); paintInst();
         } else toast('수액백 아래 주입구에 스파이크를 꽂으세요', 'info');
@@ -2093,13 +2340,19 @@
       hyg2: { done: S.hyg2.done },
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
       verify: { matched: Object.assign({}, S.verify.matched), explained: S.verify.explained },
-      prep2: { sub: S.prep2.sub, label: S.prep2.label, spiked: S.prep2.spiked, level: S.prep2.level, filling: S.prep2.filling, clampOpen: S.prep2.clampOpen, prime: S.prep2.prime, priming: S.prep2.priming, closed: S.prep2.closed },
+      prep2: { sub: S.prep2.sub, checked: !!S.prep2.checked, label: S.prep2.label, spiked: S.prep2.spiked, level: S.prep2.level, filling: S.prep2.filling, clampOpen: S.prep2.clampOpen, prime: S.prep2.prime, priming: S.prep2.priming, closed: S.prep2.closed, lockT: S.prep2.lockT || 0 },
       tour: { placed: S.tour.placed, cm: S.tour.cm, vein: S.tour.vein, released: S.tour.released, dragging: S.tour.dragging },
       dis: { cov: S.dis.cov, phase: S.dis.phase, done: S.dis.done, dryT: S.dis.dryT },
       punc: { angle: S.punc.angle, depth: S.punc.depth, sub: S.punc.sub, flash: S.punc.flash, fixed: S.punc.fixed, done: S.punc.done },
-      thread: { sub: S.thread.sub, released: S.thread.released, threaded: S.thread.threaded, needleOut: S.thread.needleOut },
+      thread: (function () {
+        var hub = cathPoint(475, 100), cap = styletCapPoint(), tqx = WRIST_X + (S.tour.cm || 13.4) * CM_PX;
+        return { sub: S.thread.sub, released: S.thread.released, threaded: S.thread.threaded, needleOut: S.thread.needleOut, adv: S.thread.adv || 0, pull: S.thread.pull || 0, lockT: S.thread.lockT || 0,
+          points: { hub: [Math.round(hub.x * 10) / 10, Math.round(hub.y * 10) / 10], cap: [Math.round(cap.x * 10) / 10, Math.round(cap.y * 10) / 10], buckle: [Math.round(tqx * 10) / 10, 196] } };
+      })(),
       secure: { conn: S.secure.conn, dressing: S.secure.dressing, smooth: S.secure.smooth, label: S.secure.label },
       rate: { gtt: S.rate.gtt, holdT: S.rate.holdT, done: S.rate.done, siteChecked: S.rate.siteChecked },
+      skf: { hold: S.skf ? (S.skf.hold || 0) : 0 },
+      complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
       waste: { sorted: Object.assign({}, S.waste.sorted), done: S.waste.done },
       record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, resp: S.record.resp, submitted: S.record.submitted },
       armed: S.armed, patient: S.patient, vitals: S.vitals, rx: S.rx,
@@ -2109,24 +2362,25 @@
   function jump(i) {
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null;
+    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null;
     if (M && !M.guardArmed) { M.guardArmed = true; S._guardArmed = true; pushHistoryGuard(); }
     if (i === 0) { S.phase = 'prep'; S.stepIdx = 0; S.prep = { sel: [], selMap: {}, wrong: [] }; paintAll(); return; }
     if (S.prep.sel.length === 0) {
       S.items.forEach(function (it) { if (it.ok && S.prep.sel.length < 10) { S.prep.sel.push(it.i); S.prep.selMap[it.i] = true; } });
     }
     S.phase = 'run';
-    S.prep2.sub = i >= 2 ? 'done' : 'label'; S.prep2.label = i >= 2; S.prep2.spiked = i >= 2; S.prep2.level = 0.45; S.prep2.prime = i >= 2 ? 1 : 0; S.prep2.closed = i >= 2; S.prep2.clampOpen = false; S.prep2.filling = false; S.prep2.priming = false;
+    S.prep2.checked = i >= 2; S.prep2.label = i >= 2; S.prep2.spiked = i >= 2; S.prep2.level = 0.45; S.prep2.prime = i >= 2 ? 1 : 0; S.prep2.closed = i >= 2; S.prep2.clampOpen = false; S.prep2.filling = false; S.prep2.priming = false; S.prep2.lockT = 0;
     S.hyg.count = i >= 3 ? 1 : 0; S.hyg.open = false; S.hyg.phase = 'idle';
     S.verify.matched = { name: i >= 3, reg: i >= 3, birth: i >= 3 }; S.verify.explained = i >= 3;
-    S.tour.placed = i >= 3; if (!S.tour.cm) S.tour.cm = 13.4;
+    S.tour.placed = i >= 4; if (!S.tour.cm) S.tour.cm = 13.4;
     S.tour.vein = i >= 4 ? 'cephalic' : null; S.tour.released = i >= 8;
-    if (i >= 5) { S.dis.done = true; S.dis.cov = 1; S.dis.phase = 'done'; for (var k = 0; k < 32; k++) S.dis.cells[k] = true; } else { S.dis.cells = {}; S.dis.cov = 0; S.dis.phase = 'scrub'; S.dis.done = false; }
+    if (i >= 5) { S.dis.done = true; S.dis.cov = 1; S.dis.phase = 'done'; for (var k = 0; k < 32; k++) S.dis.cells[k] = 2; } else { S.dis.cells = {}; S.dis.cellT = {}; S.dis.cov = 0; S.dis.phase = 'scrub'; S.dis.done = false; }
     S.punc.fixed = i >= 6;
     S.punc.angle = i >= 7 ? 15 : 45; S.punc.depth = i >= 7 ? 132 : 0; S.punc.sub = i >= 7 ? 'advance' : 'insert'; S.punc.flash = i >= 7; S.punc.done = i >= 7;
-    S.thread = i >= 8 ? { sub: 'done', released: true, threaded: true, needleOut: true } : { sub: 't0', released: false, threaded: false, needleOut: false };
+    S.thread = i >= 8 ? { sub: 'done', released: true, threaded: true, needleOut: true, adv: 1, pull: 1, lockT: 0 } : { sub: 't0', released: false, threaded: false, needleOut: false, adv: 0, pull: 0, lockT: 0 };
     S.secure = i >= 9 ? { conn: true, dressing: true, smooth: 1, label: true } : { conn: false, dressing: false, smooth: 0, label: false };
     S.rate = i >= 10 ? { gtt: 21, holdT: 0, done: true, dropAcc: 0, siteChecked: true } : { gtt: 0, holdT: 0, done: false, dropAcc: 0, siteChecked: false };
+    S.skf = { hold: 0 };
     /* 대상 단계의 로컬 상태 초기화 후 진입 */
     var save = { tour: S.tour, punc: S.punc };
     enterStep(i);

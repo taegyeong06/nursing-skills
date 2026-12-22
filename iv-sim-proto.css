@@ -549,3 +549,52 @@ html[data-theme="dark"] .v2-root .v2-steps2 span { background: rgba(23, 44, 58, 
   .v2-root .v2-wrow { padding: 2px 5px; font-size: 8.6px; border-radius: 8px; margin-top: 2px; line-height: 1.15; }
   .v2-root .v2-wrow small { font-size: 7px; }
 }
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.6.5 — 3초 카운트다운 · 8/11 직접 실습 가이드 · 유지 게이지 · 진행 카드
+   ══════════════════════════════════════════════════════════════════════════ */
+.v2-root .v2-cd-in { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; min-width: 0; }
+.v2-root .v2-cd-ring { flex: none; display: inline-block; position: relative; width: 84px; height: 7px; border-radius: 6px; background: #cfe3f5; overflow: hidden; }
+.v2-root .v2-cd-ring i { display: block; height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, #4f9be0, #2f79bf); transition: width .1s linear; }
+.v2-root .v2-cd-tx { font-weight: 800; color: #174a76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v2-root .v2-cd-tx b { display: inline-block; min-width: 1.1em; text-align: center; font-size: 15px; font-weight: 900; color: #1f5f9e; }
+html[data-theme="dark"] .v2-root .v2-cd-tx { color: #d6eafb; }
+html[data-theme="dark"] .v2-root .v2-cd-tx b { color: #9fd0f5; }
+html[data-theme="dark"] .v2-root .v2-cd-ring { background: #24405a; }
+
+/* 현재 해야 할 체크리스트 항목 강조 */
+.v2-root .v2-steps2 span.now { border-color: var(--v2-blue); background: var(--v2-blue-soft); box-shadow: 0 0 0 3px rgba(47, 121, 191, .18); font-weight: 800; color: var(--v2-blue-dk); animation: v2Pulse 1.5s ease-in-out infinite; }
+html[data-theme="dark"] .v2-root .v2-steps2 span.now { color: #cfe5f8; }
+
+/* 8/11 무대 위 직접 조작 가이드(버클·허브·탐침) */
+.v2-root .v2-guide { position: absolute; transform: translate(-50%, -50%); width: 76px; height: 76px; background: none; border: 0; padding: 0; z-index: 11; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.v2-root .v2-guide .g-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px dashed #1f5f9e; background: rgba(47, 121, 191, .14); box-shadow: 0 0 0 4px rgba(255, 255, 255, .85), 0 0 0 8px rgba(47, 121, 191, .16); animation: v2Pulse 1.25s ease-in-out infinite; pointer-events: none; }
+.v2-root .v2-guide .g-ring::after { content: ''; position: absolute; inset: -16%; border-radius: 50%; border: 2.5px solid rgba(47, 121, 191, .6); animation: v2Ping 1.5s ease-out infinite; pointer-events: none; }
+.v2-root .v2-guide.v2-hubguide { width: 104px; height: 84px; }
+.v2-root .v2-guide .g-ring.wide { border-radius: 22px; }
+.v2-root .v2-guide .g-ring.wide::after { border-radius: 26px; }
+.v2-root .v2-guide .g-lb { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 9px); background: #17364d; color: #fff; border-radius: 9px; padding: 4px 9px; font-size: 11px; font-weight: 800; line-height: 1.2; white-space: nowrap; display: flex; flex-direction: column; align-items: center; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+.v2-root .v2-guide .g-lb b { font-size: 11px; }
+.v2-root .v2-guide .g-lb em { font-style: normal; font-size: 10px; font-weight: 800; color: #9fd0f5; }
+.v2-root .v2-thcard { right: 2%; top: 26%; left: auto; min-width: 132px; z-index: 8; pointer-events: none !important; }
+.v2-root .v2-thcard .v { font-size: 19px; }
+
+/* 6/11 피부 고정 유지 게이지 */
+.v2-root .v2-holdtag { position: absolute; z-index: 9; transform: translate(-50%, 0); display: inline-flex; align-items: center; gap: 5px; background: rgba(255, 255, 255, .95); border: 1.5px solid #4b93cf; color: #174a76; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 3px 10px rgba(20, 60, 90, .16); pointer-events: none; }
+html[data-theme="dark"] .v2-root .v2-holdtag { background: rgba(23, 44, 58, .95); color: #cfe5f8; }
+.v2-root .v2-holdtag b { color: var(--v2-blue-dk); }
+.v2-root .v2-holdtag .hbar { display: inline-block; width: 46px; height: 5px; border-radius: 4px; background: #cfe3f5; overflow: hidden; }
+.v2-root .v2-holdtag .hbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4f9be0, #2f79bf); border-radius: 4px; }
+@media (max-height: 480px) {
+  .v2-root .v2-cd-ring { width: 52px; height: 5px; }
+  .v2-root .v2-cd-tx b { font-size: 12px; }
+  .v2-root .v2-guide { width: 54px; height: 54px; }
+  .v2-root .v2-guide.v2-hubguide { width: 74px; height: 60px; }
+  .v2-root .v2-guide .g-lb { font-size: 8.5px; padding: 2px 6px; }
+  .v2-root .v2-guide .g-lb b { font-size: 8.5px; }
+  .v2-root .v2-guide .g-lb em { font-size: 7.5px; }
+  .v2-root .v2-thcard { min-width: 96px; top: 22%; }
+  .v2-root .v2-thcard .v { font-size: 13px; }
+  .v2-root .v2-holdtag { font-size: 8.5px; padding: 2px 7px; }
+  .v2-root .v2-holdtag .hbar { width: 30px; height: 4px; }
+}
+
