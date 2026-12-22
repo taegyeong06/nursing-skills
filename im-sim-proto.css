@@ -667,3 +667,15 @@ html[data-theme="dark"] .im-root .im-holdtag { background: rgba(23, 44, 58, .95)
 .im-root .im-gauze svg { display: block; }
 /* 4/11 V자 가이드 */
 .im-root .im-vguide { pointer-events: none; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.8.0 — 03번 근육주사 사소한 UI 폴리시 2곳 (모두 .im-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* ① 4/11 주사 부위 선정: V 삼각형 완성 토스트가 뒤쪽 어두운 안내 배지(.im-hint)와 겹치지 않게
+      — 같은 안내가 상단 안내 바에 이미 표시되므로 장면 내 힌트 배지는 숨긴다 */
+.im-root[data-step="site"] .im-hint { display: none; }
+/* ② 8/11 흡인 확인: '0.40 mL 당김'이 두 줄로 깨지지 않게 한 줄 표시 (stepcard span 블록 규칙 보정) */
+.im-root .im-stepcard .v span { display: inline; font-size: inherit; font-weight: inherit; color: inherit; margin-top: 0; }
+.im-root .im-card .v { white-space: nowrap; }
+.im-root .im-stepcard .v small { white-space: nowrap; margin-left: 4px; }
+.im-root .im-aspcard { min-width: 200px; }
