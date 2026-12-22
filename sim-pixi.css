@@ -212,7 +212,7 @@ html[data-theme="dark"] .sp-tray { border-color: var(--sp-line); }
 .sp-tray-hd b { font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 4px; }
 .sp-tray-hd small { font-size: 9.5px; font-weight: 600; color: var(--sp-ink2); }
 .sp-tray-hd svg { width: 16px; height: 10px; flex: none; }
-/* v2.6.0 — 물품 보관함·트레이 세로 터치 스크롤 허용(iOS Safari pan-y). 기본 스크롤바는 숨기고 우측 끝 얇은 반투명 인디케이터(.sp-tray-ind)를 JS로 표시 */
+/* v2.6.1 — 물품 보관함·트레이 세로 터치 스크롤 허용(iOS Safari pan-y). 기본 스크롤바는 숨기고 우측 끝 얇은 반투명 인디케이터(.sp-tray-ind)를 JS로 표시 */
 .sp-tray-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; padding: 6px 8px 4px 1px; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
 .sp-tray-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .sp-tray-ind { position: absolute; z-index: 3; width: 4px; border-radius: 999px; background: rgba(14, 147, 132, .42); pointer-events: none; display: none; }

@@ -3998,7 +3998,7 @@ button.top-gear { font: inherit; -webkit-appearance: none; appearance: none; }
 .sp-x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--fill); color: var(--text-muted); font-size: 18px; font-weight: 800; line-height: 1; display: grid; place-items: center; }
 .sp-x:active { background: var(--fill-2); }
 .sp-sec { padding: 6px 6px 8px; border-bottom: 1px solid var(--border); }
-/* v2.6.0 — 설정 팝오버를 화면 높이에 맞춰 컴팩트하게(내부 스크롤 최소화): 관심 지역 칩은 가로 스크롤 1줄 */
+/* v2.6.1 — 설정 팝오버를 화면 높이에 맞춰 컴팩트하게(내부 스크롤 최소화): 관심 지역 칩은 가로 스크롤 1줄 */
 .settings-pop .sp-sec .sp-lab { margin-bottom: 4px; }
 .settings-pop .sp-job-sec { padding-top: 6px; }
 .settings-pop .jab-regions { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
@@ -4862,7 +4862,7 @@ html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
 .glk-actions .btn { min-height: 48px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .guest-lock-card .glk-login { background: var(--accent); color: #FFFFFF; }
 .guest-lock-card .glk-login:active { background: var(--accent-ink); }
-/* v2.6.0 — 술기 시뮬레이터 패치 중 안내 모달 (.exit-modal 재사용) */
+/* v2.6.1 — 술기 시뮬레이터 패치 중 안내 모달 (.exit-modal 재사용) */
 .sim-maint-wrap { z-index: 240; }
 .sim-maint-card { max-width: 400px; }
 .sim-maint-card .em-ic { background: var(--accent-soft); color: var(--accent-ink); }

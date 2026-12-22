@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.6.0 — 06번 정맥 수액 주입 「2D 벡터 황금 엔진」(NS_IVSIM)
+   Rnloom v2.6.1 — 06번 정맥 수액 주입 「2D 벡터 황금 엔진」(NS_IVSIM)
    ─ IMG_0318 레퍼런스: 100% 통일된 깔끔한 2D 선·셀 셰이딩 SVG 화풍
    ─ 상단 1줄 미니멀 HUD · 11단계 파란 진행 바(X/11) · 1줄 안내 바
    ─ 메인 팔 무대 직접 조작(왼손 검지 피부 고정 + 오른손 패드 ↕ 각도 · → 넣기)
@@ -7,7 +7,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.6.0';
+  var VERSION = '2.6.1';
   var FW = 990, FH = 605;
   var OUT = '#3d5666', OUT2 = '#2c4658';
   var C = {
@@ -1274,7 +1274,7 @@
     }
   }
   function ghostShow(kind, x, y) {
-    if (!M.ghost) { M.ghost = document.createElement('div'); M.ghost.className = 'v2-ghost'; document.body.appendChild(M.ghost); }
+    if (!M.ghost) { M.ghost = document.createElement('div'); M.ghost.className = 'v2-ghost'; M.root.appendChild(M.ghost); }
     M.ghost.innerHTML = ic(kind); M.ghost.style.left = x + 'px'; M.ghost.style.top = y + 'px'; M.ghost.style.display = 'block';
   }
   function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
