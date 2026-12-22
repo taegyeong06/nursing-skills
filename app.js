@@ -499,7 +499,7 @@
     var vw = window.innerWidth || 390, vh = window.innerHeight || 844, pad = 10;
     var w = Math.min(324, vw - pad * 2);
     pop.style.width = w + 'px';
-    pop.style.maxHeight = ''; /* v2.6.1 — 이전 maxHeight에 눌린 높이가 아닌 자연 높이를 먼저 측정 */
+    pop.style.maxHeight = ''; /* v2.6.2 — 이전 maxHeight에 눌린 높이가 아닌 자연 높이를 먼저 측정 */
     var h = pop.offsetHeight || 0;
     var a = ui.settingsAnchor;
     var left, top, maxH;
@@ -754,7 +754,7 @@
       '</div>' +
     '</div>';
   }
-  /* ───────── v2.6.1 — 술기 시뮬레이터 전면 개편(패치) 중 임시 점검 ─────────
+  /* ───────── v2.6.2 — 술기 시뮬레이터 전면 개편(패치) 중 임시 점검 ─────────
      관리자(NS_AUTH.isAdmin)를 제외한 모든 사용자(비로그인 포함)는 술기 시뮬레이터 연습 모드(#/s/:id/sim)와
      OSCE 모의시험(#/osce)에 들어갈 수 없고, 패치 중 안내 모달을 띄운다.
      체크리스트·타이머·암기·2분 핵심 영상·단어장·채용공고·실무 도구는 그대로 이용할 수 있다. */
@@ -984,7 +984,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.6.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.6.2 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -1030,7 +1030,7 @@
       window.scrollTo(0, 0);
       return;
     }
-    /* v2.6.1 — 술기 시뮬레이터 패치 중: 관리자가 아니면 시뮬레이터·OSCE 진입을 막고 홈에 점검 안내 모달을 띄운다 */
+    /* v2.6.2 — 술기 시뮬레이터 패치 중: 관리자가 아니면 시뮬레이터·OSCE 진입을 막고 홈에 점검 안내 모달을 띄운다 */
     if (simMaintAdmin()) ui.simMaint = false;
     if (simMaintBlocked(r)) {
       try { history.replaceState(null, '', '#/'); } catch (eM) { location.hash = '#/'; }
@@ -1100,7 +1100,10 @@
     var focus = showTut || r.view === 'grades' || r.view === 'osce' || r.view === 'charting' || !!(r.view === 'skill' && r.mode === 'sim' && LAB[r.id]);
     if (window.NS_JOBS && NS_JOBS.onRoute) { try { NS_JOBS.onRoute(showTut ? 'tutorial' : r.view); } catch (eJ) {} }
     if (window.NS_SIM2D && window.NS_SIM2D.active()) { try { window.NS_SIM2D.unmount(); } catch (e) {} }
-    if (window.NS_IVSIM && window.NS_IVSIM.active && window.NS_IVSIM.active()) { try { window.NS_IVSIM.unmount(); } catch (eIvU) {} }
+    /* v2.6.2 — 같은 시뮬레이터 경로의 내부 재렌더일 때만 세션 유지. 경로를 벗어나면(unmount(false)) 진행 상태를 완전히 폐기해 재진입 시 1/11·100점·00:00으로 새로 시작한다. */
+    var __ivR = route();
+    var __ivKeep = (__ivR.view === 'skill' && __ivR.mode === 'sim') || (__ivR.view === 'osce' && osce && osce.stage === 'sim');
+    if (window.NS_IVSIM && window.NS_IVSIM.active && window.NS_IVSIM.active()) { try { window.NS_IVSIM.unmount(__ivKeep); } catch (eIvU) {} }
     if (showTut) app.innerHTML = tutorialHTML();
     else if (r.view === 'grades') app.innerHTML = gradesViewHTML();
     else if (r.view === 'home') app.innerHTML = homeHTML();
@@ -1160,7 +1163,7 @@
     if (r.view === 'skill' && r.mode === 'timer') syncTimerUI();
     if (r.view === 'skill' && r.mode === 'tasks' && ui.taskTab === 'scripts') syncTTSUI();
     /* v2.5.1 — PixiJS 2D 풀스크린 시뮬레이터(NS_SIM2D) 마운트
-       v2.6.1 — 06번 정맥 수액 주입은 독립 황금 프로토타입 모듈(NS_IVSIM)이 전담 */
+       v2.6.2 — 06번 정맥 수액 주입은 독립 황금 프로토타입 모듈(NS_IVSIM)이 전담 */
     var __s3dHost = document.getElementById('sim2d-host');
     if (__s3dHost && window.NS_IVSIM && window.NS_IVSIM.handles && window.NS_IVSIM.handles() && window.NS_APP_SIM) {
       try { window.NS_IVSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eIv) { if (window.console) console.error('[ivsim]', eIv); }
@@ -4181,7 +4184,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.6.1 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.6.2 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -5297,10 +5300,10 @@
     if (act === 'rn-wrong-redo-all') { rnStartPractice('all', 'wrong'); rerender(); window.scrollTo(0, 0); return; }
   }
 
-  /* ───────── v2.0.1 → v2.6.1 — OSCE·술기 2분 핵심 영상 (공통 가이드 1편 + 핵심기본간호술 1~20번 + 확장 임상 술기 21~30번 = 31편) ─────────
+  /* ───────── v2.0.1 → v2.6.2 — OSCE·술기 2분 핵심 영상 (공통 가이드 1편 + 핵심기본간호술 1~20번 + 확장 임상 술기 21~30번 = 31편) ─────────
      · assets/videos/*.mp4 는 720×1280 스트리밍용(각 20MB 이하 · faststart). 서비스 워커 프리캐시에서 제외하고
        <video controls playsinline preload="metadata"> 온디맨드 재생만 사용합니다.
-     · 확장 임상 술기 10종(21~30번)까지 30종 전 술기에 영상이 연결됩니다(2026-12-22 v2.6.1). */
+     · 확장 임상 술기 10종(21~30번)까지 30종 전 술기에 영상이 연결됩니다(2026-12-22 v2.6.2). */
   var VIDEO_DIR = 'assets/videos/';
   var VIDEO_GUIDE_FILE = 'osce_guide_shorts_2m.mp4';
   var SKILL_VIDEO_FILES = {
@@ -7990,7 +7993,7 @@
     var act = t.getAttribute('data-act');
     var r = route();
 
-    /* v2.6.1 — 술기 시뮬레이터 패치 중 안내 모달: 확인 버튼으로 닫기 · OSCE/시뮬 진입 액션은 게스트 로그인 안내보다 먼저 패치 안내 */
+    /* v2.6.2 — 술기 시뮬레이터 패치 중 안내 모달: 확인 버튼으로 닫기 · OSCE/시뮬 진입 액션은 게스트 로그인 안내보다 먼저 패치 안내 */
     if (act === 'sim-maint-ok') { ui.simMaint = false; rerender(); return; }
     if (simMaintBlocked() && (act === 'open-osce' || act.indexOf('osce-') === 0)) { ui.simMaint = true; rerender(); return; }
 
@@ -9735,7 +9738,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.6.1', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.6.2', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML };
 
   try {
     if (tts.supported && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {

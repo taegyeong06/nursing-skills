@@ -293,7 +293,7 @@
 
   A.state = function () { return { authed: !!A.session, session: A.session, profile: A.profile, offline: A.offline }; };
   A.isAuthed = function () { return !!A.session && !!A.session.access_token; };
-  /* v2.6.1 — 사이트 관리자(운영자) 계정 판별: 관리자 페이지(apps/nursemate-admin)와 동일한 Supabase 계정 이메일 기준 */
+  /* v2.6.2 — 사이트 관리자(운영자) 계정 판별: 관리자 페이지(apps/nursemate-admin)와 동일한 Supabase 계정 이메일 기준 */
   A.ADMIN_EMAIL = 'she68132@gmail.com';
   A.isAdmin = function () {
     var u = (A.session && A.session.user) || null;
@@ -1154,7 +1154,7 @@
         '<h3>10. 개인정보 보호책임자 및 문의</h3>' +
         '<p>운영: Rnloom · 비즈니스·제휴 및 개인정보 문의는 <a class="pv-link" href="#/contact">비즈니스·제휴 문의</a> 페이지를 이용해 주세요.</p>' +
         '<h3>11. 처리방침의 변경</h3>' +
-        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 · 최종 개정: 2026년 12월 22일 (v2.6.1).</p>' +
+        '<p>이 방침이 바뀌면 서비스 안에 공지하며, 중요한 변경은 회원에게 알립니다. 시행일: 2026년 12월 19일 · 최종 개정: 2026년 12월 22일 (v2.6.2).</p>' +
         '<p class="small muted">근거 법령: 「개인정보 보호법」 제15조(개인정보의 수집·이용), 제22조(동의를 받는 방법 — 필수/선택 분리), 제30조(개인정보 처리방침).</p>';
   };
   A.privacyHTML = function () {

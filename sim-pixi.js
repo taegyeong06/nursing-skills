@@ -8,7 +8,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.6.1';
+  var VERSION = '2.6.2';
   var D = window.NS_SIM24_DATA || {};
   var D25 = window.NS_SIM25_DATA || {};
   var S23 = window.NS_SIM23 || {};
@@ -1227,7 +1227,7 @@
     h += '</div>';
     return h;
   }
-  /* v2.6.1 — 물품 보관함·트레이 스크롤 위치 유지 + 우측 끝 얇은 반투명 스크롤 인디케이터 */
+  /* v2.6.2 — 물품 보관함·트레이 스크롤 위치 유지 + 우측 끝 얇은 반투명 스크롤 인디케이터 */
   function trayScrollKey() {
     if (!S) return '';
     if (S.phase === 'run') { var st = curStep(); return 'run:' + S.stepIdx + ':' + ((st && st.tag) || ''); }
@@ -2431,7 +2431,7 @@
     var dx = e.clientX - DOMD.sx, dy = e.clientY - DOMD.sy;
     if (!DOMD.moved) {
       if (Math.hypot(dx, dy) <= 7) return;
-      /* v2.6.1 — 트레이 물품은 세로 스크롤을 드래그로 오인하지 않음: 수평 이동일 때만 드래그 시작(세로는 touch-action: pan-y 스크롤에 맡김) */
+      /* v2.6.2 — 트레이 물품은 세로 스크롤을 드래그로 오인하지 않음: 수평 이동일 때만 드래그 시작(세로는 touch-action: pan-y 스크롤에 맡김) */
       if (DOMD.kind === 'tray' && Math.abs(dy) >= Math.abs(dx)) { DOMD = null; return; }
       DOMD.moved = true;
     }
@@ -2468,7 +2468,7 @@
   }
   function onRootPointerUp(e) {
     if (!DOMD) return; var d = DOMD; DOMD = null;
-    /* v2.6.1 — 브라우저가 스크롤을 시작하면 pointercancel: 드래그·클릭 동작 없이 정리 */
+    /* v2.6.2 — 브라우저가 스크롤을 시작하면 pointercancel: 드래그·클릭 동작 없이 정리 */
     if (e && e.type === 'pointercancel') {
       if (d.ghost) { try { d.ghost.remove(); } catch (er) {} }
       if (d.el) { d.el.style.opacity = ''; var lbC = d.el.querySelector && d.el.querySelector('.sp-item-lb'); if (lbC) lbC.style.opacity = ''; }

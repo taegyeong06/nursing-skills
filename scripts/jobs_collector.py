@@ -517,7 +517,7 @@ def main():
     new_items = [it for it in items if it['id'] in set(new_ids)]
 
     data = {
-        'version': '2.6.1',
+        'version': '2.6.2',
         'source': SOURCE_ID,
         'sourceName': SOURCE_NAME,
         'sourceOrg': SOURCE_ORG,
