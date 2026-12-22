@@ -1,8 +1,15 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.8.0)
+# Rnloom — Nursing Skills & OSCE Studio (v2.8.1)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.8.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.8.1** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-23 🛠️ v2.8.1 — 계산기 공식 줄바꿈 · 차팅 표현 개선(c.c 헤더·~을 호소함·약물 오더 완성) · 본명 노출 제거
+- **계산기 공식 가독성(`nurse.js`·`app.js`·`styles.css`)**: 수액 속도 계산 · mL/hr→gtt/min 변환 · 소아 체중별 용량 · 홈 퀵 도구 수액 속도 계산기의 공식을 `·` 한 줄 나열에서 항목별 줄바꿈으로 분리(`ncalc-formula-row`)하고 라벨(`mL/hr`, `gtt/min`, `1일 총용량`…) 강조·행간·라운드 박스(라이트/다크) 적용. 계산 로직·숫자·기존 기능은 변경 없음.
+- **차팅 연습 표현 개선(`charting-data.js`·`charting.js`·`styles.css`)**: ① 간호기록 본문의 `c/o`를 자연스러운 병원 전산 말투 `~을 호소함`으로 정리(약어 사전 정의는 유지, 빠른 삽입에 `호소함` 추가) ② 간호기록지 헤더에 `주호소(c.c)` 항목 추가(쓰기 15케이스 + 읽기 18세트) ③ 주진단명에 이미 적힌 `r/o pneumonia`·`r/o 급성 신손상` 중복 표기 제거 ④ 투약 오더·모범답안·예시를 `acetaminophen 1T 650mg PO PRN`, `chlorpheniramine 1A 4mg IV stat`, `nifedipine 1C 10mg PO stat`, `furosemide 1A 20mg IV stat`, `metoclopramide 1A 10mg IV stat`, `haloperidol 1A 0.5mg IM stat`처럼 제형·수량·투여 간격까지 완성. 약어 학습 항목(ABBREV)에 `T`·`C`·`A` 추가.
+- **본명 노출 제거**: 차팅 읽기 세트 담당간호사(18곳)·작성 서명 기본값(4곳)에 박혀 있던 개인 본명을 `김간호`(서명 `RN 김간호`)로, 예시 환자명 5곳을 `김OO`로 교체하고 서명 placeholder를 `예: 홍길동 RN`으로 정리. 문서의 개인 이메일·저장소 주소 표기도 제거. (기능상 필수인 GitHub Pages 호스트 URL 허용목록과 관리자 판별 상수만 유지)
+- **버전·캐시**: `2.8.1` 통일 — `index.html` `?v=2.8.1`·meta, `sw.js` `SW_VERSION='rnloom-pwa-v2.8.1-2026-12-23-calc-charting'`, `pwa.js`, `manifest.webmanifest`, `site-footer.js`, `brand-links.js`, `app.js`(`NS_APP.version`), `iv/im/sc-sim-proto.js`, `sim-v240/v252-data.js`, `scripts/jobs_collector.py`.
+- **검증**: `tests/rnloom_v281_calc_chart.py`(계산기 공식 줄바꿈·라이트/다크×PC/모바일 세로·가로 실렌더 + 차팅 c.c·~을 호소함·약물 오더·본명 미노출·읽기/쓰기 화면) + 라이브 3호스트 sha256 일치 + 라이브 스크린샷 `browser/rnloom-v281/`.
 
 ## 2026-12-23 💎 v2.8.0 — 04번 피하주사(간이 혈당측정 포함) 「2D 벡터 황금 엔진」(NS_SCSIM) 단독 제작 + 03번 폴리시 2곳
 - **독립 황금 모듈**: `sc-sim-proto.js` / `sc-sim-proto.css` 신설. 모든 선택자를 `.sc-root`·`html[data-scsim]` 하위로 스코프 격리(전역 충돌 0, keyframe `sc*` 접두), `html[data-scsim]`은 마운트 중에만 존재. `app.js`에서 `skillId === 4`(연습 `#/s/4/sim` + OSCE 4번 케이스)이면 `NS_SCSIM.mount(host, NS_APP_SIM)` — 06번 `NS_IVSIM`·03번 `NS_IMSIM` 그대로.
@@ -11,7 +18,7 @@
 - **공통 UX**: 전 단계 3초 카운트다운(`3→2→1` + `바로 다음 →` 스킵), 상단 안내 바 인라인 CTA(하단 모서리 비움), GSA `--sc-floater-b: 12px`, 다크 모드 [홈]/[기록지] 아이콘 `#e9f3fa`(대비 ≥12:1), `#/osce`·`#/s/4/sim` 나가기(홈→나가기 / 뒤로가기→나가기 / 완료→확인·나가기) 2초 뒤 잔여 0건, 터치 지연 합성 click 차단.
 - **03번 폴리시 2곳**: ①4/11 주사 부위 선정 — V 삼각형 완성 토스트가 뒤쪽 어두운 안내 배지와 겹치던 것 → 장면 힌트 배지 숨김(`.im-root[data-step="site"] .im-hint`) ②8/11 흡인 확인 — `0.40 mL 당김`이 두 줄로 깨지던 것 → `.im-stepcard .v span` 인라인 보정 + `white-space: nowrap` + 카드 최소 너비 200px로 한 줄 표시.
 - **검증**: `tests/rnloom_v280_sc.py` **266/266** (정적 CSS 스코프 + 1024×768 데스크톱 + 844×390 GSA 다크 터치 완주 100점 + 부정 9종 + 나가기 데스크톱/터치 + 기록지 `scrollTop` 보존 + 03번 2곳 수정 + 06번·홈·OSCE 회귀). 라이브 3호스트 sha256 일치.
-- **버전·캐시**: `index.html` `?v=2.8.0`·meta 2.8.0, `sw.js` `SW_VERSION='rnloom-pwa-v2.8.0-2026-12-23-sc-golden'`(+ sc-sim-proto 앱 셸), `pwa.js`, `manifest.webmanifest`, `site-footer.js`, `brand-links.js`, `app.js`(`NS_APP.version`), `iv-sim-proto.js`, `im-sim-proto.js`, `sim-pixi.js`, `sim-v240/250/252-data.js`, `functions/api/jobs.js`, `scripts/jobs_collector.py` 모두 2.8.0 통일. `SIM_MAINT.on = true` 유지.
+- **버전·캐시**: `index.html` `?v=2.8.0`·meta 2.8.0, `sw.js` `SW_VERSION='rnloom-pwa-v2.8.0-2026-12-23-sc-golden'`(+ sc-sim-proto 앱 셸), `pwa.js`, `manifest.webmanifest`, `site-footer.js`, `brand-links.js`, `app.js`(`NS_APP.version`), `iv-sim-proto.js`, `im-sim-proto.js`, `sim-pixi.js`, `sim-v240/250/252-data.js`, `functions/api/jobs.js`, `scripts/jobs_collector.py` 모두 2.8.1 통일. `SIM_MAINT.on = true` 유지.
 
 ## 2026-12-22 💎 v2.7.0 — 03번 근육주사 「2D 벡터 황금 엔진」(NS_IMSIM) 단독 제작
 - **독립 황금 모듈**: `im-sim-proto.js` / `im-sim-proto.css` 신설. 모든 선택자를 `.im-root`·`html[data-imsim]` 하위로 스코프 격리(전역 충돌 0), `html[data-imsim]`은 마운트 중에만 존재. `app.js`에서 `skillId === 3`(연습 `#/s/3/sim` + OSCE 3번 케이스)이면 `NS_IMSIM.mount(host, NS_APP_SIM)` — 06번은 기존 `NS_IVSIM` 그대로.
@@ -86,7 +93,7 @@
 
 ## 2026-12-22 💎 v2.6.0 — 06번 정맥 수액 주입 '황금 프로토타입' (06번 전용 독립 파이프라인)
 
-- **🧩 06번 전용 독립 모듈 신설**: 기존 30종 공용 `sim-pixi.js` 파이프라인과 분리된 **`iv-sim-proto.js` / `iv-sim-proto.css` / `assets/iv/*.webp`** 를 새로 만들고, `app.js`가 `skillId 6`(연습 `#/s/6/sim`·OSCE 6번 케이스)일 때 `NS_IVSIM.mount(host, bridge)`로 전담 마운트합니다. 다른 29종·`SIM_MAINT.on = true`(패치 중 임시 차단)·관리자(`she68132@gmail.com`) 우회는 그대로 유지됩니다.
+- **🧩 06번 전용 독립 모듈 신설**: 기존 30종 공용 `sim-pixi.js` 파이프라인과 분리된 **`iv-sim-proto.js` / `iv-sim-proto.css` / `assets/iv/*.webp`** 를 새로 만들고, `app.js`가 `skillId 6`(연습 `#/s/6/sim`·OSCE 6번 케이스)일 때 `NS_IVSIM.mount(host, bridge)`로 전담 마운트합니다. 다른 29종·`SIM_MAINT.on = true`(패치 중 임시 차단)·관리자(운영자 계정) 우회는 그대로 유지됩니다.
 - **🖼️ 새 해부학 일러스트 4종 + 카테터 스프라이트**: `assets/iv/cart.webp`(처치실 카트), `arm.webp`(손·전완·혈관), `skin.webp`(표피·진피·피하조직·정맥 단면), `infuse.webp`(수액대·수액백·점적통·롤러클램프·환자 팔), `cath_h.webp`(22G 정맥 카테터). 모두 생성 후 눈으로 검수·990×605 크롭·좌표 캘리브레이션 완료.
 - **🧭 실제 임상 순서 8단계(객관식 0건)**: ① 물품 준비 카트(정답 10종/함정 6종 −2점) → ② 손위생(손소독제 펌프→6단계 문지름 / 물·비누 적시기→6단계→헹구기)+입원팔찌 3항목↔EMR 대조 → ③ 지혈대 손목 12~15 cm 드래그 배치 + 천자 정맥 직접 선택(오답 −2) → ④ 소독솜 중심→바깥 원형 문지름(32칸 커버리지 ≥88%)+건조 → ⑤ 정맥 천자(피부 단면도: 각도 45°→15~30° 드래그·전진 → **역혈(Flashback) 확인!** → 정맥 진입점을 축으로 각도 ≤15°로 낮추기 → 2~3 mm 전진 → 지혈대 풀기 → 카테터 전진·바늘 제거) → ⑥ 투명 필름 드레싱 드래그 배치+쓸어 밀착 → ⑦ 수액세트 드래그 연결 → 점적통 누르고 있어 1/2(45~58%) 채우기(과충전 −2) → ⑧ 롤러클램프 세로 드래그 + 실시간 방울 낙하·`gtt/min`(처방 (500×20)÷(8×60)=20.8→21, 20~22 유지 시 확인, 잘못 적용 −2) → ⑨ 간호기록지(자동 기록값 확인·5항목 체크·반응 선택·서명) → 성적표(100점 만점·감점 내역·다시 연습하기).
 - **📐 반응형·터치**: 844×390·932×430(터치 스와이프·드래그·홀드 CDP 실주행) / 1024×768 / 1180×820 / 1280×800 전 뷰포트 완주 100점, 겹침 0 감사 405체크 PASS, 라이트·다크 테마 지원. 트레이 `grid-auto-rows: max-content`·`touch-action: pan-y`·스크롤 인디케이터·스크롤 위치 유지.
@@ -97,7 +104,7 @@
 ## 2026-12-22 🛠️ v2.5.4 — 물품 보관함 터치 스크롤 버그 수정 + 술기 시뮬레이터 패치 중 임시 점검 + 11번 심스위 일러스트 교정
 
 - **📱 물품 보관함(트레이) 터치 스크롤 수정(아이폰 가로)**: `sim-pixi.css` `.sp-tray-item`의 `touch-action: none`이 iOS Safari 세로 스와이프 스크롤을 막던 문제를 `touch-action: pan-y`로 바꾸고, `.sp-tray-list`에 `touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; min-height: 0`을 추가. 우측 끝에 얇은 반투명 스크롤 인디케이터(`.sp-tray-ind`, JS가 스크롤 비율에 맞춰 이동)를 표시하고, 물품을 담아도 스크롤 위치가 맨 위로 튀지 않게 유지. `sim-pixi.js` 포인터 핸들러는 수평 이동일 때만 드래그를 시작하고 세로 이동·`pointercancel`은 드래그/클릭으로 오인하지 않음(연습·OSCE `run` 단계 드래그는 그대로).
-- **🛠️ 술기 시뮬레이터 패치 중 임시 점검**: `app.js` `SIM_MAINT` — 관리자(`NS_AUTH.isAdmin()`, 계정 `she68132@gmail.com`)를 제외한 모든 사용자(비로그인 포함)가 `#/s/:id/sim` 또는 `#/osce`에 들어가면 홈으로 보내고 `술기 시뮬레이터 패치 중` 안내 모달(“더 완성도 높은 실습 환경을 위해 시뮬레이터를 전면 개편하고 있어요. 완료되는 대로 바로 열어 드릴게요!” + “2분 핵심 영상과 의학용어·채용공고는 계속 이용하실 수 있어요.”)을 띄운다. 체크리스트·타이머·암기·2분 핵심 영상·단어장·병원 채용공고·실무 도구·로그인/마이페이지는 그대로 허용. `auth.js`에 `ADMIN_EMAIL`·`isAdmin()` 추가.
+- **🛠️ 술기 시뮬레이터 패치 중 임시 점검**: `app.js` `SIM_MAINT` — 관리자(`NS_AUTH.isAdmin()`, 운영자 계정)를 제외한 모든 사용자(비로그인 포함)가 `#/s/:id/sim` 또는 `#/osce`에 들어가면 홈으로 보내고 `술기 시뮬레이터 패치 중` 안내 모달(“더 완성도 높은 실습 환경을 위해 시뮬레이터를 전면 개편하고 있어요. 완료되는 대로 바로 열어 드릴게요!” + “2분 핵심 영상과 의학용어·채용공고는 계속 이용하실 수 있어요.”)을 띄운다. 체크리스트·타이머·암기·2분 핵심 영상·단어장·병원 채용공고·실무 도구·로그인/마이페이지는 그대로 허용. `auth.js`에 `ADMIN_EMAIL`·`isAdmin()` 추가.
 - **🖼️ 11번 배출관장 `assets/sim/sims.webp` 교체(990×605)**: 상체·골반·다리가 뒤틀려 있던 구 이미지를 **왼쪽 심스위(좌측위)** — 머리 베개, 오른팔 가슴 앞 베개에 굽혀 올림, 왼팔 등 뒤로, 왼다리(아래) 뻗음, 오른다리(위) 무릎 굽혀 베개 위 — 로 새로 생성하고 우측 20% 여백 구도로 크롭. 새 이미지에 맞춰 `sim-v250-data.js` `zoneOverrides.sims` 정답 좌표(오른쪽 무릎 굽힘 [169,140,28])와 `anchorUV.sims`([0.45,0.55]) 보정.
 - **버전·캐시**: `index.html` `?v=2.5.4`·meta 2.5.4, `sw.js` `SW_VERSION='rnloom-pwa-v2.5.4-2026-12-22-tray-touch-maint'`, `pwa.js` `sw.js?v=2.5.4`, `manifest.webmanifest` 2.5.4, `site-footer.js`·`brand-links.js`·`auth.js`·`app.js`(`NS_APP.version`)·`sim-pixi.js`(`VERSION`)·`sim-v240/250/252-data.js`·`functions/api/jobs.js`·`scripts/jobs_collector.py` 모두 2.5.4 통일.
 - **검증**: `tests/rnloom_v254_touch.py`(아이폰 가로 844×390·932×430 + iPad 1024×768 터치 스와이프 `scrollTop` 변화·탭 담기/빼기·`run` 드래그) + `tests/rnloom_v254_maint.py`(비로그인/일반 회원 차단 모달 · 관리자 우회 · 허용 페이지 확인) + 기존 회귀(`rnloom_v250_e2e.py` 50/50).
@@ -109,7 +116,7 @@
 - **웹 스트리밍용**: `apps/nursing-skills/assets/videos/`에 720×1280 · H.264 yuv420p · AAC 96k · faststart · 각 20MB 이하로 재인코딩해 추가(기존 21편 + 신규 10편 = 31편). 서비스 워커 `APP_SHELL` 프리캐시에는 `.mp4`를 넣지 않고 온디맨드 재생.
 - **사이트 연결**: `app.js` `SKILL_VIDEO_FILES`에 21~30번을 모두 연결(1~30번 전 술기). 21~30번 카드·OSCE 준비 화면·술기 상세의 `🎬 영상 보기` 버튼이 자동 노출되고, 팝업 상단 kicker는 `확장 임상술기 NN번 · 2분 핵심 영상`으로 표시. 공통 가이드 1편 포함 총 31편.
 - **버전·캐시**: `index.html` `?v=2.5.3`·meta 2.5.3, `sw.js` `SW_VERSION='rnloom-pwa-v2.5.3-2026-12-22-skill-videos-30'`, `pwa.js` `sw.js?v=2.5.3`, `manifest.webmanifest` 2.5.3, `site-footer.js`·`brand-links.js`·`auth.js`·`app.js`·`sim-pixi.js`·`sim-v240/250/252-data.js`·`functions/api/jobs.js`·`scripts/jobs_collector.py` 모두 2.5.3 통일.
-- **검증**: `tests/rnloom_v253_video_e2e.py`(1~30번 전수 매핑·31편 자산·faststart·20MB 이하·재생 팝업·게스트 잠금·기존 회귀) + 라이브 3곳(`rnloom.pages.dev`, `nursemate.pages.dev`, `taegyeong06.github.io/nursing-skills/`) sha256 일치·21~30번 샘플 재생 확인.
+- **검증**: `tests/rnloom_v253_video_e2e.py`(1~30번 전수 매핑·31편 자산·faststart·20MB 이하·재생 팝업·게스트 잠금·기존 회귀) + 라이브 3곳(`rnloom.pages.dev`, `nursemate.pages.dev`, `rnloom.pages.dev`) sha256 일치·21~30번 샘플 재생 확인.
 
 ## 2026-12-22 🎬 v2.5.2 — 널스킷 릴스 모션 완전 카피 · OSCE 객관식 제거 · 중복 스텝 정리
 

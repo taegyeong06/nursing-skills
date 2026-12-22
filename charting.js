@@ -7,7 +7,7 @@
   var CASES = D.WRITE_CASES || [];
   var SETS = D.READ_SETS || [];
   var ABBREV = D.ABBREV || [];
-  var QUICK = ['c/o', 'V/S', 'notified to Dr.', 'c/w', 'f/u', 'apply', 'prn', 'POD #', 's/p', 'NPO', 'r/o', 'IVS', 'I/O', 'Foley', 'BR', 'O2', 'q', 'ac', 'pc', 'qHS', 'stat'];
+  var QUICK = ['호소함', 'V/S', 'notified to Dr.', 'c/w', 'f/u', 'apply', 'PRN', 'POD #', 's/p', 'NPO', 'IVS', 'I/O', 'Foley', 'BR', 'O2', 'q', 'ac', 'pc', 'qHS', 'stat'];
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -31,19 +31,19 @@
 
   var st = {
     screen: 'home', subApplied: '', caseId: null, free: false,
-    draft: blankDraft('08:00', 'RN 윤태경'), result: null, read: null,
+    draft: blankDraft('08:00', 'RN 김간호'), result: null, read: null,
     lastField: '', message: '', _focusBack: null
   };
   function blankDraft(time, sign) {
-    return { mode: 'DAR', time: time || '', focus: '', d: '', a: '', r: '', s: '', o: '', p: '', note: '', sign: sign || 'RN 윤태경' };
+    return { mode: 'DAR', time: time || '', focus: '', d: '', a: '', r: '', s: '', o: '', p: '', note: '', sign: sign || 'RN 김간호' };
   }
 
   var FREE_CASE = {
-    id: '__free', free: true, cat: '자유 차팅', title: '자유 차팅 — 내가 정한 임상 상황으로 기록하기',
-    dept: '자유 병동', ward: '원하는 병동 · 호실', sex: 'F', age: 62, dx: '원하는 진단명', allergy: '없음', doctor: '담당의', date: '2026-12-20', time: '08:00',
+    id: '__free', cc: '원하는 주호소', free: true, cat: '자유 차팅', title: '자유 차팅 — 내가 정한 임상 상황으로 기록하기',
+    dept: '자유 병동', ward: '원하는 병동 · 호실', sex: 'F', age: 62, dx: '원하는 진단명', cc: '원하는 주호소', allergy: '없음', doctor: '담당의', date: '2026-12-20', time: '08:00',
     scenario: '자유롭게 임상 상황을 정해 간호기록지에 써 보세요. (예: 활력징후 변화, 투약 후 반응, 낙상, 교육, 배액 증가 등) 채점은 ① 객관적 수치 ② 시간·부위·경로·용량 ③ 중재 후 환자 반응 ④ 의사 보고·지시(또는 교육·확인) ⑤ 객관적 표현 ⑥ 초점·시간·서명 기준으로 진행됩니다.',
     focusHint: '',
-    modelDAR: 'D: 08:00 V/S 측정 및 주관적 호소 확인. (예: BT 38.2℃, HR 102회/분, BP 118/72 mmHg, SpO2 95%)\nA: 담당 의사에게 보고(08:05 notified to Dr.) 후 처방에 따라 중재 시행함. (약명·용량·경로 명시)\nR: 중재 30분 후 재측정·재사정 결과를 수치로 기록. (예: BT 37.6℃로 하강, 증상 완화됨)',
+    modelDAR: 'D: 08:00 V/S 측정 및 주관적 호소 확인. (예: BT 38.2℃, HR 102회/분, BP 118/72 mmHg, SpO2 95%)\nA: 담당 의사에게 보고(08:05 notified to Dr.) 후 처방에 따라 중재 시행함. (약명·제형·용량·경로·투여 간격 명시 — 예: acetaminophen 1T 650mg PO PRN)\nR: 중재 30분 후 재측정·재사정 결과를 수치로 기록. (예: BT 37.6℃로 하강, 증상 완화됨)',
     modelNarrative: '08:00 (상황) 호소 및 활력징후 측정 결과 BT 38.2℃, HR 102회/분, BP 118/72 mmHg, SpO2 95% 확인됨. 08:05 담당 의사에게 보고 후 처방에 따라 (약명·용량·경로) 시행함. 30분 후 재측정 시 BT 37.6℃로 하강하고 증상 완화됨.',
     keyPoints: ['객관적 자료(D)는 반드시 수치(BP·BT·HR·RR·SpO2·BST·NRS)로 적어요.', '중재(A)에는 시간·부위·경로·용량과 의사 보고·지시를 함께 적어요.', '반응(R)에는 재측정 수치나 증상 변화를 구체적으로 적어요.', '"괜찮아 보임", "상태 좋음", "많이 아파함" 같은 모호한 표현은 피해요.']
   };
@@ -101,7 +101,7 @@
     } else {
       var doseOk = /(\d+(\.\d+)?\s*(mg|mL|L|g|단위|unit|U|cc|gtt))/i.test(full) || /(POD\s*#?\s*\d|O2\s*\d|NRS\s*\d)/i.test(full);
       var routeOk = /(경구|PO|IV|정맥|근육|IM|피하|SC|비강|NC|흡인|apply|flush|투여|시행)/.test(full);
-      if (doseOk || routeOk) detOk.push('용량·경로'); else detMiss.push('용량·경로(예: 650mg PO, O2 2L/min NC)');
+      if (doseOk || routeOk) detOk.push('용량·경로'); else detMiss.push('용량·경로(예: 1T 650mg PO PRN, O2 2L/min NC)');
       if (/(부위|복부|우측|좌측|전완|손등|고관절|발목|흉관|기관|L-tube|Foley|CVC|삽입\s*부위|절개|발목|머리)/.test(full)) detOk.push('부위'); else detMiss.push('부위');
     }
     var detRatio = isFree ? (detOk.length / 2) : ((c.details && c.details.length) ? detOk.length / c.details.length : 1);
@@ -121,7 +121,7 @@
     var repScore = repOk ? (insOk ? 20 : 12) : 0;
     var repLabel = (!isFree && c.reportLabel) ? c.reportLabel : '④ 의사 보고(Notify 시간·내용·지시)';
     items.push({ key: 'report', label: repLabel, got: repScore, max: 20, ok: repOk && insOk,
-      detail: repOk ? (insOk ? '보고와 지시(또는 교육·확인) 내용이 함께 기록되었어요.' : '보고는 있으나 지시·처방(또는 확인·이해) 내용을 함께 적어 주세요(예: "notified to Dr. — ○○ order").') : '의사 보고 또는 핵심 확인 내용이 기록되지 않았어요(예: "08:35 notified to Dr. 이지훈 — 650mg PO order").' });
+      detail: repOk ? (insOk ? '보고와 지시(또는 교육·확인) 내용이 함께 기록되었어요.' : '보고는 있으나 지시·처방(또는 확인·이해) 내용을 함께 적어 주세요(예: "notified to Dr. — acetaminophen 1T 650mg PO PRN order").') : '의사 보고 또는 핵심 확인 내용이 기록되지 않았어요(예: "08:35 notified to Dr. 이지훈 — acetaminophen 1T 650mg PO PRN order").' });
 
     /* ⑤ 비권장 주관적·모호한 표현 */
     var vagueFound = [];
@@ -157,7 +157,7 @@
     vars.age = age; vars.sexLabel = sex === 'F' ? '여' : '남';
     vars.regNo = '2026-' + ri(rng, 1000, 9899);
     vars.ward = set.ward; vars.room = set.ward + ' ' + ri(rng, 1, 9) + '0' + ri(rng, 1, 9) + '호';
-    vars.dx = set.dx; vars.allergy = set.allergy; vars.doctor = set.doctor; vars.nurse = set.nurse;
+    vars.dx = set.dx; vars.allergy = set.allergy; vars.doctor = set.doctor; vars.nurse = set.nurse; vars.cc = set.cc || '';
     vars.date = set.dates[Math.floor(rng() * set.dates.length)];
     Object.keys(set.vars || {}).forEach(function (k) {
       var r = set.vars[k];
@@ -179,7 +179,7 @@
     var abbrevs = (set.abbrevs || []).map(function (a) { return { ab: fill(a.ab), mean: fill(a.mean) }; });
     return {
       id: set.id, cat: set.cat, title: fill(set.title), date: vars.date,
-      patient: { name: vars.name, sexLabel: vars.sexLabel, age: age, regNo: vars.regNo, ward: vars.ward, room: vars.room, dx: vars.dx, allergy: vars.allergy, doctor: vars.doctor, nurse: vars.nurse },
+      patient: { name: vars.name, sexLabel: vars.sexLabel, age: age, regNo: vars.regNo, ward: vars.ward, room: vars.room, dx: vars.dx, cc: vars.cc, allergy: vars.allergy, doctor: vars.doctor, nurse: vars.nurse },
       entries: entries, questions: questions, abbrevs: abbrevs, explain: fill(set.explain)
     };
   }
@@ -214,6 +214,7 @@
     '<div class="chart-pt">' +
       '<div class="cp-row"><span class="cp-pair"><span class="cp-k">등록번호</span><span class="cp-v">' + esc(p.regNo) + '</span></span><span class="cp-pair"><span class="cp-k">환자명</span><span class="cp-v">' + esc(p.name) + '</span></span><span class="cp-pair"><span class="cp-k">성별/나이</span><span class="cp-v">' + esc(p.sexLabel) + ' / ' + esc(p.age) + '세</span></span></div>' +
       '<div class="cp-row"><span class="cp-pair"><span class="cp-k">병동/호실</span><span class="cp-v">' + esc(p.room) + '</span></span><span class="cp-pair"><span class="cp-k">입원일</span><span class="cp-v">' + esc(p.admit || p.date) + '</span></span><span class="cp-pair"><span class="cp-k">주진단명</span><span class="cp-v">' + esc(p.dx) + '</span></span></div>' +
+      '<div class="cp-row"><span class="cp-pair cp-cc"><span class="cp-k">주호소(c.c)</span><span class="cp-v">' + esc(p.cc || '—') + '</span></span></div>' +
       '<div class="cp-row"><span class="cp-pair"><span class="cp-k">알레르기</span><span class="cp-v' + (p.allergy && p.allergy !== '없음' ? ' cp-allergy' : '') + '">' + (p.allergy && p.allergy !== '없음' ? '⚠ ' + esc(p.allergy) : '없음') + '</span></span><span class="cp-pair"><span class="cp-k">담당의</span><span class="cp-v">' + esc(p.doctor) + ' Dr.</span></span><span class="cp-pair"><span class="cp-k">작성일</span><span class="cp-v">' + esc(p.date) + '</span></span></div>' +
     '</div>';
   }
@@ -241,7 +242,7 @@
         '<button class="chart-mode-card read" data-act="chart-go-read" id="chart-mode-read">' +
           '<span class="cmc-ic" aria-hidden="true">🔍</span>' +
           '<span class="cmc-body"><b class="cmc-name">차팅 읽기·해석 연습</b>' +
-            '<span class="cmc-desc">랜덤 환자·바이탈·병원 약어(c/o, POD #, NPO, notified to Dr., prn, s/p, r/o, IVS, I/O, Foley…)로 구성된 차팅 ' + SETS.length + '세트. 해석 3문항 → 약어 풀이표 + 임상 해설.</span>' +
+            '<span class="cmc-desc">랜덤 환자·바이탈·병원 약어(POD #, NPO, notified to Dr., PRN, s/p, IVS, I/O, Foley…)로 구성된 차팅 ' + SETS.length + '세트. 해석 3문항 → 약어 풀이표 + 임상 해설.</span>' +
             '<span class="cmc-chips"><span class="cmc-chip">' + SETS.length + '세트</span><span class="cmc-chip">매번 랜덤 환자·수치</span><span class="cmc-chip">약어 풀이표</span><span class="cmc-chip">임상 해설</span></span>' +
             '<span class="cmc-stat">' + (saved.readRuns ? '해석 ' + saved.readRuns + '회 · 정답률 ' + rRate + '% (' + saved.readCorrect + '/' + saved.readQuestions + '문항)' : '아직 읽기 기록이 없어요 · 랜덤 차팅으로 시작해 보세요') + '</span>' +
           '</span><span class="cmc-go" aria-hidden="true">→</span>' +
@@ -275,12 +276,12 @@
 
   /* ── 작성 화면 ── */
   function writeHeaderInfo(c) {
-    if (c.free) return { regNo: '—', name: '자유 환자', sexLabel: c.sex === 'F' ? '여' : '남', age: c.age, room: c.ward, admit: c.date, dx: c.dx, allergy: c.allergy, doctor: c.doctor, date: c.date };
+    if (c.free) return { regNo: '—', name: '자유 환자', sexLabel: c.sex === 'F' ? '여' : '남', age: c.age, room: c.ward, admit: c.date, dx: c.dx, cc: c.cc, allergy: c.allergy, doctor: c.doctor, date: c.date };
     var idx = caseIdx(c.id);
     var names = ['김정희', '박영수', '이순자', '최동훈', '정미경', '강성호', '윤숙자', '임재현', '한미란', '조병철', '오경자', '배상혁', '신유진', '권오순', '황두현'];
     var nm = names[idx % names.length];
     var admit = c.id === 'w-fever' || c.id === 'w-postop-pain' ? '2026-12-18' : (idx % 2 === 0 ? '2026-12-18' : '2026-12-19');
-    return { regNo: '2026-' + (4200 + idx * 37), name: nm, sexLabel: c.sex === 'F' ? '여' : '남', age: c.age, room: c.ward, admit: admit, dx: c.dx, allergy: c.allergy, doctor: c.doctor, date: c.date };
+    return { regNo: '2026-' + (4200 + idx * 37), name: nm, sexLabel: c.sex === 'F' ? '여' : '남', age: c.age, room: c.ward, admit: admit, dx: c.dx, cc: c.cc, allergy: c.allergy, doctor: c.doctor, date: c.date };
   }
   function writeEditHTML() {
     var c = caseById(st.caseId) || FREE_CASE;
@@ -288,16 +289,16 @@
     var info = writeHeaderInfo(c);
     var bodyCells = '';
     if (d.mode === 'DAR') {
-      bodyCells = '<div class="cf-row"><span class="cf-badge cf-d">D</span><span class="cf-k">Data<br><small>객관적 자료·증상</small></span><textarea id="chart-d" data-chart="d" class="cf-ta" rows="2" placeholder="예) 08:30 오한·발열 c/o. BT 38.6℃, HR 104회/분, BP 96/58 mmHg, RR 22회/분, SpO2 94% 측정됨.">' + esc(d.d) + '</textarea></div>' +
-        '<div class="cf-row"><span class="cf-badge cf-a">A</span><span class="cf-k">Action<br><small>중재·보고·투약</small></span><textarea id="chart-a" data-chart="a" class="cf-ta" rows="2" placeholder="예) 08:35 담당 의사 이지훈에게 notified to Dr. — acetaminophen 650mg PO order. 투여함.">' + esc(d.a) + '</textarea></div>' +
+      bodyCells = '<div class="cf-row"><span class="cf-badge cf-d">D</span><span class="cf-k">Data<br><small>객관적 자료·증상</small></span><textarea id="chart-d" data-chart="d" class="cf-ta" rows="2" placeholder="예) 08:30 오한·발열을 호소함. BT 38.6℃, HR 104회/분, BP 96/58 mmHg, RR 22회/분, SpO2 94% 측정됨.">' + esc(d.d) + '</textarea></div>' +
+        '<div class="cf-row"><span class="cf-badge cf-a">A</span><span class="cf-k">Action<br><small>중재·보고·투약</small></span><textarea id="chart-a" data-chart="a" class="cf-ta" rows="2" placeholder="예) 08:35 담당 의사 이지훈에게 notified to Dr. — acetaminophen 1T 650mg PO PRN order. 투여함.">' + esc(d.a) + '</textarea></div>' +
         '<div class="cf-row"><span class="cf-badge cf-r">R</span><span class="cf-k">Response<br><small>중재 후 반응</small></span><textarea id="chart-r" data-chart="r" class="cf-ta" rows="2" placeholder="예) 09:00 재측정 시 BT 37.8℃, HR 92회/분으로 감소. 오한 완화되어 안정됨.">' + esc(d.r) + '</textarea></div>';
     } else if (d.mode === 'SOAP') {
-      bodyCells = '<div class="cf-row"><span class="cf-badge cf-d">S</span><span class="cf-k">Subjective<br><small>주관적 호소</small></span><textarea id="chart-s" data-chart="s" class="cf-ta" rows="2" placeholder="예) 환자: &quot;오한이 들고 머리가 아파요&quot; c/o.">' + esc(d.s) + '</textarea></div>' +
+      bodyCells = '<div class="cf-row"><span class="cf-badge cf-d">S</span><span class="cf-k">Subjective<br><small>주관적 호소</small></span><textarea id="chart-s" data-chart="s" class="cf-ta" rows="2" placeholder="예) 환자: &quot;오한이 들고 머리가 아파요&quot;라고 호소함.">' + esc(d.s) + '</textarea></div>' +
         '<div class="cf-row"><span class="cf-badge cf-d">O</span><span class="cf-k">Objective<br><small>객관적 자료</small></span><textarea id="chart-o" data-chart="o" class="cf-ta" rows="2" placeholder="예) BT 38.6℃, HR 104회/분, BP 96/58 mmHg, SpO2 94%.">' + esc(d.o) + '</textarea></div>' +
-        '<div class="cf-row"><span class="cf-badge cf-a">A</span><span class="cf-k">Assessment<br><small>사정·보고·중재</small></span><textarea id="chart-a" data-chart="a" class="cf-ta" rows="2" placeholder="예) 발열로 판단. 08:35 notified to Dr. 이지훈 — acetaminophen 650mg PO 시행. 수분 섭취 격려.">' + esc(d.a) + '</textarea></div>' +
+        '<div class="cf-row"><span class="cf-badge cf-a">A</span><span class="cf-k">Assessment<br><small>사정·보고·중재</small></span><textarea id="chart-a" data-chart="a" class="cf-ta" rows="2" placeholder="예) 발열로 판단. 08:35 notified to Dr. 이지훈 — acetaminophen 1T 650mg PO PRN 시행. 수분 섭취 격려.">' + esc(d.a) + '</textarea></div>' +
         '<div class="cf-row"><span class="cf-badge cf-r">P</span><span class="cf-k">Plan<br><small>계획·재사정</small></span><textarea id="chart-p" data-chart="p" class="cf-ta" rows="2" placeholder="예) 09:00 재측정 시 BT 37.8℃로 감소. 1시간 후 V/S f/u 예정.">' + esc(d.p) + '</textarea></div>';
     } else {
-      bodyCells = '<div class="cf-row single"><span class="cf-badge cf-n">✎</span><span class="cf-k">서술형<br><small>시간 순서로 한 번에</small></span><textarea id="chart-note" data-chart="note" class="cf-ta" rows="6" placeholder="예) 08:30 오한·발열 호소하며 BT 38.6℃, HR 104회/분, BP 96/58 mmHg, RR 22회/분, SpO2 94% 측정됨. 08:35 담당 의사 이지훈에게 보고 후 아세트아미노펜 650mg PO 투여함. 09:00 재측정 시 BT 37.8℃로 감소, 오한 완화됨.">' + esc(d.note) + '</textarea></div>';
+      bodyCells = '<div class="cf-row single"><span class="cf-badge cf-n">✎</span><span class="cf-k">서술형<br><small>시간 순서로 한 번에</small></span><textarea id="chart-note" data-chart="note" class="cf-ta" rows="6" placeholder="예) 08:30 오한·발열 호소하며 BT 38.6℃, HR 104회/분, BP 96/58 mmHg, RR 22회/분, SpO2 94% 측정됨. 08:35 담당 의사 이지훈에게 보고 후 아세트아미노펜 1T 650mg PO PRN 투여함. 09:00 재측정 시 BT 37.8℃로 감소, 오한 완화됨.">' + esc(d.note) + '</textarea></div>';
     }
     return '<div class="focus-shell chart-shell"><div class="page chart-page" id="chart-write-edit">' +
       topbar('차팅 작성 연습', c.free ? '자유 차팅' : c.cat, '<button class="mini-link chart-top-link" data-act="chart-write-list">목록</button>', 'chart-write-list') +
@@ -318,7 +319,7 @@
             '<div class="ct-cell c-time"><span class="ct-date">' + esc(info.date) + '</span><input id="chart-time" data-chart="time" class="ct-input ct-time-in" type="text" inputmode="numeric" value="' + esc(d.time) + '" placeholder="08:30" aria-label="작성 시간"></div>' +
             '<div class="ct-cell c-focus"><input id="chart-focus" data-chart="focus" class="ct-input ct-focus-in" type="text" value="' + esc(d.focus) + '" placeholder="' + esc(c.focusHint || '예: 발열') + '" aria-label="초점 Focus"></div>' +
             '<div class="ct-cell c-note">' + bodyCells + '</div>' +
-            '<div class="ct-cell c-sign"><input id="chart-sign" data-chart="sign" class="ct-input ct-sign-in" type="text" value="' + esc(d.sign) + '" placeholder="RN 이름" aria-label="서명"></div>' +
+            '<div class="ct-cell c-sign"><input id="chart-sign" data-chart="sign" class="ct-input ct-sign-in" type="text" value="' + esc(d.sign) + '" placeholder="예: 홍길동 RN" aria-label="서명"></div>' +
           '</div>' +
         '</div>' +
         '<div class="chart-paper-foot"><span>Rnloom Charting Lab · 실제 간호기록지 양식</span><span class="cpf-page">No. ________</span></div>' +
@@ -456,7 +457,7 @@
       '<section class="chart-case-brief read"><div class="ccb-hd"><span class="scn-arc chart-cat-pill read">' + esc(b.cat) + '</span><b>' + esc(b.title) + '</b></div>' +
         '<p>아래 간호기록지를 읽고 문제를 풀어 보세요. 환자 정보·바이탈 수치·약어 의미는 매번 랜덤이에요.</p></section>' +
       '<div class="chart-paper read" id="chart-paper-read" aria-label="읽기용 간호기록지">' +
-        paperHeadHTML({ regNo: p.regNo, name: p.name, sexLabel: p.sexLabel, age: p.age, room: p.room, admit: p.date, dx: p.dx, allergy: p.allergy, doctor: p.doctor, date: b.date }) +
+        paperHeadHTML({ regNo: p.regNo, name: p.name, sexLabel: p.sexLabel, age: p.age, room: p.room, admit: p.date, dx: p.dx, cc: p.cc, allergy: p.allergy, doctor: p.doctor, date: b.date }) +
         '<div class="chart-table read" role="table" aria-label="간호기록">' +
           '<div class="ct-head" role="row"><span class="cth c-time">날짜 / 시간</span><span class="cth c-focus">초점<br>Focus</span><span class="cth c-note">간호기록 (D / A / R · 서술형)</span><span class="cth c-sign">서명<br>RN</span></div>' +
           rows +
@@ -476,7 +477,7 @@
   function openWrite(id) {
     var c = caseById(id); if (!c) return;
     st.caseId = c.id; st.free = !!c.free; st.result = null; st.message = '';
-    st.draft = blankDraft(c.time || '08:00', 'RN 윤태경');
+    st.draft = blankDraft(c.time || '08:00', 'RN 김간호');
     st.screen = 'write-edit';
     rerender();
   }
@@ -535,7 +536,7 @@
       persist();
       st.screen = 'write-result'; rerender(); return true;
     }
-    if (act === 'chart-retry') { var c2 = caseById(st.caseId) || FREE_CASE; st.draft = blankDraft(c2.time || '08:00', 'RN 윤태경'); st.result = null; st.message = ''; st.screen = 'write-edit'; rerender(); return true; }
+    if (act === 'chart-retry') { var c2 = caseById(st.caseId) || FREE_CASE; st.draft = blankDraft(c2.time || '08:00', 'RN 김간호'); st.result = null; st.message = ''; st.screen = 'write-edit'; rerender(); return true; }
     if (act === 'chart-open-read') { startRead(t.getAttribute('data-id')); return true; }
     if (act === 'chart-read-random' || act === 'chart-read-next') { startRead(null); return true; }
     if (act === 'chart-read-opt') {

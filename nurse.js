@@ -156,7 +156,13 @@
           '<div class="ncalc-res-item"><span>시간당 속도</span><b id="ncalc-mlhr">' + fmtNum(mlhr, 1) + ' <small>mL/hr</small></b></div>' +
           '<div class="ncalc-res-item"><span>분당 방울</span><b id="ncalc-gtt">' + fmtNum(gtt, 1) + ' <small>gtt/min</small></b></div>' +
         '</div>' +
-        '<p class="ncalc-formula">계산식: mL/hr = 수액량 ÷ 시간(h) · gtt/min = 수액량 × 점적계수 ÷ 시간(분)</p>' +
+        '<div class="ncalc-formula" role="note" aria-label="계산식">' +
+          '<span class="ncalc-formula-cap">계산식</span>' +
+          '<div class="ncalc-formula-list">' +
+            '<div class="ncalc-formula-row"><b>mL/hr</b> = 수액량 ÷ 시간(h)</div>' +
+            '<div class="ncalc-formula-row"><b>gtt/min</b> = 수액량 × 점적계수 ÷ 시간(분)</div>' +
+          '</div>' +
+        '</div>' +
       '</section>' +
       '<section class="card ncard" id="ncalc-rate-card">' +
         '<div class="ncard-hd"><h3>🔁 mL/hr → gtt/min 변환</h3><span class="tag">인퓨전 펌프 설정값</span></div>' +
@@ -165,7 +171,12 @@
           '<label class="nfield"><span>점적계수 (gtt/mL)</span><select id="ncalc-drop2" data-ncalc="drop2" aria-label="점적계수2">' + opt('20', c.drop2, '20 · 성인 마크로') + opt('15', c.drop2, '15 · 성인') + opt('60', c.drop2, '60 · 소아·마이크로') + '</select></label>' +
           '<div class="ncalc-res inline"><div class="ncalc-res-item"><span>분당 방울</span><b id="ncalc-rate-gtt">' + fmtNum(rateGtt, 1) + ' <small>gtt/min</small></b></div></div>' +
         '</div>' +
-        '<p class="ncalc-formula">gtt/min = mL/hr × 점적계수 ÷ 60</p>' +
+        '<div class="ncalc-formula" role="note" aria-label="변환식">' +
+          '<span class="ncalc-formula-cap">변환식</span>' +
+          '<div class="ncalc-formula-list">' +
+            '<div class="ncalc-formula-row"><b>gtt/min</b> = mL/hr × 점적계수 ÷ 60</div>' +
+          '</div>' +
+        '</div>' +
       '</section>' +
       '<section class="card ncard" id="ncalc-peds-card">' +
         '<div class="ncard-hd"><h3>🧒 소아 체중별 용량</h3><span class="tag">mg/kg/day</span></div>' +
@@ -180,7 +191,14 @@
           '<div class="ncalc-res-item"><span>1회 용량</span><b id="ncalc-per">' + fmtNum(perDose, 1) + ' <small>mg/회</small></b></div>' +
           '<div class="ncalc-res-item"><span>1회 투여량</span><b id="ncalc-perml">' + (conc > 0 ? fmtNum(perMl, 2) + ' <small>mL</small>' : '– <small>농도 입력 시</small>') + '</b></div>' +
         '</div>' +
-        '<p class="ncalc-formula">1일 총용량 = 체중 × mg/kg/day · 1회 용량 = 1일 총용량 ÷ 횟수 · 1회 mL = 1회 용량 ÷ 농도(mg/mL)</p>' +
+        '<div class="ncalc-formula" role="note" aria-label="계산식">' +
+          '<span class="ncalc-formula-cap">계산식</span>' +
+          '<div class="ncalc-formula-list">' +
+            '<div class="ncalc-formula-row"><b>1일 총용량</b> = 체중 × mg/kg/day</div>' +
+            '<div class="ncalc-formula-row"><b>1회 용량</b> = 1일 총용량 ÷ 횟수</div>' +
+            '<div class="ncalc-formula-row"><b>1회 mL</b> = 1회 용량 ÷ 농도(mg/mL)</div>' +
+          '</div>' +
+        '</div>' +
       '</section>' +
       '<section class="card ncard" id="ncalc-highrisk-card">' +
         '<div class="ncard-hd"><h3>⚠️ 고위험 약물 프리셋</h3><span class="tag danger">mcg/kg/min ↔ mL/hr</span></div>' +
