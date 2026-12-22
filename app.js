@@ -984,7 +984,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.6.3 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.6.4 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -1165,9 +1165,11 @@
     /* v2.5.1 — PixiJS 2D 풀스크린 시뮬레이터(NS_SIM2D) 마운트
        v2.6.2 — 06번 정맥 수액 주입은 독립 황금 프로토타입 모듈(NS_IVSIM)이 전담 */
     var __s3dHost = document.getElementById('sim2d-host');
-    if (__s3dHost && window.NS_IVSIM && window.NS_IVSIM.handles && window.NS_IVSIM.handles() && window.NS_APP_SIM) {
+    /* v2.6.4 — 안전장치: 앱 이탈 확인 모달(ui.exitConfirm)이 열려 있는 동안에는 시뮬레이터를 다시 mount하지 않는다.
+       (확인 모달 render에서 06번이 재시작·재마운트되어 모달이 #v2-root 뒤에 가려지는 일 방지) */
+    if (__s3dHost && !ui.exitConfirm && window.NS_IVSIM && window.NS_IVSIM.handles && window.NS_IVSIM.handles() && window.NS_APP_SIM) {
       try { window.NS_IVSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eIv) { if (window.console) console.error('[ivsim]', eIv); }
-    } else if (__s3dHost && window.NS_SIM2D && window.NS_APP_SIM) { try { window.NS_SIM2D.mount(__s3dHost, window.NS_APP_SIM); } catch (eS3) { if (window.console) console.error('[sim2d]', eS3); } }
+    } else if (__s3dHost && !ui.exitConfirm && window.NS_SIM2D && window.NS_APP_SIM) { try { window.NS_SIM2D.mount(__s3dHost, window.NS_APP_SIM); } catch (eS3) { if (window.console) console.error('[sim2d]', eS3); } }
     if (r.view === 'charting' && window.NS_CHARTING && NS_CHARTING.afterRender) { try { NS_CHARTING.afterRender(); } catch (e) {} }
     syncOsceTicker();
     syncPaceTicker();
@@ -4184,7 +4186,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.6.3 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.6.4 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -9499,10 +9501,31 @@
       rerender();
       window.scrollTo(0, 0);
     },
-    exit: function () {
+    exit: function (force) {
       var r = route();
+      /* v2.6.4 — 06번 시뮬레이터가 자체 확인 모달(또는 성적표 [확인 · 나가기])을 통과해 확정한 OSCE 나가기(force=true):
+         앱 확인 모달을 다시 띄우지 않고 OSCE 세션을 정리한 뒤 OSCE 목록(#/osce)으로 즉시 복귀한다.
+         (requestExit('osce')가 render()를 불러 osce.stage==='sim' 상태의 06번을 1/11로 재시작시키던 버그) */
+      if (force === true && r.view === 'osce') { window.NS_APP_SIM.exitOsce('#/osce'); return; }
       if (r.view === 'osce' && osce && osce.stage === 'sim') { requestExit('osce', {}); return; }
       location.hash = '#/s/' + (r.id || '') + '/tasks';
+    },
+    /* v2.6.4 — OSCE 세션 완전 종료(앱 확인 모달 없음). confirmExitAction('osce')와 동일하게 정리:
+       ui.exitConfirm 해제 · 시뮬레이터 언마운트 · osce=null(OSCE 초기 목록) · __IV2_SESSION 폐기 · data-ivsim/data-sim2d 제거 → render() */
+    exitOsce: function (nextHash) {
+      ui.exitConfirm = null;
+      if (window.NS_IVSIM && window.NS_IVSIM.active && window.NS_IVSIM.active()) { try { window.NS_IVSIM.unmount(false); } catch (eU) {} }
+      resetOngoingExam('osce');
+      window.__IV2_SESSION = null;
+      try { document.documentElement.removeAttribute('data-ivsim'); document.documentElement.removeAttribute('data-sim2d'); } catch (eA) {}
+      var target = (typeof nextHash === 'string' && nextHash) ? nextHash : '#/osce';
+      lastKey = '';
+      if ((location.hash || '#/') !== target) {
+        try { location.replace(target); } catch (e1) { try { location.hash = target; } catch (e2) {} }
+      }
+      render();
+      window.scrollTo(0, 0);
+      return true;
     }
   };
 
@@ -9738,7 +9761,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.6.3', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.6.4', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
     /* v2.6.3 — 인앱 웹뷰에서 해시 이동이 지연·무시될 때도 확실히 홈(#/)으로 복귀시키는 강제 보정 */
     goHome: function () { try { if ((location.hash || '#/') !== '#/') history.replaceState(null, '', '#/'); } catch (eGH) { try { location.hash = '#/'; } catch (eGH2) {} } try { render(); window.scrollTo(0, 0); } catch (eGR) {} } };
 

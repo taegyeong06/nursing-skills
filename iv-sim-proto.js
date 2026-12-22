@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.6.3 — 06번 정맥 수액 주입 「2D 벡터 황금 엔진」(NS_IVSIM)
+   Rnloom v2.6.4 — 06번 정맥 수액 주입 「2D 벡터 황금 엔진」(NS_IVSIM)
    ─ IMG_0318 레퍼런스: 100% 통일된 깔끔한 2D 선·셀 셰이딩 SVG 화풍
    ─ 상단 1줄 미니멀 HUD · 11단계 파란 진행 바(X/11) · 1줄 안내 바
    ─ 메인 팔 무대 직접 조작(왼손 검지 피부 고정 + 오른손 패드 ↕ 각도 · → 넣기)
@@ -7,7 +7,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.6.3';
+  var VERSION = '2.6.4';
   var FW = 990, FH = 605;
   var OUT = '#3d5666', OUT2 = '#2c4658';
   var C = {
@@ -554,7 +554,14 @@
     try { unmount(false); } catch (e) {}
     try { window.__IV2_SESSION = null; } catch (eS) {}
     try { document.documentElement.removeAttribute('data-ivsim'); document.documentElement.removeAttribute('data-sim2d'); } catch (eA) {}
-    if (isO && br && br.exit) { try { br.exit(); } catch (eO) {} return; }
+    /* v2.6.4 — OSCE(#/osce) 경로에서 [홈]→나가기 / 뒤로가기→나가기 / 성적표 [확인 · 나가기] 확정:
+       앱 확인 모달(requestExit('osce'))을 다시 띄우지 않는다. 그 render()가 osce.stage==='sim'인 06번을
+       즉시 다시 mount해 1/11·100점·00:00으로 재시작시키고, 기존 #exit-modal은 #v2-root(z-index 900) 뒤에 가려졌던 버그.
+       br.exit(true)(= app.exitOsce)가 OSCE 세션을 정리하고 OSCE 목록(#/osce)으로 즉시 복귀한다. */
+    if (isO) {
+      if (br && br.exit) { try { br.exit(true); } catch (eO) {} return; }
+      if (br && br.exitOsce) { try { br.exitOsce('#/osce'); } catch (eO2) {} return; }
+    }
     try { location.replace('#/'); } catch (e2) { try { location.hash = '#/'; } catch (e2b) {} }
     /* 같은 문서 해시 이동이라 hashchange가 확실히 동작하지만, 인앱 웹뷰에서 해시 이동이 무시·지연되는 경우를 위해 홈 렌더를 강제 보정한다 */
     var forceHome = function () {

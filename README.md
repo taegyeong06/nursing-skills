@@ -1,8 +1,17 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.6.3)
+# Rnloom — Nursing Skills & OSCE Studio (v2.6.4)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.6.3** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.6.4** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-22 🛠️ v2.6.4 — 긴급: `#/osce`(OSCE 모의시험) 경로 `확인·나가기` / `[홈]→나가기` / 뒤로가기→나가기 / 성적표 `확인·나가기` 시 `06번` 즉시 재시작 버그 수정
+- **원인**: `iv-sim-proto.js`의 `exitToHome()`이 OSCE(`br.isOsce()`)일 때 `br.exit()` → `app.js`의 `NS_APP_SIM.exit()`가 `requestExit('osce', {})`를 불러 앱 이탈 확인 모달을 띄우고 `render()`를 실행. 그런데 `osce.stage`가 아직 `'sim'`이라 `render()`가 `NS_IVSIM.mount()`를 즉시 다시 호출해 **06번이 1/11 · 100점 · 00:00으로 재시작**되고, 기존 `#exit-modal`은 `#v2-root`(z-index 900) 뒤에 가려졌다. (v2.6.2/2.6.3 테스트는 전부 `#/s/6/sim` 연습 모드만 돌려 `#/osce` 경로를 놓침.)
+- **수정 ① `iv-sim-proto.js` `exitToHome()`**: OSCE 경로에서 `이탈 보기는 시뮬레이터 자체 확인 모달 · 성적표 [확인 · 나가기]`로 확정되면 `requestExit('osce')`를 부르지 않고 `br.exit(true)`(강제 종료)로 바로 OSCE 세션을 종료한다.
+- **수정 ② `app.js` `NS_APP_SIM.exit(force)` + 전용 `exitOsce(nextHash)`**: `force===true && route().view==='osce'`이면 `exitOsce('#/osce')` 실행 — `ui.exitConfirm=null`, `NS_IVSIM.unmount(false)`, `resetOngoingExam('osce')`(`osce=null` OSCE 초기 목록 · `lab=null` · `stopOsceTicker()`), `window.__IV2_SESSION=null`, `data-ivsim`/`data-sim2d` 제거, `lastKey=''` → `render()`로 **`#/osce` OSCE 술기 목록**으로 즉시 복귀(기존 `confirmExitAction('osce')`와 동일한 정리).
+- **수정 ③ 이중 안전망(render 가드)**: `render()`에서 `ui.exitConfirm`(앱 이탈 확인 모달)이 열려 있는 동안에는 `NS_IVSIM.mount()`(및 `NS_SIM2D.mount()`)를 다시 호출하지 않는다 — 앱 확인 모달이 `#v2-root` 뒤에 가려지거나 그 render로 06번이 재시작되는 일 차단, `[계속 풀기]` 시 세션 재개(`resumed: true`, 3/11 유지).
+- **유지**: OSCE 경로에서 `다시 연습하기`(`v2-retry`)만 명시적으로 1/11 · 100점 · 00:00 재시작(가드 재무장) · 재진입 시에는 무조건 새 세션 1/11 · 100점 · 00:00.
+- **검증** (`tests/rnloom_v264_osce_exit.py`, 데스크톱 1024×768 + GSA 844×390 터치): **146/146** — `#/osce` 06번 진입 → ① `[홈]→계속 연습`(3/11 유지) ② `[홈]→나가기` → 2초 대기 후 `#/osce` 목록 · `#v2-root` 0건 · 재시작 0건 ③ 브라우저 뒤로가기 → 확인 모달 → `나가기` → 2초 대기 후 재시작 0건 ④ 11/11 완주 → 기록지 → 성적표 → `확인 · 나가기` → 2초 대기 후 재시작 0건 ⑤ 다시 `#/osce`에서 06번 재진입 → 무조건 1/11 · 100점 · 00:00 ⑥ OSCE `다시 연습하기`만 1/11 · 100점 · 00:00 재시작 ⑦ `ui.exitConfirm` 중 재마운트 차단 + `계속 풀기` 세션 재개. `#/s/6/sim` 연습 모드도 동일 통과(전수 완주 82/82 `rnloom_v264_practice_walk_result.json` · v2.6.3 exit 회귀 30/30).
+- **버전·캐시**: `index.html` `?v=2.6.4`(74곳)·meta 2.6.4, `sw.js` `SW_VERSION='rnloom-pwa-v2.6.4-2026-12-22-osce-exit'`, `pwa.js` `sw.js?v=2.6.4`, `manifest.webmanifest` 2.6.4, `site-footer.js`·`brand-links.js`·`auth.js`·`app.js`(`NS_APP.version`)·`iv-sim-proto.js`·`sim-pixi.js`·`sim-v240/250/252-data.js`·`functions/api/jobs.js`·`scripts/jobs_collector.py` 모두 2.6.4 통일. `SIM_MAINT.on = true` 유지.
 
 ## 2026-12-22 🛠️ v2.6.3 — Google iOS 앱 하단 간격 축소 · 다크 아이콘 · 소독솜 선택 · 수액 연결/스타일렛 · 드레싱 밀착 표현 · 손위생 판정 · 이탈/스크롤 버그
 - **Google iOS 앱(GSA/ UA) 하단 데드 스페이스 제거**: 구글 앱 자체가 하단 툴바만큼 웹뷰를 이미 줄여 주는데 `.v2-root.v2-floater`가 76px을 추가 예약해 화면 아래 25%가 비던 문제 — `--v2-floater-b: 76px → 12px`(safe-area와 합산만, 이중 합산 없음). stage·tray가 화면 하단 20px까지 꽉 차고 트레이 끝까지 스크롤 시 마지막 물품이 잘리지 않음. CTA·배지 상단 배치·로직은 그대로.
