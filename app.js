@@ -984,7 +984,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.6.5 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.7.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -1104,6 +1104,7 @@
     var __ivR = route();
     var __ivKeep = (__ivR.view === 'skill' && __ivR.mode === 'sim') || (__ivR.view === 'osce' && osce && osce.stage === 'sim');
     if (window.NS_IVSIM && window.NS_IVSIM.active && window.NS_IVSIM.active()) { try { window.NS_IVSIM.unmount(__ivKeep); } catch (eIvU) {} }
+    if (window.NS_IMSIM && window.NS_IMSIM.active && window.NS_IMSIM.active()) { try { window.NS_IMSIM.unmount(__ivKeep); } catch (eImU) {} }
     if (showTut) app.innerHTML = tutorialHTML();
     else if (r.view === 'grades') app.innerHTML = gradesViewHTML();
     else if (r.view === 'home') app.innerHTML = homeHTML();
@@ -1163,11 +1164,16 @@
     if (r.view === 'skill' && r.mode === 'timer') syncTimerUI();
     if (r.view === 'skill' && r.mode === 'tasks' && ui.taskTab === 'scripts') syncTTSUI();
     /* v2.5.1 — PixiJS 2D 풀스크린 시뮬레이터(NS_SIM2D) 마운트
-       v2.6.2 — 06번 정맥 수액 주입은 독립 황금 프로토타입 모듈(NS_IVSIM)이 전담 */
+       v2.6.2 — 06번 정맥 수액 주입은 독립 황금 프로토타입 모듈(NS_IVSIM)이 전담
+       v2.7.0 — 03번 근육주사는 독립 황금 모듈(NS_IMSIM)이 전담 (연습 #/s/3/sim + OSCE 3번 케이스) */
     var __s3dHost = document.getElementById('sim2d-host');
+    var __simIdNow = 0;
+    try { __simIdNow = (window.NS_APP_SIM && window.NS_APP_SIM.skillId) ? Number(window.NS_APP_SIM.skillId() || 0) : 0; } catch (eSimId) {}
     /* v2.6.4 — 안전장치: 앱 이탈 확인 모달(ui.exitConfirm)이 열려 있는 동안에는 시뮬레이터를 다시 mount하지 않는다.
        (확인 모달 render에서 06번이 재시작·재마운트되어 모달이 #v2-root 뒤에 가려지는 일 방지) */
-    if (__s3dHost && !ui.exitConfirm && window.NS_IVSIM && window.NS_IVSIM.handles && window.NS_IVSIM.handles() && window.NS_APP_SIM) {
+    if (__s3dHost && !ui.exitConfirm && __simIdNow === 3 && window.NS_IMSIM && window.NS_APP_SIM) {
+      try { window.NS_IMSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eIm) { if (window.console) console.error('[imsim]', eIm); }
+    } else if (__s3dHost && !ui.exitConfirm && window.NS_IVSIM && window.NS_IVSIM.handles && window.NS_IVSIM.handles() && window.NS_APP_SIM) {
       try { window.NS_IVSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eIv) { if (window.console) console.error('[ivsim]', eIv); }
     } else if (__s3dHost && !ui.exitConfirm && window.NS_SIM2D && window.NS_APP_SIM) { try { window.NS_SIM2D.mount(__s3dHost, window.NS_APP_SIM); } catch (eS3) { if (window.console) console.error('[sim2d]', eS3); } }
     if (r.view === 'charting' && window.NS_CHARTING && NS_CHARTING.afterRender) { try { NS_CHARTING.afterRender(); } catch (e) {} }
@@ -4186,7 +4192,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.6.5 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.7.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -9498,6 +9504,7 @@
     goScenario: function () {
       ui.simTab = 'scenario'; try { sessionStorage.setItem('ns.simTab', 'scenario'); } catch (e) {}
       if (window.NS_SIM2D && window.NS_SIM2D.active()) window.NS_SIM2D.unmount();
+      if (window.NS_IMSIM && window.NS_IMSIM.active && window.NS_IMSIM.active()) { try { window.NS_IMSIM.unmount(false); } catch (eIU) {} }
       rerender();
       window.scrollTo(0, 0);
     },
@@ -9515,9 +9522,10 @@
     exitOsce: function (nextHash) {
       ui.exitConfirm = null;
       if (window.NS_IVSIM && window.NS_IVSIM.active && window.NS_IVSIM.active()) { try { window.NS_IVSIM.unmount(false); } catch (eU) {} }
+      if (window.NS_IMSIM && window.NS_IMSIM.active && window.NS_IMSIM.active()) { try { window.NS_IMSIM.unmount(false); } catch (eIU) {} }
       resetOngoingExam('osce');
-      window.__IV2_SESSION = null;
-      try { document.documentElement.removeAttribute('data-ivsim'); document.documentElement.removeAttribute('data-sim2d'); } catch (eA) {}
+      window.__IV2_SESSION = null; window.__IM2_SESSION = null;
+      try { document.documentElement.removeAttribute('data-ivsim'); document.documentElement.removeAttribute('data-imsim'); document.documentElement.removeAttribute('data-sim2d'); } catch (eA) {}
       var target = (typeof nextHash === 'string' && nextHash) ? nextHash : '#/osce';
       lastKey = '';
       if ((location.hash || '#/') !== target) {
@@ -9547,6 +9555,7 @@
     ttsInfo: function () { var a = tts.audioEl; return { supported: tts.supported, hasAudio: tts.hasAudio, mode: tts.mode, hasAudioEl: !!a, audioSrc: a ? (a.src || '') : '', idx: tts.idx, auto: tts.auto, speaking: tts.speaking, gap: tts.gap, skId: tts.skId, msg: tts.msg, plays: ((store.get('tts.stats', null) || {}).plays) || 0, audioCreates: tts.audioCreates, audioPaused: a ? !!a.paused : null, audioTime: a ? (+a.currentTime || 0) : null, audioDuration: a && isFinite(a.duration) && a.duration > 0 ? a.duration : null, audioEnded: a ? !!a.ended : null, audioReady: a ? (a.readyState || 0) : null }; },
     memoInfo: function (id) { return readMemos(id || (route().id || 0)); },
     labJump: function (i) {
+      if (window.NS_IMSIM && window.NS_IMSIM.active && window.NS_IMSIM.active()) { window.NS_IMSIM.jump(i); return; }
       if (window.NS_IVSIM && window.NS_IVSIM.active && window.NS_IVSIM.active()) { window.NS_IVSIM.jump(i); return; }
       if (window.NS_SIM2D && window.NS_SIM2D.active()) { window.NS_SIM2D.jump(i); return; }
       if (!lab) return;
@@ -9555,6 +9564,7 @@
       render();
     },
     labInfo: function () {
+      if (window.NS_IMSIM && window.NS_IMSIM.active && window.NS_IMSIM.active()) return window.NS_IMSIM.debugInfo();
       if (window.NS_IVSIM && window.NS_IVSIM.active && window.NS_IVSIM.active()) return window.NS_IVSIM.debugInfo();
       if (window.NS_SIM2D && window.NS_SIM2D.active()) return window.NS_SIM2D.debugInfo();
       return lab ? {
@@ -9761,7 +9771,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.6.5', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.7.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
     /* v2.6.3 — 인앱 웹뷰에서 해시 이동이 지연·무시될 때도 확실히 홈(#/)으로 복귀시키는 강제 보정 */
     goHome: function () { try { if ((location.hash || '#/') !== '#/') history.replaceState(null, '', '#/'); } catch (eGH) { try { location.hash = '#/'; } catch (eGH2) {} } try { render(); window.scrollTo(0, 0); } catch (eGR) {} } };
 
