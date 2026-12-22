@@ -4,14 +4,14 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-22T15:51:23+09:00",
- "fetchedAt": "2026-12-22T15:51:23+09:00",
- "hash": "38b5fc91056de2d3",
- "total": 14,
+ "updatedAt": "2026-12-22T17:47:40+09:00",
+ "fetchedAt": "2026-12-22T17:47:40+09:00",
+ "hash": "fd8098533b1bceea",
+ "total": 16,
  "counts": {
-  "rn": 13,
+  "rn": 15,
   "rn_new": 11,
-  "rn_exp": 11,
+  "rn_exp": 13,
   "lpn": 3
  },
  "jobs": [
@@ -398,6 +398,67 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308110",
    "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308110",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308284",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "계약직 간호사-휴직대체(간호부-외상센터) 및 간호사(간호부) 채용 재공고",
+   "hospital": "국립중앙의료원",
+   "org": "국립중앙의료원",
+   "regions": [
+    "seoul"
+   ],
+   "location": "서울",
+   "employment": "비정규직",
+   "career": "경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-04",
+   "startDate": "2026-12-22",
+   "postedAt": "2026-12-22",
+   "period": "26.12.22 ~ 27.01.04",
+   "people": "2명",
+   "fields": [
+    "계약직 간호사-휴직대체(간호부-외상센터)",
+    "계약직 간호사(간호부)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308284",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308284",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308286",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "계약직 간호사-휴직대체(간호부) 채용 재공고",
+   "hospital": "국립중앙의료원",
+   "org": "국립중앙의료원",
+   "regions": [
+    "seoul"
+   ],
+   "location": "서울",
+   "employment": "비정규직",
+   "career": "경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-04",
+   "startDate": "2026-12-22",
+   "postedAt": "2026-12-22",
+   "period": "26.12.22 ~ 27.01.04",
+   "people": "1명",
+   "fields": [
+    "계약직 간호사-휴직대체(간호부)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308286",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308286",
    "applySource": "alio"
   },
   {
