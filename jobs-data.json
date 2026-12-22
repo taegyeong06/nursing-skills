@@ -1,17 +1,17 @@
 {
- "version": "2.5.2",
+ "version": "2.6.0",
  "source": "alio",
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-22T04:45:51+09:00",
- "fetchedAt": "2026-12-22T04:45:51+09:00",
- "hash": "d3ed90363bb286fa",
- "total": 12,
+ "updatedAt": "2026-12-22T13:51:19+09:00",
+ "fetchedAt": "2026-12-22T13:51:19+09:00",
+ "hash": "a700efca8d2dc373",
+ "total": 13,
  "counts": {
-  "rn": 11,
+  "rn": 12,
   "rn_new": 10,
-  "rn_exp": 10,
+  "rn_exp": 11,
   "lpn": 3
  },
  "jobs": [
@@ -429,6 +429,36 @@
    "url": "https://job.alio.go.kr/recruitview.do?idx=308211",
    "applyUrl": "https://www.bohun.or.kr/main/na/ntt/selectNttInfo.do?mi=37032&nttSn=192573",
    "applySource": "institution"
+  },
+  {
+   "id": "alio-308261",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "국립암센터 정규직 간호직(경력직) 채용공고",
+   "hospital": "국립암센터",
+   "org": "국립암센터",
+   "regions": [
+    "gyeonggi"
+   ],
+   "location": "경기",
+   "employment": "정규직",
+   "career": "경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-08",
+   "startDate": "2026-12-22",
+   "postedAt": "2026-12-22",
+   "period": "26.12.22 ~ 27.01.08",
+   "people": "3명",
+   "fields": [
+    "정규직 간호직(경력직)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308261",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308261",
+   "applySource": "alio"
   }
  ]
 }
