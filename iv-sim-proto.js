@@ -318,14 +318,13 @@
         '</div>' +
       '</header>' +
       '<div class="v2-stepbar"><b id="v2-steplabel">1/11 물품 준비</b><div class="v2-prog" id="v2-prog"></div></div>' +
-      '<div class="v2-inst"><span class="tri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 L12 5 L19 19"/></svg></span><p id="v2-inst-tx"></p></div>' +
+      '<div class="v2-inst"><span class="tri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 L12 5 L19 19"/></svg></span><p id="v2-inst-tx"></p><div class="v2-ctawrap" id="v2-cta"></div></div>' +
       '<div class="v2-body">' +
         '<main class="v2-stage" id="v2-stage">' +
           '<div class="v2-frame" id="v2-frame">' +
             '<svg class="v2-svg" id="v2-svg" viewBox="0 0 990 605" preserveAspectRatio="xMidYMid meet"></svg>' +
             '<div class="v2-ov" id="v2-ov"></div>' +
           '</div>' +
-          '<div class="v2-ctawrap" id="v2-cta"></div>' +
           '<div class="v2-toasts" id="v2-toasts"></div>' +
         '</main>' +
         '<aside class="v2-tray" id="v2-tray">' +
@@ -737,7 +736,7 @@
         { t: '① 지혈대 풀기', ok: S.thread.released },
         { t: '② 허브 고정 · 카테터 전진', ok: S.thread.threaded },
         { t: '③ 바늘 빼기 · 손상성 폐기', ok: S.thread.needleOut }
-      ]);
+      ], 'top-right');
       h += insetCardHTML();
     } else if (id === 'secure') {
       var sc = S.secure;
@@ -745,7 +744,7 @@
         { t: '수액세트 연결', ok: sc.conn },
         { t: '투명 필름 드레싱 밀착', ok: sc.dressing && sc.smooth >= 1 },
         { t: '부위 라벨 부착', ok: sc.label }
-      ]);
+      ], 'top-right');
       if (sc.dressing && sc.smooth < 1) {
         h += '<div class="v2-card v2-stepcard" style="left:1.2%;top:2%;min-width:150px;"><div class="t">드레싱 밀착</div><div class="v">' + Math.round(sc.smooth * 100) + '<small>%</small></div><div class="bar"><i style="width:' + Math.round(sc.smooth * 100) + '%"></i></div><div class="note">천자 부위 위를 좌우로 쓸어 밀착</div></div>';
       }
