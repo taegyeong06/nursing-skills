@@ -1,17 +1,17 @@
 {
- "version": "2.7.0",
+ "version": "2.9.0",
  "source": "alio",
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-23T00:23:58+09:00",
- "fetchedAt": "2026-12-23T00:23:58+09:00",
- "hash": "de3cbf16f37f2604",
- "total": 15,
+ "updatedAt": "2026-12-23T11:43:21+09:00",
+ "fetchedAt": "2026-12-23T11:43:21+09:00",
+ "hash": "d434ab08c1b4f909",
+ "total": 16,
  "counts": {
-  "rn": 14,
-  "rn_new": 10,
-  "rn_exp": 12,
+  "rn": 15,
+  "rn_new": 11,
+  "rn_exp": 13,
   "lpn": 3
  },
  "jobs": [
@@ -428,6 +428,37 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308286",
    "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308286",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308309",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "정규직(간호사) 모집 공고",
+   "hospital": "강원대학교치과병원",
+   "org": "강원대학교치과병원",
+   "regions": [
+    "gangwon"
+   ],
+   "location": "강원",
+   "employment": "정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-04",
+   "startDate": "2026-12-23",
+   "postedAt": "2026-12-23",
+   "period": "26.12.23 ~ 27.01.04",
+   "people": "1명",
+   "fields": [
+    "간호직(정규직)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308309",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308309",
    "applySource": "alio"
   },
   {
