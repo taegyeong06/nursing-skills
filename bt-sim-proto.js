@@ -366,14 +366,14 @@
          '<path d="M174 86 v-22 M150 86 v-12 M198 86 v-12" stroke="' + OUT + '" stroke-width="3" fill="none"/>' +
          '<path d="M174 258 v38 C 174 330 360 300 470 360" stroke="' + OUT + '" stroke-width="5" fill="none"/>' +
          '<path d="M174 258 v38 C 174 330 360 300 470 360" stroke="#cfe5f8" stroke-width="2.4" fill="none"/></g>';
-    /* Y자 수혈세트 일러스트 — 상단 스파이크 2개가 가운데 위 */
-    h += btimg('y_set.webp', 520, 152, 290, 430, true);
+    /* Y자 수혈세트 일러스트 — 우측 상단 스파이크 팁 (625, 215) · 필터 챔버 (700, 368) */
+    h += btimg('y_set.webp', 520, 190, 270, 400, true);
     /* 챔버에 채워진 혈액(연결 후) */
     if (c.spiked) {
-      h += '<ellipse cx="655" cy="398" rx="16" ry="30" fill="url(#btChamberG)" opacity=".92"/>';
+      h += '<ellipse cx="700" cy="372" rx="22" ry="30" fill="url(#btChamberG)" opacity=".92"/>';
     }
-    /* 연결된 혈액백(스파이크 2에 꽂힌 모습) */
-    if (c.spiked) h += btimg('blood_bag.webp', 586, 4, 118, 208, true);
+    /* 연결된 혈액백(스파이크에 꽂힌 모습 — 아래 포트가 스파이크 팁에 닿음) */
+    if (c.spiked) h += btimg('blood_bag.webp', 561, 16, 118, 208, true);
     return h;
   }
   function wasteScene() {
@@ -1014,8 +1014,8 @@
     var wPct = (r * 2) / FW * 100, hPct = (r * 2) / FH * 100;
     return '<button type="button" class="bt-tgt ' + (cls || '') + '" style="left:' + (x / FW * 100).toFixed(2) + '%;top:' + (y / FH * 100).toFixed(2) + '%;width:' + wPct.toFixed(2) + '%;height:' + hPct.toFixed(2) + '%;" ' + data + '><span class="bt-tgt-ring"></span><span class="bt-tgt-lb"><b>' + esc(title) + '</b><em>' + esc(sub) + '</em></span></button>';
   }
-  var YSPIKE = { x: 640, y: 214, r: 72 };
-  var BAG_ON = { x: 640, y: 118 };
+  var YSPIKE = { x: 625, y: 215, r: 72 };
+  var BAG_ON = { x: 620, y: 120 };
 
   function sceneForStep() {
     var i = curStepIdx(), id = STEPS[i].id;
