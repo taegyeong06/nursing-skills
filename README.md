@@ -1,8 +1,15 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.10.1)
+# Rnloom — Nursing Skills & OSCE Studio (v2.10.2)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.10.1** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.10.2** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-23 🚨 v2.10.2 — 전 술기 정맥 수액 오연결 긴급 수정 (긴급 핫픽스)
+- **증상**: 무슨 술기를 눌러도 06번 정맥 수액(`NS_IVSIM`)이 시작되는 버그. 1번·7~30번 연습(`#/s/:id/sim`)과 OSCE 목록에서 2·3·4·5·6번 외 술기를 눌러도 `#v2-root`(정맥 수액)가 떴다.
+- **원인**: `iv-sim-proto.js`의 `NS_IVSIM.handles()`가 v2.5.5 프로토타입 당시 `return true;`인 채로 남아, `app.js`의 마운트 분기(`else if (... NS_IVSIM.handles())`)가 2·3·4·5번을 제외한 모든 술기에서 참이 돼 `NS_IVSIM.mount`로 떨어졌다.
+- **수정**: ①`app.js` — `NS_IVSIM` 마운트 조건에 `__simIdNow === 6`을 명시(`else if (__s3dHost && !ui.exitConfirm && __simIdNow === 6 && window.NS_IVSIM && window.NS_IVSIM.handles && window.NS_IVSIM.handles() && window.NS_APP_SIM)`). ②`iv-sim-proto.js` — `handles()`가 `NS_APP_SIM.skillId() === 6`일 때만 true(예외 시 false)로 이중 방어. ③2·3·4·5·6번 외 술기(1, 7~30번)는 기존 `NS_SIM2D`(PixiJS 2D)로 정상 분기.
+- **검증**: `tests/rnloom_v2102_route.py` — 로컬(127.0.0.1:8998)·라이브(`https://rnloom.pages.dev`)에서 연습 `#/s/:id/sim` + OSCE 목록 클릭 진입으로 1·2·3·4·5·6·7·11·15·20번 라우팅 전수 확인(2→`NS_POSIM` #po-root, 3→`NS_IMSIM` #im-root, 4→`NS_SCSIM` #sc-root, 5→`NS_IDSIM` #id-root, 6→`NS_IVSIM` #v2-root, 1·7·11·15·20→`NS_SIM2D` 고유 화면 · `#v2-root` 0 · `data-ivsim` 없음) + 비관리자 `SIM_MAINT.on=true` 안내 모달 + 3호스트 sha256 일치.
+- **버전·캐시**: `2.10.2` 통일 — `index.html` `?v=2.10.2`·meta, `sw.js` `SW_VERSION='rnloom-pwa-v2.10.2-2026-12-23-iv-guard'`, `pwa.js`, `manifest.webmanifest`, `site-footer.js`, `brand-links.js`, `app.js`, `iv/im/sc/id/po-sim-proto.js`, `sim-pixi.js`, `sim-v240/250/252-data.js`, `functions/api/jobs.js`. `scripts/jobs_collector.py`·`.github/workflows/jobs-cron.yml`·`jobs-data.json`·`audio-manifest.json` 원격 최신본 보존.
 
 ## 2026-12-23 🛠️ v2.10.1 — 02번 경구투약: 각도별 완성 침상 씬 · 다크 대비 · 정제/시럽/복합 처방 전 과정 일치
 - **침상·환자 일러스트 완성 씬 4종**: 분리 회전(`patient_upper.webp` 회전)을 버리고 같은 환자·병실·침대 화풍의 각도별 완성 장면 `bed_20.webp`(낮은 반좌위 20°) · `bed_45.webp`(45°) · `bed_65.webp`(65°) · `bed_85.webp`(좌위 85°)를 신설. 머리→목→어깨→몸통→골반(침대 꺾임)→허벅지→무릎→정강이→발끝이 이불 아래로 연속되고, 등받이·베개·상체·이불·다리가 한 덩어리로 연동한다. 등받이 각도는 가장 가까운 씬으로 구간 스냅(+`poBedIn` 페이드), 입 좌표는 각 씬에서 실측(`bed_20` 317,219 · `bed_45` 318,217 · `bed_65` 355,178 · `bed_85` 381,165)해 8/11·9/11 입 타겟과 구강 확인이 현재 씬의 입 위에 정확히(오차 ≤2px) 놓인다.

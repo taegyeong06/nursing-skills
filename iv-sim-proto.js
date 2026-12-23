@@ -7,7 +7,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.10.1';
+  var VERSION = '2.10.2';
   var FW = 990, FH = 605;
   /* v2.6.5 — 전체 호흡·조작 페이싱 상수 */
   var COUNTDOWN_DUR = 3.0;      /* 단계 완료 후 3초 카운트다운 → 자동 전환 */
@@ -2392,7 +2392,9 @@
 
   window.NS_IVSIM = {
     version: VERSION,
-    handles: function () { return true; },
+    handles: function () {
+      try { return !!(window.NS_APP_SIM && Number(window.NS_APP_SIM.skillId() || 0) === 6); } catch (e) { return false; }
+    },
     active: function () { return !!M && !M.dead; },
     mount: mount, unmount: unmount,
     debugInfo: debugInfo, jump: jump,
