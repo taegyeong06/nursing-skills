@@ -1,8 +1,29 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.12.0)
+# Rnloom — Nursing Skills & OSCE Studio (v2.13.0)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.12.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.13.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-23 💎 v2.13.0 — 08번 간헐적 위관영양 「2D 벡터 황금 엔진」(NS_NGSIM) 제작·검수·배포 + 07번 GSA 폴리시 3건
+- **독립 황금 모듈**: `ng-sim-proto.js` / `ng-sim-proto.css` 신설. 모든 선택자를 `.ng-root`·`html[data-ngsim]` 하위로 스코프 격리(keyframe `ng*`만 사용, 전역 충돌 0), `html[data-theme="dark"] .ng-root` 다크 보정, `@media (max-height:480px)` GSA 보정, `.ng-root.ng-floater { --ng-floater-b: 12px; }`. `app.js`에서 `__simIdNow === 8`(연습 `#/s/8/sim` + OSCE 8번 케이스)일 때만 `NS_NGSIM.mount` — `render()`·`exitOsce()`·`goScenario()`에서 `unmount(false)`·`__NG2_SESSION=null`·`data-ngsim` 제거, `NS_DEBUG.labJump/labInfo` 최우선 연결(`handles()`는 skillId 8일 때만 true). `SIM_MAINT.on = true` 유지.
+- **전용 일러스트(`assets/ng/`, 5종)**: `ng_bed_30_45.webp`(반좌위 30~45° 침상 + 수건 깔린 완성 씬) · `ng_bed_flat.webp`(평평한 0° 함정 비교 씬) · `ng_tube_verify.webp`(위관 + 50mL 주사기 흡인 + pH 시험지 대조 씬) · `ng_feed_gravity.webp`(걸대에 매단 영양액 백 중력 점적 주입 씬) · `ng_formula.webp`(처방 영양액 캔·백). 카트·손위생·폐기물함·소독솜 등은 `assets/iv/`·`assets/vs/` 재사용. 전부 `read_file`로 직접 눈 검수.
+- **11단계 풀 임상 시퀀스(평가항목 8번 데이터 일치)**:
+  ①**물품 준비**(카트 — 필수 13개: 처방 영양액·미온수(관류용)·50mL 관장용 주사기·영양액 주입세트·pH 시험지·청진기·청결장갑·수건·방수포·손소독제·간호기록지·쟁반·걸대·곡반 / 함정 6개: **차가운 냉장 영양액·뜨거운 물·정맥수액세트**·채혈침·도뇨세트·투약카드 — 불필요 −2, 냉장은 설사·뜨거운 물은 화상 경고)
+  ②**손위생(파란 원 6단계) + 대상자 확인(개방형 질문 “성함이 어떻게 되세요?” — 폐쇄형 −2 · 입원팔찌↔처방지 대조) + 설명**
+  ③**반좌위 30~45° 자세** — 침상 머리 각도 슬라이더(0~90°, +5°/−5° 버튼, 30~45° 구간에서 반좌위 씬 전환) + 수건·방수포를 가슴 위로 드래그. **평평한 0° 상태로 [자세 완료] → 흡인 위험 −2 차단**
+  ④**영양액 확인·온도 점검** — 종류·유효기간·대상자 일치 3항목 + 온도(체온 정도 미온 정답 / 냉장·뜨거움 −2)
+  ⑤**위관 위치 확인** — 청결장갑 → 위관 끝 꺾어 공기 유입 차단(꺾기 누락 시 −2) → 50mL 주사기 연결 → 위 내용물 흡인 → pH 시험지 대조(pH ≤5.0 정상 · **pH ≥6.0이면 폐·장 오삽입 의심 → 주입 보류·의사에게 3초 보고**)
+  ⑥**위 잔여량(GRV) 측정·판단** — 250mL 미만은 **다시 위로 재주입 후 주입 진행** · **250mL 이상은 주입 보류·의사에게 3초 보고** (오판 −2)
+  ⑦**주입 전 관류** — 위관 꺾은 채 미온수 15~30mL 슬라이더 조절·주입(꺾기 누락 공기 유입 −2 · 과다 −2)
+  ⑧**처방 영양액 중력 주입** — 걸대 높이 15~30cm · 주입 시간 30~60분 슬라이더 + 불편감(구역·복부팽만·기침) 확인 → 중력 점적(너무 높은 높이·급속 주입 −2)
+  ⑨**주입 후 관류·위관 잠금** — 미온수 30~60mL 관류 후 공기 유입 없이 마개로 잠금
+  ⑩**자세 유지·정리** — 30~60분간 반좌위(30~45°) 유지 안내(바로 눕히기 −2) · 폐기물 분리배출(주사기·주입세트 → 의료폐기물, 빈 캔·포장재 → 일반, 오분리 −2) · 마무리 손위생
+  ⑪**간호기록지 작성** — 주호소(c.c)·위관 위치·pH·잔여량·영양액 종류/용량·관류량·높이/시간·자세·V/S·반응(`~을 호소함`)·9체크·`scrollTop` 보존 → 성적표(다시 연습하기·확인·나가기)
+- **OSCE 8번 랜덤 케이스(10종)**: 환자·바이탈을 `NS_APP_SIM.boot(8)`과 100% 일치. pH 이상 매핑 `ng-stroke`(7.2)·`ng-head-injury`(7.4) → 주입 보류·의사 보고, 잔여량 과다 매핑 `ng-elderly-stroke`(280mL)·`ng-parkinson`(285mL) → 보류·보고, 나머지 정상(GRV 60~160mL·pH 4.0).
+- **NS_SFX 연동**: 상단 기록지 버튼 왼쪽 `sfxBtn()` · `fx()` 래퍼로 `pick/tap/snap/swab/ok/pour/drip/waste/deduct/countdown/fanfare/hyg_pump/hyg_scrub/warn` 연동, `ns-sfx.js`에 `.ng-root .ns-sfx-btn` 색상 규칙 추가(다크 12.8:1).
+- **07번 수혈요법 GSA 844×390 보너스 폴리시 3건**(`bt-sim-proto.css`·`.js`): ① 슬라이더 노브 위 `18` 배지가 `18 gtt/min` 값과 겹치지 않게 GSA에서 `.bt-rateknob .lbl` 숨김 ② 9/11 판단 카드가 환자 얼굴을 가리지 않도록 슬림화(`width:40%; max-width:142px` + 소형 폰트) ③ 연결 후 필터 챔버 빨간 타원을 `y_set.webp` 챔버 각도에 맞춰 `rotate(-25 617 407)`·`cy 407`·`opacity .82`.
+- **검증**: `tests/rnloom_v2130_ng.py` — 정적(CSS 스코프·keyframe `ng*`·버전 `2.13.0` 통일·sw·app 연결·SIM_MAINT·README·개인정보 0·보너스 3건) + 데스크톱 1024×768 클린 100점 완주 + NS_SFX 스파이 + 부정 10종+ + OSCE 5케이스·강제 pH 이상/GRV 과다/정상 분기 + 844×390 GSA 다크 터치 클린 100점 + 나가기(2초 잔여 0) + 라우팅 회귀(1~7·9·11·20). 라이브 스모크 `tests/rnloom_v2130_ng_live.py` + 3호스트 sha256 일치.
+- **버전·캐시**: `2.13.0` 통일 — `index.html` `?v=2.13.0`·meta, `ng-sim-proto.js/.css` 신규, `sw.js` `SW_VERSION='rnloom-pwa-v2.13.0-2026-12-23-ng-golden'`(+ `./ng-sim-proto.js`, `./ng-sim-proto.css` 앱 셸), `ns-sfx.js`, `pwa.js`, `manifest.webmanifest`, `site-footer.js`, `brand-links.js`, `app.js`, `iv/im/sc/id/po/vs/bt-sim-proto.js`, `sim-pixi.js`, `sim-v240/250/252-data.js`, `functions/api/jobs.js`. `scripts/jobs_collector.py`·`.github/workflows/jobs-cron.yml`·`jobs-data.json`·`audio-manifest.json` 원격 최신본 보존.
 
 ## 2026-12-23 💎 v2.12.0 — 07번 수혈요법 「2D 벡터 황금 엔진」(NS_BTSIM) 제작·검수·배포
 - **독립 황금 모듈**: `bt-sim-proto.js` / `bt-sim-proto.css` 신설. 모든 선택자를 `.bt-root`·`html[data-btsim]` 하위로 스코프 격리(keyframe `bt*`만 사용, 전역 충돌 0), `html[data-theme="dark"] .bt-root` 다크 보정, `@media (max-height:480px)` GSA 보정. `app.js`에서 `__simIdNow === 7`(연습 `#/s/7/sim` + OSCE 7번 케이스)일 때만 `NS_BTSIM.mount` — `render()`·`exitOsce()`·`goScenario()`에서 `unmount(false)`·`__BT2_SESSION=null`·`data-btsim` 제거, `NS_DEBUG.labJump/labInfo` 최우선 연결(`handles()`는 skillId 7일 때만 true). `SIM_MAINT.on = true` 유지.

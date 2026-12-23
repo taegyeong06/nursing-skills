@@ -1128,3 +1128,27 @@ html[data-theme="dark"] .bt-root .bt-endcard .bt-rrow.on small { color: #a9f5da;
   .bt-root[data-step="verify"] .bt-toasts, .bt-root[data-step="check"] .bt-toasts, .bt-root[data-step="baseline"] .bt-toasts,
   .bt-root[data-step="line"] .bt-toasts, .bt-root[data-step="connect"] .bt-toasts, .bt-root[data-step="start"] .bt-toasts { top: calc(var(--bt-ft, 0px) + 6px); right: calc(var(--bt-fl, 0px) + 6px); max-width: min(250px, calc(var(--bt-fw, 400px) - 14px)); }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v2.13.0 — GSA 844×390 보너스 폴리시
+   1) 슬라이더 노브 위 툴팁 배지 숨김(값 표시 "18 gtt/min" 과 겹침 0)
+   2) 9/11 판단 카드가 환자 얼굴을 가리지 않도록 슬림화(max-width 142px)
+   ══════════════════════════════════════════════════════════════ */
+@media (max-height: 480px) {
+  .bt-root .bt-rateknob .lbl { display: none; }
+  .bt-root .bt-judgecard { width: 40%; max-width: 142px; min-width: 136px; padding: 3px 4px; }
+  .bt-root .bt-judgecard .t { font-size: 7.4px; }
+  .bt-root .bt-judgecard .bt-obsval { gap: 1px; }
+  .bt-root .bt-judgecard .bt-obsval span { font-size: 7.6px; padding: 1px 1px; }
+  .bt-root .bt-judgecard .bt-obsval small { font-size: 5.8px; }
+  .bt-root .bt-judgecard .bt-obschip { font-size: 6.8px; padding: 2px 3px; }
+  .bt-root .bt-judgecard .bt-cta.bt-cardbtn { padding: 3px 3px; font-size: 7.4px; }
+  .bt-root .bt-judgecard .bt-rateval { flex-wrap: wrap; gap: 2px; }
+  .bt-root .bt-judgecard .bt-rateval b { font-size: 14px; }
+  .bt-root .bt-judgecard .bt-rateval em { font-size: 6px; padding: 1px 3px; white-space: normal; line-height: 1.1; }
+  .bt-root .bt-judgecard .bt-ratebtns button { font-size: 7px; padding: 2px 0; }
+  .bt-root .bt-judgecard .bt-vitsub { font-size: 6.8px; }
+  .bt-root .bt-judgecard .bt-actrow { gap: 2px; margin-top: 3px; }
+  .bt-root .bt-judgecard .bt-actrow .bt-cardbtn { font-size: 7.2px; padding: 3px 3px; }
+  .bt-root .bt-judgecard .note { font-size: 6.6px; }
+}
