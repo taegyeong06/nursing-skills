@@ -4,78 +4,17 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-23T11:43:21+09:00",
- "fetchedAt": "2026-12-23T11:43:21+09:00",
- "hash": "d434ab08c1b4f909",
- "total": 16,
+ "updatedAt": "2026-12-24T03:40:13+09:00",
+ "fetchedAt": "2026-12-24T03:40:13+09:00",
+ "hash": "eb8261ea4e78c05e",
+ "total": 17,
  "counts": {
-  "rn": 15,
+  "rn": 16,
   "rn_new": 11,
   "rn_exp": 13,
-  "lpn": 3
+  "lpn": 4
  },
  "jobs": [
-  {
-   "id": "alio-307951",
-   "source": "alio",
-   "sourceName": "알리오 공공기관 채용정보",
-   "title": "대한적십자사 서울남부혈액원 비정규직 대체인력 간호사 채용 공고",
-   "hospital": "대한적십자사",
-   "org": "대한적십자사",
-   "regions": [
-    "seoul"
-   ],
-   "location": "서울",
-   "employment": "비정규직",
-   "career": "신입",
-   "category": "rn",
-   "tags": [
-    "rn",
-    "rn_new"
-   ],
-   "deadline": "2026-12-23",
-   "startDate": "2026-12-08",
-   "postedAt": "2026-12-08",
-   "period": "26.12.08 ~ 26.12.23",
-   "people": "4명",
-   "fields": [
-    "대체인력 간호사"
-   ],
-   "url": "https://job.alio.go.kr/recruitview.do?idx=307951",
-   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=307951",
-   "applySource": "alio"
-  },
-  {
-   "id": "alio-308175",
-   "source": "alio",
-   "sourceName": "알리오 공공기관 채용정보",
-   "title": "칠곡경북대학교병원 2026년 12월 4차 임시직원 채용공고(임상병리사, 행정, 간호사, 업무보조)",
-   "hospital": "칠곡경북대학교병원",
-   "org": "경북대학교병원",
-   "regions": [
-    "daegu"
-   ],
-   "location": "대구",
-   "employment": "비정규직",
-   "career": "신입+경력",
-   "category": "rn",
-   "tags": [
-    "rn",
-    "rn_new",
-    "rn_exp"
-   ],
-   "deadline": "2026-12-23",
-   "startDate": "2026-12-18",
-   "postedAt": "2026-12-18",
-   "period": "26.12.18 ~ 26.12.23",
-   "people": "5명",
-   "fields": [
-    "간호사"
-   ],
-   "url": "https://job.alio.go.kr/recruitview.do?idx=308175",
-   "applyUrl": "https://www.knuch.kr:442/content/04info/11_01.asp?proc_type=view&b_num=5109&rtn_url=%2Fcontent%2F04info%2F11%5F01%2Easp",
-   "applySource": "institution"
-  },
   {
    "id": "alio-308050",
    "source": "alio",
@@ -519,6 +458,101 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308267",
    "applyUrl": "https://knuh.fairyhr.com/announcement/detail/139",
+   "applySource": "institution"
+  },
+  {
+   "id": "alio-308329",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "2026년도 12월 블라인드 공개채용 계약직 모집 공고 (간호직,보건직,행정직(일반행정,사회복지사),간호조무직,원무직)",
+   "hospital": "부산대학교병원",
+   "org": "부산대학교병원",
+   "regions": [
+    "gyeongnam"
+   ],
+   "location": "경남",
+   "employment": "비정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "lpn"
+   ],
+   "deadline": "2027-01-07",
+   "startDate": "2026-12-24",
+   "postedAt": "2026-12-24",
+   "period": "26.12.24 ~ 27.01.07",
+   "people": "29명",
+   "fields": [
+    "간호직_외래간호 (간호부)",
+    "간호조무직_간호조무사 (간호부)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308329",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308329",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308332",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "2026년도 12월 블라인드 공개채용 국비계약직 (간호사) 모집 공고",
+   "hospital": "부산대학교병원",
+   "org": "부산대학교병원",
+   "regions": [
+    "gyeongnam"
+   ],
+   "location": "경남",
+   "employment": "비정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new"
+   ],
+   "deadline": "2027-01-07",
+   "startDate": "2026-12-24",
+   "postedAt": "2026-12-24",
+   "period": "26.12.24 ~ 27.01.07",
+   "people": "1명",
+   "fields": [
+    "[간호사(권역모자의료센터)]"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308332",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308332",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308337",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "국비계약직(간호직) 공개채용 모집 공고",
+   "hospital": "부산대학교병원",
+   "org": "부산대학교병원",
+   "regions": [
+    "busan"
+   ],
+   "location": "부산",
+   "employment": "비정규직",
+   "career": "경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-07",
+   "startDate": "2026-12-24",
+   "postedAt": "2026-12-24",
+   "period": "26.12.24 ~ 27.01.07",
+   "people": "4명",
+   "fields": [
+    "[간호사(간호직-산부인과)]",
+    "[간호사(간호직-공공보건의료협력팀)]",
+    "[간호사(간호직-암관리기획팀)]",
+    "[간호사(간호직-권역호흡기전문질환센터)]"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308337",
+   "applyUrl": "https://pnuh.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=275952",
    "applySource": "institution"
   },
   {
