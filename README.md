@@ -1,8 +1,28 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.13.0)
+# Rnloom — Nursing Skills & OSCE Studio (v2.14.0)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.13.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.14.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-24 💎 v2.14.0 — 09번 단순도뇨 「2D 벡터 황금 엔진」(NS_STCSIM) 제작·검수·배포
+- **독립 황금 모듈**: `stc-sim-proto.js` / `stc-sim-proto.css` 신설. 모든 선택자를 `.stc-root`·`html[data-stcsim]` 하위로 스코프 격리(keyframe `stc*`만 사용, 전역 충돌 0), `html[data-theme="dark"] .stc-root` 다크 보정, `@media (max-height:480px)` GSA 보정, `.stc-root.stc-floater { --stc-floater-b: 12px; }`. `app.js`에서 `__simIdNow === 9`(연습 `#/s/9/sim` + OSCE 9번 케이스)일 때만 `NS_STCSIM.mount` — `render()`·`exitOsce()`·`goScenario()`에서 `unmount(false)`·`__STC2_SESSION=null`·`data-stcsim` 제거, `NS_DEBUG.labJump/labInfo` 최우선 연결(`handles()`는 skillId 9일 때만 true). `SIM_MAINT.on = true` 유지.
+- **전용 일러스트(`assets/stc/`, 5종)**: `stc_kit_open.webp`(멸균 도뇨 세트 개봉·멸균 영역 배치) · `stc_drape_prep.webp`(배횡와위·커튼 프라이버시 드레이프) · `stc_model_insert.webp`(임상 시뮬레이션 모형 기반 무균 소독·넬라톤 카테터 삽입 단면 교육 일러스트) · `stc_drain_tray.webp`(멸균 곡반으로 맑은 호박색 소변 배액) · `stc_nelaton.webp`(일회용 넬라톤 카테터·수용성 윤활제·곡반 물품). 카트·손위생·폐기물함·소독솜 등은 `assets/iv/`·`assets/vs/` 재사용. 전부 `read_file`로 직접 눈 검수.
+- **11단계 풀 임상 시퀀스(사이트 `data-2.js` 9번 평가항목·KABONE 4.1판·OSCE 9번 일치)**:
+  ①**물품 준비**(카트 — 필수 13개: 멸균 도뇨 세트·단순도뇨관(넬라톤 카테터)·멸균장갑·소독솜·소독액(베타딘)·수용성 윤활제·멸균 곡반·방수포·공포(hole towel)·무균 소변검체통·손소독제·간호기록지·소변기(측정용) / 함정 6개: **유치도뇨관(Foley 14~16Fr)·증류수 주사기·소변주머니(유치용)·지용성 바셀린·비멸균 일반장갑·투약카드** — 불필요 −2)
+  ②**손위생(파란 원 6단계) + 대상자 확인(개방형 질문 “성함이 어떻게 되세요?” — 폐쇄형 −2 · 입원팔찌↔처방지 대조) + 설명 + 커튼(스크린) 닫기**(누락 −2)
+  ③**체위 취하기·노출 최소화** — 여성 배횡와위(무릎 굽혀 다리 벌리기·약 60cm) / 남성 앙와위(회음부만 노출) + 윗이불 끝을 접어 올려 회음부만 최소 노출 + 커튼 확인
+  ④**방수포 깔기 + 멸균 도뇨 세트 무균 개봉** — 방수포를 둔부 밑에 드래그 → 세트 펼치기 → **먼 쪽 날개 → 양옆 날개 → 내 몸 쪽 날개** 순서(내 몸 쪽부터 열거나 멸균 영역 가로질러 손 뻗기 −2 오염) → 종지에 소독액 붓기
+  ⑤**멸균장갑 무균 착용·카테터 윤활** — 커프 안쪽만 잡고 착용(맨손 바깥면 접촉 −2) → **단순도뇨관(넬라톤) 여 6~7Fr·남 7~8Fr** 선택(Foley·18Fr −2) → **수용성 윤활제를 카테터 끝단 3~5cm(여)/12~15cm(남)** 도포(누락·과다 −2, 지용성 바셀린 −2)
+  ⑥**공포(hole towel) 덮기·회음부 소독** — 공포를 외음부 위에 드래그 → 비우세손으로 음순 벌려 고정(비우세손으로 소독솜 잡기 −2) → **양편 대음순 → 양편 소음순 → 요도** 순으로 위에서 아래로, **솜 1회씩 새로 교체**(재사용·아래→위·왕복 −2)
+  ⑦**카테터 삽입** — “숨을 크게 내쉬세요” 이완 안내 → **요도 후상방으로 여 5~8cm / 남 12~18cm** 삽입 → 소변 확인 후 **2~4cm 더 삽입** → 여성 일부 케이스는 **질 오삽입 → 즉시 폐기·새 카테터 교체** 분기(더 밀기·재사용 −2)
+  ⑧**소변 배액·검체 채취** — 곡반으로 자연 배액(자동 진행·mL 누적) → **1,000mL 이상 급속 배액 시 카테터로 눌러 일시 중단·활력징후 확인·의사에게 3초 보고**(계속 배액 −2) → 처방 시 중간 소변을 무균 검체통에 채취(곡반 소변 붓기 −2)
+  ⑨**카테터 발침·회음부 건조** — “숨을 내쉬세요” 호흡에 맞춰 천천히 회전하며 빼기(세게 당기기 −2) → 새 마른 거즈로 요도구 주위를 닦아 건조(사용한 소독솜 재사용 −2)
+  ⑩**원상복귀·측정·정리** — 공포 치우기·장갑 벗기·이불 덮기·호출벨 제공·커튼 열기(누락 −2) → 1회용 장갑 착용 후 소변기로 옮겨 소변량 측정 → 폐기물 분리배출(도뇨관·멸균장갑·소독솜 → 의료폐기물, 세트 겉포장 → 일반, 오분리 −2) → 마무리 손위생
+  ⑪**간호기록지 작성** — 주호소(c.c)·삽입 시각·카테터 6~7Fr/7~8Fr·삽입 깊이·소변량/색/양상·검체 채취 여부·과다 배액 대응·체위/프라이버시·V/S·대상자 반응(`~을 호소함`)·9체크·`scrollTop` 보존 → 성적표(다시 연습하기·확인·나가기)
+- **OSCE 9번 랜덤 케이스(10종)**: 환자·바이탈을 `NS_APP_SIM.boot(9)`과 100% 일치. 질 오삽입 분기 `straight-postpartum`·`straight-elderly-female`(여성), 1,000mL 이상 과다 배액 `straight-postop`(1,050mL)·`straight-retention-old`(1,150mL), 중간 소변 검체 채취 `straight-uti-female`·`straight-peds-urine`, 남성 케이스는 7~8Fr·12~18cm·윤활 12~15cm.
+- **NS_SFX 연동**: 상단 기록지 버튼 왼쪽 `sfxBtn()` · `fx()` 래퍼로 `pick/tap/snap/swab/ok/pour/waste/deduct/countdown/fanfare/hyg_pump/hyg_scrub/warn` 연동, `ns-sfx.js`에 `.stc-root .ns-sfx-btn` 색상 규칙 추가(다크 12.8:1).
+- **검증**: `tests/rnloom_v2140_stc.py` — 정적 + 데스크톱 1024×768 클린 100점 완주 + NS_SFX 스파이 + 부정 10종+ + OSCE 5케이스·강제 4케이스 분기 + 844×390 GSA 다크 터치 클린 100점 + 나가기(2초 잔여 0) + 라우팅 회귀(1~8·10·11·20). 라이브 스모크 `tests/rnloom_v2140_stc_live.py` + 3호스트 sha256 일치.
+- **버전·캐시**: `2.14.0` 통일 — `index.html` `?v=2.14.0`·meta, `stc-sim-proto.js/.css` 신규, `sw.js` `SW_VERSION='rnloom-pwa-v2.14.0-2026-12-24-stc-golden'`(+ `./stc-sim-proto.js`, `./stc-sim-proto.css` 앱 셸), `ns-sfx.js`, `pwa.js`, `manifest.webmanifest`, `site-footer.js`, `brand-links.js`, `app.js`, `iv/im/sc/id/po/vs/bt/ng-sim-proto.js`, `sim-pixi.js`, `sim-v240/250/252-data.js`, `functions/api/jobs.js`. `scripts/jobs_collector.py`·`.github/workflows/jobs-cron.yml`·`jobs-data.json`·`audio-manifest.json` 원격 최신본 보존.
 
 ## 2026-12-23 💎 v2.13.0 — 08번 간헐적 위관영양 「2D 벡터 황금 엔진」(NS_NGSIM) 제작·검수·배포 + 07번 GSA 폴리시 3건
 - **독립 황금 모듈**: `ng-sim-proto.js` / `ng-sim-proto.css` 신설. 모든 선택자를 `.ng-root`·`html[data-ngsim]` 하위로 스코프 격리(keyframe `ng*`만 사용, 전역 충돌 0), `html[data-theme="dark"] .ng-root` 다크 보정, `@media (max-height:480px)` GSA 보정, `.ng-root.ng-floater { --ng-floater-b: 12px; }`. `app.js`에서 `__simIdNow === 8`(연습 `#/s/8/sim` + OSCE 8번 케이스)일 때만 `NS_NGSIM.mount` — `render()`·`exitOsce()`·`goScenario()`에서 `unmount(false)`·`__NG2_SESSION=null`·`data-ngsim` 제거, `NS_DEBUG.labJump/labInfo` 최우선 연결(`handles()`는 skillId 8일 때만 true). `SIM_MAINT.on = true` 유지.

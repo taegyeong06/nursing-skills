@@ -59,7 +59,7 @@ export async function onRequestGet(context) {
   }
   return json({
     ok: true,
-    version: data.version || '2.13.0',
+    version: data.version || '2.14.0',
     source: data.source || 'alio',
     sourceName: data.sourceName || '알리오 공공기관 채용정보',
     sourceOrg: data.sourceOrg || '재정경제부 알리오(ALIO)',
