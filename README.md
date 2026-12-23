@@ -1,8 +1,30 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.11.0)
+# Rnloom — Nursing Skills & OSCE Studio (v2.11.1)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.11.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.11.1** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-23 🔊 v2.11.1 — 전 술기 공용 효과음 모듈(NS_SFX) 신설 · 01~06 황금 모듈 전체 적용
+- **공용 모듈 `ns-sfx.js` 신설(Web Audio API 즉시 합성)**: 외부 MP3/오디오 파일 0 · 용량 초경량 · 저지연 · 오프라인/PWA 100% 동작. `index.html`에서 **모든 `*-sim-proto.js`보다 먼저** `<script src="ns-sfx.js?v=2.11.1">` 로드, `sw.js` `SW_VERSION='rnloom-pwa-v2.11.1-2026-12-23-sfx'` + 앱 셸 `./ns-sfx.js`.
+- **iOS Safari / Google iOS 앱(`GSA/`) 정책 대응**: 첫 `pointerdown`·`touchstart`·`mousedown`·`keydown`·`click`(capture)에서 `AudioContext` 생성 + `resume()` 자동 언락. 미지원/차단 환경에서도 예외·콘솔 에러 없이 조용히 무시.
+- **음소거 토글**: `localStorage` 키 `ns.sfx.muted`(`'1'`/`'0'`)로 영속 저장, 기본값 켜짐(`false`). `NS_SFX.muted()` · `NS_SFX.toggle()` · `NS_SFX.setMuted(bool)` · `NS_SFX.unlock()` · `NS_SFX.audioState()` · `NS_SFX.stats()`(호출 카운터) · `document` `'ns-sfx'` CustomEvent. 한 번 끄면 전 술기·재방문까지 공통으로 꺼짐(탭 간 `storage` 동기화).
+- **상단 헤더 스피커 버튼**: `NS_SFX.buttonHTML()` 이 반환하는 `<button class="ns-sfx-btn" aria-label="효과음 켜기/끄기" aria-pressed>`(스피커 ON/OFF SVG 아이콘, `currentColor`)를 `01~06` 모든 황금 모듈 상단 바의 기록지(EMR) 버튼 바로 왼쪽에 배치. 자체 `<style id="ns-sfx-style">` 주입(별도 CSS 파일 없음) · 라이트/다크 모두 대비 ≥7:1(`--*-ink` on `--*-panel`, 실측 ≈11:1) · `html[data-ns-sfx="on|off"]` 로 아이콘 전환 · `@media (max-height:480px)` 30×30px.
+- **임상 맞춤 효과음 프리셋 22종(`NS_SFX.play(name, opts)`)**: `tap` · `pick` · `drop` · `ok` · `warn` · `deduct` · `countdown` · `fanfare` · `hyg_scrub` · `hyg_pump` · `swab` · `beep_temp`(체온계·혈당측정기 삐-삐-삐-) · `korotkoff`(혈압 수축기~이완기 실시간 툭-) · `pulse_tick`(맥박·호흡 측정 틱) · `snap`(앰플 스냅·스파이크·지혈대·커프 벨크로) · `click_sharp`(밸브 잠금·필터 니들·바늘 교체) · `drip`(수액 방울) · `syringe_pull` / `syringe_push`(흡인/주입) · `pour`(시럽 따르기) · `pill`(알약 떨어짐) · `waste`(폐기물함). `opts = { volume, delay }`.
+- **01~06 황금 모듈 전부 연동**:
+  - `vs-sim-proto.js`(01 활력징후): 카트 pick/tap · 손위생 pump/scrub · 체온계 `beep_temp` · 맥박·호흡 `pulse_tick` · 소독 `swab` · 커프 배치 drop/벨크로 `snap` · 청진기 배치 drop · 밸브 `click_sharp` · 펌프 `hyg_pump` · 감압 중 코로트코프음 `korotkoff`(수축기~이완기 구간 심박 간격 실시간) · 정리 tap · 판단 `ok` · 폐기물 `waste` · 성적표 `fanfare`.
+  - `po-sim-proto.js`(02 경구투약): 카트 · 시럽 `pour`(라벨 위로+손잡이 이동 스로틀) · 흔들기/기포 tap · 정제 `pill` · 물컵 · 침상 낮춤 drop · 완료/감점/폐기물/성적표.
+  - `im-sim-proto.js`(03 근육주사): 앰플 소독 `swab` · 스냅 `snap` · 필터 니들 `click_sharp` · 흡인 `syringe_pull` · 피부 소독 `swab` · 천자 drop · 주입 `syringe_push` · 발침 tap · 완료/폐기물/성적표.
+  - `sc-sim-proto.js`(04 피하주사): 간이 혈당 측정 완료 `beep_temp` · 란셋 `click_sharp` · 바이알 소독 `swab` · 흡인 `syringe_pull` · 주입 `syringe_push` · 완료/폐기물/성적표.
+  - `id-sim-proto.js`(05 피내주사): 앰플 소독 `swab` · 스냅 `snap` · 흡인 `syringe_pull` · 피부 소독 `swab` · 천자 drop · 주입 `syringe_push` · 마킹/판독 tap · 완료/폐기물/성적표.
+  - `iv-sim-proto.js`(06 정맥 수액): 카트 · 스파이크 `snap` · 클램프/라벨 tap · 프라이밍 `drip` · 지혈대 `snap` · 소독 `swab` · 천자 drop · 지혈대 해제 `snap` · 연결/드레싱 drop · 방울 낙하 `drip` · 조절 탭 · 완료/폐기물/성적표.
+- **표준 훅 규칙(공통)**: `addErr` → `fx('deduct')` · `completeStep` → `fx('ok')` · `updateCountdownUI` 숫자 변경 시 1회 → `fx('countdown')` · `finish()`(성적표) → `fx('fanfare')` · `hygStart`(gel→`hyg_pump` / soap→`tap`) · 손위생 문지름 단계 완료 → `fx('hyg_scrub')` · `finishHyg` → `fx('ok')` · 물품 담기/빼기 → `fx('pick')`/`fx('tap')` · 트레이 도구 선택 → `fx('tap')` · 폐기물 분리배출 성공 → `fx('waste')`.
+- **07~30번 황금 모듈 제작 규칙(동일 API만 호출하면 즉시 동작)**:
+  1. 모듈 상단에 래퍼 2개를 둔다 — `function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }` · `function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }`.
+  2. `rootHTML()`의 상단 바 `.hudright`에서 기록지(`*-chartbtn`) 버튼 문자열 바로 앞에 `sfxBtn() +` 를 넣는다(모듈 CSS 수정 불필요 — 버튼 스타일은 `ns-sfx.js`가 주입).
+  3. 사용자 조작에 맞춰 `fx('preset')`만 호출한다(임의 효과음 추가 금지, 위 22종 프리셋 재사용). 감점·단계 완료·카운트다운·성적표·손위생·폐기물·소독은 위 `표준 훅 규칙`을 그대로 따른다. `try/catch`는 `fx` 래퍼 안에 있으므로 모듈 쪽에서는 `fx(...)` 한 줄만 쓰면 된다.
+  4. `NS_SFX.play` 호출은 음소거 상태여도 `NS_SFX.stats().calls` 호출 카운터와 `document` `'ns-sfx'` 이벤트에 기록된다(테스트 스파이용).
+- **검증**: `tests/rnloom_v2111_sfx.py` — 정적(`ns-sfx.js` 문법·로드 순서·전 모듈 연동·22종 프리셋·버전 `2.11.1` 통일·`SIM_MAINT.on=true` 유지) + 로컬 런타임(01~06 각각 마운트·음소거 버튼 대비 ≥7:1·토글 `localStorage` 공유·`NS_SFX.play()` 예외/콘솔 에러 0·핵심 효과음 실제 사용자 동작 호출 스파이: 01 `beep_temp`·`korotkoff`, 02 `pour`·`pill`, 03 `snap`, 06 `snap`·`drip` 등·GSA 844×390 다크 상단 바 겹침 0) + **5/11 호흡수 관찰 토스트를 `흉곽 오르내림 관찰` 칩(top 14%) 아래(칩 높이+8px)로 내려 겹침 0**(데스크톱·GSA) + 라이브 스모크 + 3호스트 sha256 일치. 스크린샷 `browser/rnloom-v2111/`.
+- **버전·캐시**: `2.11.1` 통일 — `index.html` `?v=2.11.1`·meta, `ns-sfx.js` 신규, `sw.js` `SW_VERSION='rnloom-pwa-v2.11.1-2026-12-23-sfx'`(+ `./ns-sfx.js` 앱 셸), `pwa.js`, `manifest.webmanifest`, `site-footer.js`, `brand-links.js`, `app.js`, `iv/im/sc/id/po/vs-sim-proto.js`, `sim-pixi.js`, `sim-v240/250/252-data.js`, `functions/api/jobs.js`. `scripts/jobs_collector.py`·`.github/workflows/jobs-cron.yml`·`jobs-data.json`·`audio-manifest.json` 원격 최신본 보존.
 
 ## 2026-12-23 💎 v2.11.0 — 01번 활력징후 측정 「2D 벡터 황금 엔진」(NS_VSSIM) 제작·검수·배포
 - **독립 황금 모듈**: `vs-sim-proto.js` / `vs-sim-proto.css` 신설. 모든 선택자를 `.vs-root`·`html[data-vssim]` 하위로 스코프 격리(keyframe `vs*`만 사용, 전역 충돌 0), `html[data-theme="dark"] .vs-root` 다크 보정(완료 문구 `--vs-ok #5fe3b8`·보조 `--vs-blue-dk #8ec8f5`), `@media (max-height:480px)` GSA 보정. `app.js`에서 `__simIdNow === 1`(연습 `#/s/1/sim` + OSCE 1번 케이스)일 때만 `NS_VSSIM.mount` — `render()`·`exitOsce()`·`goScenario()`에서 `unmount(false)`·`__VS2_SESSION=null`·`data-vssim` 제거, `NS_DEBUG.labJump/labInfo` 최우선 연결. `SIM_MAINT.on = true` 유지.

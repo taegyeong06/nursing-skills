@@ -889,13 +889,14 @@ html[data-theme="dark"] .vs-root .vs-koro.on { background: #4a3215; color: #ffd7
    흰 무대(.vs-frame) 안쪽으로 정렬: right = 프레임 좌측 여백(--vs-fl) + 10px · top = 프레임 상단(--vs-ft) + 10px · 폭 ≤ 프레임 − 20px */
 .vs-root[data-step="temp"] .vs-toasts,
 .vs-root[data-step="pulse"] .vs-toasts,
-.vs-root[data-step="resp"] .vs-toasts,
 .vs-root[data-step="cuff"] .vs-toasts,
 .vs-root[data-step="steth"] .vs-toasts { left: auto; right: calc(var(--vs-fl, 0px) + 10px); top: calc(var(--vs-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--vs-fw, 600px) - 20px)); }
 /* 우상단 상태 칩이 있는 단계(bp·aftercare·observe)는 칩 아래로 내려 겹침 0 */
 .vs-root[data-step="bp"] .vs-toasts,
 .vs-root[data-step="aftercare"] .vs-toasts,
 .vs-root[data-step="observe"] .vs-toasts { left: auto; right: calc(var(--vs-fl, 0px) + 10px); top: calc(var(--vs-ft, 0px) + 50px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--vs-fw, 600px) * 0.66)); }
+/* v2.11.1 — 5/11 호흡수 관찰: 중앙 상단 '흉곽 오르내림 관찰' 칩(top 14%) 아래(칩 높이 + 8px)에서 토스트 시작 → 칩 겹침 0 */
+.vs-root[data-step="resp"] .vs-toasts { left: auto; right: calc(var(--vs-fl, 0px) + 10px); top: calc(var(--vs-ft, 0px) + var(--vs-fh, 440px) * 0.14 + 35px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--vs-fw, 600px) * 0.66)); }
 .vs-root[data-step="verify"] .vs-toasts { left: auto; right: calc(var(--vs-fl, 0px) + 12px); top: calc(var(--vs-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(360px, calc(var(--vs-fw, 600px) - 24px)); }
 .vs-root[data-step="record"] .vs-toasts { left: 50%; top: calc(var(--vs-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
 .vs-root[data-step="prep"] .vs-toasts { left: 50%; top: calc(var(--vs-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
@@ -959,9 +960,10 @@ html[data-theme="dark"] .vs-root .vs-tgt .vs-tgt-lb { color: #fff; }
   .vs-root .vs-fitval { font-size: 8px; }
   .vs-root .vs-bpcard .note, .vs-root .vs-stepcard .note { font-size: 7.2px; }
   .vs-root .vs-tempcard, .vs-root .vs-pulsecard, .vs-root .vs-respcard, .vs-root .vs-cuffcard, .vs-root .vs-stethcard { width: 38%; }
-  .vs-root[data-step="temp"] .vs-toasts, .vs-root[data-step="pulse"] .vs-toasts, .vs-root[data-step="resp"] .vs-toasts,
+  .vs-root[data-step="temp"] .vs-toasts, .vs-root[data-step="pulse"] .vs-toasts,
   .vs-root[data-step="cuff"] .vs-toasts, .vs-root[data-step="steth"] .vs-toasts { top: calc(var(--vs-ft, 0px) + 6px); right: calc(var(--vs-fl, 0px) + 6px); max-width: min(250px, calc(var(--vs-fw, 400px) - 14px)); }
   .vs-root[data-step="bp"] .vs-toasts, .vs-root[data-step="aftercare"] .vs-toasts, .vs-root[data-step="observe"] .vs-toasts { top: calc(var(--vs-ft, 0px) + 33px); right: calc(var(--vs-fl, 0px) + 6px); max-width: min(236px, calc(var(--vs-fw, 400px) * 0.68)); }
+  .vs-root[data-step="resp"] .vs-toasts { top: calc(var(--vs-ft, 0px) + var(--vs-fh, 200px) * 0.14 + 26px); right: calc(var(--vs-fl, 0px) + 6px); max-width: min(236px, calc(var(--vs-fw, 400px) * 0.68)); }
   .vs-root[data-step="verify"] .vs-toasts { top: calc(var(--vs-ft, 0px) + 6px); right: calc(var(--vs-fl, 0px) + 6px); max-width: min(270px, calc(var(--vs-fw, 400px) - 14px)); }
   .vs-root[data-step="prep"] .vs-toasts, .vs-root[data-step="record"] .vs-toasts { top: calc(var(--vs-ft, 0px) + 28px); width: min(72%, 420px); }
 }

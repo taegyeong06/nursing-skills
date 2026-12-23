@@ -10,7 +10,10 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.11.0';
+  var VERSION = '2.11.1';
+  /* v2.11.1 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
+  function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
   var SUB_LOCK = 0.9;
@@ -238,6 +241,7 @@
     S.score = Math.max(0, S.score - pts);
     S.deductions.push({ kind: kind, text: text, pts: pts, step: STEPS[curStepIdx()].tag });
     var si = curStepIdx(); S.stepPts[si] = Math.max(0, S.stepPts[si] - pts); S.stepLog[si].ok = false; S.stepLog[si].pts = S.stepPts[si];
+    fx('deduct');
     toast(text, 'warn');
     paintHud(); paintCta();
   }
@@ -370,6 +374,7 @@
           '<button type="button" class="sc-pill" id="sc-hyg-gel" data-act="sc-hyg" data-m="gel"><span class="ic">' + ic('gelbottle') + '</span><span><b>손소독제</b><small>펌프</small></span></button>' +
           '<div class="sc-clock">⏱ <span id="sc-elapsed">00:00</span><em>/ 10:00</em></div>' +
           '<div class="sc-score" id="sc-score">100<small>점</small><em id="sc-delta"></em></div>' +
+          sfxBtn() +
           '<button type="button" class="sc-chartbtn" data-act="sc-emr" aria-label="EMR 전자 의무기록 열기"><svg viewBox="0 0 24 24" fill="none" stroke="#1c3f5c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5 h6 v3 h-6 z"/><path d="M8.5 11 h7 M8.5 14.5 h7 M8.5 18 h4"/></svg></button>' +
         '</div>' +
       '</header>' +
@@ -655,6 +660,7 @@
   function updateCountdownUI() {
     if (!M || !S || !S.complete) return;
     var c = S.complete, n = Math.max(1, Math.ceil(c.t));
+    if (c._fxN !== n) { c._fxN = n; fx('countdown'); }
     var e = document.getElementById('sc-cd-n'); if (e && e.textContent !== String(n)) e.textContent = String(n);
     var b = document.getElementById('sc-cd-bar'); if (b) b.style.width = Math.round((1 - c.t / c.dur) * 100) + '%';
   }
@@ -1197,7 +1203,7 @@
   }
   function stickFinger() {
     var g = S.glu; if (g.sub !== 'lancet') return;
-    g.sub = 'drop'; g.drop = true; g.hold = 0; S.drag = null;
+    g.sub = 'drop'; g.drop = true; g.hold = 0; S.drag = null; fx('click_sharp');
     toast('천자 완료 ✓ — 혈액 방울이 맺혔어요. 혈당측정기를 끌어 묻히세요', 'ok');
     paintOverlay(); paintInst(); updateLive();
   }
@@ -1214,6 +1220,7 @@
       g.measT = Math.max(0, g.measT - dt);
       if (g.measT <= 0) {
         g.sub = 'done'; g.reading = GLU_READ;
+        fx('beep_temp');
         toast('측정 결과 ' + GLU_READ + ' mg/dL — 고혈당 (R-I Scale 적용)', 'ok');
         updateLive(); paintOverlay();
         completeStep('간이 혈당 측정 완료 — ' + GLU_READ + ' mg/dL');
@@ -1230,7 +1237,7 @@
   }
   function finishDraw() {
     var p = S.ins; if (p.sub !== 'draw') return;
-    p.units = INS_UNITS; p.holdT = 0; p.sub = 'bubble'; p.bubbles = 3; p.lockT = SUB_LOCK; S.drag = null;
+    p.units = INS_UNITS; p.holdT = 0; p.sub = 'bubble'; p.bubbles = 3; p.lockT = SUB_LOCK; S.drag = null; fx('syringe_pull');
     toast('8 U 정확히 흡입 ✓ — 기포를 제거하세요', 'ok');
     updateLive(); paintOverlay(); paintTray(); paintInst();
   }
@@ -1267,7 +1274,7 @@
   function hygState() { if (!S) return null; return S._hygMode === 'final' ? S.hyg2 : S.hyg; }
   function openHyg(mode, method) { S._hygMode = mode; S._hygMethod = method || 'gel'; var hy = hygState(); hy.open = true; hy.phase = 'idle'; hy.method = method || 'gel'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals(); }
   function closeHyg() { var hy = hygState(); if (hy) { hy.open = false; hy.phase = 'idle'; hy.down = false; hy.moved = 0; } S._hygMode = null; if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals(); }
-  function hygStart() { var hy = hygState(); if (!hy) return; hy.phase = 'step'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; syncModals(); }
+  function hygStart() { var hy = hygState(); if (!hy) return; hy.phase = 'step'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; fx(hy.method === 'gel' ? 'hyg_pump' : 'tap'); syncModals(); }
   function tickHyg() {}
   function hygInRing(hy, px, py, w, h) {
     var cur = HYG_STEPS[Math.min(5, hy.step)]; if (!cur) return false;
@@ -1298,6 +1305,7 @@
     var bar = document.querySelector('.sc-hyg-bar i'); if (bar) bar.style.width = Math.round(hy.prog * 100) + '%';
     var pct = document.getElementById('sc-hyg-pct'); if (pct) pct.textContent = Math.round(hy.prog * 100) + '%';
     if (hy.moved >= need) {
+      fx('hyg_scrub');
       hy.doneSteps.push(hy.step); hy.moved = 0; hy.prog = 0; hy.step++;
       if (hy.step >= 6) { finishHyg(); return; }
       syncModals();
@@ -1306,6 +1314,7 @@
   function finishHyg() {
     var mode = S._hygMode, hy = hygState(); hy.phase = 'done'; hy.open = false; hy.down = false; hy.moved = 0; hy.prog = 0;
     if (S.drag && S.drag.mode === 'hyg') S.drag = null;
+    fx('ok');
     if (mode === 'final') S.hyg2.done = true; else S.hyg.count = (S.hyg.count || 0) + 1;
     S._hygMode = null;
     syncModals(); paintHud(); paintCta(); paintInst(); paintOverlay();
@@ -1484,6 +1493,7 @@
   }
   function completeStep(msg) {
     if (!S || S.done || S.complete) return;
+    fx('ok');
     var i = curStepIdx();
     if (msg) toast(msg + ' ✓', 'ok');
     S.drag = null;
@@ -1503,6 +1513,7 @@
   function openRecord() { if (S.record.open || S.done) return; S.record.open = true; syncModals(); paintCta(); }
   function finish() {
     if (S.done) return;
+    fx('fanfare');
     S.record.submitted = true; S.record.open = false; S.emrOpen = false;
     var elapsed = Math.max(1, Math.floor((Date.now() - S.startAt) / 1000));
     var pass = S.score >= 80;
@@ -1751,7 +1762,7 @@
         /* 뒤집힌 주사기(바늘 위) — 피스톤을 아래로 당기면 흡입 */
         var dv = dy * ksc;
         var uN = clamp(d.u0 + dv / DRAW_UNIT_PX, 0, SYR.maxUnits);
-        if (Math.abs(uN - S.ins.units) > 0.0005) { S.ins.units = Math.round(uN * 100) / 100; updateLive(); }
+        if (Math.abs(uN - S.ins.units) > 0.0005) { S.ins.units = Math.round(uN * 100) / 100; updateLive(); if (performance.now() - (S.ins._fxT || 0) > 260) { S.ins._fxT = performance.now(); fx('syringe_pull'); } }
         return;
       }
       if (d.mode === 'inj') {
@@ -1776,12 +1787,13 @@
           }
         }
         if (Math.abs(leftN - S.inj.left) > 0.0005) {
+          if (performance.now() - (S.inj._fxT || 0) > 240) { S.inj._fxT = performance.now(); fx('syringe_push'); }
           S.inj.left = Math.round(leftN * 1000) / 1000;
           S.inj.injected = Math.round((INS_UNITS - S.inj.left) / INS_UNITS * 100);
           updateLive();
         }
         if (S.inj.left <= 0.05 && !S.inj.done) {
-          S.inj.left = 0; S.inj.injected = 100; S.inj.done = true; S.inj.phase = 'wait'; S.inj.waitT = INJ_WAIT; S.drag = null;
+          S.inj.left = 0; S.inj.injected = 100; S.inj.done = true; S.inj.phase = 'wait'; S.inj.waitT = INJ_WAIT; S.drag = null; fx('syringe_push');
           toast(INS_UNITS + ' U 전량 주입 완료 ✓ — 약물 흡수를 잠시 기다리세요', 'ok');
           paintOverlay(); paintInst(); updateLive();
         }
@@ -1844,7 +1856,7 @@
     if (d.mode === 'pad') {
       if (S.punc && S.punc.sub === 'insert') {
         if (puncValid()) {
-          S.punc.sub = 'done'; S.punc.done = true;
+          S.punc.sub = 'done'; S.punc.done = true; fx('drop');
           completeStep('피하조직 천자 완료 — ' + Math.round(S.punc.angle) + '°');
         } else if (S.punc.depth > 0.02) {
           toast('아직 피하지방층이 아니에요 — 각도 45~90°로 노란 지방층에 바늘 끝을 맞추세요', 'info');
@@ -1858,7 +1870,7 @@
       if (g && g.sub === 'drop') {
         var dist = Math.hypot(g.meter[0] - FINGER.x, (g.meter[1] - MET_TIP) - FINGER.y);
         if (dist < 62) {
-          g.sub = 'measuring'; g.measT = GLU_MEAS;
+          g.sub = 'measuring'; g.measT = GLU_MEAS; fx('tap');
           toast('검사지에 혈액을 묻혔어요 — 측정 중…', 'info');
           paintOverlay(); paintInst(); updateLive();
         } else {
@@ -1947,13 +1959,14 @@
           if (S.prep.wrong.indexOf(idx) < 0) { S.prep.wrong.push(idx); addErr('wrong-item', '불필요한 물품: ' + it.name + ' — 이 처치에 필요하지 않아요', 'prep-' + idx); }
           paintTray(); paintOverlay(); paintCta(); return;
         }
-        if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); }
-        else { if (S.prep.sel.length >= 10) { toast('카트 선반이 가득 찼어요 (최대 10개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); }
+        if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); fx('tap'); }
+        else { if (S.prep.sel.length >= 10) { toast('카트 선반이 가득 찼어요 (최대 10개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
         paintTray(); paintOverlay(); paintCta(); return;
       }
       if (key) {
         if (toolDone(key)) return;
         S.armed = (S.armed === key) ? null : key;
+        fx('tap');
         paintTray(); paintInst(); paintOverlay();
         return;
       }
@@ -1961,13 +1974,13 @@
   }
   function vialSwabDone() {
     var p = S.ins; if (p.sub !== 'swab' || p.lockT > 0 || p.swabbed) return;
-    p.swabbed = true; p.sub = 'insert'; p.lockT = 0; p.inserted = false; p.tipX = VIAL_REST.x; p.tipY = VIAL_REST.y; p.units = 0; p.holdT = 0; S.armed = null;
+    p.swabbed = true; p.sub = 'insert'; p.lockT = 0; p.inserted = false; p.tipX = VIAL_REST.x; p.tipY = VIAL_REST.y; p.units = 0; p.holdT = 0; S.armed = null; fx('swab');
     toast('고무마개 소독 완료 ✓ — 주사기를 끌어 바이알 고무마개에 꽂으세요', 'ok');
     paintScene(); paintOverlay(); paintTray(); paintInst(); updateLive();
   }
   function doVialInsert() {
     var p = S && S.ins; if (!p || p.sub !== 'insert') return;
-    p.tipX = VIAL_WORK.tipX; p.tipY = VIAL_WORK.tipY; p.inserted = true; p.sub = 'draw'; p.units = 0; p.holdT = 0; S.drag = null; S.armed = null;
+    p.tipX = VIAL_WORK.tipX; p.tipY = VIAL_WORK.tipY; p.inserted = true; p.sub = 'draw'; p.units = 0; p.holdT = 0; S.drag = null; S.armed = null; fx('drop');
     toast('주사기 바늘이 바이알 고무마개에 꽂힘 ✓ — 피스톤을 아래로 당겨 8 U를 흡입하세요', 'ok');
     paintScene(); paintOverlay(); paintTray(); paintInst(); updateLive();
   }
@@ -1980,7 +1993,7 @@
     if (S.complete) return;
     if (act === 'sc-rg-confirm') {
       if (id !== 'insulin' || S.ins.sub !== 'rg') return;
-      S.ins.confirmed = true; S.ins.sub = 'swab'; S.ins.lockT = 0.6;
+      S.ins.confirmed = true; S.ins.sub = 'swab'; S.ins.lockT = 0.6; fx('tap');
       toast('R-I Scale 확정 ✓ — 248 mg/dL → 8 U · 5 Rights 확인', 'ok');
       paintScene(); paintOverlay(); paintTray(); paintInst();
       return;
@@ -1997,7 +2010,7 @@
     }
     if (act === 'sc-bubble-tap') {
       if (id !== 'insulin' || S.ins.sub !== 'bubble' || S.ins.lockT > 0) return;
-      S.ins.bubbles = Math.max(0, S.ins.bubbles - 1);
+      S.ins.bubbles = Math.max(0, S.ins.bubbles - 1); fx('tap');
       updateLive();
       if (S.ins.bubbles > 0) toast('톡! 기포 ' + S.ins.bubbles + '개 남음', 'info');
       if (S.ins.bubbles === 0) { completeStep('약물 흡입·기포 제거 완료'); paintOverlay(); }
@@ -2016,11 +2029,11 @@
     if (act === 'sc-hyg-start') { hygStart(); return; }
     if (act === 'sc-match') {
       if (id !== 'verify' || S.verify.sub !== 'verify') return;
-      var k = el.getAttribute('data-k'); S.verify.matched[k] = !S.verify.matched[k];
+      var k = el.getAttribute('data-k'); S.verify.matched[k] = !S.verify.matched[k]; fx('tap');
       if (S.verify.matched[k]) toast('입원팔찌 ↔ EMR 대조 일치 ✓', 'ok');
       paintOverlay(); paintCta(); return;
     }
-    if (act === 'sc-explain') { if (id !== 'verify' || S.verify.sub !== 'verify') return; S.verify.explained = !S.verify.explained; paintOverlay(); paintCta(); return; }
+    if (act === 'sc-explain') { if (id !== 'verify' || S.verify.sub !== 'verify') return; S.verify.explained = !S.verify.explained; fx('tap'); paintOverlay(); paintCta(); return; }
     if (act === 'sc-prep-done') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
       if (S.prep.sel.length < okN) return;
@@ -2057,19 +2070,19 @@
       finishPull(); return;
     }
     if (act === 'sc-final-hyg') { openHyg('final', 'gel'); return; }
-    if (act === 'sc-open-record') { openRecord(); return; }
+    if (act === 'sc-open-record') { fx('tap'); openRecord(); return; }
     if (act === 'sc-rec-close') { S.record.open = false; syncModals(); paintCta(); return; }
     if (act === 'sc-rec-check') {
       var ci = Number(el.getAttribute('data-i'));
       var scb0 = M.refs.fx.querySelector('.sc-rec-body'); var st0 = scb0 ? scb0.scrollTop : 0;
-      S.record.checks[ci] = !S.record.checks[ci];
+      S.record.checks[ci] = !S.record.checks[ci]; fx('tap');
       syncModals();
       var scb1 = M.refs.fx.querySelector('.sc-rec-body'); if (scb1) scb1.scrollTop = st0;
       return;
     }
     if (act === 'sc-rec-resp') {
       var scb2 = M.refs.fx.querySelector('.sc-rec-body'); var st2 = scb2 ? scb2.scrollTop : 0;
-      S.record.resp = el.getAttribute('data-v');
+      S.record.resp = el.getAttribute('data-v'); fx('tap');
       syncModals();
       var scb3 = M.refs.fx.querySelector('.sc-rec-body'); if (scb3) scb3.scrollTop = st2;
       return;
@@ -2146,7 +2159,7 @@
   }
   function finishPull() {
     if (!S || S.wd.out) return;
-    S.wd.out = true; S.wd.sub = 'press'; S.wd.pull = 1; S.wd.press = 0; S.wd.down = false; S.armed = null; S.drag = null;
+    S.wd.out = true; S.wd.sub = 'press'; S.wd.pull = 1; S.wd.press = 0; S.wd.down = false; S.armed = null; S.drag = null; fx('tap');
     toast('발침 완료 ✓ — 거즈로 주사 부위를 부드럽게 압박하세요', 'ok');
     paintOverlay(); paintTray(); paintInst(); updateLive();
   }
@@ -2162,7 +2175,7 @@
     if (id === 'verify') {
       if (key === 'swab' && S.verify.sub === 'fdis') {
         if (S.fdis.phase === 'dry') { toast('자연 건조 중… 문지르지 마세요', 'info'); return; }
-        S.armed = 'swab';
+        S.armed = 'swab'; fx('swab');
         toast('소독솜을 잡았어요 — 손가락 끝 측면 살을 눌러 원형으로 소독하세요', 'info');
         paintTray(); paintInst();
       }
@@ -2171,7 +2184,7 @@
     if (id === 'dis') {
       if (key === 'swab') {
         if (S.dis.phase === 'dry') { toast('자연 건조 중… 문지르지 마세요', 'info'); return; }
-        S.armed = 'swab';
+        S.armed = 'swab'; fx('swab');
         toast('소독솜을 잡았어요 — 피부 위를 눌러 원형으로 소독하세요', 'info');
         paintTray(); paintInst();
       }
@@ -2192,7 +2205,7 @@
       if (!inSharps && !inMedical) { toast('폐기물함 위로 끌어다 놓으세요', 'info'); return; }
       var expectSharps = (key === 'lancet' || key === 'needle');
       if ((expectSharps && inSharps) || (!expectSharps && inMedical)) {
-        w.sorted[key] = true; S.armed = null;
+        w.sorted[key] = true; S.armed = null; fx('waste');
         toast(toolName(key) + ' → ' + (inSharps ? '손상성 폐기물함' : '의료폐기물함') + ' ✓', 'ok');
         var all = w.sorted.lancet && w.sorted.needle && w.sorted.strip && w.sorted.swab;
         if (all) { w.done = true; toast('분리배출 완료 — 마무리 손위생을 수행하세요', 'ok'); }

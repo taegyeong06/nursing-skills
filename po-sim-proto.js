@@ -11,7 +11,10 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.11.0';
+  var VERSION = '2.11.1';
+  /* v2.11.1 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
+  function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
   var SUB_LOCK = 0.9;
@@ -399,6 +402,7 @@
     S.score = Math.max(0, S.score - pts);
     S.deductions.push({ kind: kind, text: text, pts: pts, step: STEPS[curStepIdx()].tag });
     var si = curStepIdx(); S.stepPts[si] = Math.max(0, S.stepPts[si] - pts); S.stepLog[si].ok = false; S.stepLog[si].pts = S.stepPts[si];
+    fx('deduct');
     toast(text, 'warn');
     paintHud(); paintCta();
   }
@@ -564,6 +568,7 @@
           '<button type="button" class="po-pill" id="po-hyg-gel" data-act="po-hyg" data-m="gel"><span class="ic">' + ic('gelbottle') + '</span><span><b>손소독제</b><small>펌프</small></span></button>' +
           '<div class="po-clock">⏱ <span id="po-elapsed">00:00</span><em>/ 10:00</em></div>' +
           '<div class="po-score" id="po-score">100<small>점</small><em id="po-delta"></em></div>' +
+          sfxBtn() +
           '<button type="button" class="po-chartbtn" data-act="po-emr" aria-label="EMR 전자 의무기록 열기"><svg viewBox="0 0 24 24" fill="none" stroke="#1c3f5c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5 h6 v3 h-6 z"/><path d="M8.5 11 h7 M8.5 14.5 h7 M8.5 18 h4"/></svg></button>' +
         '</div>' +
       '</header>' +
@@ -886,6 +891,7 @@
   function updateCountdownUI() {
     if (!M || !S || !S.complete) return;
     var c = S.complete, n = Math.max(1, Math.ceil(c.t));
+    if (c._fxN !== n) { c._fxN = n; fx('countdown'); }
     var e = document.getElementById('po-cd-n'); if (e && e.textContent !== String(n)) e.textContent = String(n);
     var b = document.getElementById('po-cd-bar'); if (b) b.style.width = Math.round((1 - c.t / c.dur) * 100) + '%';
   }
@@ -1316,6 +1322,7 @@
         o.observed = true; o.holding = false; S.drag = null;
         var ob = $('po-obsbtn'); if (ob) ob.classList.add('on');
         var on = $('po-obsnote'); if (on) on.textContent = '불편감 없음 ✓ 관찰 완료';
+        fx('tap');
         toast('3초 관찰 완료 ✓ — 불편감 없음', 'ok');
         paintCta(); paintInst();
       }
@@ -1333,7 +1340,7 @@
   }
   function openHyg(mode, method) { S._hygMode = mode; S._hygMethod = method || 'gel'; var hy = hygState(); hy.open = true; hy.phase = 'idle'; hy.method = method || 'gel'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals(); }
   function closeHyg() { var hy = hygState(); if (hy) { hy.open = false; hy.phase = 'idle'; hy.down = false; hy.moved = 0; } S._hygMode = null; if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals(); }
-  function hygStart() { var hy = hygState(); if (!hy) return; hy.phase = 'step'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; syncModals(); }
+  function hygStart() { var hy = hygState(); if (!hy) return; hy.phase = 'step'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; fx(hy.method === 'gel' ? 'hyg_pump' : 'tap'); syncModals(); }
   function tickHyg() {}
   function hygInRing(hy, px, py, w, h) {
     var cur = HYG_STEPS[Math.min(5, hy.step)]; if (!cur) return false;
@@ -1364,6 +1371,7 @@
     var bar = document.querySelector('.po-hyg-bar i'); if (bar) bar.style.width = Math.round(hy.prog * 100) + '%';
     var pct = document.getElementById('po-hyg-pct'); if (pct) pct.textContent = Math.round(hy.prog * 100) + '%';
     if (hy.moved >= need) {
+      fx('hyg_scrub');
       hy.doneSteps.push(hy.step); hy.moved = 0; hy.prog = 0; hy.step++;
       if (hy.step >= 6) { finishHyg(); return; }
       syncModals();
@@ -1372,6 +1380,7 @@
   function finishHyg() {
     var mode = S._hygMode, hy = hygState(); hy.phase = 'done'; hy.open = false; hy.down = false; hy.moved = 0; hy.prog = 0;
     if (S.drag && S.drag.mode === 'hyg') S.drag = null;
+    fx('ok');
     if (mode === 'final') S.hyg3.done = true;
     else if (mode === 'approach') S.hyg2.done = true;
     else S.hyg.count = (S.hyg.count || 0) + 1;
@@ -1559,6 +1568,7 @@
   }
   function completeStep(msg) {
     if (!S || S.done || S.complete) return;
+    fx('ok');
     var i = curStepIdx();
     if (msg) toast(msg + ' ✓', 'ok');
     S.drag = null;
@@ -1575,6 +1585,7 @@
   function openRecord() { if (S.record.open || S.done) return; S.record.open = true; syncModals(); paintCta(); }
   function finish() {
     if (S.done) return;
+    fx('fanfare');
     S.record.submitted = true; S.record.open = false; S.emrOpen = false;
     var elapsed = Math.max(1, Math.floor((Date.now() - S.startAt) / 1000));
     var pass = S.score >= 80;
@@ -1797,7 +1808,7 @@
       var stageUp = (d.y0 - e.clientY) * ksc;
       var mlN = clamp(d.ml0 + stageUp * (SYR_CUP_MAX / POUR_SPAN), 0, SYR_CUP_MAX);
       mlN = Math.round(mlN * 20) / 20;
-      if (Math.abs(mlN - S.syr.ml) > 0.001) { S.syr.ml = mlN; updateLive(); }
+      if (Math.abs(mlN - S.syr.ml) > 0.001) { S.syr.ml = mlN; updateLive(); if (performance.now() - (S.syr._fxT || 0) > 220) { S.syr._fxT = performance.now(); fx('pour'); } }
       return;
     }
     if (d.mode === 'bed') {
@@ -1873,7 +1884,7 @@
     if (d.mode === 'bed') {
       if (id === 'aftercare' && S.pos.angle <= BED_REST_HI && S.pos.angle >= BED_REST_LO) {
         if (!S.after.lowered) {
-          S.after.lowered = true;
+          S.after.lowered = true; fx('drop');
           toast('편안한 체위(' + Math.round(S.pos.angle) + '°)로 조정 ✓', 'ok');
           paintOverlay(); paintInst(); checkAfterDone();
         }
@@ -1949,13 +1960,14 @@
           }
           paintTray(); paintOverlay(); paintCta(); return;
         }
-        if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); }
-        else { if (S.prep.sel.length >= 10) { toast('카트 선반이 가득 찼어요 (최대 10개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); }
+        if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); fx('tap'); }
+        else { if (S.prep.sel.length >= 10) { toast('카트 선반이 가득 찼어요 (최대 10개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
         paintTray(); paintOverlay(); paintCta(); return;
       }
       if (key) {
         if (toolDone(key)) return;
         S.armed = (S.armed === key) ? null : key;
+        fx('tap');
         paintTray(); paintInst(); paintOverlay();
         if (STEPS[curStepIdx()].id === 'aftercare' && S.armed === 'tissue') toast('티슈를 잡았어요 — 대상자 입가를 눌러 닦아 주세요', 'info');
         return;
@@ -1982,16 +1994,16 @@
     if (S.complete) return;
     if (act === 'po-right') {
       if (id !== 'verify') return;
-      var k = el.getAttribute('data-k'); S.verify.checked[k] = !S.verify.checked[k];
+      var k = el.getAttribute('data-k'); S.verify.checked[k] = !S.verify.checked[k]; fx('tap');
       paintOverlay(); paintCta(); return;
     }
     if (act === 'po-match') {
       if (id !== 'verify') return;
-      var mk = el.getAttribute('data-k'); S.verify.matched[mk] = !S.verify.matched[mk];
+      var mk = el.getAttribute('data-k'); S.verify.matched[mk] = !S.verify.matched[mk]; fx('tap');
       if (S.verify.matched[mk]) toast('입원팔찌 ↔ EMR 대조 일치 ✓', 'ok');
       paintOverlay(); paintCta(); return;
     }
-    if (act === 'po-explain') { if (id !== 'verify') return; S.verify.explained = !S.verify.explained; paintOverlay(); paintCta(); return; }
+    if (act === 'po-explain') { if (id !== 'verify') return; S.verify.explained = !S.verify.explained; fx('tap'); paintOverlay(); paintCta(); return; }
     if (act === 'po-verify-done') {
       if (id !== 'verify') return;
       var v = S.verify;
@@ -2009,7 +2021,7 @@
     }
     if (act === 'po-tab-inspect') {
       if (id !== 'tablet' || S.tab.sub !== 'inspect') return;
-      S.tab.inspected = true; S.tab.sub = 'transfer';
+      S.tab.inspected = true; S.tab.sub = 'transfer'; fx('tap');
       toast('PTP 약포지 육안 점검 ✓ — 유통기한·포장 상태 양호, 이물·변색 없음', 'ok');
       paintScene(); paintOverlay(); paintInst(); return;
     }
@@ -2023,7 +2035,7 @@
       if (S.syr.sub === 'shake') { /* pointerup에서 처리 */ return; }
       if (S.syr.sub === 'label' && !S.syr.labelUp) {
         if (performance.now() < (S.syr._lockUntil || 0)) return;
-        S.syr.labelUp = true; S.syr.sub = 'pour'; S.syr.ml = 0;
+        S.syr.labelUp = true; S.syr.sub = 'pour'; S.syr.ml = 0; fx('pour');
         toast('라벨 위로 ✓ — 이제 손잡이를 위로 끌어 메니스커스를 맞추세요', 'ok');
         paintScene(); paintOverlay(); paintInst(); updateLive();
       }
@@ -2031,7 +2043,7 @@
     }
     if (act === 'po-recheck') {
       if (id !== 'recheck') return;
-      var rk = el.getAttribute('data-k'); S.recheck.rows[rk] = !S.recheck.rows[rk];
+      var rk = el.getAttribute('data-k'); S.recheck.rows[rk] = !S.recheck.rows[rk]; fx('tap');
       paintOverlay(); return;
     }
     if (act === 'po-recheck-done') {
@@ -2043,7 +2055,7 @@
     }
     if (act === 'po-pos-check') {
       if (id !== 'position') return;
-      var pk = el.getAttribute('data-k'); S.pos.checks[pk] = !S.pos.checks[pk];
+      var pk = el.getAttribute('data-k'); S.pos.checks[pk] = !S.pos.checks[pk]; fx('tap');
       paintOverlay(); paintCta(); paintInst(); return;
     }
     if (act === 'po-pos-done') {
@@ -2056,7 +2068,7 @@
     }
     if (act === 'po-appr') {
       if (id !== 'approach') return;
-      var ak = el.getAttribute('data-k'); S.appr[ak] = !S.appr[ak];
+      var ak = el.getAttribute('data-k'); S.appr[ak] = !S.appr[ak]; fx('tap');
       S.appr.explained = !!(S.appr.eff && S.appr.side && S.appr.caution);
       paintOverlay(); paintCta(); paintInst(); return;
     }
@@ -2069,17 +2081,18 @@
     }
     if (act === 'po-serve-tap') {
       if (id !== 'administer') return;
+      fx('tap');
       toast('오른쪽 컵(물컵·약컵·시럽컵)을 끌어 대상자 입에 가져다 대세요', 'info');
       return;
     }
     if (act === 'po-mouth-check') {
       if (id !== 'aftercare') return;
       if (S.armed === 'tissue') {
-        S.after.tissue = true; S.armed = null; S.after.mouthOpen = true;
+        S.after.tissue = true; S.armed = null; S.after.mouthOpen = true; fx('tap');
         toast('티슈로 입가를 닦아줌 ✓', 'ok');
         paintTray(); paintOverlay(); paintInst(); checkAfterDone();
       } else if (!S.after.oral) {
-        S.after.oral = true; S.after.mouthOpen = true;
+        S.after.oral = true; S.after.mouthOpen = true; fx('tap');
         toast('구강 확인 ✓ — 입 안·혀 밑에 남은 약 없음', 'ok');
         paintOverlay(); paintInst(); checkAfterDone();
       }
@@ -2087,7 +2100,7 @@
     }
     if (act === 'po-obs-check') {
       if (id !== 'observe') return;
-      var ok2 = el.getAttribute('data-k'); S.obs.checks[ok2] = !S.obs.checks[ok2];
+      var ok2 = el.getAttribute('data-k'); S.obs.checks[ok2] = !S.obs.checks[ok2]; fx('tap');
       paintOverlay(); paintCta(); paintInst(); return;
     }
     if (act === 'po-obs-done') {
@@ -2111,19 +2124,19 @@
       completeStep('물품 준비 완료'); return;
     }
     if (act === 'po-final-hyg') { openHyg('final', 'gel'); return; }
-    if (act === 'po-open-record') { openRecord(); return; }
+    if (act === 'po-open-record') { fx('tap'); openRecord(); return; }
     if (act === 'po-rec-close') { S.record.open = false; syncModals(); paintCta(); return; }
     if (act === 'po-rec-check') {
       var ci = Number(el.getAttribute('data-i'));
       var scb0 = M.refs.fx.querySelector('.po-rec-body'); var st0 = scb0 ? scb0.scrollTop : 0;
-      S.record.checks[ci] = !S.record.checks[ci];
+      S.record.checks[ci] = !S.record.checks[ci]; fx('tap');
       syncModals();
       var scb1 = M.refs.fx.querySelector('.po-rec-body'); if (scb1) scb1.scrollTop = st0;
       return;
     }
     if (act === 'po-rec-resp') {
       var scb2 = M.refs.fx.querySelector('.po-rec-body'); var st2 = scb2 ? scb2.scrollTop : 0;
-      S.record.resp = el.getAttribute('data-v');
+      S.record.resp = el.getAttribute('data-v'); fx('tap');
       syncModals();
       var scb3 = M.refs.fx.querySelector('.po-rec-body'); if (scb3) scb3.scrollTop = st2;
       return;
@@ -2141,7 +2154,7 @@
   function doShake() {
     if (!S || S.syr.sub !== 'shake') return;
     S.syr.shakes = Math.min(SHAKE_NEED, (S.syr.shakes || 0) + 1);
-    S.syr._wobT = 0.3;
+    S.syr._wobT = 0.3; fx('tap');
     if (S.syr.shakes >= SHAKE_NEED) {
       S.syr.sub = 'label'; S.syr._lockUntil = performance.now() + 320;
       toast('시럽 충분히 흔들었어요 ✓ — 병을 눌러 라벨을 위로 돌리세요', 'ok');
@@ -2153,7 +2166,7 @@
   }
   function doTabletPop() {
     var t = S && S.tab; if (!t || t.sub !== 'transfer') return;
-    t.inCup = true; t.popped = true; t.sub = 'done';
+    t.inCup = true; t.popped = true; t.sub = 'done'; fx('pill');
     t.cupX = PREP.medCup.x; t.cupY = PREP.medCup.y;
     toast('정제 ' + (S.rx.tabCount || 1) + '정을 약컵에 옮김 ✓ — 손으로 직접 만지지 않았어요', 'ok');
     completeStep('정제 ' + (S.rx.tabCount || 1) + '정을 약컵에 옮김'); paintScene(); paintOverlay(); paintInst();
@@ -2170,25 +2183,25 @@
     var rx = S.rx || { hasTab: true, hasSyr: true };
     if (key === 'water') {
       if (a.stage === 'sip') {
-        a.sips = 1; var ns = nextStage('sip'); a.stage = ns;
+        a.sips = 1; var ns = nextStage('sip'); a.stage = ns; fx('tap');
         if (ns === 'tablet') toast('물 한 모금 ✓ — 연하곤란 없음 (침 삼킴 양호)', 'ok');
         else if (ns === 'syrup') toast('물 한 모금 ✓ — 연하곤란 없음, 이제 시럽을 복용합니다', 'ok');
         else toast('물 한 모금 ✓ — 이제 물 한 모금 더로 삼킴을 확인하세요', 'ok');
       }
-      else if (a.stage === 'water2') { a.stage = 'done'; a.done = true; toast('물 한 모금 더 ✓ — 삼킴 확인 완료', 'ok'); completeStep('투약 실행 완료 — 물 한 모금 → ' + (rx.hasTab ? '정제 → ' : '') + (rx.hasSyr ? '시럽 → ' : '') + '물 · 삼킴 확인'); }
+      else if (a.stage === 'water2') { a.stage = 'done'; a.done = true; fx('drop'); toast('물 한 모금 더 ✓ — 삼킴 확인 완료', 'ok'); completeStep('투약 실행 완료 — 물 한 모금 → ' + (rx.hasTab ? '정제 → ' : '') + (rx.hasSyr ? '시럽 → ' : '') + '물 · 삼킴 확인'); }
       else if (a.stage === 'tablet') { toast('지금은 정제(약컵)를 복용할 차례예요', 'info'); return; }
       else if (a.stage === 'syrup') { toast('지금은 시럽(시럽컵)을 복용할 차례예요', 'info'); return; }
     } else if (key === 'med') {
       if (!rx.hasTab) return;
       if (a.stage === 'tablet') {
-        a.tabletTaken = true; var ns2 = nextStage('tablet'); a.stage = ns2;
+        a.tabletTaken = true; var ns2 = nextStage('tablet'); a.stage = ns2; fx('pill');
         toast('정제 ' + (rx.tabCount || 1) + '정 복용 ✓ — 한 번에 한 알씩 삼킴 확인' + (ns2 === 'syrup' ? ', 이제 시럽을 복용합니다' : ''), 'ok');
       }
       else if (a.stage === 'sip') { toast('물 한 모금으로 연하곤란을 먼저 확인하세요', 'info'); return; }
       else { toast('정제는 이미 복용했어요', 'info'); return; }
     } else if (key === 'syrup') {
       if (!rx.hasSyr) return;
-      if (a.stage === 'syrup') { a.syrupTaken = true; a.stage = 'water2'; toast('시럽 ' + rx.ml.toFixed(1) + ' mL 복용 ✓ — 물 한 모금 더로 삼킴을 확인하세요', 'ok'); }
+      if (a.stage === 'syrup') { a.syrupTaken = true; a.stage = 'water2'; fx('pour'); toast('시럽 ' + rx.ml.toFixed(1) + ' mL 복용 ✓ — 물 한 모금 더로 삼킴을 확인하세요', 'ok'); }
       else if (a.stage === 'sip' || (a.stage === 'tablet' && rx.hasTab)) { toast(rx.hasTab ? '정제를 먼저 복용한 뒤 물약(시럽)을 복용하세요' : '물 한 모금으로 연하곤란을 먼저 확인하세요', 'info'); return; }
       else { toast('시럽은 이미 복용했어요', 'info'); return; }
     }
@@ -2214,7 +2227,7 @@
       if (!inLeft && !inRight) { toast('폐기물함 위로 끌어다 놓으세요', 'info'); return; }
       var expectLeft = (key === 'pouch');
       if ((expectLeft && inLeft) || (!expectLeft && inRight)) {
-        w.sorted[key] = true; S.armed = null;
+        w.sorted[key] = true; S.armed = null; fx('waste');
         toast(toolName(key) + ' → ' + (inLeft ? '일반 폐기물함' : '의료폐기물 전용 용기') + ' ✓', 'ok');
         var __need = wasteNeeds();
         var __okAll = true; for (var __k = 0; __k < __need.length; __k++) { if (!w.sorted[__need[__k]]) __okAll = false; }

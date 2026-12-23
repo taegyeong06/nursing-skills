@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.11.0 — 01번 활력징후 측정 「2D 벡터 황금 엔진」(NS_VSSIM)
+   Rnloom v2.11.1 — 01번 활력징후 측정 「2D 벡터 황금 엔진」(NS_VSSIM)
    ─ 02번 경구투약(v2.10.x)·06 정맥수액·03 근육주사·04 피하주사·05 피내주사와 동일한 화풍·HUD·11단계 흐름·페이싱.
    ─ 상단 1줄 HUD · 11단계 진행 바 · 1줄 안내 바(우측 인라인 CTA)
    ─ 1) 물품 준비 → 2) 손위생·입원팔찌↔EMR 대조·안정 확인·설명
@@ -15,7 +15,10 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.11.0';
+  var VERSION = '2.11.1';
+  /* v2.11.1 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
+  function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
   var TEMP_HOLD = 3.0;             /* 체온계 액와 지지 대기(압축) */
@@ -194,7 +197,7 @@
     if (!f || !f.length) return '정상 범위';
     return f.map(function (k) { return FINDING_NAMES[k] || k; }).join('·');
   }
-  /* v2.11.0 — 처방 요약(활력징후) */
+  /* v2.11.1 — 처방 요약(활력징후) */
   function rxSummary() {
     var t = String(S && S.rxText || '');
     var freq = /q\s*(\d+)\s*h/i.exec(t);
@@ -280,6 +283,7 @@
     S.score = Math.max(0, S.score - pts);
     S.deductions.push({ kind: kind, text: text, pts: pts, step: STEPS[curStepIdx()].tag });
     var si = curStepIdx(); S.stepPts[si] = Math.max(0, S.stepPts[si] - pts); S.stepLog[si].ok = false; S.stepLog[si].pts = S.stepPts[si];
+    fx('deduct');
     toast(text, 'warn');
     paintHud(); paintCta();
   }
@@ -386,6 +390,7 @@
           '<button type="button" class="vs-pill" id="vs-hyg-gel" data-act="vs-hyg" data-m="gel"><span class="ic">' + ic('gelbottle') + '</span><span><b>손소독제</b><small>펌프</small></span></button>' +
           '<div class="vs-clock">⏱ <span id="vs-elapsed">00:00</span><em>/ 10:00</em></div>' +
           '<div class="vs-score" id="vs-score">100<small>점</small><em id="vs-delta"></em></div>' +
+          sfxBtn() +
           '<button type="button" class="vs-chartbtn" data-act="vs-emr" aria-label="EMR 전자 의무기록 열기">' + CHART_IC + '</button>' +
         '</div>' +
       '</header>' +
@@ -723,6 +728,7 @@
   function updateCountdownUI() {
     if (!M || !S || !S.complete) return;
     var c = S.complete, n = Math.max(1, Math.ceil(c.t));
+    if (c._fxN !== n) { c._fxN = n; fx('countdown'); }
     var e = document.getElementById('vs-cd-n'); if (e && e.textContent !== String(n)) e.textContent = String(n);
     var b = document.getElementById('vs-cd-bar'); if (b) b.style.width = Math.round((1 - c.t / c.dur) * 100) + '%';
   }
@@ -1229,6 +1235,7 @@
     var lcd = $('vs-lcdtx'); if (lcd) lcd.textContent = String(n);
     if (t.hold >= TEMP_HOLD) {
       t.measured = true; t.reading = S.vitals.bt; t.sub = 'read';
+      fx('beep_temp');
       toast('액와 체온 측정 완료 — BT ' + fmt1(S.vitals.bt) + '℃', 'ok');
       paintScene(); paintOverlay(); instRefresh();
     }
@@ -1238,6 +1245,7 @@
     p.t += dt;
     var tg = S.vitals.hr;
     p.beats = Math.min(tg, Math.floor(p.t / MEASURE_PULSE * tg));
+    if (p.t - (p._fxT || 0) >= 0.42) { p._fxT = p.t; fx('pulse_tick'); }
     if (p.t >= MEASURE_PULSE) {
       p.measuring = false; p.t = MEASURE_PULSE; p.beats = tg; p.counted = true; p.sub = 'input'; p.input = '';
       toast('1분 측정 완료 — 맥박 ' + tg + '회/분. 숫자판으로 분당 맥박수를 입력하세요', 'ok');
@@ -1249,6 +1257,7 @@
     r.t += dt;
     var half = Math.round(S.vitals.rr / 2);
     r.breaths = Math.min(half, Math.floor(r.t / MEASURE_RESP * half));
+    if (r.t - (r._fxT || 0) >= 0.42) { r._fxT = r.t; fx('pulse_tick'); }
     if (r.t >= MEASURE_RESP) {
       r.observing = false; r.t = MEASURE_RESP; r.breaths = half; r.counted = true; r.sub = 'input'; r.input = '';
       toast('30초 관찰 완료 — 흉곽 오르내림 ' + half + '회. 분당 호흡수(×2)를 입력하세요', 'ok');
@@ -1259,6 +1268,10 @@
     var b = S.bp; if (!b || b.sub !== 'deflate') return;
     var v = S.vitals;
     b.sound = b.deflating && b.gauge <= v.sys + 0.01 && b.gauge > v.dia;
+    if (b.sound) {
+      b.koroT = (b.koroT == null ? 0 : b.koroT) - dt;
+      if (b.koroT <= 0) { fx('korotkoff'); b.koroT = 60 / Math.max(40, v.hr || 80); }
+    } else b.koroT = 0;
     if (!b.deflating) return;
     b.tick += dt;
     while (b.tick >= BP_TICK) {
@@ -1298,7 +1311,7 @@
   }
   function openHyg(mode, method) { S._hygMode = mode; S._hygMethod = method || 'gel'; var hy = hygState(); hy.open = true; hy.phase = 'idle'; hy.method = method || 'gel'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals(); }
   function closeHyg() { var hy = hygState(); if (hy) { hy.open = false; hy.phase = 'idle'; hy.down = false; hy.moved = 0; } S._hygMode = null; if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals(); }
-  function hygStart() { var hy = hygState(); if (!hy) return; hy.phase = 'step'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; syncModals(); }
+  function hygStart() { var hy = hygState(); if (!hy) return; hy.phase = 'step'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; fx(hy.method === 'gel' ? 'hyg_pump' : 'tap'); syncModals(); }
   function hygInRing(hy, px, py, w, h) {
     var cur = HYG_STEPS[Math.min(5, hy.step)]; if (!cur) return false;
     var cx = cur.cx * w, cy = cur.cy * h;
@@ -1328,6 +1341,7 @@
     var bar = document.querySelector('.vs-hyg-bar i'); if (bar) bar.style.width = Math.round(hy.prog * 100) + '%';
     var pct = document.getElementById('vs-hyg-pct'); if (pct) pct.textContent = Math.round(hy.prog * 100) + '%';
     if (hy.moved >= need) {
+      fx('hyg_scrub');
       hy.doneSteps.push(hy.step); hy.moved = 0; hy.prog = 0; hy.step++;
       if (hy.step >= 6) { finishHyg(); return; }
       syncModals();
@@ -1336,6 +1350,7 @@
   function finishHyg() {
     var mode = S._hygMode, hy = hygState(); hy.phase = 'done'; hy.open = false; hy.down = false; hy.moved = 0; hy.prog = 0;
     if (S.drag && S.drag.mode === 'hyg') S.drag = null;
+    fx('ok');
     if (mode === 'final') S.hyg3.done = true;
     else S.hyg.count = (S.hyg.count || 0) + 1;
     S._hygMode = null;
@@ -1511,6 +1526,7 @@
   }
   function completeStep(msg) {
     if (!S || S.done || S.complete) return;
+    fx('ok');
     var i = curStepIdx();
     if (msg) toast(msg + ' ✓', 'ok');
     S.drag = null;
@@ -1527,6 +1543,7 @@
   function openRecord() { if (S.record.open || S.done) return; S.record.open = true; syncModals(); paintCta(); }
   function finish() {
     if (S.done) return;
+    fx('fanfare');
     S.record.submitted = true; S.record.open = false; S.emrOpen = false;
     var elapsed = Math.max(1, Math.floor((Date.now() - S.startAt) / 1000));
     var pass = S.score >= 80;
@@ -1787,7 +1804,7 @@
       if (id === 'cuff' && S.cuff.sub === 'fit') {
         var c = S.cuff;
         if (c.fit >= FIT_LO && c.fit <= FIT_HI) {
-          c.fit = FIT_MID; c.fitted = true; c.sub = 'done';
+          c.fit = FIT_MID; c.fitted = true; c.sub = 'done'; fx('snap');
           toast('커프 고정 ✓ — 팔오금 2~3cm 위 · 손가락 1개 여유', 'ok');
           completeStep('혈압 커프 착용 완료 — 팔오금 2~3cm 위 · 손가락 1개 여유');
           paintScene(); paintOverlay(); instRefresh();
@@ -1864,13 +1881,14 @@
           }
           paintTray(); paintOverlay(); paintCta(); return;
         }
-        if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); }
-        else { if (S.prep.sel.length >= 12) { toast('카트 선반이 가득 찼어요 (최대 12개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); }
+        if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); fx('tap'); }
+        else { if (S.prep.sel.length >= 12) { toast('카트 선반이 가득 찼어요 (최대 12개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
         paintTray(); paintOverlay(); paintCta(); return;
       }
       if (key) {
         if (toolDone(key)) return;
         S.armed = (S.armed === key) ? null : key;
+        fx('tap');
         paintTray(); instRefresh(); paintOverlay();
         return;
       }
@@ -1896,19 +1914,19 @@
 
     if (act === 'vs-match') {
       if (id !== 'verify') return;
-      var mk = el.getAttribute('data-k'); S.verify.matched[mk] = !S.verify.matched[mk];
+      var mk = el.getAttribute('data-k'); S.verify.matched[mk] = !S.verify.matched[mk]; fx('tap');
       if (S.verify.matched[mk]) toast('입원팔찌 ↔ EMR 대조 일치 ✓', 'ok');
       paintOverlay(); paintCta(); return;
     }
     if (act === 'vs-rest') {
       if (id !== 'verify') return;
-      S.verify.rest = !S.verify.rest;
+      S.verify.rest = !S.verify.rest; fx('tap');
       if (S.verify.rest) toast('측정 전 안정 확인 ✓ — 운동·흡연·카페인 후 15~30분 경과', 'ok');
       paintOverlay(); paintCta(); return;
     }
     if (act === 'vs-explain') {
       if (id !== 'verify') return;
-      S.verify.explained = !S.verify.explained;
+      S.verify.explained = !S.verify.explained; fx('tap');
       if (S.verify.explained) toast('대상자에게 측정 목적·절차·자세를 설명 ✓', 'ok');
       paintOverlay(); paintCta(); return;
     }
@@ -1930,7 +1948,7 @@
       var t = S.temp;
       if (t.inserted) return;
       if (t.sub === 'power') {
-        t.powered = true; t.sub = 'clean';
+        t.powered = true; t.sub = 'clean'; fx('tap');
         toast("체온계 전원 켜짐 ✓ — LCD '---' 표시·삐 소리 확인. 소독솜으로 탐침 끝을 소독하세요", 'ok');
         paintScene(); paintOverlay(); paintTray(); instRefresh(); return;
       }
@@ -1951,7 +1969,7 @@
     }
     if (act === 'vs-pulse-start') {
       if (id !== 'pulse' || S.pulse.sub !== 'measure' || S.pulse.measuring) return;
-      S.pulse.measuring = true; S.pulse.t = 0; S.pulse.beats = 0;
+      S.pulse.measuring = true; S.pulse.t = 0; S.pulse.beats = 0; fx('tap');
       toast('맥박 세기 시작 — 1분간 규칙성과 횟수를 세세요', 'info');
       paintOverlay(); instRefresh(); return;
     }
@@ -1963,7 +1981,7 @@
     /* ── 5/11 호흡수 ── */
     if (act === 'vs-resp-start') {
       if (id !== 'resp' || S.resp.sub !== 'ready') return;
-      S.resp.observing = true; S.resp.sub = 'count'; S.resp.t = 0; S.resp.breaths = 0;
+      S.resp.observing = true; S.resp.sub = 'count'; S.resp.t = 0; S.resp.breaths = 0; fx('tap');
       toast('맥박 짚은 채로 흉곽 오르내림 관찰 시작… 30초', 'info');
       paintScene(); paintOverlay(); instRefresh(); return;
     }
@@ -1981,13 +1999,13 @@
     /* ── 6/11 커프 ── */
     if (act === 'vs-arm-expose') {
       if (id !== 'cuff' || S.cuff.sub !== 'expose') return;
-      S.cuff.exposed = true; S.cuff.sub = 'locate';
+      S.cuff.exposed = true; S.cuff.sub = 'locate'; fx('tap');
       toast('소매를 걷고 팔을 심장 같은 높이로 ✓ — 팔오금 안쪽 상완동맥을 촉진하세요', 'ok');
       paintOverlay(); instRefresh(); return;
     }
     if (act === 'vs-brachial-tap') {
       if (id !== 'cuff' || S.cuff.sub !== 'locate') return;
-      S.cuff.located = true; S.cuff.sub = 'place';
+      S.cuff.located = true; S.cuff.sub = 'place'; fx('tap');
       toast('상완동맥 촉진 ✓ — 수축기 추정 ' + S.vitals.sys + ' mmHg · 가압 목표는 +30 = ' + (S.vitals.sys + 30) + ' mmHg', 'ok');
       paintOverlay(); instRefresh(); return;
     }
@@ -1998,10 +2016,10 @@
       var stt = S.steth;
       if (act === 'vs-steth-ear') {
         if (stt.ear) return;
-        stt.ear = true; toast('청진기 귀꽂이(ear piece) 소독 ✓', 'ok');
+        stt.ear = true; fx('swab'); toast('청진기 귀꽂이(ear piece) 소독 ✓', 'ok');
       } else {
         if (stt.dia) return;
-        stt.dia = true; toast('청진기 판(diaphragm) 소독 ✓', 'ok');
+        stt.dia = true; fx('swab'); toast('청진기 판(diaphragm) 소독 ✓', 'ok');
       }
       if (stt.ear && stt.dia && stt.sub === 'clean') {
         stt.sub = 'place'; S.armed = null;
@@ -2012,14 +2030,14 @@
     /* ── 8/11 혈압 ── */
     if (act === 'vs-bp-lock') {
       if (id !== 'bp' || S.bp.sub !== 'lock') return;
-      S.bp.locked = true; S.bp.sub = 'pump';
+      S.bp.locked = true; S.bp.sub = 'pump'; fx('click_sharp');
       toast('조절 밸브 잠김 ✓ — [압력 펌프]를 눌러 ' + (S.vitals.sys + 30) + ' mmHg 이상 가압하세요', 'ok');
       paintOverlay(); instRefresh(); return;
     }
     if (act === 'vs-bp-pump') {
       if (id !== 'bp' || !S.bp.locked || S.bp.sub === 'done' || S.bp.sub === 'lock') return;
       var b = S.bp, tmin = S.vitals.sys + 30;
-      b.gauge = Math.min(BP_MAX, b.gauge + BP_STEP);
+      b.gauge = Math.min(BP_MAX, b.gauge + BP_STEP); fx('hyg_pump');
       if (b.gauge > BP_OVER) { addErr('bp-over', '과도한 가압 — 200 mmHg 이상 올리면 환자에게 불편·손상을 줍니다', 'bp-over', 2); b.gauge = 205; }
       if (b.gauge >= tmin && b.sub === 'pump') {
         b.sub = 'deflate'; b.notified = true; b.tick = 0;
@@ -2032,7 +2050,7 @@
       var bd = S.bp, tm = S.vitals.sys + 30;
       if (bd.sub === 'pump') { toast('부족 가압 — 먼저 ' + tm + ' mmHg 이상 올리세요', 'info'); return; }
       if (bd.sub !== 'deflate') return;
-      bd.deflating = !bd.deflating; bd.tick = 0;
+      bd.deflating = !bd.deflating; bd.tick = 0; if (bd.deflating) fx('tap');
       if (bd.deflating) toast('감압 시작 — 천천히 내려갑니다. 첫 소리가 들리면 [수축기 포착]', 'info');
       paintOverlay(); instRefresh(); return;
     }
@@ -2054,7 +2072,7 @@
       if (bs.sysCap != null) { toast('수축기는 이미 포착했어요', 'info'); return; }
       if (bs.gauge > sys + BP_TOL) { toast('아직 첫 소리가 들리지 않았어요 — 첫 소리가 들리는 순간 누르세요', 'info'); return; }
       if (bs.gauge < sys - BP_TOL) { bpMissed('수축기를 놓쳤어요 — 조금 더 높게 가압한 뒤 다시 측정하세요'); return; }
-      bs.sysCap = sys;
+      bs.sysCap = sys; fx('tap');
       toast('수축기 포착 ✓ ' + sys + ' mmHg — 계속 감압하며 소리가 사라질 때 [이완기 포착]', 'ok');
       paintOverlay(); instRefresh(); return;
     }
@@ -2090,6 +2108,7 @@
         if (!(a.air && a.cuffOff && a.thermoOff && a.stethClean && a.thermoClean)) { toast('먼저 커프·체온계·청진기 정리와 재소독을 마치세요', 'info'); return; }
         a.bed = true; toast('침상 난간 올리고 의복·이불 정돈 — 편안한 자세 ✓', 'ok');
       }
+      fx('tap');
       paintScene(); paintOverlay(); instRefresh();
       if (a.air && a.cuffOff && a.thermoOff && a.stethClean && a.thermoClean && a.bed && !S.complete) completeStep('정리·재소독·대상자 편안한 자세 완료');
       return;
@@ -2097,7 +2116,7 @@
     /* ── 10/11 판단·보고 ── */
     if (act === 'vs-obs-chip') {
       if (id !== 'observe' || S.obs.checked) return;
-      var kk = el.getAttribute('data-k'); S.obs.sel[kk] = !S.obs.sel[kk];
+      var kk = el.getAttribute('data-k'); S.obs.sel[kk] = !S.obs.sel[kk]; fx('tap');
       paintOverlay(); return;
     }
     if (act === 'vs-obs-check') {
@@ -2112,24 +2131,25 @@
         paintOverlay(); return;
       }
       S.obs.checked = true;
+      fx('ok');
       toast('판단 완료 ✓ — ' + (S.findings.length ? findingsText(S.findings) + ' 소견! 3초간 눌러 보고하세요' : '정상 범위 — 3초 관찰 확인'), 'ok');
       paintOverlay(); instRefresh(); return;
     }
     /* ── 11/11 폐기물·기록 ── */
     if (act === 'vs-final-hyg') { openHyg('final', 'gel'); return; }
-    if (act === 'vs-open-record') { openRecord(); return; }
+    if (act === 'vs-open-record') { fx('tap'); openRecord(); return; }
     if (act === 'vs-rec-close') { S.record.open = false; syncModals(); paintCta(); return; }
     if (act === 'vs-rec-check') {
       var ci = Number(el.getAttribute('data-i'));
       var scb0 = M.refs.fx.querySelector('.vs-rec-body'); var st0 = scb0 ? scb0.scrollTop : 0;
-      S.record.checks[ci] = !S.record.checks[ci];
+      S.record.checks[ci] = !S.record.checks[ci]; fx('tap');
       syncModals();
       var scb1 = M.refs.fx.querySelector('.vs-rec-body'); if (scb1) scb1.scrollTop = st0;
       return;
     }
     if (act === 'vs-rec-resp') {
       var scb2 = M.refs.fx.querySelector('.vs-rec-body'); var st2 = scb2 ? scb2.scrollTop : 0;
-      S.record.resp = el.getAttribute('data-v');
+      S.record.resp = el.getAttribute('data-v'); fx('tap');
       syncModals();
       var scb3 = M.refs.fx.querySelector('.vs-rec-body'); if (scb3) scb3.scrollTop = st2;
       return;
@@ -2149,7 +2169,7 @@
       if (kk2 === 'C') { target.input = ''; paintOverlay(); return; }
       if (kk2 === '✓') { if (forKind === 'pulse') submitPulse(); else submitResp(); return; }
       if (/^\d$/.test(kk2)) {
-        target.input = String(target.input || '') + kk2;
+        target.input = String(target.input || '') + kk2; fx('tap');
         if (target.input.length > 3) target.input = target.input.slice(0, 3);
         if (target.input.length > 1 && target.input.charAt(0) === '0') target.input = target.input.replace(/^0+/, '') || '0';
         paintOverlay();
@@ -2164,13 +2184,13 @@
     if (t.sub === 'power') { toast('먼저 체온계 전원을 켜세요', 'info'); return; }
     if (key === 'swab') {
       if (t.cleaned) { toast('이미 소독했어요 — 1회용 탐침 덮개를 끼우세요', 'info'); return; }
-      t.cleaned = true; S.armed = null;
+      t.cleaned = true; S.armed = null; fx('swab');
       if (!t.covered) t.sub = 'cover';
       toast('소독솜으로 탐침 끝 소독 ✓ — 위에서 아래로 닦았어요', 'ok');
     } else if (key === 'cover') {
       if (!t.cleaned) { S.armed = null; toast('먼저 소독솜으로 탐침 끝을 소독하세요', 'info'); paintTray(); paintOverlay(); return; }
       if (t.covered) return;
-      t.covered = true; S.armed = null; t.sub = 'insert';
+      t.covered = true; S.armed = null; t.sub = 'insert'; fx('drop');
       toast('1회용 탐침 덮개 장착 ✓ — 체온계를 끌어 겨드랑이 중앙에 삽입하세요', 'ok');
     }
     paintTray(); paintScene(); paintOverlay(); instRefresh();
@@ -2181,7 +2201,7 @@
   }
   function doTempInsert() {
     var t = S.temp;
-    t.inserted = true; t.sub = 'measure'; t.hold = 0; t.x = AXILLA.x + 30; t.y = AXILLA.y - 12;
+    t.inserted = true; t.sub = 'measure'; t.hold = 0; t.x = AXILLA.x + 30; t.y = AXILLA.y - 12; fx('drop');
     toast('겨드랑이 중앙 삽입 ✓ — 체온계가 빠지지 않게 지지하며 3초 기다리세요', 'ok');
     paintScene(); paintOverlay(); paintTray(); instRefresh();
   }
@@ -2192,7 +2212,7 @@
   }
   function placeFingers() {
     var p = S.pulse; if (!p || p.placed) return;
-    p.placed = true; p.hand = 'fingers'; p.sub = 'measure'; S.armed = null;
+    p.placed = true; p.hand = 'fingers'; p.sub = 'measure'; S.armed = null; fx('tap');
     toast('요골동맥 촉진 ✓ — 검지·중지 손가락을 요골동맥(손목 엄지쪽)에 댔어요', 'ok');
     paintTray(); paintOverlay(); instRefresh();
   }
@@ -2237,7 +2257,7 @@
     if (x > ARM.cuffX + ARM.tolX) { addErr('cuff-low', '커프가 팔오금에 너무 가깝거나 아래예요 — 팔오금 2~3cm 위에 감아야 해요', 'cuff-low', 2); resetCuffRest(); return; }
     if (x < ARM.cuffX - ARM.tolX) { addErr('cuff-high', '커프가 너무 위(어깨 쪽)예요 — 팔오금 2~3cm 위에 감으세요', 'cuff-high', 2); resetCuffRest(); return; }
     if (Math.abs(y - ARM.cuffY) > ARM.tolY) { if (moved) toast('커프를 팔 위(점선 밴드)에 맞춰 놓으세요', 'info'); resetCuffRest(); return; }
-    c.placed = true; c.x = ARM.cuffX; c.y = ARM.cuffY; c.sub = 'fit'; c.fit = 0.42;
+    c.placed = true; c.x = ARM.cuffX; c.y = ARM.cuffY; c.sub = 'fit'; c.fit = 0.42; fx('drop');
     toast('커프 위치 ✓ — 오른쪽 슬라이더로 손가락 1개 여유에 맞추세요', 'ok');
     paintScene(); paintOverlay(); instRefresh();
   }
@@ -2251,7 +2271,7 @@
     if (st.sub !== 'place') { resetStethRest(); return; }
     var dist = Math.hypot(x - ARM.steth.x, y - ARM.steth.y);
     if (dist <= ARM.steth.r + 10) {
-      st.placed = true; st.sub = 'done'; st.x = ARM.steth.x; st.y = ARM.steth.y - 60;
+      st.placed = true; st.sub = 'done'; st.x = ARM.steth.x; st.y = ARM.steth.y - 60; fx('drop');
       toast('청진기 판을 상완동맥 위(오금 안쪽)에 배치 ✓', 'ok');
       completeStep('청진기 소독·상완동맥 배치 완료');
       paintScene(); paintOverlay(); return;
@@ -2294,7 +2314,7 @@
       if (!inLeft && !inRight) { toast('폐기물함 위로 끌어다 놓으세요', 'info'); return; }
       var expectLeft = (key === 'pack');
       if ((expectLeft && inLeft) || (!expectLeft && inRight)) {
-        w.sorted[key] = true; S.armed = null;
+        w.sorted[key] = true; S.armed = null; fx('waste');
         toast(toolName(key) + ' → ' + (inLeft ? '일반 폐기물함' : '의료폐기물 전용 용기') + ' ✓', 'ok');
         if (w.sorted.swab && w.sorted.pack) { w.done = true; toast('분리배출 완료 — 마무리 손위생을 수행하세요', 'ok'); }
         paintScene(); paintOverlay(); paintTray(); paintCta(); instRefresh();
