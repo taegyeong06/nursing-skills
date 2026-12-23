@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Rnloom — 간호술·OSCE·국시 스튜디오",
   "short_name": "Rnloom",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "description": "핵심기본간호술 20종·확장 임상 술기 10종·랜덤 임상 시나리오 OSCE 모의시험·간호기록지(차팅) 연습·간호사·간호조무사 국가시험 준비를 한곳에서.",
   "lang": "ko-KR",
   "dir": "ltr",

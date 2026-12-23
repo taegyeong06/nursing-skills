@@ -703,3 +703,14 @@ html[data-theme="dark"] .im-root .im-stepcard .note { color: #b9d2e4; }
   .im-root .im-stepcard { min-width: 140px !important; padding: 5px 7px; }
   .im-root .im-stepcard .note { font-size: 8.5px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.10.0 — 2/11 약물 흡입(prepare · draw/bubble): 초록 토스트가 여러 줄 쌓일 때 우측 '약물 흡입' 카드
+   왼쪽 끝을 가리던 문제 → 이 서브스텝에서는 토스트를 좌측 상단 정렬·좁은 폭으로 옮긴다(최대 2줄)
+   ══════════════════════════════════════════════════════════════════════════ */
+.im-root[data-step="prepare"][data-sub="draw"] .im-toasts,
+.im-root[data-step="prepare"][data-sub="bubble"] .im-toasts { left: 12px; right: auto; top: 10px; transform: none; align-items: flex-start; width: min(46%, 340px); }
+@media (max-height: 480px) {
+  .im-root[data-step="prepare"][data-sub="draw"] .im-toasts,
+  .im-root[data-step="prepare"][data-sub="bubble"] .im-toasts { left: 8px; top: 6px; width: min(46%, 300px); }
+}

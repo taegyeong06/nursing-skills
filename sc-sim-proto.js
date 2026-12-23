@@ -10,7 +10,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.9.0';
+  var VERSION = '2.10.0';
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
   var SUB_LOCK = 0.9;
@@ -243,10 +243,11 @@
   }
   function toast(text, kind) {
     if (!M || !M.refs.toasts) return;
-    try { var __tid = STEPS[curStepIdx()].id; if ((__tid === 'verify' || __tid === 'site') && M.refs.toasts.children.length) M.refs.toasts.innerHTML = ''; } catch (eT) {}
+    var __cap = 3;
+    try { var __tid = STEPS[curStepIdx()].id; if ((__tid === 'verify' || __tid === 'site') && M.refs.toasts.children.length) M.refs.toasts.innerHTML = ''; if (__tid === 'insulin' && S.ins && (S.ins.sub === 'draw' || S.ins.sub === 'bubble')) __cap = 2; } catch (eT) {}
     var d = document.createElement('div'); d.className = 'sc-toast ' + (kind || ''); d.textContent = text;
     M.refs.toasts.appendChild(d);
-    while (M.refs.toasts.children.length > 3) M.refs.toasts.removeChild(M.refs.toasts.firstChild);
+    while (M.refs.toasts.children.length > __cap) M.refs.toasts.removeChild(M.refs.toasts.firstChild);
     setTimeout(function () { d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 300); }, 2600);
   }
 
@@ -774,6 +775,8 @@
   function paintOverlay() {
     if (!M) return;
     var i = curStepIdx(), id = STEPS[i].id, h = '';
+    /* v2.10.0 — 4/11 약물 흡입(insulin) 단계의 서브상태를 속성으로 노출(토스트 위치 CSS 분기용) */
+    try { M.root.setAttribute('data-sub', (id === 'insulin' && S.ins) ? (S.ins.sub || '') : ''); } catch (eSb) {}
     if (id === 'prep') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
       h += '<div class="sc-chip sc-countchip">🧺 담은 물품 <b id="sc-cnt">' + S.prep.sel.length + '</b> / ' + okN + '</div>';
