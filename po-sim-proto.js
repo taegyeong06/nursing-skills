@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.10.0 — 02번 경구투약 「2D 벡터 황금 엔진」(NS_POSIM)
+   Rnloom v2.10.1 — 02번 경구투약 「2D 벡터 황금 엔진」(NS_POSIM)
    ─ 06번 정맥 수액(v2.6.5)·03번 근육주사(v2.7.0)·04번 피하주사(v2.8.0)·05번 피내주사(v2.9.0)와 동일한 화풍·HUD·11단계 흐름·페이싱.
    ─ 상단 1줄 HUD · 11단계 진행 바 · 1줄 안내 바(우측 인라인 CTA)
    ─ 1) 물품 준비 → 2) 손위생·5 Rights·입원팔찌↔EMR 대조·설명 → 3) 정제 준비(PTP 육안 점검 → 손 대지 않고 약컵으로 옮기기)
@@ -11,7 +11,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.10.0';
+  var VERSION = '2.10.1';
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
   var SUB_LOCK = 0.9;
@@ -44,17 +44,25 @@
   var RIGHT_KEYS = ['pt', 'drug', 'dose', 'route', 'time'];
   var RIGHT_LABELS = { pt: '대상자', drug: '약물', dose: '용량', route: '경로', time: '시간' };
   var MATCH_KEYS = ['name', 'reg', 'birth'];
-  var RECORD_CHECKS = [
-    '대상자에게 경구투약의 목적과 복용법을 설명하고 손위생을 수행했다',
-    '투약카드와 입원팔찌·EMR로 대상자(성명·등록번호·생년월일)를 대조하고 5 Rights를 확인했다',
-    '약포지·PTP 포장과 유통기한을 육안 점검하고 손으로 만지지 않은 채 약컵으로 정제를 옮겼다',
-    '시럽 병을 흔들어 라벨을 위로 두고 눈높이의 메니스커스에 맞춰 처방 용량을 정확히 계량했다',
-    '투약카드와 준비한 약·용량을 최종 대조하고 침상 번호와 대상자 이름을 다시 확인했다',
-    '대상자를 반좌위(45~90°)로 올리고 오심·연하곤란·구강 상태를 사정했다',
-    '손위생 후 대상자 곁에서 약의 효능·부작용·주의사항을 설명했다',
-    '물 한 모금으로 연하를 확인한 뒤 정제를 한 알씩 복용시키고 시럽을 복용시켜 삼킴을 확인했다',
-    '구강 내 잔여 약물을 확인하고 편안한 체위를 도운 뒤 약포지와 일회용 컵을 분리배출하고 마무리 손위생·간호기록지를 작성했다'
-  ];
+  /* v2.10.1 — 처방 제형(정제 단일 / 시럽 단일 / 복합)에 100% 일치하는 기록지 체크 문구 */
+  function recordChecks(rx) {
+    rx = rx || { hasTab: true, hasSyr: true, mode: 'both' };
+    return [
+      '대상자에게 경구투약의 목적과 복용법을 설명하고 손위생을 수행했다',
+      '투약카드와 입원팔찌·EMR로 대상자(성명·등록번호·생년월일)를 대조하고 5 Rights를 확인했다',
+      rx.hasTab
+        ? '약포지·PTP 포장과 유통기한을 육안 점검하고 손으로 만지지 않은 채 약컵으로 정제를 옮겼다'
+        : '시럽 단일 처방임을 확인하고 정제 준비 없이 시럽 약병의 라벨·유효기한과 상태를 점검했다',
+      rx.hasSyr
+        ? '시럽 병을 흔들어 라벨을 위로 두고 눈높이의 메니스커스에 맞춰 처방 용량을 정확히 계량했다'
+        : '정제 단일 처방임을 확인하고 시럽 계량 없이 정제 복용으로 진행했다',
+      '투약카드와 준비한 약·용량을 최종 대조하고 침상 번호와 대상자 이름을 다시 확인했다',
+      '대상자를 반좌위(45~90°)로 올리고 오심·연하곤란·구강 상태를 사정했다',
+      '손위생 후 대상자 곁에서 약의 효능·부작용·주의사항을 설명했다',
+      '물 한 모금으로 연하를 확인한 뒤 ' + (rx.hasTab ? '정제를 한 알씩 복용시키고 ' : '') + (rx.hasSyr ? '시럽을 복용시켜 ' : '') + '삼킴을 확인했다',
+      '구강 내 잔여 약물을 확인하고 편안한 체위를 도운 뒤 ' + (rx.hasTab ? '약포지와 일회용 컵' : '일회용 시럽컵') + '을 분리배출하고 마무리 손위생·간호기록지를 작성했다'
+    ];
+  }
   var RECORD_RESPS = ['이상 반응 없음', '복용 후 어지럼을 호소함', '오심·구역을 호소함 (보고)', '약을 삼키지 못하고 뱉음 — 재투여 여부 확인 필요'];
   var HYG_STEPS = [
     { n: '손바닥', d: '손바닥과 손바닥을 마주 대고 문지릅니다', s: '손바닥 → 손바닥', cx: 0.40, cy: 0.54 },
@@ -66,8 +74,22 @@
   ];
 
   /* ── 무대 좌표 상수 (990×605) ── */
-  var HIP = { x: 480, y: 330 };                     /* 환자 상체 회전 중심(허리·엉덩이) */
-  var UPPER = { w: 285, h: 430, s: 0.7326, mouth: { x: 11.5, y: -315 } };  /* patient_upper.webp 원본 · 입 로컬 좌표(바닥 중심 기준) */
+  /* v2.10.1 — 등받이 각도별 완성 침상 장면 4종(같은 환자·병실·침대): 등받이·베개·상체·골반·다리·이불이 한 덩어리로 연동.
+     mouth = 각 장면에서 실측한 입 중심(무대 990×605 좌표, 오차 ≤3px). 등받이 각도는 가장 가까운 씬으로 구간 스냅. */
+  var BED_SCENES = [
+    { id: 'bed_20', angle: 20, file: 'bed_20.webp', mouth: { x: 317, y: 219 } },
+    { id: 'bed_45', angle: 45, file: 'bed_45.webp', mouth: { x: 318, y: 217 } },
+    { id: 'bed_65', angle: 65, file: 'bed_65.webp', mouth: { x: 355, y: 178 } },
+    { id: 'bed_85', angle: 85, file: 'bed_85.webp', mouth: { x: 381, y: 165 } }
+  ];
+  function bedSceneFor(angle) {
+    var a = clamp(Number(angle) || 0, 0, 90), best = BED_SCENES[0], bd = 1e9;
+    for (var k = 0; k < BED_SCENES.length; k++) {
+      var d = Math.abs(a - BED_SCENES[k].angle);
+      if (d < bd) { bd = d; best = BED_SCENES[k]; }
+    }
+    return best;
+  }
   var PREP = {
     blister: { x: 390, y: 245, w: 300, h: 193, pocket: { x: 503, y: 164 } },
     pouch: { x: 300, y: 400, w: 130, h: 105 },
@@ -76,10 +98,11 @@
     syrupCup: { x: 585, y: 370, w: 90, h: 158, liqBottom: 432, liqTop10: 306, liqX0: 554, liqX1: 616 }
   };
   var ADMIN = {
-    water: { x: 776, y: 512, w: 84, h: 129 },
-    med: { x: 858, y: 512, w: 74, h: 89 },
-    syrup: { x: 934, y: 512, w: 76, h: 134 }
+    water: { x: 776, y: 488, w: 84, h: 129 },
+    med: { x: 858, y: 488, w: 74, h: 89 },
+    syrup: { x: 934, y: 488, w: 76, h: 134 }
   };
+  var ADMIN_LABEL_Y = 582;   /* v2.10.1 — 8/11 컵 하단 라벨 공통 기준선(무대 y, 하단 여백 19px = GSA 8.6px) */
   var BEDTRACK = { x: 948, yTop: 210, yBottom: 505 };   /* 반좌위 각도 트랙: 위 = 90° · 아래 = 0° */
   var PREP_SLOTS = [
     [0.286, 0.238], [0.393, 0.238], [0.500, 0.238], [0.607, 0.238], [0.714, 0.238],
@@ -116,7 +139,8 @@
     if (/시럽컵|계량컵/.test(n)) return 'syrupCup';
     if (/시럽|약병|약\(/.test(n)) return 'syrup';
     if (/투약컵|약컵|뚜껑/.test(n)) return 'cup';
-    if (/약포지|PTP|처방 약/.test(n)) return 'pouch';
+    if (/PTP/.test(n)) return 'blister';
+    if (/약포지|처방 약/.test(n)) return 'pouch';
     if (/투약카드|처방|출력물/.test(n)) return 'card';
     if (/휴지|티슈|타월/.test(n)) return 'tissue';
     if (/손소독제/.test(n)) return 'gelbottle';
@@ -152,7 +176,7 @@
 
   function parseRx(rxText, oc) {
     var t = String(rxText || '');
-    var o = { tab: 'Amlodipine 5mg 1정', tabName: 'Amlodipine', tabDose: '5mg', syr: '코프시럽', ml: 5.0, route: '경구(PO)', time: '08:00',
+    var o = { tab: 'Amlodipine 5mg 1정', tabName: 'Amlodipine', tabDose: '5mg', tabCount: 1, syr: '코프시럽', ml: 5.0, route: '경구(PO)', time: '08:00',
               hasTab: true, hasSyr: true, mode: 'both', effTab: '혈압 강하', effSyr: '기침 완화(진해·거담)' };
     /* OSCE 랜덤 케이스: rxFields(약명·용량·투여경로·시간)에서 처방 유형을 정확히 판별 (시럽 단일 / 정제 단일 / 정제+시럽) */
     var usedFields = false;
@@ -175,6 +199,8 @@
           var isUnit = /정|캡슐/.test(doseS);
           var ds = /^[\d.]+\s*(?:mg|mcg|g)$/.test(doseS) ? doseS.replace(/\s+/g, '') : '';
           var unit = isUnit ? doseS : '1정';
+          var unitM = /(\d+)\s*(?:정|캡슐)/.exec(doseS);
+          o.tabCount = unitM ? Math.max(1, Math.min(4, Number(unitM[1]))) : 1;
           o.tabName = nm; o.tabDose = ds;
           o.tab = nm + (ds ? ' ' + ds : '') + ' ' + unit;
           o.syr = ''; o.ml = 0;
@@ -185,6 +211,7 @@
     if (!usedFields) {
       var mt = /([A-Za-z][A-Za-z0-9-]{2,})\s*([\d.]+\s*(?:mg|mcg|g))\b/.exec(t);
       if (mt) { o.tabName = mt[1]; o.tabDose = mt[2].replace(/\s+/g, ''); o.tab = o.tabName + ' ' + o.tabDose + ' 1정'; }
+      var cm = /(\d+)\s*정/.exec(t); if (cm) o.tabCount = Math.max(1, Math.min(4, Number(cm[1])));
       var ms = /(코프시럽|[가-힣]{1,6}시럽)\s*([\d.]+)\s*mL/i.exec(t);
       if (ms) { o.syr = ms[1]; o.ml = Math.round(parseFloat(ms[2]) * 10) / 10 || 5.0; }
       if (o.ml > SYR_CUP_MAX) o.ml = SYR_CUP_MAX;
@@ -211,28 +238,82 @@
     o.effTab = effOf(o.tabName); o.effSyr = effOf(o.syr);
     return o;
   }
-  function rxLabel() {
-    if (!S || !S.rx) return '';
-    var rx = S.rx, parts = [];
+  /* v2.10.1 — 연습 모드 처방 유형 선택(정제 단일 / 시럽 단일 / 복합). OSCE는 rxFields에서 자동 판별된 값을 그대로 쓴다. */
+  function applyPracticeMode(rx, mode) {
+    if (!rx || !mode) return rx;
+    if (mode === 'both') { rx.hasTab = true; rx.hasSyr = true; rx.mode = 'both'; }
+    else if (mode === 'tab') { rx.hasTab = true; rx.hasSyr = false; rx.syr = ''; rx.ml = 0; rx.mode = 'tab'; }
+    else if (mode === 'syr') { rx.hasTab = false; rx.hasSyr = true; rx.tab = ''; rx.tabName = ''; rx.tabDose = ''; rx.tabCount = 0; rx.ml = rx.ml || 5.0; rx.mode = 'syr'; }
+    return rx;
+  }
+  function rxTypeLabel(rx) {
+    rx = rx || (S && S.rx); if (!rx) return '';
+    return rx.mode === 'both' ? '복합' : (rx.mode === 'tab' ? '정제' : '시럽');
+  }
+  function rxTypeFull(rx) {
+    rx = rx || (S && S.rx); if (!rx) return '';
+    return rx.mode === 'both' ? '복합(정제+시럽)' : (rx.mode === 'tab' ? '정제 단일' : '시럽 단일');
+  }
+  function rxLabel(rx) {
+    rx = rx || (S && S.rx);
+    if (!rx) return '';
+    var parts = [];
     if (rx.hasTab) parts.push(rx.tab);
-    if (rx.hasSyr) parts.push(rx.syr + ' ' + rx.ml.toFixed(1) + ' mL');
+    if (rx.hasSyr) parts.push(rx.syr + ' ' + Number(rx.ml || 0).toFixed(1) + ' mL');
     return parts.join(' + ');
   }
-  function rxDoseLabel() {
-    if (!S || !S.rx) return '';
-    var rx = S.rx, parts = [];
-    if (rx.hasTab) parts.push('1정');
-    if (rx.hasSyr) parts.push(rx.ml.toFixed(1) + ' mL');
+  function rxDoseLabel(rx) {
+    rx = rx || (S && S.rx);
+    if (!rx) return '';
+    var parts = [];
+    if (rx.hasTab) parts.push((rx.tabCount || 1) + '정');
+    if (rx.hasSyr) parts.push(Number(rx.ml || 0).toFixed(1) + ' mL');
     return parts.join(' · ');
   }
-  function rxEffLabel() {
-    if (!S || !S.rx) return '';
-    var rx = S.rx, parts = [];
+  function rxEffLabel(rx) {
+    rx = rx || (S && S.rx);
+    if (!rx) return '';
+    var parts = [];
     if (rx.hasTab) parts.push(rx.tabName + ' ' + rx.effTab);
     if (rx.hasSyr) parts.push(rx.syr + ' ' + rx.effSyr);
     return parts.join(' · ');
   }
   function wasteNeeds() { var n = []; if (S && S.rx && S.rx.hasTab) n.push('pouch'); n.push('cup'); return n; }
+  function wasteCupName(rx) {
+    rx = rx || (S && S.rx) || { hasTab: true, hasSyr: true };
+    if (rx.hasTab && rx.hasSyr) return '일회용 약컵·시럽컵';
+    return rx.hasSyr ? '일회용 시럽컵' : '일회용 약컵';
+  }
+  /* v2.10.1 — 처방 제형별 물품 목록: 보관함에는 항상 정제(PTP)·시럽 약병(복수)·약컵·시럽 계량컵이 함께 놓이고,
+     학생이 처방을 읽고 맞는 제형·약만 고른다. 다른 제형/다른 약은 ok:false + 전용 안내(err). */
+  function buildItems(bootItems, rx) {
+    rx = rx || { hasTab: true, hasSyr: true, mode: 'both' };
+    var list = [];
+    function add(name, ok, grp, err) {
+      list.push({ i: list.length, name: name, ok: !!ok, icon: kindOf(name), grp: grp || '', err: err || '' });
+    }
+    ['투약카드', '물컵', '휴지', '손소독제', '간호기록지', '쟁반'].forEach(function (n) { add(n, true, 'common', ''); });
+    var formErrT = '처방은 시럽이에요 — 처방에 맞는 약을 챙기세요 (시럽 약병·시럽 계량컵)';
+    var formErrS = '처방은 정제예요 — 처방에 맞는 약을 챙기세요 (정제 PTP·약컵)';
+    var otherErr = '처방 약과 다른 약이에요 — 처방(' + rxLabel(rx) + ')을 확인하세요';
+    add('약컵(정제용)', !!rx.hasTab, 'tab-cup', rx.hasTab ? '' : formErrT);
+    var tabNm = rx.hasTab ? (rx.tabName + (rx.tabDose ? ' ' + rx.tabDose : '')) : '아세트아미노펜 500mg';
+    add('약(PTP ' + tabNm + ')', !!rx.hasTab, 'tab-drug', rx.hasTab ? '' : formErrT);
+    var decoyT = /아세트아미노펜|acetaminophen/i.test(tabNm) ? '이부프로펜 200mg' : '아세트아미노펜 500mg';
+    add('약(PTP ' + decoyT + ')', false, 'tab-decoy', rx.hasTab ? otherErr : formErrT);
+    var syrNm = rx.hasSyr ? (rx.syr + ' 약병') : '코프시럽 약병';
+    add('약(' + syrNm + ')', !!rx.hasSyr, 'syr-drug', rx.hasSyr ? '' : formErrS);
+    var decoyS = /코프시럽/.test(syrNm) ? '아세트아미노펜 시럽 약병' : '코프시럽 약병';
+    add('약(' + decoyS + ')', false, 'syr-decoy', rx.hasSyr ? otherErr : formErrS);
+    add('계량컵(시럽컵)', !!rx.hasSyr, 'syr-cup', rx.hasSyr ? '' : formErrS);
+    var seen = {}; list.forEach(function (x) { seen[x.name] = 1; });
+    (bootItems || []).filter(function (it) {
+      var n = String(it.name || ''); if (it.ok || seen[n]) return false;
+      if (/약\(|PTP|약포지|약병|컵|시럽|약컵|계량/.test(n)) return false;
+      return true;
+    }).slice(0, 3).forEach(function (it) { add(it.name, false, 'distract', '불필요한 물품: ' + it.name + ' — 이 처치에 필요하지 않아요'); });
+    return list;
+  }
   function defaultPatient(rxText) {
     var p = { name: '김OO', sex: '남', age: 60, regNo: '3911042', birth: '1966-03-12', room: '내과 3병동 305호', dx: '고혈압', allergy: '없음', cc: '아침 경구약 복용 예정' };
     var m = /^([가-힣]{1,3})\(([남여])\/(\d+)\)/.exec(String(rxText || ''));
@@ -286,8 +367,9 @@
     if (boot && boot.osceCase && boot.osceCase.complaint) pt.cc = boot.osceCase.complaint;
     if (boot && boot.osceCase && boot.osceCase.emr && boot.osceCase.emr.dx) pt.dx = boot.osceCase.emr.dx;
     if (!pt.birth) pt.birth = (2026 - pt.age) + '-03-12';
-    var items = ((boot && boot.items) || []).map(function (it, i) { return { i: i, name: it.name, ok: !!it.ok, icon: kindOf(it.name) }; });
     var rx = parseRx(rxText, boot && boot.osceCase);
+    if (boot && !boot.isOsce && window.__PO2_PRACTICE_MODE) rx = applyPracticeMode(rx, window.__PO2_PRACTICE_MODE);
+    var items = buildItems((boot && boot.items) || [], rx);
     var st = {
       id: 2, name: '02 경구투약', isOsce: !!(boot && boot.isOsce),
       startAt: Date.now(), limitSec: 600, phase: 'prep', stepIdx: 0,
@@ -325,7 +407,7 @@
     try { var __tid = STEPS[curStepIdx()].id; if ((__tid === 'verify' || __tid === 'recheck') && M.refs.toasts.children.length) M.refs.toasts.innerHTML = ''; } catch (eT) {}
     var d = document.createElement('div'); d.className = 'po-toast ' + (kind || ''); d.textContent = text;
     M.refs.toasts.appendChild(d);
-    while (M.refs.toasts.children.length > 3) M.refs.toasts.removeChild(M.refs.toasts.firstChild);
+    while (M.refs.toasts.children.length > 2) M.refs.toasts.removeChild(M.refs.toasts.firstChild);
     setTimeout(function () { d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 300); }, 2600);
   }
 
@@ -351,32 +433,32 @@
     return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + img('prep_tray.webp', 0, 0, 990, 605);
   }
   function wasteScene() {
+    var rx = (S && S.rx) || { hasTab: true, hasSyr: true };
     var h = '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + img('waste_po.webp', 0, 0, 990, 605);
     h += '<text x="305" y="556" text-anchor="middle" font-size="16" font-weight="800" fill="#0d5f63">일반 폐기물함</text>' +
-         '<text x="305" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d82">약포지 · PTP 포장</text>';
+         '<text x="305" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d82">' + (rx.hasTab ? '약포지 · PTP 포장' : '포장재 · 티슈(일반)') + '</text>';
     h += '<text x="682" y="556" text-anchor="middle" font-size="16" font-weight="800" fill="#8c2a2a">의료폐기물 전용 용기</text>' +
-         '<text x="682" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#a84848">일회용 투약컵 · 티슈</text>';
+         '<text x="682" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#a84848">' + (rx.hasSyr ? '일회용 시럽컵 · 티슈' : '일회용 약컵 · 티슈') + '</text>';
     return h;
   }
-  /* 환자 상체(입 로컬 좌표가 바닥 중심 기준) — 각도(θ)로 회전 */
+  /* v2.10.1 — 등받이 각도별 완성 침상 장면(같은 환자·병실·침대). 등받이·베개·머리·목·어깨·상체·골반·다리·이불이 한 덩어리로 연동.
+     입 좌표는 각 장면에서 실측한 mouthStage(angle) — 등받이 각도는 가장 가까운 씬으로 구간 스냅. */
   function mouthStage(angle) {
-    var r = (angle - 90) * Math.PI / 180;
-    var lx = UPPER.mouth.x, ly = UPPER.mouth.y;
-    return { x: HIP.x + UPPER.s * (lx * Math.cos(r) - ly * Math.sin(r)), y: HIP.y + UPPER.s * (lx * Math.sin(r) + ly * Math.cos(r)) };
-  }
-  function bedUpperSVG(angle) {
-    var rot = (angle - 90).toFixed(2);
-    var h = '<g id="po-upperg" transform="translate(' + HIP.x + ' ' + HIP.y + ') rotate(' + rot + ') scale(' + UPPER.s + ')">';
-    h += '<image href="assets/po/patient_upper.webp" x="' + (-UPPER.w / 2) + '" y="' + (-UPPER.h) + '" width="' + UPPER.w + '" height="' + UPPER.h + '"/>';
-    h += '</g>';
-    return h;
+    var sc = bedSceneFor(angle);
+    return { x: sc.mouth.x, y: sc.mouth.y, scene: sc.id };
   }
   function bedScene(extra) {
-    var ang = (S && S.pos) ? S.pos.angle : 15;
-    var h = '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + img('bed_side.webp', 0, 0, 990, 605);
-    h += bedUpperSVG(ang);
+    var sc = bedSceneFor(S && S.pos ? S.pos.angle : 20);
+    var h = '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' +
+      '<image id="po-bedimg" href="assets/po/' + sc.file + '" x="0" y="0" width="990" height="605" preserveAspectRatio="none"/>';
     if (extra) h += extra;
     return h;
+  }
+  function tabletSpots(count) {
+    var out = [];
+    count = Math.max(1, Number(count) || 1);
+    for (var k = 0; k < count; k++) out.push({ dx: (k - (count - 1) / 2) * 20, dy: count > 1 ? (k % 2 ? 5 : -5) : 0 });
+    return out;
   }
   /* 3/4 정제·시럽 처치대 (PTP · 약컵 · 시럽병 · 시럽컵 · 약포지) */
   function prepPartsSVG(o) {
@@ -392,7 +474,9 @@
       if (!p.inCup && !p.popped) {
         var tw = 54, th = 44;
         h += '<g id="po-tabletg" transform="translate(' + PREP.blister.pocket.x + ' ' + PREP.blister.pocket.y + ')">';
-        h += '<image href="assets/po/tablet.webp" x="' + (-tw / 2) + '" y="' + (-th / 2) + '" width="' + tw + '" height="' + th + '"/>';
+        tabletSpots(rx.tabCount || 1).forEach(function (sp) {
+          h += '<image href="assets/po/tablet.webp" x="' + (-tw / 2 + sp.dx).toFixed(1) + '" y="' + (-th / 2 + sp.dy).toFixed(1) + '" width="' + tw + '" height="' + th + '"/>';
+        });
         h += '</g>';
       }
     }
@@ -429,7 +513,9 @@
       h += '<g id="po-medcupg" transform="translate(' + pc.toFixed(1) + ' ' + py.toFixed(1) + ')">' +
         img('med_cup.webp', -PREP.medCup.w / 2, -PREP.medCup.h / 2, PREP.medCup.w, PREP.medCup.h);
       if (p.inCup || (o.cupFilled)) {
-        h += '<image href="assets/po/tablet.webp" x="-19" y="18" width="38" height="31"/>';
+        tabletSpots(rx.tabCount || 1).forEach(function (sp) {
+          h += '<image href="assets/po/tablet.webp" x="' + (-19 + sp.dx * 0.62).toFixed(1) + '" y="' + (18 + sp.dy * 0.5).toFixed(1) + '" width="38" height="31"/>';
+        });
       }
       h += '</g>';
     }
@@ -437,24 +523,30 @@
   }
   /* 8/11 투약 실행 — 침대 옆 컵 3개(물컵·약컵·시럽컵) */
   function adminCupsSVG() {
-    var a = S.adm;
+    var a = S.adm, rx = S.rx || { hasTab: true, hasSyr: true, tabCount: 1 };
     function cup(key) {
       var c = ADMIN[key];
       var h = '<g id="po-cup-' + key + '" class="po-cupg" data-cup="' + key + '" transform="translate(' + c.x + ' ' + c.y + ')">';
       h += '<rect x="' + (-c.w / 2 - 6) + '" y="' + (-c.h / 2 - 4) + '" width="' + (c.w + 12) + '" height="' + (c.h + 8) + '" rx="10" fill="rgba(255,255,255,.55)" stroke="#c5dcee" stroke-width="1.5"/>';
       h += '<image href="assets/po/' + (key === 'water' ? 'water_cup.webp' : key === 'med' ? 'med_cup.webp' : 'syrup_cup.webp') + '" x="' + (-c.w / 2) + '" y="' + (-c.h / 2) + '" width="' + c.w + '" height="' + c.h + '"/>';
-      if (key === 'med' && !a.tabletTaken) h += '<image href="assets/po/tablet.webp" x="-18" y="10" width="36" height="30"/>';
+      if (key === 'med' && !a.tabletTaken) {
+        tabletSpots(rx.tabCount || 1).forEach(function (sp) {
+          h += '<image href="assets/po/tablet.webp" x="' + (-18 + sp.dx * 0.58).toFixed(1) + '" y="' + (10 + sp.dy * 0.6).toFixed(1) + '" width="36" height="30"/>';
+        });
+      }
       if (key === 'syrup' && !a.syrupTaken) {
         var lvl = c.h * 0.56;
         h += '<rect x="' + (-c.w / 2 + 9) + '" y="' + (c.h / 2 - lvl) + '" width="' + (c.w - 18) + '" height="' + (lvl - 12) + '" rx="4" fill="#d98c3a" opacity=".78"/>';
       }
-      h += '<text x="0" y="' + (c.h / 2 + 16) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#17364d" paint-order="stroke" stroke="#ffffff" stroke-width="3">' + (key === 'water' ? '물컵' : key === 'med' ? '약컵(정제)' : '시럽컵') + '</text>';
+      var lbl = key === 'water' ? '물컵' : key === 'med' ? ('약컵(' + (rx.tabCount || 1) + '정)') : '시럽컵';
+      /* v2.10.1 — 844×390에서도 읽히도록 17px + 흰 테두리, 하단 공통 기준선(여백 15px), 컵 간격 안에서 겹치지 않는 라벨 */
+      h += '<text x="0" y="' + (ADMIN_LABEL_Y - c.y) + '" text-anchor="middle" font-size="17" font-weight="800" fill="#17364d" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">' + lbl + '</text>';
       h += '</g>';
       return h;
     }
     var out = cup('water');
-    if (S.rx && S.rx.hasTab) out += cup('med');
-    if (S.rx && S.rx.hasSyr) out += cup('syrup');
+    if (rx.hasTab) out += cup('med');
+    if (rx.hasSyr) out += cup('syrup');
     return out;
   }
 
@@ -475,7 +567,7 @@
           '<button type="button" class="po-chartbtn" data-act="po-emr" aria-label="EMR 전자 의무기록 열기"><svg viewBox="0 0 24 24" fill="none" stroke="#1c3f5c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5 h6 v3 h-6 z"/><path d="M8.5 11 h7 M8.5 14.5 h7 M8.5 18 h4"/></svg></button>' +
         '</div>' +
       '</header>' +
-      '<div class="po-stepbar"><b id="po-steplabel">1/11 물품 준비</b><div class="po-prog" id="po-prog"></div></div>' +
+      '<div class="po-stepbar"><b id="po-steplabel">1/11 물품 준비</b><button type="button" class="po-rxchip" id="po-rxchip" data-act="po-rx-cycle" aria-label="현재 처방 유형 (연습 모드에서는 눌러서 바꾸기)"></button><div class="po-prog" id="po-prog"></div></div>' +
       '<div class="po-inst"><span class="tri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 L12 5 L19 19"/></svg></span><p id="po-inst-tx"></p><div class="po-ctawrap" id="po-cta"></div></div>' +
       '<div class="po-body">' +
         '<main class="po-stage" id="po-stage">' +
@@ -521,7 +613,8 @@
       steplabel: host.querySelector('#po-steplabel'), prog: host.querySelector('#po-prog'), instTx: host.querySelector('#po-inst-tx'),
       stage: host.querySelector('#po-stage'), frame: host.querySelector('#po-frame'), svg: host.querySelector('#po-svg'), ov: host.querySelector('#po-ov'),
       cta: host.querySelector('#po-cta'), toasts: host.querySelector('#po-toasts'), tray: host.querySelector('#po-tray'), trayList: host.querySelector('#po-tray-list'),
-      trayInd: host.querySelector('#po-tray-ind'), trayTitle: host.querySelector('#po-traytitle'), traySub: host.querySelector('#po-traysub'), fx: host.querySelector('#po-fx')
+      trayInd: host.querySelector('#po-tray-ind'), trayTitle: host.querySelector('#po-traytitle'), traySub: host.querySelector('#po-traysub'), fx: host.querySelector('#po-fx'),
+      rxchip: host.querySelector('#po-rxchip')
     };
     if (isFloatingBarEnv()) M.root.classList.add('po-floater');
     var isOsceNow = !!(bridge.isOsce && bridge.isOsce());
@@ -537,6 +630,7 @@
       M.resumed = false;
     }
     if (!S._once) S._once = {};
+    try { BED_SCENES.forEach(function (sc) { var im = new Image(); im.src = 'assets/po/' + sc.file; }); } catch (ePre) {}
     document.documentElement.setAttribute('data-sim2d', '1');
     document.documentElement.setAttribute('data-posim', '1');
     syncViewport();
@@ -696,29 +790,37 @@
     var hsS = hs && hs.querySelector('small'); if (hsS) hsS.textContent = done ? '완료 ✓' : '손위생';
     var hgS = hg && hg.querySelector('small'); if (hgS) hgS.textContent = done ? '완료 ✓' : '펌프';
   }
+  function stepTag(i) {
+    var t = STEPS[i].tag, rx = S && S.rx;
+    if (!rx) return t;
+    if (i === 2 && !rx.hasTab) return '정제 해당 없음(시럽 단일)';
+    if (i === 3 && !rx.hasSyr) return '시럽 해당 없음(정제 단일)';
+    if (i === 7) return rx.mode === 'both' ? '물 한 모금→정제→시럽 복용' : (rx.mode === 'tab' ? '물 한 모금→정제 복용' : '물 한 모금→시럽 복용');
+    return t;
+  }
   function paintStepbar() {
     if (!M) return;
     var i = curStepIdx();
     try { M.root.setAttribute('data-step', STEPS[i].id); } catch (eSt) {}
-    var __tg = STEPS[i].tag;
-    if (S && S.rx) {
-      if (i === 2 && !S.rx.hasTab) __tg = '정제 해당 없음(시럽 단일)';
-      if (i === 3 && !S.rx.hasSyr) __tg = '시럽 해당 없음(정제 단일)';
+    M.refs.steplabel.textContent = (i + 1) + '/11 ' + stepTag(i);
+    var rc = M.refs.rxchip || document.getElementById('po-rxchip');
+    if (rc && S && S.rx) {
+      rc.innerHTML = '처방 · <i class="tp tp-' + S.rx.mode + '">' + esc(rxTypeLabel(S.rx)) + '</i><span class="tx">' + esc(rxLabel()) + ' · PO · ' + esc(S.rx.time) + '</span>';
+      rc.setAttribute('data-mode', S.rx.mode);
     }
-    M.refs.steplabel.textContent = (i + 1) + '/11 ' + __tg;
     var h = '';
     for (var k = 0; k < 11; k++) h += '<i class="' + (k < i ? 'done' : k === i ? 'now' : '') + '"></i>';
     M.refs.prog.innerHTML = h;
   }
   function curInstruction() {
     var i = curStepIdx(), step = STEPS[i].id;
-    if (step === 'prep') return '물품 보관함에서 경구투약에 필요한 물품 ' + S.items.filter(function (x) { return x.ok; }).length + '개를 눌러 카트에 담으세요. 불필요한 물품은 −2점';
+    if (step === 'prep') return '처방을 먼저 확인하세요 — ' + rxTypeFull() + ': ' + rxLabel() + ' · ' + S.rx.route + ' · ' + S.rx.time + '. 필요한 물품 ' + S.items.filter(function (x) { return x.ok; }).length + '개를 눌러 카트에 담으세요. 불필요·처방 불일치 물품은 −2점';
     if (step === 'verify') return '손위생 후 5 Rights와 입원팔찌↔EMR(성명·등록번호·생년월일)를 대조하고 대상자에게 목적·절차를 설명하세요.';
     if (step === 'tablet') {
       var t = S.tab;
       if (!S.rx.hasTab) return '이 처방은 시럽 단일 처방이에요 — 정제 준비 없이 [시럽 계량으로 →]를 누르세요.';
-      if (t.sub === 'inspect') return 'PTP 약포지의 유통기한과 포장 상태(파손·변질)를 육안으로 점검하세요.';
-      if (t.sub === 'transfer') return '약은 손으로 직접 만지지 않아요 — 약컵을 끌어 PTP 위로 가져가 정제 1정을 약컵에 덜어내세요.';
+      if (t.sub === 'inspect') return 'PTP 약포지의 유통기한과 포장 상태(파손·변질)를 육안으로 점검하세요. (정제 ' + (S.rx.tabCount || 1) + '정)';
+      if (t.sub === 'transfer') return '약은 손으로 직접 만지지 않아요 — 약컵을 끌어 PTP 위로 가져가 정제 ' + (S.rx.tabCount || 1) + '정을 약컵에 덜어내세요.';
       return '정제 준비 완료 — 다음 단계로.';
     }
     if (step === 'syrup') {
@@ -744,8 +846,8 @@
       var a = S.adm;
       if (a.done) return '투약 실행 완료 — 다음 단계로.';
       if (a.stage === 'sip') return '물컵을 대상자 입으로 끌어다 놓으세요 — 물 한 모금으로 연하곤란을 먼저 확인합니다.';
-      if (a.stage === 'tablet') return '약컵(정제 1정)을 입으로 끌어다 놓으세요 — 약은 한 번에 한 알씩 복용합니다.';
-      if (a.stage === 'syrup') return '시럽컵(' + S.rx.ml.toFixed(1) + ' mL)을 입으로 끌어다 놓으세요 — 정제 복용 후 물약을 복용합니다.';
+      if (a.stage === 'tablet') return '약컵(정제 ' + (S.rx.tabCount || 1) + '정)을 입으로 끌어다 놓으세요 — 약은 한 번에 한 알씩 복용합니다.';
+      if (a.stage === 'syrup') return '시럽컵(' + S.rx.ml.toFixed(1) + ' mL)을 입으로 끌어다 놓으세요 — ' + (S.rx.hasTab ? '정제 복용 후 물약을 복용합니다.' : '물 한 모금 후 시럽을 복용합니다.');
       return '물컵을 한 번 더 입으로 가져가 남은 약을 삼키도록 돕고 삼킴을 확인하세요.';
     }
     if (step === 'aftercare') {
@@ -766,7 +868,7 @@
       var w = S.waste;
       var __needs = wasteNeeds();
       var n2 = (__needs.indexOf('pouch') >= 0 && w.sorted.pouch ? 1 : 0) + (w.sorted.cup ? 1 : 0);
-      if (n2 < __needs.length) return S.rx.hasTab ? '폐기물을 알맞은 용기로 끌어다 버리세요. 약포지·PTP 포장은 일반 폐기물함, 일회용 투약컵은 의료폐기물 전용 용기!' : '일회용 시럽컵은 의료폐기물 전용 용기로 끌어다 버리세요!';
+      if (n2 < __needs.length) return S.rx.hasTab ? '폐기물을 알맞은 용기로 끌어다 버리세요. 약포지·PTP 포장은 일반 폐기물함, ' + wasteCupName(S.rx) + '은 의료폐기물 전용 용기!' : wasteCupName(S.rx) + '은 의료폐기물 전용 용기로 끌어다 버리세요!';
       if (!S.hyg3.done) return '마무리 손위생을 수행하세요. (손소독제 펌프 또는 물과 비누)';
       return '간호기록지를 작성하고 서명하세요.';
     }
@@ -830,7 +932,7 @@
     return '<div class="po-card po-recheckcard" id="po-recheckcard">' +
       '<div class="t">✅ 투약 직전 재확인</div>' +
       row('drug', '약 이름·용량 최종 대조', rxLabel()) +
-      row('dose', '준비한 약·용량 확인', (rx.hasTab ? ('정제 1정(약컵)' + (rx.hasSyr ? ' · ' : '')) : '') + (rx.hasSyr ? ('시럽 ' + (S.syr.ml || rx.ml).toFixed(1) + ' mL') : '')) +
+      row('dose', '준비한 약·용량 확인', (rx.hasTab ? ('정제 ' + (rx.tabCount || 1) + '정(약컵)' + (rx.hasSyr ? ' · ' : '')) : '') + (rx.hasSyr ? ('시럽 ' + (S.syr.ml || rx.ml).toFixed(1) + ' mL') : '')) +
       row('bed', '침상 번호·대상자 이름', p.room + ' · ' + p.name) +
       '<button type="button" class="po-cta po-recheckbtn" data-act="po-recheck-done"' + (all ? '' : ' disabled') + '>최종 대조 완료 →</button></div>';
   }
@@ -913,12 +1015,27 @@
   function paintScene() {
     if (!M) return;
     M.refs.svg.innerHTML = svgDefs() + sceneForStep();
+    try {
+      var __sid = STEPS[curStepIdx()].id;
+      if (__sid === 'position' || __sid === 'approach' || __sid === 'administer' || __sid === 'aftercare' || __sid === 'observe') M.root.setAttribute('data-bedscene', bedSceneFor(S.pos.angle).id);
+      else M.root.removeAttribute('data-bedscene');
+    } catch (eBd) {}
   }
   function paintOverlay() {
     if (!M) return;
     var i = curStepIdx(), id = STEPS[i].id, h = '';
     if (id === 'prep') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
+      var __modes = S.isOsce ? '' : '<div class="po-rxmodes" role="group" aria-label="연습 처방 유형 선택"><span>연습 처방</span>' +
+        [['tab', '정제'], ['syr', '시럽'], ['both', '복합']].map(function (m) {
+          return '<button type="button" class="' + (S.rx.mode === m[0] ? 'on' : '') + '" data-act="po-rx-mode" data-m="' + m[0] + '">' + m[1] + '</button>';
+        }).join('') + '</div>';
+      h += '<div class="po-card po-rxcard" id="po-rxcard">' +
+        '<div class="t">📋 처방 확인 · <span class="po-rxtp tp-' + S.rx.mode + '">' + rxTypeFull(S.rx) + '</span></div>' +
+        '<div class="rxline"><b>' + esc(rxLabel()) + '</b></div>' +
+        '<div class="rxsub">' + esc(S.patient.name) + ' (' + esc(S.patient.sex) + '/' + esc(S.patient.age) + ') · ' + esc(S.patient.room) + ' · ' + esc(S.rx.route) + ' · ' + esc(S.rx.time) + '</div>' +
+        '<div class="rxsub rxneed">' + (S.rx.hasTab && S.rx.hasSyr ? '정제 ' + (S.rx.tabCount || 1) + '정 + 시럽 ' + S.rx.ml.toFixed(1) + ' mL' : (S.rx.hasTab ? '정제 ' + (S.rx.tabCount || 1) + '정' : '시럽 ' + S.rx.ml.toFixed(1) + ' mL')) + ' — 처방에 맞는 약만 챙기세요</div>' +
+        __modes + '</div>';
       h += '<div class="po-chip po-countchip">🧺 담은 물품 <b id="po-cnt">' + S.prep.sel.length + '</b> / ' + okN + '</div>';
       S.prep.sel.forEach(function (idx, k) {
         var it = S.items[idx]; var sl = PREP_SLOTS[k] || PREP_SLOTS[9];
@@ -931,9 +1048,9 @@
       if (!S.rx.hasTab) {
         h += '<div class="po-card po-stepcard" id="po-tabcard"><div class="t">💊 정제 해당 없음</div><div class="note" id="po-tab-note">이 처방은 <b>시럽 단일 처방</b>(' + esc(S.rx.syr) + ' ' + S.rx.ml.toFixed(1) + ' mL)이에요 — PTP·정제 준비 없이 시럽 계량으로 넘어갑니다</div></div>';
       } else if (t.sub === 'inspect') {
-        h += '<button type="button" class="po-tgt po-tgt-blister" data-act="po-tab-inspect" style="left:' + (PREP.blister.x / FW * 100).toFixed(2) + '%;top:' + (PREP.blister.y / FH * 100).toFixed(2) + '%;" aria-label="PTP 약포지 육안 점검"><span class="po-tgt-ring"></span><span class="po-tgt-lb"><b>PTP 약포지 · 정제 1정</b><em>' + (t.inspected ? '점검 완료 ✓' : '유통기한·포장 상태 육안 점검') + '</em></span></button>';
+        h += '<button type="button" class="po-tgt po-tgt-blister" data-act="po-tab-inspect" style="left:' + (PREP.blister.x / FW * 100).toFixed(2) + '%;top:' + (PREP.blister.y / FH * 100).toFixed(2) + '%;" aria-label="PTP 약포지 육안 점검"><span class="po-tgt-ring"></span><span class="po-tgt-lb"><b>PTP 약포지 · 정제 ' + (S.rx.tabCount || 1) + '정</b><em>' + (t.inspected ? '점검 완료 ✓' : '유통기한·포장 상태 육안 점검') + '</em></span></button>';
       } else if (t.sub === 'transfer') {
-        h += '<div class="po-card po-stepcard" id="po-tabcard"><div class="t">💊 정제 준비 2/2</div><div class="note" id="po-tab-note">약컵을 끌어 PTP 위로 가져가 정제를 <b>약컵에 덜어내세요</b> — 손으로 직접 만지지 않습니다</div></div>';
+        h += '<div class="po-card po-stepcard" id="po-tabcard"><div class="t">💊 정제 준비 2/2</div><div class="note" id="po-tab-note">약컵을 끌어 PTP 위로 가져가 정제 ' + (S.rx.tabCount || 1) + '정을 <b>약컵에 덜어내세요</b> — 손으로 직접 만지지 않습니다</div></div>';
         h += '<button type="button" class="po-tablettgt" id="po-tablettgt" data-act="po-tab-touch" style="left:' + (PREP.blister.pocket.x / FW * 100).toFixed(2) + '%;top:' + (PREP.blister.pocket.y / FH * 100).toFixed(2) + '%;" aria-label="정제를 손으로 만지지 마세요"><span>손으로 만지지 않기</span></button>';
         h += '<button type="button" class="po-cupdrag" id="po-cupdrag" style="left:' + (t.cupX / FW * 100).toFixed(2) + '%;top:' + (t.cupY / FH * 100).toFixed(2) + '%;" aria-label="약컵을 끌어 정제 옮기기"><span class="ring"></span><span class="lbl">약컵 — 끌어서 옮기기</span></button>';
       }
@@ -959,7 +1076,7 @@
       }
     } else if (id === 'recheck') {
       h += recheckCardHTML();
-      if (S.rx.hasTab) h += '<div class="po-chip po-prepchip" style="left:' + ((PREP.medCup.x - 22) / FW * 100).toFixed(1) + '%;top:' + ((PREP.medCup.y + 62) / FH * 100).toFixed(1) + '%;">정제 1정 ✓</div>';
+      if (S.rx.hasTab) h += '<div class="po-chip po-prepchip" style="left:' + ((PREP.medCup.x - 22) / FW * 100).toFixed(1) + '%;top:' + ((PREP.medCup.y + 62) / FH * 100).toFixed(1) + '%;">정제 ' + (S.rx.tabCount || 1) + '정 ✓</div>';
       if (S.rx.hasSyr) h += '<div class="po-chip po-prepchip" style="left:' + ((PREP.syrupCup.x - 12) / FW * 100).toFixed(1) + '%;top:' + ((PREP.syrupCup.y + 70) / FH * 100).toFixed(1) + '%;">시럽 ' + (S.syr.ml || S.rx.ml).toFixed(1) + ' mL ✓</div>';
     } else if (id === 'position') {
       h += posCardHTML();
@@ -982,7 +1099,7 @@
       });
       var __mk = ['①', '②', '③', '④'];
       var __st2 = [{ t: '물 한 모금 (연하 확인)', ok: a.stage !== 'sip', now: a.stage === 'sip' }];
-      if (S.rx.hasTab) __st2.push({ t: '정제 1정 복용', ok: !!a.tabletTaken, now: a.stage === 'tablet' });
+      if (S.rx.hasTab) __st2.push({ t: '정제 ' + (S.rx.tabCount || 1) + '정 복용', ok: !!a.tabletTaken, now: a.stage === 'tablet' });
       if (S.rx.hasSyr) __st2.push({ t: '시럽 ' + S.rx.ml.toFixed(1) + ' mL 복용', ok: !!a.syrupTaken, now: a.stage === 'syrup' });
       __st2.push({ t: '물 한 모금 더 · 삼킴 확인', ok: a.stage === 'done', now: a.stage === 'water2' });
       h += steps2HTML(__st2.map(function (x, k2) { return { t: __mk[k2] + ' ' + x.t, ok: x.ok, now: x.now }; }), 'bottom-left');
@@ -1008,7 +1125,7 @@
       if (w.sorted.cup) h += '<div class="po-binitem" style="left:69%;top:36%;">' + ic('cup') + '</div>';
       h += '<div class="po-card po-stepcard po-wstcard" style="left:1.2%;top:2%;"><div class="t">♻️ 폐기물 분리</div>' +
         (__wn.indexOf('pouch') >= 0 ? '<span class="' + (w.sorted.pouch ? 'ok' : '') + '">약포지·PTP 포장 → 일반 폐기물함</span>' : '') +
-        '<span class="' + (w.sorted.cup ? 'ok' : '') + '">일회용 투약컵 → 의료폐기물 전용 용기</span>' +
+        '<span class="' + (w.sorted.cup ? 'ok' : '') + '">' + wasteCupName(S.rx) + ' → 의료폐기물 전용 용기</span>' +
         '<span class="' + (S.hyg3.done ? 'ok' : '') + '">마무리 손위생</span>' +
         '<span class="' + (S.record.submitted ? 'ok' : '') + '">간호기록지 작성·서명</span>' +
         '<div class="note" style="margin-top:4px;">분리배출 ' + n + '/' + __wn.length + '</div></div>';
@@ -1025,15 +1142,15 @@
     }
   }
   var TOOLS = {
-    aftercare: [{ key: 'tissue', name: '티슈', sub: '입가 닦기', kind: 'tissue' }],
-    record: [
-      { key: 'pouch', name: '약포지·PTP 포장', sub: '일반 폐기물', kind: 'pouch' },
-      { key: 'cup', name: '일회용 투약컵', sub: '의료폐기물', kind: 'cup' }
-    ]
+    aftercare: [{ key: 'tissue', name: '티슈', sub: '입가 닦기', kind: 'tissue' }]
   };
   function toolsOf(id) {
     if (id === 'record') {
-      return TOOLS.record.filter(function (tl) { return tl.key !== 'pouch' || (S && S.rx && S.rx.hasTab); });
+      var rx = (S && S.rx) || { hasTab: true, hasSyr: true };
+      return [
+        { key: 'pouch', name: '약포지·PTP 포장', sub: '일반 폐기물', kind: 'pouch' },
+        { key: 'cup', name: wasteCupName(rx), sub: '의료폐기물', kind: 'cup' }
+      ].filter(function (tl) { return tl.key !== 'pouch' || rx.hasTab; });
     }
     return TOOLS[id] || null;
   }
@@ -1052,7 +1169,8 @@
       M.refs.trayTitle.textContent = '필요한 물품'; M.refs.traySub.textContent = '눌러서 선택하거나 무대로 끌어다 놓으세요';
       S.items.forEach(function (it) {
         var on = !!S.prep.selMap[it.i], bad = S.prep.wrong.indexOf(it.i) >= 0;
-        list.insertAdjacentHTML('beforeend', '<button type="button" class="po-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b><small>' + (bad ? '불필요' : on ? '담음' : '') + '</small></button>');
+        var badTxt = bad ? (it.grp === 'distract' ? '불필요' : '처방 불일치') : (on ? '담음' : '');
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="po-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b><small>' + badTxt + '</small></button>');
       });
     } else if (toolsOf(id) && toolsOf(id).length) {
       M.refs.tray.classList.remove('hidden'); list.classList.add('single');
@@ -1143,11 +1261,16 @@
       if (kn) kn.style.top = (lvlY / FH * 100).toFixed(2) + '%';
       var sn = $('po-syr-note'); if (sn && (y.sub === 'shake' || y.sub === 'label')) sn.innerHTML = (y.sub === 'shake' ? '시럽 병을 <b>3회 흔들기</b> (' + y.shakes + '/' + SHAKE_NEED + ')' : '병을 눌러 <b>라벨을 위로</b> 돌리세요');
     }
-    /* 6~10/11 침상 각도 · 환자 상체 회전 · 입 위치 */
+    /* 6~10/11 침상 각도 · 완성 침상 씬(등받이·베개·상체·이불·다리 한 덩어리) 구간 스냅 · 입 위치 */
     if (id === 'position' || id === 'approach' || id === 'administer' || id === 'aftercare' || id === 'observe') {
       var ang = S.pos.angle;
-      var ug = $('po-upperg');
-      if (ug) ug.setAttribute('transform', 'translate(' + HIP.x + ' ' + HIP.y + ') rotate(' + (ang - 90).toFixed(2) + ') scale(' + UPPER.s + ')');
+      var __bsc = bedSceneFor(ang);
+      var __bi = $('po-bedimg');
+      if (__bi && __bi.getAttribute('href') !== 'assets/po/' + __bsc.file) {
+        __bi.setAttribute('href', 'assets/po/' + __bsc.file);
+        try { __bi.style.animation = 'none'; void __bi.getBoundingClientRect(); __bi.style.animation = 'poBedIn .24s ease-out'; } catch (eBs) {}
+        M.root.setAttribute('data-bedscene', __bsc.id);
+      }
       var ae = $('po-ang'); if (ae) ae.textContent = String(Math.round(ang));
       var bl = $('po-bedlbl'); if (bl) bl.textContent = Math.round(ang) + '°';
       var bk = $('po-bedknob');
@@ -1327,6 +1450,7 @@
   }
   function recordHTML() {
     var r = S.record, p = S.patient, rx = S.rx;
+    var RCHECKS = recordChecks(rx);
     var doneN = r.checks.filter(Boolean).length;
     var angTxt = '반좌위 ' + Math.round(S.pos.angle) + '° · 연하곤란 없음';
     var prepTxt = rx.hasTab ? 'PTP 점검 · 약컵으로 정제 1정 옮김 (손 접촉 없음)' : '시럽 단일 처방 — 정제 준비 해당 없음';
@@ -1348,8 +1472,8 @@
           '<div class="po-rec-field"><span>교육</span><b>효능·부작용·낙상·흡인 주의 안내</b></div>' +
           '<div class="po-rec-field"><span>폐기물</span><b>' + esc(wasteTxt) + '</b></div>' +
         '</div></div>' +
-        '<div class="po-rec-sec"><div class="lb">수행 내용 <em>' + doneN + ' / ' + RECORD_CHECKS.length + '</em></div><div class="po-rec-checks">';
-    RECORD_CHECKS.forEach(function (t, i) {
+        '<div class="po-rec-sec"><div class="lb">수행 내용 <em>' + doneN + ' / ' + RCHECKS.length + '</em></div><div class="po-rec-checks">';
+    RCHECKS.forEach(function (t, i) {
       var on = !!r.checks[i];
       h += '<button type="button" class="po-rec-check' + (on ? ' on' : '') + '" data-act="po-rec-check" data-i="' + i + '"><span class="box">' + (on ? '✓' : '') + '</span><span>' + esc(t) + '</span></button>';
     });
@@ -1359,7 +1483,7 @@
     h += '</div></div>' +
         '<div class="po-rec-sec"><div class="lb">특이사항 <em>(선택)</em></div><textarea class="po-rec-note" id="po-rec-note" rows="2" placeholder="특이사항·교육 내용을 적어 주세요">' + esc(r.note) + '</textarea></div>' +
       '</div>' +
-      '<div class="po-rec-ft"><span>모든 수행 내용을 체크하고 대상자 반응을 선택하면 기록을 마칠 수 있어요.</span><button type="button" data-act="po-rec-submit"' + (doneN === RECORD_CHECKS.length && r.resp ? '' : ' disabled') + '>기록 완료 · 성적표 보기 →</button></div>' +
+      '<div class="po-rec-ft"><span>모든 수행 내용을 체크하고 대상자 반응을 선택하면 기록을 마칠 수 있어요.</span><button type="button" data-act="po-rec-submit"' + (doneN === RCHECKS.length && r.resp ? '' : ' disabled') + '>기록 완료 · 성적표 보기 →</button></div>' +
       '</div></div>';
     return h;
   }
@@ -1459,7 +1583,7 @@
     S.done = true; S.phase = 'done'; S._guardArmed = false; if (M) M.guardArmed = false;
     S.result = {
       pct: S.score, pass: pass, elapsed: elapsed, deductions: S.deductions.slice(),
-      steps: S.stepLog.map(function (x, k) { return { no: k + 1, tag: STEPS[k].tag, ok: x.ok, pts: x.pts }; }),
+      steps: S.stepLog.map(function (x, k) { return { no: k + 1, tag: stepTag(k), ok: x.ok, pts: x.pts }; }),
       best: saved && saved.best != null ? saved.best : S.score
     };
     paintCta(); syncModals();
@@ -1473,6 +1597,20 @@
     S.emrOpen = false; S._hygMode = null; S.drag = null; S.armed = null;
     M.guardArmed = true; S._guardArmed = true; pushHistoryGuard();
     paintAll();
+  }
+  /* v2.10.1 — 연습 모드(#/s/2/sim)에서 처방 유형(정제 단일/시럽 단일/복합)을 직접 골라 두 과정을 모두 체험 */
+  function setPracticeMode(mode) {
+    if (!S || S.isOsce || !M) return;
+    if (mode !== 'both' && mode !== 'tab' && mode !== 'syr') return;
+    window.__PO2_PRACTICE_MODE = mode;
+    var boot = M.bridge.boot(2, true);
+    S = buildState(boot, M.bridge); S._once = {};
+    window.__PO2_SESSION = { key: (window.__PO2_SESSION && window.__PO2_SESSION.key) || '2po|practice', S: S };
+    try { M.refs.toasts.innerHTML = ''; } catch (eT) {}
+    ghostHide(); M.exitAsk = false;
+    M.guardArmed = true; S._guardArmed = true;
+    paintAll();
+    toast('연습 처방을 [' + rxTypeFull(S.rx) + ']로 바꿨어요 — ' + rxLabel() + '. 1/11 물품 준비부터 다시 시작합니다.', 'info');
   }
 
   /* ═══════════════════════════════════════════════════════════════
@@ -1535,8 +1673,8 @@
     M.ghost.innerHTML = ic(kind); M.ghost.style.left = x + 'px'; M.ghost.style.top = y + 'px'; M.ghost.style.display = 'block';
   }
   function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
-  function toolKind(key) { var id = STEPS[curStepIdx()].id; if (TOOLS[id]) { for (var k = 0; k < TOOLS[id].length; k++) if (TOOLS[id][k].key === key) return TOOLS[id][k].kind; } return trayList(key); }
-  function toolName(key) { var id = STEPS[curStepIdx()].id; if (TOOLS[id]) { for (var k = 0; k < TOOLS[id].length; k++) if (TOOLS[id][k].key === key) return TOOLS[id][k].name; } return key; }
+  function toolKind(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].kind; return trayList(key); }
+  function toolName(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].name; return key; }
   function nudgeTray(key) {
     if (!M || !M.root) return;
     var el = M.root.querySelector(".po-tray-item[data-tool='" + key + "']");
@@ -1805,7 +1943,10 @@
       if (key === 'item') {
         var idx = Number(trIt.getAttribute('data-i')); var it = S.items[idx]; if (!it) return;
         if (!it.ok) {
-          if (S.prep.wrong.indexOf(idx) < 0) { S.prep.wrong.push(idx); addErr('wrong-item', '불필요한 물품: ' + it.name + ' — 이 처치에 필요하지 않아요', 'prep-' + idx); }
+          if (S.prep.wrong.indexOf(idx) < 0) {
+            S.prep.wrong.push(idx);
+            addErr('wrong-item', it.err || ('불필요한 물품: ' + it.name + ' — 이 처치에 필요하지 않아요'), 'prep-' + idx);
+          }
           paintTray(); paintOverlay(); paintCta(); return;
         }
         if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); }
@@ -1827,6 +1968,17 @@
     if (act === 'po-exit-stay') { stayInSim(); return; }
     if (act === 'po-exit-leave') { exitToHome(); return; }
     if (act === 'po-count-skip') { skipCountdown(); return; }
+    if (act === 'po-rx-mode') {
+      if (!S || S.isOsce) return;
+      var mx = el.getAttribute('data-m');
+      if (!mx || mx === S.rx.mode) return;
+      setPracticeMode(mx); return;
+    }
+    if (act === 'po-rx-cycle') {
+      if (!S || S.isOsce) return;
+      var ord = ['both', 'tab', 'syr'];
+      setPracticeMode(ord[(ord.indexOf(S.rx.mode) + 1) % ord.length]); return;
+    }
     if (S.complete) return;
     if (act === 'po-right') {
       if (id !== 'verify') return;
@@ -1978,7 +2130,7 @@
     }
     if (act === 'po-rec-submit') {
       var doneN = S.record.checks.filter(Boolean).length;
-      if (doneN < RECORD_CHECKS.length || !S.record.resp) return;
+      if (doneN < recordChecks(S.rx).length || !S.record.resp) return;
       finish(); return;
     }
     if (act === 'po-retry') { retry(); return; }
@@ -2003,8 +2155,8 @@
     var t = S && S.tab; if (!t || t.sub !== 'transfer') return;
     t.inCup = true; t.popped = true; t.sub = 'done';
     t.cupX = PREP.medCup.x; t.cupY = PREP.medCup.y;
-    toast('정제 1정을 약컵에 옮김 ✓ — 손으로 직접 만지지 않았어요', 'ok');
-    completeStep('정제를 약컵에 옮김'); paintScene(); paintOverlay(); paintInst();
+    toast('정제 ' + (S.rx.tabCount || 1) + '정을 약컵에 옮김 ✓ — 손으로 직접 만지지 않았어요', 'ok');
+    completeStep('정제 ' + (S.rx.tabCount || 1) + '정을 약컵에 옮김'); paintScene(); paintOverlay(); paintInst();
   }
   function nextStage(after) {
     var rx = S.rx || { hasTab: true, hasSyr: true };
@@ -2030,7 +2182,7 @@
       if (!rx.hasTab) return;
       if (a.stage === 'tablet') {
         a.tabletTaken = true; var ns2 = nextStage('tablet'); a.stage = ns2;
-        toast(ns2 === 'syrup' ? '정제 1정 복용 ✓ — 한 번에 한 알씩 삼킴 확인, 이제 시럽을 복용합니다' : '정제 1정 복용 ✓ — 한 번에 한 알씩 삼킴 확인', 'ok');
+        toast('정제 ' + (rx.tabCount || 1) + '정 복용 ✓ — 한 번에 한 알씩 삼킴 확인' + (ns2 === 'syrup' ? ', 이제 시럽을 복용합니다' : ''), 'ok');
       }
       else if (a.stage === 'sip') { toast('물 한 모금으로 연하곤란을 먼저 확인하세요', 'info'); return; }
       else { toast('정제는 이미 복용했어요', 'info'); return; }
@@ -2069,7 +2221,7 @@
         if (__okAll) { w.done = true; toast('분리배출 완료 — 마무리 손위생을 수행하세요', 'ok'); }
         paintScene(); paintOverlay(); paintTray(); paintCta(); paintInst();
       } else {
-        addErr('waste', expectLeft ? '약포지·PTP 포장은 일반 폐기물함에 버리세요' : '일회용 투약컵은 의료폐기물 전용 용기에 버리세요', 'waste-' + key, 2);
+        addErr('waste', expectLeft ? '약포지·PTP 포장은 일반 폐기물함에 버리세요' : wasteCupName(S.rx) + '은 의료폐기물 전용 용기에 버리세요', 'waste-' + key, 2);
       }
       return;
     }
@@ -2083,9 +2235,11 @@
     var i = curStepIdx();
     var hyAct = S._hygMode === 'approach' ? S.hyg2 : (S._hygMode === 'final' ? S.hyg3 : S.hyg);
     return {
-      engine: 'posim2', version: VERSION, id: 2, isOsce: !!S.isOsce, total: 11, phase: S.phase, stepIdx: i, stepNo: i + 1, stepId: STEPS[i].id, stepLabel: STEPS[i].tag,
+      engine: 'posim2', version: VERSION, id: 2, isOsce: !!S.isOsce, total: 11, phase: S.phase, stepIdx: i, stepNo: i + 1, stepId: STEPS[i].id, stepLabel: stepTag(i),
       score: S.score, deductions: S.deductions.slice(), done: S.done, result: S.result,
-      items: S.items.map(function (x) { return { name: x.name, ok: x.ok }; }),
+      practiceMode: S.isOsce ? null : (S.rx.mode),
+      bed: { scene: bedSceneFor(S.pos.angle).id, angle: bedSceneFor(S.pos.angle).angle },
+      items: S.items.map(function (x) { return { name: x.name, ok: x.ok, grp: x.grp || '' }; }),
       prep: { sel: S.prep.sel.slice(), wrong: S.prep.wrong.slice() },
       hyg: { done: S.hyg.count > 0, count: S.hyg.count, open: hyAct.open, phase: hyAct.phase, step: hyAct.step, prog: hyAct.prog, moved: hyAct.moved || 0, need: hyAct.need || 0, method: hyAct.method || S.hyg.method || null, mode: S._hygMode || null },
       hyg2: { done: !!S.hyg2.done }, hyg3: { done: !!S.hyg3.done },
@@ -2127,7 +2281,7 @@
     if (i >= 5) { S.recheck = { rows: { drug: true, dose: true, bed: true }, done: true }; }
     if (i >= 6) { S.pos = { angle: 60, checks: { nausea: true, dysphagia: true, oral: true }, dragging: false, done: true }; }
     if (i >= 7) { S.hyg2.done = true; S.appr = { explained: true, eff: true, side: true, caution: true }; }
-    if (i >= 8) { S.adm = { stage: 'done', sips: 1, tabletTaken: true, syrupTaken: true, done: true }; }
+    if (i >= 8) { S.adm = { stage: 'done', sips: 1, tabletTaken: !!S.rx.hasTab, syrupTaken: !!S.rx.hasSyr, done: true }; }
     if (i >= 9) { S.after = { oral: true, tissue: true, lowered: true, mouthOpen: true }; S.pos.angle = 30; }
     if (i >= 10) { S.obs = { checks: { se: true, fall: true, asp: true }, hold: OBS_HOLD, observed: true, holding: false }; }
     enterStep(i);

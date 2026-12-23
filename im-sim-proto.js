@@ -8,7 +8,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.10.0';
+  var VERSION = '2.10.1';
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
   var SUB_LOCK = 0.9;
@@ -759,7 +759,7 @@
   function paintOverlay() {
     if (!M) return;
     var i = curStepIdx(), id = STEPS[i].id, h = '';
-    /* v2.10.0 — 2/11 약물 흡입(prepare) 단계의 서브상태를 속성으로 노출(토스트 위치 CSS 분기용) */
+    /* v2.10.1 — 2/11 약물 흡입(prepare) 단계의 서브상태를 속성으로 노출(토스트 위치 CSS 분기용) */
     try { M.root.setAttribute('data-sub', (id === 'prepare' && S.prep2) ? (S.prep2.sub || '') : ''); } catch (eSb) {}
     if (id === 'prep') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
