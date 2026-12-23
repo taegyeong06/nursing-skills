@@ -373,7 +373,7 @@ html[data-theme="dark"] .stc-root .stc-steps2 span { background: rgba(23, 44, 58
 .stc-root .stc-slot { position: absolute; transform: translate(-50%, -50%); width: 15%; height: 15.6%; background: rgba(255, 255, 255, .97); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: 0 5px 12px rgba(20, 60, 90, .12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 4px 3px; pointer-events: none; animation: stcPop .22s cubic-bezier(.2, 1.4, .4, 1); }
 .stc-root .stc-slot .ic { width: 48px; height: 48px; display: grid; place-items: center; }
 .stc-root .stc-slot .ic svg { width: 46px; height: 46px; }
-.stc-root .stc-slot b { font-size: 10.5px; font-weight: 800; text-align: center; line-height: 1.15; color: var(--stc-ink); word-break: keep-all; }
+.stc-root .stc-slot b { font-size: 10.5px; font-weight: 800; text-align: center; line-height: 1.15; color: var(--stc-ink); word-break: keep-all; max-width: 100%; overflow-wrap: anywhere; }
 .stc-root .stc-toasts { left: 50%; top: 12px; width: min(74%, 560px); }
 .stc-root .stc-emr { top: calc(140px + var(--stc-safe-t)); max-height: calc(100% - 140px - var(--stc-safe-t) - var(--stc-safe-b) - var(--stc-floater-b) - 12px); }
 @media (max-height: 480px) {
