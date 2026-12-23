@@ -727,3 +727,24 @@ html[data-theme="dark"] .sc-root .sc-mtag { background: #e9f3fa; color: #12283a;
 @media (max-height: 480px) {
   .sc-root .sc-toasts { width: min(54%, 560px); }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.9.0 — 9/11 주입 단계: 플런저 T자 손잡이까지 올라온 조작 핸들과 토스트가 겹치지 않게 토스트를 하단 중앙으로
+   ══════════════════════════════════════════════════════════════════════════ */
+.sc-root[data-step="inject"] .sc-toasts { top: auto; bottom: 10px; }
+@media (max-height: 480px) {
+  .sc-root[data-step="inject"] .sc-toasts { top: auto; bottom: 6px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.9.0 — 4/11 바이알 삽입 단계: 고무마개 목표 링(.sc-stretchtgt) · 카드 노트
+   ══════════════════════════════════════════════════════════════════════════ */
+.sc-root .sc-stretchtgt { position: absolute; transform: translate(-50%, -50%); width: 82px; height: 82px; border-radius: 50%; border: 3px dashed #2f79bf; background: rgba(47, 121, 191, .12); z-index: 8; pointer-events: none; animation: scPulse 1.3s ease-in-out infinite; }
+.sc-root .sc-stretchtgt span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 5px); background: #17364d; color: #fff; border-radius: 7px; padding: 2px 7px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.sc-root .sc-stepcard .note { font-size: 11px; line-height: 1.35; color: #40627c; font-weight: 700; }
+html[data-theme="dark"] .sc-root .sc-stepcard .note { color: #b9d2e4; }
+@media (max-height: 480px) {
+  .sc-root .sc-stretchtgt { width: 54px; height: 54px; }
+  .sc-root .sc-stepcard { min-width: 140px !important; padding: 5px 7px; }
+  .sc-root .sc-stepcard .note { font-size: 8.5px; }
+}

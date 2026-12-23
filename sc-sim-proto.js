@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.8.1 — 04번 피하주사(간이 혈당측정 포함) 「2D 벡터 황금 엔진」(NS_SCSIM)
+   Rnloom v2.8.1 → v2.9.0 — 04번 피하주사(간이 혈당측정 포함) 「2D 벡터 황금 엔진」(NS_SCSIM)
    ─ 06번 정맥 수액(v2.6.5)·03번 근육주사(v2.7.0)와 동일한 화풍·HUD·11단계 흐름·페이싱.
    ─ 상단 1줄 HUD · 11단계 진행 바 · 1줄 안내 바(우측 인라인 CTA)
    ─ 1) 물품 준비 → 2) 손위생·대상자 확인·손가락 측면 소독 → 3) 간이 혈당 측정(란셋 천자·측정기 끌기)
@@ -10,7 +10,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.8.1';
+  var VERSION = '2.9.0';
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
   var SUB_LOCK = 0.9;
@@ -20,7 +20,7 @@
   var GLU_READ = 248;              /* 측정 혈당값 mg/dL */
   var INS_UNITS = 8;               /* 처방 인슐린 8 단위 */
   var DRAW_LO = 7.0, DRAW_HI = 9.0;   /* 8 U 허용 범위(안에 들면 0.35초 유지 시 8.0으로 스냅) */
-  var DRAW_UNIT_PX = 4.0;          /* 뽑기 드래그: 1 U 당 4 stage px (8 U = 32 px) */
+  var DRAW_UNIT_PX = 7.0;          /* 뽑기 드래그: 1 U 당 7 stage px (8 U = 56 px) — 플런저 T자 손잡이 이동(≈52 px)과 1:1 */
   var INJ_SPAN = 140;              /* 주입 드래그: 8 U 전체 = 140 stage px */
   var INJ_MAX_RATE = 4.5;          /* U/s — 이보다 빠르면 통증 경고 */
   var INJ_WAIT = 3.0;              /* 주입 완료 후 흡수 대기(단축 3초 카운트) */
@@ -71,7 +71,7 @@
   var SITE = { x: 470, y: 330 };                 /* abdomen_field.webp 주사 부위 */
   var PUNC = { tipX: SITE.x, tipY: SITE.y, s: 0.85 };  /* 천자·주입·발침 주사기 배율 */
   var DRAW = { tipX: 640, tipY: 560, s: 0.85 };        /* 4/11 약물 흡입 주사기 배율 */
-  var SYR = { W: 55.67, H: 300, liquidBottom: 207, liqTop0: 198, pxPerUnit: 1.0, maxUnits: 100, plugH: 165, plugW: 38.33 };
+  var SYR = { W: 55.67, H: 300, liquidBottom: 207, liqTop0: 198, pxPerUnit: 7.0, maxUnits: 16, plugH: 200, plugW: 46.46, thumbC: 10 };  /* v2.9.0: 1 U=7 px 시각 스트로크 확장(8 U=56 px) · 플런저 200 px(비율 유지) · thumbC=T자 손잡이 중심 */
   var INSET_Y = 140;                             /* 인셋 단면: 표피(0) → 근육층 하단(149) */
   var LAY = { epi: 8, derm: 58, fat: 125, goodMin: 62, goodMax: 122 };
   var FINGER = { x: 798, y: 346 };               /* finger_scene.webp 손가락 끝 측면 살(채혈 부위) */
@@ -85,6 +85,8 @@
   var SAFE = { x: 335, y: 430 };                 /* 우하복부(화면 왼쪽 아래) — 오늘 주사 부위 */
   var PREV = { x: 655, y: 430 };                 /* 전 주사 부위(좌하복부, 화면 오른쪽 아래) */
   var VIAL_CAP = { x: 248, y: 218 };             /* prep_sc_scene.webp 인슐린 바이알 고무마개 */
+  var VIAL_WORK = { cx: 620, cy: 235, vh: 170, tipX: 620, tipY: 330, s: 0.68 };   /* v2.9.0: 거꾸로 든 바이알(고무마개 아래로) + 뒤집힌 주사기(바늘 위, 꽂힘) */
+  var VIAL_REST = { x: 350, y: 380 };            /* 꽂기 전 주사기 대기 위치(바늘 끝) */
   var FINGER_IMG = { w: 330, h: 270, tipX: 0.9608, tipY: 0.0297 };
   var PINCH_TARGET = [SITE.x - 12, SITE.y + 58];
   var PINCH_REST = [230, 560];
@@ -174,7 +176,7 @@
     return { sub: 'lancet', drop: false, meter: [MET_REST[0], MET_REST[1]], measT: 0, reading: GLU_READ, hold: 0, wrongNail: 0 };
   }
   function newIns() {
-    return { sub: 'rg', confirmed: false, swabbed: false, units: 0, bubbles: 0, lockT: 0, holdT: 0 };
+    return { sub: 'rg', confirmed: false, swabbed: false, inserted: false, tipX: VIAL_REST.x, tipY: VIAL_REST.y, units: 0, bubbles: 0, lockT: 0, holdT: 0 };
   }
   function newDis() {
     return { cov: 0, phase: 'idle', cells: {}, cellT: {}, dryT: 0, done: false, cur: null };
@@ -294,15 +296,20 @@
     var h = '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + img('prep_sc_scene.webp', 0, 0, 990, 605);
     return h;
   }
-  function drawScene() {
+  /* v2.9.0 — 바이알 삽입·흡입 씬: 거꾸로 든 인슐린 바이알(고무마개 아래) + 뒤집힌 주사기(바늘 위로 꽂힘) */
+  function vialWorkScene() {
     var p = S.ins;
     var h = prepScene();
-    /* 바이알 → 주사기 방향 표시 */
-    h += '<path d="M 330 330 C 400 340 440 380 520 415" fill="none" stroke="#4b93cf" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round" opacity=".6"/>';
-    h += '<path d="M 520 415 l -16 -3 l 7 -12" fill="none" stroke="#4b93cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>';
-    h += '<g id="sc-syrg" transform="translate(' + DRAW.tipX + ' ' + DRAW.tipY + ') scale(' + DRAW.s + ') translate(0 -300)">' + syringeInner(p.units, { bubbles: p.bubbles }) + '</g>';
+    h += '<rect x="0" y="0" width="990" height="605" fill="#ffffff" opacity=".34"/>';
+    var vw = VIAL_WORK.vh * 183 / 420;
+    h += '<g transform="translate(' + VIAL_WORK.cx + ' ' + VIAL_WORK.cy + ') rotate(180)"><image href="assets/sc/insulin_vial.webp" x="' + (-vw / 2).toFixed(1) + '" y="' + (-VIAL_WORK.vh / 2) + '" width="' + vw.toFixed(1) + '" height="' + VIAL_WORK.vh + '"/></g>';
+    h += '<text x="' + VIAL_WORK.cx + '" y="' + (VIAL_WORK.cy - VIAL_WORK.vh / 2 - 14) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#1f5f9e">Regular Insulin 100 U/mL · 거꾸로 든 바이알</text>';
+    var tx = p.inserted ? VIAL_WORK.tipX : p.tipX, ty = p.inserted ? VIAL_WORK.tipY : p.tipY;
+    h += '<g id="sc-syrg" transform="translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') rotate(180) scale(' + VIAL_WORK.s + ') translate(0 -300)">' + syringeInner(p.units, { bubbles: p.bubbles }) + '</g>';
     return h;
   }
+  function drawScene() { return vialWorkScene(); }
+  function vialKnobPoint(units) { return { x: VIAL_WORK.tipX, y: VIAL_WORK.tipY + VIAL_WORK.s * (300 - thumbInternalY(units)) }; }
   function wasteScene() {
     var h = '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + ivimg('waste_scene.webp', 0, 0, 990, 605);
     h += '<text x="237" y="330" text-anchor="middle" font-size="16" font-weight="800" fill="#7a4a05">손상성</text>' +
@@ -602,7 +609,8 @@
       var p = S.ins;
       if (p.sub === 'rg') return 'R-I Scale에서 오늘 혈당 248 mg/dL에 해당하는 인슐린 용량을 확인하고 처방(8 U)을 확정하세요.';
       if (p.sub === 'swab') return S.armed === 'swab' ? '바이알 고무마개(점선 원)를 눌러 알코올 솜으로 소독하세요.' : '오른쪽에서 알코올 솜을 먼저 선택한 뒤 바이알 고무마개를 소독하세요.';
-      if (p.sub === 'draw') return '피스톤 손잡이를 위로 끌어 처방 용량 8 U를 정확히 뽑으세요.';
+      if (p.sub === 'insert') return '주사기를 끌어 바이알 고무마개(점선 원)에 꽂으세요 — 꽂힌 상태에서만 약물을 흡입할 수 있어요.';
+      if (p.sub === 'draw') return '주사기가 바이알 고무마개에 꽂힌 상태입니다 — 피스톤 손잡이를 아래로 천천히 당겨 8 U를 정확히 뽑으세요.';
       if (p.sub === 'bubble') return '주사기 벽을 톡톡 두드려 기포를 제거하세요. (남은 기포 ' + p.bubbles + '개)';
       return '약물 준비 완료 — 다음 단계로.';
     }
@@ -719,9 +727,18 @@
       '<div class="bar"><span class="good" style="left:58.3%;width:16.7%;"></span><i id="sc-ml-needle" style="left:' + clamp(p.units / 12 * 100, 0, 100).toFixed(1) + '%;"></i></div>' +
       '<div class="note" id="sc-draw-note">처방 8 U → <b>정확히 8.0 U</b>를 뽑으세요</div></div>';
   }
+  function thumbInternalY(units) { return liqTopOf(Math.max(0, units)) - SYR.plugH + 1 + SYR.thumbC; }   /* 플런저 T자 손잡이(가장 넓은 T 끝단) 중심 */
   function knobStagePoint(units, cfg) {
-    var internalY = liqTopOf(Math.max(0, units)) - (SYR.plugH - 10);   /* 플런저 손잡이 중심 */
+    var internalY = thumbInternalY(units);
     return { x: cfg.tipX, y: cfg.tipY + cfg.s * (internalY - 300) };
+  }
+  /* v2.9.0 — 천자 확정 각도(θ)로 회전한 주사기 위 실제 플런저 T자 끝단 좌표(1:1 추적) */
+  function puncKnobPoint(units) {
+    var ang = (S.punc && S.punc.angle != null) ? S.punc.angle : 90;
+    var rot = (90 - ang) * Math.PI / 180;
+    var ly = thumbInternalY(units) - 300;
+    var rx = -ly * Math.sin(rot), ry = ly * Math.cos(rot);
+    return { x: SITE.x + PUNC.s * rx, y: SITE.y + PUNC.s * ry };
   }
   function drawPoint(ix, iy) { return [DRAW.tipX + DRAW.s * ix, DRAW.tipY + DRAW.s * (iy - 300)]; }
 
@@ -730,7 +747,7 @@
     if (id === 'prep') return cartScene();
     if (id === 'verify') return S.verify.sub === 'fdis' ? fingerScene(disFocusSVG(FINGER.x, FINGER.y, 46, 18, 34, 5.4)) : fingerScene('');
     if (id === 'glucose') return fingerScene('');
-    if (id === 'insulin') return (S.ins.sub === 'draw' || S.ins.sub === 'bubble') ? drawScene() : prepScene();
+    if (id === 'insulin') return (S.ins.sub === 'insert' || S.ins.sub === 'draw' || S.ins.sub === 'bubble') ? vialWorkScene() : prepScene();
     if (id === 'site') return abdomenScene({});
     if (id === 'dis') return abdomenField(disFocusSVG(SITE.x, SITE.y, 74, 27, 55, 6.4));
     if (id === 'skinfix' || id === 'puncture' || id === 'inject' || id === 'withdraw') return abdomenField('');
@@ -808,14 +825,19 @@
       } else if (p.sub === 'swab') {
         if (p.lockT <= 0) h += '<button type="button" class="sc-tgt sc-tgt-port" data-act="sc-vial-swab" style="left:' + (VIAL_CAP.x / FW * 100).toFixed(2) + '%;top:' + (VIAL_CAP.y / FH * 100).toFixed(2) + '%;" aria-label="인슐린 바이알 고무마개를 알코올 솜으로 소독"><span class="sc-tgt-ring"></span><span class="sc-tgt-lb"><b>바이알 고무마개</b><em>알코올 솜으로 닦아 소독</em></span></button>';
         h += '<div class="sc-hint">' + (S.armed === 'swab' ? '바이알 고무마개(점선 원)를 눌러 소독하세요' : '오른쪽에서 알코올 솜을 먼저 선택하세요') + '</div>';
+      } else if (p.sub === 'insert') {
+        var vgX = p.tipX, vgY = p.tipY + VIAL_WORK.s * 150;
+        h += '<div class="sc-card sc-stepcard" style="left:1.4%;top:2.2%;min-width:206px;"><div class="t">💉 바이알 삽입</div><div class="note" id="sc-ins-note">주사기를 끌어 <b>바이알 고무마개</b>에 꽂으세요 — 꽂힌 상태에서만 8 U를 뽑을 수 있어요</div></div>';
+        h += '<div class="sc-stretchtgt" style="left:' + (VIAL_WORK.tipX / FW * 100).toFixed(2) + '%;top:' + (VIAL_WORK.tipY / FH * 100).toFixed(2) + '%;"><span>고무마개</span></div>';
+        h += '<button type="button" class="sc-guide sc-insguide" id="sc-insguide" data-act="sc-ins-tap" style="left:' + (vgX / FW * 100).toFixed(2) + '%;top:' + (vgY / FH * 100).toFixed(2) + '%;"><span class="g-ring"></span><span class="g-lb"><b>주사기</b><em>바이알 고무마개로 끌어 꽂기</em></span></button>';
       } else if (p.sub === 'draw' || p.sub === 'bubble') {
         h += drawCardHTML();
         if (p.sub === 'bubble') {
-          var bp = drawPoint(0, 110);
-          h += '<button type="button" class="sc-tgt sc-tgt-check" data-act="sc-bubble-tap" style="left:' + (bp[0] / FW * 100).toFixed(2) + '%;top:' + (bp[1] / FH * 100).toFixed(2) + '%;" aria-label="주사기 벽을 톡톡 두드려 기포 제거"><span class="sc-tgt-ring"></span><span class="sc-tgt-lb"><b>기포 제거</b><em>톡톡 두드리기 (' + p.bubbles + '회)</em></span></button>';
+          var bpx = VIAL_WORK.tipX, bpy = VIAL_WORK.tipY + VIAL_WORK.s * 150;
+          h += '<button type="button" class="sc-tgt sc-tgt-check" data-act="sc-bubble-tap" style="left:' + (bpx / FW * 100).toFixed(2) + '%;top:' + (bpy / FH * 100).toFixed(2) + '%;" aria-label="주사기 벽을 톡톡 두드려 기포 제거"><span class="sc-tgt-ring"></span><span class="sc-tgt-lb"><b>기포 제거</b><em>톡톡 두드리기 (' + p.bubbles + '회)</em></span></button>';
         } else if (p.lockT <= 0) {
-          var kp2 = knobStagePoint(p.units, DRAW);
-          h += '<button type="button" class="sc-knob k-left" id="sc-knob" style="left:' + (kp2.x / FW * 100).toFixed(2) + '%;top:' + (kp2.y / FH * 100).toFixed(2) + '%;" aria-label="피스톤 손잡이를 위로 끌어 인슐린을 뽑기"><span class="lbl">피스톤 ↑ 위로 끌어 8 U 뽑기</span></button>';
+          var kp2 = vialKnobPoint(p.units);
+          h += '<button type="button" class="sc-knob" id="sc-knob" style="left:' + (kp2.x / FW * 100).toFixed(2) + '%;top:' + (kp2.y / FH * 100).toFixed(2) + '%;" aria-label="피스톤 손잡이를 아래로 당겨 인슐린 8 U 흡입"><span class="lbl">피스톤 ↓ 아래로 당겨 8 U 흡입</span></button>';
         }
       }
     } else if (id === 'site') {
@@ -840,7 +862,7 @@
       h += insetCardHTML();
       h += '<div class="sc-card sc-stepcard sc-injcard" style="left:1.4%;top:31%;min-width:190px;"><div class="t">💉 약물 주입</div><div class="v"><span id="sc-inj-pct">0</span><small>% 주입</small></div><div class="bar"><i id="sc-inj-bar" style="width:0%"></i></div><div class="note" id="sc-inj-note">피스톤을 아래로 천천히 — 흡인 생략(인슐린 피하주사)</div></div>';
       if (S.inj && !S.inj.done && S.inj.phase === 'inject') {
-        var kb = knobStagePoint(S.inj.left, PUNC);
+        var kb = puncKnobPoint(S.inj.left);
         h += '<button type="button" class="sc-knob" id="sc-knob" style="left:' + (kb.x / FW * 100).toFixed(2) + '%;top:' + (kb.y / FH * 100).toFixed(2) + '%;" aria-label="피스톤 손잡이를 아래로 천천히 밀어 주입"><span class="lbl">피스톤 ↓ 천천히 주입</span></button>';
       }
     } else if (id === 'withdraw') {
@@ -1013,18 +1035,21 @@
       var lk = $('sc-lancetknob');
       if (lk) lk.classList.toggle('dragging', !!(S.drag && S.drag.mode === 'lancet'));
     }
-    /* 4/11 인슐린 준비 */
+    /* 4/11 인슐린 준비 — 거꾸로 든 바이알 + 뒤집힌 주사기 */
     if (id === 'insulin') {
       var p = S.ins;
       var sg0 = $('sc-syrg');
-      if (sg0 && (p.sub === 'draw' || p.sub === 'bubble')) {
-        var key0 = 'd|' + p.units.toFixed(3) + '|' + p.bubbles;
+      if (sg0 && (p.sub === 'insert' || p.sub === 'draw' || p.sub === 'bubble')) {
+        var tx = p.inserted ? VIAL_WORK.tipX : p.tipX, ty = p.inserted ? VIAL_WORK.tipY : p.tipY;
+        var key0 = 'd|' + p.units.toFixed(3) + '|' + p.bubbles + '|' + tx.toFixed(1) + '|' + ty.toFixed(1);
         if (sg0.getAttribute('data-key') !== key0) {
           sg0.setAttribute('data-key', key0);
-          sg0.setAttribute('transform', 'translate(' + DRAW.tipX + ' ' + DRAW.tipY + ') scale(' + DRAW.s + ') translate(0 -300)');
+          sg0.setAttribute('transform', 'translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') rotate(180) scale(' + VIAL_WORK.s + ') translate(0 -300)');
           sg0.innerHTML = syringeInner(p.units, { bubbles: p.bubbles });
         }
       }
+      var ig = $('sc-insguide');
+      if (ig) { ig.style.left = (p.tipX / FW * 100).toFixed(2) + '%'; ig.style.top = ((p.tipY + VIAL_WORK.s * 150) / FH * 100).toFixed(2) + '%'; }
       var mEl2 = $('sc-ml'); if (mEl2) mEl2.textContent = p.units.toFixed(1);
       var mn = $('sc-ml-needle'); if (mn) mn.style.left = clamp(p.units / 12 * 100, 0, 100) + '%';
       var dn = $('sc-draw-note');
@@ -1037,7 +1062,7 @@
         else dn.innerHTML = '8 U 흡입 · 기포 제거 완료 ✓';
       }
       var kn = $('sc-knob');
-      if (kn) { var kp = knobStagePoint(p.units, DRAW); kn.style.left = (kp.x / FW * 100).toFixed(2) + '%'; kn.style.top = (kp.y / FH * 100).toFixed(2) + '%'; }
+      if (kn) { var kp = vialKnobPoint(p.units); kn.style.left = (kp.x / FW * 100).toFixed(2) + '%'; kn.style.top = (kp.y / FH * 100).toFixed(2) + '%'; }
     }
     /* 6/11 피부 소독 */
     if (id === 'dis') {
@@ -1128,7 +1153,7 @@
         else if (performance.now() - (inj.fastAt || 0) < 1400) pn2.innerHTML = '<b style="color:#c43c57;">천천히!</b> 너무 빨리 밀면 통증과 조직 손상이 생겨요';
         else pn2.innerHTML = '피스톤을 아래로 천천히 — 흡인 생략(인슐린 피하주사)';
       }
-      var kni = $('sc-knob'); if (kni) { var kpi = knobStagePoint(inj.left, PUNC); kni.style.left = (kpi.x / FW * 100).toFixed(2) + '%'; kni.style.top = (kpi.y / FH * 100).toFixed(2) + '%'; }
+      var kni = $('sc-knob'); if (kni) { var kpi = puncKnobPoint(inj.left); kni.style.left = (kpi.x / FW * 100).toFixed(2) + '%'; kni.style.top = (kpi.y / FH * 100).toFixed(2) + '%'; }
     }
     if (id === 'withdraw') {
       if (S.wd && S.wd.out && S.wd.sub === 'press') {
@@ -1606,14 +1631,20 @@
       }
       return;
     }
+    /* 4/11 바이알 고무마개로 주사기 끌어 꽂기 */
+    if (id === 'insulin' && S.ins.sub === 'insert' && t.closest && t.closest('.sc-insguide')) {
+      S.drag = { mode: 'ins', x0: e.clientX, y0: e.clientY, tx0: S.ins.tipX, ty0: S.ins.tipY };
+      try { e.preventDefault(); } catch (erIns) {}
+      return;
+    }
     /* 주사기 피스톤 손잡이 · 란셋 손잡이 직접 드래그/꾹 누르기 */
     if (t.closest && t.closest('.sc-knob')) {
       if (t.closest('.sc-lancetknob')) {
         if (id === 'glucose' && S.glu.sub === 'lancet') { S.glu.hold = 0; S.drag = { mode: 'lancet' }; try { e.preventDefault(); } catch (erL) {} }
         return;
       }
-      if (id === 'insulin' && S.ins.sub === 'draw' && S.ins.lockT <= 0) S.drag = { mode: 'draw', y0: e.clientY, u0: S.ins.units };
-      else if (id === 'inject' && S.inj && !S.inj.done && S.inj.phase === 'inject') { S.inj.fastAt = 0; S.drag = { mode: 'inj', y0: e.clientY, u0: S.inj.left, samT: performance.now(), samU: S.inj.left }; }
+      if (id === 'insulin' && S.ins.sub === 'draw' && S.ins.inserted && S.ins.lockT <= 0) S.drag = { mode: 'draw', x0: e.clientX, y0: e.clientY, u0: S.ins.units };
+      else if (id === 'inject' && S.inj && !S.inj.done && S.inj.phase === 'inject') { S.inj.fastAt = 0; S.drag = { mode: 'inj', x0: e.clientX, y0: e.clientY, u0: S.inj.left, samT: performance.now(), samU: S.inj.left }; }
       try { e.preventDefault(); } catch (er2) {}
       return;
     }
@@ -1701,19 +1732,32 @@
       updateLive();
       return;
     }
+    if (d.mode === 'ins') {
+      var fI = frameBox(); if (!fI) return;
+      var ksI = FH / fI.h;
+      var nx = clamp(d.tx0 + (e.clientX - d.x0) * ksI, 40, 940);
+      var ny = clamp(d.ty0 + (e.clientY - d.y0) * ksI, 60, 560);
+      if (Math.abs(nx - S.ins.tipX) > 0.2 || Math.abs(ny - S.ins.tipY) > 0.2) { S.ins.tipX = nx; S.ins.tipY = ny; updateLive(); }
+      return;
+    }
     if (d.mode === 'draw' || d.mode === 'inj') {
       var f0 = frameBox(); if (!f0) return;
       var ksc = FH / f0.h;
       var dy = e.clientY - d.y0;
       if (d.mode === 'draw') {
-        var dv = -dy * ksc;
+        /* 뒤집힌 주사기(바늘 위) — 피스톤을 아래로 당기면 흡입 */
+        var dv = dy * ksc;
         var uN = clamp(d.u0 + dv / DRAW_UNIT_PX, 0, SYR.maxUnits);
         if (Math.abs(uN - S.ins.units) > 0.0005) { S.ins.units = Math.round(uN * 100) / 100; updateLive(); }
         return;
       }
       if (d.mode === 'inj') {
-        var dv3 = dy * ksc;   /* 아래로 밀면 전진 */
-        var leftN = clamp(d.u0 - dv3 / (INJ_SPAN / INS_UNITS), 0, INS_UNITS);
+        /* v2.9.0 — 천자 각도(θ)로 회전한 주사기 축 방향 내적(dot product): 45°·65°·90° 어느 각도든 축을 따라 밀면 전진 */
+        var angP = (S.punc && S.punc.angle != null) ? S.punc.angle : 90;
+        var rotP = (90 - angP) * Math.PI / 180;
+        var axP = -Math.sin(rotP), ayP = Math.cos(rotP);   /* 플런저 → 바늘 끝(주입) 방향 */
+        var along = ((e.clientX - d.x0) * axP + (e.clientY - d.y0) * ayP) * ksc;
+        var leftN = clamp(d.u0 - along / (INJ_SPAN / INS_UNITS), 0, INS_UNITS);
         var nowT = performance.now();
         if (nowT - d.samT >= 120) {
           var dtS = (nowT - d.samT) / 1000;
@@ -1828,6 +1872,14 @@
       }
       return;
     }
+    if (d.mode === 'ins') {
+      if (Math.hypot(S.ins.tipX - VIAL_WORK.tipX, S.ins.tipY - VIAL_WORK.tipY) < 46) doVialInsert();
+      else {
+        S.ins.tipX = VIAL_REST.x; S.ins.tipY = VIAL_REST.y; updateLive();
+        toast('바이알 고무마개(점선 원)까지 주사기를 끌어 꽂으세요', 'info');
+      }
+      return;
+    }
     if (d.mode === 'draw') {
       var p = S.ins;
       if (p.sub === 'draw' && p.units >= DRAW_LO && p.units <= DRAW_HI) { finishDraw(); }
@@ -1906,9 +1958,15 @@
   }
   function vialSwabDone() {
     var p = S.ins; if (p.sub !== 'swab' || p.lockT > 0 || p.swabbed) return;
-    p.swabbed = true; p.sub = 'draw'; p.lockT = SUB_LOCK; p.units = 0; p.holdT = 0; S.armed = null;
-    toast('고무마개 소독 완료 ✓ — 이제 주사기로 8 U를 뽑으세요', 'ok');
-    paintScene(); paintOverlay(); paintTray(); paintInst();
+    p.swabbed = true; p.sub = 'insert'; p.lockT = 0; p.inserted = false; p.tipX = VIAL_REST.x; p.tipY = VIAL_REST.y; p.units = 0; p.holdT = 0; S.armed = null;
+    toast('고무마개 소독 완료 ✓ — 주사기를 끌어 바이알 고무마개에 꽂으세요', 'ok');
+    paintScene(); paintOverlay(); paintTray(); paintInst(); updateLive();
+  }
+  function doVialInsert() {
+    var p = S && S.ins; if (!p || p.sub !== 'insert') return;
+    p.tipX = VIAL_WORK.tipX; p.tipY = VIAL_WORK.tipY; p.inserted = true; p.sub = 'draw'; p.units = 0; p.holdT = 0; S.drag = null; S.armed = null;
+    toast('주사기 바늘이 바이알 고무마개에 꽂힘 ✓ — 피스톤을 아래로 당겨 8 U를 흡입하세요', 'ok');
+    paintScene(); paintOverlay(); paintTray(); paintInst(); updateLive();
   }
   function handleAct(act, el) {
     var i = curStepIdx(), id = STEPS[i].id;
@@ -1929,6 +1987,10 @@
       if (S.armed !== 'swab') { toast('먼저 오른쪽에서 알코올 솜을 선택하세요', 'info'); nudgeTray('swab'); return; }
       vialSwabDone();
       return;
+    }
+    if (act === 'sc-ins-tap') {
+      if (id !== 'insulin' || S.ins.sub !== 'insert') return;
+      doVialInsert(); return;
     }
     if (act === 'sc-bubble-tap') {
       if (id !== 'insulin' || S.ins.sub !== 'bubble' || S.ins.lockT > 0) return;
@@ -2157,7 +2219,7 @@
       verify: { matched: Object.assign({}, S.verify.matched), explained: S.verify.explained, sub: S.verify.sub },
       fdis: { phase: S.fdis.phase, cov: S.fdis.cov, dryT: S.fdis.dryT },
       glu: { sub: S.glu.sub, drop: !!S.glu.drop, meter: S.glu.meter.slice(), measT: S.glu.measT, reading: S.glu.reading, hold: S.glu.hold || 0 },
-      ins: { sub: S.ins.sub, confirmed: !!S.ins.confirmed, swabbed: !!S.ins.swabbed, units: S.ins.units, bubbles: S.ins.bubbles, lockT: S.ins.lockT || 0, holdT: S.ins.holdT || 0 },
+      ins: { sub: S.ins.sub, confirmed: !!S.ins.confirmed, swabbed: !!S.ins.swabbed, inserted: !!S.ins.inserted, tipX: Math.round(S.ins.tipX * 10) / 10, tipY: Math.round(S.ins.tipY * 10) / 10, units: S.ins.units, bubbles: S.ins.bubbles, lockT: S.ins.lockT || 0, holdT: S.ins.holdT || 0 },
       site: { pick: S.site.pick },
       dis: { cov: S.dis.cov, phase: S.dis.phase, done: S.dis.done, dryT: S.dis.dryT },
       punc: { angle: S.punc.angle, depth: S.punc.depth, sub: S.punc.sub, fixed: S.punc.fixed, done: S.punc.done },
@@ -2195,7 +2257,7 @@
       for (var k = 0; k < 32; k++) S.fdis.cells[k] = 2;
     }
     if (i >= 3) { S.glu = { sub: 'done', drop: true, meter: [FINGER.x, FINGER.y + MET_TIP], measT: 0, reading: GLU_READ, hold: 0, wrongNail: 0 }; }
-    if (i >= 4) { S.ins = { sub: 'done', confirmed: true, swabbed: true, units: INS_UNITS, bubbles: 0, lockT: 0, holdT: 0 }; }
+    if (i >= 4) { S.ins = { sub: 'done', confirmed: true, swabbed: true, inserted: true, tipX: VIAL_WORK.tipX, tipY: VIAL_WORK.tipY, units: INS_UNITS, bubbles: 0, lockT: 0, holdT: 0 }; }
     if (i >= 5) {
       S.site.pick = 'safe';
       S.dis = { cov: 1, phase: 'done', cells: {}, cellT: {}, dryT: 0, done: true, cur: null };

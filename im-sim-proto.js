@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.7.0 → v2.8.1 — 03번 근육주사 「2D 벡터 황금 엔진」(NS_IMSIM)
+   Rnloom v2.7.0 → v2.9.0 — 03번 근육주사 「2D 벡터 황금 엔진」(NS_IMSIM)
    ─ 06번 정맥 수액 주입(v2.6.5)과 동일한 화풍·HUD·11단계 흐름·페이싱.
    ─ 상단 1줄 HUD · 11단계 진행 바 · 1줄 안내 바(우측 인라인 CTA)
    ─ 메인 피부 무대 직접 조작(소독 → 피부 고정 → 90° 천자 → 흡인 → 천천히 주입 → 발침·지혈)
@@ -8,7 +8,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.8.1';
+  var VERSION = '2.9.0';
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
   var SUB_LOCK = 0.9;
@@ -62,7 +62,10 @@
   var SITE = { x: 505, y: 430 };                 /* field_scene(줌 크롭) 주사 부위 */
   var PUNC = { tipX: SITE.x, tipY: SITE.y, s: 0.80 };  /* 천자·흡인·주입·발침 주사기 배율 */
   var DRAW = { tipX: 655, tipY: 568, s: 0.90 };        /* 2/11 약물 흡입 주사기 배율 */
-  var SPR = { W: 78.67, H: 300, liquidBottom: 178, liqTop0: 175.7, pxPerMl: 25.33, maxMl: 5.0 };
+  var SPR = { W: 78.67, H: 300, liquidBottom: 178, liqTop0: 175.7, pxPerMl: 52, maxMl: 2.5 };  /* v2.9.0: 2.0 mL=104 px 시각 스트로크(확대 눈금) — 플런저·약액 수위 이동이 분명히 보이도록 */
+  var IM_AW = { cx: 620, cy: 150, len: 200, tipX: 620, tipY: 186, s: 0.62 };   /* v2.9.0: 거꾸로 든 Diclofenac 앰플 + 뒤집힌 주사기(바늘 위, 앰플 입구에 꽂힘) */
+  var IM_REST = { x: 350, y: 270 };               /* 꽂기 전 주사기 대기 위치(바늘 끝) */
+  var IM_DRAW_SENS = 47, IM_ASP_SENS = 60.8, IM_INJ_SENS = 60.8;   /* mL 당 드래그 stage px(시각 스케일과 분리) */
   var INSET_Y = 144;                             /* 인셋 단면: 피부 표면(4) → 근육 하단(148) */
   var LMS = [
     { k: 'trochanter', x: 452, y: 388, label: '대전자', tip: '대전자 ✓ — 손바닥을 얹는 기준점' },
@@ -172,7 +175,7 @@
       hyg: { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] },
       hyg2: { done: false, open: false, step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, phase: 'idle' },
       verify: { matched: { name: false, reg: false, birth: false }, explained: false },
-      prep2: { sub: 'check', checked: false, swabbed: false, ml: 0, bubbles: 0, lockT: 0, holdT: 0 },
+      prep2: { sub: 'check', checked: false, swabbed: false, snapped: false, filter: false, needleSwapped: false, inserted: false, tipX: IM_REST.x, tipY: IM_REST.y, ml: 0, bubbles: 0, lockT: 0, holdT: 0 },
       site: { sub: 'landmark', found: [], pick: null },
       dis: { cov: 0, phase: 'idle', cells: {}, cellT: {}, dryT: 0, done: false, cur: null },
       skf: { hold: 0 },
@@ -267,6 +270,45 @@
     h += '<g id="im-syrg" transform="translate(' + DRAW.tipX + ' ' + DRAW.tipY + ') scale(' + DRAW.s + ') translate(0 -300)">' + syringeInner(p2.ml, { bubbles: p2.bubbles }) + '</g>';
     return h;
   }
+  /* v2.9.0 — 앰플(세로 이미지)을 각도·상태로 배치. mode: whole | open(목 분리) | top(분리된 목) */
+  function imAmpSVG(cx, cy, len, degree, mode) {
+    var w = len * 213 / 900;
+    var cutY = -len / 2 + (270 / 900) * len;
+    var h = '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + degree + ')">';
+    var im = '<image href="assets/im/ampoule_im.webp" x="' + (-w / 2).toFixed(1) + '" y="' + (-len / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + len.toFixed(1) + '"/>';
+    if (mode === 'whole') { h += im; }
+    else if (mode === 'open') {
+      var cid = 'im-ampclip-o' + Math.round(cx);
+      h += '<clipPath id="' + cid + '"><rect x="' + (-w).toFixed(1) + '" y="' + cutY.toFixed(1) + '" width="' + (w * 2).toFixed(1) + '" height="' + (len - cutY + 8).toFixed(1) + '"/></clipPath>';
+      h += im.replace('/>', ' clip-path="url(#' + cid + ')"/>');
+      h += '<path d="M ' + (-w / 2 + 3).toFixed(1) + ' ' + cutY.toFixed(1) + ' l 5 5 l 4 -6 l 5 5 l 4 -5" fill="none" stroke="#5b7fa6" stroke-width="2.4" stroke-linejoin="round"/>';
+    } else if (mode === 'top') {
+      var cid2 = 'im-ampclip-t' + Math.round(cx);
+      h += '<clipPath id="' + cid2 + '"><rect x="' + (-w).toFixed(1) + '" y="' + (-len / 2 - 4).toFixed(1) + '" width="' + (w * 2).toFixed(1) + '" height="' + (cutY + len / 2 + 8).toFixed(1) + '"/></clipPath>';
+      h += im.replace('/>', ' clip-path="url(#' + cid2 + ')"/>');
+    }
+    return h + '</g>';
+  }
+  function imWorkScene() {
+    var p2 = S.prep2;
+    var h = '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>';
+    h += '<rect x="40" y="56" width="910" height="512" rx="26" fill="#ffffff" opacity=".62"/>';
+    h += '<rect x="40" y="56" width="910" height="512" rx="26" fill="none" stroke="#c9dbe9" stroke-width="2"/>';
+    h += imAmpSVG(IM_AW.cx, IM_AW.cy, IM_AW.len, 180, 'open');
+    h += imAmpSVG(838, 128, 130, 64, 'top');
+    var tx = p2.inserted ? IM_AW.tipX : p2.tipX, ty = p2.inserted ? IM_AW.tipY : p2.tipY;
+    var hy = ty + IM_AW.s * (300 - 225);
+    if (p2.filter && !p2.needleSwapped) {
+      h += '<g class="im-filtervis">' +
+        '<circle cx="' + (tx - 16) + '" cy="' + (hy - 8) + '" r="4.6" fill="#9aa7b5"/><circle cx="' + (tx + 15) + '" cy="' + (hy - 2) + '" r="3.8" fill="#9aa7b5"/><circle cx="' + (tx - 6) + '" cy="' + (hy + 10) + '" r="3.4" fill="#9aa7b5"/>' +
+        '<path d="M ' + (tx - 30) + ' ' + (hy + 12) + ' l 60 0" stroke="#e07a2b" stroke-width="2.6" stroke-dasharray="6 4" stroke-linecap="round"/>' +
+        '<text x="' + (tx + 38) + '" y="' + (hy + 2) + '" font-size="15" font-weight="900" fill="#c65a12" paint-order="stroke" stroke="#ffffff" stroke-width="4">필터 니들 · 유리 파편 차단</text>' +
+        '</g>';
+    }
+    h += '<g id="im-syrg" transform="translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') rotate(180) scale(' + IM_AW.s + ') translate(0 -300)">' + syringeInner(p2.ml, { bubbles: p2.bubbles }) + '</g>';
+    return h;
+  }
+  function imWorkKnobPoint(ml) { return { x: IM_AW.tipX, y: IM_AW.tipY + IM_AW.s * (300 - (liqTopOf(ml) - 287)) }; }
   function siteScene(o) {
     o = o || {};
     var h = '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + img('site_scene.webp', 0, 0, 990, 605);
@@ -565,8 +607,12 @@
     if (step === 'prepare') {
       var p2 = S.prep2;
       if (p2.sub === 'check') return '앰플을 육안으로 점검하세요 — 유통기한과 혼탁·이물 여부를 확인하고 탭하세요.';
-      if (p2.sub === 'swab') return S.armed === 'swab' ? '앰플 목(고무마개)의 점선 원을 눌러 알코올 솜으로 소독하세요.' : '오른쪽에서 알코올 솜을 먼저 선택한 뒤 앰플 목을 소독하세요.';
-      if (p2.sub === 'draw') return '주사기 피스톤(파란 손잡이)을 위로 끌어 처방 용량 2.0 mL를 정확히 뽑으세요.';
+      if (p2.sub === 'swab') return S.armed === 'swab' ? '앰플 목의 점선 원을 눌러 알코올 솜으로 소독하세요.' : '오른쪽에서 알코올 솜을 먼저 선택한 뒤 앰플 목을 소독하세요.';
+      if (p2.sub === 'snap') return S.armed === 'gauze' ? '앰플 목을 눌러 거즈로 감싼 채 꺾어(스냅) 개봉하세요.' : '오른쪽에서 거즈를 선택한 뒤 앰플 목을 꺾어(스냅) 개봉하세요 — 유리 파편이 생길 수 있어요.';
+      if (p2.sub === 'filter') return '필터 니들(5μm)을 장착하세요 — 앰플의 유리 미세 파편을 걸러 주사기로 들어가지 않게 합니다.';
+      if (p2.sub === 'insert') return '주사기를 끌어 앰플 입구(점선 원)에 꽂으세요 — 꽂힌 상태에서만 약물을 흡입할 수 있어요.';
+      if (p2.sub === 'draw') return '주사기가 앰플 입구에 꽂힌 상태입니다 — 피스톤 손잡이를 아래로 천천히 당겨 2.0 mL를 정확히 흡입하세요.';
+      if (p2.sub === 'replace') return '2.0 mL 흡입 완료 — 필터 니들을 떼고 일반 주사바늘(IM)로 교체하세요.';
       if (p2.sub === 'bubble') return '주사기 벽을 톡톡 두드려 기포를 제거하세요. (남은 기포 ' + p2.bubbles + '개)';
       return '약물 준비 완료 — 다음 단계로.';
     }
@@ -695,7 +741,7 @@
   function sceneForStep() {
     var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'prep') return cartScene();
-    if (id === 'prepare') return (S.prep2.sub === 'draw' || S.prep2.sub === 'bubble') ? drawScene() : prepBg();
+    if (id === 'prepare') return (S.prep2.sub === 'filter' || S.prep2.sub === 'insert' || S.prep2.sub === 'draw' || S.prep2.sub === 'replace' || S.prep2.sub === 'bubble') ? imWorkScene() : prepBg();
     if (id === 'verify') return siteScene({});
     if (id === 'site') return siteZoomScene({ guide: S.site.sub === 'pick' });
     if (id === 'dis') return fieldScene(disinfectFocusSVG());
@@ -725,16 +771,39 @@
         h += '<div class="im-chip im-countchip">💊 앰플 육안 점검</div>';
         if (p2.lockT <= 0) h += '<button type="button" class="im-tgt im-tgt-check" data-act="im-check-tap" style="left:28.3%;top:47.9%;" aria-label="앰플 유통기한·혼탁·이물 육안 점검"><span class="im-tgt-ring"></span><span class="im-tgt-lb"><b>앰플 육안 점검</b><em>유통기한 2027.06 · 혼탁/이물 없음 →</em></span></button>';
       } else if (p2.sub === 'swab') {
-        if (p2.lockT <= 0) h += '<button type="button" class="im-tgt im-tgt-port" data-act="im-amp-swatch" style="left:32.5%;top:37.7%;" aria-label="앰플 목을 알코올 솜으로 소독"><span class="im-tgt-ring"></span><span class="im-tgt-lb"><b>앰플 목(고무마개)</b><em>알코올 솜으로 닦아 소독</em></span></button>';
+        if (p2.lockT <= 0) h += '<button type="button" class="im-tgt im-tgt-port" data-act="im-amp-swatch" style="left:32.5%;top:37.7%;" aria-label="앰플 목을 알코올 솜으로 소독"><span class="im-tgt-ring"></span><span class="im-tgt-lb"><b>앰플 목</b><em>알코올 솜으로 닦아 소독</em></span></button>';
         h += '<div class="im-hint">' + (S.armed === 'swab' ? '앰플 목의 점선 원을 눌러 소독하세요' : '오른쪽에서 알코올 솜을 먼저 선택하세요') + '</div>';
-      } else if (p2.sub === 'draw' || p2.sub === 'bubble') {
+      } else if (p2.sub === 'snap') {
+        if (p2.lockT <= 0) h += '<button type="button" class="im-tgt im-tgt-port" data-act="im-amp-snap" style="left:32.5%;top:37.7%;" aria-label="앰플 목을 거즈로 감싸 꺾어 개봉"><span class="im-tgt-ring"></span><span class="im-tgt-lb"><b>앰플 목 · 거즈로 감싸 꺾기</b><em>' + (S.armed === 'gauze' ? '눌러서 스냅!' : '거즈 선택 후 꺾기') + '</em></span></button>';
+        h += '<div class="im-hint">' + (S.armed === 'gauze' ? '앰플 목을 눌러 꺾어(스냅) 개봉하세요' : '오른쪽에서 거즈를 먼저 선택하세요 (유리 파편 주의)') + '</div>';
+      } else if (p2.sub === 'filter') {
+        var hubFY = IM_REST.y + IM_AW.s * (300 - 225);
+        h += '<div class="im-card im-stepcard" style="left:1.4%;top:2.2%;min-width:200px;"><div class="t">💊 앰플 준비</div><div class="note" id="im-amp-note">필터 니들(5μm)을 장착하세요 — 앰플의 <b>유리 미세 파편</b>을 걸러 주사기로 들어가지 않게 합니다</div></div>';
+        h += '<button type="button" class="im-tgt im-tgt-filter" data-act="im-amp-filter" style="left:' + (IM_REST.x / FW * 100).toFixed(2) + '%;top:' + (hubFY / FH * 100).toFixed(2) + '%;" aria-label="필터 니들 장착"><span class="im-tgt-ring"></span><span class="im-tgt-lb"><b>필터 니들 장착</b><em>유리 파편 여과 · 5 μm</em></span></button>';
+        h += '<div class="im-chip" style="left:50%;top:87%;transform:translateX(-50%);">🛡 필터 니들 = 유리 미세 파편 여과</div>';
+      } else if (p2.sub === 'insert') {
+        var gtX = p2.tipX, gtY = p2.tipY + IM_AW.s * 150;
+        h += '<div class="im-card im-stepcard" style="left:1.4%;top:2.2%;min-width:200px;"><div class="t">💊 앰플 삽입</div><div class="note" id="im-amp-note">주사기를 끌어 <b>앰플 입구</b>에 꽂으세요 — 꽂힌 상태에서만 흡입할 수 있어요</div></div>';
+        h += '<div class="im-stretchtgt" style="left:' + (IM_AW.tipX / FW * 100).toFixed(2) + '%;top:' + (IM_AW.tipY / FH * 100).toFixed(2) + '%;"><span>앰플 입구</span></div>';
+        h += '<button type="button" class="im-guide im-insguide" id="im-insguide" data-act="im-amp-ins-tap" style="left:' + (gtX / FW * 100).toFixed(2) + '%;top:' + (gtY / FH * 100).toFixed(2) + '%;"><span class="g-ring"></span><span class="g-lb"><b>주사기</b><em>앰플 입구로 끌어 꽂기</em></span></button>';
+      } else if (p2.sub === 'draw' || p2.sub === 'replace' || p2.sub === 'bubble') {
         h += drawCardHTML();
         if (p2.sub === 'bubble') {
-          var bp = drawPoint(0, 110);
-          h += '<button type="button" class="im-tgt im-tgt-check" data-act="im-bubble-tap" style="left:' + (bp[0] / FW * 100).toFixed(2) + '%;top:' + (bp[1] / FH * 100).toFixed(2) + '%;" aria-label="주사기 벽을 톡톡 두드려 기포 제거"><span class="im-tgt-ring"></span><span class="im-tgt-lb"><b>기포 제거</b><em>톡톡 두드리기 (' + p2.bubbles + '회)</em></span></button>';
-        } else if (p2.lockT <= 0) {
-          var kp = knobStagePoint(p2.ml, DRAW);
-          h += '<button type="button" class="im-knob" id="im-knob" style="left:' + (kp.x / FW * 100).toFixed(2) + '%;top:' + (kp.y / FH * 100).toFixed(2) + '%;" aria-label="피스톤 손잡이를 위로 끌어 약물을 뽑기"><span class="lbl">피스톤 ↑ 위로 끌어 뽑기</span></button>';
+          var bpx = IM_AW.tipX, bpy = IM_AW.tipY + IM_AW.s * 150;
+          h += '<div class="im-chip" style="left:52%;top:38%;transform:none;">🩹 일반 주사바늘(IM) 교체 ✓</div>';
+          h += '<button type="button" class="im-tgt im-tgt-check" data-act="im-bubble-tap" style="left:' + (bpx / FW * 100).toFixed(2) + '%;top:' + (bpy / FH * 100).toFixed(2) + '%;" aria-label="주사기 벽을 톡톡 두드려 기포 제거"><span class="im-tgt-ring"></span><span class="im-tgt-lb"><b>기포 제거</b><em>톡톡 두드리기 (' + p2.bubbles + '회)</em></span></button>';
+        } else if (p2.sub === 'draw') {
+          if (p2.lockT <= 0) {
+            var kp = imWorkKnobPoint(p2.ml);
+            h += '<div class="im-chip" style="left:47%;top:58%;transform:none;">🛡 필터 니들 — 유리 파편 여과 중</div>';
+            h += '<button type="button" class="im-knob" id="im-knob" style="left:' + (kp.x / FW * 100).toFixed(2) + '%;top:' + (kp.y / FH * 100).toFixed(2) + '%;" aria-label="피스톤 손잡이를 아래로 당겨 2.0 mL 흡입"><span class="lbl">피스톤 ↓ 아래로 당겨 2.0 mL 흡입</span></button>';
+          }
+        } else if (p2.sub === 'replace') {
+          h += '<div class="im-chip" style="left:1.4%;top:30%;transform:none;">2.0 mL 흡입 ✓ — 바늘 교체</div>';
+          if (p2.lockT <= 0) {
+            var swY = IM_AW.tipY + IM_AW.s * (300 - 225);
+            h += '<button type="button" class="im-tgt im-tgt-swap" data-act="im-amp-replace" style="left:' + (IM_AW.tipX / FW * 100).toFixed(2) + '%;top:' + (swY / FH * 100).toFixed(2) + '%;" aria-label="일반 주사바늘로 교체"><span class="im-tgt-ring"></span><span class="im-tgt-lb"><b>일반 주사바늘(IM)로 교체</b><em>필터 니들 → 주사용 바늘</em></span></button>';
+          }
         }
       }
     } else if (id === 'verify') {
@@ -814,14 +883,14 @@
     M.refs.ov.innerHTML = h;
   }
   var TOOLS = {
-    prepare: [{ key: 'swab', name: '알코올 솜', sub: '앰플 목 소독', kind: 'swab' }],
+    prepare: [{ key: 'swab', name: '알코올 솜', sub: '앰플 목 소독', kind: 'swab' }, { key: 'gauze', name: '거즈', sub: '앰플 목 감싸 꺾기', kind: 'gauze' }],
     dis: [{ key: 'swab', name: '소독솜', sub: '누른 채 원형 소독', kind: 'swab' }],
     withdraw: [{ key: 'gauze', name: '거즈', sub: '지혈 압박용', kind: 'gauze' }, { key: 'swab', name: '알코올 솜', sub: '지혈용', kind: 'swab' }],
     record: [{ key: 'needle', name: '주사기·바늘', sub: '손상성 · 뚜껑 재씌우지 않기', kind: 'needle' }, { key: 'swab', name: '소독솜·거즈', sub: '의료폐기물', kind: 'swab' }, { key: 'gloves', name: '장갑', sub: '의료폐기물', kind: 'gloves' }]
   };
   function toolDone(key) {
     var id = STEPS[curStepIdx()].id;
-    if (id === 'prepare') return key === 'swab' && S.prep2.swabbed;
+    if (id === 'prepare') return key === 'swab' ? !!S.prep2.swabbed : (key === 'gauze' ? !!S.prep2.snapped : false);
     if (id === 'withdraw') return key === 'gauze' ? !!(S.wd && S.wd.out && S.armed !== 'swab') : (key === 'swab' && !!(S.wd && S.wd.out && S.armed === 'swab'));
     if (id === 'record') return !!S.waste.sorted[key];
     return false;
@@ -888,18 +957,21 @@
   function updateLive() {
     if (!M || !S || !M.refs.svg) return;
     var i = curStepIdx(), id = STEPS[i].id;
-    /* 2/11 약물 흡입 */
+    /* 2/11 약물 흡입 — 거꾸로 든 앰플 + 뒤집힌 주사기 */
     if (id === 'prepare') {
       var p2 = S.prep2;
       var sg0 = $('im-syrg');
-      if (sg0 && (p2.sub === 'draw' || p2.sub === 'bubble')) {
-        var key0 = 'd|' + p2.ml.toFixed(3) + '|' + p2.bubbles;
+      if (sg0 && (p2.sub === 'filter' || p2.sub === 'insert' || p2.sub === 'draw' || p2.sub === 'replace' || p2.sub === 'bubble')) {
+        var tx = p2.inserted ? IM_AW.tipX : p2.tipX, ty = p2.inserted ? IM_AW.tipY : p2.tipY;
+        var key0 = 'd|' + p2.ml.toFixed(3) + '|' + p2.bubbles + '|' + tx.toFixed(1) + '|' + ty.toFixed(1);
         if (sg0.getAttribute('data-key') !== key0) {
           sg0.setAttribute('data-key', key0);
-          sg0.setAttribute('transform', 'translate(' + DRAW.tipX + ' ' + DRAW.tipY + ') scale(' + DRAW.s + ') translate(0 -300)');
+          sg0.setAttribute('transform', 'translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') rotate(180) scale(' + IM_AW.s + ') translate(0 -300)');
           sg0.innerHTML = syringeInner(p2.ml, { bubbles: p2.bubbles });
         }
       }
+      var ig = $('im-insguide');
+      if (ig) { ig.style.left = (p2.tipX / FW * 100).toFixed(2) + '%'; ig.style.top = ((p2.tipY + IM_AW.s * 150) / FH * 100).toFixed(2) + '%'; }
       var mEl = $('im-ml'); if (mEl) mEl.textContent = p2.ml.toFixed(1);
       var mn = $('im-ml-needle'); if (mn) mn.style.left = clamp(p2.ml / 5 * 100, 0, 100) + '%';
       var dn = $('im-draw-note');
@@ -908,11 +980,12 @@
           if (p2.ml > 2.1) dn.innerHTML = '너무 많이 뽑았어요 — 피스톤을 다시 밀어 <b>2.0 mL</b>로 맞추세요';
           else if (p2.ml >= 1.9) dn.innerHTML = '2.0 mL 범위예요 — 잠시 그대로 유지하세요';
           else dn.innerHTML = '처방 4mg/2mL → <b>정확히 2.0 mL</b>를 뽑으세요';
-        } else if (p2.sub === 'bubble') dn.innerHTML = '기포 <b>' + p2.bubbles + '개</b> — 주사기 벽을 톡톡 두드려 제거하세요';
+        } else if (p2.sub === 'replace') dn.innerHTML = '2.0 mL 흡입 완료 ✓ — 필터 니들을 일반 주사바늘(IM)로 교체하세요';
+        else if (p2.sub === 'bubble') dn.innerHTML = '기포 <b>' + p2.bubbles + '개</b> — 주사기 벽을 톡톡 두드려 제거하세요';
         else dn.innerHTML = '2.0 mL 흡입 · 기포 제거 완료 ✓';
       }
       var kn = $('im-knob');
-      if (kn) { var kp = knobStagePoint(p2.ml, DRAW); kn.style.left = (kp.x / FW * 100).toFixed(2) + '%'; kn.style.top = (kp.y / FH * 100).toFixed(2) + '%'; }
+      if (kn) { var kp = imWorkKnobPoint(p2.ml); kn.style.left = (kp.x / FW * 100).toFixed(2) + '%'; kn.style.top = (kp.y / FH * 100).toFixed(2) + '%'; }
     }
     /* 5/11 피부 소독 */
     if (id === 'dis') {
@@ -1073,9 +1146,15 @@
   }
   function finishDraw() {
     var p = S.prep2; if (p.sub !== 'draw') return;
-    p.ml = 2.0; p.holdT = 0; p.sub = 'bubble'; p.bubbles = 3; p.lockT = SUB_LOCK; S.drag = null;
-    toast('2.0 mL 정확히 흡입 ✓ — 기포를 제거하세요', 'ok');
+    p.ml = 2.0; p.holdT = 0; p.sub = 'replace'; p.bubbles = 3; p.lockT = SUB_LOCK; S.drag = null;
+    toast('2.0 mL 정확히 흡입 ✓ — 필터 니들을 일반 주사바늘(IM)로 교체하세요', 'ok');
     updateLive(); paintOverlay(); paintTray(); paintInst();
+  }
+  function doImAmpInsert() {
+    var p2 = S && S.prep2; if (!p2 || p2.sub !== 'insert') return;
+    p2.tipX = IM_AW.tipX; p2.tipY = IM_AW.tipY; p2.inserted = true; p2.sub = 'draw'; p2.ml = 0; p2.holdT = 0; S.drag = null; S.armed = null;
+    toast('주사기 바늘을 앰플 입구에 꽂음 ✓ — 피스톤을 아래로 당겨 2.0 mL를 흡입하세요', 'ok');
+    paintScene(); paintOverlay(); paintTray(); paintInst(); updateLive();
   }
   function tickSkinfix(dt) {
     if (!S.drag || S.drag.mode !== 'finger' || S.punc.fixed) return;
@@ -1463,9 +1542,15 @@
       return;
     }
     var i = curStepIdx(), id = STEPS[i].id;
+    /* 2/11 앰플 입구로 주사기 끌어 꽂기 */
+    if (id === 'prepare' && S.prep2.sub === 'insert' && t.closest && t.closest('.im-insguide')) {
+      S.drag = { mode: 'ins', x0: e.clientX, y0: e.clientY, tx0: S.prep2.tipX, ty0: S.prep2.tipY };
+      try { e.preventDefault(); } catch (erIns) {}
+      return;
+    }
     /* 주사기 피스톤 손잡이 직접 드래그 */
     if (t.closest && t.closest('.im-knob')) {
-      if (id === 'prepare' && S.prep2.sub === 'draw' && S.prep2.lockT <= 0) S.drag = { mode: 'draw', y0: e.clientY, m0: S.prep2.ml };
+      if (id === 'prepare' && S.prep2.sub === 'draw' && S.prep2.inserted && S.prep2.lockT <= 0) S.drag = { mode: 'draw', x0: e.clientX, y0: e.clientY, m0: S.prep2.ml };
       else if (id === 'aspirate' && S.asp && !S.asp.done) S.drag = { mode: 'asp', y0: e.clientY, p0: S.asp.pull };
       else if (id === 'inject' && S.inj && !S.inj.done) { S.inj.sT = performance.now(); S.inj.sM = S.inj.ml; S.drag = { mode: 'inj', y0: e.clientY, m0: S.inj.ml, samT: performance.now(), samM: S.inj.ml }; }
       try { e.preventDefault(); } catch (er2) {}
@@ -1542,19 +1627,28 @@
       if (d.moved) ghostShow(d.kind, e.clientX, e.clientY);
       return;
     }
+    if (d.mode === 'ins') {
+      var fI = frameBox(); if (!fI) return;
+      var ksI = FH / fI.h;
+      var nx = clamp(d.tx0 + (e.clientX - d.x0) * ksI, 40, 940);
+      var ny = clamp(d.ty0 + (e.clientY - d.y0) * ksI, 60, 560);
+      if (Math.abs(nx - S.prep2.tipX) > 0.2 || Math.abs(ny - S.prep2.tipY) > 0.2) { S.prep2.tipX = nx; S.prep2.tipY = ny; updateLive(); }
+      return;
+    }
     if (d.mode === 'draw' || d.mode === 'asp' || d.mode === 'inj') {
       var f0 = frameBox(); if (!f0) return;
       var ksc = FH / f0.h;
       var dy = e.clientY - d.y0;
       if (d.mode === 'draw') {
-        var dv = -dy * ksc;
-        var mlN = clamp(d.m0 + dv / (SPR.pxPerMl * DRAW.s * 2.0), 0, SPR.maxMl);
+        /* 뒤집힌 주사기(바늘 위) — 피스톤을 아래로 당기면 흡입 */
+        var dv = dy * ksc;
+        var mlN = clamp(d.m0 + dv / IM_DRAW_SENS, 0, SPR.maxMl);
         if (Math.abs(mlN - S.prep2.ml) > 0.0005) { S.prep2.ml = Math.round(mlN * 1000) / 1000; updateLive(); }
         return;
       }
       if (d.mode === 'asp') {
         var dv2 = -dy * ksc;
-        var pN = clamp(d.p0 + dv2 / (SPR.pxPerMl * PUNC.s * 3.0), 0, 0.9);
+        var pN = clamp(d.p0 + dv2 / IM_ASP_SENS, 0, 0.9);
         if (Math.abs(pN - S.asp.pull) > 0.0005) { S.asp.pull = Math.round(pN * 1000) / 1000; updateLive(); }
         if (S.asp.pull >= ASP_DONE && !S.asp.done) {
           S.asp.pull = ASP_DONE; S.asp.done = true; S.drag = null;
@@ -1566,7 +1660,7 @@
       }
       if (d.mode === 'inj') {
         var dv3 = dy * ksc;   /* 아래로 밀면 전진 */
-        var mlI = clamp(d.m0 - dv3 / (SPR.pxPerMl * PUNC.s * 3.0), 0, 2.0);
+        var mlI = clamp(d.m0 - dv3 / IM_INJ_SENS, 0, 2.0);
         var nowT = performance.now();
         /* 속도(과거 샘플 대비) — 80ms 이상 간격일 때만 계산 */
         if (nowT - d.samT >= 120) {
@@ -1645,6 +1739,14 @@
       if (d.moved) {
         M._supUntil = performance.now() + 240;
         if (uv && inFrame(uv, 0.03)) dropAt(uv, d.key);
+      }
+      return;
+    }
+    if (d.mode === 'ins') {
+      if (Math.hypot(S.prep2.tipX - IM_AW.tipX, S.prep2.tipY - IM_AW.tipY) < 46) doImAmpInsert();
+      else {
+        S.prep2.tipX = IM_REST.x; S.prep2.tipY = IM_REST.y; updateLive();
+        toast('앰플 입구(점선 원)까지 주사기를 끌어 꽂으세요', 'info');
       }
       return;
     }
@@ -1745,9 +1847,35 @@
     if (act === 'im-amp-swatch') {
       if (id !== 'prepare' || S.prep2.sub !== 'swab' || S.prep2.lockT > 0) return;
       if (S.armed !== 'swab') { toast('먼저 오른쪽에서 알코올 솜을 선택하세요', 'info'); nudgeTray('swab'); return; }
-      S.prep2.swabbed = true; S.prep2.sub = 'draw'; S.prep2.lockT = SUB_LOCK; S.prep2.ml = 0; S.prep2.holdT = 0; S.armed = null;
-      toast('앰플 목 소독 완료 ✓ — 이제 주사기로 2.0 mL를 뽑으세요', 'ok');
+      S.prep2.swabbed = true; S.prep2.sub = 'snap'; S.prep2.lockT = 0; S.armed = null;
+      toast('앰플 목 소독 완료 ✓ — 거즈를 선택해 목을 감싸고 꺾어(스냅) 개봉하세요', 'ok');
       paintScene(); paintOverlay(); paintTray(); paintInst();
+      return;
+    }
+    if (act === 'im-amp-snap') {
+      if (id !== 'prepare' || S.prep2.sub !== 'snap' || S.prep2.lockT > 0) return;
+      if (S.armed !== 'gauze') { toast('먼저 오른쪽에서 거즈를 선택하세요', 'info'); nudgeTray('gauze'); return; }
+      S.prep2.snapped = true; S.prep2.sub = 'filter'; S.armed = null;
+      toast('앰플 목 꺾기(스냅) 완료 ✓ — 유리 파편이 생길 수 있어 필터 니들을 장착하세요', 'ok');
+      paintScene(); paintOverlay(); paintTray(); paintInst(); updateLive();
+      return;
+    }
+    if (act === 'im-amp-filter') {
+      if (id !== 'prepare' || S.prep2.sub !== 'filter' || S.prep2.lockT > 0) return;
+      S.prep2.filter = true; S.prep2.sub = 'insert'; S.prep2.tipX = IM_REST.x; S.prep2.tipY = IM_REST.y; S.prep2.inserted = false; S.prep2.ml = 0;
+      toast('필터 니들 장착 ✓ — 주사기를 끌어 앰플 입구에 꽂으세요', 'ok');
+      paintScene(); paintOverlay(); paintTray(); paintInst(); updateLive();
+      return;
+    }
+    if (act === 'im-amp-ins-tap') {
+      if (id !== 'prepare' || S.prep2.sub !== 'insert') return;
+      doImAmpInsert(); return;
+    }
+    if (act === 'im-amp-replace') {
+      if (id !== 'prepare' || S.prep2.sub !== 'replace' || S.prep2.lockT > 0) return;
+      S.prep2.needleSwapped = true; S.prep2.sub = 'bubble'; S.prep2.bubbles = 3; S.armed = null;
+      toast('일반 주사바늘(IM) 교체 ✓ — 주사기 벽을 톡톡 두드려 기포를 제거하세요', 'ok');
+      paintScene(); paintOverlay(); paintTray(); paintInst(); updateLive();
       return;
     }
     if (act === 'im-bubble-tap') {
@@ -1755,7 +1883,7 @@
       S.prep2.bubbles = Math.max(0, S.prep2.bubbles - 1);
       updateLive();
       if (S.prep2.bubbles > 0) toast('톡! 기포 ' + S.prep2.bubbles + '개 남음', 'info');
-      if (S.prep2.bubbles === 0) { completeStep('약물 흡입·기포 제거 완료'); paintOverlay(); }
+      if (S.prep2.bubbles === 0) { completeStep('약물 흡입·필터 니들 교체·기포 제거 완료'); paintOverlay(); }
       else paintOverlay();
       return;
     }
@@ -1889,10 +2017,16 @@
     if (id === 'prepare') {
       if (key === 'swab') {
         if (S.prep2.sub === 'swab' && S.prep2.lockT <= 0 && Math.hypot(uv.u * FW - 322, uv.v * FH - 228) < 80) {
-          S.prep2.swabbed = true; S.prep2.sub = 'draw'; S.prep2.lockT = SUB_LOCK; S.prep2.ml = 0; S.prep2.holdT = 0; S.armed = null;
-          toast('앰플 목 소독 완료 ✓ — 이제 주사기로 2.0 mL를 뽑으세요', 'ok');
+          S.prep2.swabbed = true; S.prep2.sub = 'snap'; S.prep2.lockT = 0; S.armed = null;
+          toast('앰플 목 소독 완료 ✓ — 거즈를 선택해 목을 감싸고 꺾어(스냅) 개봉하세요', 'ok');
           paintScene(); paintOverlay(); paintTray(); paintInst();
         } else if (S.prep2.sub === 'swab') toast('앰플 목(점선 원) 위로 알코올 솜을 가져다 놓으세요', 'info');
+      } else if (key === 'gauze') {
+        if (S.prep2.sub === 'snap' && S.prep2.lockT <= 0 && Math.hypot(uv.u * FW - 322, uv.v * FH - 228) < 80) {
+          S.prep2.snapped = true; S.prep2.sub = 'filter'; S.armed = null;
+          toast('앰플 목 꺾기(스냅) 완료 ✓ — 유리 파편이 생길 수 있어 필터 니들을 장착하세요', 'ok');
+          paintScene(); paintOverlay(); paintTray(); paintInst(); updateLive();
+        } else if (S.prep2.sub === 'snap') toast('앰플 목(점선 원) 위로 거즈를 가져다 놓으세요', 'info');
       }
       return;
     }
@@ -1948,7 +2082,7 @@
       hyg2: { done: S.hyg2.done },
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
       verify: { matched: Object.assign({}, S.verify.matched), explained: S.verify.explained },
-      prep2: { sub: S.prep2.sub, checked: !!S.prep2.checked, swabbed: !!S.prep2.swabbed, ml: S.prep2.ml, bubbles: S.prep2.bubbles, lockT: S.prep2.lockT || 0, holdT: S.prep2.holdT || 0 },
+      prep2: { sub: S.prep2.sub, checked: !!S.prep2.checked, swabbed: !!S.prep2.swabbed, snapped: !!S.prep2.snapped, filter: !!S.prep2.filter, needleSwapped: !!S.prep2.needleSwapped, inserted: !!S.prep2.inserted, tipX: Math.round(S.prep2.tipX * 10) / 10, tipY: Math.round(S.prep2.tipY * 10) / 10, ml: S.prep2.ml, bubbles: S.prep2.bubbles, lockT: S.prep2.lockT || 0, holdT: S.prep2.holdT || 0 },
       site: { sub: S.site.sub, found: S.site.found.slice(), pick: S.site.pick },
       dis: { cov: S.dis.cov, phase: S.dis.phase, done: S.dis.done, dryT: S.dis.dryT },
       punc: { angle: S.punc.angle, depth: S.punc.depth, sub: S.punc.sub, fixed: S.punc.fixed, done: S.punc.done },
@@ -1968,7 +2102,7 @@
     i = clamp(Number(i) || 0, 0, 10);
     S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null;
     /* 단계 상태 전면 초기화(jump(0) 뒤 정상 완주해도 이전 단계 상태가 남지 않도록) */
-    S.prep2 = { sub: 'check', checked: false, swabbed: false, ml: 0, bubbles: 0, lockT: 0, holdT: 0 };
+    S.prep2 = { sub: 'check', checked: false, swabbed: false, snapped: false, filter: false, needleSwapped: false, inserted: false, tipX: IM_REST.x, tipY: IM_REST.y, ml: 0, bubbles: 0, lockT: 0, holdT: 0 };
     S.hyg = { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] };
     S.hyg2 = { done: false, open: false, step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, phase: 'idle' };
     S.verify = { matched: { name: false, reg: false, birth: false }, explained: false };
@@ -1987,7 +2121,7 @@
       S.items.forEach(function (it) { if (it.ok && S.prep.sel.length < 10) { S.prep.sel.push(it.i); S.prep.selMap[it.i] = true; } });
     }
     S.phase = 'run';
-    S.prep2 = { sub: 'check', checked: i >= 2, swabbed: i >= 2, ml: i >= 2 ? 2.0 : 0, bubbles: 0, lockT: 0, holdT: 0 };
+    S.prep2 = { sub: 'check', checked: i >= 2, swabbed: i >= 2, snapped: i >= 2, filter: false, needleSwapped: i >= 2, inserted: i >= 2, tipX: IM_AW.tipX, tipY: IM_AW.tipY, ml: i >= 2 ? 2.0 : 0, bubbles: 0, lockT: 0, holdT: 0 };
     S.hyg.count = i >= 3 ? Math.max(1, S.hyg.count || 0) : 0; S.hyg.open = false; S.hyg.phase = 'idle';
     S.verify.matched = { name: i >= 3, reg: i >= 3, birth: i >= 3 }; S.verify.explained = i >= 3;
     S.site = { sub: i >= 4 ? 'pick' : 'landmark', found: i >= 4 ? LMS.map(function (l) { return l.k; }) : [], pick: i >= 5 ? 'ventrogluteal' : null };
