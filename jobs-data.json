@@ -4,9 +4,9 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-24T03:40:13+09:00",
- "fetchedAt": "2026-12-24T03:40:13+09:00",
- "hash": "eb8261ea4e78c05e",
+ "updatedAt": "2026-12-24T05:31:14+09:00",
+ "fetchedAt": "2026-12-24T05:31:14+09:00",
+ "hash": "f2568f3767c33cb1",
  "total": 17,
  "counts": {
   "rn": 16,
@@ -202,8 +202,8 @@
     "업무보조(간호조무사)"
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308108",
-   "applyUrl": "https://www.knuch.kr:442/content/04info/11_01.asp?proc_type=view&b_num=5108&rtn_url=%2Fcontent%2F04info%2F11%5F01%2Easp",
-   "applySource": "institution"
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308108",
+   "applySource": "alio"
   },
   {
    "id": "alio-308128",
