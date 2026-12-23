@@ -1,8 +1,28 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.11.1)
+# Rnloom — Nursing Skills & OSCE Studio (v2.12.0)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.11.1** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.12.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-23 💎 v2.12.0 — 07번 수혈요법 「2D 벡터 황금 엔진」(NS_BTSIM) 제작·검수·배포
+- **독립 황금 모듈**: `bt-sim-proto.js` / `bt-sim-proto.css` 신설. 모든 선택자를 `.bt-root`·`html[data-btsim]` 하위로 스코프 격리(keyframe `bt*`만 사용, 전역 충돌 0), `html[data-theme="dark"] .bt-root` 다크 보정, `@media (max-height:480px)` GSA 보정. `app.js`에서 `__simIdNow === 7`(연습 `#/s/7/sim` + OSCE 7번 케이스)일 때만 `NS_BTSIM.mount` — `render()`·`exitOsce()`·`goScenario()`에서 `unmount(false)`·`__BT2_SESSION=null`·`data-btsim` 제거, `NS_DEBUG.labJump/labInfo` 최우선 연결(`handles()`는 skillId 7일 때만 true). `SIM_MAINT.on = true` 유지.
+- **전용 일러스트(`assets/bt/`, 5종)**: `blood_bag.webp`(농축적혈구 PRBC 혈액백 + ABO/Rh·바코드 라벨) · `y_set.webp`(수혈용 Y자 세트 + 필터 챔버 + 클램프) · `blood_verify.webp`(혈액백↔수혈처방전↔환자 팔찌 대조 씬) · `bt_infuse.webp`(생리식염수+PRBC 병렬 걸린 폴대 & 팔 정맥라인 연결 완성 씬) · `bt_react.webp`(수혈 시작 15분 관찰·부작용 확인 병상 완성 씬). 카트·손위생·폐기물함·소독솜 등은 `assets/iv/`·`assets/vs/` 재사용. 전부 `read_file`로 직접 눈 검수.
+- **11단계 풀 임상 시퀀스(객관식 0건·직접 실습·드래그, 평가항목 7번 데이터 일치)**:
+  ①물품 준비(카트 — 필수 14개: 혈액제제 백(PRBC)·수혈세트(필터)·0.9% NS 500mL·3-way stopcock·수혈 동의서·수혈 라벨·혈압계·체온계·청진기·소독솜·손소독제·청결장갑·간호기록지·쟁반 / 함정 7개: **5% 포도당액(5% DW)·하트만 용액·일반 수액세트**·투약카드·도뇨세트·채혈침·신생아 모자·담요 — 불필요 −2, 5% DW는 용혈·하트만은 칼슘 응고 경고)
+  ②**수혈 전 혈액·동의서 확인(의료인 2인 대조)** — 수혈 처방·동의서 확인 + 대상자 이름·등록번호 / ABO·Rh 혈액형 / 교차적합시험 / 혈액고유번호·유효기간 / Irradiation 유무 / 육안 점검(공기방울·혼탁·변색) 6항목 + 2인 서명. OSCE 불일치 케이스(`transfusion-postop` 이름 / `transfusion-gi-bleed` 등록번호)는 라벨 불일치를 확인해 **수혈 보류·2인 재확인** 분기를 수행(불일치 무시한 2인 서명 −2)
+  ③**손위생(파란 원 6단계)** + 대상자 확인(개방형 질문 “성함이 어떻게 되세요?” — 폐쇄형 −2, 입원팔찌↔혈액백↔EMR 3중 대조·대상자가 말한 혈액형 확인) + 과거 수혈·부작용 경험 확인 + 설명
+  ④**기저 활력징후(BT·PR·RR·BP)** 4항목 측정·기록(수혈 직전 기준값 — [측정 없이 진행] 시 −2 차단)
+  ⑤**0.9% NS 라인 연결·프라이밍** — 수액 선택(5% DW·하트만 −2 차단) → 3-way 보호덮개 열고 소독솜 소독 → 수혈세트 클램프 완전히 잠금 → Y자 세트 스파이크를 NS 백에 연결 → **필터 챔버 2/3~3/4(66~80%) 누르고 있어 채우기**(미달 리셋·과충전 −2) → 클램프 열고 공기 빼기(프라이밍)
+  ⑥**혈액백 연결·정맥 라인 개통** — 18G 굵은 카테터 확인(24G −2) → 혈액백을 Y자 스파이크로 **드래그** → Y자 클램프 조작(NS 잠금·혈액 개방·3-way 혈액; 잘못하면 −2씩 차단)
+  ⑦**수혈 시작·초기 속도 조절** — 수혈 시작 시각 기록 → 속도 슬라이더/버튼(−5·−1·+1·+5)으로 **첫 15분 15~20 gtt/min** 저속 조절(초기값=처방 유지 속도, 급속·과저속 −2 차단) → 수혈 시작
+  ⑧**초기 15분 관찰·활력징후 재측정** — 3초 압축 관찰(이상 반응 케이스는 대상자 호소 카드 표시) → 15분 후 BT·PR·RR·BP 재측정(반응 케이스는 BT·PR 상승)
+  ⑨**수혈 부작용 판단·증속/중단** — 관찰 증상 칩 선택(오판 −2) → 반응 케이스: **즉시 수혈 중단·0.9% NS 유지** → **의사에게 보고 3초 누르기**(증속 시 −2) / 정상 케이스: **처방 유지 속도로 증속**(처방 속도 ±2 gtt/min; 그대로 저속 −2)
+  ⑩**수혈 종료·정리** — 0.9% NS 라인 플러싱 → 수혈 후 활력징후 측정 → 폐기물 분리배출(혈액백·수혈세트·소독솜 → 의료폐기물(혈액오염), 포장재 → 일반 폐기물함, 오분리 −2) → 마무리 손위생
+  ⑪**간호기록지 작성** — 주호소(c.c)·혈액제제·혈액형·Irradiation·혈액고유번호·시작/종료 시각·속도·**전/중/후 V/S**·반응(`~을 호소함`)·9체크·`scrollTop` 보존 → 성적표(다시 연습하기·확인·나가기)
+- **공용 효과음(NS_SFX) 연동**: 상단 기록지 버튼 왼쪽에 `NS_SFX.buttonHTML()`(`sfxBtn()`), `fx()` 래퍼로 `pick`·`tap`·`drop`(혈액백 연결)·`snap`(스파이크)·`swab`·`drip`(프라이밍)·`beep_temp`·`pulse_tick`·`korotkoff`·`click_sharp`(클램프)·`waste`·`deduct`·`countdown`·`ok`·`hyg_pump`/`hyg_scrub`·`fanfare`·`warn` 연동. `ns-sfx.js`에 `.bt-root .ns-sfx-btn` 색상 규칙 추가(다크 대비 12.8:1).
+- **OSCE 7번 랜덤 케이스(10종)**: 환자·바이탈을 `NS_APP_SIM.boot(7).vitals`와 100% 일치. 반응 매핑 `transfusion-anemia`(오한·호흡곤란·두드러기) · `pph`/`peds-anemia`(오한·발열) · `chemo`(요통·오심) · `ckd`(두드러기) · `er-rapid`(오한), 불일치 매핑 `postop`(이름)/`gi-bleed`(등록번호), 정상 `preop-anemia`/`allergy-history`.
+- **검증**: `tests/rnloom_v2120_bt.py` — 정적(CSS 스코프·keyframe `bt*`·버전 `2.12.0` 통일·sw·app 연결·SIM_MAINT·README·개인정보 0) + 데스크톱 1024×768 클린 100점 완주 + 부정 10종+(5% DW·하트만·일반 수액세트·2인 대조 누락·폐쇄형 질문·기저 V/S 누락·챔버 미달/과충전·24G·클램프/3-way·급속·과저속·오판·저속 유지·부작용 증속·폐기물 오분리) + OSCE 5케이스 + 강제 불일치 2종·반응 1종·정상 1종 분기 + NS_SFX 스파이 + 844×390 GSA 다크 터치 클린 100점(다크 대비 12.8:1/14.9:1/11.2:1/10.0:1·트레이 44×44·플로터 12px·토스트 무대 안쪽·기록지 scrollTop) + 나가기(홈·뒤로가기·성적표·OSCE 7번 2초 잔여 0) + 라우팅 회귀(1~6·8·11·20번). 라이브 스모크 `tests/rnloom_v2120_bt_live.py` + 3호스트 sha256 일치. 스크린샷 `browser/rnloom-v2120/`.
+- **버전·캐시**: `2.12.0` 통일 — `index.html` `?v=2.12.0`·meta, `bt-sim-proto.js/.css` 신규, `sw.js` `SW_VERSION='rnloom-pwa-v2.12.0-2026-12-23-bt-golden'`(+ `./bt-sim-proto.js`, `./bt-sim-proto.css` 앱 셸), `ns-sfx.js`, `pwa.js`, `manifest.webmanifest`, `site-footer.js`, `brand-links.js`, `app.js`, `iv/im/sc/id/po/vs-sim-proto.js`, `sim-pixi.js`, `sim-v240/250/252-data.js`, `functions/api/jobs.js`. `scripts/jobs_collector.py`·`.github/workflows/jobs-cron.yml`·`jobs-data.json`·`audio-manifest.json` 원격 최신본 보존.
 
 ## 2026-12-23 🔊 v2.11.1 — 전 술기 공용 효과음 모듈(NS_SFX) 신설 · 01~06 황금 모듈 전체 적용
 - **공용 모듈 `ns-sfx.js` 신설(Web Audio API 즉시 합성)**: 외부 MP3/오디오 파일 0 · 용량 초경량 · 저지연 · 오프라인/PWA 100% 동작. `index.html`에서 **모든 `*-sim-proto.js`보다 먼저** `<script src="ns-sfx.js?v=2.11.1">` 로드, `sw.js` `SW_VERSION='rnloom-pwa-v2.11.1-2026-12-23-sfx'` + 앱 셸 `./ns-sfx.js`.

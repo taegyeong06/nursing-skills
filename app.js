@@ -984,7 +984,7 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.11.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.12.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
@@ -1109,6 +1109,7 @@
     if (window.NS_IDSIM && window.NS_IDSIM.active && window.NS_IDSIM.active()) { try { window.NS_IDSIM.unmount(__ivKeep); } catch (eIdU) {} }
     if (window.NS_POSIM && window.NS_POSIM.active && window.NS_POSIM.active()) { try { window.NS_POSIM.unmount(__ivKeep); } catch (ePoU) {} }
     if (window.NS_VSSIM && window.NS_VSSIM.active && window.NS_VSSIM.active()) { try { window.NS_VSSIM.unmount(__ivKeep); } catch (eVsU) {} }
+    if (window.NS_BTSIM && window.NS_BTSIM.active && window.NS_BTSIM.active()) { try { window.NS_BTSIM.unmount(__ivKeep); } catch (eBtU) {} }
     if (showTut) app.innerHTML = tutorialHTML();
     else if (r.view === 'grades') app.innerHTML = gradesViewHTML();
     else if (r.view === 'home') app.innerHTML = homeHTML();
@@ -1173,15 +1174,17 @@
        v2.9.0 — 04번 피하주사(간이 혈당측정 포함)는 독립 황금 모듈(NS_SCSIM)이 전담 (연습 #/s/4/sim + OSCE 4번 케이스)
        v2.9.0 — 05번 피내주사(AST 피부반응검사)는 독립 황금 모듈(NS_IDSIM)이 전담 (연습 #/s/5/sim + OSCE 5번 케이스)
        v2.10.1 — 02번 경구투약은 독립 황금 모듈(NS_POSIM)이 전담 (연습 #/s/2/sim + OSCE 2번 케이스)
-       v2.11.1 — 06번 정맥 수액(NS_IVSIM)은 __simIdNow === 6 명시 조건일 때만 마운트(나머지 술기는 NS_SIM2D로) */
+       v2.12.0 — 06번 정맥 수액(NS_IVSIM)은 __simIdNow === 6 명시 조건일 때만 마운트(나머지 술기는 NS_SIM2D로) */
     var __s3dHost = document.getElementById('sim2d-host');
     var __simIdNow = 0;
     try { __simIdNow = (window.NS_APP_SIM && window.NS_APP_SIM.skillId) ? Number(window.NS_APP_SIM.skillId() || 0) : 0; } catch (eSimId) {}
     /* v2.6.4 — 안전장치: 앱 이탈 확인 모달(ui.exitConfirm)이 열려 있는 동안에는 시뮬레이터를 다시 mount하지 않는다.
        (확인 모달 render에서 06번이 재시작·재마운트되어 모달이 #v2-root 뒤에 가려지는 일 방지) */
-    /* v2.11.1 — 01번 활력징후 측정은 독립 황금 모듈(NS_VSSIM)이 전담 (연습 #/s/1/sim + OSCE 1번 케이스) */
+    /* v2.12.0 — 01번 활력징후 측정은 독립 황금 모듈(NS_VSSIM)이 전담 (연습 #/s/1/sim + OSCE 1번 케이스) */
     if (__s3dHost && !ui.exitConfirm && __simIdNow === 1 && window.NS_VSSIM && window.NS_APP_SIM) {
       try { window.NS_VSSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eVs) { if (window.console) console.error('[vssim]', eVs); }
+    } else if (__s3dHost && !ui.exitConfirm && __simIdNow === 7 && window.NS_BTSIM && window.NS_BTSIM.handles && window.NS_BTSIM.handles() && window.NS_APP_SIM) {
+      try { window.NS_BTSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eBt) { if (window.console) console.error('[btsim]', eBt); }
     } else if (__s3dHost && !ui.exitConfirm && __simIdNow === 3 && window.NS_IMSIM && window.NS_APP_SIM) {
       try { window.NS_IMSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eIm) { if (window.console) console.error('[imsim]', eIm); }
     } else if (__s3dHost && !ui.exitConfirm && __simIdNow === 4 && window.NS_SCSIM && window.NS_APP_SIM) {
@@ -4212,7 +4215,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.11.1 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.12.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -9529,6 +9532,7 @@
       if (window.NS_IDSIM && window.NS_IDSIM.active && window.NS_IDSIM.active()) { try { window.NS_IDSIM.unmount(false); } catch (eIU5) {} }
       if (window.NS_POSIM && window.NS_POSIM.active && window.NS_POSIM.active()) { try { window.NS_POSIM.unmount(false); } catch (ePU5) {} }
       if (window.NS_VSSIM && window.NS_VSSIM.active && window.NS_VSSIM.active()) { try { window.NS_VSSIM.unmount(false); } catch (eVS5) {} }
+      if (window.NS_BTSIM && window.NS_BTSIM.active && window.NS_BTSIM.active()) { try { window.NS_BTSIM.unmount(false); } catch (eBT5) {} }
       rerender();
       window.scrollTo(0, 0);
     },
@@ -9551,9 +9555,10 @@
       if (window.NS_IDSIM && window.NS_IDSIM.active && window.NS_IDSIM.active()) { try { window.NS_IDSIM.unmount(false); } catch (eIdU) {} }
       if (window.NS_POSIM && window.NS_POSIM.active && window.NS_POSIM.active()) { try { window.NS_POSIM.unmount(false); } catch (ePoU) {} }
       if (window.NS_VSSIM && window.NS_VSSIM.active && window.NS_VSSIM.active()) { try { window.NS_VSSIM.unmount(false); } catch (eVsU2) {} }
+      if (window.NS_BTSIM && window.NS_BTSIM.active && window.NS_BTSIM.active()) { try { window.NS_BTSIM.unmount(false); } catch (eBtU2) {} }
       resetOngoingExam('osce');
-      window.__IV2_SESSION = null; window.__IM2_SESSION = null; window.__SC2_SESSION = null; window.__ID2_SESSION = null; window.__PO2_SESSION = null; window.__VS2_SESSION = null;
-      try { document.documentElement.removeAttribute('data-ivsim'); document.documentElement.removeAttribute('data-imsim'); document.documentElement.removeAttribute('data-scsim'); document.documentElement.removeAttribute('data-idsim'); document.documentElement.removeAttribute('data-posim'); document.documentElement.removeAttribute('data-vssim'); document.documentElement.removeAttribute('data-sim2d'); } catch (eA) {}
+      window.__IV2_SESSION = null; window.__IM2_SESSION = null; window.__SC2_SESSION = null; window.__ID2_SESSION = null; window.__PO2_SESSION = null; window.__VS2_SESSION = null; window.__BT2_SESSION = null;
+      try { document.documentElement.removeAttribute('data-ivsim'); document.documentElement.removeAttribute('data-imsim'); document.documentElement.removeAttribute('data-scsim'); document.documentElement.removeAttribute('data-idsim'); document.documentElement.removeAttribute('data-posim'); document.documentElement.removeAttribute('data-vssim'); document.documentElement.removeAttribute('data-btsim'); document.documentElement.removeAttribute('data-sim2d'); } catch (eA) {}
       var target = (typeof nextHash === 'string' && nextHash) ? nextHash : '#/osce';
       lastKey = '';
       if ((location.hash || '#/') !== target) {
@@ -9583,6 +9588,7 @@
     ttsInfo: function () { var a = tts.audioEl; return { supported: tts.supported, hasAudio: tts.hasAudio, mode: tts.mode, hasAudioEl: !!a, audioSrc: a ? (a.src || '') : '', idx: tts.idx, auto: tts.auto, speaking: tts.speaking, gap: tts.gap, skId: tts.skId, msg: tts.msg, plays: ((store.get('tts.stats', null) || {}).plays) || 0, audioCreates: tts.audioCreates, audioPaused: a ? !!a.paused : null, audioTime: a ? (+a.currentTime || 0) : null, audioDuration: a && isFinite(a.duration) && a.duration > 0 ? a.duration : null, audioEnded: a ? !!a.ended : null, audioReady: a ? (a.readyState || 0) : null }; },
     memoInfo: function (id) { return readMemos(id || (route().id || 0)); },
     labJump: function (i) {
+      if (window.NS_BTSIM && window.NS_BTSIM.active && window.NS_BTSIM.active()) { window.NS_BTSIM.jump(i); return; }
       if (window.NS_VSSIM && window.NS_VSSIM.active && window.NS_VSSIM.active()) { window.NS_VSSIM.jump(i); return; }
       if (window.NS_POSIM && window.NS_POSIM.active && window.NS_POSIM.active()) { window.NS_POSIM.jump(i); return; }
       if (window.NS_IDSIM && window.NS_IDSIM.active && window.NS_IDSIM.active()) { window.NS_IDSIM.jump(i); return; }
@@ -9596,6 +9602,7 @@
       render();
     },
     labInfo: function () {
+      if (window.NS_BTSIM && window.NS_BTSIM.active && window.NS_BTSIM.active()) return window.NS_BTSIM.debugInfo();
       if (window.NS_VSSIM && window.NS_VSSIM.active && window.NS_VSSIM.active()) return window.NS_VSSIM.debugInfo();
       if (window.NS_POSIM && window.NS_POSIM.active && window.NS_POSIM.active()) return window.NS_POSIM.debugInfo();
       if (window.NS_IDSIM && window.NS_IDSIM.active && window.NS_IDSIM.active()) return window.NS_IDSIM.debugInfo();
@@ -9807,7 +9814,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.11.1', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.12.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
     /* v2.6.3 — 인앱 웹뷰에서 해시 이동이 지연·무시될 때도 확실히 홈(#/)으로 복귀시키는 강제 보정 */
     goHome: function () { try { if ((location.hash || '#/') !== '#/') history.replaceState(null, '', '#/'); } catch (eGH) { try { location.hash = '#/'; } catch (eGH2) {} } try { render(); window.scrollTo(0, 0); } catch (eGR) {} } };
 
