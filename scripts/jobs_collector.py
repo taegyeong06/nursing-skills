@@ -92,12 +92,12 @@ def http_get(url, timeout=20, ua=BROWSER_UA, referer=None, retries=3):
     return _open_with_retry(req, timeout, retries=retries)
 
 
-def http_post(url, data, timeout=25, ua=BROWSER_UA, retries=3):
+def http_post(url, data, timeout=30, ua=BROWSER_UA, retries=4, backoff=(3, 7, 15)):
     body = urllib.parse.urlencode(data).encode('utf-8')
     req = urllib.request.Request(url, data=body, headers={
         'User-Agent': ua, 'Content-Type': 'application/x-www-form-urlencoded',
         'Referer': url, 'Accept-Language': 'ko-KR,ko;q=0.9'})
-    return _open_with_retry(req, timeout, retries=retries)
+    return _open_with_retry(req, timeout, retries=retries, backoff=backoff)
 
 
 def clean(s):
@@ -169,31 +169,38 @@ def fetch_list(keyword='간호', days=30, max_pages=8):
     for page in range(1, max_pages + 1):
         data = {'pageNo': str(page), 's_date': s_date, 'e_date': e_date, 'pageSet': '50',
                 'search_type': '', 'keyword': keyword, 'order': 'REG_DATE', 'sort': 'DESC'}
-        st, b = http_post(LIST_URL, data)
-        doc = LH.fromstring(b.decode('utf-8', 'ignore'))
         n = 0
-        for tr in doc.xpath('//tr[.//a[contains(@href,"recruitview")]]'):
-            a = tr.xpath('.//a[contains(@href,"recruitview")]')[0]
-            m = re.search(r'idx=(\d+)', a.get('href') or '')
-            if not m:
-                continue
-            idx = m.group(1)
-            if idx in seen:
-                continue
-            seen.add(idx)
-            cells = [clean(c.text_content()) for c in tr.xpath('./td')]
-            # [체크박스, 번호, 제목, 기관명, 근무지, 고용형태, 등록일, 마감일, 상태]
-            off = 1 if len(cells) >= 9 else 0
-            ttl = cells[1 + off] if len(cells) > 1 + off else clean(a.text_content())
-            org = cells[2 + off] if len(cells) > 2 + off else ''
-            loc = cells[3 + off] if len(cells) > 3 + off else ''
-            emp = cells[4 + off] if len(cells) > 4 + off else ''
-            reg = cells[5 + off] if len(cells) > 5 + off else ''
-            dl = cells[6 + off] if len(cells) > 6 + off else ''
-            status = cells[7 + off] if len(cells) > 7 + off else ''
-            rows.append({'idx': idx, 'title': ttl, 'org': org, 'location': loc, 'employment': emp,
-                         'posted': reg, 'deadlineText': dl, 'status': status})
-            n += 1
+        try:
+            st, b = http_post(LIST_URL, data)
+            doc = LH.fromstring(b.decode('utf-8', 'ignore'))
+            for tr in doc.xpath('//tr[.//a[contains(@href,"recruitview")]]'):
+                a = tr.xpath('.//a[contains(@href,"recruitview")]')[0]
+                m = re.search(r'idx=(\d+)', a.get('href') or '')
+                if not m:
+                    continue
+                idx = m.group(1)
+                if idx in seen:
+                    continue
+                seen.add(idx)
+                cells = [clean(c.text_content()) for c in tr.xpath('./td')]
+                # [체크박스, 번호, 제목, 기관명, 근무지, 고용형태, 등록일, 마감일, 상태]
+                off = 1 if len(cells) >= 9 else 0
+                ttl = cells[1 + off] if len(cells) > 1 + off else clean(a.text_content())
+                org = cells[2 + off] if len(cells) > 2 + off else ''
+                loc = cells[3 + off] if len(cells) > 3 + off else ''
+                emp = cells[4 + off] if len(cells) > 4 + off else ''
+                reg = cells[5 + off] if len(cells) > 5 + off else ''
+                dl = cells[6 + off] if len(cells) > 6 + off else ''
+                status = cells[7 + off] if len(cells) > 7 + off else ''
+                rows.append({'idx': idx, 'title': ttl, 'org': org, 'location': loc, 'employment': emp,
+                             'posted': reg, 'deadlineText': dl, 'status': status})
+                n += 1
+        except Exception as e:
+            if page <= 1:
+                raise
+            # 후속 페이지 실패: 앞 페이지까지 모은 공고는 버리지 않고 중단한다
+            log(f'  WARN list page {page} failed ({str(e)[:160]}) — keeping {len(rows)} rows from pages 1~{page - 1}')
+            break
         log(f'  list page {page}: {n} rows (keyword={keyword!r})')
         if n < 50:
             break
@@ -423,6 +430,42 @@ def build_item_fallback(row, today):
     }
 
 
+def load_prev_data(path):
+    """기존 jobs-data.json 스냅샷을 읽는다. 파일이 없거나 읽을 수 없으면 None."""
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+        if isinstance(data, dict) and isinstance(data.get('jobs'), list):
+            return data
+        log(f'[jobs] WARN previous {path} has unexpected shape — ignoring')
+    except Exception as e:
+        log(f'[jobs] WARN could not read previous {path}: {str(e)[:160]}')
+    return None
+
+
+def write_skipped_run(path, prev, reason):
+    """수집을 건너뛰고 기존 스냅샷을 유지할 때 알림 워크플로용 실행 메타데이터를 남긴다."""
+    if not path:
+        return
+    prev_jobs = prev.get('jobs', []) if isinstance(prev, dict) and isinstance(prev.get('jobs'), list) else []
+    prev_hash = prev.get('hash', '') if isinstance(prev, dict) else ''
+    prev_updated_at = prev.get('updatedAt', '') if isinstance(prev, dict) else ''
+    run = {
+        'hash': prev_hash,
+        'changed': False,
+        'prevHash': prev_hash,
+        'total': len(prev_jobs),
+        'newIds': [],
+        'newItems': [],
+        'updatedAt': prev_updated_at,
+        'skippedReason': reason,
+    }
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(run, f, ensure_ascii=False, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='jobs-data.json')
@@ -435,7 +478,29 @@ def main():
     today = now.date()
     log('[jobs] collect start', iso_kst(now))
 
-    rows, s_date, e_date = fetch_list('간호', days=30)
+    prev = load_prev_data(args.out)
+
+    fetch_error = None
+    rows = []
+    try:
+        rows, s_date, e_date = fetch_list('간호', days=30)
+    except Exception as e:
+        fetch_error = e
+        log('[jobs] WARN ALIO list fetch failed after retries:', str(e)[:200])
+
+    if not rows:
+        if fetch_error is None:
+            log('[jobs] WARN ALIO list fetch returned 0 rows — treating as fetch failure')
+        if prev is not None:
+            prev_total = len(prev.get('jobs', []))
+            log(f'[jobs] WARN keeping previous {args.out} unchanged ({prev_total} jobs, hash={prev.get("hash", "")})')
+            write_skipped_run(args.run_out, prev, 'fetch_failed')
+            if args.run_out:
+                log(f'[jobs] wrote {args.run_out}: skipped (fetch_failed), new=0')
+            return 0
+        log(f'[jobs] ERROR no previous {args.out} to keep — aborting')
+        return 1
+
     log(f'[jobs] list rows (간호, {s_date}~{e_date}): {len(rows)}')
 
     cand = []
@@ -496,13 +561,6 @@ def main():
     for it in items:
         it.pop('_ext_candidates', None)
 
-    prev = None
-    if os.path.exists(args.out):
-        try:
-            with open(args.out, encoding='utf-8') as f:
-                prev = json.load(f)
-        except Exception:
-            prev = None
     prev_ids = set(j.get('id') for j in (prev or {}).get('jobs', []) if isinstance(j, dict))
     prev_hash = (prev or {}).get('hash', '')
 
@@ -553,4 +611,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
