@@ -1247,5 +1247,5 @@ html[data-theme="dark"] .stc-root .stc-optbtn.bad small { color: #ffc2cf; }
 .stc-root .stc-toast { max-width: 100%; text-align: right; }
 .stc-root[data-step="check"][data-emr="1"] .stc-toasts { left: 12px !important; right: auto !important; top: auto !important; bottom: 10px !important; align-items: flex-start !important; max-width: 46% !important; }
 @media (max-height: 480px) {
-  .stc-root .stc-toasts { top: calc(var(--stc-ft, 0px) + var(--stc-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(250px, 44%) !important; }
+  .stc-root .stc-toasts { top: calc(var(--stc-ft, 0px) + var(--stc-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
