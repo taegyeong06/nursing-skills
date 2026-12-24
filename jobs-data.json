@@ -4,15 +4,15 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-24T13:46:34+09:00",
- "fetchedAt": "2026-12-24T13:46:34+09:00",
- "hash": "bffda7b2f0a5cc44",
- "total": 18,
+ "updatedAt": "2026-12-24T17:50:10+09:00",
+ "fetchedAt": "2026-12-24T17:50:10+09:00",
+ "hash": "d83e5f7f55c5721d",
+ "total": 21,
  "counts": {
-  "rn": 17,
-  "rn_new": 12,
+  "rn": 19,
+  "rn_new": 14,
   "rn_exp": 14,
-  "lpn": 4
+  "lpn": 5
  },
  "jobs": [
   {
@@ -401,6 +401,36 @@
    "applySource": "alio"
   },
   {
+   "id": "alio-308371",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "[광주보훈병원] 계약직 보건직(영양사), 기능직(간호조무사, 행정) 직원 채용 공고",
+   "hospital": "한국보훈복지의료공단 광주보훈병원",
+   "org": "한국보훈복지의료공단",
+   "regions": [
+    "gwangju",
+    "jeonnam"
+   ],
+   "location": "전남광주",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "lpn",
+   "tags": [
+    "lpn"
+   ],
+   "deadline": "2027-01-04",
+   "startDate": "2026-12-24",
+   "postedAt": "2026-12-24",
+   "period": "26.12.24 ~ 27.01.04",
+   "people": "3명",
+   "fields": [
+    "기능직(간호조무사) (1)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308371",
+   "applyUrl": "https://www.bohun.or.kr/gwangju/na/ntt/selectNttInfo.do?mi=32890&bbsId=1158&bbsSysId=gwangju&nttSn=192740",
+   "applySource": "institution"
+  },
+  {
    "id": "alio-308211",
    "source": "alio",
    "sourceName": "알리오 공공기관 채용정보",
@@ -615,6 +645,67 @@
    "url": "https://job.alio.go.kr/recruitview.do?idx=308349",
    "applyUrl": "https://www.bohun.or.kr/jjcare/na/ntt/selectNttInfo.do?mi=34249&bbsId=1259&bbsSysId=jjcare&nttSn=192722",
    "applySource": "institution"
+  },
+  {
+   "id": "alio-308373",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "[울산혈액원] 비정규직 초단시간 간호사 모집 공고",
+   "hospital": "대한적십자사 울산혈액원",
+   "org": "대한적십자사",
+   "regions": [
+    "ulsan"
+   ],
+   "location": "울산",
+   "employment": "비정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new"
+   ],
+   "deadline": "2027-01-10",
+   "startDate": "2026-12-24",
+   "postedAt": "2026-12-24",
+   "period": "26.12.24 ~ 27.01.10",
+   "people": "1명",
+   "fields": [
+    "비정규직 초단시간 간호사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308373",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308373",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308374",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "[울산혈액원] 정규직 시간선택제 간호사(양산센터) 모집 공고",
+   "hospital": "대한적십자사 울산혈액원",
+   "org": "대한적십자사",
+   "regions": [
+    "ulsan",
+    "gyeongnam"
+   ],
+   "location": "울산,경남",
+   "employment": "정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new"
+   ],
+   "deadline": "2027-01-10",
+   "startDate": "2026-12-24",
+   "postedAt": "2026-12-24",
+   "period": "26.12.24 ~ 27.01.10",
+   "people": "1명",
+   "fields": [
+    "정규직 시간선택제 간호사(양산센터)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308374",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308374",
+   "applySource": "alio"
   }
  ]
 }
