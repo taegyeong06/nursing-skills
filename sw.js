@@ -9,7 +9,7 @@
      <video preload="metadata"> 온디맨드 스트리밍으로 재생합니다(모바일 SW 설치 실패·용량 초과 방지). */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v2.26.0-2026-12-24-ecg-golden';
+var SW_VERSION = 'rnloom-pwa-v2.27.0-2026-12-24-bst-golden';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;
@@ -25,7 +25,7 @@ var APP_SHELL = [
   './osce-data.js', './osce-extra-data.js', './osce-scenario-data.js', './osce-v120-pool-1.js', './osce-v120-pool-2.js', './osce-v120-pool-3.js', './osce-v120-data.js', './lpn-data.js', './rn-data.js',
   './charting-data.js', './charting.js',
   './qa-deep-lpn.js', './qa-deep-rn.js', './qa-deep-data.js', './schools-data.js',
-  './illustrations.js', './gfx-deep-data.js', './gfx-v120-data.js', './sim-v230-data.js', './sim-v240-data.js', './sim-v250-data.js', './sim-v252-data.js', './sim-pixi.js', './sim-pixi.css', './ns-sfx.js', './iv-sim-proto.js', './iv-sim-proto.css', './im-sim-proto.js', './im-sim-proto.css', './sc-sim-proto.js', './sc-sim-proto.css', './id-sim-proto.js', './id-sim-proto.css', './po-sim-proto.js', './po-sim-proto.css', './vs-sim-proto.js', './vs-sim-proto.css', './bt-sim-proto.js', './bt-sim-proto.css', './ng-sim-proto.js', './ng-sim-proto.css', './stc-sim-proto.js', './stc-sim-proto.css', './fc-sim-proto.js', './fc-sim-proto.css', './en-sim-proto.js', './en-sim-proto.css', './preop-sim-proto.js', './preop-sim-proto.css', './postop-sim-proto.js', './postop-sim-proto.css', './adm-sim-proto.js', './adm-sim-proto.css', './ppe-sim-proto.js', './ppe-sim-proto.css', './ekg-sim-proto.js', './ekg-sim-proto.css', './o2-sim-proto.js', './o2-sim-proto.css', './ets-sim-proto.js', './ets-sim-proto.css', './trach-sim-proto.js', './trach-sim-proto.css', './cpr-sim-proto.js', './cpr-sim-proto.css', './ecg-sim-proto.js', './ecg-sim-proto.css', './audio-map.js', './profanity.js', './pill-db.js',
+  './illustrations.js', './gfx-deep-data.js', './gfx-v120-data.js', './sim-v230-data.js', './sim-v240-data.js', './sim-v250-data.js', './sim-v252-data.js', './sim-pixi.js', './sim-pixi.css', './ns-sfx.js', './iv-sim-proto.js', './iv-sim-proto.css', './im-sim-proto.js', './im-sim-proto.css', './sc-sim-proto.js', './sc-sim-proto.css', './id-sim-proto.js', './id-sim-proto.css', './po-sim-proto.js', './po-sim-proto.css', './vs-sim-proto.js', './vs-sim-proto.css', './bt-sim-proto.js', './bt-sim-proto.css', './ng-sim-proto.js', './ng-sim-proto.css', './stc-sim-proto.js', './stc-sim-proto.css', './fc-sim-proto.js', './fc-sim-proto.css', './en-sim-proto.js', './en-sim-proto.css', './preop-sim-proto.js', './preop-sim-proto.css', './postop-sim-proto.js', './postop-sim-proto.css', './adm-sim-proto.js', './adm-sim-proto.css', './ppe-sim-proto.js', './ppe-sim-proto.css', './ekg-sim-proto.js', './ekg-sim-proto.css', './o2-sim-proto.js', './o2-sim-proto.css', './ets-sim-proto.js', './ets-sim-proto.css', './trach-sim-proto.js', './trach-sim-proto.css', './cpr-sim-proto.js', './cpr-sim-proto.css', './ecg-sim-proto.js', './ecg-sim-proto.css', './bst-sim-proto.js', './bst-sim-proto.css', './audio-map.js', './profanity.js', './pill-db.js',
   './lab-ref-data.js', './iv-ysite-data.js', './sbar-templates-data.js', './nanda-data.js', './nanda.js',
   './ad-slot.js', './theme.js', './pwa.js', './brand-links.js', './site-footer.js', './jobs.js', './auth.js', './community.js', './nurse.js', './app.js',
   './assets/vendor/pixi.min.js',
