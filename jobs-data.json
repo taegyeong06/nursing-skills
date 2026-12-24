@@ -4,46 +4,17 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-24T19:46:15+09:00",
- "fetchedAt": "2026-12-24T19:46:15+09:00",
- "hash": "88d3fc79d7a45bbc",
- "total": 22,
+ "updatedAt": "2026-12-25T03:35:25+09:00",
+ "fetchedAt": "2026-12-25T03:35:25+09:00",
+ "hash": "7167dc5c9cf7da89",
+ "total": 21,
  "counts": {
   "rn": 19,
   "rn_new": 14,
   "rn_exp": 14,
-  "lpn": 6
+  "lpn": 5
  },
  "jobs": [
-  {
-   "id": "alio-308050",
-   "source": "alio",
-   "sourceName": "알리오 공공기관 채용정보",
-   "title": "[부산보훈병원] 청년인턴(체험형-일반 간호조무사) 긴급채용공고",
-   "hospital": "한국보훈복지의료공단 부산보훈병원",
-   "org": "한국보훈복지의료공단",
-   "regions": [
-    "busan"
-   ],
-   "location": "부산",
-   "employment": "청년인턴(체험형)",
-   "career": "신입+경력",
-   "category": "lpn",
-   "tags": [
-    "lpn"
-   ],
-   "deadline": "2026-12-24",
-   "startDate": "2026-12-14",
-   "postedAt": "2026-12-14",
-   "period": "26.12.14 ~ 26.12.24",
-   "people": "1명",
-   "fields": [
-    "일반(간호조무사)-(1)"
-   ],
-   "url": "https://job.alio.go.kr/recruitview.do?idx=308050",
-   "applyUrl": "https://www.bohun.or.kr/busan/na/ntt/selectNttInfo.do?mi=33215&bbsId=1158&bbsSysId=busan&nttSn=192350",
-   "applySource": "institution"
-  },
   {
    "id": "alio-308046",
    "source": "alio",
