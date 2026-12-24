@@ -5,7 +5,7 @@
   'use strict';
 
   var DATA = {
-    version: '2.16.0',
+    version: '2.17.0',
 
     /* ── 3D 의료 물품 모델 매핑: 물품 이름의 키워드 → 3D 모델 종류 ── */
     itemModels: [

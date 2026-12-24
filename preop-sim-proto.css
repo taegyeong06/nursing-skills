@@ -1,0 +1,1251 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.17.0 — 12번 수술 전 간호 「2D 벡터 황금 엔진」(NS_PREOPSIM) 스타일
+   ─ 01~08번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
+   ─ 모든 선택자는 .preop-root 또는 html[data-preopsim] 하위로 스코프 격리(전역 충돌 0) · keyframe en* 접두.
+   ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-preopsim] body { overflow: hidden !important; }
+html[data-preopsim] #app { padding-bottom: 0 !important; }
+html[data-preopsim] .topnav, html[data-preopsim] .tabbar, html[data-preopsim] #site-footer, html[data-preopsim] #footer { display: none !important; }
+.preop-root { --preop-bg: #eef6fc;
+  --preop-panel: #ffffff;
+  --preop-ink: #17364d;
+  --preop-ink2: #5b7a90;
+  --preop-line: #c9dbe9;
+  --preop-blue: #2f79bf;
+  --preop-blue-dk: #1f5f9e;
+  --preop-blue-soft: #e3f0fb;
+  --preop-blue-bar: #d9e6f2;
+  --preop-teal: #128f84;
+  --preop-ok: #12906c;
+  --preop-ok-soft: #e2f6ee;
+  --preop-warn: #d8435f;
+  --preop-warn-soft: #ffe9ee;
+  --preop-amber: #c9811f;
+  --preop-shadow: 0 10px 26px rgba(20, 60, 90, .14);
+  --preop-tray-w: 176px;
+  /* v2.6.2 — 모바일 safe-area + visualViewport 높이 동기화 + Google 앱(GSA) 전용 하단 플로팅 바 여백 */
+  --preop-safe-t: env(safe-area-inset-top, 0px);
+  --preop-safe-r: env(safe-area-inset-right, 0px);
+  --preop-safe-b: env(safe-area-inset-bottom, 0px);
+  --preop-safe-l: env(safe-area-inset-left, 0px);
+  --preop-floater-b: 0px;
+  position: fixed; left: 0; top: var(--preop-vt, 0px); z-index: 900;
+  height: 100vh; height: var(--preop-vh, 100dvh); width: 100%;
+  box-sizing: border-box;
+  padding: var(--preop-safe-t) var(--preop-safe-r) calc(var(--preop-safe-b) + var(--preop-floater-b)) var(--preop-safe-l);
+  display: flex; flex-direction: column;
+  background: var(--preop-bg); color: var(--preop-ink);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none; }
+.preop-root.preop-floater { --preop-floater-b: 12px; }
+.preop-root.preop-floater .preop-tray-list { padding-bottom: 22px; }
+html[data-theme="dark"] .preop-root { --preop-bg: #0f2029; --preop-panel: #172c3a; --preop-ink: #e9f3fa; --preop-ink2: #9bb4c6; --preop-line: #2b4558;
+  --preop-blue-soft: #1b3a54; --preop-blue-bar: #24405a; --preop-ok-soft: #123a30; --preop-warn-soft: #4a1f2b;
+  --preop-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+html[data-theme="dark"] .preop-root .preop-home svg, html[data-theme="dark"] .preop-root .preop-chartbtn svg { stroke: var(--preop-ink); }
+.preop-root *, .preop-root *::before, .preop-root *::after { box-sizing: border-box; }
+.preop-root button { font-family: inherit; color: inherit; cursor: pointer; }
+.preop-root img, .preop-root svg { -webkit-user-drag: none; }
+.preop-root .preop-top { flex: 0 0 auto; background: var(--preop-panel); border-bottom: 1px solid var(--preop-line); padding: 7px 12px 4px; display: flex; align-items: center; gap: 10px; }
+.preop-root .preop-home { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); display: grid; place-items: center; }
+.preop-root .preop-home svg { width: 19px; height: 19px; }
+.preop-root .preop-ttl { flex: none; display: flex; flex-direction: column; line-height: 1.15; gap: 1px; min-width: 0; }
+.preop-root .preop-ttl small { font-size: 10.5px; font-weight: 700; color: var(--preop-blue); white-space: nowrap; }
+.preop-root .preop-ttl b { font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.preop-root .preop-hudsp { flex: 1 1 auto; min-width: 4px; }
+.preop-root .preop-hudright { flex: none; display: flex; align-items: center; gap: 7px; }
+.preop-root .preop-pill { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 12px 0 8px; border-radius: 14px; border: 1.5px solid var(--preop-line); background: var(--preop-panel); white-space: nowrap; }
+.preop-root .preop-pill:hover { border-color: var(--preop-blue); }
+.preop-root .preop-pill .ic { width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
+.preop-root .preop-pill .ic svg { width: 26px; height: 26px; }
+.preop-root .preop-pill span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.12; }
+.preop-root .preop-pill b { font-size: 12px; font-weight: 800; }
+.preop-root .preop-pill small { font-size: 9.5px; font-weight: 700; color: var(--preop-ink2); }
+.preop-root .preop-pill.done { background: var(--preop-ok-soft); border-color: rgba(18, 144, 108, .45); }
+.preop-root .preop-pill.done small { color: var(--preop-ok); }
+.preop-root .preop-pill.need { border-color: var(--preop-blue); box-shadow: 0 0 0 3px rgba(47, 121, 191, .16); animation: preopPulse 1.4s ease-in-out infinite; }
+.preop-root .preop-clock { height: 42px; display: inline-flex; align-items: center; gap: 5px; padding: 0 13px; border-radius: 14px; border: 1.5px solid var(--preop-line); background: var(--preop-panel); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.preop-root .preop-clock em { font-style: normal; font-weight: 700; color: var(--preop-ink2); font-size: 11.5px; }
+.preop-root .preop-score { height: 42px; display: inline-flex; align-items: baseline; gap: 2px; padding: 0 14px; border-radius: 14px; background: var(--preop-ink); color: #fff; font-size: 16px; font-weight: 800; line-height: 42px; white-space: nowrap; }
+html[data-theme="dark"] .preop-root .preop-score { background: var(--preop-blue); }
+.preop-root .preop-score small { font-size: 10.5px; font-weight: 700; margin-left: 2px; }
+.preop-root .preop-score em { display: none; font-style: normal; font-size: 10px; font-weight: 800; background: var(--preop-warn); border-radius: 7px; padding: 1px 5px; margin-left: 5px; line-height: 15px; align-self: center; }
+.preop-root .preop-score em.show { display: inline-block; animation: preopPop .25s ease-out; }
+.preop-root .preop-score.mid { background: #b9740f; }
+.preop-root .preop-score.low { background: #c23754; }
+.preop-root .preop-chartbtn { width: 42px; height: 42px; border-radius: 14px; border: 1.5px solid var(--preop-line); background: var(--preop-panel); display: grid; place-items: center; }
+.preop-root .preop-chartbtn svg { width: 21px; height: 21px; }
+.preop-root .preop-stepbar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 3px 14px 7px; background: var(--preop-panel); border-bottom: 1px solid var(--preop-line); }
+.preop-root .preop-stepbar b { flex: none; font-size: 12px; font-weight: 800; color: var(--preop-blue-dk); white-space: nowrap; }
+.preop-root .preop-prog { flex: 1 1 auto; display: flex; gap: 4px; }
+.preop-root .preop-prog i { flex: 1 1 0; height: 5px; border-radius: 5px; background: var(--preop-blue-bar); transition: background .25s; }
+.preop-root .preop-prog i.done { background: var(--preop-blue); }
+.preop-root .preop-prog i.now { background: linear-gradient(90deg, var(--preop-blue) 60%, #7fb4e8 60%); animation: preopPulse 1.6s ease-in-out infinite; }
+.preop-root .preop-inst { flex: 0 0 auto; margin: 7px 12px 0; padding: 7px 12px; border-radius: 12px; background: var(--preop-blue-soft); border: 1px solid #c9e0f5; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #1d4c76; line-height: 1.3; min-height: 36px; }
+html[data-theme="dark"] .preop-root .preop-inst { border-color: #2b4f6e; color: #cfe5f8; }
+.preop-root .preop-inst .tri { flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: var(--preop-blue); }
+.preop-root .preop-inst .tri svg { width: 15px; height: 15px; }
+.preop-root .preop-inst p { margin: 0; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preop-root .preop-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; padding: 7px 10px 8px; gap: 8px; }
+.preop-root .preop-stage { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden; border-radius: 16px; background: #dcecf8; box-shadow: var(--preop-shadow); }
+html[data-theme="dark"] .preop-root .preop-stage { background: #122a38; }
+.preop-root .preop-frame { position: absolute; overflow: hidden; border-radius: 16px; touch-action: none; background: #e7f2fa; }
+.preop-root .preop-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.preop-root .preop-ov { position: absolute; inset: 0; pointer-events: none; }
+.preop-root .preop-ov > * { pointer-events: auto; }
+.preop-root .preop-ov > .preop-noptr, .preop-root .preop-noptr { pointer-events: none !important; }
+.preop-root .preop-inset { position: absolute; left: 1.4%; top: 2%; width: 23%; min-width: 144px; background: rgba(255, 255, 255, .96); border: 1.5px solid #bcd4e6; border-radius: 12px; box-shadow: 0 6px 16px rgba(20, 60, 90, .16); padding: 5px 7px 6px; pointer-events: none !important; z-index: 6; }
+html[data-theme="dark"] .preop-root .preop-inset { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
+.preop-root .preop-inset b { display: block; font-size: 10px; font-weight: 800; color: var(--preop-ink); margin-bottom: 2px; }
+.preop-root .preop-inset svg { display: block; width: 100%; height: auto; }
+.preop-root .preop-tray { flex: 0 0 var(--preop-tray-w); width: var(--preop-tray-w); background: var(--preop-panel); border: 1.5px solid var(--preop-line); border-radius: 16px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; position: relative; box-shadow: var(--preop-shadow); }
+.preop-root .preop-tray.hidden { display: none; }
+.preop-root .preop-tray-hd { flex: none; padding: 8px 11px 6px; border-bottom: 1px solid var(--preop-line); display: flex; flex-direction: column; gap: 1px; }
+.preop-root .preop-tray-hd b { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+.preop-root .preop-tray-hd b svg { width: 18px; height: 12px; color: var(--preop-blue); }
+.preop-root .preop-tray-hd small { font-size: 9px; font-weight: 600; color: var(--preop-ink2); line-height: 1.25; }
+.preop-root .preop-tray-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 9px 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 6px; align-content: start; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: thin; }
+.preop-root .preop-tray-list.single { grid-template-columns: 1fr; }
+.preop-root .preop-tray-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px 5px; border-radius: 12px; border: 1.5px solid var(--preop-line); background: var(--preop-panel); text-align: center; transition: border-color .15s, background .15s, transform .1s; touch-action: pan-y; min-height: 0; }
+.preop-root .preop-tray-item:hover { border-color: var(--preop-blue); }
+.preop-root .preop-tray-item:active { transform: scale(.97); }
+.preop-root .preop-tray-item .tic { width: 44px; height: 44px; display: grid; place-items: center; pointer-events: none; }
+.preop-root .preop-tray-item .tic svg { width: 44px; height: 44px; display: block; }
+.preop-root .preop-tray-item b { font-size: 10px; font-weight: 700; line-height: 1.2; color: var(--preop-ink); pointer-events: none; word-break: keep-all; }
+.preop-root .preop-tray-list:not(.single) .preop-tray-item b { display: flex; align-items: center; justify-content: center; min-height: 2.4em; }
+.preop-root .preop-tray-item small { font-size: 8.5px; font-weight: 700; color: var(--preop-ink2); pointer-events: none; min-height: 11px; }
+.preop-root .preop-tray-item.sel { border-color: var(--preop-blue); background: var(--preop-blue-soft); }
+.preop-root .preop-tray-item.sel::after { content: '✓'; position: absolute; top: 3px; right: 4px; width: 15px; height: 15px; border-radius: 50%; background: var(--preop-blue); color: #fff; font-size: 9px; font-weight: 800; display: grid; place-items: center; }
+.preop-root .preop-tray-item.armed { border-color: var(--preop-ok); background: var(--preop-ok-soft); box-shadow: 0 0 0 3px rgba(18, 144, 108, .16); }
+.preop-root .preop-tray-item.armed small { color: var(--preop-ok); }
+.preop-root .preop-tray-item.nudge { border-color: var(--preop-blue); animation: preopNudge .62s ease-in-out; }
+.preop-root .preop-tray-item.bad { opacity: .55; }
+.preop-root .preop-tray-item.bad b { text-decoration: line-through; }
+.preop-root .preop-tray-ind { position: absolute; width: 4px; border-radius: 4px; background: rgba(47, 121, 191, .4); pointer-events: none; display: none; z-index: 3; }
+.preop-root .preop-ctawrap { position: relative; flex: none; margin-left: 6px; z-index: 30; display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+.preop-root .preop-ctawrap:empty { display: none; }
+.preop-root .preop-ctawrap > * { pointer-events: auto; }
+.preop-root .preop-cta { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 10px; padding: 7px 13px; background: var(--preop-blue); color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 3px 8px rgba(30, 90, 150, .28); transition: transform .1s, filter .15s; white-space: nowrap; }
+.preop-root .preop-cta:hover { filter: brightness(1.06); }
+.preop-root .preop-cta:active { transform: scale(.97); }
+.preop-root .preop-cta[disabled] { background: #b7cbd9; box-shadow: none; cursor: default; filter: none; }
+.preop-root .preop-cta.alt { background: var(--preop-panel); color: var(--preop-blue-dk); border: 1.5px solid var(--preop-blue); box-shadow: 0 2px 6px rgba(20, 60, 90, .10); }
+.preop-root .preop-cta.done { background: var(--preop-ok); box-shadow: none; cursor: default; }
+.preop-root .preop-cta.sub { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+.preop-root .preop-toasts { position: absolute; left: calc((100% - var(--preop-tray-w) - 20px) / 2); top: 122px; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; width: min(78%, 560px); }
+.preop-root .preop-toast { padding: 8px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: rgba(23, 54, 77, .92); color: #fff; box-shadow: 0 6px 18px rgba(10, 40, 60, .3); animation: preopToastIn .24s cubic-bezier(.2, 1.3, .4, 1); max-width: 100%; text-align: center; }
+.preop-root .preop-toast.ok { background: #0e8f74; }
+.preop-root .preop-toast.warn { background: #c43c57; }
+.preop-root .preop-toast.out { animation: preopToastOut .28s ease-in forwards; }
+.preop-root #preop-fx { position: fixed; left: 0; top: var(--preop-vt, 0px); width: 100%; height: var(--preop-vh, 100dvh); z-index: 90; pointer-events: none; }
+.preop-root #preop-fx > * { pointer-events: auto; }
+.preop-root .preop-card { position: absolute; background: rgba(255, 255, 255, .95); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--preop-shadow); padding: 8px 11px; }
+html[data-theme="dark"] .preop-root .preop-card { background: rgba(23, 44, 58, .95); border-color: #2b4f6e; }
+.preop-root .preop-card .t { font-size: 10px; font-weight: 800; color: var(--preop-blue-dk); display: flex; align-items: center; gap: 5px; }
+.preop-root .preop-card .v { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.preop-root .preop-card .v small { font-size: 11px; font-weight: 700; color: var(--preop-ink2); margin-left: 3px; }
+.preop-root .preop-card .bar { position: relative; height: 7px; border-radius: 6px; background: #dde9f3; overflow: hidden; margin-top: 4px; }
+.preop-root .preop-card .bar .good { position: absolute; top: 0; bottom: 0; background: rgba(18, 144, 108, .32); }
+.preop-root .preop-card .bar i { position: absolute; top: -1px; width: 4px; height: 9px; border-radius: 3px; background: var(--preop-blue-dk); transform: translateX(-50%); }
+.preop-root .preop-card .note { font-size: 9.5px; font-weight: 600; color: var(--preop-ink2); margin-top: 3px; line-height: 1.3; }
+.preop-root .preop-card.ok { border-color: rgba(18, 144, 108, .65); }
+.preop-root .preop-chip { position: absolute; display: inline-flex; align-items: center; gap: 5px; background: rgba(255, 255, 255, .94); border: 1.5px solid #c5dcee; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; color: var(--preop-ink); box-shadow: 0 2px 8px rgba(20, 60, 90, .12); white-space: nowrap; pointer-events: none; }
+html[data-theme="dark"] .preop-root .preop-chip { background: rgba(23, 44, 58, .94); border-color: #2b4f6e; }
+.preop-root .preop-hot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 2.5px dashed rgba(47, 121, 191, .85); background: rgba(47, 121, 191, .10); z-index: 7; cursor: pointer; animation: preopPulse 1.7s ease-in-out infinite; }
+.preop-root .preop-hot.hit { border-style: solid; border-color: var(--preop-ok); background: rgba(18, 144, 108, .2); animation: none; }
+.preop-root .preop-hot.warnhot { border-color: rgba(201, 129, 31, .8); background: rgba(201, 129, 31, .08); }
+.preop-root .preop-hot span { position: absolute; left: 50%; top: -7px; transform: translate(-50%, -100%); background: rgba(23, 54, 77, .88); color: #fff; font-size: 10px; font-weight: 800; border-radius: 7px; padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+.preop-root .preop-hot.lbl-b span { top: auto; bottom: -7px; transform: translate(-50%, 100%); }
+.preop-root .preop-countchip { left: 1.6%; top: 2.2%; z-index: 8; }
+.preop-root .preop-wrienard { left: 2%; top: 16%; width: 27%; min-width: 178px; z-index: 7; }
+.preop-root .preop-wrienard .hd { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--preop-blue-dk); margin-bottom: 4px; }
+.preop-root .preop-wrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); border-radius: 10px; padding: 5px 8px; margin-top: 4px; font-size: 11px; font-weight: 700; text-align: left; color: var(--preop-ink); }
+.preop-root .preop-wrow small { color: var(--preop-ink2); font-weight: 600; font-size: 9.5px; }
+.preop-root .preop-wrow.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); }
+.preop-root .preop-wrow.on::after { content: '✓'; color: var(--preop-ok); font-weight: 800; }
+.preop-root .preop-wrow:not(.on)::after { content: '대조'; font-size: 9px; font-weight: 800; color: var(--preop-blue-dk); background: var(--preop-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.preop-root .preop-steps2 { position: absolute; left: 2%; top: 3.5%; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.preop-root .preop-steps2 span { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; background: rgba(255, 255, 255, .94); border: 1px solid #c5dcee; border-radius: 9px; padding: 3px 8px; color: var(--preop-ink); }
+html[data-theme="dark"] .preop-root .preop-steps2 span { background: rgba(23, 44, 58, .94); border-color: #2b4f6e; }
+.preop-root .preop-steps2 span.ok { color: var(--preop-ok); border-color: rgba(18, 144, 108, .4); background: var(--preop-ok-soft); }
+.preop-root .preop-steps2 span.ok::before { content: '✓'; font-weight: 800; }
+.preop-root .preop-steps2 span:not(.ok)::before { content: '○'; color: var(--preop-blue-dk); }
+.preop-root .preop-stepcard { left: 1.6%; top: 2%; min-width: 170px; z-index: 7; }
+.preop-root .preop-stepcard span { display: block; font-size: 10.5px; font-weight: 700; color: var(--preop-ink2); margin-top: 2px; }
+.preop-root .preop-stepcard span.ok { color: var(--preop-ok); }
+.preop-root .preop-stepcard span.ok::before { content: '✓ '; }
+.preop-root .preop-stepcard span:not(.ok)::before { content: '○ '; }
+.preop-root .preop-cover { position: absolute; top: var(--preop-safe-t); right: var(--preop-safe-r); bottom: calc(var(--preop-safe-b) + var(--preop-floater-b)); left: var(--preop-safe-l); z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 62, .5); backdrop-filter: blur(3px); padding: 12px; }
+.preop-root .preop-hygcard { width: min(720px, 95%); max-height: 95%; display: flex; flex-direction: column; background: var(--preop-panel); border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, .35); overflow: hidden; }
+.preop-root .preop-hyg-hd { flex: none; display: flex; align-items: center; gap: 9px; padding: 9px 13px; border-bottom: 1px solid var(--preop-line); }
+.preop-root .preop-hyg-hd b { font-size: 14px; font-weight: 800; }
+.preop-root .preop-hyg-hd .stp { font-size: 11px; font-weight: 800; color: var(--preop-blue-dk); background: var(--preop-blue-soft); padding: 3px 9px; border-radius: 999px; }
+.preop-root .preop-hyg-hd .x { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); font-size: 15px; font-weight: 800; display: grid; place-items: center; }
+.preop-root .preop-hyg-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 12px; padding: 12px; }
+.preop-root .preop-hyg-frame { position: relative; flex: 1 1 auto; min-width: 0; aspect-ratio: 990 / 605; border-radius: 14px; overflow: hidden; background: #eaf4fb; touch-action: none; align-self: center; border: 1.5px solid #c9e0f3; }
+.preop-root .preop-hyg-frame svg.preop-hyg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 0; }
+.preop-root .preop-hyg-frame .preop-hyg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; pointer-events: none; z-index: 1; -webkit-user-drag: none; user-select: none; }
+.preop-root .preop-hyg-frame.hyg-img-failed .preop-hyg-img { display: none; }
+.preop-root .preop-hyg-ring { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 3px dashed rgba(47, 121, 191, .95); background: rgba(47, 121, 191, .13); pointer-events: none; animation: preopPulse 1.2s ease-in-out infinite; z-index: 3; }
+.preop-root .preop-hyg-ring span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 12px; font-weight: 800; color: #1d4c76; white-space: nowrap; }
+.preop-root .preop-hyg-side { flex: 0 0 40%; max-width: 250px; display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.preop-root .preop-hyg-step { font-size: 12.5px; font-weight: 800; line-height: 1.35; }
+.preop-root .preop-hyg-sub { font-size: 10.5px; color: var(--preop-ink2); font-weight: 600; line-height: 1.4; }
+.preop-root .preop-hyg-bar { height: 8px; border-radius: 6px; background: #dde9f3; overflow: hidden; }
+.preop-root .preop-hyg-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4f9be0, #2f79bf); border-radius: 6px; transition: width .12s linear; }
+.preop-root .preop-hyg-list { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; }
+.preop-root .preop-hyg-list li { list-style: none; display: flex; gap: 5px; font-size: 10px; font-weight: 600; color: var(--preop-ink2); line-height: 1.3; }
+.preop-root .preop-hyg-list li.on { color: var(--preop-blue-dk); font-weight: 800; }
+.preop-root .preop-hyg-list li.done { color: var(--preop-ok); }
+.preop-root .preop-hyg-list li .n { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #dde9f3; font-size: 8.5px; font-weight: 800; display: grid; place-items: center; margin-top: 1px; }
+.preop-root .preop-hyg-cta { margin-top: auto; display: flex; gap: 6px; }
+.preop-root .preop-hyg-cta button { flex: 1 1 auto; border: 0; border-radius: 11px; padding: 9px 12px; background: var(--preop-blue); color: #fff; font-size: 12.5px; font-weight: 800; }
+.preop-root .preop-emr { position: absolute; right: calc(14px + var(--preop-safe-r)); top: calc(140px + var(--preop-safe-t)); width: min(330px, 46%); z-index: 65; max-height: calc(100% - 140px - var(--preop-safe-t) - var(--preop-safe-b) - var(--preop-floater-b) - 12px); overflow-y: auto; touch-action: pan-y; background: var(--preop-panel); border: 1.5px solid var(--preop-line); border-radius: 16px; box-shadow: var(--preop-shadow); padding: 10px 12px; }
+.preop-root .preop-emr-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.preop-root .preop-emr-hd b { font-size: 13px; font-weight: 800; }
+.preop-root .preop-emr-hd .x { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+.preop-root .preop-emr-sec { padding: 6px 0; border-top: 1.5px dashed var(--preop-line); }
+.preop-root .preop-emr-sec:first-of-type { border-top: 0; }
+.preop-root .preop-emr-sec .h { font-size: 9.5px; font-weight: 800; color: var(--preop-blue-dk); margin-bottom: 2px; }
+.preop-root .preop-emr-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 600; line-height: 1.5; }
+.preop-root .preop-emr-row span { color: var(--preop-ink2); flex: none; }
+.preop-root .preop-emr-row b { text-align: right; font-weight: 700; }
+.preop-root .preop-emr-rx { font-size: 11.5px; font-weight: 700; line-height: 1.45; }
+.preop-root .preop-emr-vitals { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 10.5px; font-weight: 700; }
+.preop-root .preop-emr-vitals span { background: var(--preop-blue-soft); border-radius: 7px; padding: 2px 6px; white-space: nowrap; }
+.preop-root .preop-emr-vitals em { font-style: normal; color: var(--preop-ink2); font-weight: 600; margin-right: 3px; }
+.preop-root .preop-record { width: min(600px, 96%); max-height: 96%; display: flex; flex-direction: column; background: #fffdf8; color: #24383c; border-radius: 16px; box-shadow: 0 22px 54px rgba(0, 0, 0, .4); overflow: hidden; border: 1px solid rgba(120, 110, 90, .25); }
+.preop-root .preop-rec-hd { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: #eef5fa; border-bottom: 1.5px solid #cfe0ec; }
+.preop-root .preop-rec-hd b { font-size: 14px; font-weight: 800; }
+.preop-root .preop-rec-hd .stamp { font-size: 10px; font-weight: 700; color: #5e747a; margin-left: auto; font-variant-numeric: tabular-nums; }
+.preop-root .preop-rec-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.preop-root .preop-rec-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.preop-root .preop-rec-info div { background: rgba(47, 121, 191, .07); border-radius: 8px; padding: 4px 7px; min-width: 0; }
+.preop-root .preop-rec-info small { display: block; font-size: 8.5px; font-weight: 700; color: #6a8086; }
+.preop-root .preop-rec-info b { display: block; font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preop-root .preop-rec-sec .lb { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; color: #1f5f9e; margin-bottom: 4px; }
+.preop-root .preop-rec-sec .lb em { font-style: normal; font-weight: 700; color: #71868c; font-size: 9.5px; margin-left: auto; }
+.preop-root .preop-rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
+.preop-root .preop-rec-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1px dashed rgba(47, 121, 191, .32); border-radius: 8px; padding: 4px 7px; font-size: 10.5px; }
+.preop-root .preop-rec-field span { color: #647a80; font-weight: 600; white-space: nowrap; }
+.preop-root .preop-rec-field b { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.preop-root .preop-rec-checks { display: flex; flex-direction: column; gap: 3px; }
+.preop-root .preop-rec-check { display: flex; align-items: center; gap: 7px; width: 100%; border: 1.5px solid rgba(47, 121, 191, .18); border-radius: 11px; padding: 5px 8px; background: #fff; font-size: 11px; font-weight: 700; text-align: left; color: #24383c; }
+.preop-root .preop-rec-check .box { flex: none; width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #9db3b8; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; }
+.preop-root .preop-rec-check.on { border-color: #12906c; background: #effaf6; }
+.preop-root .preop-rec-check.on .box { background: #12906c; border-color: #12906c; }
+.preop-root .preop-rec-resps { display: flex; flex-wrap: wrap; gap: 5px; }
+.preop-root .preop-rec-resp { border: 1.5px solid rgba(47, 121, 191, .2); border-radius: 999px; background: #fff; padding: 4px 10px; font-size: 10.5px; font-weight: 700; color: #24383c; }
+.preop-root .preop-rec-resp.on { border-color: #12906c; background: #effaf6; color: #0b7a6e; }
+.preop-root .preop-rec-note { width: 100%; border: 1.5px solid rgba(47, 121, 191, .2); border-radius: 9px; padding: 5px 8px; font-size: 10.5px; font-family: inherit; background: #fff; resize: vertical; min-height: 34px; color: #24383c; }
+.preop-root .preop-rec-ft { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1.5px solid #cfe0ec; background: #f6fafd; }
+.preop-root .preop-rec-ft span { font-size: 10px; font-weight: 600; color: #62797f; line-height: 1.3; flex: 1 1 auto; }
+.preop-root .preop-rec-ft button { flex: none; border: 0; border-radius: 11px; padding: 9px 16px; background: #2f79bf; color: #fff; font-size: 12.5px; font-weight: 800; }
+.preop-root .preop-rec-ft button[disabled] { background: #b9cdd0; }
+.preop-root .preop-result { width: min(560px, 96%); max-height: 96%; display: flex; flex-direction: column; background: var(--preop-panel); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .42); overflow: hidden; }
+.preop-root .preop-res-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px 8px; }
+.preop-root .preop-ring { flex: none; position: relative; width: 84px; height: 84px; }
+.preop-root .preop-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.preop-root .preop-ring circle { fill: none; stroke-width: 9; }
+.preop-root .preop-ring .bg { stroke: #dde9f3; }
+.preop-root .preop-ring .fg { stroke: var(--preop-blue); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .3, 1); }
+.preop-root .preop-ring.pass .fg { stroke: var(--preop-ok); }
+.preop-root .preop-ring.fail .fg { stroke: var(--preop-warn); }
+.preop-root .preop-ring b { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.preop-root .preop-ring b small { font-size: 9.5px; font-weight: 700; color: var(--preop-ink2); margin-top: 2px; }
+.preop-root .preop-res-title { min-width: 0; flex: 1 1 auto; }
+.preop-root .preop-res-title .k { font-size: 10px; font-weight: 800; color: var(--preop-blue-dk); }
+.preop-root .preop-res-title h2 { margin: 1px 0 2px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.preop-root .preop-res-title p { margin: 0; font-size: 11px; font-weight: 600; color: var(--preop-ink2); }
+.preop-root .preop-res-badge { display: inline-flex; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 10px; margin-top: 4px; }
+.preop-root .preop-res-badge.pass { background: var(--preop-ok-soft); color: var(--preop-ok); }
+.preop-root .preop-res-badge.fail { background: var(--preop-warn-soft); color: var(--preop-warn); }
+.preop-root .preop-res-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 4px 16px 10px; }
+.preop-root .preop-res-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.preop-root .preop-res-stats div { background: var(--preop-blue-soft); border-radius: 10px; padding: 6px 9px; }
+.preop-root .preop-res-stats small { display: block; font-size: 9px; font-weight: 700; color: var(--preop-ink2); }
+.preop-root .preop-res-stats b { font-size: 14px; font-weight: 800; }
+.preop-root .preop-res-sec { margin-bottom: 8px; }
+.preop-root .preop-res-sec .h { font-size: 10px; font-weight: 800; color: var(--preop-blue-dk); margin-bottom: 3px; }
+.preop-root .preop-res-step { display: flex; align-items: center; gap: 7px; padding: 3px 2px; font-size: 11.5px; font-weight: 700; border-bottom: 1px dashed var(--preop-line); }
+.preop-root .preop-res-step:last-child { border-bottom: 0; }
+.preop-root .preop-res-step .n { flex: none; width: 19px; height: 19px; border-radius: 50%; background: var(--preop-blue-soft); color: var(--preop-blue-dk); font-size: 9.5px; font-weight: 800; display: grid; place-items: center; }
+.preop-root .preop-res-step.ok .n { background: var(--preop-ok-soft); color: var(--preop-ok); }
+.preop-root .preop-res-step .t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preop-root .preop-res-step .p { flex: none; font-size: 10.5px; font-weight: 800; color: var(--preop-ok); }
+.preop-root .preop-res-step .p.minus { color: var(--preop-warn); }
+.preop-root .preop-res-err { display: flex; gap: 6px; font-size: 10.5px; font-weight: 600; line-height: 1.35; padding: 3px 0; color: var(--preop-warn); }
+.preop-root .preop-res-err b { flex: none; font-weight: 800; }
+.preop-root .preop-res-err span { color: var(--preop-ink); }
+.preop-root .preop-res-none { font-size: 11.5px; font-weight: 700; color: var(--preop-ok); }
+.preop-root .preop-res-ft { flex: none; display: flex; gap: 8px; padding: 9px 16px 12px; border-top: 1px solid var(--preop-line); }
+.preop-root .preop-res-ft button { flex: 1 1 0; border: 0; border-radius: 12px; padding: 11px 12px; font-size: 13px; font-weight: 800; }
+.preop-root .preop-res-ft .retry { background: var(--preop-blue-soft); color: var(--preop-blue-dk); }
+.preop-root .preop-res-ft .exit { background: var(--preop-blue); color: #fff; }
+.preop-root .preop-ghost { position: fixed; z-index: 200; pointer-events: none; width: 58px; height: 58px; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 12px rgba(8, 40, 50, .3)); opacity: .95; }
+.preop-root .preop-ghost svg { width: 100%; height: 100%; }
+@media (max-height: 480px) {
+  .preop-root { --preop-tray-w: 120px; }
+  .preop-root .preop-top { padding: 4px 8px 2px; gap: 6px; }
+  .preop-root .preop-home { width: 30px; height: 30px; }
+  .preop-root .preop-ttl small { font-size: 8.5px; }
+  .preop-root .preop-ttl b { font-size: 12.5px; }
+  .preop-root .preop-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
+  .preop-root .preop-pill .ic, .preop-root .preop-pill .ic svg { width: 19px; height: 19px; }
+  .preop-root .preop-pill b { font-size: 9px; }
+  .preop-root .preop-pill small { display: none; }
+  .preop-root .preop-clock { height: 32px; padding: 0 8px; font-size: 10.5px; border-radius: 10px; }
+  .preop-root .preop-clock em { font-size: 9px; }
+  .preop-root .preop-score { height: 32px; line-height: 32px; padding: 0 9px; font-size: 12.5px; border-radius: 10px; }
+  .preop-root .preop-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
+  .preop-root .preop-chartbtn svg { width: 16px; height: 16px; }
+  .preop-root .preop-stepbar { padding: 2px 8px 4px; gap: 6px; }
+  .preop-root .preop-stepbar b { font-size: 9.5px; }
+  .preop-root .preop-prog i { height: 4px; }
+  .preop-root .preop-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
+  .preop-root .preop-inst .tri { width: 14px; height: 14px; }
+  .preop-root .preop-ctawrap { gap: 4px; margin-left: 4px; }
+  .preop-root .preop-cta { padding: 4px 9px; font-size: 10px; border-radius: 8px; }
+  .preop-root .preop-cta.sub { padding: 4px 7px; font-size: 9px; border-radius: 7px; }
+  .preop-root .preop-body { padding: 4px 6px 5px; gap: 5px; }
+  .preop-root .preop-toasts { top: 86px; }
+  .preop-root .preop-toast { font-size: 10px; padding: 5px 11px; }
+  .preop-root .preop-card { padding: 5px 7px; border-radius: 10px; }
+  .preop-root .preop-card .t { font-size: 8.5px; }
+  .preop-root .preop-card .v { font-size: 15px; }
+  .preop-root .preop-card .note { font-size: 8px; }
+  .preop-root .preop-chip { font-size: 9px; padding: 3px 7px; }
+  .preop-root .preop-hygcard { border-radius: 13px; }
+  .preop-root .preop-hyg-hd { padding: 6px 10px; }
+  .preop-root .preop-hyg-hd b { font-size: 11.5px; }
+  .preop-root .preop-hyg-body { padding: 8px; gap: 8px; }
+  .preop-root .preop-hyg-step { font-size: 10.5px; }
+  .preop-root .preop-hyg-sub { font-size: 8.5px; }
+  .preop-root .preop-hyg-list li { font-size: 8px; }
+  .preop-root .preop-hyg-cta button { padding: 6px 9px; font-size: 10.5px; }
+  .preop-root .preop-emr { right: calc(8px + var(--preop-safe-r)); padding: 7px 9px; border-radius: 12px; }
+  .preop-root .preop-emr-row { font-size: 9.5px; }
+  .preop-root .preop-emr-rx { font-size: 10px; }
+  .preop-root .preop-record { border-radius: 12px; }
+  .preop-root .preop-rec-hd { padding: 6px 10px; }
+  .preop-root .preop-rec-body { padding: 6px 10px 8px; gap: 5px; }
+  .preop-root .preop-rec-info b { font-size: 10px; }
+  .preop-root .preop-rec-check { font-size: 9.5px; padding: 4px 6px; }
+  .preop-root .preop-rec-resp { font-size: 9px; padding: 3px 8px; }
+  .preop-root .preop-rec-ft { padding: 6px 10px; }
+  .preop-root .preop-rec-ft span { font-size: 8.5px; }
+  .preop-root .preop-rec-ft button { padding: 7px 11px; font-size: 11px; }
+  .preop-root .preop-result { border-radius: 14px; }
+  .preop-root .preop-res-top { padding: 8px 11px 5px; gap: 9px; }
+  .preop-root .preop-ring { width: 60px; height: 60px; }
+  .preop-root .preop-ring b { font-size: 17px; }
+  .preop-root .preop-res-title h2 { font-size: 14px; }
+  .preop-root .preop-res-title p { font-size: 9.5px; }
+  .preop-root .preop-res-body { padding: 2px 11px 6px; }
+  .preop-root .preop-res-stats b { font-size: 11.5px; }
+  .preop-root .preop-res-step { font-size: 10px; padding: 2px 2px; }
+  .preop-root .preop-res-ft { padding: 6px 11px 8px; }
+  .preop-root .preop-res-ft button { padding: 8px 10px; font-size: 11px; }
+  .preop-root .preop-wrienard { width: 30%; min-width: 134px; padding: 6px 8px; }
+  .preop-root .preop-wrienard .hd { font-size: 9px; }
+  .preop-root .preop-wrow { font-size: 9.5px; padding: 3px 6px; margin-top: 2px; }
+  .preop-root .preop-wrow small { font-size: 8px; }
+  .preop-root .preop-steps2 span { font-size: 8.5px; padding: 2px 6px; }
+  .preop-root .preop-inset b { font-size: 8px; }
+  .preop-root .preop-hot span { font-size: 8px; padding: 1px 5px; }
+  .preop-root .preop-tray-hd { padding: 6px 7px 4px; }
+  .preop-root .preop-tray-hd b { font-size: 10px; }
+  .preop-root .preop-tray-hd small { font-size: 7.5px; }
+  .preop-root .preop-tray-list { padding: 5px 5px 9px; gap: 4px; }
+  .preop-root .preop-tray-item { padding: 4px 2px 3px; border-radius: 9px; }
+  .preop-root .preop-tray-item .tic, .preop-root .preop-tray-item .tic svg { width: 30px; height: 30px; }
+  .preop-root .preop-tray-item b { font-size: 8px; }
+  .preop-root .preop-tray-item small { font-size: 7px; }
+}
+@media (max-width: 900px) and (min-height: 481px) {
+  .preop-root { --preop-tray-w: 152px; }
+}
+.preop-root .preop-slot { position: absolute; transform: translate(-50%, -50%); width: 15%; height: 15.6%; background: rgba(255, 255, 255, .97); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: 0 5px 12px rgba(20, 60, 90, .12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 4px 3px; pointer-events: none; animation: preopPop .22s cubic-bezier(.2, 1.4, .4, 1); }
+.preop-root .preop-slot .ic { width: 48px; height: 48px; display: grid; place-items: center; }
+.preop-root .preop-slot .ic svg { width: 46px; height: 46px; }
+.preop-root .preop-slot b { font-size: 10.5px; font-weight: 800; text-align: center; line-height: 1.15; color: var(--preop-ink); word-break: keep-all; max-width: 100%; overflow-wrap: anywhere; }
+.preop-root .preop-toasts { left: 50%; top: 12px; width: min(74%, 560px); }
+.preop-root .preop-emr { top: calc(140px + var(--preop-safe-t)); max-height: calc(100% - 140px - var(--preop-safe-t) - var(--preop-safe-b) - var(--preop-floater-b) - 12px); }
+@media (max-height: 480px) {
+  .preop-root .preop-slot .ic, .preop-root .preop-slot .ic svg { width: 32px; height: 32px; }
+  .preop-root .preop-slot b { font-size: 8px; }
+  .preop-root .preop-emr { top: calc(102px + var(--preop-safe-t)); max-height: calc(100% - 102px - var(--preop-safe-t) - var(--preop-safe-b) - var(--preop-floater-b) - 12px); }
+  .preop-root .preop-toasts { top: 6px; }
+}
+.preop-root .preop-steps2.top { bottom: auto; top: 3.5%; }
+.preop-root .preop-steps2.top-right { bottom: auto; top: 3.5%; left: auto; right: 2%; align-items: flex-end; }
+.preop-root .preop-slot { width: 9.4%; height: 13.4%; border-radius: 10px; gap: 1px; padding: 3px 2px 2px; }
+.preop-root .preop-slot .ic { width: 34px; height: 34px; }
+.preop-root .preop-slot .ic svg { width: 32px; height: 32px; }
+.preop-root .preop-slot b { font-size: 8.2px; line-height: 1.1; }
+.preop-root #preop-punchcard { left: auto; right: 2.2%; top: 53%; width: 21%; }
+.preop-root .preop-binitem { position: absolute; width: 5%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 8; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(10, 40, 60, .25)); animation: preopPop .2s ease-out; }
+.preop-root .preop-binitem svg { width: 100%; height: 100%; }
+@media (max-height: 480px) {
+  .preop-root .preop-slot .ic, .preop-root .preop-slot .ic svg { width: 24px; height: 24px; }
+  .preop-root .preop-slot b { font-size: 6.4px; }
+}
+.preop-root .preop-verifypanel { position: absolute; left: 1.6%; top: 2%; width: min(30%, 252px); min-width: 158px; max-height: 96%; display: flex; flex-direction: column; gap: 6px; z-index: 7; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+.preop-root .preop-verifypanel > .preop-card, .preop-root .preop-verifypanel .preop-wrienard { position: static; left: auto; top: auto; width: 100%; min-width: 0; max-width: none; }
+.preop-root .preop-verifypanel .preop-wrienard { margin-top: 0; }
+.preop-root .preop-tgt { position: absolute; transform: translate(-50%, -50%); width: 4.5%; min-width: 30px; aspect-ratio: 1; background: none; border: 0; padding: 0; z-index: 9; display: grid; place-items: center; cursor: pointer; }
+.preop-root .preop-tgt-ring { position: absolute; inset: 0; border-radius: 50%; border: 3.5px dashed #1f5f9e; background: rgba(47, 121, 191, .22); box-shadow: 0 0 0 4px rgba(255, 255, 255, .92), 0 0 0 8px rgba(47, 121, 191, .22); animation: preopPulse 1.15s ease-in-out infinite; pointer-events: none; }
+.preop-root .preop-tgt-ring::after { content: ''; position: absolute; inset: -14%; border-radius: 50%; border: 2.5px solid rgba(47, 121, 191, .65); animation: preopPing 1.4s ease-out infinite; pointer-events: none; }
+.preop-root .preop-tgt-lb { position: absolute; left: 100%; top: 50%; transform: translate(10px, -50%); background: #17364d; color: #fff; border-radius: 9px; padding: 4px 9px; font-size: 11px; font-weight: 800; line-height: 1.22; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+.preop-root .preop-tgt-lb b { font-size: 11px; }
+.preop-root .preop-tgt-lb em { font-style: normal; font-size: 10px; font-weight: 800; color: #9fd0f5; }
+.preop-root .preop-tgt-lb::after { content: ''; position: absolute; right: 100%; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-right-color: #17364d; }
+.preop-root .preop-exitcover { z-index: 99; }
+.preop-root .preop-exitcard { width: min(340px, 92%); background: var(--preop-panel); border-radius: 18px; box-shadow: 0 22px 54px rgba(0, 0, 0, .4); padding: 18px 18px 14px; text-align: center; }
+.preop-root .preop-exit-ic { width: 42px; height: 42px; margin: 0 auto 8px; border-radius: 50%; background: #fff1e0; color: #b9740f; display: grid; place-items: center; font-size: 22px; font-weight: 900; border: 1.5px solid #ecc48a; }
+.preop-root .preop-exitcard h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+.preop-root .preop-exitcard p { margin: 0 0 14px; font-size: 12px; font-weight: 600; color: var(--preop-ink2); line-height: 1.4; }
+.preop-root .preop-exit-actions { display: flex; gap: 8px; }
+.preop-root .preop-exit-actions button { flex: 1 1 0; border: 0; border-radius: 12px; padding: 11px 10px; font-size: 13px; font-weight: 800; }
+.preop-root .preop-exit-actions .stay { background: var(--preop-blue); color: #fff; }
+.preop-root .preop-exit-actions .leave { background: var(--preop-warn-soft); color: var(--preop-warn); border: 1.5px solid rgba(216, 67, 95, .35); }
+@media (max-height: 480px) {
+  .preop-root .preop-verifypanel { width: min(31%, 252px); min-width: 142px; gap: 4px; }
+  .preop-root .preop-tgt-lb { font-size: 8.5px; padding: 2px 5px; }
+  .preop-root .preop-tgt-lb b { font-size: 8.5px; }
+  .preop-root .preop-tgt-lb em { font-size: 7.5px; }
+  .preop-root .preop-exitcard { padding: 12px 12px 10px; border-radius: 14px; }
+  .preop-root .preop-exitcard h3 { font-size: 13px; }
+  .preop-root .preop-exitcard p { font-size: 10px; margin-bottom: 9px; }
+  .preop-root .preop-exit-actions button { padding: 8px; font-size: 11px; }
+}
+.preop-root[data-step="verify"] .preop-toasts { left: auto; right: 12px; top: 10px; transform: none; align-items: flex-end; width: auto; max-width: 70%; }
+.preop-root[data-step="verify"][data-emr="1"] .preop-toasts { right: auto; left: 12px; top: auto; bottom: 10px; transform: none; align-items: flex-start; width: auto; max-width: 46%; }
+@media (max-height: 480px) {
+  .preop-root[data-step="verify"] .preop-toasts { top: 6px; right: 8px; }
+  .preop-root[data-step="verify"][data-emr="1"] .preop-toasts { right: auto; top: auto; bottom: 8px; }
+}
+@media (max-height: 480px) {
+  .preop-root .preop-wrienard { top: 24%; left: 1.4%; }
+  .preop-root .preop-wrow { padding: 2px 5px; font-size: 8.6px; border-radius: 8px; margin-top: 2px; line-height: 1.15; }
+  .preop-root .preop-wrow small { font-size: 7px; }
+}
+.preop-root .preop-cd-in { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; min-width: 0; }
+.preop-root .preop-cd-ring { flex: none; display: inline-block; position: relative; width: 84px; height: 7px; border-radius: 6px; background: #cfe3f5; overflow: hidden; }
+.preop-root .preop-cd-ring i { display: block; height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, #4f9be0, #2f79bf); transition: width .1s linear; }
+.preop-root .preop-cd-tx { font-weight: 800; color: #174a76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preop-root .preop-cd-tx b { display: inline-block; min-width: 1.1em; text-align: center; font-size: 15px; font-weight: 900; color: #1f5f9e; }
+html[data-theme="dark"] .preop-root .preop-cd-tx { color: #d6eafb; }
+html[data-theme="dark"] .preop-root .preop-cd-tx b { color: #9fd0f5; }
+html[data-theme="dark"] .preop-root .preop-cd-ring { background: #24405a; }
+.preop-root .preop-steps2 span.now { border-color: var(--preop-blue); background: var(--preop-blue-soft); box-shadow: 0 0 0 3px rgba(47, 121, 191, .18); font-weight: 800; color: var(--preop-blue-dk); animation: preopPulse 1.5s ease-in-out infinite; }
+html[data-theme="dark"] .preop-root .preop-steps2 span.now { color: #cfe5f8; }
+@media (max-height: 480px) {
+  .preop-root .preop-cd-ring { width: 52px; height: 5px; }
+  .preop-root .preop-cd-tx b { font-size: 12px; }
+}
+.preop-root .preop-drugcard { left: 1.6%; top: 2%; width: 30%; min-width: 186px; z-index: 6; }
+.preop-root .preop-drugcard .lb { font-size: 10px; font-weight: 800; color: var(--preop-blue-dk); }
+.preop-root .preop-drugcard .nm { font-size: 12.5px; font-weight: 800; margin-top: 1px; }
+.preop-root .preop-drugcard .nm small { font-weight: 600; color: var(--preop-ink2); font-size: 10px; margin-left: 4px; }
+.preop-root .preop-drugcard .rx { margin-top: 4px; padding-top: 4px; border-top: 1.5px dashed #cfe1ef; font-size: 11px; font-weight: 700; line-height: 1.35; }
+.preop-root .preop-drugcard .rx b { color: var(--preop-blue-dk); }
+.preop-root .preop-knob { position: absolute; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(47, 121, 191, .20); box-shadow: 0 0 0 4px rgba(255, 255, 255, .85), 0 0 0 8px rgba(47, 121, 191, .18); z-index: 12; cursor: grab; touch-action: none; display: grid; place-items: center; padding: 0; animation: preopPulse 1.4s ease-in-out infinite; }
+.preop-root .preop-knob::before { content: ''; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); border: 2px solid var(--preop-blue-dk); }
+.preop-root .preop-knob .lbl { position: absolute; left: 100%; top: 50%; transform: translate(8px, -50%); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.preop-root .preop-knob.k-left .lbl { left: auto; right: 100%; transform: translate(-8px, -50%); }
+.preop-root .preop-knob.dragging { cursor: grabbing; background: rgba(18, 144, 108, .25); border-color: #12906c; }
+.preop-root .preop-knob.off { display: none; }
+.preop-root .preop-wenard { left: 1.2%; top: 2%; min-width: 186px; }
+@media (max-height: 480px) {
+  .preop-root .preop-knob { width: 40px; height: 40px; }
+  .preop-root .preop-knob::before { width: 16px; height: 16px; }
+  .preop-root .preop-knob .lbl { font-size: 8px; padding: 2px 5px; }
+}
+.preop-root .preop-inset text.lb { font-size: 7.2px; font-weight: 800; fill: #17364d; paint-order: stroke; stroke: #ffffff; stroke-width: 2.4px; stroke-linejoin: round; }
+.preop-root .preop-inset text.cur { font-size: 8.4px; font-weight: 900; fill: #1f5f9e; paint-order: stroke; stroke: #ffffff; stroke-width: 2.6px; stroke-linejoin: round; }
+.preop-root .preop-hot.umbhot { border-color: rgba(207, 61, 67, .85); background: rgba(207, 61, 67, .07); border-width: 3px; }
+.preop-root .preop-hot.prevhot { border-color: rgba(201, 129, 31, .9); background: rgba(201, 129, 31, .10); }
+.preop-root .preop-wenard { left: 1.2%; top: 2%; min-width: 200px; }
+.preop-root .preop-toasts { top: 46px; }
+@media (max-height: 480px) {
+  .preop-root .preop-toasts { top: 30px; }
+}
+.preop-root .preop-stepcard .v span { display: inline; font-size: inherit; font-weight: inherit; color: inherit; margin-top: 0; }
+.preop-root .preop-card .v { white-space: nowrap; }
+.preop-root .preop-stepcard .v small { white-space: nowrap; margin-left: 4px; }
+.preop-root .preop-hot.nailhot { z-index: 13; }
+@media (max-height: 480px) {
+  .preop-root .preop-toasts { width: min(54%, 560px); }
+}
+.preop-root .preop-inset .bev { float: right; font-size: 8px; font-weight: 800; color: #1f5f9e; background: #e3f0fb; border-radius: 6px; padding: 0 5px; line-height: 14px; margin-left: 4px; }
+html[data-theme="dark"] .preop-root .preop-inset .bev { color: #cfe5f8; background: #1b3a54; }
+.preop-root .preop-rights { left: 1.4%; top: 2.4%; width: 35%; min-width: 220px; z-index: 7; }
+.preop-root .preop-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); border-radius: 10px; padding: 4px 8px; margin-top: 3px; font-size: 10.5px; font-weight: 700; text-align: left; color: var(--preop-ink); }
+.preop-root .preop-rrow small { color: var(--preop-ink2); font-weight: 600; font-size: 9.5px; }
+.preop-root .preop-rrow.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); }
+.preop-root .preop-rrow.on::after { content: '✓'; color: var(--preop-ok); font-weight: 800; }
+.preop-root .preop-rrow:not(.on)::after { content: '확인'; font-size: 9px; font-weight: 800; color: var(--preop-blue-dk); background: var(--preop-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.preop-root .preop-tray-item .tic img, .preop-root .preop-ghost img { width: 100%; height: 100%; display: block; object-fit: contain; -webkit-user-drag: none; }
+@media (max-height: 480px) {
+  .preop-root .preop-rights { width: 37%; min-width: 170px; padding: 5px 7px; }
+  .preop-root .preop-rrow { font-size: 8.4px; padding: 2px 5px; margin-top: 2px; border-radius: 8px; }
+  .preop-root .preop-rrow small { font-size: 7.4px; }
+}
+@media (max-height: 480px) {
+  .preop-root .preop-drugcard { width: 31%; min-width: 148px; padding: 5px 7px; }
+  .preop-root .preop-drugcard .lb { font-size: 8px; }
+  .preop-root .preop-drugcard .nm { font-size: 10px; }
+  .preop-root .preop-drugcard .nm small { font-size: 7.6px; }
+  .preop-root .preop-drugcard .rx { font-size: 8px; line-height: 1.25; margin-top: 3px; padding-top: 3px; }
+  .preop-root[data-step="med"] .preop-drugcard { display: none; }
+}
+.preop-root .preop-slot .ic img { width: 34px; height: 34px; object-fit: contain; display: block; -webkit-user-drag: none; }
+@media (max-height: 480px) {
+  .preop-root .preop-slot .ic img { width: 24px; height: 24px; }
+}
+
+@keyframes preopNudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 121, 191, 0); transform: scale(1); } 40% { box-shadow: 0 0 0 5px rgba(47, 121, 191, .36); transform: scale(1.05); } }
+@keyframes preopPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes preopPop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes preopToastIn { 0% { transform: translateY(-10px) scale(.94); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes preopToastOut { 0% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes preopPing { 0% { opacity: .8; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.35); } }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.13.0 — 08번 간헐적 위관영양 '2D 벡터 황금 엔진'(NS_NGSIM) 전용 추가 파츠 (모두 .preop-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 2/11 좌상단 검진 패널: 처방 카드 + 5 Rights + 입원팔찌↔EMR 대조 (스크롤 가능) */
+.preop-root .preop-verifypanel { width: min(31%, 262px); min-width: 168px; gap: 5px; }
+.preop-root .preop-verifypanel .preop-rights { padding: 6px 8px; }
+.preop-root .preop-verifypanel .preop-wrienard { padding: 6px 8px; }
+.preop-root .preop-verifypanel .preop-wrow, .preop-root .preop-verifypanel .preop-rrow { padding: 3px 6px; font-size: 9.6px; margin-top: 2px; border-radius: 8px; line-height: 1.2; }
+.preop-root .preop-verifypanel .preop-wrow small, .preop-root .preop-verifypanel .preop-rrow small { font-size: 8.4px; }
+.preop-root .preop-verifypanel .preop-drugcard { padding: 6px 8px; }
+.preop-root .preop-verifypanel .preop-drugcard .nm { font-size: 10.5px; }
+.preop-root .preop-verifypanel .preop-drugcard .rx { font-size: 9px; }
+.preop-root .preop-rights .t, .preop-root .preop-wrienard .hd { font-size: 10px; }
+.preop-root .preop-rights { width: 100%; }
+/* 처방·재확인 카드 */
+.preop-root .preop-recheckcard { left: 1.4%; top: 2%; width: 32%; min-width: 220px; z-index: 8; }
+.preop-root .preop-recheckcard .preop-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); border-radius: 10px; padding: 4px 8px; margin-top: 4px; font-size: 10px; font-weight: 700; text-align: left; color: var(--preop-ink); line-height: 1.25; }
+.preop-root .preop-recheckcard .preop-rrow small { color: var(--preop-ink2); font-weight: 600; font-size: 9px; }
+.preop-root .preop-recheckcard .preop-rrow.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); }
+.preop-root .preop-recheckcard .preop-rrow.on::after { content: '✓'; color: var(--preop-ok); font-weight: 800; }
+.preop-root .preop-recheckcard .preop-rrow:not(.on)::after { content: '대조'; font-size: 8.5px; font-weight: 800; color: var(--preop-blue-dk); background: var(--preop-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.preop-root .preop-recheckbtn { margin-top: 6px; width: 100%; justify-content: center; }
+.preop-root .preop-prepchip { z-index: 9; }
+/* 우측 상단 단계 카드(체위·설명·관찰) */
+.preop-root .preop-sidecard { right: 1.8%; left: auto; top: 2%; width: 28%; min-width: 208px; z-index: 8; }
+.preop-root .preop-sidecard .v { font-size: 22px; }
+.preop-root .preop-sidecard .preop-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); border-radius: 9px; padding: 4px 8px; margin-top: 3px; font-size: 9.8px; font-weight: 700; text-align: left; color: var(--preop-ink); line-height: 1.25; }
+.preop-root .preop-sidecard .preop-rrow small { color: var(--preop-ink2); font-weight: 700; font-size: 9.6px; }
+.preop-root .preop-sidecard .preop-rrow.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); }
+.preop-root .preop-sidecard .preop-rrow.on small { color: var(--preop-ok); }
+.preop-root .preop-sidecard .preop-rrow.on::after { content: '✓'; color: var(--preop-ok); font-weight: 800; flex: none; }
+.preop-root .preop-sidecard .preop-rrow:not(.on)::after { content: '확인'; font-size: 8.5px; font-weight: 800; color: var(--preop-blue-dk); background: var(--preop-blue-soft); border-radius: 6px; padding: 1px 5px; flex: none; }
+.preop-root .preop-sidecard .note { font-size: 9px; }
+/* 3/11 PTP 육안 점검 타겟 (넓은 점선 박스) */
+.preop-root .preop-tgt.preop-tgt-blister { width: 30%; min-width: 168px; aspect-ratio: auto; height: 31%; border-radius: 16px; }
+.preop-root .preop-tgt.preop-tgt-blister .preop-tgt-ring { border-radius: 16px; }
+.preop-root .preop-tgt.preop-tgt-blister .preop-tgt-ring::after { border-radius: 18px; }
+.preop-root .preop-tgt.preop-tgt-blister .preop-tgt-lb { left: 50%; top: 100%; transform: translate(-50%, 8px); align-items: center; }
+.preop-root .preop-tgt.preop-tgt-blister .preop-tgt-lb::after { display: none; }
+/* 3/11 정제 손 터치 금지 타겟 */
+.preop-root .preop-tablettgt { position: absolute; transform: translate(-50%, -50%); width: 8.6%; min-width: 52px; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed #cf3d43; background: rgba(207, 61, 67, .08); z-index: 10; display: grid; place-items: center; padding: 0; cursor: not-allowed; animation: preopPulse 1.4s ease-in-out infinite; }
+.preop-root .preop-tablettgt span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #17364d; color: #fff; border-radius: 7px; padding: 2px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+/* 3/11 약컵 드래그 손잡이 */
+.preop-root .preop-cupdrag { position: absolute; transform: translate(-50%, -50%); width: 12.5%; min-width: 78px; aspect-ratio: 1; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.preop-root .preop-cupdrag .ring { position: absolute; inset: 0; border-radius: 50%; border: 3px dashed #1f5f9e; background: rgba(47, 121, 191, .12); box-shadow: 0 0 0 4px rgba(255, 255, 255, .85), 0 0 0 8px rgba(47, 121, 191, .16); animation: preopPulse 1.25s ease-in-out infinite; pointer-events: none; }
+.preop-root .preop-cupdrag .lbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); background: #17364d; color: #fff; border-radius: 9px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+/* 4/11 시럽 병 타겟(흔들기·라벨 위로) */
+.preop-root .preop-bottletgt { position: absolute; transform: translate(-50%, -50%); width: 12.5%; min-width: 78px; aspect-ratio: 1 / 1.7; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.preop-root .preop-bottletgt .ring { position: absolute; inset: 0; border-radius: 42% / 26%; border: 3px dashed #1f5f9e; background: rgba(47, 121, 191, .10); box-shadow: 0 0 0 4px rgba(255, 255, 255, .8), 0 0 0 8px rgba(47, 121, 191, .14); animation: preopPulse 1.25s ease-in-out infinite; pointer-events: none; }
+.preop-root .preop-bottletgt .lbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); background: #17364d; color: #fff; border-radius: 9px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+.preop-root .preop-syrcard { min-width: 212px; }
+.preop-root .preop-pourcard { left: 1.4%; top: 2%; width: 30%; min-width: 212px; z-index: 8; }
+.preop-root .preop-pourcard .v { font-size: 21px; }
+.preop-root .preop-pourcard .bar .good { background: rgba(18, 144, 108, .32); }
+.preop-root .preop-mlchip { z-index: 9; }
+/* 6/11·9/11 침상 등받이 각도 트랙 */
+.preop-root .preop-bedtrack { position: absolute; right: 1.4%; top: 34.7%; height: 48.8%; width: 44px; z-index: 10; touch-action: none; }
+.preop-root .preop-bedtrack .trk { position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; transform: translateX(-50%); border-radius: 8px; background: #d9e6f2; border: 1.5px solid #b9d0e4; overflow: hidden; }
+.preop-root .preop-bedtrack .zone { position: absolute; left: 0; right: 0; background: rgba(18, 144, 108, .45); }
+.preop-root .preop-bedknob { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); cursor: grab; touch-action: none; padding: 0; z-index: 2; }
+.preop-root .preop-bedknob .lbl { position: absolute; left: 50%; bottom: 100%; top: auto; right: auto; transform: translate(-50%, -6px); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.preop-root .preop-bedknob .lbl b { color: #9fd0f5; }
+.preop-root .preop-bedtrack .tick { position: absolute; right: 100%; left: auto; margin-right: 5px; font-size: 9px; font-weight: 800; color: #5b7a90; white-space: nowrap; pointer-events: none; }
+.preop-root .preop-bedtrack .t90 { top: -6px; }
+.preop-root .preop-bedtrack .t45 { top: 50%; transform: translateY(-50%); }
+.preop-root .preop-bedtrack .t0 { bottom: -6px; }
+.preop-root .preop-bedchip { z-index: 8; }
+/* 8/11·9/11 대상자 입 타겟 · 컵 드래그 */
+.preop-root .preop-mouthtgt { position: absolute; transform: translate(-50%, -50%); width: 10.5%; min-width: 58px; aspect-ratio: 1; border-radius: 50%; border: 3px dashed #12906c; background: rgba(18, 144, 108, .16); z-index: 12; display: grid; place-items: center; padding: 0; cursor: pointer; animation: preopPulse 1.4s ease-in-out infinite; }
+.preop-root .preop-mouthtgt span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #0b6b52; color: #fff; border-radius: 7px; padding: 2px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.preop-root .preop-mouthtgt.preop-noptr { pointer-events: none !important; border-color: #2f79bf; background: rgba(47, 121, 191, .12); animation: none; }
+.preop-root .preop-mouthtgt.preop-noptr span { background: #17364d; }
+.preop-root .preop-admincup { position: absolute; transform: translate(-50%, -50%); background: none; border: 2px dashed rgba(47, 121, 191, 0); border-radius: 16px; padding: 0; cursor: grab; touch-action: none; z-index: 12; display: block; }
+.preop-root .preop-admincup:hover { border-color: rgba(47, 121, 191, .55); background: rgba(47, 121, 191, .06); }
+.preop-root .preop-admincup span { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); background: #1f5f9e; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; opacity: .95; }
+.preop-root .preop-steps2.bottom-left { bottom: 2.5%; top: auto; left: 1.6%; }
+.preop-root .preop-steps2.top-right2 { top: 2%; right: 1.8%; left: auto; align-items: flex-end; }
+/* 9/11 구강 확인 인셋 */
+.preop-root .preop-mouthinset { left: 1.6%; right: auto; top: auto; bottom: 2.5%; width: 27%; min-width: 176px; z-index: 9; }
+.preop-root .preop-mouthinset img { display: block; width: 100%; height: auto; border-radius: 8px; margin-top: 2px; }
+.preop-root .preop-mouthinset .note { font-size: 9px; }
+/* 10/11 불편감 3초 관찰 버튼 */
+.preop-root .preop-obsbtn { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: 6px; border: 0; border-radius: 10px; padding: 7px 9px; background: var(--preop-blue); color: #fff; font-size: 11px; font-weight: 800; align-items: center; touch-action: none; }
+.preop-root .preop-obsbtn.on { background: var(--preop-ok); cursor: default; }
+.preop-root .preop-obsbtn .hbar { display: block; width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .35); overflow: hidden; }
+.preop-root .preop-obsbtn .hbar i { display: block; height: 100%; width: 0%; background: #fff; border-radius: 4px; }
+.preop-root .preop-obscard .note { margin-top: 5px; }
+/* 기록지 주호소(c.c) */
+.preop-root .preop-rec-cc { display: flex; align-items: center; gap: 6px; background: rgba(47, 121, 191, .07); border-radius: 8px; padding: 4px 8px; font-size: 10.5px; line-height: 1.3; }
+.preop-root .preop-rec-cc span { font-weight: 700; color: #6a8086; white-space: nowrap; flex: none; }
+.preop-root .preop-rec-cc b { font-weight: 800; }
+/* 카트 슬롯 webp 아이콘(투약컵·물컵·시럽병·티슈 등) */
+.preop-root .preop-slot .ic img, .preop-root .preop-tray-item .tic img, .preop-root .preop-ghost img { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; }
+.preop-root .preop-slot .ic img { width: 34px; height: 34px; }
+@media (max-height: 480px) {
+  .preop-root .preop-verifypanel { width: min(33%, 262px); min-width: 150px; gap: 4px; }
+  .preop-root .preop-verifypanel .preop-wrow, .preop-root .preop-verifypanel .preop-rrow { font-size: 8.2px; padding: 2px 5px; margin-top: 1px; }
+  .preop-root .preop-verifypanel .preop-wrow small, .preop-root .preop-verifypanel .preop-rrow small { font-size: 7.2px; }
+  .preop-root .preop-verifypanel .preop-drugcard .nm { font-size: 9px; }
+  .preop-root .preop-verifypanel .preop-drugcard .rx { font-size: 7.8px; }
+  .preop-root .preop-sidecard { width: 31%; min-width: 168px; padding: 5px 7px; }
+  .preop-root .preop-sidecard .v { font-size: 16px; }
+  .preop-root .preop-sidecard .preop-rrow { font-size: 8.2px; padding: 2px 5px; margin-top: 2px; border-radius: 8px; }
+  .preop-root .preop-sidecard .preop-rrow small { font-size: 8px; }
+  .preop-root .preop-recheckcard { width: 35%; min-width: 172px; padding: 5px 7px; }
+  .preop-root .preop-recheckcard .preop-rrow { font-size: 8.2px; padding: 2px 5px; margin-top: 2px; }
+  .preop-root .preop-recheckcard .preop-rrow small { font-size: 7.6px; }
+  .preop-root .preop-pourcard { width: 33%; min-width: 172px; padding: 5px 7px; }
+  .preop-root .preop-pourcard .v { font-size: 16px; }
+  .preop-root .preop-syrcard { min-width: 168px; }
+  .preop-root .preop-cupdrag, .preop-root .preop-bottletgt { min-width: 56px; }
+  .preop-root .preop-cupdrag .lbl, .preop-root .preop-bottletgt .lbl { font-size: 8px; padding: 2px 5px; }
+  .preop-root .preop-tablettgt { min-width: 38px; }
+  .preop-root .preop-tablettgt span { font-size: 7.8px; padding: 1px 4px; }
+  .preop-root .preop-tgt.preop-tgt-blister .preop-tgt-lb b { font-size: 8.5px; }
+  .preop-root .preop-bedknob { width: 26px; height: 26px; }
+  .preop-root .preop-bedknob .lbl { font-size: 8px; padding: 2px 5px; }
+  .preop-root .preop-bedtrack { width: 34px; right: auto; left: 1.0%; }
+  .preop-root .preop-bedtrack .tick { font-size: 7px; right: auto; left: 100%; margin-left: 5px; margin-right: 0; }
+  .preop-root[data-step="aftercare"] .preop-bedtrack { left: auto; right: 1.4%; }
+  .preop-root[data-step="aftercare"] .preop-bedtrack .tick { left: auto; right: 100%; margin-right: 5px; margin-left: 0; }
+  .preop-root .preop-bedknob .lbl { font-size: 8px; padding: 2px 5px; bottom: auto; top: 100%; transform: translate(-50%, 5px); }
+  .preop-root .preop-mouthtgt { min-width: 40px; }
+  .preop-root .preop-mouthtgt span { font-size: 7.8px; padding: 1px 4px; }
+  .preop-root .preop-admincup span { display: none; }
+  .preop-root .preop-obsbtn { font-size: 8.6px; padding: 4px 6px; }
+  .preop-root .preop-rec-cc { font-size: 8.6px; padding: 2px 6px; }
+  .preop-root .preop-mouthinset { width: 30%; min-width: 140px; bottom: 2%; }
+  .preop-root .preop-mouthinset .note { display: none; }
+  .preop-root .preop-slot .ic img { width: 24px; height: 24px; }
+  .preop-root .preop-steps2 span { font-size: 8.5px; padding: 2px 6px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.10.1 — 다크 대비·트레이 아이콘 규격·처방 유형/물품·침상 씬 연동 폴리시 (모두 .preop-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 1) 다크 모드 가독성 — 보조 텍스트(--preop-blue-dk)와 완료 텍스트(--preop-ok)를 밝게 (대비 ≥4.5:1) */
+html[data-theme="dark"] .preop-root { --preop-blue-dk: #8ec8f5; --preop-ok: #5fe3b8; }
+html[data-theme="dark"] .preop-root .preop-cta.done { background: #0e7d60; color: #fff; }
+html[data-theme="dark"] .preop-root .preop-obsbtn.on { background: #0e7d60; }
+html[data-theme="dark"] .preop-root .preop-sidecard .preop-rrow.on { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .preop-root .preop-sidecard .preop-rrow.on small { color: #a9f5da; }
+html[data-theme="dark"] .preop-root .preop-sidecard .preop-rrow.on::after { color: #a9f5da; }
+html[data-theme="dark"] .preop-root .preop-rrow:not(.on)::after,
+html[data-theme="dark"] .preop-root .preop-sidecard .preop-rrow:not(.on)::after,
+html[data-theme="dark"] .preop-root .preop-recheckcard .preop-rrow:not(.on)::after,
+html[data-theme="dark"] .preop-root .preop-wrow:not(.on)::after { color: #d5e9fa; background: #24486a; }
+
+/* 2) 트레이·카트 슬롯 아이콘 박스 규격 고정 — 어떤 에셋도 글자를 침범하지 못한다 */
+.preop-root .preop-tray-item { overflow: hidden; }
+.preop-root .preop-tray-item .tic { position: relative; display: block; width: 44px; height: 44px; flex: none; overflow: hidden; }
+.preop-root .preop-tray-item .tic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.preop-root .preop-tray-item .tic img,
+.preop-root .preop-slot .ic img,
+.preop-root .preop-ghost img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; }
+.preop-root .preop-slot { overflow: hidden; }
+.preop-root .preop-slot .ic { position: relative; display: block; width: 34px; height: 34px; flex: none; overflow: hidden; }
+.preop-root .preop-slot .ic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.preop-root .preop-ghost { overflow: hidden; }
+
+/* 3) 카트 위 슬롯 타일 — 라이트/다크 모두 흰 타일 + 진한 네이비 글자 고정 (대비 ≥7:1) */
+.preop-root .preop-slot, html[data-theme="dark"] .preop-root .preop-slot { background: #f7fbff; border-color: #b7d3e8; }
+.preop-root .preop-slot b, html[data-theme="dark"] .preop-root .preop-slot b { color: #0e2638; }
+
+/* 4) 상단 처방 배지(모든 단계 표시 · 연습 모드에서는 눌러서 처방 유형 순환) */
+.preop-root .preop-rxchip { flex: none; display: inline-flex; align-items: center; gap: 5px; max-width: 46%; padding: 2px 9px 2px 3px; border-radius: 999px; border: 1.5px solid var(--preop-line); background: var(--preop-panel); font-size: 10.5px; font-weight: 800; color: var(--preop-ink); white-space: nowrap; overflow: hidden; cursor: pointer; }
+.preop-root .preop-rxchip[data-mode] { cursor: pointer; }
+.preop-root .preop-rxchip > i.tp { flex: none; font-style: normal; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--preop-blue-soft); color: var(--preop-blue-dk); }
+.preop-root .preop-rxchip .tx { overflow: hidden; text-overflow: ellipsis; color: var(--preop-ink2); font-weight: 800; min-width: 0; }
+.preop-root .preop-rxchip > i.tp.tp-both { background: #e7e2ff; color: #4b3bb3; }
+.preop-root .preop-rxchip > i.tp.tp-tab { background: #dbf0ff; color: #12558f; }
+.preop-root .preop-rxchip > i.tp.tp-syr { background: #ffe9cc; color: #8a4b05; }
+html[data-theme="dark"] .preop-root .preop-rxchip > i.tp.tp-both { background: #342a66; color: #ded8ff; }
+html[data-theme="dark"] .preop-root .preop-rxchip > i.tp.tp-tab { background: #173c5c; color: #c4e5ff; }
+html[data-theme="dark"] .preop-root .preop-rxchip > i.tp.tp-syr { background: #4a3215; color: #ffd79e; }
+
+/* 5) 1/11 처방 확인 카드(약명·제형·용량·용법) + 연습 처방 유형 선택 */
+.preop-root .preop-rxcard { left: 1.4%; top: 1.6%; width: min(22%, 214px); min-width: 152px; padding: 6px 8px; z-index: 8; }
+.preop-root .preop-rxcard .t { font-size: 9.5px; }
+.preop-root .preop-rxcard .rxline { font-size: 11px; font-weight: 800; line-height: 1.2; margin-top: 2px; color: var(--preop-ink); }
+.preop-root .preop-rxcard .rxsub { font-size: 8.4px; font-weight: 600; color: var(--preop-ink2); line-height: 1.25; margin-top: 1px; }
+.preop-root .preop-rxcard .rxneed { color: #0d6b53; font-weight: 800; }
+html[data-theme="dark"] .preop-root .preop-rxcard .rxneed { color: #8ff0d0; }
+.preop-root .preop-rxtp.tp-both { color: #4b3bb3; }
+.preop-root .preop-rxtp.tp-tab { color: #12558f; }
+.preop-root .preop-rxtp.tp-syr { color: #8a4b05; }
+html[data-theme="dark"] .preop-root .preop-rxtp.tp-both { color: #d5cdff; }
+html[data-theme="dark"] .preop-root .preop-rxtp.tp-tab { color: #b8ddff; }
+html[data-theme="dark"] .preop-root .preop-rxtp.tp-syr { color: #ffd79e; }
+.preop-root .preop-rxmodes { display: flex; align-items: center; gap: 3px; margin-top: 4px; }
+.preop-root .preop-rxmodes span { font-size: 8px; font-weight: 800; color: var(--preop-ink2); margin-right: 2px; white-space: nowrap; }
+.preop-root .preop-rxmodes button { flex: 1 1 0; border: 1.2px solid var(--preop-line); background: var(--preop-panel); color: var(--preop-ink); font-size: 8.6px; font-weight: 800; padding: 3px 0; border-radius: 7px; cursor: pointer; }
+.preop-root .preop-rxmodes button.on { background: var(--preop-blue); color: #fff; border-color: var(--preop-blue); }
+html[data-theme="dark"] .preop-root .preop-rxmodes button.on { background: #3b8fe0; color: #fff; }
+.preop-root[data-step="prep"] .preop-countchip { left: auto; right: 1.6%; top: 2.2%; }
+
+/* 6) 토스트가 환자 얼굴을 가리지 않도록 배치 + 최대 2줄 제한 */
+.preop-root .preop-toast { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.preop-root[data-step="position"] .preop-toasts,
+.preop-root[data-step="approach"] .preop-toasts,
+.preop-root[data-step="observe"] .preop-toasts { top: 8px; }
+.preop-root[data-step="administer"] .preop-toasts { left: auto; right: 8px; top: 8px; transform: none; align-items: flex-end; width: auto; max-width: 42%; }
+.preop-root[data-step="aftercare"] .preop-toasts { left: 8px; top: 8px; transform: none; align-items: flex-start; width: auto; max-width: 36%; }
+
+/* 7) 침상 씬 교체 페이드 */
+@keyframes preopBedIn { 0% { opacity: .35; } 100% { opacity: 1; } }
+
+@media (max-height: 480px) {
+  .preop-root .preop-tray-item .tic { width: 30px; height: 30px; }
+  .preop-root .preop-slot .ic { width: 24px; height: 24px; }
+  .preop-root .preop-rxcard { display: none; }
+  .preop-root .preop-rxchip { max-width: 30%; padding: 1px 6px 1px 2px; font-size: 8.6px; gap: 3px; }
+  .preop-root .preop-rxchip .tx { display: none; }
+  .preop-root .preop-rxchip > i.tp { font-size: 8.6px; padding: 1px 6px; }
+  .preop-root[data-step="prep"] .preop-countchip { right: 1.2%; top: 1.6%; font-size: 8.5px; padding: 2px 6px; }
+  .preop-root[data-step="administer"] .preop-toasts { top: 4px; right: 4px; max-width: 40%; }
+  .preop-root[data-step="aftercare"] .preop-toasts { top: 4px; left: 4px; max-width: 36%; }
+  .preop-root[data-step="position"] .preop-toasts,
+  .preop-root[data-step="approach"] .preop-toasts,
+  .preop-root[data-step="observe"] .preop-toasts { top: 4px; }
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.13.0 — 08번 간헐적 위관영양 '2D 벡터 황금 엔진'(NS_NGSIM) 전용 추가 파츠
+   ─ 모두 .preop-root / html[data-preopsim] 하위 격리 · keyframe vs*만 사용
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 처방 배지 · 카드 공통 */
+.preop-root .preop-rxchip > i.tp.tp-vs { background: #e7e2ff; color: #4b3bb3; }
+html[data-theme="dark"] .preop-root .preop-rxchip > i.tp.tp-vs { background: #342a66; color: #ded8ff; }
+.preop-root .preop-rxtp { color: #4b3bb3; }
+html[data-theme="dark"] .preop-root .preop-rxtp { color: #d5cdff; }
+.preop-root .preop-cardbtn { display: flex; width: 100%; justify-content: center; margin-top: 5px; padding: 6px 9px; font-size: 10.5px; border-radius: 9px; }
+.preop-root .preop-dangerbtn { background: #fff1f3; color: #b22c46; border: 1.5px solid rgba(216, 67, 95, .5); box-shadow: none; }
+html[data-theme="dark"] .preop-root .preop-dangerbtn { background: #4a1f2b; color: #ffc2cf; }
+.preop-root .preop-stepcard { width: 31%; min-width: 212px; left: 1.2%; top: 1.6%; z-index: 8; }
+.preop-root .preop-stepcard > span { display: block; font-size: 10px; font-weight: 700; color: var(--preop-ink2); margin-top: 2px; line-height: 1.25; }
+.preop-root .preop-stepcard > span::before { content: '○ '; color: var(--preop-blue-dk); font-weight: 800; }
+.preop-root .preop-stepcard > span.ok { color: var(--preop-ok); }
+.preop-root .preop-stepcard > span.ok::before { content: '✓ '; color: var(--preop-ok); }
+.preop-root .preop-stepcard > span em { font-style: normal; font-weight: 800; color: var(--preop-blue-dk); }
+html[data-theme="dark"] .preop-root .preop-stepcard > span em { color: #cfe5f8; }
+.preop-root .preop-stepcard .v { font-size: 21px; margin-top: 1px; }
+.preop-root .preop-stepcard .note { font-size: 9.2px; }
+
+/* 3/11 체온계 드래그 */
+.preop-root .preop-thermo-drag { position: absolute; transform: translate(-50%, -50%); width: 15.2%; min-width: 62px; aspect-ratio: 150 / 136; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: pointer; touch-action: none; }
+.preop-root .preop-thermo-drag img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.preop-root .preop-thermo-drag .preop-draglbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.preop-root .preop-thermo-drag.grab { cursor: grab; }
+.preop-root .preop-thermo-drag.armhit { outline: 3px dashed var(--preop-ok); outline-offset: 4px; border-radius: 14px; animation: preopPulse 1.2s ease-in-out infinite; }
+
+/* 공통 타겟(겨드랑이·요골동맥·상완동맥) — 원형 펄스 */
+.preop-root .preop-tgt { min-width: 0; min-height: 0; aspect-ratio: auto; }
+.preop-root .preop-tgt.preop-axilla-tgt, .preop-root .preop-tgt.preop-radial-tgt, .preop-root .preop-tgt.preop-brachial-tgt { width: auto; }
+.preop-root .preop-tgt.preop-stethtgt .preop-tgt-ring { border-color: #12906c; background: rgba(18, 144, 108, .18); }
+.preop-root .preop-tgt .preop-tgt-lb { max-width: 190px; white-space: normal; }
+
+/* 4/11 맥박 · 5/11 호흡 */
+.preop-root .preop-pulsebeat { position: absolute; transform: translate(-50%, -50%); width: 7%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #d8435f; background: rgba(216, 67, 95, .18); opacity: .22; pointer-events: none !important; z-index: 6; }
+.preop-root .preop-pulsebeat.on { opacity: 1; animation: preopPulse .55s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(216, 67, 95, .18); }
+.preop-root .preop-card > .preop-observing { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; color: var(--preop-blue-dk); margin-top: 5px; }
+.preop-root .preop-observing i { width: 9px; height: 9px; border-radius: 50%; background: #3d8fd6; animation: preopPulse .7s ease-in-out infinite; }
+.preop-root .preop-keypad { margin-top: 5px; }
+.preop-root .preop-kpdisp { display: flex; align-items: baseline; justify-content: center; gap: 4px; background: var(--preop-panel); border: 1.5px solid var(--preop-line); border-radius: 9px; padding: 3px 6px; }
+.preop-root .preop-kpdisp b { font-size: 20px; font-weight: 900; letter-spacing: .04em; color: var(--preop-ink); font-variant-numeric: tabular-nums; }
+.preop-root .preop-kpdisp small { font-size: 9px; font-weight: 700; color: var(--preop-ink2); }
+.preop-root .preop-kpkeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 3px; }
+.preop-root .preop-kpkey { border: 1.5px solid var(--preop-line); background: var(--preop-panel); color: var(--preop-ink); border-radius: 8px; padding: 5px 0; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.preop-root .preop-kpkey:active { transform: scale(.95); }
+.preop-root .preop-kpkey.clr { background: var(--preop-warn-soft); color: var(--preop-warn); }
+.preop-root .preop-kpkey.ok { background: var(--preop-blue); color: #fff; border-color: var(--preop-blue); }
+html[data-theme="dark"] .preop-root .preop-kpkey.ok { background: #3b8fe0; }
+
+/* 6/11 커프 드래그 · 대상 밴드 · 여유 슬라이더 */
+.preop-root .preop-cuff-drag { position: absolute; transform: translate(-50%, -50%) rotate(12deg); width: 19.2%; min-width: 76px; aspect-ratio: 190 / 128; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: default; touch-action: none; }
+.preop-root .preop-cuff-drag.grab { cursor: grab; }
+.preop-root .preop-cuff-drag img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.preop-root .preop-cuff-drag .preop-draglbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px) rotate(-12deg); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.preop-root .preop-cuffz { position: absolute; transform: translate(-50%, -50%) rotate(12deg); width: 19.2%; height: 21.2%; border: 3px dashed #1f5f9e; border-radius: 16px; background: rgba(47, 121, 191, .14); box-shadow: 0 0 0 4px rgba(255, 255, 255, .6); z-index: 7; pointer-events: none !important; display: grid; place-items: start center; animation: preopPulse 1.2s ease-in-out infinite; }
+.preop-root .preop-cuffz span { margin-top: 4px; background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; }
+.preop-root .preop-fittrack { position: absolute; right: 1.2%; top: 31.4%; height: 46.3%; width: 46px; z-index: 10; touch-action: none; }
+.preop-root .preop-fittrack .trk { position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; transform: translateX(-50%); border-radius: 8px; background: #d9e6f2; border: 1.5px solid #b9d0e4; overflow: hidden; }
+html[data-theme="dark"] .preop-root .preop-fittrack .trk { background: #24405a; border-color: #2b4f6e; }
+.preop-root .preop-fittrack .zone { position: absolute; left: 0; right: 0; background: rgba(18, 144, 108, .5); }
+.preop-root .preop-fitknob { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); cursor: grab; touch-action: none; padding: 0; z-index: 2; }
+.preop-root .preop-fitknob.good { border-color: #12906c; }
+.preop-root .preop-fitknob .lbl { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -6px); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.preop-root .preop-fitknob .lbl b { color: #9fd0f5; }
+.preop-root .preop-fittrack .tick { position: absolute; right: 100%; left: auto; margin-right: 5px; font-size: 9px; font-weight: 800; color: var(--preop-ink2); white-space: nowrap; pointer-events: none; }
+.preop-root .preop-fittrack .tT { top: -6px; }
+.preop-root .preop-fittrack .tM { top: 50%; transform: translateY(-50%); color: var(--preop-ok); }
+.preop-root .preop-fittrack .tL { bottom: -6px; }
+.preop-root .preop-fitval { font-size: 10px; font-weight: 800; color: var(--preop-blue-dk); margin-top: 4px; }
+.preop-root .preop-fitval small { font-weight: 700; color: var(--preop-ink2); }
+.preop-root .preop-fitval b { font-size: 13px; }
+
+/* 커프·청진기 팔 위 정적 표시 */
+.preop-root .preop-onarm-cuff { position: absolute; transform: translate(-50%, -50%) rotate(12deg); width: 19.2%; aspect-ratio: 190 / 128; pointer-events: none !important; z-index: 5; }
+.preop-root .preop-onarm-cuff img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.preop-root .preop-onarm-steth { position: absolute; transform: translate(-50%, -50%); width: 11.3%; aspect-ratio: 112 / 162; pointer-events: none !important; z-index: 6; }
+.preop-root .preop-onarm-steth img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 3px 8px rgba(10, 40, 60, .22)); }
+
+/* 7/11 청진기 드래그 · 부위 타겟 */
+.preop-root .preop-steth-drag { position: absolute; transform: translate(-50%, -50%); width: 11.3%; min-width: 54px; aspect-ratio: 112 / 162; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: default; touch-action: none; }
+.preop-root .preop-steth-drag.grab { cursor: grab; }
+.preop-root .preop-steth-drag img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.preop-root .preop-steth-drag .preop-draglbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.preop-root .preop-part { position: absolute; transform: translate(-50%, -50%); width: 8.5%; min-width: 40px; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(47, 121, 191, .16); z-index: 14; padding: 0; cursor: pointer; display: grid; place-items: center; animation: preopPulse 1.3s ease-in-out infinite; }
+.preop-root .preop-part span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 3px); background: #17364d; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.preop-root .preop-part.armhit { border-color: #12906c; background: rgba(18, 144, 108, .22); box-shadow: 0 0 0 4px rgba(18, 144, 108, .2); animation: none; }
+.preop-root .preop-armedhint { z-index: 13; }
+
+/* 8/11 혈압 카드 · 게이지 */
+.preop-root .preop-bpcard { left: 1.2%; top: 1.6%; width: 31%; min-width: 218px; z-index: 8; padding: 7px 9px; }
+.preop-root .preop-bptop { display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+.preop-root .preop-dialwrap { flex: none; width: 78px; height: 78px; }
+.preop-root .preop-dials { display: block; width: 100%; height: 100%; }
+.preop-root .preop-bpnums { flex: 1 1 auto; min-width: 0; }
+.preop-root .preop-gnum { display: flex; align-items: baseline; gap: 3px; line-height: 1; }
+.preop-root .preop-gnum b { font-size: 24px; font-weight: 900; letter-spacing: -.02em; color: var(--preop-ink); font-variant-numeric: tabular-nums; }
+.preop-root .preop-gnum small { font-size: 9px; font-weight: 700; color: var(--preop-ink2); }
+.preop-root .preop-sysdia { display: flex; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
+.preop-root .preop-sysdia span { font-size: 9px; font-weight: 800; color: var(--preop-ink2); background: var(--preop-panel); border: 1.5px solid var(--preop-line); border-radius: 7px; padding: 1px 5px; white-space: nowrap; }
+.preop-root .preop-sysdia b { color: var(--preop-blue-dk); font-size: 11px; }
+.preop-root .preop-bprow { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.preop-root .preop-bprow .preop-cardbtn { flex: 1 1 40%; margin-top: 0; padding: 5px 4px; font-size: 9.6px; }
+.preop-root .preop-capbtn { background: #1f5f9e; }
+.preop-root .preop-capbtn.done { background: var(--preop-ok); }
+.preop-root .preop-koro { display: none; margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: #ffe9cc; color: #8a4b05; font-size: 10px; font-weight: 800; width: fit-content; }
+.preop-root .preop-koro.on { display: inline-flex; animation: preopPulse .55s ease-in-out infinite; }
+html[data-theme="dark"] .preop-root .preop-koro.on { background: #4a3215; color: #ffd79e; }
+.preop-root .preop-bulb { position: absolute; left: 80.3%; top: 21.5%; transform: translate(-50%, -50%); width: 17%; min-width: 58px; aspect-ratio: 188 / 170; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.preop-root .preop-bulb img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.preop-root .preop-bulb span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.preop-root .preop-bulb.pulse { animation: preopPulse 1.2s ease-in-out infinite; }
+.preop-root .preop-bpchip { z-index: 8; }
+
+/* 9/11 정리 카드 */
+.preop-root .preop-aftercard { left: 1.2%; top: 1.6%; width: 30%; min-width: 212px; z-index: 8; }
+.preop-root .preop-aftercard .preop-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); border-radius: 9px; padding: 4px 8px; margin-top: 3px; font-size: 9.8px; font-weight: 700; text-align: left; color: var(--preop-ink); line-height: 1.25; }
+.preop-root .preop-aftercard .preop-rrow small { color: var(--preop-ink); font-weight: 700; font-size: 9.8px; }
+.preop-root .preop-aftercard .preop-rrow.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); }
+.preop-root .preop-aftercard .preop-rrow.on small { color: var(--preop-ok); }
+.preop-root .preop-aftercard .preop-rrow.on::after { content: '✓'; color: var(--preop-ok); font-weight: 800; flex: none; }
+.preop-root .preop-aftercard .preop-rrow:not(.on)::after { content: '실행'; font-size: 8.5px; font-weight: 800; color: var(--preop-blue-dk); background: var(--preop-blue-soft); border-radius: 6px; padding: 1px 5px; flex: none; }
+
+/* 10/11 판단·보고 카드 */
+.preop-root .preop-obscard { left: 1.2%; top: 1.6%; width: 36%; min-width: 234px; z-index: 8; }
+.preop-root .preop-obsval { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 4px; }
+.preop-root .preop-obsval span { background: var(--preop-panel); border: 1.5px solid var(--preop-line); border-radius: 8px; padding: 2px 4px; text-align: center; font-size: 12px; font-weight: 800; color: var(--preop-ink); line-height: 1.2; }
+.preop-root .preop-obsval small { display: block; font-size: 8px; font-weight: 800; color: var(--preop-blue-dk); }
+.preop-root .preop-obsnorm { font-size: 8.6px; font-weight: 700; color: var(--preop-ink2); margin-top: 3px; line-height: 1.25; }
+.preop-root .preop-obschips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.preop-root .preop-obschip { border: 1.5px solid var(--preop-line); background: var(--preop-panel); color: var(--preop-ink); border-radius: 8px; padding: 3px 6px; font-size: 9.2px; font-weight: 800; line-height: 1.2; cursor: pointer; }
+.preop-root .preop-obschip.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); color: var(--preop-ok); }
+.preop-root .preop-obscard .preop-obsbtn { margin-top: 5px; }
+
+/* 11/11 폐기물함 아이콘 */
+.preop-root .preop-binitem { display: grid; place-items: center; width: 6.4%; }
+.preop-root .preop-bin-ic { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; }
+.preop-root .preop-bin-ic svg, .preop-root .preop-bin-ic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* EMR·기록지 보조 */
+.preop-root .preop-emr-rx { font-size: 10.5px; font-weight: 700; line-height: 1.35; }
+.preop-root .preop-rec-check span:last-child { white-space: normal; }
+
+/* 단계별 토스트 위치 — 왼쪽 카드(체온계·맥박·호흡·커프·청진기·혈압·정리·판단)를 가리지 않도록 우상단.
+   흰 무대(.preop-frame) 안쪽으로 정렬: right = 프레임 좌측 여백(--preop-fl) + 10px · top = 프레임 상단(--preop-ft) + 10px · 폭 ≤ 프레임 − 20px */
+.preop-root[data-step="temp"] .preop-toasts,
+.preop-root[data-step="pulse"] .preop-toasts,
+.preop-root[data-step="cuff"] .preop-toasts,
+.preop-root[data-step="steth"] .preop-toasts { left: auto; right: calc(var(--preop-fl, 0px) + 10px); top: calc(var(--preop-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--preop-fw, 600px) - 20px)); }
+/* 우상단 상태 칩이 있는 단계(bp·aftercare·observe)는 칩 아래로 내려 겹침 0 */
+.preop-root[data-step="bp"] .preop-toasts,
+.preop-root[data-step="aftercare"] .preop-toasts,
+.preop-root[data-step="observe"] .preop-toasts { left: auto; right: calc(var(--preop-fl, 0px) + 10px); top: calc(var(--preop-ft, 0px) + 50px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--preop-fw, 600px) * 0.66)); }
+/* v2.11.1 — 5/11 호흡수 관찰: 중앙 상단 '흉곽 오르내림 관찰' 칩(top 14%) 아래(칩 높이 + 8px)에서 토스트 시작 → 칩 겹침 0 */
+.preop-root[data-step="resp"] .preop-toasts { left: auto; right: calc(var(--preop-fl, 0px) + 10px); top: calc(var(--preop-ft, 0px) + var(--preop-fh, 440px) * 0.14 + 35px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--preop-fw, 600px) * 0.66)); }
+.preop-root[data-step="verify"] .preop-toasts { left: auto; right: calc(var(--preop-fl, 0px) + 12px); top: calc(var(--preop-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(360px, calc(var(--preop-fw, 600px) - 24px)); }
+.preop-root[data-step="record"] .preop-toasts { left: 50%; top: calc(var(--preop-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
+.preop-root[data-step="prep"] .preop-toasts { left: 50%; top: calc(var(--preop-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
+
+/* 다크 모드 대비 (추가 파츠) */
+html[data-theme="dark"] .preop-root .preop-aftercard .preop-rrow.on small { color: #a9f5da; }
+html[data-theme="dark"] .preop-root .preop-obschip.on { color: #a9f5da; border-color: #3bb98f; background: #123a30; }
+html[data-theme="dark"] .preop-root .preop-obsval span { color: var(--preop-ink); }
+html[data-theme="dark"] .preop-root .preop-obsval small { color: #8ec8f5; }
+html[data-theme="dark"] .preop-root .preop-cuffz span,
+html[data-theme="dark"] .preop-root .preop-draglbl { color: #fff; }
+html[data-theme="dark"] .preop-root .preop-tgt .preop-tgt-lb { color: #fff; }
+
+/* 소형(844×390 GSA) — 트레이 아이콘 44×44 고정 유지 · 카드 컴팩트 */
+@media (max-height: 480px) {
+  .preop-root { --preop-tray-w: 124px; }
+  .preop-root .preop-tray-item .tic, .preop-root .preop-tray-item .tic svg { width: 44px; height: 44px; }
+  .preop-root .preop-tray-item b { font-size: 8px; }
+  .preop-root .preop-tray-item small { font-size: 6.8px; }
+  .preop-root .preop-stepcard { width: 37%; min-width: 150px; padding: 4px 6px; }
+  .preop-root .preop-stepcard > span { font-size: 7.8px; margin-top: 1px; line-height: 1.2; }
+  .preop-root .preop-stepcard .v { font-size: 15px; }
+  .preop-root .preop-stepcard .note { font-size: 7.4px; }
+  .preop-root .preop-cardbtn { padding: 4px 5px; font-size: 8.4px; margin-top: 3px; border-radius: 7px; }
+  .preop-root .preop-thermo-drag { min-width: 48px; }
+  .preop-root .preop-thermo-drag .preop-draglbl, .preop-root .preop-cuff-drag .preop-draglbl, .preop-root .preop-steth-drag .preop-draglbl, .preop-root .preop-bulb span { font-size: 7.6px; padding: 1px 5px; }
+  .preop-root .preop-tgt .preop-tgt-lb { font-size: 7.8px; padding: 2px 5px; }
+  .preop-root .preop-tgt .preop-tgt-lb b { font-size: 8px; }
+  .preop-root .preop-tgt .preop-tgt-lb em { font-size: 7px; }
+  .preop-root .preop-tgt .preop-tgt-lb { max-width: 112px; }
+  .preop-root .preop-kpdisp b { font-size: 15px; }
+  .preop-root .preop-kpkey { font-size: 10.5px; padding: 4px 0; border-radius: 6px; }
+  .preop-root .preop-kpdisp { padding: 2px 5px; border-radius: 7px; }
+  .preop-root .preop-bpcard { width: 39%; min-width: 156px; padding: 4px 6px; }
+  .preop-root .preop-bpcard .t { font-size: 8px; }
+  .preop-root .preop-dialwrap { width: 52px; height: 52px; }
+  .preop-root .preop-gnum b { font-size: 17px; }
+  .preop-root .preop-sysdia span { font-size: 7.4px; padding: 1px 3px; }
+  .preop-root .preop-sysdia b { font-size: 9px; }
+  .preop-root .preop-bprow { gap: 3px; margin-top: 3px; }
+  .preop-root .preop-bprow .preop-cardbtn { padding: 4px 3px; font-size: 7.8px; border-radius: 6px; }
+  .preop-root .preop-koro { font-size: 8px; padding: 1px 5px; }
+  .preop-root .preop-aftercard { width: 37%; min-width: 156px; padding: 4px 6px; }
+  .preop-root .preop-aftercard .preop-rrow { padding: 2px 5px; margin-top: 2px; font-size: 7.6px; border-radius: 7px; }
+  .preop-root .preop-aftercard .preop-rrow small { font-size: 7.6px; }
+  .preop-root .preop-obscard { width: 45%; min-width: 172px; padding: 4px 6px; }
+  .preop-root .preop-obsval span { font-size: 9px; padding: 1px 2px; }
+  .preop-root .preop-obsval small { font-size: 6.6px; }
+  .preop-root .preop-obsnorm { font-size: 6.8px; }
+  .preop-root .preop-obschip { font-size: 7.2px; padding: 2px 4px; border-radius: 6px; }
+  .preop-root .preop-obscard .preop-obsbtn { font-size: 7.8px; padding: 3px 5px; }
+  .preop-root .preop-fittrack { width: 36px; top: 31%; height: 46%; }
+  .preop-root .preop-fitknob { width: 26px; height: 26px; }
+  .preop-root .preop-fitknob .lbl { font-size: 7.6px; padding: 2px 5px; }
+  .preop-root .preop-fittrack .tick { font-size: 6.8px; right: auto; left: 100%; margin-left: 4px; margin-right: 0; }
+  .preop-root .preop-part { min-width: 30px; }
+  .preop-root .preop-part span { font-size: 7px; padding: 1px 4px; }
+  .preop-root .preop-chip { font-size: 8px; padding: 2px 6px; }
+  .preop-root .preop-obsval { gap: 2px; }
+  .preop-root .preop-observing, .preop-root .preop-card > .preop-observing { font-size: 8px; }
+  .preop-root .preop-fitval { font-size: 8px; }
+  .preop-root .preop-bpcard .note, .preop-root .preop-stepcard .note { font-size: 7.2px; }
+  .preop-root .preop-tempcard, .preop-root .preop-pulsecard, .preop-root .preop-respcard, .preop-root .preop-cufenard, .preop-root .preop-stethcard { width: 38%; }
+  .preop-root[data-step="temp"] .preop-toasts, .preop-root[data-step="pulse"] .preop-toasts,
+  .preop-root[data-step="cuff"] .preop-toasts, .preop-root[data-step="steth"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 6px); right: calc(var(--preop-fl, 0px) + 6px); max-width: min(250px, calc(var(--preop-fw, 400px) - 14px)); }
+  .preop-root[data-step="bp"] .preop-toasts, .preop-root[data-step="aftercare"] .preop-toasts, .preop-root[data-step="observe"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 33px); right: calc(var(--preop-fl, 0px) + 6px); max-width: min(236px, calc(var(--preop-fw, 400px) * 0.68)); }
+  .preop-root[data-step="resp"] .preop-toasts { top: calc(var(--preop-ft, 0px) + var(--preop-fh, 200px) * 0.14 + 26px); right: calc(var(--preop-fl, 0px) + 6px); max-width: min(236px, calc(var(--preop-fw, 400px) * 0.68)); }
+  .preop-root[data-step="verify"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 6px); right: calc(var(--preop-fl, 0px) + 6px); max-width: min(270px, calc(var(--preop-fw, 400px) - 14px)); }
+  .preop-root[data-step="prep"] .preop-toasts, .preop-root[data-step="record"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 28px); width: min(72%, 420px); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.12.0 — 07 수혈요법 추가 파트 (카트 슬롯 · 대조 패널 · 기저 V/S · 라인/챔버
+   · 혈액백 드래그 · 속도 슬라이더 · 관찰/판단 · 종료/폐기물)
+   ══════════════════════════════════════════════════════════════════════════ */
+.preop-root .preop-slot.sm { width: 7.2%; height: 13.2%; border-radius: 10px; gap: 1px; padding: 3px 2px 2px; }
+.preop-root .preop-slot.sm .ic { width: 28px; height: 28px; }
+.preop-root .preop-slot.sm .ic svg, .preop-root .preop-slot.sm .ic img { width: 26px; height: 26px; object-fit: contain; display: block; }
+.preop-root .preop-slot.sm b { font-size: 7.2px; line-height: 1.08; }
+
+.preop-root .preop-verifypanel { width: min(34%, 310px); min-width: 196px; }
+.preop-root .preop-bsub { font-style: normal; font-size: 8.6px; font-weight: 600; color: var(--preop-ink2); }
+.preop-root .preop-wrow.bad { border-color: var(--preop-warn); background: var(--preop-warn-soft); }
+.preop-root .preop-wrow.bad .preop-bsub { color: #a02a43; font-weight: 800; }
+.preop-root .preop-wrow.bad::after { content: '⚠ 불일치'; font-size: 9px; font-weight: 800; color: #fff; background: var(--preop-warn); border-radius: 6px; padding: 1px 5px; }
+html[data-theme="dark"] .preop-root .preop-wrow.bad .preop-bsub { color: #ffc2cf; }
+html[data-theme="dark"] .preop-root .preop-wrow.bad { background: #4a1f2b; }
+
+.preop-root .preop-qrow { display: flex; gap: 4px; margin-top: 3px; }
+.preop-root .preop-qbtn { flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; border: 1.5px solid var(--preop-line); background: var(--preop-panel); color: var(--preop-ink); border-radius: 10px; padding: 4px 6px; text-align: left; }
+.preop-root .preop-qbtn small { font-size: 8.4px; font-weight: 700; color: var(--preop-ink2); }
+.preop-root .preop-qbtn b { font-size: 9.6px; font-weight: 800; line-height: 1.2; }
+.preop-root .preop-qbtn.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); }
+.preop-root .preop-qbtn.on b { color: var(--preop-ok); }
+.preop-root .preop-qbtn.bad { border-color: var(--preop-warn); background: var(--preop-warn-soft); }
+.preop-root .preop-qbtn.bad b { color: #a02a43; }
+
+.preop-root .preop-vitsub { font-size: 9.2px; font-weight: 700; color: var(--preop-ink2); line-height: 1.3; margin-top: 2px; }
+.preop-root .preop-vitcard { width: 32%; min-width: 220px; }
+.preop-root .preop-vrow { display: flex; align-items: center; gap: 6px; width: 100%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); border-radius: 10px; padding: 4px 7px; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: var(--preop-ink); }
+.preop-root .preop-vrow .lb { flex: 1 1 auto; text-align: left; }
+.preop-root .preop-vrow .vl { font-weight: 800; font-variant-numeric: tabular-nums; }
+.preop-root .preop-vrow .ms { flex: none; border: 0; border-radius: 7px; padding: 3px 8px; background: var(--preop-blue); color: #fff; font-size: 9px; font-weight: 800; cursor: pointer; }
+.preop-root .preop-vrow.measuring .ms { background: var(--preop-amber); }
+.preop-root .preop-vrow.done { border-color: var(--preop-ok); background: var(--preop-ok-soft); }
+.preop-root .preop-vrow .ok { color: var(--preop-ok); font-weight: 800; }
+html[data-theme="dark"] .preop-root .preop-vrow.done { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .preop-root .preop-vrow.done .vl, html[data-theme="dark"] .preop-root .preop-vrow .ok { color: #a9f5da; }
+
+.preop-root .preop-lrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); color: var(--preop-ink); border-radius: 10px; padding: 5px 8px; margin-top: 3px; font-size: 10px; font-weight: 700; text-align: left; line-height: 1.25; }
+.preop-root .preop-lrow.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); color: var(--preop-ok); }
+.preop-root .preop-lrow:not(.on):not([data-act]) { opacity: .62; }
+.preop-root .preop-lrow .preop-bsub { font-size: 8.2px; }
+.preop-root .preop-linecard { width: 32%; min-width: 218px; }
+.preop-root .preop-optrow { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+.preop-root .preop-optbtn { width: 100%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); color: var(--preop-ink); border-radius: 9px; padding: 5px 8px; font-size: 10px; font-weight: 800; text-align: left; line-height: 1.2; }
+.preop-root .preop-optbtn small { display: block; font-weight: 600; font-size: 8.4px; color: var(--preop-ink2); margin-top: 1px; }
+.preop-root .preop-optbtn:hover { border-color: var(--preop-blue); }
+.preop-root .preop-squeeze { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 5px; padding: 8px 9px 10px; border: 0; border-radius: 10px; background: var(--preop-blue); color: #fff; font-size: 10px; font-weight: 800; touch-action: none; overflow: hidden; }
+.preop-root .preop-squeeze .hbar { position: absolute; left: 0; bottom: 0; height: 5px; background: #9fd0f5; width: 0%; }
+.preop-root .preop-chamber { position: absolute; border-radius: 8px; border: 2.5px solid #2c4658; background: rgba(255, 255, 255, .9); overflow: visible; box-shadow: 0 4px 10px rgba(20, 60, 90, .18); z-index: 9; }
+.preop-root .preop-chamber i { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(#d9534f, #9c252c); border-radius: 0 0 5px 5px; transition: height .08s linear; }
+.preop-root .preop-chamber span { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); font-size: 8.6px; font-weight: 800; color: #17364d; background: #fff; border: 1.5px solid #c5dcee; border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
+html[data-theme="dark"] .preop-root .preop-chamber span { background: #172c3a; color: #e9f3fa; border-color: #2b4f6e; }
+.preop-root .preop-conncard { width: 32%; min-width: 220px; }
+.preop-root .preop-clamprow { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.preop-root .preop-clampbtn { flex: 1 1 30%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); color: var(--preop-ink); border-radius: 9px; padding: 5px 4px; font-size: 9px; font-weight: 800; text-align: center; line-height: 1.2; }
+.preop-root .preop-clampbtn.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); color: var(--preop-ok); }
+.preop-root .preop-clampbtn.bad { border-color: var(--preop-warn); background: var(--preop-warn-soft); color: #a02a43; }
+html[data-theme="dark"] .preop-root .preop-clampbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+.preop-root .preop-bag-drag { position: absolute; transform: translate(-50%, -50%); width: 12.4%; background: none; border: 0; padding: 0; z-index: 9; touch-action: none; }
+.preop-root .preop-bag-drag img { width: 100%; display: block; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.preop-root .preop-bag-drag.grab { filter: drop-shadow(0 8px 14px rgba(47, 121, 191, .42)); }
+.preop-root .preop-bag-drag .preop-draglbl { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); white-space: nowrap; }
+.preop-root .preop-spiketgt .preop-tgt-ring { border-color: #d8435f; background: rgba(216, 67, 95, .14); }
+
+.preop-root .preop-ratebox { margin-top: 5px; }
+.preop-root .preop-rateval { display: flex; align-items: baseline; gap: 4px; }
+.preop-root .preop-rateval b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--preop-ink); font-variant-numeric: tabular-nums; }
+.preop-root .preop-rateval small { font-size: 10px; font-weight: 700; color: var(--preop-ink2); }
+.preop-root .preop-rateval em { flex: none; font-style: normal; margin-left: auto; font-size: 8.8px; font-weight: 800; color: var(--preop-blue-dk); background: var(--preop-blue-soft); border-radius: 7px; padding: 2px 6px; white-space: nowrap; }
+.preop-root .preop-ratetrack { position: relative; height: 30px; margin-top: 2px; touch-action: none; }
+.preop-root .preop-ratetrack .trk { position: absolute; left: 2%; right: 2%; top: 50%; height: 8px; transform: translateY(-50%); border-radius: 5px; background: #d9e6f2; overflow: hidden; }
+html[data-theme="dark"] .preop-root .preop-ratetrack .trk { background: #24405a; }
+.preop-root .preop-ratetrack .zone { position: absolute; top: 0; bottom: 0; background: rgba(18, 144, 108, .42); }
+.preop-root .preop-rateknob { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: #fff; box-shadow: 0 2px 6px rgba(20, 60, 90, .25); padding: 0; }
+.preop-root .preop-rateknob.good { border-color: #12906c; }
+.preop-root .preop-rateknob .lbl { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -3px); font-size: 8.4px; font-weight: 800; color: #17364d; background: #fff; border: 1.5px solid #c5dcee; border-radius: 6px; padding: 0 4px; }
+html[data-theme="dark"] .preop-root .preop-rateknob .lbl { background: #172c3a; color: #e9f3fa; border-color: #2b4f6e; }
+.preop-root .preop-ratebtns { display: flex; gap: 4px; margin-top: 2px; }
+.preop-root .preop-ratebtns button { flex: 1 1 0; border: 1.5px solid var(--preop-line); background: var(--preop-panel); color: var(--preop-ink); border-radius: 8px; padding: 5px 0; font-size: 10px; font-weight: 800; }
+.preop-root .preop-startcard { width: 32%; min-width: 220px; }
+.preop-root .preop-holdbar { height: 7px; border-radius: 5px; background: #dde9f3; overflow: hidden; margin-top: 4px; }
+.preop-root .preop-holdbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4f9be0, #2f79bf); border-radius: 5px; }
+.preop-root .preop-obs15card { width: 32%; min-width: 218px; }
+.preop-root .preop-saytx { font-size: 11px; font-weight: 800; color: #8f2438; line-height: 1.35; margin-top: 3px; }
+.preop-root .preop-saycard { border-color: #e08a9c; }
+html[data-theme="dark"] .preop-root .preop-saytx { color: #ffc2cf; }
+html[data-theme="dark"] .preop-root .preop-saycard { background: #3b1c26; border-color: #7a3a49; }
+.preop-root .preop-stopchip { border-color: #d8435f; background: #ffe9ee; color: #8f2438; font-weight: 800; }
+html[data-theme="dark"] .preop-root .preop-stopchip { background: #4a1f2b; color: #ffc2cf; border-color: #7a3a49; }
+.preop-root .preop-judgecard { left: 1.2%; top: 1.6%; width: 36%; min-width: 236px; z-index: 8; }
+.preop-root .preop-actrow { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.preop-root .preop-actrow .preop-cardbtn { margin-top: 0; }
+.preop-root .preop-endcard .preop-rrow.preop-static { pointer-events: none; }
+.preop-root .preop-recstep { width: 30%; min-width: 210px; }
+.preop-root .preop-binitem { position: absolute; display: grid; place-items: center; width: 6.4%; }
+
+/* 토스트 위치 — 왼쪽 카드(대조·V/S·라인·연결·속도·관찰·판단·정리)를 가리지 않도록 우상단(무대 안쪽) */
+.preop-root[data-step="prep"] .preop-toasts { left: 50%; top: calc(var(--preop-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
+.preop-root[data-step="verify"] .preop-toasts,
+.preop-root[data-step="check"] .preop-toasts,
+.preop-root[data-step="baseline"] .preop-toasts,
+.preop-root[data-step="line"] .preop-toasts,
+.preop-root[data-step="connect"] .preop-toasts,
+.preop-root[data-step="start"] .preop-toasts,
+.preop-root[data-step="observe15"] .preop-toasts,
+.preop-root[data-step="judge"] .preop-toasts { left: auto; right: calc(var(--preop-fl, 0px) + 10px); top: calc(var(--preop-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--preop-fw, 600px) - 20px)); }
+.preop-root[data-step="observe15"] .preop-toasts,
+.preop-root[data-step="judge"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 46px); max-width: min(340px, calc(var(--preop-fw, 600px) * 0.64)); }
+.preop-root[data-step="end"] .preop-toasts,
+.preop-root[data-step="recordstep"] .preop-toasts { left: 50%; top: calc(var(--preop-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(58%, 440px); }
+.preop-root[data-step="verify"][data-emr="1"] .preop-toasts,
+.preop-root[data-step="check"][data-emr="1"] .preop-toasts { right: auto; left: 12px; top: auto; bottom: 10px; transform: none; align-items: flex-start; }
+
+/* 다크 모드 대비 (추가 파츠) */
+html[data-theme="dark"] .preop-root .preop-obschip.on { color: #a9f5da; border-color: #3bb98f; background: #123a30; }
+html[data-theme="dark"] .preop-root .preop-obsval span { color: var(--preop-ink); }
+html[data-theme="dark"] .preop-root .preop-obsval small { color: #8ec8f5; }
+html[data-theme="dark"] .preop-root .preop-optbtn { background: var(--preop-panel); color: var(--preop-ink); }
+html[data-theme="dark"] .preop-root .preop-lrow.on { background: #123a30; color: #a9f5da; border-color: #3bb98f; }
+html[data-theme="dark"] .preop-root .preop-rateval em { color: #9fd0f5; background: #1b3a54; }
+html[data-theme="dark"] .preop-root .preop-endcard .preop-rrow.on small { color: #a9f5da; }
+
+/* 소형(844×390 GSA) — 컴팩트 */
+@media (max-height: 480px) {
+  .preop-root .preop-slot.sm { width: 7.6%; height: 14.4%; padding: 2px 1px 1px; }
+  .preop-root .preop-slot.sm .ic, .preop-root .preop-slot.sm .ic svg, .preop-root .preop-slot.sm .ic img { width: 20px; height: 20px; }
+  .preop-root .preop-slot.sm b { font-size: 6px; }
+  .preop-root .preop-verifypanel { width: min(36%, 262px); min-width: 158px; gap: 4px; }
+  .preop-root .preop-qbtn { padding: 3px 4px; border-radius: 7px; }
+  .preop-root .preop-qbtn small { font-size: 7px; }
+  .preop-root .preop-qbtn b { font-size: 7.6px; }
+  .preop-root .preop-bsub { font-size: 7px; }
+  .preop-root .preop-vitsub { font-size: 7.6px; }
+  .preop-root .preop-vitcard, .preop-root .preop-linecard, .preop-root .preop-conncard, .preop-root .preop-startcard, .preop-root .preop-obs15card { width: 38%; min-width: 158px; padding: 4px 6px; }
+  .preop-root .preop-vrow { font-size: 8.2px; padding: 2px 5px; margin-top: 2px; border-radius: 7px; }
+  .preop-root .preop-vrow .ms { font-size: 7.4px; padding: 2px 5px; }
+  .preop-root .preop-lrow { font-size: 7.8px; padding: 3px 5px; margin-top: 2px; border-radius: 7px; }
+  .preop-root .preop-optbtn { font-size: 8px; padding: 3px 6px; border-radius: 7px; }
+  .preop-root .preop-optbtn small { font-size: 7px; }
+  .preop-root .preop-squeeze { font-size: 8px; padding: 4px 5px 7px; margin-top: 3px; }
+  .preop-root .preop-linecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
+  .preop-root .preop-linecard .preop-lrow { padding: 2px 4px; font-size: 7.2px; margin-top: 1px; }
+  .preop-root .preop-linecard .preop-t { font-size: 8px; }
+  .preop-root .preop-clampbtn { font-size: 7.2px; padding: 3px 2px; border-radius: 7px; }
+  .preop-root .preop-rateval b { font-size: 17px; }
+  .preop-root .preop-rateval em { font-size: 7px; padding: 1px 4px; }
+  .preop-root .preop-ratetrack { height: 24px; }
+  .preop-root .preop-rateknob { width: 20px; height: 20px; }
+  .preop-root .preop-rateknob .lbl { font-size: 6.8px; }
+  .preop-root .preop-ratebtns button { font-size: 8px; padding: 3px 0; }
+  .preop-root .preop-judgecard { width: 45%; min-width: 176px; padding: 4px 6px; }
+  .preop-root .preop-chamber { border-width: 2px; }
+  .preop-root .preop-chamber span { font-size: 6.8px; top: -15px; }
+  .preop-root .preop-bag-drag { width: 14%; }
+  .preop-root[data-step="observe15"] .preop-toasts, .preop-root[data-step="judge"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 30px); max-width: min(236px, calc(var(--preop-fw, 400px) * 0.64)); }
+  .preop-root[data-step="prep"] .preop-toasts, .preop-root[data-step="end"] .preop-toasts, .preop-root[data-step="recordstep"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 28px); width: min(70%, 420px); }
+  .preop-root[data-step="verify"] .preop-toasts, .preop-root[data-step="check"] .preop-toasts, .preop-root[data-step="baseline"] .preop-toasts,
+  .preop-root[data-step="line"] .preop-toasts, .preop-root[data-step="connect"] .preop-toasts, .preop-root[data-step="start"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 6px); right: calc(var(--preop-fl, 0px) + 6px); max-width: min(250px, calc(var(--preop-fw, 400px) - 14px)); }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   v2.13.0 — 08 간헐적 위관영양 전용 패널·슬라이더·토스트 위치 보정
+   ══════════════════════════════════════════════════════════════ */
+.preop-root .preop-optbtn.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); }
+.preop-root .preop-optbtn.on small { color: var(--preop-ok); }
+html[data-theme="dark"] .preop-root .preop-optbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+html[data-theme="dark"] .preop-root .preop-optbtn.on small { color: #a9f5da; }
+.preop-root .preop-optbtn.bad { border-color: var(--preop-warn); background: var(--preop-warn-soft); }
+.preop-root .preop-optbtn.bad small { color: #a02a43; }
+html[data-theme="dark"] .preop-root .preop-optbtn.bad { background: #4a1f2b; border-color: #7a3a49; }
+.preop-root .preop-posrow { display: flex; align-items: center; gap: 6px; width: 100%; border: 1.5px solid var(--preop-line); background: var(--preop-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; font-size: 10.5px; font-weight: 700; color: var(--preop-ink); }
+.preop-root .preop-posrow .lb { flex: 1 1 auto; text-align: left; }
+.preop-root .preop-posrow .vl { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.preop-root .preop-posbtns { display: flex; gap: 3px; flex: none; }
+.preop-root .preop-posrow .ms { border: 0; border-radius: 7px; padding: 3px 7px; background: var(--preop-blue); color: #fff; font-size: 9px; font-weight: 800; }
+.preop-root .preop-tuberes { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 7px; border-radius: 9px; border: 1.5px solid var(--preop-line); background: var(--preop-panel); font-size: 9.4px; font-weight: 700; color: var(--preop-ink); line-height: 1.25; }
+.preop-root .preop-tuberes span { font-size: 8.4px; font-weight: 800; color: var(--preop-blue-dk); background: var(--preop-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.preop-root .preop-tuberes.ok { border-color: var(--preop-ok); background: var(--preop-ok-soft); }
+.preop-root .preop-tuberes.ok b { color: var(--preop-ok); }
+.preop-root .preop-tuberes.bad { border-color: var(--preop-warn); background: var(--preop-warn-soft); }
+.preop-root .preop-tuberes.bad b { color: #a02a43; }
+html[data-theme="dark"] .preop-root .preop-tuberes.ok { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .preop-root .preop-tuberes.ok b { color: #a9f5da; }
+html[data-theme="dark"] .preop-root .preop-tuberes.bad { background: #4a1f2b; border-color: #7a3a49; }
+html[data-theme="dark"] .preop-root .preop-tuberes.bad b { color: #ffc2cf; }
+html[data-theme="dark"] .preop-root .preop-tuberes span { color: #9fd0f5; background: #1b3a54; }
+.preop-root .preop-tubecard .preop-lrow, .preop-root .preop-fl1card .preop-lrow, .preop-root .preop-fl2card .preop-lrow { line-height: 1.2; }
+.preop-root .preop-aftercard .preop-rrow:not(.on)::after { content: '필요'; }
+.preop-root .preop-aftercard .preop-rrow { pointer-events: none; }
+.preop-root .preop-aftercard .preop-lrow + .preop-lrow { margin-top: 2px; }
+.preop-root .preop-aftercard .preop-lrow[data-k="lie"] { font-size: 9px; }
+
+/* 단계별 토스트 위치 (무대 안쪽 · 좌측 카드/우상단 칩 겹침 0) */
+.preop-root[data-step="prep"] .preop-toasts,
+.preop-root[data-step="aftercare"] .preop-toasts,
+.preop-root[data-step="recordstep"] .preop-toasts { left: 50%; top: calc(var(--preop-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(70%, 480px); }
+.preop-root[data-step="check"] .preop-toasts,
+.preop-root[data-step="position"] .preop-toasts,
+.preop-root[data-step="formula"] .preop-toasts,
+.preop-root[data-step="tubeverify"] .preop-toasts,
+.preop-root[data-step="grv"] .preop-toasts,
+.preop-root[data-step="flush1"] .preop-toasts,
+.preop-root[data-step="infuse"] .preop-toasts,
+.preop-root[data-step="flush2"] .preop-toasts { left: auto; right: calc(var(--preop-fl, 0px) + 10px); top: calc(var(--preop-ft, 0px) + 46px); transform: none; align-items: flex-end; width: auto; max-width: min(330px, calc(var(--preop-fw, 600px) * 0.60)); }
+.preop-root[data-step="check"][data-emr="1"] .preop-toasts { left: 12px; right: auto; top: auto; bottom: 10px; align-items: flex-start; max-width: 46%; }
+@media (max-height: 480px) {
+  .preop-root[data-step="prep"] .preop-toasts,
+  .preop-root[data-step="aftercare"] .preop-toasts,
+  .preop-root[data-step="recordstep"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 26px); width: min(68%, 400px); }
+  .preop-root[data-step="check"] .preop-toasts,
+  .preop-root[data-step="position"] .preop-toasts,
+  .preop-root[data-step="formula"] .preop-toasts,
+  .preop-root[data-step="tubeverify"] .preop-toasts,
+  .preop-root[data-step="grv"] .preop-toasts,
+  .preop-root[data-step="flush1"] .preop-toasts,
+  .preop-root[data-step="infuse"] .preop-toasts,
+  .preop-root[data-step="flush2"] .preop-toasts { top: calc(var(--preop-ft, 0px) + 26px); right: calc(var(--preop-fl, 0px) + 6px); max-width: min(226px, calc(var(--preop-fw, 400px) * 0.58)); }
+  .preop-root .preop-posrow { font-size: 8.4px; padding: 2px 5px; }
+  .preop-root .preop-posrow .vl { font-size: 12px; }
+  .preop-root .preop-posbtns .ms { font-size: 7.4px; padding: 2px 5px; }
+  .preop-root .preop-tuberes { font-size: 7.8px; padding: 2px 5px; }
+  .preop-root .preop-tuberes span { font-size: 7px; }
+  .preop-root .preop-ratebox { margin-top: 3px; }
+  .preop-root .preop-linecard .preop-vitsub { margin-top: 2px; }
+}
+
+/* v2.13.0 — 수량/속도 슬라이더: 큰 값 표시가 이미 있어 노브 위 툴팁 배지 숨김(겹침 0) */
+.preop-root .preop-rateknob .lbl { display: none; }
+
+/* v2.13.0 — 단계 카드 내부 행(en-lrow)의 span에는 기존 ○/✓ 글머리(::before)를 쓰지 않는다(행 자체 텍스트에 ✓ 포함) */
+.preop-root .preop-stepcard .preop-lrow > span,
+.preop-root .preop-stepcard .preop-tuberes > span { font-size: inherit; color: inherit; margin-top: 0; font-weight: inherit; }
+.preop-root .preop-stepcard .preop-lrow span::before,
+.preop-root .preop-stepcard .preop-tuberes span::before { content: none; }
+.preop-root .preop-stepcard .preop-lrow > span { line-height: 1.25; }
+
+/* ═══ v2.15.0 — 10번 유치도뇨(NS_ENSIM) 카드 보정: 내용이 길어도 카드 안에서 스크롤 ═══ */
+.preop-root .preop-stepcard, .preop-root .preop-aftercard { max-height: 95%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; }
+.preop-root .preop-stepcard { width: 33%; min-width: 226px; }
+.preop-root .preop-aftercard { width: 32%; min-width: 224px; }
+.preop-root .preop-optbtn.on { border-color: var(--preop-ok); background: var(--preop-ok-soft); color: var(--preop-ink); }
+.preop-root .preop-optbtn.on small { color: var(--preop-ok); }
+html[data-theme="dark"] .preop-root .preop-optbtn.on { background: #123a30; border-color: #3bb98f; }
+.preop-root .preop-optbtn.bad { border-color: var(--preop-warn); background: var(--preop-warn-soft); }
+.preop-root .preop-optbtn.bad small { color: #a02a43; }
+html[data-theme="dark"] .preop-root .preop-optbtn.bad small { color: #ffc2cf; }
+.preop-root .preop-stepcard .preop-cta.preop-cardbtn { width: 100%; justify-content: center; }
+@media (max-height:480px) {
+  .preop-root .preop-stepcard { width: 41%; min-width: 172px; max-height: 96%; }
+  .preop-root .preop-aftercard { width: 38%; min-width: 168px; max-height: 96%; }
+  .preop-root .preop-stepcard .preop-optrow { gap: 2px; margin-top: 3px; }
+  .preop-root .preop-stepcard .preop-optbtn { padding: 3px 6px; font-size: 8.6px; }
+  .preop-root .preop-stepcard .preop-optbtn small { font-size: 7.4px; }
+  .preop-root .preop-stepcard .preop-lrow { padding: 3px 6px; font-size: 8.6px; margin-top: 2px; }
+  .preop-root .preop-stepcard .preop-vitsub { font-size: 8.2px; }
+  .preop-root .preop-stepcard .preop-note { font-size: 7.4px; }
+  .preop-root .preop-stepcard .preop-cta.preop-cardbtn { padding: 4px 8px; font-size: 9px; }
+  .preop-root .preop-stepcard .preop-cta.preop-cardbtn.preop-dangerbtn { padding: 3px 6px; font-size: 8px; }
+  .preop-root .preop-optrow.preop-row3, .preop-root .preop-optrow.preop-row4 { flex-direction: row; gap: 3px; align-items: stretch; margin-top: 3px; }
+  .preop-root .preop-optrow.preop-row3 .preop-optbtn { flex: 1 1 0; min-width: 0; padding: 4px 4px; font-size: 8.2px; text-align: center; }
+  .preop-root .preop-optrow.preop-row4 .preop-optbtn { flex: 1 1 0; min-width: 0; padding: 3px 2px; font-size: 8px; text-align: center; }
+  .preop-root .preop-optrow.preop-row3 .preop-optbtn small, .preop-root .preop-optrow.preop-row4 .preop-optbtn small { display: none; }
+  .preop-root .preop-stepcard { padding: 4px 6px; }
+  .preop-root .preop-stepcard .preop-lrow { padding: 2px 5px; font-size: 8.2px; margin-top: 1px; line-height: 1.18; }
+  .preop-root .preop-stepcard .preop-cta.preop-cardbtn { padding: 3px 6px; font-size: 8.4px; }
+  .preop-root .preop-stepcard .preop-optrow { margin-top: 2px; }
+  .preop-root .preop-stepcard .preop-vitsub { margin-top: 2px !important; }
+  .preop-root .preop-stepcard .preop-ratebox { margin-top: 2px; }
+  .preop-root .preop-stepcard .preop-ratetrack { height: 22px; }
+  .preop-root .preop-stepcard .preop-ratebtns button { padding: 3px 0; font-size: 8.6px; }
+  .preop-root .preop-stepcard .preop-rateknob .lbl { display: none; }
+}
+
+/* ═══ v2.15.0 — 09번 단순도뇨 GSA 844×390 토스트 위치 보정: 우상단(상태 칩 아래·좌측 카드/수치 카드 겹침 0) ═══ */
+.preop-root .preop-toasts { left: auto !important; right: calc(var(--preop-fl, 0px) + 12px) !important; top: calc(var(--preop-ft, 0px) + var(--preop-fh, 600px) * 0.02 + 25px + 8px) !important; transform: none !important; align-items: flex-end !important; justify-content: flex-start; width: auto !important; max-width: min(260px, 44%) !important; }
+.preop-root .preop-toast { max-width: 100%; text-align: right; }
+.preop-root[data-step="check"][data-emr="1"] .preop-toasts { left: 12px !important; right: auto !important; top: auto !important; bottom: 10px !important; align-items: flex-start !important; max-width: 46% !important; }
+@media (max-height: 480px) {
+  .preop-root .preop-toasts { top: calc(var(--preop-ft, 0px) + var(--preop-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
+}
