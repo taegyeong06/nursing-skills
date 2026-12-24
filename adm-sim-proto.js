@@ -1011,8 +1011,8 @@
     var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'prep') return cartScene();
     if (id === 'check') return suppliesScene();
-    if (id === 'vitals' || id === 'history' || id === 'braden') return assessScene();
-    if (id === 'allergy' || id === 'pain') return bradenScene();
+    if (id === 'vitals' || id === 'history') return assessScene();
+    if (id === 'allergy' || id === 'pain' || id === 'braden') return bradenScene();
     if (id === 'morse' || id === 'orient' || id === 'final') return orientScene();
     if (id === 'recordstep') return suppliesScene();
     return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>';
