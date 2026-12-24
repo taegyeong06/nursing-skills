@@ -22,7 +22,7 @@
 - **OSCE 15번 분기(10케이스)**: `isolation-contact`·`isolation-droplet`(비말주의) · `iso-peds-rsv` · `iso-mrsa` · `iso-cdiff`(C. difficile 비누와 물) · `iso-tb`(**공기주의·N95·밀착 검사·오염 분기 N95 밀착 해제**) · `iso-shingles` · `iso-scabies` · `iso-vre-icu` · `iso-postop-mrsa`(혈액 튐) — 접촉/비말/공기 주의·마스크 종류·오염 사고 4분기가 케이스별로 갈립니다.
 - **NS_SFX 기본 연동**: 기록지 왼쪽 `sfxBtn()` · `fx()` 래퍼, `ns-sfx.js`에 `.ppe-root .ns-sfx-btn` 규칙 추가.
 - **14번 3/11 카드 하단 힌트 보정**: `adm-sim-proto.css`에 `.adm-note { font-size: 11px; line-height: 1.35 }` 규칙 추가(짧은 화면 7.4px 유지) — `미보고 −2!`까지 카드 안에서 잘림 0 확인.
-- **검증**: `tests/rnloom_v2200_ppe.py` — 정적 23 · 데스크톱 클린 100점+NS_SFX 스파이 34 · 부정 22 · OSCE 랜덤 3+강제 6+클린 24 · 나가기 데스크톱/GSA 18 · 14번 3/11 힌트 잘림 0 회귀 5 · GSA 844×390 다크 터치 클린 100점 42 · 라우팅 회귀(1~14·16·20) 21 · 라이브 스모크 · 3호스트 sha256 일치.
+- **검증**: `tests/rnloom_v2200_ppe.py` 216/216 PASS — 정적 23 · 데스크톱 클린 100점+NS_SFX 스파이 37 · 부정 21(감점 13종+) · OSCE 랜덤 3+강제 6+공기주의 클린 42 · 나가기 데스크톱/GSA 18 · 14번 3/11 힌트 잘림 0 회귀 5 · GSA 844×390 다크 터치 클린 100점 48 · 라우팅 회귀(1~14·16·20) 22 · 라이브 스모크 54/54 PASS · 3호스트 sha256 일치.
 - **버전·캐시**: `2.20.0` 통일 — `index.html` `?v=2.20.0`·meta, `ppe-sim-proto.js/.css` 신규, `sw.js` `SW_VERSION='rnloom-pwa-v2.20.0-2026-12-24-ppe-golden'`(+ `./ppe-sim-proto.js`, `./ppe-sim-proto.css` 앱셸 캐시). 원격 전용 4파일(`scripts/jobs_collector.py` · `.github/workflows/jobs-cron.yml` · `jobs-data.json` · `audio-manifest.json`) 보존, `SIM_MAINT.on = true` 유지.
 
 ## 2026-12-24 💎 v2.19.0 — 14번 입원관리하기 「2D 벡터 황금 엔진」(NS_ADMSIM) 제작
