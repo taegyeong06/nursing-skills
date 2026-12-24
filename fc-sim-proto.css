@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.24.0 — 10번 유치도뇨 「2D 벡터 황금 엔진」(NS_FCSIM) 스타일
+   Rnloom v2.25.0 — 10번 유치도뇨 「2D 벡터 황금 엔진」(NS_FCSIM) 스타일
    ─ 01~08번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .fc-root 또는 html[data-fcsim] 하위로 스코프 격리(전역 충돌 0) · keyframe fc* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1205,7 +1205,7 @@ html[data-theme="dark"] .fc-root .fc-tuberes span { color: #9fd0f5; background: 
 .fc-root .fc-stepcard .fc-tuberes span::before { content: none; }
 .fc-root .fc-stepcard .fc-lrow > span { line-height: 1.25; }
 
-/* ═══ v2.24.0 — 10번 유치도뇨(NS_FCSIM) 카드 보정: 내용이 길어도 카드 안에서 스크롤 ═══ */
+/* ═══ v2.25.0 — 10번 유치도뇨(NS_FCSIM) 카드 보정: 내용이 길어도 카드 안에서 스크롤 ═══ */
 .fc-root .fc-stepcard, .fc-root .fc-aftercard { max-height: 95%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; }
 .fc-root .fc-stepcard { width: 33%; min-width: 226px; }
 .fc-root .fc-aftercard { width: 32%; min-width: 224px; }
@@ -1242,7 +1242,7 @@ html[data-theme="dark"] .fc-root .fc-optbtn.bad small { color: #ffc2cf; }
   .fc-root .fc-stepcard .fc-rateknob .lbl { display: none; }
 }
 
-/* ═══ v2.24.0 — 09번 단순도뇨 GSA 844×390 토스트 위치 보정: 우상단(상태 칩 아래·좌측 카드/수치 카드 겹침 0) ═══ */
+/* ═══ v2.25.0 — 09번 단순도뇨 GSA 844×390 토스트 위치 보정: 우상단(상태 칩 아래·좌측 카드/수치 카드 겹침 0) ═══ */
 .fc-root .fc-toasts { left: auto !important; right: calc(var(--fc-fl, 0px) + 12px) !important; top: calc(var(--fc-ft, 0px) + var(--fc-fh, 600px) * 0.02 + 25px + 8px) !important; transform: none !important; align-items: flex-end !important; justify-content: flex-start; width: auto !important; max-width: min(260px, 44%) !important; }
 .fc-root .fc-toast { max-width: 100%; text-align: right; }
 .fc-root[data-step="check"][data-emr="1"] .fc-toasts { left: 12px !important; right: auto !important; top: auto !important; bottom: 10px !important; align-items: flex-start !important; max-width: 46% !important; }

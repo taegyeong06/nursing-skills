@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.24.0 — 19번 기관절개관 관리(Tracheostomy care) 「2D 벡터 황금 엔진」(NS_TRACHSIM)
+   Rnloom v2.25.0 — 19번 기관절개관 관리(Tracheostomy care) 「2D 벡터 황금 엔진」(NS_TRACHSIM)
    ─ 01~18번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 멸균 기관절개관 관리 세트·소독된 새 내관·흡인기·흡인 카테터·Ambu bag·산소·멸균 장갑·청결 장갑·멸균 생리식염수·과산화수소수(H₂O₂)·멸균 면봉·소독솜·멸균 4×4 거즈·Y거즈(전용)·파이프클리너·브러쉬·고정끈(새 타이)·가위·보호구(마스크·보안경)·방수포·손소독제·의료폐기물통·간호기록지 + 함정: 일반 거즈를 가위로 잘라 사용·수돗물·알코올 솜)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 설명 & 호흡 상태·분비물·SpO₂·활력징후·기관절개관(위치·커프·고정) 사정 (폐쇄형 질문 −2)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.24.0';
+  var VERSION = '2.25.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

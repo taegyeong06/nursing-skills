@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.24.0 — 17번 비강 캐뉼라를 이용한 산소요법 「2D 벡터 황금 엔진」(NS_O2SIM) 스타일
+   Rnloom v2.25.0 — 17번 비강 캐뉼라를 이용한 산소요법 「2D 벡터 황금 엔진」(NS_O2SIM) 스타일
    ─ 01~16번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .ets-root 또는 html[data-etssim] 하위로 스코프 격리(전역 충돌 0) · keyframe o2* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .ets-root .ets-optbtn.bad small { color: #ffc2cf; }
   .ets-root .ets-toasts { top: calc(var(--ets-ft, 0px) + var(--ets-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.24.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.25.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .ets-root .ets-srow { border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .ets-root .ets-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--ets-ink); line-height: 1.2; }
 .ets-root .ets-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--ets-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,14 +1285,14 @@ html[data-theme="dark"] .ets-root .ets-scorebar { background: #1b3a54; border-co
   .ets-root .ets-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.24.0 — 14번 3/11 카드 하단 힌트(.ets-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.25.0 — 14번 3/11 카드 하단 힌트(.ets-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .ets-root .ets-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--ets-ink2); margin-top: 4px; }
 html[data-theme="dark"] .ets-root .ets-note { color: #cfe0ec; }
 @media (max-height: 480px) {
   .ets-root .ets-stepcard .ets-note { font-size: 7.4px; line-height: 1.3; }
 }
 
-/* ══ v2.24.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
+/* ══ v2.25.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
 .ets-root .ets-linecard, .ets-root .ets-wastecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
 .ets-root .ets-lrow.now { border-color: var(--ets-blue); background: var(--ets-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.18); }
 .ets-root .ets-lrow.now::after { content: '선택'; font-size: 8px; font-weight: 800; color: #fff; background: var(--ets-blue); border-radius: 6px; padding: 1px 5px; }
@@ -1376,7 +1376,7 @@ html[data-theme="dark"] .ets-root .ets-hygrow .done { color: #a9f5da; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.24.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_O2SIM) 전용 파츠 (모두 .ets-root 하위)
+   Rnloom v2.25.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_O2SIM) 전용 파츠 (모두 .ets-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 3열 선택 행 (센서 부위 · HR · 리듬 6종) */
 .ets-root .ets-optrow.ets-row3 { flex-direction: row; flex-wrap: wrap; gap: 4px; align-items: stretch; margin-top: 4px; }
@@ -1452,7 +1452,7 @@ html[data-theme="dark"] .ets-root .ets-readrow em.bad { background: #4a1f2b; col
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.24.0 — 18번 기관 내 흡인(NS_ETSSIM) 전용 파츠 (모두 .ets-root 하위)
+   Rnloom v2.25.0 — 18번 기관 내 흡인(NS_ETSSIM) 전용 파츠 (모두 .ets-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 5/11 처방 유량 조절 — 유량계 구슬 눈금 · 슬라이더 패널 */
 .ets-root .ets-presspanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--ets-shadow); padding: 7px 9px 8px; z-index: 8; }
@@ -1518,7 +1518,7 @@ html[data-theme="dark"] .ets-root .ets-rechbox.after.warn { background: #4a1f2b;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.24.0 — 18번 기관 내 흡인(Endotracheal suction, NS_ETSSIM) 전용 파츠 (모두 .ets-root 하위)
+   Rnloom v2.25.0 — 18번 기관 내 흡인(Endotracheal suction, NS_ETSSIM) 전용 파츠 (모두 .ets-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 3/11 흡인압 게이지 슬라이더(40~220 mmHg, 정상 범위 초록 밴드) */
 .ets-root .ets-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #9fd0f5 38.5%, #35b98c 38.5%, #35b98c 61.5%, #f0a04b 61.5%, #d8435f 72%, #d8435f 100%); }
