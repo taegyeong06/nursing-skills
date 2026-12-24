@@ -1,8 +1,29 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.14.0)
+# Rnloom — Nursing Skills & OSCE Studio (v2.15.0)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.14.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.15.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-24 💎 v2.15.0 — 10번 유치도뇨 「2D 벡터 황금 엔진」(NS_FCSIM) 제작 + 09번 GSA 토스트 위치 보정
+- **독립 황금 모듈**: `fc-sim-proto.js` / `fc-sim-proto.css` 신설. 모든 선택자를 `.fc-root`·`html[data-fcsim]` 하위로 스코프 격리(keyframe `fc*`만 사용, 전역 충돌 0). `app.js`는 `__simIdNow === 10`일 때만 `NS_FCSIM.mount`(연습 `#/s/10/sim` + OSCE 10번 케이스), `render()`·`goScenario()`·`exitOsce()`에서 언마운트·`__FC2_SESSION`·`data-fcsim` 제거, `labJump`/`labInfo` 연결(`handles()`는 skillId 10일 때만 true).
+- **전용 일러스트(`assets/fc/`, 4종)**: `fc_foley_kit.webp`(유치도뇨 세트·양방향 Foley 카테터·증류수 10mL 주사기·폐쇄배액 소변주머니) · `fc_balloon_inset.webp`(방광 내 풍선 팽창 단면 교육 도식 — 멸균증류수 10mL) · `fc_drain_bag.webp`(소변주머니를 방광보다 낮은 침대 프레임에 고정한 완성 씬) · `fc_anchor_thigh.webp`(대퇴 테이프 고정 + 여유 루프, 남성 하복부 고정 인셋). 배횡와위·모형 삽입 단면은 `assets/stc/` 재사용. 전부 `read_file` 눈 검수 완료.
+- **11단계 풀 임상 시퀀스(사이트 `data-2.js` 10번 평가항목·OSCE 10번 일치)**:
+  ①**물품 준비**(카트 — 필수 14개: 유치도뇨 세트·Foley 카테터·증류수 10mL 주사기·폐쇄배액 소변주머니·멸균장갑·소독솜·소독액(베타딘)·수용성 윤활제·공포(hole towel)·방수포·반창고(고정용)·곡반·손소독제·간호기록지 / 함정 5개: **생리식염수 주사기(풍선 결정화 −2)**·**단순도뇨 넬라톤 카테터 −2**·지용성 바셀린 −2·비멸균 일반장갑 −2·투약카드 −2)
+  ②**손위생(파란 원 6단계) + 대상자 확인(개방형 질문·폐쇄형 −2·입원팔찌↔처방지 대조) + 설명 + 커튼(프라이버시) 닫기**
+  ③**체위 취하기·노출 최소화** — 여성 배횡와위(무릎 굽혀 다리 벌리기) / 남성 앙와위 + 윗이불 접어 회음부만 최소 노출 + 커튼 확인
+  ④**방수포·멸균 세트 무균 개봉 + 풍선 팽창 사전 점검** — 방수포 드래그 → 세트 펼치기 → 먼 쪽 → 양옆 → 내 몸 쪽 날개(순서 위반·가로지르기 −2) → 소독액 붓기 → **멸균증류수 10mL로 풍선 팽창 확인 후 다시 주사기로 흡인**(생리식염수 −2 결정화·공기 −2·흡인 누락 −2)
+  ⑤**멸균장갑 착용 · Foley 카테터(여 14~16Fr·남 16~18Fr, 소아 8~10Fr) · 윤활 · 폐쇄배액 연결** — 커프 안쪽만(맨손 −2) → 카테터 선택(넬라톤·22Fr −2) → 소변 출구 겸자 잠금 → 수용성 윤활제 끝단 5cm(4~6cm 밖 −2·바셀린 −2) → 소변주머니 하단 조절기 잠금 확인 후 무균 연결(열어 둔 채·개방 배액 −2)
+  ⑥**공포 덮기 · 회음부 소독** — 공포 드래그 → 비우세손 고정(비우세손으로 소독솜 −2) → 양편 대음순 → 양편 소음순 → 요도(위→아래, 솜 1회씩 교체·재사용/아래→위/왕복 −2)
+  ⑦**Foley 카테터 삽입** — 이완 안내 → 여 5~8cm/남 12~18cm(소아 8~12cm) 슬라이더 → 소변 확인 후 **2~4cm 더 삽입** → 여성 일부 케이스 질 오삽입 시 즉시 폐기·새 카테터 교체(더 밀기·재사용 −2)
+  ⑧**풍선 팽창 · 고정 확인** — 멸균증류수 10mL 선택(생리식염수·공기 −2) → 주입 → **팽창 시 통증 호소 시 즉시 흡인·1~2cm 더 삽입 후 재주입**(참고 계속·관찰 −2) → 부드럽게 당겨 고정 확인
+  ⑨**피부 고정 · 소변주머니 걸기** — 여 대퇴/남 하복부(+오류 −2) · 여유 루프(팽팽 −2) · 출구 겸자 제거 → 소변주머니를 **침대 프레임(방광보다 낮은 위치, 바닥에 닿지 않게)** 고정(**침대 난간 −2·방광보다 높은 위치 −2·바닥/튜브 꺾임 −2**) → 소변 배액량·색 자동 누적
+  ⑩**원상복귀 · 소변 확인 · 폐기물 분리배출 · 마무리 손위생** — 공포 치우기·이불·호출벨·커튼 열기·소변주머니 관리 설명(누락 −2) → 소변량·색 확인 → 폐기물 분리배출(벗은 장갑·소독솜 → 의료폐기물, 세트 겉포장 → 일반, 오분리 −2) → 마무리 손위생
+  ⑪**간호기록지 작성** — 주호소(c.c)·삽입 시각·양방향 Foley Fr·삽입 깊이+추가·풍선 멸균증류수 10mL·배액 소변량/색·고정 부위·소변주머니 위치·V/S·대상자 반응(`~을 호소함`)·9체크·`scrollTop` 보존 → 성적표(다시 연습하기·확인·나가기)
+- **OSCE 10번 랜덤 10케이스 매핑**: `indwelling-old`·`postop`·`postpartum`·`prostate`·`icu-elderly`·`peds`·`female-uti`·`neuro-bladder`·`preop-cardiac`·`palliative` — 환자·바이탈 `NS_APP_SIM.boot(10)` 일치. 분기: `indwelling-prostate`(팽창 시 통증 → 즉시 흡인·더 삽입 후 재주입) · `indwelling-postpartum`·`indwelling-female-uti`(여성 질 오삽입 → 즉시 폐기·교체) · `indwelling-icu-elderly`(소변 15mL 적은 양 → 시간당 소변량 확인·보고) · `indwelling-peds`(소아 8~10Fr) · 여성 14~16Fr/남성 16~18Fr.
+- **NS_SFX 연동**: 상단 기록지 왼쪽 `sfxBtn()` · `fx()` 래퍼로 `pick/tap/snap/swab/ok/pour/waste/deduct/countdown/fanfare/hyg_pump/hyg_scrub` 연동, `ns-sfx.js`에 `.fc-root .ns-sfx-btn` 규칙 추가.
+- **09번 단순도뇨 GSA 844×390 토스트 위치 보정**: `stc-sim-proto.css`에 `.stc-root .stc-toasts`를 **우상단 고정**(`right: calc(var(--stc-fl) + 12px)`, `left: auto`, `max-width: min(260px, 44%)`)·**상태 칩 아래**(`top: calc(var(--stc-ft) + var(--stc-fh)*0.02 + 25px + 8px)`, GSA `+17px + 8px`)로 덮어써 4/11·8/11 토스트가 좌측 카드(개봉 카드·배액 수치 카드)를 덮지 않게 수정(겹침 0 자동 assert·눈 검수).
+- **검증**: `tests/rnloom_v2150_fc.py`(정적 + 데스크톱 1024×768 클린 100점 11단계 + NS_SFX 스파이 + 부정 10종+ + OSCE 10번 랜덤 5케이스·강제 5케이스 분기 + 나가기 데스크톱/GSA + GSA 844×390 다크 터치 클린 100점·다크 대비·토스트 칩 아래/좌측 카드 겹침 0 + 09번 GSA 4/11·8/11 토스트 회귀 + 라우팅 회귀 1~9·10·11·20) · 라이브 스모크 `tests/rnloom_v2150_fc_live.py` + 3호스트 sha256 일치 · 스크린샷 `browser/rnloom-v2150/`.
+- **버전·캐시**: `2.15.0` 통일 — `index.html` `?v=2.15.0`·meta, `fc-sim-proto.js/.css` 신규, `sw.js` `SW_VERSION='rnloom-pwa-v2.15.0-2026-12-24-fc-golden'`(+ `./fc-sim-proto.js`, `./fc-sim-proto.css` 앱 셸), `ns-sfx.js`, `pwa.js`, `manifest.webmanifest`, `site-footer.js`, `brand-links.js`, `app.js`, `iv/im/sc/id/po/vs/bt/ng/stc-sim-proto.js`, `sim-pixi.js`, `sim-v240/250/252-data.js`, `functions/api/jobs.js`. `scripts/jobs_collector.py`·`.github/workflows/jobs-cron.yml`·`jobs-data.json`·`audio-manifest.json` 원격 최신본 보존. `SIM_MAINT.on = true` 유지.
 
 ## 2026-12-24 💎 v2.14.0 — 09번 단순도뇨 「2D 벡터 황금 엔진」(NS_STCSIM) 제작·검수·배포
 - **독립 황금 모듈**: `stc-sim-proto.js` / `stc-sim-proto.css` 신설. 모든 선택자를 `.stc-root`·`html[data-stcsim]` 하위로 스코프 격리(keyframe `stc*`만 사용, 전역 충돌 0), `html[data-theme="dark"] .stc-root` 다크 보정, `@media (max-height:480px)` GSA 보정, `.stc-root.stc-floater { --stc-floater-b: 12px; }`. `app.js`에서 `__simIdNow === 9`(연습 `#/s/9/sim` + OSCE 9번 케이스)일 때만 `NS_STCSIM.mount` — `render()`·`exitOsce()`·`goScenario()`에서 `unmount(false)`·`__STC2_SESSION=null`·`data-stcsim` 제거, `NS_DEBUG.labJump/labInfo` 최우선 연결(`handles()`는 skillId 9일 때만 true). `SIM_MAINT.on = true` 유지.
