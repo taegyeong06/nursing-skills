@@ -1,0 +1,1556 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.23.0 — 17번 비강 캐뉼라를 이용한 산소요법 「2D 벡터 황금 엔진」(NS_O2SIM) 스타일
+   ─ 01~16번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
+   ─ 모든 선택자는 .ets-root 또는 html[data-etssim] 하위로 스코프 격리(전역 충돌 0) · keyframe o2* 접두.
+   ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-etssim] body { overflow: hidden !important; }
+html[data-etssim] #app { padding-bottom: 0 !important; }
+html[data-etssim] .topnav, html[data-etssim] .tabbar, html[data-etssim] #site-footer, html[data-etssim] #footer { display: none !important; }
+.ets-root { --ets-bg: #eef6fc;
+  --ets-panel: #ffffff;
+  --ets-ink: #17364d;
+  --ets-ink2: #5b7a90;
+  --ets-line: #c9dbe9;
+  --ets-blue: #2f79bf;
+  --ets-blue-dk: #1f5f9e;
+  --ets-blue-soft: #e3f0fb;
+  --ets-blue-bar: #d9e6f2;
+  --ets-teal: #128f84;
+  --ets-ok: #12906c;
+  --ets-ok-soft: #e2f6ee;
+  --ets-warn: #d8435f;
+  --ets-warn-soft: #ffe9ee;
+  --ets-amber: #c9811f;
+  --ets-shadow: 0 10px 26px rgba(20, 60, 90, .14);
+  --ets-tray-w: 176px;
+  /* v2.6.2 — 모바일 safe-area + visualViewport 높이 동기화 + Google 앱(GSA) 전용 하단 플로팅 바 여백 */
+  --ets-safe-t: env(safe-area-inset-top, 0px);
+  --ets-safe-r: env(safe-area-inset-right, 0px);
+  --ets-safe-b: env(safe-area-inset-bottom, 0px);
+  --ets-safe-l: env(safe-area-inset-left, 0px);
+  --ets-floater-b: 0px;
+  position: fixed; left: 0; top: var(--ets-vt, 0px); z-index: 900;
+  height: 100vh; height: var(--ets-vh, 100dvh); width: 100%;
+  box-sizing: border-box;
+  padding: var(--ets-safe-t) var(--ets-safe-r) calc(var(--ets-safe-b) + var(--ets-floater-b)) var(--ets-safe-l);
+  display: flex; flex-direction: column;
+  background: var(--ets-bg); color: var(--ets-ink);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none; }
+.ets-root.ets-floater { --ets-floater-b: 12px; }
+.ets-root.ets-floater .ets-tray-list { padding-bottom: 22px; }
+html[data-theme="dark"] .ets-root { --ets-bg: #0f2029; --ets-panel: #172c3a; --ets-ink: #e9f3fa; --ets-ink2: #9bb4c6; --ets-line: #2b4558;
+  --ets-blue-soft: #1b3a54; --ets-blue-bar: #24405a; --ets-ok-soft: #123a30; --ets-warn-soft: #4a1f2b;
+  --ets-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+html[data-theme="dark"] .ets-root .ets-home svg, html[data-theme="dark"] .ets-root .ets-chartbtn svg { stroke: var(--ets-ink); }
+.ets-root *, .ets-root *::before, .ets-root *::after { box-sizing: border-box; }
+.ets-root button { font-family: inherit; color: inherit; cursor: pointer; }
+.ets-root img, .ets-root svg { -webkit-user-drag: none; }
+.ets-root .ets-top { flex: 0 0 auto; background: var(--ets-panel); border-bottom: 1px solid var(--ets-line); padding: 7px 12px 4px; display: flex; align-items: center; gap: 10px; }
+.ets-root .ets-home { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); display: grid; place-items: center; }
+.ets-root .ets-home svg { width: 19px; height: 19px; }
+.ets-root .ets-ttl { flex: none; display: flex; flex-direction: column; line-height: 1.15; gap: 1px; min-width: 0; }
+.ets-root .ets-ttl small { font-size: 10.5px; font-weight: 700; color: var(--ets-blue); white-space: nowrap; }
+.ets-root .ets-ttl b { font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.ets-root .ets-hudsp { flex: 1 1 auto; min-width: 4px; }
+.ets-root .ets-hudright { flex: none; display: flex; align-items: center; gap: 7px; }
+.ets-root .ets-pill { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 12px 0 8px; border-radius: 14px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); white-space: nowrap; }
+.ets-root .ets-pill:hover { border-color: var(--ets-blue); }
+.ets-root .ets-pill .ic { width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
+.ets-root .ets-pill .ic svg { width: 26px; height: 26px; }
+.ets-root .ets-pill span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.12; }
+.ets-root .ets-pill b { font-size: 12px; font-weight: 800; }
+.ets-root .ets-pill small { font-size: 9.5px; font-weight: 700; color: var(--ets-ink2); }
+.ets-root .ets-pill.done { background: var(--ets-ok-soft); border-color: rgba(18, 144, 108, .45); }
+.ets-root .ets-pill.done small { color: var(--ets-ok); }
+.ets-root .ets-pill.need { border-color: var(--ets-blue); box-shadow: 0 0 0 3px rgba(47, 121, 191, .16); animation: etsPulse 1.4s ease-in-out infinite; }
+.ets-root .ets-clock { height: 42px; display: inline-flex; align-items: center; gap: 5px; padding: 0 13px; border-radius: 14px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ets-root .ets-clock em { font-style: normal; font-weight: 700; color: var(--ets-ink2); font-size: 11.5px; }
+.ets-root .ets-score { height: 42px; display: inline-flex; align-items: baseline; gap: 2px; padding: 0 14px; border-radius: 14px; background: var(--ets-ink); color: #fff; font-size: 16px; font-weight: 800; line-height: 42px; white-space: nowrap; }
+html[data-theme="dark"] .ets-root .ets-score { background: var(--ets-blue); }
+.ets-root .ets-score small { font-size: 10.5px; font-weight: 700; margin-left: 2px; }
+.ets-root .ets-score em { display: none; font-style: normal; font-size: 10px; font-weight: 800; background: var(--ets-warn); border-radius: 7px; padding: 1px 5px; margin-left: 5px; line-height: 15px; align-self: center; }
+.ets-root .ets-score em.show { display: inline-block; animation: etsPop .25s ease-out; }
+.ets-root .ets-score.mid { background: #b9740f; }
+.ets-root .ets-score.low { background: #c23754; }
+.ets-root .ets-chartbtn { width: 42px; height: 42px; border-radius: 14px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); display: grid; place-items: center; }
+.ets-root .ets-chartbtn svg { width: 21px; height: 21px; }
+.ets-root .ets-stepbar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 3px 14px 7px; background: var(--ets-panel); border-bottom: 1px solid var(--ets-line); }
+.ets-root .ets-stepbar b { flex: none; font-size: 12px; font-weight: 800; color: var(--ets-blue-dk); white-space: nowrap; }
+.ets-root .ets-prog { flex: 1 1 auto; display: flex; gap: 4px; }
+.ets-root .ets-prog i { flex: 1 1 0; height: 5px; border-radius: 5px; background: var(--ets-blue-bar); transition: background .25s; }
+.ets-root .ets-prog i.done { background: var(--ets-blue); }
+.ets-root .ets-prog i.now { background: linear-gradient(90deg, var(--ets-blue) 60%, #7fb4e8 60%); animation: etsPulse 1.6s ease-in-out infinite; }
+.ets-root .ets-inst { flex: 0 0 auto; margin: 7px 12px 0; padding: 7px 12px; border-radius: 12px; background: var(--ets-blue-soft); border: 1px solid #c9e0f5; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #1d4c76; line-height: 1.3; min-height: 36px; }
+html[data-theme="dark"] .ets-root .ets-inst { border-color: #2b4f6e; color: #cfe5f8; }
+.ets-root .ets-inst .tri { flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: var(--ets-blue); }
+.ets-root .ets-inst .tri svg { width: 15px; height: 15px; }
+.ets-root .ets-inst p { margin: 0; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ets-root .ets-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; padding: 7px 10px 8px; gap: 8px; }
+.ets-root .ets-stage { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden; border-radius: 16px; background: #dcecf8; box-shadow: var(--ets-shadow); }
+html[data-theme="dark"] .ets-root .ets-stage { background: #122a38; }
+.ets-root .ets-frame { position: absolute; overflow: hidden; border-radius: 16px; touch-action: none; background: #e7f2fa; }
+.ets-root .ets-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ets-root .ets-ov { position: absolute; inset: 0; pointer-events: none; }
+.ets-root .ets-ov > * { pointer-events: auto; }
+.ets-root .ets-ov > .ets-noptr, .ets-root .ets-noptr { pointer-events: none !important; }
+.ets-root .ets-inset { position: absolute; left: 1.4%; top: 2%; width: 23%; min-width: 144px; background: rgba(255, 255, 255, .96); border: 1.5px solid #bcd4e6; border-radius: 12px; box-shadow: 0 6px 16px rgba(20, 60, 90, .16); padding: 5px 7px 6px; pointer-events: none !important; z-index: 6; }
+html[data-theme="dark"] .ets-root .ets-inset { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
+.ets-root .ets-inset b { display: block; font-size: 10px; font-weight: 800; color: var(--ets-ink); margin-bottom: 2px; }
+.ets-root .ets-inset svg { display: block; width: 100%; height: auto; }
+.ets-root .ets-tray { flex: 0 0 var(--ets-tray-w); width: var(--ets-tray-w); background: var(--ets-panel); border: 1.5px solid var(--ets-line); border-radius: 16px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; position: relative; box-shadow: var(--ets-shadow); }
+.ets-root .ets-tray.hidden { display: none; }
+.ets-root .ets-tray-hd { flex: none; padding: 8px 11px 6px; border-bottom: 1px solid var(--ets-line); display: flex; flex-direction: column; gap: 1px; }
+.ets-root .ets-tray-hd b { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+.ets-root .ets-tray-hd b svg { width: 18px; height: 12px; color: var(--ets-blue); }
+.ets-root .ets-tray-hd small { font-size: 9px; font-weight: 600; color: var(--ets-ink2); line-height: 1.25; }
+.ets-root .ets-tray-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 9px 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 6px; align-content: start; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: thin; }
+.ets-root .ets-tray-list.single { grid-template-columns: 1fr; }
+.ets-root .ets-tray-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px 5px; border-radius: 12px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); text-align: center; transition: border-color .15s, background .15s, transform .1s; touch-action: pan-y; min-height: 0; }
+.ets-root .ets-tray-item:hover { border-color: var(--ets-blue); }
+.ets-root .ets-tray-item:active { transform: scale(.97); }
+.ets-root .ets-tray-item .tic { width: 44px; height: 44px; display: grid; place-items: center; pointer-events: none; }
+.ets-root .ets-tray-item .tic svg { width: 44px; height: 44px; display: block; }
+.ets-root .ets-tray-item b { font-size: 10px; font-weight: 700; line-height: 1.2; color: var(--ets-ink); pointer-events: none; word-break: keep-all; }
+.ets-root .ets-tray-list:not(.single) .ets-tray-item b { display: flex; align-items: center; justify-content: center; min-height: 2.4em; }
+.ets-root .ets-tray-item small { font-size: 8.5px; font-weight: 700; color: var(--ets-ink2); pointer-events: none; min-height: 11px; }
+.ets-root .ets-tray-item.sel { border-color: var(--ets-blue); background: var(--ets-blue-soft); }
+.ets-root .ets-tray-item.sel::after { content: '✓'; position: absolute; top: 3px; right: 4px; width: 15px; height: 15px; border-radius: 50%; background: var(--ets-blue); color: #fff; font-size: 9px; font-weight: 800; display: grid; place-items: center; }
+.ets-root .ets-tray-item.armed { border-color: var(--ets-ok); background: var(--ets-ok-soft); box-shadow: 0 0 0 3px rgba(18, 144, 108, .16); }
+.ets-root .ets-tray-item.armed small { color: var(--ets-ok); }
+.ets-root .ets-tray-item.nudge { border-color: var(--ets-blue); animation: etsNudge .62s ease-in-out; }
+.ets-root .ets-tray-item.bad { opacity: .55; }
+.ets-root .ets-tray-item.bad b { text-decoration: line-through; }
+.ets-root .ets-tray-ind { position: absolute; width: 4px; border-radius: 4px; background: rgba(47, 121, 191, .4); pointer-events: none; display: none; z-index: 3; }
+.ets-root .ets-ctawrap { position: relative; flex: none; margin-left: 6px; z-index: 30; display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+.ets-root .ets-ctawrap:empty { display: none; }
+.ets-root .ets-ctawrap > * { pointer-events: auto; }
+.ets-root .ets-cta { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 10px; padding: 7px 13px; background: var(--ets-blue); color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 3px 8px rgba(30, 90, 150, .28); transition: transform .1s, filter .15s; white-space: nowrap; }
+.ets-root .ets-cta:hover { filter: brightness(1.06); }
+.ets-root .ets-cta:active { transform: scale(.97); }
+.ets-root .ets-cta[disabled] { background: #b7cbd9; box-shadow: none; cursor: default; filter: none; }
+.ets-root .ets-cta.alt { background: var(--ets-panel); color: var(--ets-blue-dk); border: 1.5px solid var(--ets-blue); box-shadow: 0 2px 6px rgba(20, 60, 90, .10); }
+.ets-root .ets-cta.done { background: var(--ets-ok); box-shadow: none; cursor: default; }
+.ets-root .ets-cta.sub { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+.ets-root .ets-toasts { position: absolute; left: calc((100% - var(--ets-tray-w) - 20px) / 2); top: 122px; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; width: min(78%, 560px); }
+.ets-root .ets-toast { padding: 8px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: rgba(23, 54, 77, .92); color: #fff; box-shadow: 0 6px 18px rgba(10, 40, 60, .3); animation: etsToastIn .24s cubic-bezier(.2, 1.3, .4, 1); max-width: 100%; text-align: center; }
+.ets-root .ets-toast.ok { background: #0e8f74; }
+.ets-root .ets-toast.warn { background: #c43c57; }
+.ets-root .ets-toast.out { animation: etsToastOut .28s ease-in forwards; }
+.ets-root #ets-fx { position: fixed; left: 0; top: var(--ets-vt, 0px); width: 100%; height: var(--ets-vh, 100dvh); z-index: 90; pointer-events: none; }
+.ets-root #ets-fx > * { pointer-events: auto; }
+.ets-root .ets-card { position: absolute; background: rgba(255, 255, 255, .95); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--ets-shadow); padding: 8px 11px; }
+html[data-theme="dark"] .ets-root .ets-card { background: rgba(23, 44, 58, .95); border-color: #2b4f6e; }
+.ets-root .ets-card .t { font-size: 10px; font-weight: 800; color: var(--ets-blue-dk); display: flex; align-items: center; gap: 5px; }
+.ets-root .ets-card .v { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.ets-root .ets-card .v small { font-size: 11px; font-weight: 700; color: var(--ets-ink2); margin-left: 3px; }
+.ets-root .ets-card .bar { position: relative; height: 7px; border-radius: 6px; background: #dde9f3; overflow: hidden; margin-top: 4px; }
+.ets-root .ets-card .bar .good { position: absolute; top: 0; bottom: 0; background: rgba(18, 144, 108, .32); }
+.ets-root .ets-card .bar i { position: absolute; top: -1px; width: 4px; height: 9px; border-radius: 3px; background: var(--ets-blue-dk); transform: translateX(-50%); }
+.ets-root .ets-card .note { font-size: 9.5px; font-weight: 600; color: var(--ets-ink2); margin-top: 3px; line-height: 1.3; }
+.ets-root .ets-card.ok { border-color: rgba(18, 144, 108, .65); }
+.ets-root .ets-chip { position: absolute; display: inline-flex; align-items: center; gap: 5px; background: rgba(255, 255, 255, .94); border: 1.5px solid #c5dcee; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; color: var(--ets-ink); box-shadow: 0 2px 8px rgba(20, 60, 90, .12); white-space: nowrap; pointer-events: none; }
+html[data-theme="dark"] .ets-root .ets-chip { background: rgba(23, 44, 58, .94); border-color: #2b4f6e; }
+.ets-root .ets-hot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 2.5px dashed rgba(47, 121, 191, .85); background: rgba(47, 121, 191, .10); z-index: 7; cursor: pointer; animation: etsPulse 1.7s ease-in-out infinite; }
+.ets-root .ets-hot.hit { border-style: solid; border-color: var(--ets-ok); background: rgba(18, 144, 108, .2); animation: none; }
+.ets-root .ets-hot.warnhot { border-color: rgba(201, 129, 31, .8); background: rgba(201, 129, 31, .08); }
+.ets-root .ets-hot span { position: absolute; left: 50%; top: -7px; transform: translate(-50%, -100%); background: rgba(23, 54, 77, .88); color: #fff; font-size: 10px; font-weight: 800; border-radius: 7px; padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+.ets-root .ets-hot.lbl-b span { top: auto; bottom: -7px; transform: translate(-50%, 100%); }
+.ets-root .ets-countchip { left: 1.6%; top: 2.2%; z-index: 8; }
+.ets-root .ets-wrienard { left: 2%; top: 16%; width: 27%; min-width: 178px; z-index: 7; }
+.ets-root .ets-wrienard .hd { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--ets-blue-dk); margin-bottom: 4px; }
+.ets-root .ets-wrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 10px; padding: 5px 8px; margin-top: 4px; font-size: 11px; font-weight: 700; text-align: left; color: var(--ets-ink); }
+.ets-root .ets-wrow small { color: var(--ets-ink2); font-weight: 600; font-size: 9.5px; }
+.ets-root .ets-wrow.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-wrow.on::after { content: '✓'; color: var(--ets-ok); font-weight: 800; }
+.ets-root .ets-wrow:not(.on)::after { content: '대조'; font-size: 9px; font-weight: 800; color: var(--ets-blue-dk); background: var(--ets-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.ets-root .ets-steps2 { position: absolute; left: 2%; top: 3.5%; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.ets-root .ets-steps2 span { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; background: rgba(255, 255, 255, .94); border: 1px solid #c5dcee; border-radius: 9px; padding: 3px 8px; color: var(--ets-ink); }
+html[data-theme="dark"] .ets-root .ets-steps2 span { background: rgba(23, 44, 58, .94); border-color: #2b4f6e; }
+.ets-root .ets-steps2 span.ok { color: var(--ets-ok); border-color: rgba(18, 144, 108, .4); background: var(--ets-ok-soft); }
+.ets-root .ets-steps2 span.ok::before { content: '✓'; font-weight: 800; }
+.ets-root .ets-steps2 span:not(.ok)::before { content: '○'; color: var(--ets-blue-dk); }
+.ets-root .ets-stepcard { left: 1.6%; top: 2%; min-width: 170px; z-index: 7; }
+.ets-root .ets-stepcard span { display: block; font-size: 10.5px; font-weight: 700; color: var(--ets-ink2); margin-top: 2px; }
+.ets-root .ets-stepcard span.ok { color: var(--ets-ok); }
+.ets-root .ets-stepcard span.ok::before { content: '✓ '; }
+.ets-root .ets-stepcard span:not(.ok)::before { content: '○ '; }
+.ets-root .ets-cover { position: absolute; top: var(--ets-safe-t); right: var(--ets-safe-r); bottom: calc(var(--ets-safe-b) + var(--ets-floater-b)); left: var(--ets-safe-l); z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 62, .5); backdrop-filter: blur(3px); padding: 12px; }
+.ets-root .ets-hygcard { width: min(720px, 95%); max-height: 95%; display: flex; flex-direction: column; background: var(--ets-panel); border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, .35); overflow: hidden; }
+.ets-root .ets-hyg-hd { flex: none; display: flex; align-items: center; gap: 9px; padding: 9px 13px; border-bottom: 1px solid var(--ets-line); }
+.ets-root .ets-hyg-hd b { font-size: 14px; font-weight: 800; }
+.ets-root .ets-hyg-hd .stp { font-size: 11px; font-weight: 800; color: var(--ets-blue-dk); background: var(--ets-blue-soft); padding: 3px 9px; border-radius: 999px; }
+.ets-root .ets-hyg-hd .x { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); font-size: 15px; font-weight: 800; display: grid; place-items: center; }
+.ets-root .ets-hyg-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 12px; padding: 12px; }
+.ets-root .ets-hyg-frame { position: relative; flex: 1 1 auto; min-width: 0; aspect-ratio: 990 / 605; border-radius: 14px; overflow: hidden; background: #eaf4fb; touch-action: none; align-self: center; border: 1.5px solid #c9e0f3; }
+.ets-root .ets-hyg-frame svg.ets-hyg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 0; }
+.ets-root .ets-hyg-frame .ets-hyg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; pointer-events: none; z-index: 1; -webkit-user-drag: none; user-select: none; }
+.ets-root .ets-hyg-frame.hyg-img-failed .ets-hyg-img { display: none; }
+.ets-root .ets-hyg-ring { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 3px dashed rgba(47, 121, 191, .95); background: rgba(47, 121, 191, .13); pointer-events: none; animation: etsPulse 1.2s ease-in-out infinite; z-index: 3; }
+.ets-root .ets-hyg-ring span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 12px; font-weight: 800; color: #1d4c76; white-space: nowrap; }
+.ets-root .ets-hyg-side { flex: 0 0 40%; max-width: 250px; display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.ets-root .ets-hyg-step { font-size: 12.5px; font-weight: 800; line-height: 1.35; }
+.ets-root .ets-hyg-sub { font-size: 10.5px; color: var(--ets-ink2); font-weight: 600; line-height: 1.4; }
+.ets-root .ets-hyg-bar { height: 8px; border-radius: 6px; background: #dde9f3; overflow: hidden; }
+.ets-root .ets-hyg-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4f9be0, #2f79bf); border-radius: 6px; transition: width .12s linear; }
+.ets-root .ets-hyg-list { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; }
+.ets-root .ets-hyg-list li { list-style: none; display: flex; gap: 5px; font-size: 10px; font-weight: 600; color: var(--ets-ink2); line-height: 1.3; }
+.ets-root .ets-hyg-list li.on { color: var(--ets-blue-dk); font-weight: 800; }
+.ets-root .ets-hyg-list li.done { color: var(--ets-ok); }
+.ets-root .ets-hyg-list li .n { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #dde9f3; font-size: 8.5px; font-weight: 800; display: grid; place-items: center; margin-top: 1px; }
+.ets-root .ets-hyg-cta { margin-top: auto; display: flex; gap: 6px; }
+.ets-root .ets-hyg-cta button { flex: 1 1 auto; border: 0; border-radius: 11px; padding: 9px 12px; background: var(--ets-blue); color: #fff; font-size: 12.5px; font-weight: 800; }
+.ets-root .ets-emr { position: absolute; right: calc(14px + var(--ets-safe-r)); top: calc(140px + var(--ets-safe-t)); width: min(330px, 46%); z-index: 65; max-height: calc(100% - 140px - var(--ets-safe-t) - var(--ets-safe-b) - var(--ets-floater-b) - 12px); overflow-y: auto; touch-action: pan-y; background: var(--ets-panel); border: 1.5px solid var(--ets-line); border-radius: 16px; box-shadow: var(--ets-shadow); padding: 10px 12px; }
+.ets-root .ets-emr-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.ets-root .ets-emr-hd b { font-size: 13px; font-weight: 800; }
+.ets-root .ets-emr-hd .x { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+.ets-root .ets-emr-sec { padding: 6px 0; border-top: 1.5px dashed var(--ets-line); }
+.ets-root .ets-emr-sec:first-of-type { border-top: 0; }
+.ets-root .ets-emr-sec .h { font-size: 9.5px; font-weight: 800; color: var(--ets-blue-dk); margin-bottom: 2px; }
+.ets-root .ets-emr-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 600; line-height: 1.5; }
+.ets-root .ets-emr-row span { color: var(--ets-ink2); flex: none; }
+.ets-root .ets-emr-row b { text-align: right; font-weight: 700; }
+.ets-root .ets-emr-rx { font-size: 11.5px; font-weight: 700; line-height: 1.45; }
+.ets-root .ets-emr-vitals { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 10.5px; font-weight: 700; }
+.ets-root .ets-emr-vitals span { background: var(--ets-blue-soft); border-radius: 7px; padding: 2px 6px; white-space: nowrap; }
+.ets-root .ets-emr-vitals em { font-style: normal; color: var(--ets-ink2); font-weight: 600; margin-right: 3px; }
+.ets-root .ets-record { width: min(600px, 96%); max-height: 96%; display: flex; flex-direction: column; background: #fffdf8; color: #24383c; border-radius: 16px; box-shadow: 0 22px 54px rgba(0, 0, 0, .4); overflow: hidden; border: 1px solid rgba(120, 110, 90, .25); }
+.ets-root .ets-rec-hd { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: #eef5fa; border-bottom: 1.5px solid #cfe0ec; }
+.ets-root .ets-rec-hd b { font-size: 14px; font-weight: 800; }
+.ets-root .ets-rec-hd .stamp { font-size: 10px; font-weight: 700; color: #5e747a; margin-left: auto; font-variant-numeric: tabular-nums; }
+.ets-root .ets-rec-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.ets-root .ets-rec-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ets-root .ets-rec-info div { background: rgba(47, 121, 191, .07); border-radius: 8px; padding: 4px 7px; min-width: 0; }
+.ets-root .ets-rec-info small { display: block; font-size: 8.5px; font-weight: 700; color: #6a8086; }
+.ets-root .ets-rec-info b { display: block; font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ets-root .ets-rec-sec .lb { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; color: #1f5f9e; margin-bottom: 4px; }
+.ets-root .ets-rec-sec .lb em { font-style: normal; font-weight: 700; color: #71868c; font-size: 9.5px; margin-left: auto; }
+.ets-root .ets-rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
+.ets-root .ets-rec-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1px dashed rgba(47, 121, 191, .32); border-radius: 8px; padding: 4px 7px; font-size: 10.5px; }
+.ets-root .ets-rec-field span { color: #647a80; font-weight: 600; white-space: nowrap; }
+.ets-root .ets-rec-field b { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.ets-root .ets-rec-checks { display: flex; flex-direction: column; gap: 3px; }
+.ets-root .ets-rec-check { display: flex; align-items: center; gap: 7px; width: 100%; border: 1.5px solid rgba(47, 121, 191, .18); border-radius: 11px; padding: 5px 8px; background: #fff; font-size: 11px; font-weight: 700; text-align: left; color: #24383c; }
+.ets-root .ets-rec-check .box { flex: none; width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #9db3b8; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; }
+.ets-root .ets-rec-check.on { border-color: #12906c; background: #effaf6; }
+.ets-root .ets-rec-check.on .box { background: #12906c; border-color: #12906c; }
+.ets-root .ets-rec-resps { display: flex; flex-wrap: wrap; gap: 5px; }
+.ets-root .ets-rec-resp { border: 1.5px solid rgba(47, 121, 191, .2); border-radius: 999px; background: #fff; padding: 4px 10px; font-size: 10.5px; font-weight: 700; color: #24383c; }
+.ets-root .ets-rec-resp.on { border-color: #12906c; background: #effaf6; color: #0b7a6e; }
+.ets-root .ets-rec-note { width: 100%; border: 1.5px solid rgba(47, 121, 191, .2); border-radius: 9px; padding: 5px 8px; font-size: 10.5px; font-family: inherit; background: #fff; resize: vertical; min-height: 34px; color: #24383c; }
+.ets-root .ets-rec-ft { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1.5px solid #cfe0ec; background: #f6fafd; }
+.ets-root .ets-rec-ft span { font-size: 10px; font-weight: 600; color: #62797f; line-height: 1.3; flex: 1 1 auto; }
+.ets-root .ets-rec-ft button { flex: none; border: 0; border-radius: 11px; padding: 9px 16px; background: #2f79bf; color: #fff; font-size: 12.5px; font-weight: 800; }
+.ets-root .ets-rec-ft button[disabled] { background: #b9cdd0; }
+.ets-root .ets-result { width: min(560px, 96%); max-height: 96%; display: flex; flex-direction: column; background: var(--ets-panel); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .42); overflow: hidden; }
+.ets-root .ets-res-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px 8px; }
+.ets-root .ets-ring { flex: none; position: relative; width: 84px; height: 84px; }
+.ets-root .ets-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ets-root .ets-ring circle { fill: none; stroke-width: 9; }
+.ets-root .ets-ring .bg { stroke: #dde9f3; }
+.ets-root .ets-ring .fg { stroke: var(--ets-blue); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .3, 1); }
+.ets-root .ets-ring.pass .fg { stroke: var(--ets-ok); }
+.ets-root .ets-ring.fail .fg { stroke: var(--ets-warn); }
+.ets-root .ets-ring b { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.ets-root .ets-ring b small { font-size: 9.5px; font-weight: 700; color: var(--ets-ink2); margin-top: 2px; }
+.ets-root .ets-res-title { min-width: 0; flex: 1 1 auto; }
+.ets-root .ets-res-title .k { font-size: 10px; font-weight: 800; color: var(--ets-blue-dk); }
+.ets-root .ets-res-title h2 { margin: 1px 0 2px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.ets-root .ets-res-title p { margin: 0; font-size: 11px; font-weight: 600; color: var(--ets-ink2); }
+.ets-root .ets-res-badge { display: inline-flex; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 10px; margin-top: 4px; }
+.ets-root .ets-res-badge.pass { background: var(--ets-ok-soft); color: var(--ets-ok); }
+.ets-root .ets-res-badge.fail { background: var(--ets-warn-soft); color: var(--ets-warn); }
+.ets-root .ets-res-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 4px 16px 10px; }
+.ets-root .ets-res-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.ets-root .ets-res-stats div { background: var(--ets-blue-soft); border-radius: 10px; padding: 6px 9px; }
+.ets-root .ets-res-stats small { display: block; font-size: 9px; font-weight: 700; color: var(--ets-ink2); }
+.ets-root .ets-res-stats b { font-size: 14px; font-weight: 800; }
+.ets-root .ets-res-sec { margin-bottom: 8px; }
+.ets-root .ets-res-sec .h { font-size: 10px; font-weight: 800; color: var(--ets-blue-dk); margin-bottom: 3px; }
+.ets-root .ets-res-step { display: flex; align-items: center; gap: 7px; padding: 3px 2px; font-size: 11.5px; font-weight: 700; border-bottom: 1px dashed var(--ets-line); }
+.ets-root .ets-res-step:last-child { border-bottom: 0; }
+.ets-root .ets-res-step .n { flex: none; width: 19px; height: 19px; border-radius: 50%; background: var(--ets-blue-soft); color: var(--ets-blue-dk); font-size: 9.5px; font-weight: 800; display: grid; place-items: center; }
+.ets-root .ets-res-step.ok .n { background: var(--ets-ok-soft); color: var(--ets-ok); }
+.ets-root .ets-res-step .t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ets-root .ets-res-step .p { flex: none; font-size: 10.5px; font-weight: 800; color: var(--ets-ok); }
+.ets-root .ets-res-step .p.minus { color: var(--ets-warn); }
+.ets-root .ets-res-err { display: flex; gap: 6px; font-size: 10.5px; font-weight: 600; line-height: 1.35; padding: 3px 0; color: var(--ets-warn); }
+.ets-root .ets-res-err b { flex: none; font-weight: 800; }
+.ets-root .ets-res-err span { color: var(--ets-ink); }
+.ets-root .ets-res-none { font-size: 11.5px; font-weight: 700; color: var(--ets-ok); }
+.ets-root .ets-res-ft { flex: none; display: flex; gap: 8px; padding: 9px 16px 12px; border-top: 1px solid var(--ets-line); }
+.ets-root .ets-res-ft button { flex: 1 1 0; border: 0; border-radius: 12px; padding: 11px 12px; font-size: 13px; font-weight: 800; }
+.ets-root .ets-res-ft .retry { background: var(--ets-blue-soft); color: var(--ets-blue-dk); }
+.ets-root .ets-res-ft .exit { background: var(--ets-blue); color: #fff; }
+.ets-root .ets-ghost { position: fixed; z-index: 200; pointer-events: none; width: 58px; height: 58px; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 12px rgba(8, 40, 50, .3)); opacity: .95; }
+.ets-root .ets-ghost svg { width: 100%; height: 100%; }
+@media (max-height: 480px) {
+  .ets-root { --ets-tray-w: 120px; }
+  .ets-root .ets-top { padding: 4px 8px 2px; gap: 6px; }
+  .ets-root .ets-home { width: 30px; height: 30px; }
+  .ets-root .ets-ttl small { font-size: 8.5px; }
+  .ets-root .ets-ttl b { font-size: 12.5px; }
+  .ets-root .ets-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
+  .ets-root .ets-pill .ic, .ets-root .ets-pill .ic svg { width: 19px; height: 19px; }
+  .ets-root .ets-pill b { font-size: 9px; }
+  .ets-root .ets-pill small { display: none; }
+  .ets-root .ets-clock { height: 32px; padding: 0 8px; font-size: 10.5px; border-radius: 10px; }
+  .ets-root .ets-clock em { font-size: 9px; }
+  .ets-root .ets-score { height: 32px; line-height: 32px; padding: 0 9px; font-size: 12.5px; border-radius: 10px; }
+  .ets-root .ets-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
+  .ets-root .ets-chartbtn svg { width: 16px; height: 16px; }
+  .ets-root .ets-stepbar { padding: 2px 8px 4px; gap: 6px; }
+  .ets-root .ets-stepbar b { font-size: 9.5px; }
+  .ets-root .ets-prog i { height: 4px; }
+  .ets-root .ets-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
+  .ets-root .ets-inst .tri { width: 14px; height: 14px; }
+  .ets-root .ets-ctawrap { gap: 4px; margin-left: 4px; }
+  .ets-root .ets-cta { padding: 4px 9px; font-size: 10px; border-radius: 8px; }
+  .ets-root .ets-cta.sub { padding: 4px 7px; font-size: 9px; border-radius: 7px; }
+  .ets-root .ets-body { padding: 4px 6px 5px; gap: 5px; }
+  .ets-root .ets-toasts { top: 86px; }
+  .ets-root .ets-toast { font-size: 10px; padding: 5px 11px; }
+  .ets-root .ets-card { padding: 5px 7px; border-radius: 10px; }
+  .ets-root .ets-card .t { font-size: 8.5px; }
+  .ets-root .ets-card .v { font-size: 15px; }
+  .ets-root .ets-card .note { font-size: 8px; }
+  .ets-root .ets-chip { font-size: 9px; padding: 3px 7px; }
+  .ets-root .ets-hygcard { border-radius: 13px; }
+  .ets-root .ets-hyg-hd { padding: 6px 10px; }
+  .ets-root .ets-hyg-hd b { font-size: 11.5px; }
+  .ets-root .ets-hyg-body { padding: 8px; gap: 8px; }
+  .ets-root .ets-hyg-step { font-size: 10.5px; }
+  .ets-root .ets-hyg-sub { font-size: 8.5px; }
+  .ets-root .ets-hyg-list li { font-size: 8px; }
+  .ets-root .ets-hyg-cta button { padding: 6px 9px; font-size: 10.5px; }
+  .ets-root .ets-emr { right: calc(8px + var(--ets-safe-r)); padding: 7px 9px; border-radius: 12px; }
+  .ets-root .ets-emr-row { font-size: 9.5px; }
+  .ets-root .ets-emr-rx { font-size: 10px; }
+  .ets-root .ets-record { border-radius: 12px; }
+  .ets-root .ets-rec-hd { padding: 6px 10px; }
+  .ets-root .ets-rec-body { padding: 6px 10px 8px; gap: 5px; }
+  .ets-root .ets-rec-info b { font-size: 10px; }
+  .ets-root .ets-rec-check { font-size: 9.5px; padding: 4px 6px; }
+  .ets-root .ets-rec-resp { font-size: 9px; padding: 3px 8px; }
+  .ets-root .ets-rec-ft { padding: 6px 10px; }
+  .ets-root .ets-rec-ft span { font-size: 8.5px; }
+  .ets-root .ets-rec-ft button { padding: 7px 11px; font-size: 11px; }
+  .ets-root .ets-result { border-radius: 14px; }
+  .ets-root .ets-res-top { padding: 8px 11px 5px; gap: 9px; }
+  .ets-root .ets-ring { width: 60px; height: 60px; }
+  .ets-root .ets-ring b { font-size: 17px; }
+  .ets-root .ets-res-title h2 { font-size: 14px; }
+  .ets-root .ets-res-title p { font-size: 9.5px; }
+  .ets-root .ets-res-body { padding: 2px 11px 6px; }
+  .ets-root .ets-res-stats b { font-size: 11.5px; }
+  .ets-root .ets-res-step { font-size: 10px; padding: 2px 2px; }
+  .ets-root .ets-res-ft { padding: 6px 11px 8px; }
+  .ets-root .ets-res-ft button { padding: 8px 10px; font-size: 11px; }
+  .ets-root .ets-wrienard { width: 30%; min-width: 134px; padding: 6px 8px; }
+  .ets-root .ets-wrienard .hd { font-size: 9px; }
+  .ets-root .ets-wrow { font-size: 9.5px; padding: 3px 6px; margin-top: 2px; }
+  .ets-root .ets-wrow small { font-size: 8px; }
+  .ets-root .ets-steps2 span { font-size: 8.5px; padding: 2px 6px; }
+  .ets-root .ets-inset b { font-size: 8px; }
+  .ets-root .ets-hot span { font-size: 8px; padding: 1px 5px; }
+  .ets-root .ets-tray-hd { padding: 6px 7px 4px; }
+  .ets-root .ets-tray-hd b { font-size: 10px; }
+  .ets-root .ets-tray-hd small { font-size: 7.5px; }
+  .ets-root .ets-tray-list { padding: 5px 5px 9px; gap: 4px; }
+  .ets-root .ets-tray-item { padding: 4px 2px 3px; border-radius: 9px; }
+  .ets-root .ets-tray-item .tic, .ets-root .ets-tray-item .tic svg { width: 30px; height: 30px; }
+  .ets-root .ets-tray-item b { font-size: 8px; }
+  .ets-root .ets-tray-item small { font-size: 7px; }
+}
+@media (max-width: 900px) and (min-height: 481px) {
+  .ets-root { --ets-tray-w: 152px; }
+}
+.ets-root .ets-slot { position: absolute; transform: translate(-50%, -50%); width: 15%; height: 15.6%; background: rgba(255, 255, 255, .97); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: 0 5px 12px rgba(20, 60, 90, .12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 4px 3px; pointer-events: none; animation: etsPop .22s cubic-bezier(.2, 1.4, .4, 1); }
+.ets-root .ets-slot .ic { width: 48px; height: 48px; display: grid; place-items: center; }
+.ets-root .ets-slot .ic svg { width: 46px; height: 46px; }
+.ets-root .ets-slot b { font-size: 10.5px; font-weight: 800; text-align: center; line-height: 1.15; color: var(--ets-ink); word-break: keep-all; max-width: 100%; overflow-wrap: anywhere; }
+.ets-root .ets-toasts { left: 50%; top: 12px; width: min(74%, 560px); }
+.ets-root .ets-emr { top: calc(140px + var(--ets-safe-t)); max-height: calc(100% - 140px - var(--ets-safe-t) - var(--ets-safe-b) - var(--ets-floater-b) - 12px); }
+@media (max-height: 480px) {
+  .ets-root .ets-slot .ic, .ets-root .ets-slot .ic svg { width: 32px; height: 32px; }
+  .ets-root .ets-slot b { font-size: 8px; }
+  .ets-root .ets-emr { top: calc(102px + var(--ets-safe-t)); max-height: calc(100% - 102px - var(--ets-safe-t) - var(--ets-safe-b) - var(--ets-floater-b) - 12px); }
+  .ets-root .ets-toasts { top: 6px; }
+}
+.ets-root .ets-steps2.top { bottom: auto; top: 3.5%; }
+.ets-root .ets-steps2.top-right { bottom: auto; top: 3.5%; left: auto; right: 2%; align-items: flex-end; }
+.ets-root .ets-slot { width: 9.4%; height: 13.4%; border-radius: 10px; gap: 1px; padding: 3px 2px 2px; }
+.ets-root .ets-slot .ic { width: 34px; height: 34px; }
+.ets-root .ets-slot .ic svg { width: 32px; height: 32px; }
+.ets-root .ets-slot b { font-size: 8.2px; line-height: 1.1; }
+.ets-root #ets-punchcard { left: auto; right: 2.2%; top: 53%; width: 21%; }
+.ets-root .ets-binitem { position: absolute; width: 5%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 8; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(10, 40, 60, .25)); animation: etsPop .2s ease-out; }
+.ets-root .ets-binitem svg { width: 100%; height: 100%; }
+@media (max-height: 480px) {
+  .ets-root .ets-slot .ic, .ets-root .ets-slot .ic svg { width: 24px; height: 24px; }
+  .ets-root .ets-slot b { font-size: 6.4px; }
+}
+.ets-root .ets-verifypanel { position: absolute; left: 1.6%; top: 2%; width: min(30%, 252px); min-width: 158px; max-height: 96%; display: flex; flex-direction: column; gap: 6px; z-index: 7; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+.ets-root .ets-verifypanel > .ets-card, .ets-root .ets-verifypanel .ets-wrienard { position: static; left: auto; top: auto; width: 100%; min-width: 0; max-width: none; }
+.ets-root .ets-verifypanel .ets-wrienard { margin-top: 0; }
+.ets-root .ets-tgt { position: absolute; transform: translate(-50%, -50%); width: 4.5%; min-width: 30px; aspect-ratio: 1; background: none; border: 0; padding: 0; z-index: 9; display: grid; place-items: center; cursor: pointer; }
+.ets-root .ets-tgt-ring { position: absolute; inset: 0; border-radius: 50%; border: 3.5px dashed #1f5f9e; background: rgba(47, 121, 191, .22); box-shadow: 0 0 0 4px rgba(255, 255, 255, .92), 0 0 0 8px rgba(47, 121, 191, .22); animation: etsPulse 1.15s ease-in-out infinite; pointer-events: none; }
+.ets-root .ets-tgt-ring::after { content: ''; position: absolute; inset: -14%; border-radius: 50%; border: 2.5px solid rgba(47, 121, 191, .65); animation: etsPing 1.4s ease-out infinite; pointer-events: none; }
+.ets-root .ets-tgt-lb { position: absolute; left: 100%; top: 50%; transform: translate(10px, -50%); background: #17364d; color: #fff; border-radius: 9px; padding: 4px 9px; font-size: 11px; font-weight: 800; line-height: 1.22; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+.ets-root .ets-tgt-lb b { font-size: 11px; }
+.ets-root .ets-tgt-lb em { font-style: normal; font-size: 10px; font-weight: 800; color: #9fd0f5; }
+.ets-root .ets-tgt-lb::after { content: ''; position: absolute; right: 100%; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-right-color: #17364d; }
+.ets-root .ets-exitcover { z-index: 99; }
+.ets-root .ets-exitcard { width: min(340px, 92%); background: var(--ets-panel); border-radius: 18px; box-shadow: 0 22px 54px rgba(0, 0, 0, .4); padding: 18px 18px 14px; text-align: center; }
+.ets-root .ets-exit-ic { width: 42px; height: 42px; margin: 0 auto 8px; border-radius: 50%; background: #fff1e0; color: #b9740f; display: grid; place-items: center; font-size: 22px; font-weight: 900; border: 1.5px solid #ecc48a; }
+.ets-root .ets-exitcard h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+.ets-root .ets-exitcard p { margin: 0 0 14px; font-size: 12px; font-weight: 600; color: var(--ets-ink2); line-height: 1.4; }
+.ets-root .ets-exit-actions { display: flex; gap: 8px; }
+.ets-root .ets-exit-actions button { flex: 1 1 0; border: 0; border-radius: 12px; padding: 11px 10px; font-size: 13px; font-weight: 800; }
+.ets-root .ets-exit-actions .stay { background: var(--ets-blue); color: #fff; }
+.ets-root .ets-exit-actions .leave { background: var(--ets-warn-soft); color: var(--ets-warn); border: 1.5px solid rgba(216, 67, 95, .35); }
+@media (max-height: 480px) {
+  .ets-root .ets-verifypanel { width: min(31%, 252px); min-width: 142px; gap: 4px; }
+  .ets-root .ets-tgt-lb { font-size: 8.5px; padding: 2px 5px; }
+  .ets-root .ets-tgt-lb b { font-size: 8.5px; }
+  .ets-root .ets-tgt-lb em { font-size: 7.5px; }
+  .ets-root .ets-exitcard { padding: 12px 12px 10px; border-radius: 14px; }
+  .ets-root .ets-exitcard h3 { font-size: 13px; }
+  .ets-root .ets-exitcard p { font-size: 10px; margin-bottom: 9px; }
+  .ets-root .ets-exit-actions button { padding: 8px; font-size: 11px; }
+}
+.ets-root[data-step="verify"] .ets-toasts { left: auto; right: 12px; top: 10px; transform: none; align-items: flex-end; width: auto; max-width: 70%; }
+.ets-root[data-step="verify"][data-emr="1"] .ets-toasts { right: auto; left: 12px; top: auto; bottom: 10px; transform: none; align-items: flex-start; width: auto; max-width: 46%; }
+@media (max-height: 480px) {
+  .ets-root[data-step="verify"] .ets-toasts { top: 6px; right: 8px; }
+  .ets-root[data-step="verify"][data-emr="1"] .ets-toasts { right: auto; top: auto; bottom: 8px; }
+}
+@media (max-height: 480px) {
+  .ets-root .ets-wrienard { top: 24%; left: 1.4%; }
+  .ets-root .ets-wrow { padding: 2px 5px; font-size: 8.6px; border-radius: 8px; margin-top: 2px; line-height: 1.15; }
+  .ets-root .ets-wrow small { font-size: 7px; }
+}
+.ets-root .ets-cd-in { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; min-width: 0; }
+.ets-root .ets-cd-ring { flex: none; display: inline-block; position: relative; width: 84px; height: 7px; border-radius: 6px; background: #cfe3f5; overflow: hidden; }
+.ets-root .ets-cd-ring i { display: block; height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, #4f9be0, #2f79bf); transition: width .1s linear; }
+.ets-root .ets-cd-tx { font-weight: 800; color: #174a76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ets-root .ets-cd-tx b { display: inline-block; min-width: 1.1em; text-align: center; font-size: 15px; font-weight: 900; color: #1f5f9e; }
+html[data-theme="dark"] .ets-root .ets-cd-tx { color: #d6eafb; }
+html[data-theme="dark"] .ets-root .ets-cd-tx b { color: #9fd0f5; }
+html[data-theme="dark"] .ets-root .ets-cd-ring { background: #24405a; }
+.ets-root .ets-steps2 span.now { border-color: var(--ets-blue); background: var(--ets-blue-soft); box-shadow: 0 0 0 3px rgba(47, 121, 191, .18); font-weight: 800; color: var(--ets-blue-dk); animation: etsPulse 1.5s ease-in-out infinite; }
+html[data-theme="dark"] .ets-root .ets-steps2 span.now { color: #cfe5f8; }
+@media (max-height: 480px) {
+  .ets-root .ets-cd-ring { width: 52px; height: 5px; }
+  .ets-root .ets-cd-tx b { font-size: 12px; }
+}
+.ets-root .ets-drugcard { left: 1.6%; top: 2%; width: 30%; min-width: 186px; z-index: 6; }
+.ets-root .ets-drugcard .lb { font-size: 10px; font-weight: 800; color: var(--ets-blue-dk); }
+.ets-root .ets-drugcard .nm { font-size: 12.5px; font-weight: 800; margin-top: 1px; }
+.ets-root .ets-drugcard .nm small { font-weight: 600; color: var(--ets-ink2); font-size: 10px; margin-left: 4px; }
+.ets-root .ets-drugcard .rx { margin-top: 4px; padding-top: 4px; border-top: 1.5px dashed #cfe1ef; font-size: 11px; font-weight: 700; line-height: 1.35; }
+.ets-root .ets-drugcard .rx b { color: var(--ets-blue-dk); }
+.ets-root .ets-knob { position: absolute; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(47, 121, 191, .20); box-shadow: 0 0 0 4px rgba(255, 255, 255, .85), 0 0 0 8px rgba(47, 121, 191, .18); z-index: 12; cursor: grab; touch-action: none; display: grid; place-items: center; padding: 0; animation: etsPulse 1.4s ease-in-out infinite; }
+.ets-root .ets-knob::before { content: ''; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); border: 2px solid var(--ets-blue-dk); }
+.ets-root .ets-knob .lbl { position: absolute; left: 100%; top: 50%; transform: translate(8px, -50%); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.ets-root .ets-knob.k-left .lbl { left: auto; right: 100%; transform: translate(-8px, -50%); }
+.ets-root .ets-knob.dragging { cursor: grabbing; background: rgba(18, 144, 108, .25); border-color: #12906c; }
+.ets-root .ets-knob.off { display: none; }
+.ets-root .ets-wenard { left: 1.2%; top: 2%; min-width: 186px; }
+@media (max-height: 480px) {
+  .ets-root .ets-knob { width: 40px; height: 40px; }
+  .ets-root .ets-knob::before { width: 16px; height: 16px; }
+  .ets-root .ets-knob .lbl { font-size: 8px; padding: 2px 5px; }
+}
+.ets-root .ets-inset text.lb { font-size: 7.2px; font-weight: 800; fill: #17364d; paint-order: stroke; stroke: #ffffff; stroke-width: 2.4px; stroke-linejoin: round; }
+.ets-root .ets-inset text.cur { font-size: 8.4px; font-weight: 900; fill: #1f5f9e; paint-order: stroke; stroke: #ffffff; stroke-width: 2.6px; stroke-linejoin: round; }
+.ets-root .ets-hot.umbhot { border-color: rgba(207, 61, 67, .85); background: rgba(207, 61, 67, .07); border-width: 3px; }
+.ets-root .ets-hot.prevhot { border-color: rgba(201, 129, 31, .9); background: rgba(201, 129, 31, .10); }
+.ets-root .ets-wenard { left: 1.2%; top: 2%; min-width: 200px; }
+.ets-root .ets-toasts { top: 46px; }
+@media (max-height: 480px) {
+  .ets-root .ets-toasts { top: 30px; }
+}
+.ets-root .ets-stepcard .v span { display: inline; font-size: inherit; font-weight: inherit; color: inherit; margin-top: 0; }
+.ets-root .ets-card .v { white-space: nowrap; }
+.ets-root .ets-stepcard .v small { white-space: nowrap; margin-left: 4px; }
+.ets-root .ets-hot.nailhot { z-index: 13; }
+@media (max-height: 480px) {
+  .ets-root .ets-toasts { width: min(54%, 560px); }
+}
+.ets-root .ets-inset .bev { float: right; font-size: 8px; font-weight: 800; color: #1f5f9e; background: #e3f0fb; border-radius: 6px; padding: 0 5px; line-height: 14px; margin-left: 4px; }
+html[data-theme="dark"] .ets-root .ets-inset .bev { color: #cfe5f8; background: #1b3a54; }
+.ets-root .ets-rights { left: 1.4%; top: 2.4%; width: 35%; min-width: 220px; z-index: 7; }
+.ets-root .ets-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 10px; padding: 4px 8px; margin-top: 3px; font-size: 10.5px; font-weight: 700; text-align: left; color: var(--ets-ink); }
+.ets-root .ets-rrow small { color: var(--ets-ink2); font-weight: 600; font-size: 9.5px; }
+.ets-root .ets-rrow.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-rrow.on::after { content: '✓'; color: var(--ets-ok); font-weight: 800; }
+.ets-root .ets-rrow:not(.on)::after { content: '확인'; font-size: 9px; font-weight: 800; color: var(--ets-blue-dk); background: var(--ets-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.ets-root .ets-tray-item .tic img, .ets-root .ets-ghost img { width: 100%; height: 100%; display: block; object-fit: contain; -webkit-user-drag: none; }
+@media (max-height: 480px) {
+  .ets-root .ets-rights { width: 37%; min-width: 170px; padding: 5px 7px; }
+  .ets-root .ets-rrow { font-size: 8.4px; padding: 2px 5px; margin-top: 2px; border-radius: 8px; }
+  .ets-root .ets-rrow small { font-size: 7.4px; }
+}
+@media (max-height: 480px) {
+  .ets-root .ets-drugcard { width: 31%; min-width: 148px; padding: 5px 7px; }
+  .ets-root .ets-drugcard .lb { font-size: 8px; }
+  .ets-root .ets-drugcard .nm { font-size: 10px; }
+  .ets-root .ets-drugcard .nm small { font-size: 7.6px; }
+  .ets-root .ets-drugcard .rx { font-size: 8px; line-height: 1.25; margin-top: 3px; padding-top: 3px; }
+  .ets-root[data-step="med"] .ets-drugcard { display: none; }
+}
+.ets-root .ets-slot .ic img { width: 34px; height: 34px; object-fit: contain; display: block; -webkit-user-drag: none; }
+@media (max-height: 480px) {
+  .ets-root .ets-slot .ic img { width: 24px; height: 24px; }
+}
+
+@keyframes etsNudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 121, 191, 0); transform: scale(1); } 40% { box-shadow: 0 0 0 5px rgba(47, 121, 191, .36); transform: scale(1.05); } }
+@keyframes etsPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes etsPop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes etsToastIn { 0% { transform: translateY(-10px) scale(.94); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes etsToastOut { 0% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes etsPing { 0% { opacity: .8; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.35); } }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.13.0 — 08번 간헐적 위관영양 '2D 벡터 황금 엔진'(NS_NGSIM) 전용 추가 파츠 (모두 .ets-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 2/11 좌상단 검진 패널: 처방 카드 + 5 Rights + 입원팔찌↔EMR 대조 (스크롤 가능) */
+.ets-root .ets-verifypanel { width: min(31%, 262px); min-width: 168px; gap: 5px; }
+.ets-root .ets-verifypanel .ets-rights { padding: 6px 8px; }
+.ets-root .ets-verifypanel .ets-wrienard { padding: 6px 8px; }
+.ets-root .ets-verifypanel .ets-wrow, .ets-root .ets-verifypanel .ets-rrow { padding: 3px 6px; font-size: 9.6px; margin-top: 2px; border-radius: 8px; line-height: 1.2; }
+.ets-root .ets-verifypanel .ets-wrow small, .ets-root .ets-verifypanel .ets-rrow small { font-size: 8.4px; }
+.ets-root .ets-verifypanel .ets-drugcard { padding: 6px 8px; }
+.ets-root .ets-verifypanel .ets-drugcard .nm { font-size: 10.5px; }
+.ets-root .ets-verifypanel .ets-drugcard .rx { font-size: 9px; }
+.ets-root .ets-rights .t, .ets-root .ets-wrienard .hd { font-size: 10px; }
+.ets-root .ets-rights { width: 100%; }
+/* 처방·재확인 카드 */
+.ets-root .ets-recheckcard { left: 1.4%; top: 2%; width: 32%; min-width: 220px; z-index: 8; }
+.ets-root .ets-recheckcard .ets-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 10px; padding: 4px 8px; margin-top: 4px; font-size: 10px; font-weight: 700; text-align: left; color: var(--ets-ink); line-height: 1.25; }
+.ets-root .ets-recheckcard .ets-rrow small { color: var(--ets-ink2); font-weight: 600; font-size: 9px; }
+.ets-root .ets-recheckcard .ets-rrow.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-recheckcard .ets-rrow.on::after { content: '✓'; color: var(--ets-ok); font-weight: 800; }
+.ets-root .ets-recheckcard .ets-rrow:not(.on)::after { content: '대조'; font-size: 8.5px; font-weight: 800; color: var(--ets-blue-dk); background: var(--ets-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.ets-root .ets-recheckbtn { margin-top: 6px; width: 100%; justify-content: center; }
+.ets-root .ets-prepchip { z-index: 9; }
+/* 우측 상단 단계 카드(체위·설명·관찰) */
+.ets-root .ets-sidecard { right: 1.8%; left: auto; top: 2%; width: 28%; min-width: 208px; z-index: 8; }
+.ets-root .ets-sidecard .v { font-size: 22px; }
+.ets-root .ets-sidecard .ets-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 9px; padding: 4px 8px; margin-top: 3px; font-size: 9.8px; font-weight: 700; text-align: left; color: var(--ets-ink); line-height: 1.25; }
+.ets-root .ets-sidecard .ets-rrow small { color: var(--ets-ink2); font-weight: 700; font-size: 9.6px; }
+.ets-root .ets-sidecard .ets-rrow.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-sidecard .ets-rrow.on small { color: var(--ets-ok); }
+.ets-root .ets-sidecard .ets-rrow.on::after { content: '✓'; color: var(--ets-ok); font-weight: 800; flex: none; }
+.ets-root .ets-sidecard .ets-rrow:not(.on)::after { content: '확인'; font-size: 8.5px; font-weight: 800; color: var(--ets-blue-dk); background: var(--ets-blue-soft); border-radius: 6px; padding: 1px 5px; flex: none; }
+.ets-root .ets-sidecard .note { font-size: 9px; }
+/* 3/11 PTP 육안 점검 타겟 (넓은 점선 박스) */
+.ets-root .ets-tgt.ets-tgt-blister { width: 30%; min-width: 168px; aspect-ratio: auto; height: 31%; border-radius: 16px; }
+.ets-root .ets-tgt.ets-tgt-blister .ets-tgt-ring { border-radius: 16px; }
+.ets-root .ets-tgt.ets-tgt-blister .ets-tgt-ring::after { border-radius: 18px; }
+.ets-root .ets-tgt.ets-tgt-blister .ets-tgt-lb { left: 50%; top: 100%; transform: translate(-50%, 8px); align-items: center; }
+.ets-root .ets-tgt.ets-tgt-blister .ets-tgt-lb::after { display: none; }
+/* 3/11 정제 손 터치 금지 타겟 */
+.ets-root .ets-tablettgt { position: absolute; transform: translate(-50%, -50%); width: 8.6%; min-width: 52px; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed #cf3d43; background: rgba(207, 61, 67, .08); z-index: 10; display: grid; place-items: center; padding: 0; cursor: not-allowed; animation: etsPulse 1.4s ease-in-out infinite; }
+.ets-root .ets-tablettgt span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #17364d; color: #fff; border-radius: 7px; padding: 2px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+/* 3/11 약컵 드래그 손잡이 */
+.ets-root .ets-cupdrag { position: absolute; transform: translate(-50%, -50%); width: 12.5%; min-width: 78px; aspect-ratio: 1; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.ets-root .ets-cupdrag .ring { position: absolute; inset: 0; border-radius: 50%; border: 3px dashed #1f5f9e; background: rgba(47, 121, 191, .12); box-shadow: 0 0 0 4px rgba(255, 255, 255, .85), 0 0 0 8px rgba(47, 121, 191, .16); animation: etsPulse 1.25s ease-in-out infinite; pointer-events: none; }
+.ets-root .ets-cupdrag .lbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); background: #17364d; color: #fff; border-radius: 9px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+/* 4/11 시럽 병 타겟(흔들기·라벨 위로) */
+.ets-root .ets-bottletgt { position: absolute; transform: translate(-50%, -50%); width: 12.5%; min-width: 78px; aspect-ratio: 1 / 1.7; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.ets-root .ets-bottletgt .ring { position: absolute; inset: 0; border-radius: 42% / 26%; border: 3px dashed #1f5f9e; background: rgba(47, 121, 191, .10); box-shadow: 0 0 0 4px rgba(255, 255, 255, .8), 0 0 0 8px rgba(47, 121, 191, .14); animation: etsPulse 1.25s ease-in-out infinite; pointer-events: none; }
+.ets-root .ets-bottletgt .lbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); background: #17364d; color: #fff; border-radius: 9px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+.ets-root .ets-syrcard { min-width: 212px; }
+.ets-root .ets-pourcard { left: 1.4%; top: 2%; width: 30%; min-width: 212px; z-index: 8; }
+.ets-root .ets-pourcard .v { font-size: 21px; }
+.ets-root .ets-pourcard .bar .good { background: rgba(18, 144, 108, .32); }
+.ets-root .ets-mlchip { z-index: 9; }
+/* 6/11·9/11 침상 등받이 각도 트랙 */
+.ets-root .ets-bedtrack { position: absolute; right: 1.4%; top: 34.7%; height: 48.8%; width: 44px; z-index: 10; touch-action: none; }
+.ets-root .ets-bedtrack .trk { position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; transform: translateX(-50%); border-radius: 8px; background: #d9e6f2; border: 1.5px solid #b9d0e4; overflow: hidden; }
+.ets-root .ets-bedtrack .zone { position: absolute; left: 0; right: 0; background: rgba(18, 144, 108, .45); }
+.ets-root .ets-bedknob { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); cursor: grab; touch-action: none; padding: 0; z-index: 2; }
+.ets-root .ets-bedknob .lbl { position: absolute; left: 50%; bottom: 100%; top: auto; right: auto; transform: translate(-50%, -6px); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.ets-root .ets-bedknob .lbl b { color: #9fd0f5; }
+.ets-root .ets-bedtrack .tick { position: absolute; right: 100%; left: auto; margin-right: 5px; font-size: 9px; font-weight: 800; color: #5b7a90; white-space: nowrap; pointer-events: none; }
+.ets-root .ets-bedtrack .t90 { top: -6px; }
+.ets-root .ets-bedtrack .t45 { top: 50%; transform: translateY(-50%); }
+.ets-root .ets-bedtrack .t0 { bottom: -6px; }
+.ets-root .ets-bedchip { z-index: 8; }
+/* 8/11·9/11 대상자 입 타겟 · 컵 드래그 */
+.ets-root .ets-mouthtgt { position: absolute; transform: translate(-50%, -50%); width: 10.5%; min-width: 58px; aspect-ratio: 1; border-radius: 50%; border: 3px dashed #12906c; background: rgba(18, 144, 108, .16); z-index: 12; display: grid; place-items: center; padding: 0; cursor: pointer; animation: etsPulse 1.4s ease-in-out infinite; }
+.ets-root .ets-mouthtgt span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #0b6b52; color: #fff; border-radius: 7px; padding: 2px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.ets-root .ets-mouthtgt.ets-noptr { pointer-events: none !important; border-color: #2f79bf; background: rgba(47, 121, 191, .12); animation: none; }
+.ets-root .ets-mouthtgt.ets-noptr span { background: #17364d; }
+.ets-root .ets-incup { position: absolute; transform: translate(-50%, -50%); background: none; border: 2px dashed rgba(47, 121, 191, 0); border-radius: 16px; padding: 0; cursor: grab; touch-action: none; z-index: 12; display: block; }
+.ets-root .ets-incup:hover { border-color: rgba(47, 121, 191, .55); background: rgba(47, 121, 191, .06); }
+.ets-root .ets-incup span { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); background: #1f5f9e; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; opacity: .95; }
+.ets-root .ets-steps2.bottom-left { bottom: 2.5%; top: auto; left: 1.6%; }
+.ets-root .ets-steps2.top-right2 { top: 2%; right: 1.8%; left: auto; align-items: flex-end; }
+/* 9/11 구강 확인 인셋 */
+.ets-root .ets-mouthinset { left: 1.6%; right: auto; top: auto; bottom: 2.5%; width: 27%; min-width: 176px; z-index: 9; }
+.ets-root .ets-mouthinset img { display: block; width: 100%; height: auto; border-radius: 8px; margin-top: 2px; }
+.ets-root .ets-mouthinset .note { font-size: 9px; }
+/* 10/11 불편감 3초 관찰 버튼 */
+.ets-root .ets-obsbtn { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: 6px; border: 0; border-radius: 10px; padding: 7px 9px; background: var(--ets-blue); color: #fff; font-size: 11px; font-weight: 800; align-items: center; touch-action: none; }
+.ets-root .ets-obsbtn.on { background: var(--ets-ok); cursor: default; }
+.ets-root .ets-obsbtn .hbar { display: block; width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .35); overflow: hidden; }
+.ets-root .ets-obsbtn .hbar i { display: block; height: 100%; width: 0%; background: #fff; border-radius: 4px; }
+.ets-root .ets-obscard .note { margin-top: 5px; }
+/* 기록지 주호소(c.c) */
+.ets-root .ets-rec-cc { display: flex; align-items: center; gap: 6px; background: rgba(47, 121, 191, .07); border-radius: 8px; padding: 4px 8px; font-size: 10.5px; line-height: 1.3; }
+.ets-root .ets-rec-cc span { font-weight: 700; color: #6a8086; white-space: nowrap; flex: none; }
+.ets-root .ets-rec-cc b { font-weight: 800; }
+/* 카트 슬롯 webp 아이콘(투약컵·물컵·시럽병·티슈 등) */
+.ets-root .ets-slot .ic img, .ets-root .ets-tray-item .tic img, .ets-root .ets-ghost img { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; }
+.ets-root .ets-slot .ic img { width: 34px; height: 34px; }
+@media (max-height: 480px) {
+  .ets-root .ets-verifypanel { width: min(33%, 262px); min-width: 150px; gap: 4px; }
+  .ets-root .ets-verifypanel .ets-wrow, .ets-root .ets-verifypanel .ets-rrow { font-size: 8.2px; padding: 2px 5px; margin-top: 1px; }
+  .ets-root .ets-verifypanel .ets-wrow small, .ets-root .ets-verifypanel .ets-rrow small { font-size: 7.2px; }
+  .ets-root .ets-verifypanel .ets-drugcard .nm { font-size: 9px; }
+  .ets-root .ets-verifypanel .ets-drugcard .rx { font-size: 7.8px; }
+  .ets-root .ets-sidecard { width: 31%; min-width: 168px; padding: 5px 7px; }
+  .ets-root .ets-sidecard .v { font-size: 16px; }
+  .ets-root .ets-sidecard .ets-rrow { font-size: 8.2px; padding: 2px 5px; margin-top: 2px; border-radius: 8px; }
+  .ets-root .ets-sidecard .ets-rrow small { font-size: 8px; }
+  .ets-root .ets-recheckcard { width: 35%; min-width: 172px; padding: 5px 7px; }
+  .ets-root .ets-recheckcard .ets-rrow { font-size: 8.2px; padding: 2px 5px; margin-top: 2px; }
+  .ets-root .ets-recheckcard .ets-rrow small { font-size: 7.6px; }
+  .ets-root .ets-pourcard { width: 33%; min-width: 172px; padding: 5px 7px; }
+  .ets-root .ets-pourcard .v { font-size: 16px; }
+  .ets-root .ets-syrcard { min-width: 168px; }
+  .ets-root .ets-cupdrag, .ets-root .ets-bottletgt { min-width: 56px; }
+  .ets-root .ets-cupdrag .lbl, .ets-root .ets-bottletgt .lbl { font-size: 8px; padding: 2px 5px; }
+  .ets-root .ets-tablettgt { min-width: 38px; }
+  .ets-root .ets-tablettgt span { font-size: 7.8px; padding: 1px 4px; }
+  .ets-root .ets-tgt.ets-tgt-blister .ets-tgt-lb b { font-size: 8.5px; }
+  .ets-root .ets-bedknob { width: 26px; height: 26px; }
+  .ets-root .ets-bedknob .lbl { font-size: 8px; padding: 2px 5px; }
+  .ets-root .ets-bedtrack { width: 34px; right: auto; left: 1.0%; }
+  .ets-root .ets-bedtrack .tick { font-size: 7px; right: auto; left: 100%; margin-left: 5px; margin-right: 0; }
+  .ets-root[data-step="aftercare"] .ets-bedtrack { left: auto; right: 1.4%; }
+  .ets-root[data-step="aftercare"] .ets-bedtrack .tick { left: auto; right: 100%; margin-right: 5px; margin-left: 0; }
+  .ets-root .ets-bedknob .lbl { font-size: 8px; padding: 2px 5px; bottom: auto; top: 100%; transform: translate(-50%, 5px); }
+  .ets-root .ets-mouthtgt { min-width: 40px; }
+  .ets-root .ets-mouthtgt span { font-size: 7.8px; padding: 1px 4px; }
+  .ets-root .ets-incup span { display: none; }
+  .ets-root .ets-obsbtn { font-size: 8.6px; padding: 4px 6px; }
+  .ets-root .ets-rec-cc { font-size: 8.6px; padding: 2px 6px; }
+  .ets-root .ets-mouthinset { width: 30%; min-width: 140px; bottom: 2%; }
+  .ets-root .ets-mouthinset .note { display: none; }
+  .ets-root .ets-slot .ic img { width: 24px; height: 24px; }
+  .ets-root .ets-steps2 span { font-size: 8.5px; padding: 2px 6px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.10.1 — 다크 대비·트레이 아이콘 규격·처방 유형/물품·침상 씬 연동 폴리시 (모두 .ets-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 1) 다크 모드 가독성 — 보조 텍스트(--ets-blue-dk)와 완료 텍스트(--ets-ok)를 밝게 (대비 ≥4.5:1) */
+html[data-theme="dark"] .ets-root { --ets-blue-dk: #8ec8f5; --ets-ok: #5fe3b8; }
+html[data-theme="dark"] .ets-root .ets-cta.done { background: #0e7d60; color: #fff; }
+html[data-theme="dark"] .ets-root .ets-obsbtn.on { background: #0e7d60; }
+html[data-theme="dark"] .ets-root .ets-sidecard .ets-rrow.on { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .ets-root .ets-sidecard .ets-rrow.on small { color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-sidecard .ets-rrow.on::after { color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-rrow:not(.on)::after,
+html[data-theme="dark"] .ets-root .ets-sidecard .ets-rrow:not(.on)::after,
+html[data-theme="dark"] .ets-root .ets-recheckcard .ets-rrow:not(.on)::after,
+html[data-theme="dark"] .ets-root .ets-wrow:not(.on)::after { color: #d5e9fa; background: #24486a; }
+
+/* 2) 트레이·카트 슬롯 아이콘 박스 규격 고정 — 어떤 에셋도 글자를 침범하지 못한다 */
+.ets-root .ets-tray-item { overflow: hidden; }
+.ets-root .ets-tray-item .tic { position: relative; display: block; width: 44px; height: 44px; flex: none; overflow: hidden; }
+.ets-root .ets-tray-item .tic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ets-root .ets-tray-item .tic img,
+.ets-root .ets-slot .ic img,
+.ets-root .ets-ghost img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; }
+.ets-root .ets-slot { overflow: hidden; }
+.ets-root .ets-slot .ic { position: relative; display: block; width: 34px; height: 34px; flex: none; overflow: hidden; }
+.ets-root .ets-slot .ic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ets-root .ets-ghost { overflow: hidden; }
+
+/* 3) 카트 위 슬롯 타일 — 라이트/다크 모두 흰 타일 + 진한 네이비 글자 고정 (대비 ≥7:1) */
+.ets-root .ets-slot, html[data-theme="dark"] .ets-root .ets-slot { background: #f7fbff; border-color: #b7d3e8; }
+.ets-root .ets-slot b, html[data-theme="dark"] .ets-root .ets-slot b { color: #0e2638; }
+
+/* 4) 상단 처방 배지(모든 단계 표시 · 연습 모드에서는 눌러서 처방 유형 순환) */
+.ets-root .ets-rxchip { flex: none; display: inline-flex; align-items: center; gap: 5px; max-width: 46%; padding: 2px 9px 2px 3px; border-radius: 999px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); font-size: 10.5px; font-weight: 800; color: var(--ets-ink); white-space: nowrap; overflow: hidden; cursor: pointer; }
+.ets-root .ets-rxchip[data-mode] { cursor: pointer; }
+.ets-root .ets-rxchip > i.tp { flex: none; font-style: normal; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--ets-blue-soft); color: var(--ets-blue-dk); }
+.ets-root .ets-rxchip .tx { overflow: hidden; text-overflow: ellipsis; color: var(--ets-ink2); font-weight: 800; min-width: 0; }
+.ets-root .ets-rxchip > i.tp.tp-both { background: #e7e2ff; color: #4b3bb3; }
+.ets-root .ets-rxchip > i.tp.tp-tab { background: #dbf0ff; color: #12558f; }
+.ets-root .ets-rxchip > i.tp.tp-syr { background: #ffe9cc; color: #8a4b05; }
+html[data-theme="dark"] .ets-root .ets-rxchip > i.tp.tp-both { background: #342a66; color: #ded8ff; }
+html[data-theme="dark"] .ets-root .ets-rxchip > i.tp.tp-tab { background: #173c5c; color: #c4e5ff; }
+html[data-theme="dark"] .ets-root .ets-rxchip > i.tp.tp-syr { background: #4a3215; color: #ffd79e; }
+
+/* 5) 1/11 처방 확인 카드(약명·제형·용량·용법) + 연습 처방 유형 선택 */
+.ets-root .ets-rxcard { left: 1.4%; top: 1.6%; width: min(22%, 214px); min-width: 152px; padding: 6px 8px; z-index: 8; }
+.ets-root .ets-rxcard .t { font-size: 9.5px; }
+.ets-root .ets-rxcard .rxline { font-size: 11px; font-weight: 800; line-height: 1.2; margin-top: 2px; color: var(--ets-ink); }
+.ets-root .ets-rxcard .rxsub { font-size: 8.4px; font-weight: 600; color: var(--ets-ink2); line-height: 1.25; margin-top: 1px; }
+.ets-root .ets-rxcard .rxneed { color: #0d6b53; font-weight: 800; }
+html[data-theme="dark"] .ets-root .ets-rxcard .rxneed { color: #8ff0d0; }
+.ets-root .ets-rxtp.tp-both { color: #4b3bb3; }
+.ets-root .ets-rxtp.tp-tab { color: #12558f; }
+.ets-root .ets-rxtp.tp-syr { color: #8a4b05; }
+html[data-theme="dark"] .ets-root .ets-rxtp.tp-both { color: #d5cdff; }
+html[data-theme="dark"] .ets-root .ets-rxtp.tp-tab { color: #b8ddff; }
+html[data-theme="dark"] .ets-root .ets-rxtp.tp-syr { color: #ffd79e; }
+.ets-root .ets-rxmodes { display: flex; align-items: center; gap: 3px; margin-top: 4px; }
+.ets-root .ets-rxmodes span { font-size: 8px; font-weight: 800; color: var(--ets-ink2); margin-right: 2px; white-space: nowrap; }
+.ets-root .ets-rxmodes button { flex: 1 1 0; border: 1.2px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); font-size: 8.6px; font-weight: 800; padding: 3px 0; border-radius: 7px; cursor: pointer; }
+.ets-root .ets-rxmodes button.on { background: var(--ets-blue); color: #fff; border-color: var(--ets-blue); }
+html[data-theme="dark"] .ets-root .ets-rxmodes button.on { background: #3b8fe0; color: #fff; }
+.ets-root[data-step="prep"] .ets-countchip { left: auto; right: 1.6%; top: 2.2%; }
+
+/* 6) 토스트가 환자 얼굴을 가리지 않도록 배치 + 최대 2줄 제한 */
+.ets-root .ets-toast { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ets-root[data-step="position"] .ets-toasts,
+.ets-root[data-step="approach"] .ets-toasts,
+.ets-root[data-step="observe"] .ets-toasts { top: 8px; }
+.ets-root[data-step="manage"] .ets-toasts { left: auto; right: 8px; top: 8px; transform: none; align-items: flex-end; width: auto; max-width: 42%; }
+.ets-root[data-step="aftercare"] .ets-toasts { left: 8px; top: 8px; transform: none; align-items: flex-start; width: auto; max-width: 36%; }
+
+/* 7) 침상 씬 교체 페이드 */
+@keyframes etsBedIn { 0% { opacity: .35; } 100% { opacity: 1; } }
+
+@media (max-height: 480px) {
+  .ets-root .ets-tray-item .tic { width: 30px; height: 30px; }
+  .ets-root .ets-slot .ic { width: 24px; height: 24px; }
+  .ets-root .ets-rxcard { display: none; }
+  .ets-root .ets-rxchip { max-width: 30%; padding: 1px 6px 1px 2px; font-size: 8.6px; gap: 3px; }
+  .ets-root .ets-rxchip .tx { display: none; }
+  .ets-root .ets-rxchip > i.tp { font-size: 8.6px; padding: 1px 6px; }
+  .ets-root[data-step="prep"] .ets-countchip { right: 1.2%; top: 1.6%; font-size: 8.5px; padding: 2px 6px; }
+  .ets-root[data-step="manage"] .ets-toasts { top: 4px; right: 4px; max-width: 40%; }
+  .ets-root[data-step="aftercare"] .ets-toasts { top: 4px; left: 4px; max-width: 36%; }
+  .ets-root[data-step="position"] .ets-toasts,
+  .ets-root[data-step="approach"] .ets-toasts,
+  .ets-root[data-step="observe"] .ets-toasts { top: 4px; }
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.13.0 — 08번 간헐적 위관영양 '2D 벡터 황금 엔진'(NS_NGSIM) 전용 추가 파츠
+   ─ 모두 .ets-root / html[data-etssim] 하위 격리 · keyframe vs*만 사용
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 처방 배지 · 카드 공통 */
+.ets-root .ets-rxchip > i.tp.tp-vs { background: #e7e2ff; color: #4b3bb3; }
+html[data-theme="dark"] .ets-root .ets-rxchip > i.tp.tp-vs { background: #342a66; color: #ded8ff; }
+.ets-root .ets-rxtp { color: #4b3bb3; }
+html[data-theme="dark"] .ets-root .ets-rxtp { color: #d5cdff; }
+.ets-root .ets-cardbtn { display: flex; width: 100%; justify-content: center; margin-top: 5px; padding: 6px 9px; font-size: 10.5px; border-radius: 9px; }
+.ets-root .ets-dangerbtn { background: #fff1f3; color: #b22c46; border: 1.5px solid rgba(216, 67, 95, .5); box-shadow: none; }
+html[data-theme="dark"] .ets-root .ets-dangerbtn { background: #4a1f2b; color: #ffc2cf; }
+.ets-root .ets-stepcard { width: 31%; min-width: 212px; left: 1.2%; top: 1.6%; z-index: 8; }
+.ets-root .ets-stepcard > span { display: block; font-size: 10px; font-weight: 700; color: var(--ets-ink2); margin-top: 2px; line-height: 1.25; }
+.ets-root .ets-stepcard > span::before { content: '○ '; color: var(--ets-blue-dk); font-weight: 800; }
+.ets-root .ets-stepcard > span.ok { color: var(--ets-ok); }
+.ets-root .ets-stepcard > span.ok::before { content: '✓ '; color: var(--ets-ok); }
+.ets-root .ets-stepcard > span em { font-style: normal; font-weight: 800; color: var(--ets-blue-dk); }
+html[data-theme="dark"] .ets-root .ets-stepcard > span em { color: #cfe5f8; }
+.ets-root .ets-stepcard .v { font-size: 21px; margin-top: 1px; }
+.ets-root .ets-stepcard .note { font-size: 9.2px; }
+
+/* 3/11 체온계 드래그 */
+.ets-root .ets-thermo-drag { position: absolute; transform: translate(-50%, -50%); width: 15.2%; min-width: 62px; aspect-ratio: 150 / 136; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: pointer; touch-action: none; }
+.ets-root .ets-thermo-drag img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.ets-root .ets-thermo-drag .ets-draglbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.ets-root .ets-thermo-drag.grab { cursor: grab; }
+.ets-root .ets-thermo-drag.armhit { outline: 3px dashed var(--ets-ok); outline-offset: 4px; border-radius: 14px; animation: etsPulse 1.2s ease-in-out infinite; }
+
+/* 공통 타겟(겨드랑이·요골동맥·상완동맥) — 원형 펄스 */
+.ets-root .ets-tgt { min-width: 0; min-height: 0; aspect-ratio: auto; }
+.ets-root .ets-tgt.ets-axilla-tgt, .ets-root .ets-tgt.ets-radial-tgt, .ets-root .ets-tgt.ets-brachial-tgt { width: auto; }
+.ets-root .ets-tgt.ets-stethtgt .ets-tgt-ring { border-color: #12906c; background: rgba(18, 144, 108, .18); }
+.ets-root .ets-tgt .ets-tgt-lb { max-width: 190px; white-space: normal; }
+
+/* 4/11 맥박 · 5/11 호흡 */
+.ets-root .ets-pulsebeat { position: absolute; transform: translate(-50%, -50%); width: 7%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #d8435f; background: rgba(216, 67, 95, .18); opacity: .22; pointer-events: none !important; z-index: 6; }
+.ets-root .ets-pulsebeat.on { opacity: 1; animation: etsPulse .55s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(216, 67, 95, .18); }
+.ets-root .ets-card > .ets-observing { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; color: var(--ets-blue-dk); margin-top: 5px; }
+.ets-root .ets-observing i { width: 9px; height: 9px; border-radius: 50%; background: #3d8fd6; animation: etsPulse .7s ease-in-out infinite; }
+.ets-root .ets-keypad { margin-top: 5px; }
+.ets-root .ets-kpdisp { display: flex; align-items: baseline; justify-content: center; gap: 4px; background: var(--ets-panel); border: 1.5px solid var(--ets-line); border-radius: 9px; padding: 3px 6px; }
+.ets-root .ets-kpdisp b { font-size: 20px; font-weight: 900; letter-spacing: .04em; color: var(--ets-ink); font-variant-numeric: tabular-nums; }
+.ets-root .ets-kpdisp small { font-size: 9px; font-weight: 700; color: var(--ets-ink2); }
+.ets-root .ets-kpkeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 3px; }
+.ets-root .ets-kpkey { border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 8px; padding: 5px 0; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.ets-root .ets-kpkey:active { transform: scale(.95); }
+.ets-root .ets-kpkey.clr { background: var(--ets-warn-soft); color: var(--ets-warn); }
+.ets-root .ets-kpkey.ok { background: var(--ets-blue); color: #fff; border-color: var(--ets-blue); }
+html[data-theme="dark"] .ets-root .ets-kpkey.ok { background: #3b8fe0; }
+
+/* 6/11 커프 드래그 · 대상 밴드 · 여유 슬라이더 */
+.ets-root .ets-cuff-drag { position: absolute; transform: translate(-50%, -50%) rotate(12deg); width: 19.2%; min-width: 76px; aspect-ratio: 190 / 128; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: default; touch-action: none; }
+.ets-root .ets-cuff-drag.grab { cursor: grab; }
+.ets-root .ets-cuff-drag img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.ets-root .ets-cuff-drag .ets-draglbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px) rotate(-12deg); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.ets-root .ets-cuffz { position: absolute; transform: translate(-50%, -50%) rotate(12deg); width: 19.2%; height: 21.2%; border: 3px dashed #1f5f9e; border-radius: 16px; background: rgba(47, 121, 191, .14); box-shadow: 0 0 0 4px rgba(255, 255, 255, .6); z-index: 7; pointer-events: none !important; display: grid; place-items: start center; animation: etsPulse 1.2s ease-in-out infinite; }
+.ets-root .ets-cuffz span { margin-top: 4px; background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; }
+.ets-root .ets-fittrack { position: absolute; right: 1.2%; top: 31.4%; height: 46.3%; width: 46px; z-index: 10; touch-action: none; }
+.ets-root .ets-fittrack .trk { position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; transform: translateX(-50%); border-radius: 8px; background: #d9e6f2; border: 1.5px solid #b9d0e4; overflow: hidden; }
+html[data-theme="dark"] .ets-root .ets-fittrack .trk { background: #24405a; border-color: #2b4f6e; }
+.ets-root .ets-fittrack .zone { position: absolute; left: 0; right: 0; background: rgba(18, 144, 108, .5); }
+.ets-root .ets-fitknob { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); cursor: grab; touch-action: none; padding: 0; z-index: 2; }
+.ets-root .ets-fitknob.good { border-color: #12906c; }
+.ets-root .ets-fitknob .lbl { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -6px); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.ets-root .ets-fitknob .lbl b { color: #9fd0f5; }
+.ets-root .ets-fittrack .tick { position: absolute; right: 100%; left: auto; margin-right: 5px; font-size: 9px; font-weight: 800; color: var(--ets-ink2); white-space: nowrap; pointer-events: none; }
+.ets-root .ets-fittrack .tT { top: -6px; }
+.ets-root .ets-fittrack .tM { top: 50%; transform: translateY(-50%); color: var(--ets-ok); }
+.ets-root .ets-fittrack .tL { bottom: -6px; }
+.ets-root .ets-fitval { font-size: 10px; font-weight: 800; color: var(--ets-blue-dk); margin-top: 4px; }
+.ets-root .ets-fitval small { font-weight: 700; color: var(--ets-ink2); }
+.ets-root .ets-fitval b { font-size: 13px; }
+
+/* 커프·청진기 팔 위 정적 표시 */
+.ets-root .ets-onarm-cuff { position: absolute; transform: translate(-50%, -50%) rotate(12deg); width: 19.2%; aspect-ratio: 190 / 128; pointer-events: none !important; z-index: 5; }
+.ets-root .ets-onarm-cuff img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.ets-root .ets-onarm-steth { position: absolute; transform: translate(-50%, -50%); width: 11.3%; aspect-ratio: 112 / 162; pointer-events: none !important; z-index: 6; }
+.ets-root .ets-onarm-steth img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 3px 8px rgba(10, 40, 60, .22)); }
+
+/* 7/11 청진기 드래그 · 부위 타겟 */
+.ets-root .ets-steth-drag { position: absolute; transform: translate(-50%, -50%); width: 11.3%; min-width: 54px; aspect-ratio: 112 / 162; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: default; touch-action: none; }
+.ets-root .ets-steth-drag.grab { cursor: grab; }
+.ets-root .ets-steth-drag img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.ets-root .ets-steth-drag .ets-draglbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.ets-root .ets-part { position: absolute; transform: translate(-50%, -50%); width: 8.5%; min-width: 40px; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(47, 121, 191, .16); z-index: 14; padding: 0; cursor: pointer; display: grid; place-items: center; animation: etsPulse 1.3s ease-in-out infinite; }
+.ets-root .ets-part span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 3px); background: #17364d; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.ets-root .ets-part.armhit { border-color: #12906c; background: rgba(18, 144, 108, .22); box-shadow: 0 0 0 4px rgba(18, 144, 108, .2); animation: none; }
+.ets-root .ets-armedhint { z-index: 13; }
+
+/* 8/11 혈압 카드 · 게이지 */
+.ets-root .ets-bpcard { left: 1.2%; top: 1.6%; width: 31%; min-width: 218px; z-index: 8; padding: 7px 9px; }
+.ets-root .ets-bptop { display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+.ets-root .ets-dialwrap { flex: none; width: 78px; height: 78px; }
+.ets-root .ets-dials { display: block; width: 100%; height: 100%; }
+.ets-root .ets-bpnums { flex: 1 1 auto; min-width: 0; }
+.ets-root .ets-gnum { display: flex; align-items: baseline; gap: 3px; line-height: 1; }
+.ets-root .ets-gnum b { font-size: 24px; font-weight: 900; letter-spacing: -.02em; color: var(--ets-ink); font-variant-numeric: tabular-nums; }
+.ets-root .ets-gnum small { font-size: 9px; font-weight: 700; color: var(--ets-ink2); }
+.ets-root .ets-sysdia { display: flex; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
+.ets-root .ets-sysdia span { font-size: 9px; font-weight: 800; color: var(--ets-ink2); background: var(--ets-panel); border: 1.5px solid var(--ets-line); border-radius: 7px; padding: 1px 5px; white-space: nowrap; }
+.ets-root .ets-sysdia b { color: var(--ets-blue-dk); font-size: 11px; }
+.ets-root .ets-bprow { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.ets-root .ets-bprow .ets-cardbtn { flex: 1 1 40%; margin-top: 0; padding: 5px 4px; font-size: 9.6px; }
+.ets-root .ets-capbtn { background: #1f5f9e; }
+.ets-root .ets-capbtn.done { background: var(--ets-ok); }
+.ets-root .ets-koro { display: none; margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: #ffe9cc; color: #8a4b05; font-size: 10px; font-weight: 800; width: fit-content; }
+.ets-root .ets-koro.on { display: inline-flex; animation: etsPulse .55s ease-in-out infinite; }
+html[data-theme="dark"] .ets-root .ets-koro.on { background: #4a3215; color: #ffd79e; }
+.ets-root .ets-bulb { position: absolute; left: 80.3%; top: 21.5%; transform: translate(-50%, -50%); width: 17%; min-width: 58px; aspect-ratio: 188 / 170; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.ets-root .ets-bulb img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.ets-root .ets-bulb span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.ets-root .ets-bulb.pulse { animation: etsPulse 1.2s ease-in-out infinite; }
+.ets-root .ets-bpchip { z-index: 8; }
+
+/* 9/11 정리 카드 */
+.ets-root .ets-aftercard { left: 1.2%; top: 1.6%; width: 30%; min-width: 212px; z-index: 8; }
+.ets-root .ets-aftercard .ets-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 9px; padding: 4px 8px; margin-top: 3px; font-size: 9.8px; font-weight: 700; text-align: left; color: var(--ets-ink); line-height: 1.25; }
+.ets-root .ets-aftercard .ets-rrow small { color: var(--ets-ink); font-weight: 700; font-size: 9.8px; }
+.ets-root .ets-aftercard .ets-rrow.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-aftercard .ets-rrow.on small { color: var(--ets-ok); }
+.ets-root .ets-aftercard .ets-rrow.on::after { content: '✓'; color: var(--ets-ok); font-weight: 800; flex: none; }
+.ets-root .ets-aftercard .ets-rrow:not(.on)::after { content: '실행'; font-size: 8.5px; font-weight: 800; color: var(--ets-blue-dk); background: var(--ets-blue-soft); border-radius: 6px; padding: 1px 5px; flex: none; }
+
+/* 10/11 판단·보고 카드 */
+.ets-root .ets-obscard { left: 1.2%; top: 1.6%; width: 36%; min-width: 234px; z-index: 8; }
+.ets-root .ets-obsval { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 4px; }
+.ets-root .ets-obsval span { background: var(--ets-panel); border: 1.5px solid var(--ets-line); border-radius: 8px; padding: 2px 4px; text-align: center; font-size: 12px; font-weight: 800; color: var(--ets-ink); line-height: 1.2; }
+.ets-root .ets-obsval small { display: block; font-size: 8px; font-weight: 800; color: var(--ets-blue-dk); }
+.ets-root .ets-obsnorm { font-size: 8.6px; font-weight: 700; color: var(--ets-ink2); margin-top: 3px; line-height: 1.25; }
+.ets-root .ets-obschips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.ets-root .ets-obschip { border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 8px; padding: 3px 6px; font-size: 9.2px; font-weight: 800; line-height: 1.2; cursor: pointer; }
+.ets-root .ets-obschip.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); color: var(--ets-ok); }
+.ets-root .ets-obscard .ets-obsbtn { margin-top: 5px; }
+
+/* 11/11 폐기물함 아이콘 */
+.ets-root .ets-binitem { display: grid; place-items: center; width: 6.4%; }
+.ets-root .ets-bin-ic { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; }
+.ets-root .ets-bin-ic svg, .ets-root .ets-bin-ic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* EMR·기록지 보조 */
+.ets-root .ets-emr-rx { font-size: 10.5px; font-weight: 700; line-height: 1.35; }
+.ets-root .ets-rec-check span:last-child { white-space: normal; }
+
+/* 단계별 토스트 위치 — 왼쪽 카드(체온계·맥박·호흡·커프·청진기·혈압·정리·판단)를 가리지 않도록 우상단.
+   흰 무대(.ets-frame) 안쪽으로 정렬: right = 프레임 좌측 여백(--ets-fl) + 10px · top = 프레임 상단(--ets-ft) + 10px · 폭 ≤ 프레임 − 20px */
+.ets-root[data-step="temp"] .ets-toasts,
+.ets-root[data-step="pulse"] .ets-toasts,
+.ets-root[data-step="cuff"] .ets-toasts,
+.ets-root[data-step="steth"] .ets-toasts { left: auto; right: calc(var(--ets-fl, 0px) + 10px); top: calc(var(--ets-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--ets-fw, 600px) - 20px)); }
+/* 우상단 상태 칩이 있는 단계(bp·aftercare·observe)는 칩 아래로 내려 겹침 0 */
+.ets-root[data-step="bp"] .ets-toasts,
+.ets-root[data-step="aftercare"] .ets-toasts,
+.ets-root[data-step="observe"] .ets-toasts { left: auto; right: calc(var(--ets-fl, 0px) + 10px); top: calc(var(--ets-ft, 0px) + 50px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--ets-fw, 600px) * 0.66)); }
+/* v2.11.1 — 5/11 호흡수 관찰: 중앙 상단 '흉곽 오르내림 관찰' 칩(top 14%) 아래(칩 높이 + 8px)에서 토스트 시작 → 칩 겹침 0 */
+.ets-root[data-step="resp"] .ets-toasts { left: auto; right: calc(var(--ets-fl, 0px) + 10px); top: calc(var(--ets-ft, 0px) + var(--ets-fh, 440px) * 0.14 + 35px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--ets-fw, 600px) * 0.66)); }
+.ets-root[data-step="verify"] .ets-toasts { left: auto; right: calc(var(--ets-fl, 0px) + 12px); top: calc(var(--ets-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(360px, calc(var(--ets-fw, 600px) - 24px)); }
+.ets-root[data-step="record"] .ets-toasts { left: 50%; top: calc(var(--ets-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
+.ets-root[data-step="prep"] .ets-toasts { left: 50%; top: calc(var(--ets-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
+
+/* 다크 모드 대비 (추가 파츠) */
+html[data-theme="dark"] .ets-root .ets-aftercard .ets-rrow.on small { color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-obschip.on { color: #a9f5da; border-color: #3bb98f; background: #123a30; }
+html[data-theme="dark"] .ets-root .ets-obsval span { color: var(--ets-ink); }
+html[data-theme="dark"] .ets-root .ets-obsval small { color: #8ec8f5; }
+html[data-theme="dark"] .ets-root .ets-cuffz span,
+html[data-theme="dark"] .ets-root .ets-draglbl { color: #fff; }
+html[data-theme="dark"] .ets-root .ets-tgt .ets-tgt-lb { color: #fff; }
+
+/* 소형(844×390 GSA) — 트레이 아이콘 44×44 고정 유지 · 카드 컴팩트 */
+@media (max-height: 480px) {
+  .ets-root { --ets-tray-w: 124px; }
+  .ets-root .ets-tray-item .tic, .ets-root .ets-tray-item .tic svg { width: 44px; height: 44px; }
+  .ets-root .ets-tray-item b { font-size: 8px; }
+  .ets-root .ets-tray-item small { font-size: 6.8px; }
+  .ets-root .ets-stepcard { width: 37%; min-width: 150px; padding: 4px 6px; }
+  .ets-root .ets-stepcard > span { font-size: 7.8px; margin-top: 1px; line-height: 1.2; }
+  .ets-root .ets-stepcard .v { font-size: 15px; }
+  .ets-root .ets-stepcard .note { font-size: 7.4px; }
+  .ets-root .ets-cardbtn { padding: 4px 5px; font-size: 8.4px; margin-top: 3px; border-radius: 7px; }
+  .ets-root .ets-thermo-drag { min-width: 48px; }
+  .ets-root .ets-thermo-drag .ets-draglbl, .ets-root .ets-cuff-drag .ets-draglbl, .ets-root .ets-steth-drag .ets-draglbl, .ets-root .ets-bulb span { font-size: 7.6px; padding: 1px 5px; }
+  .ets-root .ets-tgt .ets-tgt-lb { font-size: 7.8px; padding: 2px 5px; }
+  .ets-root .ets-tgt .ets-tgt-lb b { font-size: 8px; }
+  .ets-root .ets-tgt .ets-tgt-lb em { font-size: 7px; }
+  .ets-root .ets-tgt .ets-tgt-lb { max-width: 112px; }
+  .ets-root .ets-kpdisp b { font-size: 15px; }
+  .ets-root .ets-kpkey { font-size: 10.5px; padding: 4px 0; border-radius: 6px; }
+  .ets-root .ets-kpdisp { padding: 2px 5px; border-radius: 7px; }
+  .ets-root .ets-bpcard { width: 39%; min-width: 156px; padding: 4px 6px; }
+  .ets-root .ets-bpcard .t { font-size: 8px; }
+  .ets-root .ets-dialwrap { width: 52px; height: 52px; }
+  .ets-root .ets-gnum b { font-size: 17px; }
+  .ets-root .ets-sysdia span { font-size: 7.4px; padding: 1px 3px; }
+  .ets-root .ets-sysdia b { font-size: 9px; }
+  .ets-root .ets-bprow { gap: 3px; margin-top: 3px; }
+  .ets-root .ets-bprow .ets-cardbtn { padding: 4px 3px; font-size: 7.8px; border-radius: 6px; }
+  .ets-root .ets-koro { font-size: 8px; padding: 1px 5px; }
+  .ets-root .ets-aftercard { width: 37%; min-width: 156px; padding: 4px 6px; }
+  .ets-root .ets-aftercard .ets-rrow { padding: 2px 5px; margin-top: 2px; font-size: 7.6px; border-radius: 7px; }
+  .ets-root .ets-aftercard .ets-rrow small { font-size: 7.6px; }
+  .ets-root .ets-obscard { width: 45%; min-width: 172px; padding: 4px 6px; }
+  .ets-root .ets-obsval span { font-size: 9px; padding: 1px 2px; }
+  .ets-root .ets-obsval small { font-size: 6.6px; }
+  .ets-root .ets-obsnorm { font-size: 6.8px; }
+  .ets-root .ets-obschip { font-size: 7.2px; padding: 2px 4px; border-radius: 6px; }
+  .ets-root .ets-obscard .ets-obsbtn { font-size: 7.8px; padding: 3px 5px; }
+  .ets-root .ets-fittrack { width: 36px; top: 31%; height: 46%; }
+  .ets-root .ets-fitknob { width: 26px; height: 26px; }
+  .ets-root .ets-fitknob .lbl { font-size: 7.6px; padding: 2px 5px; }
+  .ets-root .ets-fittrack .tick { font-size: 6.8px; right: auto; left: 100%; margin-left: 4px; margin-right: 0; }
+  .ets-root .ets-part { min-width: 30px; }
+  .ets-root .ets-part span { font-size: 7px; padding: 1px 4px; }
+  .ets-root .ets-chip { font-size: 8px; padding: 2px 6px; }
+  .ets-root .ets-obsval { gap: 2px; }
+  .ets-root .ets-observing, .ets-root .ets-card > .ets-observing { font-size: 8px; }
+  .ets-root .ets-fitval { font-size: 8px; }
+  .ets-root .ets-bpcard .note, .ets-root .ets-stepcard .note { font-size: 7.2px; }
+  .ets-root .ets-tempcard, .ets-root .ets-pulsecard, .ets-root .ets-respcard, .ets-root .ets-cufenard, .ets-root .ets-stethcard { width: 38%; }
+  .ets-root[data-step="temp"] .ets-toasts, .ets-root[data-step="pulse"] .ets-toasts,
+  .ets-root[data-step="cuff"] .ets-toasts, .ets-root[data-step="steth"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 6px); right: calc(var(--ets-fl, 0px) + 6px); max-width: min(250px, calc(var(--ets-fw, 400px) - 14px)); }
+  .ets-root[data-step="bp"] .ets-toasts, .ets-root[data-step="aftercare"] .ets-toasts, .ets-root[data-step="observe"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 33px); right: calc(var(--ets-fl, 0px) + 6px); max-width: min(236px, calc(var(--ets-fw, 400px) * 0.68)); }
+  .ets-root[data-step="resp"] .ets-toasts { top: calc(var(--ets-ft, 0px) + var(--ets-fh, 200px) * 0.14 + 26px); right: calc(var(--ets-fl, 0px) + 6px); max-width: min(236px, calc(var(--ets-fw, 400px) * 0.68)); }
+  .ets-root[data-step="verify"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 6px); right: calc(var(--ets-fl, 0px) + 6px); max-width: min(270px, calc(var(--ets-fw, 400px) - 14px)); }
+  .ets-root[data-step="prep"] .ets-toasts, .ets-root[data-step="record"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 28px); width: min(72%, 420px); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.12.0 — 07 수혈요법 추가 파트 (카트 슬롯 · 대조 패널 · 기저 V/S · 라인/챔버
+   · 혈액백 드래그 · 속도 슬라이더 · 관찰/판단 · 종료/폐기물)
+   ══════════════════════════════════════════════════════════════════════════ */
+.ets-root .ets-slot.sm { width: 7.2%; height: 13.2%; border-radius: 10px; gap: 1px; padding: 3px 2px 2px; }
+.ets-root .ets-slot.sm .ic { width: 28px; height: 28px; }
+.ets-root .ets-slot.sm .ic svg, .ets-root .ets-slot.sm .ic img { width: 26px; height: 26px; object-fit: contain; display: block; }
+.ets-root .ets-slot.sm b { font-size: 7.2px; line-height: 1.08; }
+
+.ets-root .ets-verifypanel { width: min(34%, 310px); min-width: 196px; }
+.ets-root .ets-bsub { font-style: normal; font-size: 8.6px; font-weight: 600; color: var(--ets-ink2); }
+.ets-root .ets-wrow.bad { border-color: var(--ets-warn); background: var(--ets-warn-soft); }
+.ets-root .ets-wrow.bad .ets-bsub { color: #a02a43; font-weight: 800; }
+.ets-root .ets-wrow.bad::after { content: '⚠ 불일치'; font-size: 9px; font-weight: 800; color: #fff; background: var(--ets-warn); border-radius: 6px; padding: 1px 5px; }
+html[data-theme="dark"] .ets-root .ets-wrow.bad .ets-bsub { color: #ffc2cf; }
+html[data-theme="dark"] .ets-root .ets-wrow.bad { background: #4a1f2b; }
+
+.ets-root .ets-qrow { display: flex; gap: 4px; margin-top: 3px; }
+.ets-root .ets-qbtn { flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 10px; padding: 4px 6px; text-align: left; }
+.ets-root .ets-qbtn small { font-size: 8.4px; font-weight: 700; color: var(--ets-ink2); }
+.ets-root .ets-qbtn b { font-size: 9.6px; font-weight: 800; line-height: 1.2; }
+.ets-root .ets-qbtn.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-qbtn.on b { color: var(--ets-ok); }
+.ets-root .ets-qbtn.bad { border-color: var(--ets-warn); background: var(--ets-warn-soft); }
+.ets-root .ets-qbtn.bad b { color: #a02a43; }
+
+.ets-root .ets-vitsub { font-size: 9.2px; font-weight: 700; color: var(--ets-ink2); line-height: 1.3; margin-top: 2px; }
+.ets-root .ets-vitcard { width: 32%; min-width: 220px; }
+.ets-root .ets-vrow { display: flex; align-items: center; gap: 6px; width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 10px; padding: 4px 7px; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: var(--ets-ink); }
+.ets-root .ets-vrow .lb { flex: 1 1 auto; text-align: left; }
+.ets-root .ets-vrow .vl { font-weight: 800; font-variant-numeric: tabular-nums; }
+.ets-root .ets-vrow .ms { flex: none; border: 0; border-radius: 7px; padding: 3px 8px; background: var(--ets-blue); color: #fff; font-size: 9px; font-weight: 800; cursor: pointer; }
+.ets-root .ets-vrow.measuring .ms { background: var(--ets-amber); }
+.ets-root .ets-vrow.done { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-vrow .ok { color: var(--ets-ok); font-weight: 800; }
+html[data-theme="dark"] .ets-root .ets-vrow.done { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .ets-root .ets-vrow.done .vl, html[data-theme="dark"] .ets-root .ets-vrow .ok { color: #a9f5da; }
+
+.ets-root .ets-lrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 10px; padding: 5px 8px; margin-top: 3px; font-size: 10px; font-weight: 700; text-align: left; line-height: 1.25; }
+.ets-root .ets-lrow.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); color: var(--ets-ok); }
+.ets-root .ets-lrow:not(.on):not([data-act]) { opacity: .62; }
+.ets-root .ets-lrow .ets-bsub { font-size: 8.2px; }
+.ets-root .ets-linecard { width: 32%; min-width: 218px; }
+.ets-root .ets-optrow { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+.ets-root .ets-optbtn { width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 9px; padding: 5px 8px; font-size: 10px; font-weight: 800; text-align: left; line-height: 1.2; }
+.ets-root .ets-optbtn small { display: block; font-weight: 600; font-size: 8.4px; color: var(--ets-ink2); margin-top: 1px; }
+.ets-root .ets-optbtn:hover { border-color: var(--ets-blue); }
+.ets-root .ets-squeeze { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 5px; padding: 8px 9px 10px; border: 0; border-radius: 10px; background: var(--ets-blue); color: #fff; font-size: 10px; font-weight: 800; touch-action: none; overflow: hidden; }
+.ets-root .ets-squeeze .hbar { position: absolute; left: 0; bottom: 0; height: 5px; background: #9fd0f5; width: 0%; }
+.ets-root .ets-chamber { position: absolute; border-radius: 8px; border: 2.5px solid #2c4658; background: rgba(255, 255, 255, .9); overflow: visible; box-shadow: 0 4px 10px rgba(20, 60, 90, .18); z-index: 9; }
+.ets-root .ets-chamber i { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(#d9534f, #9c252c); border-radius: 0 0 5px 5px; transition: height .08s linear; }
+.ets-root .ets-chamber span { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); font-size: 8.6px; font-weight: 800; color: #17364d; background: #fff; border: 1.5px solid #c5dcee; border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
+html[data-theme="dark"] .ets-root .ets-chamber span { background: #172c3a; color: #e9f3fa; border-color: #2b4f6e; }
+.ets-root .ets-conncard { width: 32%; min-width: 220px; }
+.ets-root .ets-clamprow { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.ets-root .ets-clampbtn { flex: 1 1 30%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 9px; padding: 5px 4px; font-size: 9px; font-weight: 800; text-align: center; line-height: 1.2; }
+.ets-root .ets-clampbtn.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); color: var(--ets-ok); }
+.ets-root .ets-clampbtn.bad { border-color: var(--ets-warn); background: var(--ets-warn-soft); color: #a02a43; }
+html[data-theme="dark"] .ets-root .ets-clampbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+.ets-root .ets-bag-drag { position: absolute; transform: translate(-50%, -50%); width: 12.4%; background: none; border: 0; padding: 0; z-index: 9; touch-action: none; }
+.ets-root .ets-bag-drag img { width: 100%; display: block; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.ets-root .ets-bag-drag.grab { filter: drop-shadow(0 8px 14px rgba(47, 121, 191, .42)); }
+.ets-root .ets-bag-drag .ets-draglbl { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); white-space: nowrap; }
+.ets-root .ets-spiketgt .ets-tgt-ring { border-color: #d8435f; background: rgba(216, 67, 95, .14); }
+
+.ets-root .ets-ratebox { margin-top: 5px; }
+.ets-root .ets-rateval { display: flex; align-items: baseline; gap: 4px; }
+.ets-root .ets-rateval b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--ets-ink); font-variant-numeric: tabular-nums; }
+.ets-root .ets-rateval small { font-size: 10px; font-weight: 700; color: var(--ets-ink2); }
+.ets-root .ets-rateval em { flex: none; font-style: normal; margin-left: auto; font-size: 8.8px; font-weight: 800; color: var(--ets-blue-dk); background: var(--ets-blue-soft); border-radius: 7px; padding: 2px 6px; white-space: nowrap; }
+.ets-root .ets-ratetrack { position: relative; height: 30px; margin-top: 2px; touch-action: none; }
+.ets-root .ets-ratetrack .trk { position: absolute; left: 2%; right: 2%; top: 50%; height: 8px; transform: translateY(-50%); border-radius: 5px; background: #d9e6f2; overflow: hidden; }
+html[data-theme="dark"] .ets-root .ets-ratetrack .trk { background: #24405a; }
+.ets-root .ets-ratetrack .zone { position: absolute; top: 0; bottom: 0; background: rgba(18, 144, 108, .42); }
+.ets-root .ets-rateknob { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: #fff; box-shadow: 0 2px 6px rgba(20, 60, 90, .25); padding: 0; }
+.ets-root .ets-rateknob.good { border-color: #12906c; }
+.ets-root .ets-rateknob .lbl { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -3px); font-size: 8.4px; font-weight: 800; color: #17364d; background: #fff; border: 1.5px solid #c5dcee; border-radius: 6px; padding: 0 4px; }
+html[data-theme="dark"] .ets-root .ets-rateknob .lbl { background: #172c3a; color: #e9f3fa; border-color: #2b4f6e; }
+.ets-root .ets-ratebtns { display: flex; gap: 4px; margin-top: 2px; }
+.ets-root .ets-ratebtns button { flex: 1 1 0; border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 8px; padding: 5px 0; font-size: 10px; font-weight: 800; }
+.ets-root .ets-startcard { width: 32%; min-width: 220px; }
+.ets-root .ets-holdbar { height: 7px; border-radius: 5px; background: #dde9f3; overflow: hidden; margin-top: 4px; }
+.ets-root .ets-holdbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4f9be0, #2f79bf); border-radius: 5px; }
+.ets-root .ets-obs15card { width: 32%; min-width: 218px; }
+.ets-root .ets-saytx { font-size: 11px; font-weight: 800; color: #8f2438; line-height: 1.35; margin-top: 3px; }
+.ets-root .ets-saycard { border-color: #e08a9c; }
+html[data-theme="dark"] .ets-root .ets-saytx { color: #ffc2cf; }
+html[data-theme="dark"] .ets-root .ets-saycard { background: #3b1c26; border-color: #7a3a49; }
+.ets-root .ets-stopchip { border-color: #d8435f; background: #ffe9ee; color: #8f2438; font-weight: 800; }
+html[data-theme="dark"] .ets-root .ets-stopchip { background: #4a1f2b; color: #ffc2cf; border-color: #7a3a49; }
+.ets-root .ets-judgecard { left: 1.2%; top: 1.6%; width: 36%; min-width: 236px; z-index: 8; }
+.ets-root .ets-actrow { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.ets-root .ets-actrow .ets-cardbtn { margin-top: 0; }
+.ets-root .ets-endcard .ets-rrow.ets-static { pointer-events: none; }
+.ets-root .ets-recstep { width: 30%; min-width: 210px; }
+.ets-root .ets-binitem { position: absolute; display: grid; place-items: center; width: 6.4%; }
+
+/* 토스트 위치 — 왼쪽 카드(대조·V/S·라인·연결·속도·관찰·판단·정리)를 가리지 않도록 우상단(무대 안쪽) */
+.ets-root[data-step="prep"] .ets-toasts { left: 50%; top: calc(var(--ets-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
+.ets-root[data-step="verify"] .ets-toasts,
+.ets-root[data-step="check"] .ets-toasts,
+.ets-root[data-step="baseline"] .ets-toasts,
+.ets-root[data-step="line"] .ets-toasts,
+.ets-root[data-step="connect"] .ets-toasts,
+.ets-root[data-step="start"] .ets-toasts,
+.ets-root[data-step="observe15"] .ets-toasts,
+.ets-root[data-step="judge"] .ets-toasts { left: auto; right: calc(var(--ets-fl, 0px) + 10px); top: calc(var(--ets-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--ets-fw, 600px) - 20px)); }
+.ets-root[data-step="observe15"] .ets-toasts,
+.ets-root[data-step="judge"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 46px); max-width: min(340px, calc(var(--ets-fw, 600px) * 0.64)); }
+.ets-root[data-step="end"] .ets-toasts,
+.ets-root[data-step="recordstep"] .ets-toasts { left: 50%; top: calc(var(--ets-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(58%, 440px); }
+.ets-root[data-step="verify"][data-emr="1"] .ets-toasts,
+.ets-root[data-step="check"][data-emr="1"] .ets-toasts { right: auto; left: 12px; top: auto; bottom: 10px; transform: none; align-items: flex-start; }
+
+/* 다크 모드 대비 (추가 파츠) */
+html[data-theme="dark"] .ets-root .ets-obschip.on { color: #a9f5da; border-color: #3bb98f; background: #123a30; }
+html[data-theme="dark"] .ets-root .ets-obsval span { color: var(--ets-ink); }
+html[data-theme="dark"] .ets-root .ets-obsval small { color: #8ec8f5; }
+html[data-theme="dark"] .ets-root .ets-optbtn { background: var(--ets-panel); color: var(--ets-ink); }
+html[data-theme="dark"] .ets-root .ets-lrow.on { background: #123a30; color: #a9f5da; border-color: #3bb98f; }
+html[data-theme="dark"] .ets-root .ets-rateval em { color: #9fd0f5; background: #1b3a54; }
+html[data-theme="dark"] .ets-root .ets-endcard .ets-rrow.on small { color: #a9f5da; }
+
+/* 소형(844×390 GSA) — 컴팩트 */
+@media (max-height: 480px) {
+  .ets-root .ets-slot.sm { width: 7.6%; height: 14.4%; padding: 2px 1px 1px; }
+  .ets-root .ets-slot.sm .ic, .ets-root .ets-slot.sm .ic svg, .ets-root .ets-slot.sm .ic img { width: 20px; height: 20px; }
+  .ets-root .ets-slot.sm b { font-size: 6px; }
+  .ets-root .ets-verifypanel { width: min(36%, 262px); min-width: 158px; gap: 4px; }
+  .ets-root .ets-qbtn { padding: 3px 4px; border-radius: 7px; }
+  .ets-root .ets-qbtn small { font-size: 7px; }
+  .ets-root .ets-qbtn b { font-size: 7.6px; }
+  .ets-root .ets-bsub { font-size: 7px; }
+  .ets-root .ets-vitsub { font-size: 7.6px; }
+  .ets-root .ets-vitcard, .ets-root .ets-linecard, .ets-root .ets-conncard, .ets-root .ets-startcard, .ets-root .ets-obs15card { width: 38%; min-width: 158px; padding: 4px 6px; }
+  .ets-root .ets-vrow { font-size: 8.2px; padding: 2px 5px; margin-top: 2px; border-radius: 7px; }
+  .ets-root .ets-vrow .ms { font-size: 7.4px; padding: 2px 5px; }
+  .ets-root .ets-lrow { font-size: 7.8px; padding: 3px 5px; margin-top: 2px; border-radius: 7px; }
+  .ets-root .ets-optbtn { font-size: 8px; padding: 3px 6px; border-radius: 7px; }
+  .ets-root .ets-optbtn small { font-size: 7px; }
+  .ets-root .ets-squeeze { font-size: 8px; padding: 4px 5px 7px; margin-top: 3px; }
+  .ets-root .ets-linecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
+  .ets-root .ets-linecard .ets-lrow { padding: 2px 4px; font-size: 7.2px; margin-top: 1px; }
+  .ets-root .ets-linecard .ets-t { font-size: 8px; }
+  .ets-root .ets-clampbtn { font-size: 7.2px; padding: 3px 2px; border-radius: 7px; }
+  .ets-root .ets-rateval b { font-size: 17px; }
+  .ets-root .ets-rateval em { font-size: 7px; padding: 1px 4px; }
+  .ets-root .ets-ratetrack { height: 24px; }
+  .ets-root .ets-rateknob { width: 20px; height: 20px; }
+  .ets-root .ets-rateknob .lbl { font-size: 6.8px; }
+  .ets-root .ets-ratebtns button { font-size: 8px; padding: 3px 0; }
+  .ets-root .ets-judgecard { width: 45%; min-width: 176px; padding: 4px 6px; }
+  .ets-root .ets-chamber { border-width: 2px; }
+  .ets-root .ets-chamber span { font-size: 6.8px; top: -15px; }
+  .ets-root .ets-bag-drag { width: 14%; }
+  .ets-root[data-step="observe15"] .ets-toasts, .ets-root[data-step="judge"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 30px); max-width: min(236px, calc(var(--ets-fw, 400px) * 0.64)); }
+  .ets-root[data-step="prep"] .ets-toasts, .ets-root[data-step="end"] .ets-toasts, .ets-root[data-step="recordstep"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 28px); width: min(70%, 420px); }
+  .ets-root[data-step="verify"] .ets-toasts, .ets-root[data-step="check"] .ets-toasts, .ets-root[data-step="baseline"] .ets-toasts,
+  .ets-root[data-step="line"] .ets-toasts, .ets-root[data-step="connect"] .ets-toasts, .ets-root[data-step="start"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 6px); right: calc(var(--ets-fl, 0px) + 6px); max-width: min(250px, calc(var(--ets-fw, 400px) - 14px)); }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   v2.13.0 — 08 간헐적 위관영양 전용 패널·슬라이더·토스트 위치 보정
+   ══════════════════════════════════════════════════════════════ */
+.ets-root .ets-optbtn.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-optbtn.on small { color: var(--ets-ok); }
+html[data-theme="dark"] .ets-root .ets-optbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-optbtn.on small { color: #a9f5da; }
+.ets-root .ets-optbtn.bad { border-color: var(--ets-warn); background: var(--ets-warn-soft); }
+.ets-root .ets-optbtn.bad small { color: #a02a43; }
+html[data-theme="dark"] .ets-root .ets-optbtn.bad { background: #4a1f2b; border-color: #7a3a49; }
+.ets-root .ets-posrow { display: flex; align-items: center; gap: 6px; width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; font-size: 10.5px; font-weight: 700; color: var(--ets-ink); }
+.ets-root .ets-posrow .lb { flex: 1 1 auto; text-align: left; }
+.ets-root .ets-posrow .vl { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ets-root .ets-posbtns { display: flex; gap: 3px; flex: none; }
+.ets-root .ets-posrow .ms { border: 0; border-radius: 7px; padding: 3px 7px; background: var(--ets-blue); color: #fff; font-size: 9px; font-weight: 800; }
+.ets-root .ets-tuberes { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 7px; border-radius: 9px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); font-size: 9.4px; font-weight: 700; color: var(--ets-ink); line-height: 1.25; }
+.ets-root .ets-tuberes span { font-size: 8.4px; font-weight: 800; color: var(--ets-blue-dk); background: var(--ets-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.ets-root .ets-tuberes.ok { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-tuberes.ok b { color: var(--ets-ok); }
+.ets-root .ets-tuberes.bad { border-color: var(--ets-warn); background: var(--ets-warn-soft); }
+.ets-root .ets-tuberes.bad b { color: #a02a43; }
+html[data-theme="dark"] .ets-root .ets-tuberes.ok { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .ets-root .ets-tuberes.ok b { color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-tuberes.bad { background: #4a1f2b; border-color: #7a3a49; }
+html[data-theme="dark"] .ets-root .ets-tuberes.bad b { color: #ffc2cf; }
+html[data-theme="dark"] .ets-root .ets-tuberes span { color: #9fd0f5; background: #1b3a54; }
+.ets-root .ets-tubecard .ets-lrow, .ets-root .ets-fl1card .ets-lrow, .ets-root .ets-fl2card .ets-lrow { line-height: 1.2; }
+.ets-root .ets-aftercard .ets-rrow:not(.on)::after { content: '필요'; }
+.ets-root .ets-aftercard .ets-rrow { pointer-events: none; }
+.ets-root .ets-aftercard .ets-lrow + .ets-lrow { margin-top: 2px; }
+.ets-root .ets-aftercard .ets-lrow[data-k="lie"] { font-size: 9px; }
+
+/* 단계별 토스트 위치 (무대 안쪽 · 좌측 카드/우상단 칩 겹침 0) */
+.ets-root[data-step="prep"] .ets-toasts,
+.ets-root[data-step="aftercare"] .ets-toasts,
+.ets-root[data-step="recordstep"] .ets-toasts { left: 50%; top: calc(var(--ets-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(70%, 480px); }
+.ets-root[data-step="check"] .ets-toasts,
+.ets-root[data-step="position"] .ets-toasts,
+.ets-root[data-step="formula"] .ets-toasts,
+.ets-root[data-step="tubeverify"] .ets-toasts,
+.ets-root[data-step="grv"] .ets-toasts,
+.ets-root[data-step="flush1"] .ets-toasts,
+.ets-root[data-step="infuse"] .ets-toasts,
+.ets-root[data-step="flush2"] .ets-toasts { left: auto; right: calc(var(--ets-fl, 0px) + 10px); top: calc(var(--ets-ft, 0px) + 46px); transform: none; align-items: flex-end; width: auto; max-width: min(330px, calc(var(--ets-fw, 600px) * 0.60)); }
+.ets-root[data-step="check"][data-emr="1"] .ets-toasts { left: 12px; right: auto; top: auto; bottom: 10px; align-items: flex-start; max-width: 46%; }
+@media (max-height: 480px) {
+  .ets-root[data-step="prep"] .ets-toasts,
+  .ets-root[data-step="aftercare"] .ets-toasts,
+  .ets-root[data-step="recordstep"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 26px); width: min(68%, 400px); }
+  .ets-root[data-step="check"] .ets-toasts,
+  .ets-root[data-step="position"] .ets-toasts,
+  .ets-root[data-step="formula"] .ets-toasts,
+  .ets-root[data-step="tubeverify"] .ets-toasts,
+  .ets-root[data-step="grv"] .ets-toasts,
+  .ets-root[data-step="flush1"] .ets-toasts,
+  .ets-root[data-step="infuse"] .ets-toasts,
+  .ets-root[data-step="flush2"] .ets-toasts { top: calc(var(--ets-ft, 0px) + 26px); right: calc(var(--ets-fl, 0px) + 6px); max-width: min(226px, calc(var(--ets-fw, 400px) * 0.58)); }
+  .ets-root .ets-posrow { font-size: 8.4px; padding: 2px 5px; }
+  .ets-root .ets-posrow .vl { font-size: 12px; }
+  .ets-root .ets-posbtns .ms { font-size: 7.4px; padding: 2px 5px; }
+  .ets-root .ets-tuberes { font-size: 7.8px; padding: 2px 5px; }
+  .ets-root .ets-tuberes span { font-size: 7px; }
+  .ets-root .ets-ratebox { margin-top: 3px; }
+  .ets-root .ets-linecard .ets-vitsub { margin-top: 2px; }
+}
+
+/* v2.13.0 — 수량/속도 슬라이더: 큰 값 표시가 이미 있어 노브 위 툴팁 배지 숨김(겹침 0) */
+.ets-root .ets-rateknob .lbl { display: none; }
+
+/* v2.13.0 — 단계 카드 내부 행(en-lrow)의 span에는 기존 ○/✓ 글머리(::before)를 쓰지 않는다(행 자체 텍스트에 ✓ 포함) */
+.ets-root .ets-stepcard .ets-lrow > span,
+.ets-root .ets-stepcard .ets-tuberes > span { font-size: inherit; color: inherit; margin-top: 0; font-weight: inherit; }
+.ets-root .ets-stepcard .ets-lrow span::before,
+.ets-root .ets-stepcard .ets-tuberes span::before { content: none; }
+.ets-root .ets-stepcard .ets-lrow > span { line-height: 1.25; }
+
+/* ═══ v2.15.0 — 10번 유치도뇨(NS_ENSIM) 카드 보정: 내용이 길어도 카드 안에서 스크롤 ═══ */
+.ets-root .ets-stepcard, .ets-root .ets-aftercard { max-height: 95%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; }
+.ets-root .ets-stepcard { width: 33%; min-width: 226px; }
+.ets-root .ets-aftercard { width: 32%; min-width: 224px; }
+.ets-root .ets-optbtn.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); color: var(--ets-ink); }
+.ets-root .ets-optbtn.on small { color: var(--ets-ok); }
+html[data-theme="dark"] .ets-root .ets-optbtn.on { background: #123a30; border-color: #3bb98f; }
+.ets-root .ets-optbtn.bad { border-color: var(--ets-warn); background: var(--ets-warn-soft); }
+.ets-root .ets-optbtn.bad small { color: #a02a43; }
+html[data-theme="dark"] .ets-root .ets-optbtn.bad small { color: #ffc2cf; }
+.ets-root .ets-stepcard .ets-cta.ets-cardbtn { width: 100%; justify-content: center; }
+@media (max-height:480px) {
+  .ets-root .ets-stepcard { width: 41%; min-width: 172px; max-height: 96%; }
+  .ets-root .ets-aftercard { width: 38%; min-width: 168px; max-height: 96%; }
+  .ets-root .ets-stepcard .ets-optrow { gap: 2px; margin-top: 3px; }
+  .ets-root .ets-stepcard .ets-optbtn { padding: 3px 6px; font-size: 8.6px; }
+  .ets-root .ets-stepcard .ets-optbtn small { font-size: 7.4px; }
+  .ets-root .ets-stepcard .ets-lrow { padding: 3px 6px; font-size: 8.6px; margin-top: 2px; }
+  .ets-root .ets-stepcard .ets-vitsub { font-size: 8.2px; }
+  .ets-root .ets-stepcard .ets-note { font-size: 7.4px; }
+  .ets-root .ets-stepcard .ets-cta.ets-cardbtn { padding: 4px 8px; font-size: 9px; }
+  .ets-root .ets-stepcard .ets-cta.ets-cardbtn.ets-dangerbtn { padding: 3px 6px; font-size: 8px; }
+  .ets-root .ets-optrow.ets-row3, .ets-root .ets-optrow.ets-row4 { flex-direction: row; gap: 3px; align-items: stretch; margin-top: 3px; }
+  .ets-root .ets-optrow.ets-row3 .ets-optbtn { flex: 1 1 0; min-width: 0; padding: 4px 4px; font-size: 8.2px; text-align: center; }
+  .ets-root .ets-optrow.ets-row4 .ets-optbtn { flex: 1 1 0; min-width: 0; padding: 3px 2px; font-size: 8px; text-align: center; }
+  .ets-root .ets-optrow.ets-row3 .ets-optbtn small, .ets-root .ets-optrow.ets-row4 .ets-optbtn small { display: none; }
+  .ets-root .ets-stepcard { padding: 4px 6px; }
+  .ets-root .ets-stepcard .ets-lrow { padding: 2px 5px; font-size: 8.2px; margin-top: 1px; line-height: 1.18; }
+  .ets-root .ets-stepcard .ets-cta.ets-cardbtn { padding: 3px 6px; font-size: 8.4px; }
+  .ets-root .ets-stepcard .ets-optrow { margin-top: 2px; }
+  .ets-root .ets-stepcard .ets-vitsub { margin-top: 2px !important; }
+  .ets-root .ets-stepcard .ets-ratebox { margin-top: 2px; }
+  .ets-root .ets-stepcard .ets-ratetrack { height: 22px; }
+  .ets-root .ets-stepcard .ets-ratebtns button { padding: 3px 0; font-size: 8.6px; }
+  .ets-root .ets-stepcard .ets-rateknob .lbl { display: none; }
+}
+
+/* ═══ v2.15.0 — 09번 단순도뇨 GSA 844×390 토스트 위치 보정: 우상단(상태 칩 아래·좌측 카드/수치 카드 겹침 0) ═══ */
+.ets-root .ets-toasts { left: auto !important; right: calc(var(--ets-fl, 0px) + 12px) !important; top: calc(var(--ets-ft, 0px) + var(--ets-fh, 600px) * 0.02 + 25px + 8px) !important; transform: none !important; align-items: flex-end !important; justify-content: flex-start; width: auto !important; max-width: min(260px, 44%) !important; }
+.ets-root .ets-toast { max-width: 100%; text-align: right; }
+.ets-root[data-step="check"][data-emr="1"] .ets-toasts { left: 12px !important; right: auto !important; top: auto !important; bottom: 10px !important; align-items: flex-start !important; max-width: 46% !important; }
+@media (max-height: 480px) {
+  .ets-root .ets-toasts { top: calc(var(--ets-ft, 0px) + var(--ets-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
+}
+
+/* ══ v2.23.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+.ets-root .ets-srow { border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
+.ets-root .ets-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--ets-ink); line-height: 1.2; }
+.ets-root .ets-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--ets-ink2); line-height: 1.25; margin-top: 1px; }
+.ets-root .ets-sbtns { display: flex; gap: 3px; margin-top: 3px; }
+.ets-root .ets-sbtn { flex: 1 1 0; min-width: 0; min-height: 24px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 7px; font-size: 9px; font-weight: 800; padding: 2px 3px; line-height: 1.08; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ets-root .ets-sbtn small { display: block; font-size: 6.8px; font-weight: 600; color: var(--ets-ink2); margin: 0; line-height: 1.05; white-space: nowrap; }
+.ets-root .ets-sbtn.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); color: var(--ets-ok); }
+.ets-root .ets-sbtn.on small { color: var(--ets-ok); }
+.ets-root .ets-nrsrow { display: flex; gap: 2px; margin-top: 3px; }
+.ets-root .ets-nrsbtn { flex: 1 1 0; min-width: 0; height: 24px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 7px; font-size: 9.5px; font-weight: 800; padding: 0; }
+.ets-root .ets-nrsbtn.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); color: var(--ets-ok); }
+.ets-root .ets-nrsbtn.bad { border-color: var(--ets-warn); background: var(--ets-warn-soft); color: #a02a43; }
+.ets-root .ets-scorebar { margin-top: 4px; padding: 4px 8px; border-radius: 9px; background: var(--ets-blue-soft); border: 1.5px solid #bcd4e6; font-size: 9.6px; font-weight: 800; color: var(--ets-blue-dk); }
+.ets-root .ets-scorebar b { font-size: 11.5px; }
+.ets-root .ets-scorebar small { font-weight: 600; color: var(--ets-ink2); }
+html[data-theme="dark"] .ets-root .ets-sbtn { background: var(--ets-panel); color: var(--ets-ink); }
+html[data-theme="dark"] .ets-root .ets-sbtn small { color: var(--ets-ink2); }
+html[data-theme="dark"] .ets-root .ets-sbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-sbtn.on small { color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-nrsbtn { background: var(--ets-panel); color: var(--ets-ink); }
+html[data-theme="dark"] .ets-root .ets-nrsbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-nrsbtn.bad { background: #4a1f2b; border-color: #7a3a49; color: #ffc2cf; }
+html[data-theme="dark"] .ets-root .ets-scorebar { background: #1b3a54; border-color: #2b4f6e; color: #cfe5f8; }
+@media (max-height:480px) {
+  .ets-root .ets-srow { padding: 2px 5px; margin-top: 2px; border-radius: 8px; }
+  .ets-root .ets-srow b { font-size: 8px; }
+  .ets-root .ets-srow small { font-size: 6.8px; }
+  .ets-root .ets-sbtn { min-height: 19px; font-size: 7.6px; padding: 1px 2px; border-radius: 6px; }
+  .ets-root .ets-sbtn small { font-size: 5.8px; }
+  .ets-root .ets-nrsbtn { height: 19px; font-size: 8px; border-radius: 6px; }
+  .ets-root .ets-scorebar { padding: 2px 6px; font-size: 8.2px; margin-top: 2px; }
+  .ets-root .ets-scorebar b { font-size: 9.6px; }
+}
+
+/* ══ v2.23.0 — 14번 3/11 카드 하단 힌트(.ets-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+.ets-root .ets-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--ets-ink2); margin-top: 4px; }
+html[data-theme="dark"] .ets-root .ets-note { color: #cfe0ec; }
+@media (max-height: 480px) {
+  .ets-root .ets-stepcard .ets-note { font-size: 7.4px; line-height: 1.3; }
+}
+
+/* ══ v2.23.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
+.ets-root .ets-linecard, .ets-root .ets-wastecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
+.ets-root .ets-lrow.now { border-color: var(--ets-blue); background: var(--ets-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.18); }
+.ets-root .ets-lrow.now::after { content: '선택'; font-size: 8px; font-weight: 800; color: #fff; background: var(--ets-blue); border-radius: 6px; padding: 1px 5px; }
+.ets-root .ets-lrow small { font-weight: 600; font-size: 8.6px; color: var(--ets-ink2); }
+html[data-theme="dark"] .ets-root .ets-lrow small { color: #b9d2e6; }
+.ets-root .ets-subbox { border: 1.5px dashed #b9d4e8; border-radius: 10px; padding: 5px 6px; margin-top: 4px; background: rgba(232,244,253,.55); }
+html[data-theme="dark"] .ets-root .ets-subbox { background: rgba(27,58,84,.55); border-color: #2f587c; }
+.ets-root .ets-optrow.ets-row2 { flex-direction: row; gap: 4px; align-items: stretch; margin-top: 4px; }
+.ets-root .ets-optrow.ets-row2 .ets-optbtn { flex: 1 1 0; min-width: 0; }
+.ets-root .ets-optrow.ets-row4 .ets-optbtn { flex: 1 1 0; min-width: 0; padding: 4px 4px; text-align: center; }
+.ets-root .ets-optrow.ets-row4 .ets-optbtn small { display: none; }
+
+/* 9/11 의료폐기물 분류 */
+.ets-root .ets-wastecard { width: 33%; min-width: 224px; left: 1.2%; top: 1.6%; z-index: 8; }
+.ets-root .ets-wlist { display: flex; flex-direction: column; gap: 2px; margin-top: 3px; }
+.ets-root .ets-witem { display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%; border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); border-radius: 8px; padding: 4px 7px; font-size: 9.4px; font-weight: 800; text-align: left; line-height: 1.15; }
+.ets-root .ets-witem small { font-size: 7.6px; font-weight: 700; color: var(--ets-ink2); white-space: nowrap; }
+.ets-root .ets-witem.now { border-color: var(--ets-blue); background: var(--ets-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.2); }
+.ets-root .ets-witem.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); color: var(--ets-ok); }
+.ets-root .ets-witem.on small { color: var(--ets-ok); }
+html[data-theme="dark"] .ets-root .ets-witem { background: var(--ets-panel); color: #e6f1fa; border-color: #2b4f6e; }
+html[data-theme="dark"] .ets-root .ets-witem small { color: #b9d2e6; }
+html[data-theme="dark"] .ets-root .ets-witem.now { background: #1b3a54; border-color: #4f9be0; }
+html[data-theme="dark"] .ets-root .ets-witem.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-witem.on small { color: #a9f5da; }
+.ets-root .ets-wastebins { position: absolute; left: 35.6%; right: 2.2%; bottom: 2.4%; z-index: 8; background: rgba(255,255,255,.95); border: 1.5px solid #c5dcee; border-radius: 13px; box-shadow: var(--ets-shadow); padding: 6px 8px; pointer-events: auto; }
+html[data-theme="dark"] .ets-root .ets-wastebins { background: rgba(23,44,58,.95); border-color: #2b4f6e; }
+.ets-root .ets-wastebins-hd { font-size: 10px; font-weight: 800; color: var(--ets-blue-dk); margin-bottom: 4px; text-align: center; }
+html[data-theme="dark"] .ets-root .ets-wastebins-hd { color: #cfe5f8; }
+.ets-root .ets-wbinrow { display: flex; gap: 5px; align-items: stretch; }
+.ets-root .ets-wbin { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; border: 2px solid var(--ets-line); border-radius: 10px; background: #fbfdff; color: #17364d; padding: 4px 3px 5px; text-align: center; }
+.ets-root .ets-wbin .ic, .ets-root .ets-wbin .ic svg { width: 24px; height: 24px; display: block; }
+.ets-root .ets-wbin b { font-size: 8.6px; font-weight: 800; line-height: 1.1; word-break: keep-all; }
+.ets-root .ets-wbin small { font-size: 6.9px; font-weight: 600; color: #436078; line-height: 1.15; word-break: keep-all; }
+.ets-root .ets-wbin.wb-sharp { border-color: #d9584d; background: #fff5f3; }
+.ets-root .ets-wbin.wb-iso { border-color: #d9a520; background: #fffbe6; }
+.ets-root .ets-wbin.wb-med { border-color: #b7a85a; background: #fdf9e9; }
+.ets-root .ets-wbin.wb-trash { border-color: #8fa3b2; background: #f2f6f9; }
+.ets-root .ets-wbin:disabled { opacity: .55; }
+.ets-root .ets-wbin:not(:disabled):hover { box-shadow: 0 0 0 2px rgba(47,121,191,.25); }
+html[data-theme="dark"] .ets-root .ets-wbin { color: #e6f1fa; }
+html[data-theme="dark"] .ets-root .ets-wbin small { color: #c2d6e6; }
+html[data-theme="dark"] .ets-root .ets-wbin.wb-sharp { background: #3e1f22; border-color: #b7534c; }
+html[data-theme="dark"] .ets-root .ets-wbin.wb-iso { background: #3c3418; border-color: #c79a2e; }
+html[data-theme="dark"] .ets-root .ets-wbin.wb-med { background: #383420; border-color: #a49650; }
+html[data-theme="dark"] .ets-root .ets-wbin.wb-trash { background: #26333e; border-color: #6f8796; }
+
+/* 8/11 단계별 손위생 */
+.ets-root .ets-hygrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); border-radius: 10px; padding: 5px 7px; margin-top: 4px; }
+.ets-root .ets-hygrow.on { border-color: var(--ets-ok); background: var(--ets-ok-soft); }
+.ets-root .ets-hygrow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--ets-ink); line-height: 1.2; }
+.ets-root .ets-hygrow small { display: block; font-size: 8px; font-weight: 600; color: var(--ets-ink2); line-height: 1.2; }
+.ets-root .ets-hygrow .done { font-size: 9px; font-weight: 800; color: var(--ets-ok); white-space: nowrap; }
+.ets-root .ets-mini { flex: none; border: 0; border-radius: 8px; padding: 5px 8px; background: var(--ets-blue); color: #fff; font-size: 8.8px; font-weight: 800; white-space: nowrap; }
+html[data-theme="dark"] .ets-root .ets-hygrow { background: var(--ets-panel); border-color: #2b4f6e; }
+html[data-theme="dark"] .ets-root .ets-hygrow b { color: #e6f1fa; }
+html[data-theme="dark"] .ets-root .ets-hygrow small { color: #b9d2e6; }
+html[data-theme="dark"] .ets-root .ets-hygrow.on { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .ets-root .ets-hygrow.on b { color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-hygrow.on small { color: #b8ecd9; }
+html[data-theme="dark"] .ets-root .ets-hygrow .done { color: #a9f5da; }
+
+@media (max-height: 480px) {
+  .ets-root .ets-linecard, .ets-root .ets-wastecard { padding: 4px 6px; }
+  .ets-root .ets-wastecard { width: 39%; min-width: 148px; }
+  .ets-root .ets-wastebins { left: 41.4%; right: 2%; }
+  .ets-root .ets-witem { font-size: 7.6px; padding: 2px 5px; border-radius: 6px; }
+  .ets-root .ets-witem small { font-size: 6.2px; }
+  .ets-root .ets-wastebins { padding: 3px 5px; border-radius: 9px; }
+  .ets-root .ets-wastebins-hd { font-size: 7.6px; margin-bottom: 2px; }
+  .ets-root .ets-wbin { padding: 2px 2px 3px; border-radius: 7px; border-width: 1.5px; }
+  .ets-root .ets-wbin .ic, .ets-root .ets-wbin .ic svg { width: 16px; height: 16px; }
+  .ets-root .ets-wbin b { font-size: 6.4px; }
+  .ets-root .ets-wbin small { display: none; }
+  .ets-root .ets-hygrow { padding: 3px 5px; margin-top: 2px; border-radius: 7px; }
+  .ets-root .ets-hygrow b { font-size: 7.6px; }
+  .ets-root .ets-hygrow small { font-size: 6.4px; }
+  .ets-root .ets-mini { font-size: 7px; padding: 3px 5px; border-radius: 6px; }
+  .ets-root .ets-subbox { padding: 3px 4px; margin-top: 2px; border-radius: 7px; }
+  .ets-root .ets-cardbtn { padding: 3px 6px; font-size: 8px; margin-top: 3px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.23.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_O2SIM) 전용 파츠 (모두 .ets-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 3열 선택 행 (센서 부위 · HR · 리듬 6종) */
+.ets-root .ets-optrow.ets-row3 { flex-direction: row; flex-wrap: wrap; gap: 4px; align-items: stretch; margin-top: 4px; }
+.ets-root .ets-optrow.ets-row3 .ets-optbtn { flex: 1 1 30%; min-width: 0; text-align: center; padding: 5px 4px; }
+.ets-root .ets-optrow.ets-row3 .ets-optbtn b { display: block; line-height: 1.15; }
+.ets-root .ets-optrow.ets-row3 .ets-optbtn small { margin-top: 1px; }
+
+/* SpO₂ 수치·Pleth · Lead II 파형 박스 */
+.ets-root .ets-wavebox { margin-top: 5px; padding: 5px 7px 6px; border-radius: 10px; border: 1.5px solid #bcd4e6; background: var(--ets-blue-soft); }
+.ets-root .ets-wavebox.low { border-color: rgba(216, 67, 95, .6); background: var(--ets-warn-soft); }
+.ets-root .ets-readrow { display: flex; align-items: baseline; gap: 5px; font-size: 10px; font-weight: 800; line-height: 1.2; }
+.ets-root .ets-readrow b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--ets-ink); font-variant-numeric: tabular-nums; }
+.ets-root .ets-readrow b small { font-size: 9px; font-weight: 700; color: var(--ets-ink2); margin-left: 2px; }
+.ets-root .ets-readrow .lb { font-size: 9px; font-weight: 800; color: var(--ets-ink2); }
+.ets-root .ets-readrow em { margin-left: auto; font-style: normal; font-size: 8.4px; font-weight: 800; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.ets-root .ets-readrow em.ok { background: var(--ets-ok-soft); color: var(--ets-ok); }
+.ets-root .ets-readrow em.bad { background: var(--ets-warn-soft); color: #b22c46; }
+html[data-theme="dark"] .ets-root .ets-readrow em.ok { background: #123a30; color: #a9f5da; }
+html[data-theme="dark"] .ets-root .ets-readrow em.bad { background: #4a1f2b; color: #ffc2cf; }
+.ets-root .ets-pleth, .ets-root .ets-ecg { position: relative; margin-top: 3px; }
+.ets-root .ets-pleth svg { display: block; width: 100%; height: 40px; border-radius: 7px; }
+.ets-root .ets-ecg svg { display: block; width: 100%; height: 66px; border-radius: 8px; }
+.ets-root .ets-pleth span { position: absolute; right: 7px; top: 4px; font-size: 7.6px; font-weight: 800; color: #ffb98f; pointer-events: none; }
+
+/* 6/11 전극 부착 지점(핫스팟) · 부착 완료 패드 */
+.ets-root .ets-tgt.ets-elecspot { width: 5.4%; min-width: 34px; aspect-ratio: 1; min-height: 34px; }
+.ets-root .ets-tgt.ets-elecspot .ets-tgt-lb b { font-size: 10.5px; }
+.ets-root .ets-tgt.ets-elecspot .ets-tgt-lb em { font-size: 9px; }
+.ets-root .ets-tgt.ets-elecspot.lbl-left .ets-tgt-lb { left: auto; right: 100%; transform: translate(-10px, -50%); align-items: flex-end; text-align: right; }
+.ets-root .ets-tgt.ets-elecspot.lbl-left .ets-tgt-lb::after { right: auto; left: 100%; border-right-color: transparent; border-left-color: #17364d; }
+.ets-root .ets-tgt.warnspot .ets-tgt-ring { border-color: #cf3d43; background: rgba(207, 61, 67, .16); box-shadow: 0 0 0 4px rgba(255, 255, 255, .92), 0 0 0 8px rgba(207, 61, 67, .20); }
+.ets-root .ets-tgt.warnspot .ets-tgt-ring::after { border-color: rgba(207, 61, 67, .6); }
+.ets-root .ets-tgt.warnspot .ets-tgt-lb { background: #6e1f2c; }
+.ets-root .ets-tgt.warnspot .ets-tgt-lb em { color: #ffc2cf; }
+.ets-root .ets-tgt.warnspot .ets-tgt-lb::after { border-right-color: #6e1f2c; }
+.ets-root .ets-padon { position: absolute; transform: translate(-50%, -50%); width: 5.2%; min-width: 30px; aspect-ratio: 1; z-index: 8; pointer-events: none; display: grid; place-items: center; animation: etsPop .22s ease-out; }
+.ets-root .ets-padon .disc { position: absolute; inset: 0; border-radius: 50%; background: #f7fbff; border: 2.5px solid #3d5666; box-shadow: 0 3px 8px rgba(10, 40, 60, .28); }
+.ets-root .ets-padon .clip { position: absolute; left: 50%; top: 78%; width: 46%; height: 34%; transform: translateX(-50%); border-radius: 4px; border: 2px solid #24383c; }
+.ets-root .ets-padon b { position: relative; z-index: 1; font-size: 9px; font-weight: 900; color: #17364d; letter-spacing: -.02em; }
+
+@media (max-height: 480px) {
+  .ets-root .ets-optrow.ets-row3 { gap: 3px; margin-top: 3px; }
+  .ets-root .ets-optrow.ets-row3 .ets-optbtn { padding: 3px 3px; font-size: 8px; }
+  .ets-root .ets-optrow.ets-row3 .ets-optbtn small { display: none; }
+  .ets-root .ets-wavebox { padding: 3px 5px 4px; margin-top: 3px; border-radius: 8px; }
+  .ets-root .ets-readrow b { font-size: 13px; }
+  .ets-root .ets-readrow em { font-size: 6.8px; padding: 1px 5px; }
+  .ets-root .ets-pleth svg { height: 30px; }
+  .ets-root .ets-ecg svg { height: 46px; }
+  .ets-root .ets-tgt.ets-elecspot { min-width: 26px; min-height: 26px; aspect-ratio: 1; }
+  .ets-root .ets-tgt.ets-elecspot .ets-tgt-lb b { font-size: 8px; }
+  .ets-root .ets-tgt.ets-elecspot .ets-tgt-lb em { font-size: 7px; }
+  .ets-root .ets-padon { min-width: 24px; }
+  .ets-root .ets-padon b { font-size: 7px; }
+}
+
+/* 6/11 전극 핫스팟 라벨 폭 자연 확장 + GSA에서 부제 숨김 */
+.ets-root .ets-tgt.ets-elecspot .ets-tgt-lb { width: max-content; }
+@media (max-height: 480px) {
+  .ets-root .ets-tgt.ets-elecspot .ets-tgt-lb em { display: none; }
+  .ets-root .ets-tgt.ets-elecspot .ets-tgt-lb { padding: 2px 6px; }
+}
+
+/* 6/11 전극 부착 GSA 844×390 — 좌측 카드를 좁혀 RA 부착 지점(35~40%)을 가리지 않게 */
+@media (max-height: 480px) {
+  .ets-root[data-step="electrodes"] .ets-stepcard { width: 28%; min-width: 0; padding: 3px 4px; }
+  .ets-root[data-step="electrodes"] .ets-stepcard .t { font-size: 7.2px; line-height: 1.15; }
+  .ets-root[data-step="electrodes"] .ets-stepcard .ets-vitsub { font-size: 6.8px; line-height: 1.22; margin-top: 2px; }
+  .ets-root[data-step="electrodes"] .ets-stepcard .ets-lrow { font-size: 6.8px; padding: 2px 4px; line-height: 1.15; }
+  .ets-root[data-step="electrodes"] .ets-stepcard .ets-lrow small { display: none; }
+  .ets-root[data-step="electrodes"] .ets-stepcard .ets-note { font-size: 6.2px; line-height: 1.2; }
+  .ets-root[data-step="electrodes"] .ets-elecspot .ets-tgt-lb b { font-size: 7.6px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.23.0 — 18번 기관 내 흡인(NS_ETSSIM) 전용 파츠 (모두 .ets-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 5/11 처방 유량 조절 — 유량계 구슬 눈금 · 슬라이더 패널 */
+.ets-root .ets-presspanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--ets-shadow); padding: 7px 9px 8px; z-index: 8; }
+html[data-theme="dark"] .ets-root .ets-presspanel { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
+.ets-root .ets-presspanel .hd { font-size: 10px; font-weight: 800; color: var(--ets-blue-dk); display: flex; align-items: center; gap: 5px; }
+html[data-theme="dark"] .ets-root .ets-presspanel .hd { color: #9fd0f5; }
+.ets-root .ets-pressread { display: flex; align-items: baseline; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+.ets-root .ets-pressread b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--ets-ink); font-variant-numeric: tabular-nums; }
+.ets-root .ets-pressread b small { font-size: 10px; font-weight: 700; color: var(--ets-ink2); margin-left: 2px; }
+.ets-root .ets-pressread em { margin-left: auto; font-style: normal; font-size: 8.6px; font-weight: 800; border-radius: 999px; padding: 2px 6px; background: var(--ets-blue-soft); color: var(--ets-blue-dk); white-space: nowrap; }
+html[data-theme="dark"] .ets-root .ets-pressread em { background: #1b3a54; color: #cfe5f8; }
+.ets-root .ets-gaugewrap { display: flex; align-items: stretch; gap: 6px; margin-top: 4px; }
+.ets-root .ets-gauge { position: relative; width: 30px; height: 96px; flex: none; border: 2px solid #7fa3c2; border-radius: 8px; background: linear-gradient(180deg, #f4fbff 0%, #dcefff 100%); overflow: hidden; }
+html[data-theme="dark"] .ets-root .ets-gauge { background: linear-gradient(180deg, #1b3a54 0%, #12304a 100%); border-color: #4f7ea0; }
+.ets-root .ets-gauge .ets-ball { position: absolute; left: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, 50%); background: radial-gradient(circle at 35% 30%, #ffffff, #ffb14d 55%, #c56a13); border: 1.5px solid #8a4a0a; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: bottom .12s ease-out; }
+.ets-root .ets-gauge .ets-tmark { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #12906c; }
+.ets-root .ets-gauge .ets-tmark::after { content: ''; position: absolute; right: -1px; top: -5px; border: 4px solid transparent; border-right-color: #12906c; }
+.ets-root .ets-gaugeticks { position: relative; flex: 1 1 auto; height: 96px; }
+.ets-root .ets-gaugeticks span { position: absolute; left: 0; transform: translateY(50%); font-size: 8px; font-weight: 800; color: var(--ets-ink2); line-height: 1; }
+.ets-root .ets-gaugeticks .hit { color: var(--ets-blue-dk); }
+html[data-theme="dark"] .ets-root .ets-gaugeticks .hit { color: #9fd0f5; }
+.ets-root .ets-pressslider { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 4px 0 0; background: transparent; touch-action: pan-y; }
+.ets-root .ets-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #2f79bf 60%, #d8435f 60%, #d8435f 100%); }
+.ets-root .ets-pressslider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: #ffffff; border: 3px solid #1f5f9e; box-shadow: 0 2px 6px rgba(20,60,90,.3); }
+.ets-root .ets-pressslider::-moz-range-track { height: 8px; border-radius: 6px; background: #cfe5f8; }
+.ets-root .ets-pressslider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #1f5f9e; }
+.ets-root .ets-presssteprow { display: flex; gap: 4px; margin-top: 2px; }
+.ets-root .ets-presssteprow button { flex: 1 1 0; min-height: 26px; border-radius: 8px; border: 1.5px solid var(--ets-line); background: var(--ets-panel); color: var(--ets-ink); font-size: 10px; font-weight: 800; }
+.ets-root .ets-presshint { font-size: 8.4px; font-weight: 700; color: var(--ets-ink2); line-height: 1.3; margin-top: 3px; }
+html[data-theme="dark"] .ets-root .ets-presshint { color: #b9d2e6; }
+.ets-root .ets-presspanel .ets-lrow { margin-top: 3px; }
+@media (max-height: 480px) {
+  .ets-root .ets-presspanel { width: 23%; min-width: 150px; padding: 4px 6px 5px; border-radius: 10px; }
+  .ets-root .ets-presspanel .hd { font-size: 8px; }
+  .ets-root .ets-pressread b { font-size: 17px; }
+  .ets-root .ets-pressread em { font-size: 7px; padding: 1px 4px; }
+  .ets-root .ets-gauge, .ets-root .ets-gaugeticks { height: 66px; }
+  .ets-root .ets-gauge { width: 22px; }
+  .ets-root .ets-gauge .ets-ball { width: 12px; height: 12px; }
+  .ets-root .ets-gaugeticks span { font-size: 6.4px; }
+  .ets-root .ets-pressslider { height: 22px; margin-top: 1px; }
+  .ets-root .ets-pressslider::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -6px; }
+  .ets-root .ets-presshint { font-size: 6.8px; margin-top: 1px; }
+  .ets-root .ets-presspanel .ets-lrow { font-size: 7.6px; padding: 3px 5px; margin-top: 2px; }
+}
+/* 9/11 재평가 전·후 비교 박스 */
+.ets-root .ets-rechgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.ets-root .ets-rechbox { border: 1.5px solid var(--ets-line); border-radius: 9px; padding: 4px 6px; background: var(--ets-panel); }
+.ets-root .ets-rechbox small { display: block; font-size: 8px; font-weight: 800; color: var(--ets-ink2); }
+.ets-root .ets-rechbox b { font-size: 11px; font-weight: 800; color: var(--ets-ink); line-height: 1.25; }
+.ets-root .ets-rechbox.after { border-color: var(--ets-blue); background: var(--ets-blue-soft); }
+.ets-root .ets-rechbox.after.warn { border-color: var(--ets-warn); background: var(--ets-warn-soft); }
+html[data-theme="dark"] .ets-root .ets-rechbox.after { background: #1b3a54; border-color: #4f9be0; }
+html[data-theme="dark"] .ets-root .ets-rechbox.after.warn { background: #4a1f2b; border-color: #7a3a49; }
+/* 6/11 캐뉼라 고정 순서 강조 */
+.ets-root .ets-lrow .ets-num { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--ets-blue); color: #fff; font-size: 8px; font-weight: 800; margin-right: 3px; flex: none; }
+.ets-root .ets-lrow { display: flex; align-items: center; gap: 3px; }
+.ets-root .ets-lrow > span { flex: 1 1 auto; min-width: 0; }
+.ets-root .ets-lrow .ets-lb { flex: 1 1 auto; min-width: 0; }
+@media (max-height: 480px) {
+  .ets-root .ets-rechbox b { font-size: 8.6px; }
+  .ets-root .ets-rechbox small { font-size: 6.8px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.23.0 — 18번 기관 내 흡인(Endotracheal suction, NS_ETSSIM) 전용 파츠 (모두 .ets-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 3/11 흡인압 게이지 슬라이더(40~220 mmHg, 정상 범위 초록 밴드) */
+.ets-root .ets-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #9fd0f5 38.5%, #35b98c 38.5%, #35b98c 61.5%, #f0a04b 61.5%, #d8435f 72%, #d8435f 100%); }
+.ets-root .ets-pressslider::-moz-range-track { height: 8px; border-radius: 6px; background: #cfe5f8; }
+.ets-root .ets-presspanel .ets-gauge { width: 30px; height: 108px; }
+.ets-root .ets-presspanel .ets-gaugeticks { height: 108px; }
+.ets-root .ets-presshint { font-size: 8.4px; font-weight: 700; color: var(--ets-ink2); line-height: 1.3; margin-top: 3px; }
+html[data-theme="dark"] .ets-root .ets-presshint { color: #b9d2e6; }
+/* 7/11 흡인 타이머 패널 */
+.ets-root .ets-suctpanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--ets-shadow); padding: 7px 9px 8px; z-index: 8; }
+html[data-theme="dark"] .ets-root .ets-suctpanel { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
+.ets-root .ets-suctpanel .hd { font-size: 10px; font-weight: 800; color: var(--ets-blue-dk); display: flex; align-items: center; gap: 5px; }
+html[data-theme="dark"] .ets-root .ets-suctpanel .hd { color: #9fd0f5; }
+.ets-root .ets-sucttime { display: flex; align-items: baseline; gap: 3px; margin-top: 2px; }
+.ets-root .ets-sucttime b { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--ets-ink); font-variant-numeric: tabular-nums; }
+.ets-root .ets-sucttime small { font-size: 9.6px; font-weight: 700; color: var(--ets-ink2); }
+.ets-root .ets-suctbar { height: 10px; border-radius: 6px; background: #dceaf5; border: 1.5px solid #bcd4e6; overflow: hidden; margin-top: 4px; }
+html[data-theme="dark"] .ets-root .ets-suctbar { background: #12304a; border-color: #2b4f6e; }
+.ets-root .ets-suctbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #35b98c 0%, #f0a04b 66%, #d8435f 100%); transition: width .1s linear; }
+.ets-root .ets-suctbtn { width: 100%; min-height: 34px; margin-top: 6px; border-radius: 10px; border: 0; background: var(--ets-blue); color: #fff; font-size: 10.4px; font-weight: 800; line-height: 1.15; padding: 4px 6px; }
+.ets-root .ets-suctbtn.run { background: #d8435f; }
+.ets-root .ets-suctbtn.done { background: #1c8f6b; }
+.ets-root .ets-sucthint { font-size: 8.4px; font-weight: 700; color: var(--ets-ink2); line-height: 1.3; margin-top: 4px; }
+html[data-theme="dark"] .ets-root .ets-sucthint { color: #b9d2e6; }
+@media (max-height: 480px) {
+  .ets-root .ets-presspanel, .ets-root .ets-suctpanel { width: 23%; min-width: 150px; padding: 4px 6px 5px; border-radius: 10px; }
+  .ets-root .ets-presspanel .hd, .ets-root .ets-suctpanel .hd { font-size: 8px; }
+  .ets-root .ets-presspanel .ets-gauge, .ets-root .ets-presspanel .ets-gaugeticks { height: 74px; }
+  .ets-root .ets-sucttime b { font-size: 20px; }
+  .ets-root .ets-sucttime small { font-size: 7.4px; }
+  .ets-root .ets-suctbar { height: 8px; margin-top: 2px; }
+  .ets-root .ets-suctbtn { min-height: 28px; font-size: 8.4px; margin-top: 4px; }
+  .ets-root .ets-sucthint { font-size: 6.8px; margin-top: 1px; }
+  .ets-root .ets-presshint { font-size: 6.8px; margin-top: 1px; }
+}
