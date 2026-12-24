@@ -4,15 +4,15 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-24T17:50:10+09:00",
- "fetchedAt": "2026-12-24T17:50:10+09:00",
- "hash": "d83e5f7f55c5721d",
- "total": 21,
+ "updatedAt": "2026-12-24T19:46:15+09:00",
+ "fetchedAt": "2026-12-24T19:46:15+09:00",
+ "hash": "88d3fc79d7a45bbc",
+ "total": 22,
  "counts": {
   "rn": 19,
   "rn_new": 14,
   "rn_exp": 14,
-  "lpn": 5
+  "lpn": 6
  },
  "jobs": [
   {
@@ -705,6 +705,35 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308374",
    "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308374",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308381",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "경인권역재활병원 비정규직(기간제) 간호조무사 채용 공고(2027.2.1.)",
+   "hospital": "경인권역재활병원",
+   "org": "대한적십자사",
+   "regions": [
+    "incheon"
+   ],
+   "location": "인천",
+   "employment": "비정규직",
+   "career": "신입",
+   "category": "lpn",
+   "tags": [
+    "lpn"
+   ],
+   "deadline": "2027-01-11",
+   "startDate": "2026-12-24",
+   "postedAt": "2026-12-24",
+   "period": "26.12.24 ~ 27.01.11",
+   "people": "1명",
+   "fields": [
+    "기능직 간호조무사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308381",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308381",
    "applySource": "alio"
   }
  ]
