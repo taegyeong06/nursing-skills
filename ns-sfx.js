@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   Rnloom — 전 술기 공용 효과음 모듈 (NS_SFX) · v2.23.0
+   Rnloom — 전 술기 공용 효과음 모듈 (NS_SFX) · v2.24.0
    ───────────────────────────────────────────────────────────────────────
    · 외부 MP3/오디오 파일 0 — Web Audio API 즉시 합성(초경량·저지연·오프라인/PWA 100% 동작)
    · iOS Safari / Google iOS 앱(GSA/) 정책: 첫 pointerdown·touchstart·click·keydown 에서
@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.23.0';
+  var VERSION = '2.24.0';
   var LS_KEY = 'ns.sfx.muted';
   var AC = null;
   try { AC = window.AudioContext || window.webkitAudioContext || null; } catch (eAC) { AC = null; }
@@ -67,6 +67,7 @@
     '.ekg-root .ns-sfx-btn{color:var(--ekg-ink);background:var(--ekg-panel);border-color:var(--ekg-line)}' +
     '.o2-root .ns-sfx-btn{color:var(--o2-ink);background:var(--o2-panel);border-color:var(--o2-line)}' +
     '.ets-root .ns-sfx-btn{color:var(--ets-ink);background:var(--ets-panel);border-color:var(--ets-line)}' +
+    '.trach-root .ns-sfx-btn{color:var(--trach-ink);background:var(--trach-panel);border-color:var(--trach-line)}' +
     '@media (max-height:480px){.ns-sfx-btn{width:30px;height:30px;min-width:30px}.ns-sfx-btn svg.ns-sfx-ic{width:16px;height:16px}}';
 
   var IC_ON = '<svg class="ns-sfx-ic ns-sfx-ic-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +

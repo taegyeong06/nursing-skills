@@ -1,0 +1,1556 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.24.0 — 19번 기관절개관 관리(Tracheostomy care) 「2D 벡터 황금 엔진」(NS_TRACHSIM) 스타일
+   ─ 01~18번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
+   ─ 모든 선택자는 .trach-root 또는 html[data-trachsim] 하위로 스코프 격리(전역 충돌 0) · keyframe trach* 접두.
+   ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-trachsim] body { overflow: hidden !important; }
+html[data-trachsim] #app { padding-bottom: 0 !important; }
+html[data-trachsim] .topnav, html[data-trachsim] .tabbar, html[data-trachsim] #site-footer, html[data-trachsim] #footer { display: none !important; }
+.trach-root { --trach-bg: #eef6fc;
+  --trach-panel: #ffffff;
+  --trach-ink: #17364d;
+  --trach-ink2: #5b7a90;
+  --trach-line: #c9dbe9;
+  --trach-blue: #2f79bf;
+  --trach-blue-dk: #1f5f9e;
+  --trach-blue-soft: #e3f0fb;
+  --trach-blue-bar: #d9e6f2;
+  --trach-teal: #128f84;
+  --trach-ok: #12906c;
+  --trach-ok-soft: #e2f6ee;
+  --trach-warn: #d8435f;
+  --trach-warn-soft: #ffe9ee;
+  --trach-amber: #c9811f;
+  --trach-shadow: 0 10px 26px rgba(20, 60, 90, .14);
+  --trach-tray-w: 176px;
+  /* v2.6.2 — 모바일 safe-area + visualViewport 높이 동기화 + Google 앱(GSA) 전용 하단 플로팅 바 여백 */
+  --trach-safe-t: env(safe-area-inset-top, 0px);
+  --trach-safe-r: env(safe-area-inset-right, 0px);
+  --trach-safe-b: env(safe-area-inset-bottom, 0px);
+  --trach-safe-l: env(safe-area-inset-left, 0px);
+  --trach-floater-b: 0px;
+  position: fixed; left: 0; top: var(--trach-vt, 0px); z-index: 900;
+  height: 100vh; height: var(--trach-vh, 100dvh); width: 100%;
+  box-sizing: border-box;
+  padding: var(--trach-safe-t) var(--trach-safe-r) calc(var(--trach-safe-b) + var(--trach-floater-b)) var(--trach-safe-l);
+  display: flex; flex-direction: column;
+  background: var(--trach-bg); color: var(--trach-ink);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none; }
+.trach-root.trach-floater { --trach-floater-b: 12px; }
+.trach-root.trach-floater .trach-tray-list { padding-bottom: 22px; }
+html[data-theme="dark"] .trach-root { --trach-bg: #0f2029; --trach-panel: #172c3a; --trach-ink: #e9f3fa; --trach-ink2: #9bb4c6; --trach-line: #2b4558;
+  --trach-blue-soft: #1b3a54; --trach-blue-bar: #24405a; --trach-ok-soft: #123a30; --trach-warn-soft: #4a1f2b;
+  --trach-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+html[data-theme="dark"] .trach-root .trach-home svg, html[data-theme="dark"] .trach-root .trach-chartbtn svg { stroke: var(--trach-ink); }
+.trach-root *, .trach-root *::before, .trach-root *::after { box-sizing: border-box; }
+.trach-root button { font-family: inherit; color: inherit; cursor: pointer; }
+.trach-root img, .trach-root svg { -webkit-user-drag: none; }
+.trach-root .trach-top { flex: 0 0 auto; background: var(--trach-panel); border-bottom: 1px solid var(--trach-line); padding: 7px 12px 4px; display: flex; align-items: center; gap: 10px; }
+.trach-root .trach-home { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); display: grid; place-items: center; }
+.trach-root .trach-home svg { width: 19px; height: 19px; }
+.trach-root .trach-ttl { flex: none; display: flex; flex-direction: column; line-height: 1.15; gap: 1px; min-width: 0; }
+.trach-root .trach-ttl small { font-size: 10.5px; font-weight: 700; color: var(--trach-blue); white-space: nowrap; }
+.trach-root .trach-ttl b { font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.trach-root .trach-hudsp { flex: 1 1 auto; min-width: 4px; }
+.trach-root .trach-hudright { flex: none; display: flex; align-items: center; gap: 7px; }
+.trach-root .trach-pill { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 12px 0 8px; border-radius: 14px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); white-space: nowrap; }
+.trach-root .trach-pill:hover { border-color: var(--trach-blue); }
+.trach-root .trach-pill .ic { width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
+.trach-root .trach-pill .ic svg { width: 26px; height: 26px; }
+.trach-root .trach-pill span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.12; }
+.trach-root .trach-pill b { font-size: 12px; font-weight: 800; }
+.trach-root .trach-pill small { font-size: 9.5px; font-weight: 700; color: var(--trach-ink2); }
+.trach-root .trach-pill.done { background: var(--trach-ok-soft); border-color: rgba(18, 144, 108, .45); }
+.trach-root .trach-pill.done small { color: var(--trach-ok); }
+.trach-root .trach-pill.need { border-color: var(--trach-blue); box-shadow: 0 0 0 3px rgba(47, 121, 191, .16); animation: trachPulse 1.4s ease-in-out infinite; }
+.trach-root .trach-clock { height: 42px; display: inline-flex; align-items: center; gap: 5px; padding: 0 13px; border-radius: 14px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trach-root .trach-clock em { font-style: normal; font-weight: 700; color: var(--trach-ink2); font-size: 11.5px; }
+.trach-root .trach-score { height: 42px; display: inline-flex; align-items: baseline; gap: 2px; padding: 0 14px; border-radius: 14px; background: var(--trach-ink); color: #fff; font-size: 16px; font-weight: 800; line-height: 42px; white-space: nowrap; }
+html[data-theme="dark"] .trach-root .trach-score { background: var(--trach-blue); }
+.trach-root .trach-score small { font-size: 10.5px; font-weight: 700; margin-left: 2px; }
+.trach-root .trach-score em { display: none; font-style: normal; font-size: 10px; font-weight: 800; background: var(--trach-warn); border-radius: 7px; padding: 1px 5px; margin-left: 5px; line-height: 15px; align-self: center; }
+.trach-root .trach-score em.show { display: inline-block; animation: trachPop .25s ease-out; }
+.trach-root .trach-score.mid { background: #b9740f; }
+.trach-root .trach-score.low { background: #c23754; }
+.trach-root .trach-chartbtn { width: 42px; height: 42px; border-radius: 14px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); display: grid; place-items: center; }
+.trach-root .trach-chartbtn svg { width: 21px; height: 21px; }
+.trach-root .trach-stepbar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 3px 14px 7px; background: var(--trach-panel); border-bottom: 1px solid var(--trach-line); }
+.trach-root .trach-stepbar b { flex: none; font-size: 12px; font-weight: 800; color: var(--trach-blue-dk); white-space: nowrap; }
+.trach-root .trach-prog { flex: 1 1 auto; display: flex; gap: 4px; }
+.trach-root .trach-prog i { flex: 1 1 0; height: 5px; border-radius: 5px; background: var(--trach-blue-bar); transition: background .25s; }
+.trach-root .trach-prog i.done { background: var(--trach-blue); }
+.trach-root .trach-prog i.now { background: linear-gradient(90deg, var(--trach-blue) 60%, #7fb4e8 60%); animation: trachPulse 1.6s ease-in-out infinite; }
+.trach-root .trach-inst { flex: 0 0 auto; margin: 7px 12px 0; padding: 7px 12px; border-radius: 12px; background: var(--trach-blue-soft); border: 1px solid #c9e0f5; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #1d4c76; line-height: 1.3; min-height: 36px; }
+html[data-theme="dark"] .trach-root .trach-inst { border-color: #2b4f6e; color: #cfe5f8; }
+.trach-root .trach-inst .tri { flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: var(--trach-blue); }
+.trach-root .trach-inst .tri svg { width: 15px; height: 15px; }
+.trach-root .trach-inst p { margin: 0; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trach-root .trach-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; padding: 7px 10px 8px; gap: 8px; }
+.trach-root .trach-stage { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden; border-radius: 16px; background: #dcecf8; box-shadow: var(--trach-shadow); }
+html[data-theme="dark"] .trach-root .trach-stage { background: #122a38; }
+.trach-root .trach-frame { position: absolute; overflow: hidden; border-radius: 16px; touch-action: none; background: #e7f2fa; }
+.trach-root .trach-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.trach-root .trach-ov { position: absolute; inset: 0; pointer-events: none; }
+.trach-root .trach-ov > * { pointer-events: auto; }
+.trach-root .trach-ov > .trach-noptr, .trach-root .trach-noptr { pointer-events: none !important; }
+.trach-root .trach-inset { position: absolute; left: 1.4%; top: 2%; width: 23%; min-width: 144px; background: rgba(255, 255, 255, .96); border: 1.5px solid #bcd4e6; border-radius: 12px; box-shadow: 0 6px 16px rgba(20, 60, 90, .16); padding: 5px 7px 6px; pointer-events: none !important; z-index: 6; }
+html[data-theme="dark"] .trach-root .trach-inset { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
+.trach-root .trach-inset b { display: block; font-size: 10px; font-weight: 800; color: var(--trach-ink); margin-bottom: 2px; }
+.trach-root .trach-inset svg { display: block; width: 100%; height: auto; }
+.trach-root .trach-tray { flex: 0 0 var(--trach-tray-w); width: var(--trach-tray-w); background: var(--trach-panel); border: 1.5px solid var(--trach-line); border-radius: 16px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; position: relative; box-shadow: var(--trach-shadow); }
+.trach-root .trach-tray.hidden { display: none; }
+.trach-root .trach-tray-hd { flex: none; padding: 8px 11px 6px; border-bottom: 1px solid var(--trach-line); display: flex; flex-direction: column; gap: 1px; }
+.trach-root .trach-tray-hd b { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+.trach-root .trach-tray-hd b svg { width: 18px; height: 12px; color: var(--trach-blue); }
+.trach-root .trach-tray-hd small { font-size: 9px; font-weight: 600; color: var(--trach-ink2); line-height: 1.25; }
+.trach-root .trach-tray-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 9px 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 6px; align-content: start; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: thin; }
+.trach-root .trach-tray-list.single { grid-template-columns: 1fr; }
+.trach-root .trach-tray-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px 5px; border-radius: 12px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); text-align: center; transition: border-color .15s, background .15s, transform .1s; touch-action: pan-y; min-height: 0; }
+.trach-root .trach-tray-item:hover { border-color: var(--trach-blue); }
+.trach-root .trach-tray-item:active { transform: scale(.97); }
+.trach-root .trach-tray-item .tic { width: 44px; height: 44px; display: grid; place-items: center; pointer-events: none; }
+.trach-root .trach-tray-item .tic svg { width: 44px; height: 44px; display: block; }
+.trach-root .trach-tray-item b { font-size: 10px; font-weight: 700; line-height: 1.2; color: var(--trach-ink); pointer-events: none; word-break: keep-all; }
+.trach-root .trach-tray-list:not(.single) .trach-tray-item b { display: flex; align-items: center; justify-content: center; min-height: 2.4em; }
+.trach-root .trach-tray-item small { font-size: 8.5px; font-weight: 700; color: var(--trach-ink2); pointer-events: none; min-height: 11px; }
+.trach-root .trach-tray-item.sel { border-color: var(--trach-blue); background: var(--trach-blue-soft); }
+.trach-root .trach-tray-item.sel::after { content: '✓'; position: absolute; top: 3px; right: 4px; width: 15px; height: 15px; border-radius: 50%; background: var(--trach-blue); color: #fff; font-size: 9px; font-weight: 800; display: grid; place-items: center; }
+.trach-root .trach-tray-item.armed { border-color: var(--trach-ok); background: var(--trach-ok-soft); box-shadow: 0 0 0 3px rgba(18, 144, 108, .16); }
+.trach-root .trach-tray-item.armed small { color: var(--trach-ok); }
+.trach-root .trach-tray-item.nudge { border-color: var(--trach-blue); animation: trachNudge .62s ease-in-out; }
+.trach-root .trach-tray-item.bad { opacity: .55; }
+.trach-root .trach-tray-item.bad b { text-decoration: line-through; }
+.trach-root .trach-tray-ind { position: absolute; width: 4px; border-radius: 4px; background: rgba(47, 121, 191, .4); pointer-events: none; display: none; z-index: 3; }
+.trach-root .trach-ctawrap { position: relative; flex: none; margin-left: 6px; z-index: 30; display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+.trach-root .trach-ctawrap:empty { display: none; }
+.trach-root .trach-ctawrap > * { pointer-events: auto; }
+.trach-root .trach-cta { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 10px; padding: 7px 13px; background: var(--trach-blue); color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 3px 8px rgba(30, 90, 150, .28); transition: transform .1s, filter .15s; white-space: nowrap; }
+.trach-root .trach-cta:hover { filter: brightness(1.06); }
+.trach-root .trach-cta:active { transform: scale(.97); }
+.trach-root .trach-cta[disabled] { background: #b7cbd9; box-shadow: none; cursor: default; filter: none; }
+.trach-root .trach-cta.alt { background: var(--trach-panel); color: var(--trach-blue-dk); border: 1.5px solid var(--trach-blue); box-shadow: 0 2px 6px rgba(20, 60, 90, .10); }
+.trach-root .trach-cta.done { background: var(--trach-ok); box-shadow: none; cursor: default; }
+.trach-root .trach-cta.sub { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+.trach-root .trach-toasts { position: absolute; left: calc((100% - var(--trach-tray-w) - 20px) / 2); top: 122px; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; width: min(78%, 560px); }
+.trach-root .trach-toast { padding: 8px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: rgba(23, 54, 77, .92); color: #fff; box-shadow: 0 6px 18px rgba(10, 40, 60, .3); animation: trachToastIn .24s cubic-bezier(.2, 1.3, .4, 1); max-width: 100%; text-align: center; }
+.trach-root .trach-toast.ok { background: #0e8f74; }
+.trach-root .trach-toast.warn { background: #c43c57; }
+.trach-root .trach-toast.out { animation: trachToastOut .28s ease-in forwards; }
+.trach-root #trach-fx { position: fixed; left: 0; top: var(--trach-vt, 0px); width: 100%; height: var(--trach-vh, 100dvh); z-index: 90; pointer-events: none; }
+.trach-root #trach-fx > * { pointer-events: auto; }
+.trach-root .trach-card { position: absolute; background: rgba(255, 255, 255, .95); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--trach-shadow); padding: 8px 11px; }
+html[data-theme="dark"] .trach-root .trach-card { background: rgba(23, 44, 58, .95); border-color: #2b4f6e; }
+.trach-root .trach-card .t { font-size: 10px; font-weight: 800; color: var(--trach-blue-dk); display: flex; align-items: center; gap: 5px; }
+.trach-root .trach-card .v { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.trach-root .trach-card .v small { font-size: 11px; font-weight: 700; color: var(--trach-ink2); margin-left: 3px; }
+.trach-root .trach-card .bar { position: relative; height: 7px; border-radius: 6px; background: #dde9f3; overflow: hidden; margin-top: 4px; }
+.trach-root .trach-card .bar .good { position: absolute; top: 0; bottom: 0; background: rgba(18, 144, 108, .32); }
+.trach-root .trach-card .bar i { position: absolute; top: -1px; width: 4px; height: 9px; border-radius: 3px; background: var(--trach-blue-dk); transform: translateX(-50%); }
+.trach-root .trach-card .note { font-size: 9.5px; font-weight: 600; color: var(--trach-ink2); margin-top: 3px; line-height: 1.3; }
+.trach-root .trach-card.ok { border-color: rgba(18, 144, 108, .65); }
+.trach-root .trach-chip { position: absolute; display: inline-flex; align-items: center; gap: 5px; background: rgba(255, 255, 255, .94); border: 1.5px solid #c5dcee; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; color: var(--trach-ink); box-shadow: 0 2px 8px rgba(20, 60, 90, .12); white-space: nowrap; pointer-events: none; }
+html[data-theme="dark"] .trach-root .trach-chip { background: rgba(23, 44, 58, .94); border-color: #2b4f6e; }
+.trach-root .trach-hot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 2.5px dashed rgba(47, 121, 191, .85); background: rgba(47, 121, 191, .10); z-index: 7; cursor: pointer; animation: trachPulse 1.7s ease-in-out infinite; }
+.trach-root .trach-hot.hit { border-style: solid; border-color: var(--trach-ok); background: rgba(18, 144, 108, .2); animation: none; }
+.trach-root .trach-hot.warnhot { border-color: rgba(201, 129, 31, .8); background: rgba(201, 129, 31, .08); }
+.trach-root .trach-hot span { position: absolute; left: 50%; top: -7px; transform: translate(-50%, -100%); background: rgba(23, 54, 77, .88); color: #fff; font-size: 10px; font-weight: 800; border-radius: 7px; padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+.trach-root .trach-hot.lbl-b span { top: auto; bottom: -7px; transform: translate(-50%, 100%); }
+.trach-root .trach-countchip { left: 1.6%; top: 2.2%; z-index: 8; }
+.trach-root .trach-wrienard { left: 2%; top: 16%; width: 27%; min-width: 178px; z-index: 7; }
+.trach-root .trach-wrienard .hd { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--trach-blue-dk); margin-bottom: 4px; }
+.trach-root .trach-wrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 10px; padding: 5px 8px; margin-top: 4px; font-size: 11px; font-weight: 700; text-align: left; color: var(--trach-ink); }
+.trach-root .trach-wrow small { color: var(--trach-ink2); font-weight: 600; font-size: 9.5px; }
+.trach-root .trach-wrow.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-wrow.on::after { content: '✓'; color: var(--trach-ok); font-weight: 800; }
+.trach-root .trach-wrow:not(.on)::after { content: '대조'; font-size: 9px; font-weight: 800; color: var(--trach-blue-dk); background: var(--trach-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.trach-root .trach-steps2 { position: absolute; left: 2%; top: 3.5%; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.trach-root .trach-steps2 span { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; background: rgba(255, 255, 255, .94); border: 1px solid #c5dcee; border-radius: 9px; padding: 3px 8px; color: var(--trach-ink); }
+html[data-theme="dark"] .trach-root .trach-steps2 span { background: rgba(23, 44, 58, .94); border-color: #2b4f6e; }
+.trach-root .trach-steps2 span.ok { color: var(--trach-ok); border-color: rgba(18, 144, 108, .4); background: var(--trach-ok-soft); }
+.trach-root .trach-steps2 span.ok::before { content: '✓'; font-weight: 800; }
+.trach-root .trach-steps2 span:not(.ok)::before { content: '○'; color: var(--trach-blue-dk); }
+.trach-root .trach-stepcard { left: 1.6%; top: 2%; min-width: 170px; z-index: 7; }
+.trach-root .trach-stepcard span { display: block; font-size: 10.5px; font-weight: 700; color: var(--trach-ink2); margin-top: 2px; }
+.trach-root .trach-stepcard span.ok { color: var(--trach-ok); }
+.trach-root .trach-stepcard span.ok::before { content: '✓ '; }
+.trach-root .trach-stepcard span:not(.ok)::before { content: '○ '; }
+.trach-root .trach-cover { position: absolute; top: var(--trach-safe-t); right: var(--trach-safe-r); bottom: calc(var(--trach-safe-b) + var(--trach-floater-b)); left: var(--trach-safe-l); z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 62, .5); backdrop-filter: blur(3px); padding: 12px; }
+.trach-root .trach-hygcard { width: min(720px, 95%); max-height: 95%; display: flex; flex-direction: column; background: var(--trach-panel); border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, .35); overflow: hidden; }
+.trach-root .trach-hyg-hd { flex: none; display: flex; align-items: center; gap: 9px; padding: 9px 13px; border-bottom: 1px solid var(--trach-line); }
+.trach-root .trach-hyg-hd b { font-size: 14px; font-weight: 800; }
+.trach-root .trach-hyg-hd .stp { font-size: 11px; font-weight: 800; color: var(--trach-blue-dk); background: var(--trach-blue-soft); padding: 3px 9px; border-radius: 999px; }
+.trach-root .trach-hyg-hd .x { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); font-size: 15px; font-weight: 800; display: grid; place-items: center; }
+.trach-root .trach-hyg-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 12px; padding: 12px; }
+.trach-root .trach-hyg-frame { position: relative; flex: 1 1 auto; min-width: 0; aspect-ratio: 990 / 605; border-radius: 14px; overflow: hidden; background: #eaf4fb; touch-action: none; align-self: center; border: 1.5px solid #c9e0f3; }
+.trach-root .trach-hyg-frame svg.trach-hyg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 0; }
+.trach-root .trach-hyg-frame .trach-hyg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; pointer-events: none; z-index: 1; -webkit-user-drag: none; user-select: none; }
+.trach-root .trach-hyg-frame.hyg-img-failed .trach-hyg-img { display: none; }
+.trach-root .trach-hyg-ring { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 3px dashed rgba(47, 121, 191, .95); background: rgba(47, 121, 191, .13); pointer-events: none; animation: trachPulse 1.2s ease-in-out infinite; z-index: 3; }
+.trach-root .trach-hyg-ring span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 12px; font-weight: 800; color: #1d4c76; white-space: nowrap; }
+.trach-root .trach-hyg-side { flex: 0 0 40%; max-width: 250px; display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.trach-root .trach-hyg-step { font-size: 12.5px; font-weight: 800; line-height: 1.35; }
+.trach-root .trach-hyg-sub { font-size: 10.5px; color: var(--trach-ink2); font-weight: 600; line-height: 1.4; }
+.trach-root .trach-hyg-bar { height: 8px; border-radius: 6px; background: #dde9f3; overflow: hidden; }
+.trach-root .trach-hyg-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4f9be0, #2f79bf); border-radius: 6px; transition: width .12s linear; }
+.trach-root .trach-hyg-list { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; }
+.trach-root .trach-hyg-list li { list-style: none; display: flex; gap: 5px; font-size: 10px; font-weight: 600; color: var(--trach-ink2); line-height: 1.3; }
+.trach-root .trach-hyg-list li.on { color: var(--trach-blue-dk); font-weight: 800; }
+.trach-root .trach-hyg-list li.done { color: var(--trach-ok); }
+.trach-root .trach-hyg-list li .n { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #dde9f3; font-size: 8.5px; font-weight: 800; display: grid; place-items: center; margin-top: 1px; }
+.trach-root .trach-hyg-cta { margin-top: auto; display: flex; gap: 6px; }
+.trach-root .trach-hyg-cta button { flex: 1 1 auto; border: 0; border-radius: 11px; padding: 9px 12px; background: var(--trach-blue); color: #fff; font-size: 12.5px; font-weight: 800; }
+.trach-root .trach-emr { position: absolute; right: calc(14px + var(--trach-safe-r)); top: calc(140px + var(--trach-safe-t)); width: min(330px, 46%); z-index: 65; max-height: calc(100% - 140px - var(--trach-safe-t) - var(--trach-safe-b) - var(--trach-floater-b) - 12px); overflow-y: auto; touch-action: pan-y; background: var(--trach-panel); border: 1.5px solid var(--trach-line); border-radius: 16px; box-shadow: var(--trach-shadow); padding: 10px 12px; }
+.trach-root .trach-emr-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.trach-root .trach-emr-hd b { font-size: 13px; font-weight: 800; }
+.trach-root .trach-emr-hd .x { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+.trach-root .trach-emr-sec { padding: 6px 0; border-top: 1.5px dashed var(--trach-line); }
+.trach-root .trach-emr-sec:first-of-type { border-top: 0; }
+.trach-root .trach-emr-sec .h { font-size: 9.5px; font-weight: 800; color: var(--trach-blue-dk); margin-bottom: 2px; }
+.trach-root .trach-emr-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 600; line-height: 1.5; }
+.trach-root .trach-emr-row span { color: var(--trach-ink2); flex: none; }
+.trach-root .trach-emr-row b { text-align: right; font-weight: 700; }
+.trach-root .trach-emr-rx { font-size: 11.5px; font-weight: 700; line-height: 1.45; }
+.trach-root .trach-emr-vitals { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 10.5px; font-weight: 700; }
+.trach-root .trach-emr-vitals span { background: var(--trach-blue-soft); border-radius: 7px; padding: 2px 6px; white-space: nowrap; }
+.trach-root .trach-emr-vitals em { font-style: normal; color: var(--trach-ink2); font-weight: 600; margin-right: 3px; }
+.trach-root .trach-record { width: min(600px, 96%); max-height: 96%; display: flex; flex-direction: column; background: #fffdf8; color: #24383c; border-radius: 16px; box-shadow: 0 22px 54px rgba(0, 0, 0, .4); overflow: hidden; border: 1px solid rgba(120, 110, 90, .25); }
+.trach-root .trach-rec-hd { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: #eef5fa; border-bottom: 1.5px solid #cfe0ec; }
+.trach-root .trach-rec-hd b { font-size: 14px; font-weight: 800; }
+.trach-root .trach-rec-hd .stamp { font-size: 10px; font-weight: 700; color: #5e747a; margin-left: auto; font-variant-numeric: tabular-nums; }
+.trach-root .trach-rec-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.trach-root .trach-rec-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.trach-root .trach-rec-info div { background: rgba(47, 121, 191, .07); border-radius: 8px; padding: 4px 7px; min-width: 0; }
+.trach-root .trach-rec-info small { display: block; font-size: 8.5px; font-weight: 700; color: #6a8086; }
+.trach-root .trach-rec-info b { display: block; font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trach-root .trach-rec-sec .lb { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; color: #1f5f9e; margin-bottom: 4px; }
+.trach-root .trach-rec-sec .lb em { font-style: normal; font-weight: 700; color: #71868c; font-size: 9.5px; margin-left: auto; }
+.trach-root .trach-rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
+.trach-root .trach-rec-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1px dashed rgba(47, 121, 191, .32); border-radius: 8px; padding: 4px 7px; font-size: 10.5px; }
+.trach-root .trach-rec-field span { color: #647a80; font-weight: 600; white-space: nowrap; }
+.trach-root .trach-rec-field b { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.trach-root .trach-rec-checks { display: flex; flex-direction: column; gap: 3px; }
+.trach-root .trach-rec-check { display: flex; align-items: center; gap: 7px; width: 100%; border: 1.5px solid rgba(47, 121, 191, .18); border-radius: 11px; padding: 5px 8px; background: #fff; font-size: 11px; font-weight: 700; text-align: left; color: #24383c; }
+.trach-root .trach-rec-check .box { flex: none; width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #9db3b8; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; }
+.trach-root .trach-rec-check.on { border-color: #12906c; background: #effaf6; }
+.trach-root .trach-rec-check.on .box { background: #12906c; border-color: #12906c; }
+.trach-root .trach-rec-resps { display: flex; flex-wrap: wrap; gap: 5px; }
+.trach-root .trach-rec-resp { border: 1.5px solid rgba(47, 121, 191, .2); border-radius: 999px; background: #fff; padding: 4px 10px; font-size: 10.5px; font-weight: 700; color: #24383c; }
+.trach-root .trach-rec-resp.on { border-color: #12906c; background: #effaf6; color: #0b7a6e; }
+.trach-root .trach-rec-note { width: 100%; border: 1.5px solid rgba(47, 121, 191, .2); border-radius: 9px; padding: 5px 8px; font-size: 10.5px; font-family: inherit; background: #fff; resize: vertical; min-height: 34px; color: #24383c; }
+.trach-root .trach-rec-ft { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1.5px solid #cfe0ec; background: #f6fafd; }
+.trach-root .trach-rec-ft span { font-size: 10px; font-weight: 600; color: #62797f; line-height: 1.3; flex: 1 1 auto; }
+.trach-root .trach-rec-ft button { flex: none; border: 0; border-radius: 11px; padding: 9px 16px; background: #2f79bf; color: #fff; font-size: 12.5px; font-weight: 800; }
+.trach-root .trach-rec-ft button[disabled] { background: #b9cdd0; }
+.trach-root .trach-result { width: min(560px, 96%); max-height: 96%; display: flex; flex-direction: column; background: var(--trach-panel); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .42); overflow: hidden; }
+.trach-root .trach-res-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px 8px; }
+.trach-root .trach-ring { flex: none; position: relative; width: 84px; height: 84px; }
+.trach-root .trach-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.trach-root .trach-ring circle { fill: none; stroke-width: 9; }
+.trach-root .trach-ring .bg { stroke: #dde9f3; }
+.trach-root .trach-ring .fg { stroke: var(--trach-blue); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .3, 1); }
+.trach-root .trach-ring.pass .fg { stroke: var(--trach-ok); }
+.trach-root .trach-ring.fail .fg { stroke: var(--trach-warn); }
+.trach-root .trach-ring b { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.trach-root .trach-ring b small { font-size: 9.5px; font-weight: 700; color: var(--trach-ink2); margin-top: 2px; }
+.trach-root .trach-res-title { min-width: 0; flex: 1 1 auto; }
+.trach-root .trach-res-title .k { font-size: 10px; font-weight: 800; color: var(--trach-blue-dk); }
+.trach-root .trach-res-title h2 { margin: 1px 0 2px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.trach-root .trach-res-title p { margin: 0; font-size: 11px; font-weight: 600; color: var(--trach-ink2); }
+.trach-root .trach-res-badge { display: inline-flex; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 10px; margin-top: 4px; }
+.trach-root .trach-res-badge.pass { background: var(--trach-ok-soft); color: var(--trach-ok); }
+.trach-root .trach-res-badge.fail { background: var(--trach-warn-soft); color: var(--trach-warn); }
+.trach-root .trach-res-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 4px 16px 10px; }
+.trach-root .trach-res-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.trach-root .trach-res-stats div { background: var(--trach-blue-soft); border-radius: 10px; padding: 6px 9px; }
+.trach-root .trach-res-stats small { display: block; font-size: 9px; font-weight: 700; color: var(--trach-ink2); }
+.trach-root .trach-res-stats b { font-size: 14px; font-weight: 800; }
+.trach-root .trach-res-sec { margin-bottom: 8px; }
+.trach-root .trach-res-sec .h { font-size: 10px; font-weight: 800; color: var(--trach-blue-dk); margin-bottom: 3px; }
+.trach-root .trach-res-step { display: flex; align-items: center; gap: 7px; padding: 3px 2px; font-size: 11.5px; font-weight: 700; border-bottom: 1px dashed var(--trach-line); }
+.trach-root .trach-res-step:last-child { border-bottom: 0; }
+.trach-root .trach-res-step .n { flex: none; width: 19px; height: 19px; border-radius: 50%; background: var(--trach-blue-soft); color: var(--trach-blue-dk); font-size: 9.5px; font-weight: 800; display: grid; place-items: center; }
+.trach-root .trach-res-step.ok .n { background: var(--trach-ok-soft); color: var(--trach-ok); }
+.trach-root .trach-res-step .t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trach-root .trach-res-step .p { flex: none; font-size: 10.5px; font-weight: 800; color: var(--trach-ok); }
+.trach-root .trach-res-step .p.minus { color: var(--trach-warn); }
+.trach-root .trach-res-err { display: flex; gap: 6px; font-size: 10.5px; font-weight: 600; line-height: 1.35; padding: 3px 0; color: var(--trach-warn); }
+.trach-root .trach-res-err b { flex: none; font-weight: 800; }
+.trach-root .trach-res-err span { color: var(--trach-ink); }
+.trach-root .trach-res-none { font-size: 11.5px; font-weight: 700; color: var(--trach-ok); }
+.trach-root .trach-res-ft { flex: none; display: flex; gap: 8px; padding: 9px 16px 12px; border-top: 1px solid var(--trach-line); }
+.trach-root .trach-res-ft button { flex: 1 1 0; border: 0; border-radius: 12px; padding: 11px 12px; font-size: 13px; font-weight: 800; }
+.trach-root .trach-res-ft .retry { background: var(--trach-blue-soft); color: var(--trach-blue-dk); }
+.trach-root .trach-res-ft .exit { background: var(--trach-blue); color: #fff; }
+.trach-root .trach-ghost { position: fixed; z-index: 200; pointer-events: none; width: 58px; height: 58px; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 12px rgba(8, 40, 50, .3)); opacity: .95; }
+.trach-root .trach-ghost svg { width: 100%; height: 100%; }
+@media (max-height: 480px) {
+  .trach-root { --trach-tray-w: 120px; }
+  .trach-root .trach-top { padding: 4px 8px 2px; gap: 6px; }
+  .trach-root .trach-home { width: 30px; height: 30px; }
+  .trach-root .trach-ttl small { font-size: 8.5px; }
+  .trach-root .trach-ttl b { font-size: 12.5px; }
+  .trach-root .trach-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
+  .trach-root .trach-pill .ic, .trach-root .trach-pill .ic svg { width: 19px; height: 19px; }
+  .trach-root .trach-pill b { font-size: 9px; }
+  .trach-root .trach-pill small { display: none; }
+  .trach-root .trach-clock { height: 32px; padding: 0 8px; font-size: 10.5px; border-radius: 10px; }
+  .trach-root .trach-clock em { font-size: 9px; }
+  .trach-root .trach-score { height: 32px; line-height: 32px; padding: 0 9px; font-size: 12.5px; border-radius: 10px; }
+  .trach-root .trach-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
+  .trach-root .trach-chartbtn svg { width: 16px; height: 16px; }
+  .trach-root .trach-stepbar { padding: 2px 8px 4px; gap: 6px; }
+  .trach-root .trach-stepbar b { font-size: 9.5px; }
+  .trach-root .trach-prog i { height: 4px; }
+  .trach-root .trach-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
+  .trach-root .trach-inst .tri { width: 14px; height: 14px; }
+  .trach-root .trach-ctawrap { gap: 4px; margin-left: 4px; }
+  .trach-root .trach-cta { padding: 4px 9px; font-size: 10px; border-radius: 8px; }
+  .trach-root .trach-cta.sub { padding: 4px 7px; font-size: 9px; border-radius: 7px; }
+  .trach-root .trach-body { padding: 4px 6px 5px; gap: 5px; }
+  .trach-root .trach-toasts { top: 86px; }
+  .trach-root .trach-toast { font-size: 10px; padding: 5px 11px; }
+  .trach-root .trach-card { padding: 5px 7px; border-radius: 10px; }
+  .trach-root .trach-card .t { font-size: 8.5px; }
+  .trach-root .trach-card .v { font-size: 15px; }
+  .trach-root .trach-card .note { font-size: 8px; }
+  .trach-root .trach-chip { font-size: 9px; padding: 3px 7px; }
+  .trach-root .trach-hygcard { border-radius: 13px; }
+  .trach-root .trach-hyg-hd { padding: 6px 10px; }
+  .trach-root .trach-hyg-hd b { font-size: 11.5px; }
+  .trach-root .trach-hyg-body { padding: 8px; gap: 8px; }
+  .trach-root .trach-hyg-step { font-size: 10.5px; }
+  .trach-root .trach-hyg-sub { font-size: 8.5px; }
+  .trach-root .trach-hyg-list li { font-size: 8px; }
+  .trach-root .trach-hyg-cta button { padding: 6px 9px; font-size: 10.5px; }
+  .trach-root .trach-emr { right: calc(8px + var(--trach-safe-r)); padding: 7px 9px; border-radius: 12px; }
+  .trach-root .trach-emr-row { font-size: 9.5px; }
+  .trach-root .trach-emr-rx { font-size: 10px; }
+  .trach-root .trach-record { border-radius: 12px; }
+  .trach-root .trach-rec-hd { padding: 6px 10px; }
+  .trach-root .trach-rec-body { padding: 6px 10px 8px; gap: 5px; }
+  .trach-root .trach-rec-info b { font-size: 10px; }
+  .trach-root .trach-rec-check { font-size: 9.5px; padding: 4px 6px; }
+  .trach-root .trach-rec-resp { font-size: 9px; padding: 3px 8px; }
+  .trach-root .trach-rec-ft { padding: 6px 10px; }
+  .trach-root .trach-rec-ft span { font-size: 8.5px; }
+  .trach-root .trach-rec-ft button { padding: 7px 11px; font-size: 11px; }
+  .trach-root .trach-result { border-radius: 14px; }
+  .trach-root .trach-res-top { padding: 8px 11px 5px; gap: 9px; }
+  .trach-root .trach-ring { width: 60px; height: 60px; }
+  .trach-root .trach-ring b { font-size: 17px; }
+  .trach-root .trach-res-title h2 { font-size: 14px; }
+  .trach-root .trach-res-title p { font-size: 9.5px; }
+  .trach-root .trach-res-body { padding: 2px 11px 6px; }
+  .trach-root .trach-res-stats b { font-size: 11.5px; }
+  .trach-root .trach-res-step { font-size: 10px; padding: 2px 2px; }
+  .trach-root .trach-res-ft { padding: 6px 11px 8px; }
+  .trach-root .trach-res-ft button { padding: 8px 10px; font-size: 11px; }
+  .trach-root .trach-wrienard { width: 30%; min-width: 134px; padding: 6px 8px; }
+  .trach-root .trach-wrienard .hd { font-size: 9px; }
+  .trach-root .trach-wrow { font-size: 9.5px; padding: 3px 6px; margin-top: 2px; }
+  .trach-root .trach-wrow small { font-size: 8px; }
+  .trach-root .trach-steps2 span { font-size: 8.5px; padding: 2px 6px; }
+  .trach-root .trach-inset b { font-size: 8px; }
+  .trach-root .trach-hot span { font-size: 8px; padding: 1px 5px; }
+  .trach-root .trach-tray-hd { padding: 6px 7px 4px; }
+  .trach-root .trach-tray-hd b { font-size: 10px; }
+  .trach-root .trach-tray-hd small { font-size: 7.5px; }
+  .trach-root .trach-tray-list { padding: 5px 5px 9px; gap: 4px; }
+  .trach-root .trach-tray-item { padding: 4px 2px 3px; border-radius: 9px; }
+  .trach-root .trach-tray-item .tic, .trach-root .trach-tray-item .tic svg { width: 30px; height: 30px; }
+  .trach-root .trach-tray-item b { font-size: 8px; }
+  .trach-root .trach-tray-item small { font-size: 7px; }
+}
+@media (max-width: 900px) and (min-height: 481px) {
+  .trach-root { --trach-tray-w: 152px; }
+}
+.trach-root .trach-slot { position: absolute; transform: translate(-50%, -50%); width: 15%; height: 15.6%; background: rgba(255, 255, 255, .97); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: 0 5px 12px rgba(20, 60, 90, .12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 4px 3px; pointer-events: none; animation: trachPop .22s cubic-bezier(.2, 1.4, .4, 1); }
+.trach-root .trach-slot .ic { width: 48px; height: 48px; display: grid; place-items: center; }
+.trach-root .trach-slot .ic svg { width: 46px; height: 46px; }
+.trach-root .trach-slot b { font-size: 10.5px; font-weight: 800; text-align: center; line-height: 1.15; color: var(--trach-ink); word-break: keep-all; max-width: 100%; overflow-wrap: anywhere; }
+.trach-root .trach-toasts { left: 50%; top: 12px; width: min(74%, 560px); }
+.trach-root .trach-emr { top: calc(140px + var(--trach-safe-t)); max-height: calc(100% - 140px - var(--trach-safe-t) - var(--trach-safe-b) - var(--trach-floater-b) - 12px); }
+@media (max-height: 480px) {
+  .trach-root .trach-slot .ic, .trach-root .trach-slot .ic svg { width: 32px; height: 32px; }
+  .trach-root .trach-slot b { font-size: 8px; }
+  .trach-root .trach-emr { top: calc(102px + var(--trach-safe-t)); max-height: calc(100% - 102px - var(--trach-safe-t) - var(--trach-safe-b) - var(--trach-floater-b) - 12px); }
+  .trach-root .trach-toasts { top: 6px; }
+}
+.trach-root .trach-steps2.top { bottom: auto; top: 3.5%; }
+.trach-root .trach-steps2.top-right { bottom: auto; top: 3.5%; left: auto; right: 2%; align-items: flex-end; }
+.trach-root .trach-slot { width: 9.4%; height: 13.4%; border-radius: 10px; gap: 1px; padding: 3px 2px 2px; }
+.trach-root .trach-slot .ic { width: 34px; height: 34px; }
+.trach-root .trach-slot .ic svg { width: 32px; height: 32px; }
+.trach-root .trach-slot b { font-size: 8.2px; line-height: 1.1; }
+.trach-root #trach-punchcard { left: auto; right: 2.2%; top: 53%; width: 21%; }
+.trach-root .trach-binitem { position: absolute; width: 5%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 8; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(10, 40, 60, .25)); animation: trachPop .2s ease-out; }
+.trach-root .trach-binitem svg { width: 100%; height: 100%; }
+@media (max-height: 480px) {
+  .trach-root .trach-slot .ic, .trach-root .trach-slot .ic svg { width: 24px; height: 24px; }
+  .trach-root .trach-slot b { font-size: 6.4px; }
+}
+.trach-root .trach-verifypanel { position: absolute; left: 1.6%; top: 2%; width: min(30%, 252px); min-width: 158px; max-height: 96%; display: flex; flex-direction: column; gap: 6px; z-index: 7; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+.trach-root .trach-verifypanel > .trach-card, .trach-root .trach-verifypanel .trach-wrienard { position: static; left: auto; top: auto; width: 100%; min-width: 0; max-width: none; }
+.trach-root .trach-verifypanel .trach-wrienard { margin-top: 0; }
+.trach-root .trach-tgt { position: absolute; transform: translate(-50%, -50%); width: 4.5%; min-width: 30px; aspect-ratio: 1; background: none; border: 0; padding: 0; z-index: 9; display: grid; place-items: center; cursor: pointer; }
+.trach-root .trach-tgt-ring { position: absolute; inset: 0; border-radius: 50%; border: 3.5px dashed #1f5f9e; background: rgba(47, 121, 191, .22); box-shadow: 0 0 0 4px rgba(255, 255, 255, .92), 0 0 0 8px rgba(47, 121, 191, .22); animation: trachPulse 1.15s ease-in-out infinite; pointer-events: none; }
+.trach-root .trach-tgt-ring::after { content: ''; position: absolute; inset: -14%; border-radius: 50%; border: 2.5px solid rgba(47, 121, 191, .65); animation: trachPing 1.4s ease-out infinite; pointer-events: none; }
+.trach-root .trach-tgt-lb { position: absolute; left: 100%; top: 50%; transform: translate(10px, -50%); background: #17364d; color: #fff; border-radius: 9px; padding: 4px 9px; font-size: 11px; font-weight: 800; line-height: 1.22; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+.trach-root .trach-tgt-lb b { font-size: 11px; }
+.trach-root .trach-tgt-lb em { font-style: normal; font-size: 10px; font-weight: 800; color: #9fd0f5; }
+.trach-root .trach-tgt-lb::after { content: ''; position: absolute; right: 100%; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-right-color: #17364d; }
+.trach-root .trach-exitcover { z-index: 99; }
+.trach-root .trach-exitcard { width: min(340px, 92%); background: var(--trach-panel); border-radius: 18px; box-shadow: 0 22px 54px rgba(0, 0, 0, .4); padding: 18px 18px 14px; text-align: center; }
+.trach-root .trach-exit-ic { width: 42px; height: 42px; margin: 0 auto 8px; border-radius: 50%; background: #fff1e0; color: #b9740f; display: grid; place-items: center; font-size: 22px; font-weight: 900; border: 1.5px solid #ecc48a; }
+.trach-root .trach-exitcard h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+.trach-root .trach-exitcard p { margin: 0 0 14px; font-size: 12px; font-weight: 600; color: var(--trach-ink2); line-height: 1.4; }
+.trach-root .trach-exit-actions { display: flex; gap: 8px; }
+.trach-root .trach-exit-actions button { flex: 1 1 0; border: 0; border-radius: 12px; padding: 11px 10px; font-size: 13px; font-weight: 800; }
+.trach-root .trach-exit-actions .stay { background: var(--trach-blue); color: #fff; }
+.trach-root .trach-exit-actions .leave { background: var(--trach-warn-soft); color: var(--trach-warn); border: 1.5px solid rgba(216, 67, 95, .35); }
+@media (max-height: 480px) {
+  .trach-root .trach-verifypanel { width: min(31%, 252px); min-width: 142px; gap: 4px; }
+  .trach-root .trach-tgt-lb { font-size: 8.5px; padding: 2px 5px; }
+  .trach-root .trach-tgt-lb b { font-size: 8.5px; }
+  .trach-root .trach-tgt-lb em { font-size: 7.5px; }
+  .trach-root .trach-exitcard { padding: 12px 12px 10px; border-radius: 14px; }
+  .trach-root .trach-exitcard h3 { font-size: 13px; }
+  .trach-root .trach-exitcard p { font-size: 10px; margin-bottom: 9px; }
+  .trach-root .trach-exit-actions button { padding: 8px; font-size: 11px; }
+}
+.trach-root[data-step="verify"] .trach-toasts { left: auto; right: 12px; top: 10px; transform: none; align-items: flex-end; width: auto; max-width: 70%; }
+.trach-root[data-step="verify"][data-emr="1"] .trach-toasts { right: auto; left: 12px; top: auto; bottom: 10px; transform: none; align-items: flex-start; width: auto; max-width: 46%; }
+@media (max-height: 480px) {
+  .trach-root[data-step="verify"] .trach-toasts { top: 6px; right: 8px; }
+  .trach-root[data-step="verify"][data-emr="1"] .trach-toasts { right: auto; top: auto; bottom: 8px; }
+}
+@media (max-height: 480px) {
+  .trach-root .trach-wrienard { top: 24%; left: 1.4%; }
+  .trach-root .trach-wrow { padding: 2px 5px; font-size: 8.6px; border-radius: 8px; margin-top: 2px; line-height: 1.15; }
+  .trach-root .trach-wrow small { font-size: 7px; }
+}
+.trach-root .trach-cd-in { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; min-width: 0; }
+.trach-root .trach-cd-ring { flex: none; display: inline-block; position: relative; width: 84px; height: 7px; border-radius: 6px; background: #cfe3f5; overflow: hidden; }
+.trach-root .trach-cd-ring i { display: block; height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, #4f9be0, #2f79bf); transition: width .1s linear; }
+.trach-root .trach-cd-tx { font-weight: 800; color: #174a76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trach-root .trach-cd-tx b { display: inline-block; min-width: 1.1em; text-align: center; font-size: 15px; font-weight: 900; color: #1f5f9e; }
+html[data-theme="dark"] .trach-root .trach-cd-tx { color: #d6eafb; }
+html[data-theme="dark"] .trach-root .trach-cd-tx b { color: #9fd0f5; }
+html[data-theme="dark"] .trach-root .trach-cd-ring { background: #24405a; }
+.trach-root .trach-steps2 span.now { border-color: var(--trach-blue); background: var(--trach-blue-soft); box-shadow: 0 0 0 3px rgba(47, 121, 191, .18); font-weight: 800; color: var(--trach-blue-dk); animation: trachPulse 1.5s ease-in-out infinite; }
+html[data-theme="dark"] .trach-root .trach-steps2 span.now { color: #cfe5f8; }
+@media (max-height: 480px) {
+  .trach-root .trach-cd-ring { width: 52px; height: 5px; }
+  .trach-root .trach-cd-tx b { font-size: 12px; }
+}
+.trach-root .trach-drugcard { left: 1.6%; top: 2%; width: 30%; min-width: 186px; z-index: 6; }
+.trach-root .trach-drugcard .lb { font-size: 10px; font-weight: 800; color: var(--trach-blue-dk); }
+.trach-root .trach-drugcard .nm { font-size: 12.5px; font-weight: 800; margin-top: 1px; }
+.trach-root .trach-drugcard .nm small { font-weight: 600; color: var(--trach-ink2); font-size: 10px; margin-left: 4px; }
+.trach-root .trach-drugcard .rx { margin-top: 4px; padding-top: 4px; border-top: 1.5px dashed #cfe1ef; font-size: 11px; font-weight: 700; line-height: 1.35; }
+.trach-root .trach-drugcard .rx b { color: var(--trach-blue-dk); }
+.trach-root .trach-knob { position: absolute; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(47, 121, 191, .20); box-shadow: 0 0 0 4px rgba(255, 255, 255, .85), 0 0 0 8px rgba(47, 121, 191, .18); z-index: 12; cursor: grab; touch-action: none; display: grid; place-items: center; padding: 0; animation: trachPulse 1.4s ease-in-out infinite; }
+.trach-root .trach-knob::before { content: ''; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); border: 2px solid var(--trach-blue-dk); }
+.trach-root .trach-knob .lbl { position: absolute; left: 100%; top: 50%; transform: translate(8px, -50%); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.trach-root .trach-knob.k-left .lbl { left: auto; right: 100%; transform: translate(-8px, -50%); }
+.trach-root .trach-knob.dragging { cursor: grabbing; background: rgba(18, 144, 108, .25); border-color: #12906c; }
+.trach-root .trach-knob.off { display: none; }
+.trach-root .trach-wenard { left: 1.2%; top: 2%; min-width: 186px; }
+@media (max-height: 480px) {
+  .trach-root .trach-knob { width: 40px; height: 40px; }
+  .trach-root .trach-knob::before { width: 16px; height: 16px; }
+  .trach-root .trach-knob .lbl { font-size: 8px; padding: 2px 5px; }
+}
+.trach-root .trach-inset text.lb { font-size: 7.2px; font-weight: 800; fill: #17364d; paint-order: stroke; stroke: #ffffff; stroke-width: 2.4px; stroke-linejoin: round; }
+.trach-root .trach-inset text.cur { font-size: 8.4px; font-weight: 900; fill: #1f5f9e; paint-order: stroke; stroke: #ffffff; stroke-width: 2.6px; stroke-linejoin: round; }
+.trach-root .trach-hot.umbhot { border-color: rgba(207, 61, 67, .85); background: rgba(207, 61, 67, .07); border-width: 3px; }
+.trach-root .trach-hot.prevhot { border-color: rgba(201, 129, 31, .9); background: rgba(201, 129, 31, .10); }
+.trach-root .trach-wenard { left: 1.2%; top: 2%; min-width: 200px; }
+.trach-root .trach-toasts { top: 46px; }
+@media (max-height: 480px) {
+  .trach-root .trach-toasts { top: 30px; }
+}
+.trach-root .trach-stepcard .v span { display: inline; font-size: inherit; font-weight: inherit; color: inherit; margin-top: 0; }
+.trach-root .trach-card .v { white-space: nowrap; }
+.trach-root .trach-stepcard .v small { white-space: nowrap; margin-left: 4px; }
+.trach-root .trach-hot.nailhot { z-index: 13; }
+@media (max-height: 480px) {
+  .trach-root .trach-toasts { width: min(54%, 560px); }
+}
+.trach-root .trach-inset .bev { float: right; font-size: 8px; font-weight: 800; color: #1f5f9e; background: #e3f0fb; border-radius: 6px; padding: 0 5px; line-height: 14px; margin-left: 4px; }
+html[data-theme="dark"] .trach-root .trach-inset .bev { color: #cfe5f8; background: #1b3a54; }
+.trach-root .trach-rights { left: 1.4%; top: 2.4%; width: 35%; min-width: 220px; z-index: 7; }
+.trach-root .trach-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 10px; padding: 4px 8px; margin-top: 3px; font-size: 10.5px; font-weight: 700; text-align: left; color: var(--trach-ink); }
+.trach-root .trach-rrow small { color: var(--trach-ink2); font-weight: 600; font-size: 9.5px; }
+.trach-root .trach-rrow.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-rrow.on::after { content: '✓'; color: var(--trach-ok); font-weight: 800; }
+.trach-root .trach-rrow:not(.on)::after { content: '확인'; font-size: 9px; font-weight: 800; color: var(--trach-blue-dk); background: var(--trach-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.trach-root .trach-tray-item .tic img, .trach-root .trach-ghost img { width: 100%; height: 100%; display: block; object-fit: contain; -webkit-user-drag: none; }
+@media (max-height: 480px) {
+  .trach-root .trach-rights { width: 37%; min-width: 170px; padding: 5px 7px; }
+  .trach-root .trach-rrow { font-size: 8.4px; padding: 2px 5px; margin-top: 2px; border-radius: 8px; }
+  .trach-root .trach-rrow small { font-size: 7.4px; }
+}
+@media (max-height: 480px) {
+  .trach-root .trach-drugcard { width: 31%; min-width: 148px; padding: 5px 7px; }
+  .trach-root .trach-drugcard .lb { font-size: 8px; }
+  .trach-root .trach-drugcard .nm { font-size: 10px; }
+  .trach-root .trach-drugcard .nm small { font-size: 7.6px; }
+  .trach-root .trach-drugcard .rx { font-size: 8px; line-height: 1.25; margin-top: 3px; padding-top: 3px; }
+  .trach-root[data-step="med"] .trach-drugcard { display: none; }
+}
+.trach-root .trach-slot .ic img { width: 34px; height: 34px; object-fit: contain; display: block; -webkit-user-drag: none; }
+@media (max-height: 480px) {
+  .trach-root .trach-slot .ic img { width: 24px; height: 24px; }
+}
+
+@keyframes trachNudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 121, 191, 0); transform: scale(1); } 40% { box-shadow: 0 0 0 5px rgba(47, 121, 191, .36); transform: scale(1.05); } }
+@keyframes trachPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes trachPop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes trachToastIn { 0% { transform: translateY(-10px) scale(.94); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes trachToastOut { 0% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes trachPing { 0% { opacity: .8; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.35); } }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.13.0 — 08번 간헐적 위관영양 '2D 벡터 황금 엔진'(NS_NGSIM) 전용 추가 파츠 (모두 .trach-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 2/11 좌상단 검진 패널: 처방 카드 + 5 Rights + 입원팔찌↔EMR 대조 (스크롤 가능) */
+.trach-root .trach-verifypanel { width: min(31%, 262px); min-width: 168px; gap: 5px; }
+.trach-root .trach-verifypanel .trach-rights { padding: 6px 8px; }
+.trach-root .trach-verifypanel .trach-wrienard { padding: 6px 8px; }
+.trach-root .trach-verifypanel .trach-wrow, .trach-root .trach-verifypanel .trach-rrow { padding: 3px 6px; font-size: 9.6px; margin-top: 2px; border-radius: 8px; line-height: 1.2; }
+.trach-root .trach-verifypanel .trach-wrow small, .trach-root .trach-verifypanel .trach-rrow small { font-size: 8.4px; }
+.trach-root .trach-verifypanel .trach-drugcard { padding: 6px 8px; }
+.trach-root .trach-verifypanel .trach-drugcard .nm { font-size: 10.5px; }
+.trach-root .trach-verifypanel .trach-drugcard .rx { font-size: 9px; }
+.trach-root .trach-rights .t, .trach-root .trach-wrienard .hd { font-size: 10px; }
+.trach-root .trach-rights { width: 100%; }
+/* 처방·재확인 카드 */
+.trach-root .trach-recheckcard { left: 1.4%; top: 2%; width: 32%; min-width: 220px; z-index: 8; }
+.trach-root .trach-recheckcard .trach-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 10px; padding: 4px 8px; margin-top: 4px; font-size: 10px; font-weight: 700; text-align: left; color: var(--trach-ink); line-height: 1.25; }
+.trach-root .trach-recheckcard .trach-rrow small { color: var(--trach-ink2); font-weight: 600; font-size: 9px; }
+.trach-root .trach-recheckcard .trach-rrow.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-recheckcard .trach-rrow.on::after { content: '✓'; color: var(--trach-ok); font-weight: 800; }
+.trach-root .trach-recheckcard .trach-rrow:not(.on)::after { content: '대조'; font-size: 8.5px; font-weight: 800; color: var(--trach-blue-dk); background: var(--trach-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.trach-root .trach-recheckbtn { margin-top: 6px; width: 100%; justify-content: center; }
+.trach-root .trach-prepchip { z-index: 9; }
+/* 우측 상단 단계 카드(체위·설명·관찰) */
+.trach-root .trach-sidecard { right: 1.8%; left: auto; top: 2%; width: 28%; min-width: 208px; z-index: 8; }
+.trach-root .trach-sidecard .v { font-size: 22px; }
+.trach-root .trach-sidecard .trach-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 9px; padding: 4px 8px; margin-top: 3px; font-size: 9.8px; font-weight: 700; text-align: left; color: var(--trach-ink); line-height: 1.25; }
+.trach-root .trach-sidecard .trach-rrow small { color: var(--trach-ink2); font-weight: 700; font-size: 9.6px; }
+.trach-root .trach-sidecard .trach-rrow.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-sidecard .trach-rrow.on small { color: var(--trach-ok); }
+.trach-root .trach-sidecard .trach-rrow.on::after { content: '✓'; color: var(--trach-ok); font-weight: 800; flex: none; }
+.trach-root .trach-sidecard .trach-rrow:not(.on)::after { content: '확인'; font-size: 8.5px; font-weight: 800; color: var(--trach-blue-dk); background: var(--trach-blue-soft); border-radius: 6px; padding: 1px 5px; flex: none; }
+.trach-root .trach-sidecard .note { font-size: 9px; }
+/* 3/11 PTP 육안 점검 타겟 (넓은 점선 박스) */
+.trach-root .trach-tgt.trach-tgt-blister { width: 30%; min-width: 168px; aspect-ratio: auto; height: 31%; border-radius: 16px; }
+.trach-root .trach-tgt.trach-tgt-blister .trach-tgt-ring { border-radius: 16px; }
+.trach-root .trach-tgt.trach-tgt-blister .trach-tgt-ring::after { border-radius: 18px; }
+.trach-root .trach-tgt.trach-tgt-blister .trach-tgt-lb { left: 50%; top: 100%; transform: translate(-50%, 8px); align-items: center; }
+.trach-root .trach-tgt.trach-tgt-blister .trach-tgt-lb::after { display: none; }
+/* 3/11 정제 손 터치 금지 타겟 */
+.trach-root .trach-tablettgt { position: absolute; transform: translate(-50%, -50%); width: 8.6%; min-width: 52px; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed #cf3d43; background: rgba(207, 61, 67, .08); z-index: 10; display: grid; place-items: center; padding: 0; cursor: not-allowed; animation: trachPulse 1.4s ease-in-out infinite; }
+.trach-root .trach-tablettgt span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #17364d; color: #fff; border-radius: 7px; padding: 2px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+/* 3/11 약컵 드래그 손잡이 */
+.trach-root .trach-cupdrag { position: absolute; transform: translate(-50%, -50%); width: 12.5%; min-width: 78px; aspect-ratio: 1; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.trach-root .trach-cupdrag .ring { position: absolute; inset: 0; border-radius: 50%; border: 3px dashed #1f5f9e; background: rgba(47, 121, 191, .12); box-shadow: 0 0 0 4px rgba(255, 255, 255, .85), 0 0 0 8px rgba(47, 121, 191, .16); animation: trachPulse 1.25s ease-in-out infinite; pointer-events: none; }
+.trach-root .trach-cupdrag .lbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); background: #17364d; color: #fff; border-radius: 9px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+/* 4/11 시럽 병 타겟(흔들기·라벨 위로) */
+.trach-root .trach-bottletgt { position: absolute; transform: translate(-50%, -50%); width: 12.5%; min-width: 78px; aspect-ratio: 1 / 1.7; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.trach-root .trach-bottletgt .ring { position: absolute; inset: 0; border-radius: 42% / 26%; border: 3px dashed #1f5f9e; background: rgba(47, 121, 191, .10); box-shadow: 0 0 0 4px rgba(255, 255, 255, .8), 0 0 0 8px rgba(47, 121, 191, .14); animation: trachPulse 1.25s ease-in-out infinite; pointer-events: none; }
+.trach-root .trach-bottletgt .lbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); background: #17364d; color: #fff; border-radius: 9px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(10, 40, 60, .25); }
+.trach-root .trach-syrcard { min-width: 212px; }
+.trach-root .trach-pourcard { left: 1.4%; top: 2%; width: 30%; min-width: 212px; z-index: 8; }
+.trach-root .trach-pourcard .v { font-size: 21px; }
+.trach-root .trach-pourcard .bar .good { background: rgba(18, 144, 108, .32); }
+.trach-root .trach-mlchip { z-index: 9; }
+/* 6/11·9/11 침상 등받이 각도 트랙 */
+.trach-root .trach-bedtrack { position: absolute; right: 1.4%; top: 34.7%; height: 48.8%; width: 44px; z-index: 10; touch-action: none; }
+.trach-root .trach-bedtrack .trk { position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; transform: translateX(-50%); border-radius: 8px; background: #d9e6f2; border: 1.5px solid #b9d0e4; overflow: hidden; }
+.trach-root .trach-bedtrack .zone { position: absolute; left: 0; right: 0; background: rgba(18, 144, 108, .45); }
+.trach-root .trach-bedknob { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); cursor: grab; touch-action: none; padding: 0; z-index: 2; }
+.trach-root .trach-bedknob .lbl { position: absolute; left: 50%; bottom: 100%; top: auto; right: auto; transform: translate(-50%, -6px); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.trach-root .trach-bedknob .lbl b { color: #9fd0f5; }
+.trach-root .trach-bedtrack .tick { position: absolute; right: 100%; left: auto; margin-right: 5px; font-size: 9px; font-weight: 800; color: #5b7a90; white-space: nowrap; pointer-events: none; }
+.trach-root .trach-bedtrack .t90 { top: -6px; }
+.trach-root .trach-bedtrack .t45 { top: 50%; transform: translateY(-50%); }
+.trach-root .trach-bedtrack .t0 { bottom: -6px; }
+.trach-root .trach-bedchip { z-index: 8; }
+/* 8/11·9/11 대상자 입 타겟 · 컵 드래그 */
+.trach-root .trach-mouthtgt { position: absolute; transform: translate(-50%, -50%); width: 10.5%; min-width: 58px; aspect-ratio: 1; border-radius: 50%; border: 3px dashed #12906c; background: rgba(18, 144, 108, .16); z-index: 12; display: grid; place-items: center; padding: 0; cursor: pointer; animation: trachPulse 1.4s ease-in-out infinite; }
+.trach-root .trach-mouthtgt span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #0b6b52; color: #fff; border-radius: 7px; padding: 2px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.trach-root .trach-mouthtgt.trach-noptr { pointer-events: none !important; border-color: #2f79bf; background: rgba(47, 121, 191, .12); animation: none; }
+.trach-root .trach-mouthtgt.trach-noptr span { background: #17364d; }
+.trach-root .trach-incup { position: absolute; transform: translate(-50%, -50%); background: none; border: 2px dashed rgba(47, 121, 191, 0); border-radius: 16px; padding: 0; cursor: grab; touch-action: none; z-index: 12; display: block; }
+.trach-root .trach-incup:hover { border-color: rgba(47, 121, 191, .55); background: rgba(47, 121, 191, .06); }
+.trach-root .trach-incup span { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); background: #1f5f9e; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; opacity: .95; }
+.trach-root .trach-steps2.bottom-left { bottom: 2.5%; top: auto; left: 1.6%; }
+.trach-root .trach-steps2.top-right2 { top: 2%; right: 1.8%; left: auto; align-items: flex-end; }
+/* 9/11 구강 확인 인셋 */
+.trach-root .trach-mouthinset { left: 1.6%; right: auto; top: auto; bottom: 2.5%; width: 27%; min-width: 176px; z-index: 9; }
+.trach-root .trach-mouthinset img { display: block; width: 100%; height: auto; border-radius: 8px; margin-top: 2px; }
+.trach-root .trach-mouthinset .note { font-size: 9px; }
+/* 10/11 불편감 3초 관찰 버튼 */
+.trach-root .trach-obsbtn { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: 6px; border: 0; border-radius: 10px; padding: 7px 9px; background: var(--trach-blue); color: #fff; font-size: 11px; font-weight: 800; align-items: center; touch-action: none; }
+.trach-root .trach-obsbtn.on { background: var(--trach-ok); cursor: default; }
+.trach-root .trach-obsbtn .hbar { display: block; width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .35); overflow: hidden; }
+.trach-root .trach-obsbtn .hbar i { display: block; height: 100%; width: 0%; background: #fff; border-radius: 4px; }
+.trach-root .trach-obscard .note { margin-top: 5px; }
+/* 기록지 주호소(c.c) */
+.trach-root .trach-rec-cc { display: flex; align-items: center; gap: 6px; background: rgba(47, 121, 191, .07); border-radius: 8px; padding: 4px 8px; font-size: 10.5px; line-height: 1.3; }
+.trach-root .trach-rec-cc span { font-weight: 700; color: #6a8086; white-space: nowrap; flex: none; }
+.trach-root .trach-rec-cc b { font-weight: 800; }
+/* 카트 슬롯 webp 아이콘(투약컵·물컵·시럽병·티슈 등) */
+.trach-root .trach-slot .ic img, .trach-root .trach-tray-item .tic img, .trach-root .trach-ghost img { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; }
+.trach-root .trach-slot .ic img { width: 34px; height: 34px; }
+@media (max-height: 480px) {
+  .trach-root .trach-verifypanel { width: min(33%, 262px); min-width: 150px; gap: 4px; }
+  .trach-root .trach-verifypanel .trach-wrow, .trach-root .trach-verifypanel .trach-rrow { font-size: 8.2px; padding: 2px 5px; margin-top: 1px; }
+  .trach-root .trach-verifypanel .trach-wrow small, .trach-root .trach-verifypanel .trach-rrow small { font-size: 7.2px; }
+  .trach-root .trach-verifypanel .trach-drugcard .nm { font-size: 9px; }
+  .trach-root .trach-verifypanel .trach-drugcard .rx { font-size: 7.8px; }
+  .trach-root .trach-sidecard { width: 31%; min-width: 168px; padding: 5px 7px; }
+  .trach-root .trach-sidecard .v { font-size: 16px; }
+  .trach-root .trach-sidecard .trach-rrow { font-size: 8.2px; padding: 2px 5px; margin-top: 2px; border-radius: 8px; }
+  .trach-root .trach-sidecard .trach-rrow small { font-size: 8px; }
+  .trach-root .trach-recheckcard { width: 35%; min-width: 172px; padding: 5px 7px; }
+  .trach-root .trach-recheckcard .trach-rrow { font-size: 8.2px; padding: 2px 5px; margin-top: 2px; }
+  .trach-root .trach-recheckcard .trach-rrow small { font-size: 7.6px; }
+  .trach-root .trach-pourcard { width: 33%; min-width: 172px; padding: 5px 7px; }
+  .trach-root .trach-pourcard .v { font-size: 16px; }
+  .trach-root .trach-syrcard { min-width: 168px; }
+  .trach-root .trach-cupdrag, .trach-root .trach-bottletgt { min-width: 56px; }
+  .trach-root .trach-cupdrag .lbl, .trach-root .trach-bottletgt .lbl { font-size: 8px; padding: 2px 5px; }
+  .trach-root .trach-tablettgt { min-width: 38px; }
+  .trach-root .trach-tablettgt span { font-size: 7.8px; padding: 1px 4px; }
+  .trach-root .trach-tgt.trach-tgt-blister .trach-tgt-lb b { font-size: 8.5px; }
+  .trach-root .trach-bedknob { width: 26px; height: 26px; }
+  .trach-root .trach-bedknob .lbl { font-size: 8px; padding: 2px 5px; }
+  .trach-root .trach-bedtrack { width: 34px; right: auto; left: 1.0%; }
+  .trach-root .trach-bedtrack .tick { font-size: 7px; right: auto; left: 100%; margin-left: 5px; margin-right: 0; }
+  .trach-root[data-step="aftercare"] .trach-bedtrack { left: auto; right: 1.4%; }
+  .trach-root[data-step="aftercare"] .trach-bedtrack .tick { left: auto; right: 100%; margin-right: 5px; margin-left: 0; }
+  .trach-root .trach-bedknob .lbl { font-size: 8px; padding: 2px 5px; bottom: auto; top: 100%; transform: translate(-50%, 5px); }
+  .trach-root .trach-mouthtgt { min-width: 40px; }
+  .trach-root .trach-mouthtgt span { font-size: 7.8px; padding: 1px 4px; }
+  .trach-root .trach-incup span { display: none; }
+  .trach-root .trach-obsbtn { font-size: 8.6px; padding: 4px 6px; }
+  .trach-root .trach-rec-cc { font-size: 8.6px; padding: 2px 6px; }
+  .trach-root .trach-mouthinset { width: 30%; min-width: 140px; bottom: 2%; }
+  .trach-root .trach-mouthinset .note { display: none; }
+  .trach-root .trach-slot .ic img { width: 24px; height: 24px; }
+  .trach-root .trach-steps2 span { font-size: 8.5px; padding: 2px 6px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.10.1 — 다크 대비·트레이 아이콘 규격·처방 유형/물품·침상 씬 연동 폴리시 (모두 .trach-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 1) 다크 모드 가독성 — 보조 텍스트(--trach-blue-dk)와 완료 텍스트(--trach-ok)를 밝게 (대비 ≥4.5:1) */
+html[data-theme="dark"] .trach-root { --trach-blue-dk: #8ec8f5; --trach-ok: #5fe3b8; }
+html[data-theme="dark"] .trach-root .trach-cta.done { background: #0e7d60; color: #fff; }
+html[data-theme="dark"] .trach-root .trach-obsbtn.on { background: #0e7d60; }
+html[data-theme="dark"] .trach-root .trach-sidecard .trach-rrow.on { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .trach-root .trach-sidecard .trach-rrow.on small { color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-sidecard .trach-rrow.on::after { color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-rrow:not(.on)::after,
+html[data-theme="dark"] .trach-root .trach-sidecard .trach-rrow:not(.on)::after,
+html[data-theme="dark"] .trach-root .trach-recheckcard .trach-rrow:not(.on)::after,
+html[data-theme="dark"] .trach-root .trach-wrow:not(.on)::after { color: #d5e9fa; background: #24486a; }
+
+/* 2) 트레이·카트 슬롯 아이콘 박스 규격 고정 — 어떤 에셋도 글자를 침범하지 못한다 */
+.trach-root .trach-tray-item { overflow: hidden; }
+.trach-root .trach-tray-item .tic { position: relative; display: block; width: 44px; height: 44px; flex: none; overflow: hidden; }
+.trach-root .trach-tray-item .tic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.trach-root .trach-tray-item .tic img,
+.trach-root .trach-slot .ic img,
+.trach-root .trach-ghost img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; }
+.trach-root .trach-slot { overflow: hidden; }
+.trach-root .trach-slot .ic { position: relative; display: block; width: 34px; height: 34px; flex: none; overflow: hidden; }
+.trach-root .trach-slot .ic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.trach-root .trach-ghost { overflow: hidden; }
+
+/* 3) 카트 위 슬롯 타일 — 라이트/다크 모두 흰 타일 + 진한 네이비 글자 고정 (대비 ≥7:1) */
+.trach-root .trach-slot, html[data-theme="dark"] .trach-root .trach-slot { background: #f7fbff; border-color: #b7d3e8; }
+.trach-root .trach-slot b, html[data-theme="dark"] .trach-root .trach-slot b { color: #0e2638; }
+
+/* 4) 상단 처방 배지(모든 단계 표시 · 연습 모드에서는 눌러서 처방 유형 순환) */
+.trach-root .trach-rxchip { flex: none; display: inline-flex; align-items: center; gap: 5px; max-width: 46%; padding: 2px 9px 2px 3px; border-radius: 999px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); font-size: 10.5px; font-weight: 800; color: var(--trach-ink); white-space: nowrap; overflow: hidden; cursor: pointer; }
+.trach-root .trach-rxchip[data-mode] { cursor: pointer; }
+.trach-root .trach-rxchip > i.tp { flex: none; font-style: normal; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--trach-blue-soft); color: var(--trach-blue-dk); }
+.trach-root .trach-rxchip .tx { overflow: hidden; text-overflow: ellipsis; color: var(--trach-ink2); font-weight: 800; min-width: 0; }
+.trach-root .trach-rxchip > i.tp.tp-both { background: #e7e2ff; color: #4b3bb3; }
+.trach-root .trach-rxchip > i.tp.tp-tab { background: #dbf0ff; color: #12558f; }
+.trach-root .trach-rxchip > i.tp.tp-syr { background: #ffe9cc; color: #8a4b05; }
+html[data-theme="dark"] .trach-root .trach-rxchip > i.tp.tp-both { background: #342a66; color: #ded8ff; }
+html[data-theme="dark"] .trach-root .trach-rxchip > i.tp.tp-tab { background: #173c5c; color: #c4e5ff; }
+html[data-theme="dark"] .trach-root .trach-rxchip > i.tp.tp-syr { background: #4a3215; color: #ffd79e; }
+
+/* 5) 1/11 처방 확인 카드(약명·제형·용량·용법) + 연습 처방 유형 선택 */
+.trach-root .trach-rxcard { left: 1.4%; top: 1.6%; width: min(22%, 214px); min-width: 152px; padding: 6px 8px; z-index: 8; }
+.trach-root .trach-rxcard .t { font-size: 9.5px; }
+.trach-root .trach-rxcard .rxline { font-size: 11px; font-weight: 800; line-height: 1.2; margin-top: 2px; color: var(--trach-ink); }
+.trach-root .trach-rxcard .rxsub { font-size: 8.4px; font-weight: 600; color: var(--trach-ink2); line-height: 1.25; margin-top: 1px; }
+.trach-root .trach-rxcard .rxneed { color: #0d6b53; font-weight: 800; }
+html[data-theme="dark"] .trach-root .trach-rxcard .rxneed { color: #8ff0d0; }
+.trach-root .trach-rxtp.tp-both { color: #4b3bb3; }
+.trach-root .trach-rxtp.tp-tab { color: #12558f; }
+.trach-root .trach-rxtp.tp-syr { color: #8a4b05; }
+html[data-theme="dark"] .trach-root .trach-rxtp.tp-both { color: #d5cdff; }
+html[data-theme="dark"] .trach-root .trach-rxtp.tp-tab { color: #b8ddff; }
+html[data-theme="dark"] .trach-root .trach-rxtp.tp-syr { color: #ffd79e; }
+.trach-root .trach-rxmodes { display: flex; align-items: center; gap: 3px; margin-top: 4px; }
+.trach-root .trach-rxmodes span { font-size: 8px; font-weight: 800; color: var(--trach-ink2); margin-right: 2px; white-space: nowrap; }
+.trach-root .trach-rxmodes button { flex: 1 1 0; border: 1.2px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); font-size: 8.6px; font-weight: 800; padding: 3px 0; border-radius: 7px; cursor: pointer; }
+.trach-root .trach-rxmodes button.on { background: var(--trach-blue); color: #fff; border-color: var(--trach-blue); }
+html[data-theme="dark"] .trach-root .trach-rxmodes button.on { background: #3b8fe0; color: #fff; }
+.trach-root[data-step="prep"] .trach-countchip { left: auto; right: 1.6%; top: 2.2%; }
+
+/* 6) 토스트가 환자 얼굴을 가리지 않도록 배치 + 최대 2줄 제한 */
+.trach-root .trach-toast { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.trach-root[data-step="position"] .trach-toasts,
+.trach-root[data-step="approach"] .trach-toasts,
+.trach-root[data-step="observe"] .trach-toasts { top: 8px; }
+.trach-root[data-step="manage"] .trach-toasts { left: auto; right: 8px; top: 8px; transform: none; align-items: flex-end; width: auto; max-width: 42%; }
+.trach-root[data-step="aftercare"] .trach-toasts { left: 8px; top: 8px; transform: none; align-items: flex-start; width: auto; max-width: 36%; }
+
+/* 7) 침상 씬 교체 페이드 */
+@keyframes trachBedIn { 0% { opacity: .35; } 100% { opacity: 1; } }
+
+@media (max-height: 480px) {
+  .trach-root .trach-tray-item .tic { width: 30px; height: 30px; }
+  .trach-root .trach-slot .ic { width: 24px; height: 24px; }
+  .trach-root .trach-rxcard { display: none; }
+  .trach-root .trach-rxchip { max-width: 30%; padding: 1px 6px 1px 2px; font-size: 8.6px; gap: 3px; }
+  .trach-root .trach-rxchip .tx { display: none; }
+  .trach-root .trach-rxchip > i.tp { font-size: 8.6px; padding: 1px 6px; }
+  .trach-root[data-step="prep"] .trach-countchip { right: 1.2%; top: 1.6%; font-size: 8.5px; padding: 2px 6px; }
+  .trach-root[data-step="manage"] .trach-toasts { top: 4px; right: 4px; max-width: 40%; }
+  .trach-root[data-step="aftercare"] .trach-toasts { top: 4px; left: 4px; max-width: 36%; }
+  .trach-root[data-step="position"] .trach-toasts,
+  .trach-root[data-step="approach"] .trach-toasts,
+  .trach-root[data-step="observe"] .trach-toasts { top: 4px; }
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.13.0 — 08번 간헐적 위관영양 '2D 벡터 황금 엔진'(NS_NGSIM) 전용 추가 파츠
+   ─ 모두 .trach-root / html[data-trachsim] 하위 격리 · keyframe vs*만 사용
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 처방 배지 · 카드 공통 */
+.trach-root .trach-rxchip > i.tp.tp-vs { background: #e7e2ff; color: #4b3bb3; }
+html[data-theme="dark"] .trach-root .trach-rxchip > i.tp.tp-vs { background: #342a66; color: #ded8ff; }
+.trach-root .trach-rxtp { color: #4b3bb3; }
+html[data-theme="dark"] .trach-root .trach-rxtp { color: #d5cdff; }
+.trach-root .trach-cardbtn { display: flex; width: 100%; justify-content: center; margin-top: 5px; padding: 6px 9px; font-size: 10.5px; border-radius: 9px; }
+.trach-root .trach-dangerbtn { background: #fff1f3; color: #b22c46; border: 1.5px solid rgba(216, 67, 95, .5); box-shadow: none; }
+html[data-theme="dark"] .trach-root .trach-dangerbtn { background: #4a1f2b; color: #ffc2cf; }
+.trach-root .trach-stepcard { width: 31%; min-width: 212px; left: 1.2%; top: 1.6%; z-index: 8; }
+.trach-root .trach-stepcard > span { display: block; font-size: 10px; font-weight: 700; color: var(--trach-ink2); margin-top: 2px; line-height: 1.25; }
+.trach-root .trach-stepcard > span::before { content: '○ '; color: var(--trach-blue-dk); font-weight: 800; }
+.trach-root .trach-stepcard > span.ok { color: var(--trach-ok); }
+.trach-root .trach-stepcard > span.ok::before { content: '✓ '; color: var(--trach-ok); }
+.trach-root .trach-stepcard > span em { font-style: normal; font-weight: 800; color: var(--trach-blue-dk); }
+html[data-theme="dark"] .trach-root .trach-stepcard > span em { color: #cfe5f8; }
+.trach-root .trach-stepcard .v { font-size: 21px; margin-top: 1px; }
+.trach-root .trach-stepcard .note { font-size: 9.2px; }
+
+/* 3/11 체온계 드래그 */
+.trach-root .trach-thermo-drag { position: absolute; transform: translate(-50%, -50%); width: 15.2%; min-width: 62px; aspect-ratio: 150 / 136; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: pointer; touch-action: none; }
+.trach-root .trach-thermo-drag img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.trach-root .trach-thermo-drag .trach-draglbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.trach-root .trach-thermo-drag.grab { cursor: grab; }
+.trach-root .trach-thermo-drag.armhit { outline: 3px dashed var(--trach-ok); outline-offset: 4px; border-radius: 14px; animation: trachPulse 1.2s ease-in-out infinite; }
+
+/* 공통 타겟(겨드랑이·요골동맥·상완동맥) — 원형 펄스 */
+.trach-root .trach-tgt { min-width: 0; min-height: 0; aspect-ratio: auto; }
+.trach-root .trach-tgt.trach-axilla-tgt, .trach-root .trach-tgt.trach-radial-tgt, .trach-root .trach-tgt.trach-brachial-tgt { width: auto; }
+.trach-root .trach-tgt.trach-stethtgt .trach-tgt-ring { border-color: #12906c; background: rgba(18, 144, 108, .18); }
+.trach-root .trach-tgt .trach-tgt-lb { max-width: 190px; white-space: normal; }
+
+/* 4/11 맥박 · 5/11 호흡 */
+.trach-root .trach-pulsebeat { position: absolute; transform: translate(-50%, -50%); width: 7%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #d8435f; background: rgba(216, 67, 95, .18); opacity: .22; pointer-events: none !important; z-index: 6; }
+.trach-root .trach-pulsebeat.on { opacity: 1; animation: trachPulse .55s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(216, 67, 95, .18); }
+.trach-root .trach-card > .trach-observing { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; color: var(--trach-blue-dk); margin-top: 5px; }
+.trach-root .trach-observing i { width: 9px; height: 9px; border-radius: 50%; background: #3d8fd6; animation: trachPulse .7s ease-in-out infinite; }
+.trach-root .trach-keypad { margin-top: 5px; }
+.trach-root .trach-kpdisp { display: flex; align-items: baseline; justify-content: center; gap: 4px; background: var(--trach-panel); border: 1.5px solid var(--trach-line); border-radius: 9px; padding: 3px 6px; }
+.trach-root .trach-kpdisp b { font-size: 20px; font-weight: 900; letter-spacing: .04em; color: var(--trach-ink); font-variant-numeric: tabular-nums; }
+.trach-root .trach-kpdisp small { font-size: 9px; font-weight: 700; color: var(--trach-ink2); }
+.trach-root .trach-kpkeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 3px; }
+.trach-root .trach-kpkey { border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 8px; padding: 5px 0; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.trach-root .trach-kpkey:active { transform: scale(.95); }
+.trach-root .trach-kpkey.clr { background: var(--trach-warn-soft); color: var(--trach-warn); }
+.trach-root .trach-kpkey.ok { background: var(--trach-blue); color: #fff; border-color: var(--trach-blue); }
+html[data-theme="dark"] .trach-root .trach-kpkey.ok { background: #3b8fe0; }
+
+/* 6/11 커프 드래그 · 대상 밴드 · 여유 슬라이더 */
+.trach-root .trach-cuff-drag { position: absolute; transform: translate(-50%, -50%) rotate(12deg); width: 19.2%; min-width: 76px; aspect-ratio: 190 / 128; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: default; touch-action: none; }
+.trach-root .trach-cuff-drag.grab { cursor: grab; }
+.trach-root .trach-cuff-drag img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.trach-root .trach-cuff-drag .trach-draglbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px) rotate(-12deg); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.trach-root .trach-cuffz { position: absolute; transform: translate(-50%, -50%) rotate(12deg); width: 19.2%; height: 21.2%; border: 3px dashed #1f5f9e; border-radius: 16px; background: rgba(47, 121, 191, .14); box-shadow: 0 0 0 4px rgba(255, 255, 255, .6); z-index: 7; pointer-events: none !important; display: grid; place-items: start center; animation: trachPulse 1.2s ease-in-out infinite; }
+.trach-root .trach-cuffz span { margin-top: 4px; background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; }
+.trach-root .trach-fittrack { position: absolute; right: 1.2%; top: 31.4%; height: 46.3%; width: 46px; z-index: 10; touch-action: none; }
+.trach-root .trach-fittrack .trk { position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; transform: translateX(-50%); border-radius: 8px; background: #d9e6f2; border: 1.5px solid #b9d0e4; overflow: hidden; }
+html[data-theme="dark"] .trach-root .trach-fittrack .trk { background: #24405a; border-color: #2b4f6e; }
+.trach-root .trach-fittrack .zone { position: absolute; left: 0; right: 0; background: rgba(18, 144, 108, .5); }
+.trach-root .trach-fitknob { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); cursor: grab; touch-action: none; padding: 0; z-index: 2; }
+.trach-root .trach-fitknob.good { border-color: #12906c; }
+.trach-root .trach-fitknob .lbl { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -6px); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.trach-root .trach-fitknob .lbl b { color: #9fd0f5; }
+.trach-root .trach-fittrack .tick { position: absolute; right: 100%; left: auto; margin-right: 5px; font-size: 9px; font-weight: 800; color: var(--trach-ink2); white-space: nowrap; pointer-events: none; }
+.trach-root .trach-fittrack .tT { top: -6px; }
+.trach-root .trach-fittrack .tM { top: 50%; transform: translateY(-50%); color: var(--trach-ok); }
+.trach-root .trach-fittrack .tL { bottom: -6px; }
+.trach-root .trach-fitval { font-size: 10px; font-weight: 800; color: var(--trach-blue-dk); margin-top: 4px; }
+.trach-root .trach-fitval small { font-weight: 700; color: var(--trach-ink2); }
+.trach-root .trach-fitval b { font-size: 13px; }
+
+/* 커프·청진기 팔 위 정적 표시 */
+.trach-root .trach-onarm-cuff { position: absolute; transform: translate(-50%, -50%) rotate(12deg); width: 19.2%; aspect-ratio: 190 / 128; pointer-events: none !important; z-index: 5; }
+.trach-root .trach-onarm-cuff img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.trach-root .trach-onarm-steth { position: absolute; transform: translate(-50%, -50%); width: 11.3%; aspect-ratio: 112 / 162; pointer-events: none !important; z-index: 6; }
+.trach-root .trach-onarm-steth img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 3px 8px rgba(10, 40, 60, .22)); }
+
+/* 7/11 청진기 드래그 · 부위 타겟 */
+.trach-root .trach-steth-drag { position: absolute; transform: translate(-50%, -50%); width: 11.3%; min-width: 54px; aspect-ratio: 112 / 162; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: default; touch-action: none; }
+.trach-root .trach-steth-drag.grab { cursor: grab; }
+.trach-root .trach-steth-drag img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.trach-root .trach-steth-drag .trach-draglbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 9px rgba(10, 40, 60, .25); }
+.trach-root .trach-part { position: absolute; transform: translate(-50%, -50%); width: 8.5%; min-width: 40px; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(47, 121, 191, .16); z-index: 14; padding: 0; cursor: pointer; display: grid; place-items: center; animation: trachPulse 1.3s ease-in-out infinite; }
+.trach-root .trach-part span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 3px); background: #17364d; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.trach-root .trach-part.armhit { border-color: #12906c; background: rgba(18, 144, 108, .22); box-shadow: 0 0 0 4px rgba(18, 144, 108, .2); animation: none; }
+.trach-root .trach-armedhint { z-index: 13; }
+
+/* 8/11 혈압 카드 · 게이지 */
+.trach-root .trach-bpcard { left: 1.2%; top: 1.6%; width: 31%; min-width: 218px; z-index: 8; padding: 7px 9px; }
+.trach-root .trach-bptop { display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+.trach-root .trach-dialwrap { flex: none; width: 78px; height: 78px; }
+.trach-root .trach-dials { display: block; width: 100%; height: 100%; }
+.trach-root .trach-bpnums { flex: 1 1 auto; min-width: 0; }
+.trach-root .trach-gnum { display: flex; align-items: baseline; gap: 3px; line-height: 1; }
+.trach-root .trach-gnum b { font-size: 24px; font-weight: 900; letter-spacing: -.02em; color: var(--trach-ink); font-variant-numeric: tabular-nums; }
+.trach-root .trach-gnum small { font-size: 9px; font-weight: 700; color: var(--trach-ink2); }
+.trach-root .trach-sysdia { display: flex; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
+.trach-root .trach-sysdia span { font-size: 9px; font-weight: 800; color: var(--trach-ink2); background: var(--trach-panel); border: 1.5px solid var(--trach-line); border-radius: 7px; padding: 1px 5px; white-space: nowrap; }
+.trach-root .trach-sysdia b { color: var(--trach-blue-dk); font-size: 11px; }
+.trach-root .trach-bprow { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.trach-root .trach-bprow .trach-cardbtn { flex: 1 1 40%; margin-top: 0; padding: 5px 4px; font-size: 9.6px; }
+.trach-root .trach-capbtn { background: #1f5f9e; }
+.trach-root .trach-capbtn.done { background: var(--trach-ok); }
+.trach-root .trach-koro { display: none; margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: #ffe9cc; color: #8a4b05; font-size: 10px; font-weight: 800; width: fit-content; }
+.trach-root .trach-koro.on { display: inline-flex; animation: trachPulse .55s ease-in-out infinite; }
+html[data-theme="dark"] .trach-root .trach-koro.on { background: #4a3215; color: #ffd79e; }
+.trach-root .trach-bulb { position: absolute; left: 80.3%; top: 21.5%; transform: translate(-50%, -50%); width: 17%; min-width: 58px; aspect-ratio: 188 / 170; background: none; border: 0; padding: 0; z-index: 12; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.trach-root .trach-bulb img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(10, 40, 60, .22)); }
+.trach-root .trach-bulb span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.6px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.trach-root .trach-bulb.pulse { animation: trachPulse 1.2s ease-in-out infinite; }
+.trach-root .trach-bpchip { z-index: 8; }
+
+/* 9/11 정리 카드 */
+.trach-root .trach-aftercard { left: 1.2%; top: 1.6%; width: 30%; min-width: 212px; z-index: 8; }
+.trach-root .trach-aftercard .trach-rrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 9px; padding: 4px 8px; margin-top: 3px; font-size: 9.8px; font-weight: 700; text-align: left; color: var(--trach-ink); line-height: 1.25; }
+.trach-root .trach-aftercard .trach-rrow small { color: var(--trach-ink); font-weight: 700; font-size: 9.8px; }
+.trach-root .trach-aftercard .trach-rrow.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-aftercard .trach-rrow.on small { color: var(--trach-ok); }
+.trach-root .trach-aftercard .trach-rrow.on::after { content: '✓'; color: var(--trach-ok); font-weight: 800; flex: none; }
+.trach-root .trach-aftercard .trach-rrow:not(.on)::after { content: '실행'; font-size: 8.5px; font-weight: 800; color: var(--trach-blue-dk); background: var(--trach-blue-soft); border-radius: 6px; padding: 1px 5px; flex: none; }
+
+/* 10/11 판단·보고 카드 */
+.trach-root .trach-obscard { left: 1.2%; top: 1.6%; width: 36%; min-width: 234px; z-index: 8; }
+.trach-root .trach-obsval { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 4px; }
+.trach-root .trach-obsval span { background: var(--trach-panel); border: 1.5px solid var(--trach-line); border-radius: 8px; padding: 2px 4px; text-align: center; font-size: 12px; font-weight: 800; color: var(--trach-ink); line-height: 1.2; }
+.trach-root .trach-obsval small { display: block; font-size: 8px; font-weight: 800; color: var(--trach-blue-dk); }
+.trach-root .trach-obsnorm { font-size: 8.6px; font-weight: 700; color: var(--trach-ink2); margin-top: 3px; line-height: 1.25; }
+.trach-root .trach-obschips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.trach-root .trach-obschip { border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 8px; padding: 3px 6px; font-size: 9.2px; font-weight: 800; line-height: 1.2; cursor: pointer; }
+.trach-root .trach-obschip.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); color: var(--trach-ok); }
+.trach-root .trach-obscard .trach-obsbtn { margin-top: 5px; }
+
+/* 11/11 폐기물함 아이콘 */
+.trach-root .trach-binitem { display: grid; place-items: center; width: 6.4%; }
+.trach-root .trach-bin-ic { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; }
+.trach-root .trach-bin-ic svg, .trach-root .trach-bin-ic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* EMR·기록지 보조 */
+.trach-root .trach-emr-rx { font-size: 10.5px; font-weight: 700; line-height: 1.35; }
+.trach-root .trach-rec-check span:last-child { white-space: normal; }
+
+/* 단계별 토스트 위치 — 왼쪽 카드(체온계·맥박·호흡·커프·청진기·혈압·정리·판단)를 가리지 않도록 우상단.
+   흰 무대(.trach-frame) 안쪽으로 정렬: right = 프레임 좌측 여백(--trach-fl) + 10px · top = 프레임 상단(--trach-ft) + 10px · 폭 ≤ 프레임 − 20px */
+.trach-root[data-step="temp"] .trach-toasts,
+.trach-root[data-step="pulse"] .trach-toasts,
+.trach-root[data-step="cuff"] .trach-toasts,
+.trach-root[data-step="steth"] .trach-toasts { left: auto; right: calc(var(--trach-fl, 0px) + 10px); top: calc(var(--trach-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--trach-fw, 600px) - 20px)); }
+/* 우상단 상태 칩이 있는 단계(bp·aftercare·observe)는 칩 아래로 내려 겹침 0 */
+.trach-root[data-step="bp"] .trach-toasts,
+.trach-root[data-step="aftercare"] .trach-toasts,
+.trach-root[data-step="observe"] .trach-toasts { left: auto; right: calc(var(--trach-fl, 0px) + 10px); top: calc(var(--trach-ft, 0px) + 50px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--trach-fw, 600px) * 0.66)); }
+/* v2.11.1 — 5/11 호흡수 관찰: 중앙 상단 '흉곽 오르내림 관찰' 칩(top 14%) 아래(칩 높이 + 8px)에서 토스트 시작 → 칩 겹침 0 */
+.trach-root[data-step="resp"] .trach-toasts { left: auto; right: calc(var(--trach-fl, 0px) + 10px); top: calc(var(--trach-ft, 0px) + var(--trach-fh, 440px) * 0.14 + 35px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--trach-fw, 600px) * 0.66)); }
+.trach-root[data-step="verify"] .trach-toasts { left: auto; right: calc(var(--trach-fl, 0px) + 12px); top: calc(var(--trach-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(360px, calc(var(--trach-fw, 600px) - 24px)); }
+.trach-root[data-step="record"] .trach-toasts { left: 50%; top: calc(var(--trach-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
+.trach-root[data-step="prep"] .trach-toasts { left: 50%; top: calc(var(--trach-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
+
+/* 다크 모드 대비 (추가 파츠) */
+html[data-theme="dark"] .trach-root .trach-aftercard .trach-rrow.on small { color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-obschip.on { color: #a9f5da; border-color: #3bb98f; background: #123a30; }
+html[data-theme="dark"] .trach-root .trach-obsval span { color: var(--trach-ink); }
+html[data-theme="dark"] .trach-root .trach-obsval small { color: #8ec8f5; }
+html[data-theme="dark"] .trach-root .trach-cuffz span,
+html[data-theme="dark"] .trach-root .trach-draglbl { color: #fff; }
+html[data-theme="dark"] .trach-root .trach-tgt .trach-tgt-lb { color: #fff; }
+
+/* 소형(844×390 GSA) — 트레이 아이콘 44×44 고정 유지 · 카드 컴팩트 */
+@media (max-height: 480px) {
+  .trach-root { --trach-tray-w: 124px; }
+  .trach-root .trach-tray-item .tic, .trach-root .trach-tray-item .tic svg { width: 44px; height: 44px; }
+  .trach-root .trach-tray-item b { font-size: 8px; }
+  .trach-root .trach-tray-item small { font-size: 6.8px; }
+  .trach-root .trach-stepcard { width: 37%; min-width: 150px; padding: 4px 6px; }
+  .trach-root .trach-stepcard > span { font-size: 7.8px; margin-top: 1px; line-height: 1.2; }
+  .trach-root .trach-stepcard .v { font-size: 15px; }
+  .trach-root .trach-stepcard .note { font-size: 7.4px; }
+  .trach-root .trach-cardbtn { padding: 4px 5px; font-size: 8.4px; margin-top: 3px; border-radius: 7px; }
+  .trach-root .trach-thermo-drag { min-width: 48px; }
+  .trach-root .trach-thermo-drag .trach-draglbl, .trach-root .trach-cuff-drag .trach-draglbl, .trach-root .trach-steth-drag .trach-draglbl, .trach-root .trach-bulb span { font-size: 7.6px; padding: 1px 5px; }
+  .trach-root .trach-tgt .trach-tgt-lb { font-size: 7.8px; padding: 2px 5px; }
+  .trach-root .trach-tgt .trach-tgt-lb b { font-size: 8px; }
+  .trach-root .trach-tgt .trach-tgt-lb em { font-size: 7px; }
+  .trach-root .trach-tgt .trach-tgt-lb { max-width: 112px; }
+  .trach-root .trach-kpdisp b { font-size: 15px; }
+  .trach-root .trach-kpkey { font-size: 10.5px; padding: 4px 0; border-radius: 6px; }
+  .trach-root .trach-kpdisp { padding: 2px 5px; border-radius: 7px; }
+  .trach-root .trach-bpcard { width: 39%; min-width: 156px; padding: 4px 6px; }
+  .trach-root .trach-bpcard .t { font-size: 8px; }
+  .trach-root .trach-dialwrap { width: 52px; height: 52px; }
+  .trach-root .trach-gnum b { font-size: 17px; }
+  .trach-root .trach-sysdia span { font-size: 7.4px; padding: 1px 3px; }
+  .trach-root .trach-sysdia b { font-size: 9px; }
+  .trach-root .trach-bprow { gap: 3px; margin-top: 3px; }
+  .trach-root .trach-bprow .trach-cardbtn { padding: 4px 3px; font-size: 7.8px; border-radius: 6px; }
+  .trach-root .trach-koro { font-size: 8px; padding: 1px 5px; }
+  .trach-root .trach-aftercard { width: 37%; min-width: 156px; padding: 4px 6px; }
+  .trach-root .trach-aftercard .trach-rrow { padding: 2px 5px; margin-top: 2px; font-size: 7.6px; border-radius: 7px; }
+  .trach-root .trach-aftercard .trach-rrow small { font-size: 7.6px; }
+  .trach-root .trach-obscard { width: 45%; min-width: 172px; padding: 4px 6px; }
+  .trach-root .trach-obsval span { font-size: 9px; padding: 1px 2px; }
+  .trach-root .trach-obsval small { font-size: 6.6px; }
+  .trach-root .trach-obsnorm { font-size: 6.8px; }
+  .trach-root .trach-obschip { font-size: 7.2px; padding: 2px 4px; border-radius: 6px; }
+  .trach-root .trach-obscard .trach-obsbtn { font-size: 7.8px; padding: 3px 5px; }
+  .trach-root .trach-fittrack { width: 36px; top: 31%; height: 46%; }
+  .trach-root .trach-fitknob { width: 26px; height: 26px; }
+  .trach-root .trach-fitknob .lbl { font-size: 7.6px; padding: 2px 5px; }
+  .trach-root .trach-fittrack .tick { font-size: 6.8px; right: auto; left: 100%; margin-left: 4px; margin-right: 0; }
+  .trach-root .trach-part { min-width: 30px; }
+  .trach-root .trach-part span { font-size: 7px; padding: 1px 4px; }
+  .trach-root .trach-chip { font-size: 8px; padding: 2px 6px; }
+  .trach-root .trach-obsval { gap: 2px; }
+  .trach-root .trach-observing, .trach-root .trach-card > .trach-observing { font-size: 8px; }
+  .trach-root .trach-fitval { font-size: 8px; }
+  .trach-root .trach-bpcard .note, .trach-root .trach-stepcard .note { font-size: 7.2px; }
+  .trach-root .trach-tempcard, .trach-root .trach-pulsecard, .trach-root .trach-respcard, .trach-root .trach-cufenard, .trach-root .trach-stethcard { width: 38%; }
+  .trach-root[data-step="temp"] .trach-toasts, .trach-root[data-step="pulse"] .trach-toasts,
+  .trach-root[data-step="cuff"] .trach-toasts, .trach-root[data-step="steth"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 6px); right: calc(var(--trach-fl, 0px) + 6px); max-width: min(250px, calc(var(--trach-fw, 400px) - 14px)); }
+  .trach-root[data-step="bp"] .trach-toasts, .trach-root[data-step="aftercare"] .trach-toasts, .trach-root[data-step="observe"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 33px); right: calc(var(--trach-fl, 0px) + 6px); max-width: min(236px, calc(var(--trach-fw, 400px) * 0.68)); }
+  .trach-root[data-step="resp"] .trach-toasts { top: calc(var(--trach-ft, 0px) + var(--trach-fh, 200px) * 0.14 + 26px); right: calc(var(--trach-fl, 0px) + 6px); max-width: min(236px, calc(var(--trach-fw, 400px) * 0.68)); }
+  .trach-root[data-step="verify"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 6px); right: calc(var(--trach-fl, 0px) + 6px); max-width: min(270px, calc(var(--trach-fw, 400px) - 14px)); }
+  .trach-root[data-step="prep"] .trach-toasts, .trach-root[data-step="record"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 28px); width: min(72%, 420px); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.12.0 — 07 수혈요법 추가 파트 (카트 슬롯 · 대조 패널 · 기저 V/S · 라인/챔버
+   · 혈액백 드래그 · 속도 슬라이더 · 관찰/판단 · 종료/폐기물)
+   ══════════════════════════════════════════════════════════════════════════ */
+.trach-root .trach-slot.sm { width: 7.2%; height: 13.2%; border-radius: 10px; gap: 1px; padding: 3px 2px 2px; }
+.trach-root .trach-slot.sm .ic { width: 28px; height: 28px; }
+.trach-root .trach-slot.sm .ic svg, .trach-root .trach-slot.sm .ic img { width: 26px; height: 26px; object-fit: contain; display: block; }
+.trach-root .trach-slot.sm b { font-size: 7.2px; line-height: 1.08; }
+
+.trach-root .trach-verifypanel { width: min(34%, 310px); min-width: 196px; }
+.trach-root .trach-bsub { font-style: normal; font-size: 8.6px; font-weight: 600; color: var(--trach-ink2); }
+.trach-root .trach-wrow.bad { border-color: var(--trach-warn); background: var(--trach-warn-soft); }
+.trach-root .trach-wrow.bad .trach-bsub { color: #a02a43; font-weight: 800; }
+.trach-root .trach-wrow.bad::after { content: '⚠ 불일치'; font-size: 9px; font-weight: 800; color: #fff; background: var(--trach-warn); border-radius: 6px; padding: 1px 5px; }
+html[data-theme="dark"] .trach-root .trach-wrow.bad .trach-bsub { color: #ffc2cf; }
+html[data-theme="dark"] .trach-root .trach-wrow.bad { background: #4a1f2b; }
+
+.trach-root .trach-qrow { display: flex; gap: 4px; margin-top: 3px; }
+.trach-root .trach-qbtn { flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 10px; padding: 4px 6px; text-align: left; }
+.trach-root .trach-qbtn small { font-size: 8.4px; font-weight: 700; color: var(--trach-ink2); }
+.trach-root .trach-qbtn b { font-size: 9.6px; font-weight: 800; line-height: 1.2; }
+.trach-root .trach-qbtn.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-qbtn.on b { color: var(--trach-ok); }
+.trach-root .trach-qbtn.bad { border-color: var(--trach-warn); background: var(--trach-warn-soft); }
+.trach-root .trach-qbtn.bad b { color: #a02a43; }
+
+.trach-root .trach-vitsub { font-size: 9.2px; font-weight: 700; color: var(--trach-ink2); line-height: 1.3; margin-top: 2px; }
+.trach-root .trach-vitcard { width: 32%; min-width: 220px; }
+.trach-root .trach-vrow { display: flex; align-items: center; gap: 6px; width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 10px; padding: 4px 7px; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: var(--trach-ink); }
+.trach-root .trach-vrow .lb { flex: 1 1 auto; text-align: left; }
+.trach-root .trach-vrow .vl { font-weight: 800; font-variant-numeric: tabular-nums; }
+.trach-root .trach-vrow .ms { flex: none; border: 0; border-radius: 7px; padding: 3px 8px; background: var(--trach-blue); color: #fff; font-size: 9px; font-weight: 800; cursor: pointer; }
+.trach-root .trach-vrow.measuring .ms { background: var(--trach-amber); }
+.trach-root .trach-vrow.done { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-vrow .ok { color: var(--trach-ok); font-weight: 800; }
+html[data-theme="dark"] .trach-root .trach-vrow.done { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .trach-root .trach-vrow.done .vl, html[data-theme="dark"] .trach-root .trach-vrow .ok { color: #a9f5da; }
+
+.trach-root .trach-lrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 10px; padding: 5px 8px; margin-top: 3px; font-size: 10px; font-weight: 700; text-align: left; line-height: 1.25; }
+.trach-root .trach-lrow.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); color: var(--trach-ok); }
+.trach-root .trach-lrow:not(.on):not([data-act]) { opacity: .62; }
+.trach-root .trach-lrow .trach-bsub { font-size: 8.2px; }
+.trach-root .trach-linecard { width: 32%; min-width: 218px; }
+.trach-root .trach-optrow { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+.trach-root .trach-optbtn { width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 9px; padding: 5px 8px; font-size: 10px; font-weight: 800; text-align: left; line-height: 1.2; }
+.trach-root .trach-optbtn small { display: block; font-weight: 600; font-size: 8.4px; color: var(--trach-ink2); margin-top: 1px; }
+.trach-root .trach-optbtn:hover { border-color: var(--trach-blue); }
+.trach-root .trach-squeeze { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 5px; padding: 8px 9px 10px; border: 0; border-radius: 10px; background: var(--trach-blue); color: #fff; font-size: 10px; font-weight: 800; touch-action: none; overflow: hidden; }
+.trach-root .trach-squeeze .hbar { position: absolute; left: 0; bottom: 0; height: 5px; background: #9fd0f5; width: 0%; }
+.trach-root .trach-chamber { position: absolute; border-radius: 8px; border: 2.5px solid #2c4658; background: rgba(255, 255, 255, .9); overflow: visible; box-shadow: 0 4px 10px rgba(20, 60, 90, .18); z-index: 9; }
+.trach-root .trach-chamber i { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(#d9534f, #9c252c); border-radius: 0 0 5px 5px; transition: height .08s linear; }
+.trach-root .trach-chamber span { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); font-size: 8.6px; font-weight: 800; color: #17364d; background: #fff; border: 1.5px solid #c5dcee; border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
+html[data-theme="dark"] .trach-root .trach-chamber span { background: #172c3a; color: #e9f3fa; border-color: #2b4f6e; }
+.trach-root .trach-conncard { width: 32%; min-width: 220px; }
+.trach-root .trach-clamprow { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.trach-root .trach-clampbtn { flex: 1 1 30%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 9px; padding: 5px 4px; font-size: 9px; font-weight: 800; text-align: center; line-height: 1.2; }
+.trach-root .trach-clampbtn.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); color: var(--trach-ok); }
+.trach-root .trach-clampbtn.bad { border-color: var(--trach-warn); background: var(--trach-warn-soft); color: #a02a43; }
+html[data-theme="dark"] .trach-root .trach-clampbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+.trach-root .trach-bag-drag { position: absolute; transform: translate(-50%, -50%); width: 12.4%; background: none; border: 0; padding: 0; z-index: 9; touch-action: none; }
+.trach-root .trach-bag-drag img { width: 100%; display: block; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.trach-root .trach-bag-drag.grab { filter: drop-shadow(0 8px 14px rgba(47, 121, 191, .42)); }
+.trach-root .trach-bag-drag .trach-draglbl { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); white-space: nowrap; }
+.trach-root .trach-spiketgt .trach-tgt-ring { border-color: #d8435f; background: rgba(216, 67, 95, .14); }
+
+.trach-root .trach-ratebox { margin-top: 5px; }
+.trach-root .trach-rateval { display: flex; align-items: baseline; gap: 4px; }
+.trach-root .trach-rateval b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--trach-ink); font-variant-numeric: tabular-nums; }
+.trach-root .trach-rateval small { font-size: 10px; font-weight: 700; color: var(--trach-ink2); }
+.trach-root .trach-rateval em { flex: none; font-style: normal; margin-left: auto; font-size: 8.8px; font-weight: 800; color: var(--trach-blue-dk); background: var(--trach-blue-soft); border-radius: 7px; padding: 2px 6px; white-space: nowrap; }
+.trach-root .trach-ratetrack { position: relative; height: 30px; margin-top: 2px; touch-action: none; }
+.trach-root .trach-ratetrack .trk { position: absolute; left: 2%; right: 2%; top: 50%; height: 8px; transform: translateY(-50%); border-radius: 5px; background: #d9e6f2; overflow: hidden; }
+html[data-theme="dark"] .trach-root .trach-ratetrack .trk { background: #24405a; }
+.trach-root .trach-ratetrack .zone { position: absolute; top: 0; bottom: 0; background: rgba(18, 144, 108, .42); }
+.trach-root .trach-rateknob { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: #fff; box-shadow: 0 2px 6px rgba(20, 60, 90, .25); padding: 0; }
+.trach-root .trach-rateknob.good { border-color: #12906c; }
+.trach-root .trach-rateknob .lbl { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -3px); font-size: 8.4px; font-weight: 800; color: #17364d; background: #fff; border: 1.5px solid #c5dcee; border-radius: 6px; padding: 0 4px; }
+html[data-theme="dark"] .trach-root .trach-rateknob .lbl { background: #172c3a; color: #e9f3fa; border-color: #2b4f6e; }
+.trach-root .trach-ratebtns { display: flex; gap: 4px; margin-top: 2px; }
+.trach-root .trach-ratebtns button { flex: 1 1 0; border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 8px; padding: 5px 0; font-size: 10px; font-weight: 800; }
+.trach-root .trach-startcard { width: 32%; min-width: 220px; }
+.trach-root .trach-holdbar { height: 7px; border-radius: 5px; background: #dde9f3; overflow: hidden; margin-top: 4px; }
+.trach-root .trach-holdbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4f9be0, #2f79bf); border-radius: 5px; }
+.trach-root .trach-obs15card { width: 32%; min-width: 218px; }
+.trach-root .trach-saytx { font-size: 11px; font-weight: 800; color: #8f2438; line-height: 1.35; margin-top: 3px; }
+.trach-root .trach-saycard { border-color: #e08a9c; }
+html[data-theme="dark"] .trach-root .trach-saytx { color: #ffc2cf; }
+html[data-theme="dark"] .trach-root .trach-saycard { background: #3b1c26; border-color: #7a3a49; }
+.trach-root .trach-stopchip { border-color: #d8435f; background: #ffe9ee; color: #8f2438; font-weight: 800; }
+html[data-theme="dark"] .trach-root .trach-stopchip { background: #4a1f2b; color: #ffc2cf; border-color: #7a3a49; }
+.trach-root .trach-judgecard { left: 1.2%; top: 1.6%; width: 36%; min-width: 236px; z-index: 8; }
+.trach-root .trach-actrow { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.trach-root .trach-actrow .trach-cardbtn { margin-top: 0; }
+.trach-root .trach-endcard .trach-rrow.trach-static { pointer-events: none; }
+.trach-root .trach-recstep { width: 30%; min-width: 210px; }
+.trach-root .trach-binitem { position: absolute; display: grid; place-items: center; width: 6.4%; }
+
+/* 토스트 위치 — 왼쪽 카드(대조·V/S·라인·연결·속도·관찰·판단·정리)를 가리지 않도록 우상단(무대 안쪽) */
+.trach-root[data-step="prep"] .trach-toasts { left: 50%; top: calc(var(--trach-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(74%, 560px); }
+.trach-root[data-step="verify"] .trach-toasts,
+.trach-root[data-step="check"] .trach-toasts,
+.trach-root[data-step="baseline"] .trach-toasts,
+.trach-root[data-step="line"] .trach-toasts,
+.trach-root[data-step="connect"] .trach-toasts,
+.trach-root[data-step="start"] .trach-toasts,
+.trach-root[data-step="observe15"] .trach-toasts,
+.trach-root[data-step="judge"] .trach-toasts { left: auto; right: calc(var(--trach-fl, 0px) + 10px); top: calc(var(--trach-ft, 0px) + 10px); transform: none; align-items: flex-end; width: auto; max-width: min(340px, calc(var(--trach-fw, 600px) - 20px)); }
+.trach-root[data-step="observe15"] .trach-toasts,
+.trach-root[data-step="judge"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 46px); max-width: min(340px, calc(var(--trach-fw, 600px) * 0.64)); }
+.trach-root[data-step="end"] .trach-toasts,
+.trach-root[data-step="recordstep"] .trach-toasts { left: 50%; top: calc(var(--trach-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(58%, 440px); }
+.trach-root[data-step="verify"][data-emr="1"] .trach-toasts,
+.trach-root[data-step="check"][data-emr="1"] .trach-toasts { right: auto; left: 12px; top: auto; bottom: 10px; transform: none; align-items: flex-start; }
+
+/* 다크 모드 대비 (추가 파츠) */
+html[data-theme="dark"] .trach-root .trach-obschip.on { color: #a9f5da; border-color: #3bb98f; background: #123a30; }
+html[data-theme="dark"] .trach-root .trach-obsval span { color: var(--trach-ink); }
+html[data-theme="dark"] .trach-root .trach-obsval small { color: #8ec8f5; }
+html[data-theme="dark"] .trach-root .trach-optbtn { background: var(--trach-panel); color: var(--trach-ink); }
+html[data-theme="dark"] .trach-root .trach-lrow.on { background: #123a30; color: #a9f5da; border-color: #3bb98f; }
+html[data-theme="dark"] .trach-root .trach-rateval em { color: #9fd0f5; background: #1b3a54; }
+html[data-theme="dark"] .trach-root .trach-endcard .trach-rrow.on small { color: #a9f5da; }
+
+/* 소형(844×390 GSA) — 컴팩트 */
+@media (max-height: 480px) {
+  .trach-root .trach-slot.sm { width: 7.6%; height: 14.4%; padding: 2px 1px 1px; }
+  .trach-root .trach-slot.sm .ic, .trach-root .trach-slot.sm .ic svg, .trach-root .trach-slot.sm .ic img { width: 20px; height: 20px; }
+  .trach-root .trach-slot.sm b { font-size: 6px; }
+  .trach-root .trach-verifypanel { width: min(36%, 262px); min-width: 158px; gap: 4px; }
+  .trach-root .trach-qbtn { padding: 3px 4px; border-radius: 7px; }
+  .trach-root .trach-qbtn small { font-size: 7px; }
+  .trach-root .trach-qbtn b { font-size: 7.6px; }
+  .trach-root .trach-bsub { font-size: 7px; }
+  .trach-root .trach-vitsub { font-size: 7.6px; }
+  .trach-root .trach-vitcard, .trach-root .trach-linecard, .trach-root .trach-conncard, .trach-root .trach-startcard, .trach-root .trach-obs15card { width: 38%; min-width: 158px; padding: 4px 6px; }
+  .trach-root .trach-vrow { font-size: 8.2px; padding: 2px 5px; margin-top: 2px; border-radius: 7px; }
+  .trach-root .trach-vrow .ms { font-size: 7.4px; padding: 2px 5px; }
+  .trach-root .trach-lrow { font-size: 7.8px; padding: 3px 5px; margin-top: 2px; border-radius: 7px; }
+  .trach-root .trach-optbtn { font-size: 8px; padding: 3px 6px; border-radius: 7px; }
+  .trach-root .trach-optbtn small { font-size: 7px; }
+  .trach-root .trach-squeeze { font-size: 8px; padding: 4px 5px 7px; margin-top: 3px; }
+  .trach-root .trach-linecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
+  .trach-root .trach-linecard .trach-lrow { padding: 2px 4px; font-size: 7.2px; margin-top: 1px; }
+  .trach-root .trach-linecard .trach-t { font-size: 8px; }
+  .trach-root .trach-clampbtn { font-size: 7.2px; padding: 3px 2px; border-radius: 7px; }
+  .trach-root .trach-rateval b { font-size: 17px; }
+  .trach-root .trach-rateval em { font-size: 7px; padding: 1px 4px; }
+  .trach-root .trach-ratetrack { height: 24px; }
+  .trach-root .trach-rateknob { width: 20px; height: 20px; }
+  .trach-root .trach-rateknob .lbl { font-size: 6.8px; }
+  .trach-root .trach-ratebtns button { font-size: 8px; padding: 3px 0; }
+  .trach-root .trach-judgecard { width: 45%; min-width: 176px; padding: 4px 6px; }
+  .trach-root .trach-chamber { border-width: 2px; }
+  .trach-root .trach-chamber span { font-size: 6.8px; top: -15px; }
+  .trach-root .trach-bag-drag { width: 14%; }
+  .trach-root[data-step="observe15"] .trach-toasts, .trach-root[data-step="judge"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 30px); max-width: min(236px, calc(var(--trach-fw, 400px) * 0.64)); }
+  .trach-root[data-step="prep"] .trach-toasts, .trach-root[data-step="end"] .trach-toasts, .trach-root[data-step="recordstep"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 28px); width: min(70%, 420px); }
+  .trach-root[data-step="verify"] .trach-toasts, .trach-root[data-step="check"] .trach-toasts, .trach-root[data-step="baseline"] .trach-toasts,
+  .trach-root[data-step="line"] .trach-toasts, .trach-root[data-step="connect"] .trach-toasts, .trach-root[data-step="start"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 6px); right: calc(var(--trach-fl, 0px) + 6px); max-width: min(250px, calc(var(--trach-fw, 400px) - 14px)); }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   v2.13.0 — 08 간헐적 위관영양 전용 패널·슬라이더·토스트 위치 보정
+   ══════════════════════════════════════════════════════════════ */
+.trach-root .trach-optbtn.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-optbtn.on small { color: var(--trach-ok); }
+html[data-theme="dark"] .trach-root .trach-optbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-optbtn.on small { color: #a9f5da; }
+.trach-root .trach-optbtn.bad { border-color: var(--trach-warn); background: var(--trach-warn-soft); }
+.trach-root .trach-optbtn.bad small { color: #a02a43; }
+html[data-theme="dark"] .trach-root .trach-optbtn.bad { background: #4a1f2b; border-color: #7a3a49; }
+.trach-root .trach-posrow { display: flex; align-items: center; gap: 6px; width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; font-size: 10.5px; font-weight: 700; color: var(--trach-ink); }
+.trach-root .trach-posrow .lb { flex: 1 1 auto; text-align: left; }
+.trach-root .trach-posrow .vl { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.trach-root .trach-posbtns { display: flex; gap: 3px; flex: none; }
+.trach-root .trach-posrow .ms { border: 0; border-radius: 7px; padding: 3px 7px; background: var(--trach-blue); color: #fff; font-size: 9px; font-weight: 800; }
+.trach-root .trach-tuberes { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 7px; border-radius: 9px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); font-size: 9.4px; font-weight: 700; color: var(--trach-ink); line-height: 1.25; }
+.trach-root .trach-tuberes span { font-size: 8.4px; font-weight: 800; color: var(--trach-blue-dk); background: var(--trach-blue-soft); border-radius: 6px; padding: 1px 5px; }
+.trach-root .trach-tuberes.ok { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-tuberes.ok b { color: var(--trach-ok); }
+.trach-root .trach-tuberes.bad { border-color: var(--trach-warn); background: var(--trach-warn-soft); }
+.trach-root .trach-tuberes.bad b { color: #a02a43; }
+html[data-theme="dark"] .trach-root .trach-tuberes.ok { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .trach-root .trach-tuberes.ok b { color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-tuberes.bad { background: #4a1f2b; border-color: #7a3a49; }
+html[data-theme="dark"] .trach-root .trach-tuberes.bad b { color: #ffc2cf; }
+html[data-theme="dark"] .trach-root .trach-tuberes span { color: #9fd0f5; background: #1b3a54; }
+.trach-root .trach-tubecard .trach-lrow, .trach-root .trach-fl1card .trach-lrow, .trach-root .trach-fl2card .trach-lrow { line-height: 1.2; }
+.trach-root .trach-aftercard .trach-rrow:not(.on)::after { content: '필요'; }
+.trach-root .trach-aftercard .trach-rrow { pointer-events: none; }
+.trach-root .trach-aftercard .trach-lrow + .trach-lrow { margin-top: 2px; }
+.trach-root .trach-aftercard .trach-lrow[data-k="lie"] { font-size: 9px; }
+
+/* 단계별 토스트 위치 (무대 안쪽 · 좌측 카드/우상단 칩 겹침 0) */
+.trach-root[data-step="prep"] .trach-toasts,
+.trach-root[data-step="aftercare"] .trach-toasts,
+.trach-root[data-step="recordstep"] .trach-toasts { left: 50%; top: calc(var(--trach-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(70%, 480px); }
+.trach-root[data-step="check"] .trach-toasts,
+.trach-root[data-step="position"] .trach-toasts,
+.trach-root[data-step="formula"] .trach-toasts,
+.trach-root[data-step="tubeverify"] .trach-toasts,
+.trach-root[data-step="grv"] .trach-toasts,
+.trach-root[data-step="flush1"] .trach-toasts,
+.trach-root[data-step="infuse"] .trach-toasts,
+.trach-root[data-step="flush2"] .trach-toasts { left: auto; right: calc(var(--trach-fl, 0px) + 10px); top: calc(var(--trach-ft, 0px) + 46px); transform: none; align-items: flex-end; width: auto; max-width: min(330px, calc(var(--trach-fw, 600px) * 0.60)); }
+.trach-root[data-step="check"][data-emr="1"] .trach-toasts { left: 12px; right: auto; top: auto; bottom: 10px; align-items: flex-start; max-width: 46%; }
+@media (max-height: 480px) {
+  .trach-root[data-step="prep"] .trach-toasts,
+  .trach-root[data-step="aftercare"] .trach-toasts,
+  .trach-root[data-step="recordstep"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 26px); width: min(68%, 400px); }
+  .trach-root[data-step="check"] .trach-toasts,
+  .trach-root[data-step="position"] .trach-toasts,
+  .trach-root[data-step="formula"] .trach-toasts,
+  .trach-root[data-step="tubeverify"] .trach-toasts,
+  .trach-root[data-step="grv"] .trach-toasts,
+  .trach-root[data-step="flush1"] .trach-toasts,
+  .trach-root[data-step="infuse"] .trach-toasts,
+  .trach-root[data-step="flush2"] .trach-toasts { top: calc(var(--trach-ft, 0px) + 26px); right: calc(var(--trach-fl, 0px) + 6px); max-width: min(226px, calc(var(--trach-fw, 400px) * 0.58)); }
+  .trach-root .trach-posrow { font-size: 8.4px; padding: 2px 5px; }
+  .trach-root .trach-posrow .vl { font-size: 12px; }
+  .trach-root .trach-posbtns .ms { font-size: 7.4px; padding: 2px 5px; }
+  .trach-root .trach-tuberes { font-size: 7.8px; padding: 2px 5px; }
+  .trach-root .trach-tuberes span { font-size: 7px; }
+  .trach-root .trach-ratebox { margin-top: 3px; }
+  .trach-root .trach-linecard .trach-vitsub { margin-top: 2px; }
+}
+
+/* v2.13.0 — 수량/속도 슬라이더: 큰 값 표시가 이미 있어 노브 위 툴팁 배지 숨김(겹침 0) */
+.trach-root .trach-rateknob .lbl { display: none; }
+
+/* v2.13.0 — 단계 카드 내부 행(en-lrow)의 span에는 기존 ○/✓ 글머리(::before)를 쓰지 않는다(행 자체 텍스트에 ✓ 포함) */
+.trach-root .trach-stepcard .trach-lrow > span,
+.trach-root .trach-stepcard .trach-tuberes > span { font-size: inherit; color: inherit; margin-top: 0; font-weight: inherit; }
+.trach-root .trach-stepcard .trach-lrow span::before,
+.trach-root .trach-stepcard .trach-tuberes span::before { content: none; }
+.trach-root .trach-stepcard .trach-lrow > span { line-height: 1.25; }
+
+/* ═══ v2.15.0 — 10번 유치도뇨(NS_ENSIM) 카드 보정: 내용이 길어도 카드 안에서 스크롤 ═══ */
+.trach-root .trach-stepcard, .trach-root .trach-aftercard { max-height: 95%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; }
+.trach-root .trach-stepcard { width: 33%; min-width: 226px; }
+.trach-root .trach-aftercard { width: 32%; min-width: 224px; }
+.trach-root .trach-optbtn.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); color: var(--trach-ink); }
+.trach-root .trach-optbtn.on small { color: var(--trach-ok); }
+html[data-theme="dark"] .trach-root .trach-optbtn.on { background: #123a30; border-color: #3bb98f; }
+.trach-root .trach-optbtn.bad { border-color: var(--trach-warn); background: var(--trach-warn-soft); }
+.trach-root .trach-optbtn.bad small { color: #a02a43; }
+html[data-theme="dark"] .trach-root .trach-optbtn.bad small { color: #ffc2cf; }
+.trach-root .trach-stepcard .trach-cta.trach-cardbtn { width: 100%; justify-content: center; }
+@media (max-height:480px) {
+  .trach-root .trach-stepcard { width: 41%; min-width: 172px; max-height: 96%; }
+  .trach-root .trach-aftercard { width: 38%; min-width: 168px; max-height: 96%; }
+  .trach-root .trach-stepcard .trach-optrow { gap: 2px; margin-top: 3px; }
+  .trach-root .trach-stepcard .trach-optbtn { padding: 3px 6px; font-size: 8.6px; }
+  .trach-root .trach-stepcard .trach-optbtn small { font-size: 7.4px; }
+  .trach-root .trach-stepcard .trach-lrow { padding: 3px 6px; font-size: 8.6px; margin-top: 2px; }
+  .trach-root .trach-stepcard .trach-vitsub { font-size: 8.2px; }
+  .trach-root .trach-stepcard .trach-note { font-size: 7.4px; }
+  .trach-root .trach-stepcard .trach-cta.trach-cardbtn { padding: 4px 8px; font-size: 9px; }
+  .trach-root .trach-stepcard .trach-cta.trach-cardbtn.trach-dangerbtn { padding: 3px 6px; font-size: 8px; }
+  .trach-root .trach-optrow.trach-row3, .trach-root .trach-optrow.trach-row4 { flex-direction: row; gap: 3px; align-items: stretch; margin-top: 3px; }
+  .trach-root .trach-optrow.trach-row3 .trach-optbtn { flex: 1 1 0; min-width: 0; padding: 4px 4px; font-size: 8.2px; text-align: center; }
+  .trach-root .trach-optrow.trach-row4 .trach-optbtn { flex: 1 1 0; min-width: 0; padding: 3px 2px; font-size: 8px; text-align: center; }
+  .trach-root .trach-optrow.trach-row3 .trach-optbtn small, .trach-root .trach-optrow.trach-row4 .trach-optbtn small { display: none; }
+  .trach-root .trach-stepcard { padding: 4px 6px; }
+  .trach-root .trach-stepcard .trach-lrow { padding: 2px 5px; font-size: 8.2px; margin-top: 1px; line-height: 1.18; }
+  .trach-root .trach-stepcard .trach-cta.trach-cardbtn { padding: 3px 6px; font-size: 8.4px; }
+  .trach-root .trach-stepcard .trach-optrow { margin-top: 2px; }
+  .trach-root .trach-stepcard .trach-vitsub { margin-top: 2px !important; }
+  .trach-root .trach-stepcard .trach-ratebox { margin-top: 2px; }
+  .trach-root .trach-stepcard .trach-ratetrack { height: 22px; }
+  .trach-root .trach-stepcard .trach-ratebtns button { padding: 3px 0; font-size: 8.6px; }
+  .trach-root .trach-stepcard .trach-rateknob .lbl { display: none; }
+}
+
+/* ═══ v2.15.0 — 09번 단순도뇨 GSA 844×390 토스트 위치 보정: 우상단(상태 칩 아래·좌측 카드/수치 카드 겹침 0) ═══ */
+.trach-root .trach-toasts { left: auto !important; right: calc(var(--trach-fl, 0px) + 12px) !important; top: calc(var(--trach-ft, 0px) + var(--trach-fh, 600px) * 0.02 + 25px + 8px) !important; transform: none !important; align-items: flex-end !important; justify-content: flex-start; width: auto !important; max-width: min(260px, 44%) !important; }
+.trach-root .trach-toast { max-width: 100%; text-align: right; }
+.trach-root[data-step="check"][data-emr="1"] .trach-toasts { left: 12px !important; right: auto !important; top: auto !important; bottom: 10px !important; align-items: flex-start !important; max-width: 46% !important; }
+@media (max-height: 480px) {
+  .trach-root .trach-toasts { top: calc(var(--trach-ft, 0px) + var(--trach-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
+}
+
+/* ══ v2.24.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+.trach-root .trach-srow { border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
+.trach-root .trach-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--trach-ink); line-height: 1.2; }
+.trach-root .trach-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--trach-ink2); line-height: 1.25; margin-top: 1px; }
+.trach-root .trach-sbtns { display: flex; gap: 3px; margin-top: 3px; }
+.trach-root .trach-sbtn { flex: 1 1 0; min-width: 0; min-height: 24px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 7px; font-size: 9px; font-weight: 800; padding: 2px 3px; line-height: 1.08; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.trach-root .trach-sbtn small { display: block; font-size: 6.8px; font-weight: 600; color: var(--trach-ink2); margin: 0; line-height: 1.05; white-space: nowrap; }
+.trach-root .trach-sbtn.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); color: var(--trach-ok); }
+.trach-root .trach-sbtn.on small { color: var(--trach-ok); }
+.trach-root .trach-nrsrow { display: flex; gap: 2px; margin-top: 3px; }
+.trach-root .trach-nrsbtn { flex: 1 1 0; min-width: 0; height: 24px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 7px; font-size: 9.5px; font-weight: 800; padding: 0; }
+.trach-root .trach-nrsbtn.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); color: var(--trach-ok); }
+.trach-root .trach-nrsbtn.bad { border-color: var(--trach-warn); background: var(--trach-warn-soft); color: #a02a43; }
+.trach-root .trach-scorebar { margin-top: 4px; padding: 4px 8px; border-radius: 9px; background: var(--trach-blue-soft); border: 1.5px solid #bcd4e6; font-size: 9.6px; font-weight: 800; color: var(--trach-blue-dk); }
+.trach-root .trach-scorebar b { font-size: 11.5px; }
+.trach-root .trach-scorebar small { font-weight: 600; color: var(--trach-ink2); }
+html[data-theme="dark"] .trach-root .trach-sbtn { background: var(--trach-panel); color: var(--trach-ink); }
+html[data-theme="dark"] .trach-root .trach-sbtn small { color: var(--trach-ink2); }
+html[data-theme="dark"] .trach-root .trach-sbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-sbtn.on small { color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-nrsbtn { background: var(--trach-panel); color: var(--trach-ink); }
+html[data-theme="dark"] .trach-root .trach-nrsbtn.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-nrsbtn.bad { background: #4a1f2b; border-color: #7a3a49; color: #ffc2cf; }
+html[data-theme="dark"] .trach-root .trach-scorebar { background: #1b3a54; border-color: #2b4f6e; color: #cfe5f8; }
+@media (max-height:480px) {
+  .trach-root .trach-srow { padding: 2px 5px; margin-top: 2px; border-radius: 8px; }
+  .trach-root .trach-srow b { font-size: 8px; }
+  .trach-root .trach-srow small { font-size: 6.8px; }
+  .trach-root .trach-sbtn { min-height: 19px; font-size: 7.6px; padding: 1px 2px; border-radius: 6px; }
+  .trach-root .trach-sbtn small { font-size: 5.8px; }
+  .trach-root .trach-nrsbtn { height: 19px; font-size: 8px; border-radius: 6px; }
+  .trach-root .trach-scorebar { padding: 2px 6px; font-size: 8.2px; margin-top: 2px; }
+  .trach-root .trach-scorebar b { font-size: 9.6px; }
+}
+
+/* ══ v2.24.0 — 14번 3/11 카드 하단 힌트(.trach-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+.trach-root .trach-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--trach-ink2); margin-top: 4px; }
+html[data-theme="dark"] .trach-root .trach-note { color: #cfe0ec; }
+@media (max-height: 480px) {
+  .trach-root .trach-stepcard .trach-note { font-size: 7.4px; line-height: 1.3; }
+}
+
+/* ══ v2.24.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
+.trach-root .trach-linecard, .trach-root .trach-wastecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
+.trach-root .trach-lrow.now { border-color: var(--trach-blue); background: var(--trach-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.18); }
+.trach-root .trach-lrow.now::after { content: '선택'; font-size: 8px; font-weight: 800; color: #fff; background: var(--trach-blue); border-radius: 6px; padding: 1px 5px; }
+.trach-root .trach-lrow small { font-weight: 600; font-size: 8.6px; color: var(--trach-ink2); }
+html[data-theme="dark"] .trach-root .trach-lrow small { color: #b9d2e6; }
+.trach-root .trach-subbox { border: 1.5px dashed #b9d4e8; border-radius: 10px; padding: 5px 6px; margin-top: 4px; background: rgba(232,244,253,.55); }
+html[data-theme="dark"] .trach-root .trach-subbox { background: rgba(27,58,84,.55); border-color: #2f587c; }
+.trach-root .trach-optrow.trach-row2 { flex-direction: row; gap: 4px; align-items: stretch; margin-top: 4px; }
+.trach-root .trach-optrow.trach-row2 .trach-optbtn { flex: 1 1 0; min-width: 0; }
+.trach-root .trach-optrow.trach-row4 .trach-optbtn { flex: 1 1 0; min-width: 0; padding: 4px 4px; text-align: center; }
+.trach-root .trach-optrow.trach-row4 .trach-optbtn small { display: none; }
+
+/* 9/11 의료폐기물 분류 */
+.trach-root .trach-wastecard { width: 33%; min-width: 224px; left: 1.2%; top: 1.6%; z-index: 8; }
+.trach-root .trach-wlist { display: flex; flex-direction: column; gap: 2px; margin-top: 3px; }
+.trach-root .trach-witem { display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%; border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); border-radius: 8px; padding: 4px 7px; font-size: 9.4px; font-weight: 800; text-align: left; line-height: 1.15; }
+.trach-root .trach-witem small { font-size: 7.6px; font-weight: 700; color: var(--trach-ink2); white-space: nowrap; }
+.trach-root .trach-witem.now { border-color: var(--trach-blue); background: var(--trach-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.2); }
+.trach-root .trach-witem.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); color: var(--trach-ok); }
+.trach-root .trach-witem.on small { color: var(--trach-ok); }
+html[data-theme="dark"] .trach-root .trach-witem { background: var(--trach-panel); color: #e6f1fa; border-color: #2b4f6e; }
+html[data-theme="dark"] .trach-root .trach-witem small { color: #b9d2e6; }
+html[data-theme="dark"] .trach-root .trach-witem.now { background: #1b3a54; border-color: #4f9be0; }
+html[data-theme="dark"] .trach-root .trach-witem.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-witem.on small { color: #a9f5da; }
+.trach-root .trach-wastebins { position: absolute; left: 35.6%; right: 2.2%; bottom: 2.4%; z-index: 8; background: rgba(255,255,255,.95); border: 1.5px solid #c5dcee; border-radius: 13px; box-shadow: var(--trach-shadow); padding: 6px 8px; pointer-events: auto; }
+html[data-theme="dark"] .trach-root .trach-wastebins { background: rgba(23,44,58,.95); border-color: #2b4f6e; }
+.trach-root .trach-wastebins-hd { font-size: 10px; font-weight: 800; color: var(--trach-blue-dk); margin-bottom: 4px; text-align: center; }
+html[data-theme="dark"] .trach-root .trach-wastebins-hd { color: #cfe5f8; }
+.trach-root .trach-wbinrow { display: flex; gap: 5px; align-items: stretch; }
+.trach-root .trach-wbin { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; border: 2px solid var(--trach-line); border-radius: 10px; background: #fbfdff; color: #17364d; padding: 4px 3px 5px; text-align: center; }
+.trach-root .trach-wbin .ic, .trach-root .trach-wbin .ic svg { width: 24px; height: 24px; display: block; }
+.trach-root .trach-wbin b { font-size: 8.6px; font-weight: 800; line-height: 1.1; word-break: keep-all; }
+.trach-root .trach-wbin small { font-size: 6.9px; font-weight: 600; color: #436078; line-height: 1.15; word-break: keep-all; }
+.trach-root .trach-wbin.wb-sharp { border-color: #d9584d; background: #fff5f3; }
+.trach-root .trach-wbin.wb-iso { border-color: #d9a520; background: #fffbe6; }
+.trach-root .trach-wbin.wb-med { border-color: #b7a85a; background: #fdf9e9; }
+.trach-root .trach-wbin.wb-trash { border-color: #8fa3b2; background: #f2f6f9; }
+.trach-root .trach-wbin:disabled { opacity: .55; }
+.trach-root .trach-wbin:not(:disabled):hover { box-shadow: 0 0 0 2px rgba(47,121,191,.25); }
+html[data-theme="dark"] .trach-root .trach-wbin { color: #e6f1fa; }
+html[data-theme="dark"] .trach-root .trach-wbin small { color: #c2d6e6; }
+html[data-theme="dark"] .trach-root .trach-wbin.wb-sharp { background: #3e1f22; border-color: #b7534c; }
+html[data-theme="dark"] .trach-root .trach-wbin.wb-iso { background: #3c3418; border-color: #c79a2e; }
+html[data-theme="dark"] .trach-root .trach-wbin.wb-med { background: #383420; border-color: #a49650; }
+html[data-theme="dark"] .trach-root .trach-wbin.wb-trash { background: #26333e; border-color: #6f8796; }
+
+/* 8/11 단계별 손위생 */
+.trach-root .trach-hygrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 10px; padding: 5px 7px; margin-top: 4px; }
+.trach-root .trach-hygrow.on { border-color: var(--trach-ok); background: var(--trach-ok-soft); }
+.trach-root .trach-hygrow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--trach-ink); line-height: 1.2; }
+.trach-root .trach-hygrow small { display: block; font-size: 8px; font-weight: 600; color: var(--trach-ink2); line-height: 1.2; }
+.trach-root .trach-hygrow .done { font-size: 9px; font-weight: 800; color: var(--trach-ok); white-space: nowrap; }
+.trach-root .trach-mini { flex: none; border: 0; border-radius: 8px; padding: 5px 8px; background: var(--trach-blue); color: #fff; font-size: 8.8px; font-weight: 800; white-space: nowrap; }
+html[data-theme="dark"] .trach-root .trach-hygrow { background: var(--trach-panel); border-color: #2b4f6e; }
+html[data-theme="dark"] .trach-root .trach-hygrow b { color: #e6f1fa; }
+html[data-theme="dark"] .trach-root .trach-hygrow small { color: #b9d2e6; }
+html[data-theme="dark"] .trach-root .trach-hygrow.on { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .trach-root .trach-hygrow.on b { color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-hygrow.on small { color: #b8ecd9; }
+html[data-theme="dark"] .trach-root .trach-hygrow .done { color: #a9f5da; }
+
+@media (max-height: 480px) {
+  .trach-root .trach-linecard, .trach-root .trach-wastecard { padding: 4px 6px; }
+  .trach-root .trach-wastecard { width: 39%; min-width: 148px; }
+  .trach-root .trach-wastebins { left: 41.4%; right: 2%; }
+  .trach-root .trach-witem { font-size: 7.6px; padding: 2px 5px; border-radius: 6px; }
+  .trach-root .trach-witem small { font-size: 6.2px; }
+  .trach-root .trach-wastebins { padding: 3px 5px; border-radius: 9px; }
+  .trach-root .trach-wastebins-hd { font-size: 7.6px; margin-bottom: 2px; }
+  .trach-root .trach-wbin { padding: 2px 2px 3px; border-radius: 7px; border-width: 1.5px; }
+  .trach-root .trach-wbin .ic, .trach-root .trach-wbin .ic svg { width: 16px; height: 16px; }
+  .trach-root .trach-wbin b { font-size: 6.4px; }
+  .trach-root .trach-wbin small { display: none; }
+  .trach-root .trach-hygrow { padding: 3px 5px; margin-top: 2px; border-radius: 7px; }
+  .trach-root .trach-hygrow b { font-size: 7.6px; }
+  .trach-root .trach-hygrow small { font-size: 6.4px; }
+  .trach-root .trach-mini { font-size: 7px; padding: 3px 5px; border-radius: 6px; }
+  .trach-root .trach-subbox { padding: 3px 4px; margin-top: 2px; border-radius: 7px; }
+  .trach-root .trach-cardbtn { padding: 3px 6px; font-size: 8px; margin-top: 3px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.24.0 — 19번 기관절개관 관리(NS_TRACHSIM) 전용 파츠 (모두 .trach-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 3열 선택 행 (센서 부위 · HR · 리듬 6종) */
+.trach-root .trach-optrow.trach-row3 { flex-direction: row; flex-wrap: wrap; gap: 4px; align-items: stretch; margin-top: 4px; }
+.trach-root .trach-optrow.trach-row3 .trach-optbtn { flex: 1 1 30%; min-width: 0; text-align: center; padding: 5px 4px; }
+.trach-root .trach-optrow.trach-row3 .trach-optbtn b { display: block; line-height: 1.15; }
+.trach-root .trach-optrow.trach-row3 .trach-optbtn small { margin-top: 1px; }
+
+/* SpO₂ 수치·Pleth · Lead II 파형 박스 */
+.trach-root .trach-wavebox { margin-top: 5px; padding: 5px 7px 6px; border-radius: 10px; border: 1.5px solid #bcd4e6; background: var(--trach-blue-soft); }
+.trach-root .trach-wavebox.low { border-color: rgba(216, 67, 95, .6); background: var(--trach-warn-soft); }
+.trach-root .trach-readrow { display: flex; align-items: baseline; gap: 5px; font-size: 10px; font-weight: 800; line-height: 1.2; }
+.trach-root .trach-readrow b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--trach-ink); font-variant-numeric: tabular-nums; }
+.trach-root .trach-readrow b small { font-size: 9px; font-weight: 700; color: var(--trach-ink2); margin-left: 2px; }
+.trach-root .trach-readrow .lb { font-size: 9px; font-weight: 800; color: var(--trach-ink2); }
+.trach-root .trach-readrow em { margin-left: auto; font-style: normal; font-size: 8.4px; font-weight: 800; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.trach-root .trach-readrow em.ok { background: var(--trach-ok-soft); color: var(--trach-ok); }
+.trach-root .trach-readrow em.bad { background: var(--trach-warn-soft); color: #b22c46; }
+html[data-theme="dark"] .trach-root .trach-readrow em.ok { background: #123a30; color: #a9f5da; }
+html[data-theme="dark"] .trach-root .trach-readrow em.bad { background: #4a1f2b; color: #ffc2cf; }
+.trach-root .trach-pleth, .trach-root .trach-ecg { position: relative; margin-top: 3px; }
+.trach-root .trach-pleth svg { display: block; width: 100%; height: 40px; border-radius: 7px; }
+.trach-root .trach-ecg svg { display: block; width: 100%; height: 66px; border-radius: 8px; }
+.trach-root .trach-pleth span { position: absolute; right: 7px; top: 4px; font-size: 7.6px; font-weight: 800; color: #ffb98f; pointer-events: none; }
+
+/* 6/11 전극 부착 지점(핫스팟) · 부착 완료 패드 */
+.trach-root .trach-tgt.trach-elecspot { width: 5.4%; min-width: 34px; aspect-ratio: 1; min-height: 34px; }
+.trach-root .trach-tgt.trach-elecspot .trach-tgt-lb b { font-size: 10.5px; }
+.trach-root .trach-tgt.trach-elecspot .trach-tgt-lb em { font-size: 9px; }
+.trach-root .trach-tgt.trach-elecspot.lbl-left .trach-tgt-lb { left: auto; right: 100%; transform: translate(-10px, -50%); align-items: flex-end; text-align: right; }
+.trach-root .trach-tgt.trach-elecspot.lbl-left .trach-tgt-lb::after { right: auto; left: 100%; border-right-color: transparent; border-left-color: #17364d; }
+.trach-root .trach-tgt.warnspot .trach-tgt-ring { border-color: #cf3d43; background: rgba(207, 61, 67, .16); box-shadow: 0 0 0 4px rgba(255, 255, 255, .92), 0 0 0 8px rgba(207, 61, 67, .20); }
+.trach-root .trach-tgt.warnspot .trach-tgt-ring::after { border-color: rgba(207, 61, 67, .6); }
+.trach-root .trach-tgt.warnspot .trach-tgt-lb { background: #6e1f2c; }
+.trach-root .trach-tgt.warnspot .trach-tgt-lb em { color: #ffc2cf; }
+.trach-root .trach-tgt.warnspot .trach-tgt-lb::after { border-right-color: #6e1f2c; }
+.trach-root .trach-padon { position: absolute; transform: translate(-50%, -50%); width: 5.2%; min-width: 30px; aspect-ratio: 1; z-index: 8; pointer-events: none; display: grid; place-items: center; animation: trachPop .22s ease-out; }
+.trach-root .trach-padon .disc { position: absolute; inset: 0; border-radius: 50%; background: #f7fbff; border: 2.5px solid #3d5666; box-shadow: 0 3px 8px rgba(10, 40, 60, .28); }
+.trach-root .trach-padon .clip { position: absolute; left: 50%; top: 78%; width: 46%; height: 34%; transform: translateX(-50%); border-radius: 4px; border: 2px solid #24383c; }
+.trach-root .trach-padon b { position: relative; z-index: 1; font-size: 9px; font-weight: 900; color: #17364d; letter-spacing: -.02em; }
+
+@media (max-height: 480px) {
+  .trach-root .trach-optrow.trach-row3 { gap: 3px; margin-top: 3px; }
+  .trach-root .trach-optrow.trach-row3 .trach-optbtn { padding: 3px 3px; font-size: 8px; }
+  .trach-root .trach-optrow.trach-row3 .trach-optbtn small { display: none; }
+  .trach-root .trach-wavebox { padding: 3px 5px 4px; margin-top: 3px; border-radius: 8px; }
+  .trach-root .trach-readrow b { font-size: 13px; }
+  .trach-root .trach-readrow em { font-size: 6.8px; padding: 1px 5px; }
+  .trach-root .trach-pleth svg { height: 30px; }
+  .trach-root .trach-ecg svg { height: 46px; }
+  .trach-root .trach-tgt.trach-elecspot { min-width: 26px; min-height: 26px; aspect-ratio: 1; }
+  .trach-root .trach-tgt.trach-elecspot .trach-tgt-lb b { font-size: 8px; }
+  .trach-root .trach-tgt.trach-elecspot .trach-tgt-lb em { font-size: 7px; }
+  .trach-root .trach-padon { min-width: 24px; }
+  .trach-root .trach-padon b { font-size: 7px; }
+}
+
+/* 6/11 전극 핫스팟 라벨 폭 자연 확장 + GSA에서 부제 숨김 */
+.trach-root .trach-tgt.trach-elecspot .trach-tgt-lb { width: max-content; }
+@media (max-height: 480px) {
+  .trach-root .trach-tgt.trach-elecspot .trach-tgt-lb em { display: none; }
+  .trach-root .trach-tgt.trach-elecspot .trach-tgt-lb { padding: 2px 6px; }
+}
+
+/* 6/11 전극 부착 GSA 844×390 — 좌측 카드를 좁혀 RA 부착 지점(35~40%)을 가리지 않게 */
+@media (max-height: 480px) {
+  .trach-root[data-step="electrodes"] .trach-stepcard { width: 28%; min-width: 0; padding: 3px 4px; }
+  .trach-root[data-step="electrodes"] .trach-stepcard .t { font-size: 7.2px; line-height: 1.15; }
+  .trach-root[data-step="electrodes"] .trach-stepcard .trach-vitsub { font-size: 6.8px; line-height: 1.22; margin-top: 2px; }
+  .trach-root[data-step="electrodes"] .trach-stepcard .trach-lrow { font-size: 6.8px; padding: 2px 4px; line-height: 1.15; }
+  .trach-root[data-step="electrodes"] .trach-stepcard .trach-lrow small { display: none; }
+  .trach-root[data-step="electrodes"] .trach-stepcard .trach-note { font-size: 6.2px; line-height: 1.2; }
+  .trach-root[data-step="electrodes"] .trach-elecspot .trach-tgt-lb b { font-size: 7.6px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.24.0 — 19번 기관절개관 관리(Tracheostomy care, NS_TRACHSIM) 전용 파츠 (모두 .trach-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 5/11 처방 유량 조절 — 유량계 구슬 눈금 · 슬라이더 패널 */
+.trach-root .trach-presspanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--trach-shadow); padding: 7px 9px 8px; z-index: 8; }
+html[data-theme="dark"] .trach-root .trach-presspanel { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
+.trach-root .trach-presspanel .hd { font-size: 10px; font-weight: 800; color: var(--trach-blue-dk); display: flex; align-items: center; gap: 5px; }
+html[data-theme="dark"] .trach-root .trach-presspanel .hd { color: #9fd0f5; }
+.trach-root .trach-pressread { display: flex; align-items: baseline; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+.trach-root .trach-pressread b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--trach-ink); font-variant-numeric: tabular-nums; }
+.trach-root .trach-pressread b small { font-size: 10px; font-weight: 700; color: var(--trach-ink2); margin-left: 2px; }
+.trach-root .trach-pressread em { margin-left: auto; font-style: normal; font-size: 8.6px; font-weight: 800; border-radius: 999px; padding: 2px 6px; background: var(--trach-blue-soft); color: var(--trach-blue-dk); white-space: nowrap; }
+html[data-theme="dark"] .trach-root .trach-pressread em { background: #1b3a54; color: #cfe5f8; }
+.trach-root .trach-gaugewrap { display: flex; align-items: stretch; gap: 6px; margin-top: 4px; }
+.trach-root .trach-gauge { position: relative; width: 30px; height: 96px; flex: none; border: 2px solid #7fa3c2; border-radius: 8px; background: linear-gradient(180deg, #f4fbff 0%, #dcefff 100%); overflow: hidden; }
+html[data-theme="dark"] .trach-root .trach-gauge { background: linear-gradient(180deg, #1b3a54 0%, #12304a 100%); border-color: #4f7ea0; }
+.trach-root .trach-gauge .trach-ball { position: absolute; left: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, 50%); background: radial-gradient(circle at 35% 30%, #ffffff, #ffb14d 55%, #c56a13); border: 1.5px solid #8a4a0a; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: bottom .12s ease-out; }
+.trach-root .trach-gauge .trach-tmark { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #12906c; }
+.trach-root .trach-gauge .trach-tmark::after { content: ''; position: absolute; right: -1px; top: -5px; border: 4px solid transparent; border-right-color: #12906c; }
+.trach-root .trach-gaugeticks { position: relative; flex: 1 1 auto; height: 96px; }
+.trach-root .trach-gaugeticks span { position: absolute; left: 0; transform: translateY(50%); font-size: 8px; font-weight: 800; color: var(--trach-ink2); line-height: 1; }
+.trach-root .trach-gaugeticks .hit { color: var(--trach-blue-dk); }
+html[data-theme="dark"] .trach-root .trach-gaugeticks .hit { color: #9fd0f5; }
+.trach-root .trach-pressslider { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 4px 0 0; background: transparent; touch-action: pan-y; }
+.trach-root .trach-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #2f79bf 60%, #d8435f 60%, #d8435f 100%); }
+.trach-root .trach-pressslider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: #ffffff; border: 3px solid #1f5f9e; box-shadow: 0 2px 6px rgba(20,60,90,.3); }
+.trach-root .trach-pressslider::-moz-range-track { height: 8px; border-radius: 6px; background: #cfe5f8; }
+.trach-root .trach-pressslider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #1f5f9e; }
+.trach-root .trach-presssteprow { display: flex; gap: 4px; margin-top: 2px; }
+.trach-root .trach-presssteprow button { flex: 1 1 0; min-height: 26px; border-radius: 8px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); color: var(--trach-ink); font-size: 10px; font-weight: 800; }
+.trach-root .trach-presshint { font-size: 8.4px; font-weight: 700; color: var(--trach-ink2); line-height: 1.3; margin-top: 3px; }
+html[data-theme="dark"] .trach-root .trach-presshint { color: #b9d2e6; }
+.trach-root .trach-presspanel .trach-lrow { margin-top: 3px; }
+@media (max-height: 480px) {
+  .trach-root .trach-presspanel { width: 23%; min-width: 150px; padding: 4px 6px 5px; border-radius: 10px; }
+  .trach-root .trach-presspanel .hd { font-size: 8px; }
+  .trach-root .trach-pressread b { font-size: 17px; }
+  .trach-root .trach-pressread em { font-size: 7px; padding: 1px 4px; }
+  .trach-root .trach-gauge, .trach-root .trach-gaugeticks { height: 66px; }
+  .trach-root .trach-gauge { width: 22px; }
+  .trach-root .trach-gauge .trach-ball { width: 12px; height: 12px; }
+  .trach-root .trach-gaugeticks span { font-size: 6.4px; }
+  .trach-root .trach-pressslider { height: 22px; margin-top: 1px; }
+  .trach-root .trach-pressslider::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -6px; }
+  .trach-root .trach-presshint { font-size: 6.8px; margin-top: 1px; }
+  .trach-root .trach-presspanel .trach-lrow { font-size: 7.6px; padding: 3px 5px; margin-top: 2px; }
+}
+/* 9/11 재평가 전·후 비교 박스 */
+.trach-root .trach-rechgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.trach-root .trach-rechbox { border: 1.5px solid var(--trach-line); border-radius: 9px; padding: 4px 6px; background: var(--trach-panel); }
+.trach-root .trach-rechbox small { display: block; font-size: 8px; font-weight: 800; color: var(--trach-ink2); }
+.trach-root .trach-rechbox b { font-size: 11px; font-weight: 800; color: var(--trach-ink); line-height: 1.25; }
+.trach-root .trach-rechbox.after { border-color: var(--trach-blue); background: var(--trach-blue-soft); }
+.trach-root .trach-rechbox.after.warn { border-color: var(--trach-warn); background: var(--trach-warn-soft); }
+html[data-theme="dark"] .trach-root .trach-rechbox.after { background: #1b3a54; border-color: #4f9be0; }
+html[data-theme="dark"] .trach-root .trach-rechbox.after.warn { background: #4a1f2b; border-color: #7a3a49; }
+/* 6/11 캐뉼라 고정 순서 강조 */
+.trach-root .trach-lrow .trach-num { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--trach-blue); color: #fff; font-size: 8px; font-weight: 800; margin-right: 3px; flex: none; }
+.trach-root .trach-lrow { display: flex; align-items: center; gap: 3px; }
+.trach-root .trach-lrow > span { flex: 1 1 auto; min-width: 0; }
+.trach-root .trach-lrow .trach-lb { flex: 1 1 auto; min-width: 0; }
+@media (max-height: 480px) {
+  .trach-root .trach-rechbox b { font-size: 8.6px; }
+  .trach-root .trach-rechbox small { font-size: 6.8px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.24.0 — 19번 기관절개관 관리(Tracheostomy care, NS_TRACHSIM) 전용 파츠 (모두 .trach-root 하위)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 3/11 흡인압 게이지 슬라이더(40~220 mmHg, 정상 범위 초록 밴드) */
+.trach-root .trach-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #9fd0f5 38.5%, #35b98c 38.5%, #35b98c 61.5%, #f0a04b 61.5%, #d8435f 72%, #d8435f 100%); }
+.trach-root .trach-pressslider::-moz-range-track { height: 8px; border-radius: 6px; background: #cfe5f8; }
+.trach-root .trach-presspanel .trach-gauge { width: 30px; height: 108px; }
+.trach-root .trach-presspanel .trach-gaugeticks { height: 108px; }
+.trach-root .trach-presshint { font-size: 8.4px; font-weight: 700; color: var(--trach-ink2); line-height: 1.3; margin-top: 3px; }
+html[data-theme="dark"] .trach-root .trach-presshint { color: #b9d2e6; }
+/* 7/11 흡인 타이머 패널 */
+.trach-root .trach-suctpanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--trach-shadow); padding: 7px 9px 8px; z-index: 8; }
+html[data-theme="dark"] .trach-root .trach-suctpanel { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
+.trach-root .trach-suctpanel .hd { font-size: 10px; font-weight: 800; color: var(--trach-blue-dk); display: flex; align-items: center; gap: 5px; }
+html[data-theme="dark"] .trach-root .trach-suctpanel .hd { color: #9fd0f5; }
+.trach-root .trach-sucttime { display: flex; align-items: baseline; gap: 3px; margin-top: 2px; }
+.trach-root .trach-sucttime b { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--trach-ink); font-variant-numeric: tabular-nums; }
+.trach-root .trach-sucttime small { font-size: 9.6px; font-weight: 700; color: var(--trach-ink2); }
+.trach-root .trach-suctbar { height: 10px; border-radius: 6px; background: #dceaf5; border: 1.5px solid #bcd4e6; overflow: hidden; margin-top: 4px; }
+html[data-theme="dark"] .trach-root .trach-suctbar { background: #12304a; border-color: #2b4f6e; }
+.trach-root .trach-suctbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #35b98c 0%, #f0a04b 66%, #d8435f 100%); transition: width .1s linear; }
+.trach-root .trach-suctbtn { width: 100%; min-height: 34px; margin-top: 6px; border-radius: 10px; border: 0; background: var(--trach-blue); color: #fff; font-size: 10.4px; font-weight: 800; line-height: 1.15; padding: 4px 6px; }
+.trach-root .trach-suctbtn.run { background: #d8435f; }
+.trach-root .trach-suctbtn.done { background: #1c8f6b; }
+.trach-root .trach-sucthint { font-size: 8.4px; font-weight: 700; color: var(--trach-ink2); line-height: 1.3; margin-top: 4px; }
+html[data-theme="dark"] .trach-root .trach-sucthint { color: #b9d2e6; }
+@media (max-height: 480px) {
+  .trach-root .trach-presspanel, .trach-root .trach-suctpanel { width: 23%; min-width: 150px; padding: 4px 6px 5px; border-radius: 10px; }
+  .trach-root .trach-presspanel .hd, .trach-root .trach-suctpanel .hd { font-size: 8px; }
+  .trach-root .trach-presspanel .trach-gauge, .trach-root .trach-presspanel .trach-gaugeticks { height: 74px; }
+  .trach-root .trach-sucttime b { font-size: 20px; }
+  .trach-root .trach-sucttime small { font-size: 7.4px; }
+  .trach-root .trach-suctbar { height: 8px; margin-top: 2px; }
+  .trach-root .trach-suctbtn { min-height: 28px; font-size: 8.4px; margin-top: 4px; }
+  .trach-root .trach-sucthint { font-size: 6.8px; margin-top: 1px; }
+  .trach-root .trach-presshint { font-size: 6.8px; margin-top: 1px; }
+}
