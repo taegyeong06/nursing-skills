@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.21.0 — 07번 수혈요법 「2D 벡터 황금 엔진」(NS_BTSIM)
+   Rnloom v2.22.0 — 07번 수혈요법 「2D 벡터 황금 엔진」(NS_BTSIM)
    ─ 01~06번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 0.9% NS·5% DW·하트만 함정) → 2) 수혈 전 혈액·동의서 확인(의료인 2인 대조·불일치 시 보류)
       → 3) 손위생·대상자 확인(개방형 질문·3중 대조)·과거 수혈/부작용 이력·설명
@@ -15,8 +15,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.21.0';
-  /* v2.21.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.22.0';
+  /* v2.22.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
