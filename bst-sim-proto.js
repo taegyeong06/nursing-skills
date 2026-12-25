@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.30.0 — 22번 혈당측정(BST) & 인슐린 펜 「2D 벡터 황금 엔진」(NS_BSTSIM)
+   Rnloom v2.31.0 — 22번 혈당측정(BST) & 인슐린 펜 「2D 벡터 황금 엔진」(NS_BSTSIM)
    ─ 01~21번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 혈당측정기·혈당 검사지(유효기간 확인)·채혈기·일회용 란셋·알코올 솜·마른 거즈·청결 장갑·인슐린 펜(라벨 확인)·새 펜 니들·손상성 폐기물통·손소독제·간호기록지 + 함정: 만료·개봉 방치 검사지·재사용 펜 니들·지용성 연고, −2)
       → 2) 손위생(물과 비누 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명 & 공복/식사 시간·이전 주사 부위·저혈당 증상 사정 (폐쇄형 질문 −2 · 주사 공포·거부 시 설명·담당 상의)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.30.0';
+  var VERSION = '2.31.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
