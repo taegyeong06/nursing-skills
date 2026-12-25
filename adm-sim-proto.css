@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.34.0 — 14번 입원관리하기 「2D 벡터 황금 엔진」(NS_ADMSIM) 스타일
+   Rnloom v2.35.0 — 14번 입원관리하기 「2D 벡터 황금 엔진」(NS_ADMSIM) 스타일
    ─ 01~13번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .adm-root 또는 html[data-admsim] 하위로 스코프 격리(전역 충돌 0) · keyframe adm* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .adm-root .adm-optbtn.bad small { color: #ffc2cf; }
   .adm-root .adm-toasts { top: calc(var(--adm-ft, 0px) + var(--adm-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.34.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.35.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .adm-root .adm-srow { border: 1.5px solid var(--adm-line); background: var(--adm-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .adm-root .adm-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--adm-ink); line-height: 1.2; }
 .adm-root .adm-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--adm-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,7 +1285,7 @@ html[data-theme="dark"] .adm-root .adm-scorebar { background: #1b3a54; border-co
   .adm-root .adm-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.34.0 — 14번 3/11 카드 하단 힌트(.adm-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.35.0 — 14번 3/11 카드 하단 힌트(.adm-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .adm-root .adm-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--adm-ink2); margin-top: 4px; }
 html[data-theme="dark"] .adm-root .adm-note { color: #cfe0ec; }
 @media (max-height: 480px) {

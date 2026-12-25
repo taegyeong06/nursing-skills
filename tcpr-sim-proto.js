@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.34.0 — 29번 BLS·제세동기 심화(팀 CPR) 「2D 벡터 황금 엔진」(NS_TCPRSIM)
+   Rnloom v2.35.0 — 29번 BLS·제세동기 심화(팀 CPR) 「2D 벡터 황금 엔진」(NS_TCPRSIM)
    ─ 01~28번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비·현장 안전 확인(카트 — 수동 제세동기·모니터·제세동 패드·BVM·산소 공급 라인·백보드·응급카트·OPA·흡인기·스톱워치·청결 장갑·손소독제·간호기록지 + 함정: 방전된 제세동기·백보드 누락·산소 미연결, −2)
       → 2) 손위생 6단계·청결 장갑 · 반응 확인 · 경동맥 맥박/호흡 동시 10초 이내 확인 · 코드블루(응급팀) 호출·수동 제세동기 요청 · 백보드 앙와위 (10초 초과/맥박 미확인 −2 · DNR·가족 요청 분기: 문서·의료진 확인 전 CPR 시작)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.34.0';
+  var VERSION = '2.35.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

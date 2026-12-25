@@ -8,7 +8,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.34.0';
+  var VERSION = '2.35.0';
   var D = window.NS_SIM24_DATA || {};
   var D25 = window.NS_SIM25_DATA || {};
   var S23 = window.NS_SIM23 || {};

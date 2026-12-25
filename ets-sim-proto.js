@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.34.0 — 18번 기관 내 흡인(Endotracheal suction) 「2D 벡터 황금 엔진」(NS_ETSSIM)
+   Rnloom v2.35.0 — 18번 기관 내 흡인(Endotracheal suction) 「2D 벡터 황금 엔진」(NS_ETSSIM)
    ─ 01~17번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 벽면 흡인기·압력계·멸균 흡인 카테터·멸균 장갑·멸균 생리식염수·멸균 용기·산소·Ambu bag·청진기·SpO₂·마스크·보안경·가운·손소독제·의료폐기물통·간호기록지 + 함정: 수돗물·재사용 오염 카테터·지용성 바셀린)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 흡인 처방·호흡음·SpO₂·활력징후 사정 (폐쇄형 질문 −2)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.34.0';
+  var VERSION = '2.35.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
