@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.33.0 — 23번 무균 상처·욕창 드레싱 「2D 벡터 황금 엔진」(NS_WNDSIM) 스타일
+   Rnloom v2.34.0 — 23번 무균 상처·욕창 드레싱 「2D 벡터 황금 엔진」(NS_WNDSIM) 스타일
    ─ 01~22번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .wnd-root 또는 html[data-wndsim] 하위로 스코프 격리(전역 충돌 0) · keyframe wnd* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .wnd-root .wnd-optbtn.bad small { color: #ffc2cf; }
   .wnd-root .wnd-toasts { top: calc(var(--wnd-ft, 0px) + var(--wnd-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.33.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.34.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .wnd-root .wnd-srow { border: 1.5px solid var(--wnd-line); background: var(--wnd-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .wnd-root .wnd-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--wnd-ink); line-height: 1.2; }
 .wnd-root .wnd-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--wnd-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,14 +1285,14 @@ html[data-theme="dark"] .wnd-root .wnd-scorebar { background: #1b3a54; border-co
   .wnd-root .wnd-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.33.0 — 14번 3/11 카드 하단 힌트(.wnd-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.34.0 — 14번 3/11 카드 하단 힌트(.wnd-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .wnd-root .wnd-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--wnd-ink2); margin-top: 4px; }
 html[data-theme="dark"] .wnd-root .wnd-note { color: #cfe0ec; }
 @media (max-height: 480px) {
   .wnd-root .wnd-stepcard .wnd-note { font-size: 7.4px; line-height: 1.3; }
 }
 
-/* ══ v2.33.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
+/* ══ v2.34.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
 .wnd-root .wnd-linecard, .wnd-root .wnd-wastecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
 .wnd-root .wnd-lrow.now { border-color: var(--wnd-blue); background: var(--wnd-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.18); }
 .wnd-root .wnd-lrow.now::after { content: '선택'; font-size: 8px; font-weight: 800; color: #fff; background: var(--wnd-blue); border-radius: 6px; padding: 1px 5px; }
@@ -1376,7 +1376,7 @@ html[data-theme="dark"] .wnd-root .wnd-hygrow .done { color: #a9f5da; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.33.0 — 20번 기관절개관 관리(NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
+   Rnloom v2.34.0 — 20번 기관절개관 관리(NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 3열 선택 행 (센서 부위 · HR · 리듬 6종) */
 .wnd-root .wnd-optrow.wnd-row3 { flex-direction: row; flex-wrap: wrap; gap: 4px; align-items: stretch; margin-top: 4px; }
@@ -1452,7 +1452,7 @@ html[data-theme="dark"] .wnd-root .wnd-readrow em.bad { background: #4a1f2b; col
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.33.0 — 20번 기관절개관 관리(ECG care, NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
+   Rnloom v2.34.0 — 20번 기관절개관 관리(ECG care, NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 5/11 처방 유량 조절 — 유량계 구슬 눈금 · 슬라이더 패널 */
 .wnd-root .wnd-presspanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--wnd-shadow); padding: 7px 9px 8px; z-index: 8; }
@@ -1518,7 +1518,7 @@ html[data-theme="dark"] .wnd-root .wnd-rechbox.after.warn { background: #4a1f2b;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.33.0 — 20번 기관절개관 관리(ECG care, NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
+   Rnloom v2.34.0 — 20번 기관절개관 관리(ECG care, NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 3/11 흡인압 게이지 슬라이더(40~220 mmHg, 정상 범위 초록 밴드) */
 .wnd-root .wnd-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #9fd0f5 38.5%, #35b98c 38.5%, #35b98c 61.5%, #f0a04b 61.5%, #d8435f 72%, #d8435f 100%); }
@@ -1555,7 +1555,7 @@ html[data-theme="dark"] .wnd-root .wnd-sucthint { color: #b9d2e6; }
   .wnd-root .wnd-presshint { font-size: 6.8px; margin-top: 1px; }
 }
 
-/* ══ v2.33.0 — 20번 기본 심폐소생술 및 제세동기 적용(BLS/AED) 전용 컴포넌트 ══ */
+/* ══ v2.34.0 — 20번 기본 심폐소생술 및 제세동기 적용(BLS/AED) 전용 컴포넌트 ══ */
 .wnd-root .wnd-optrow2 { gap: 3px; }
 .wnd-root .wnd-depthrow { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
 .wnd-root .wnd-depthrow input[type="range"] { flex: 1 1 auto; min-width: 0; height: 24px; accent-color: var(--wnd-blue); }
@@ -1624,7 +1624,7 @@ html[data-theme="dark"] .wnd-root .wnd-timerring b { color: #d9ecfb; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.33.0 — 21번 12유도 심전도(ECG) 부착 (NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
+   Rnloom v2.34.0 — 21번 12유도 심전도(ECG) 부착 (NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 단계 카드 내 상태 문구 */
 .wnd-root .wnd-okmark { display: inline; font-size: inherit; font-weight: 800; color: var(--wnd-ok); }
@@ -1704,7 +1704,7 @@ html[data-theme="dark"] .wnd-root .wnd-noisechip.on { background: #123a30; borde
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.33.0 — 22번 혈당측정(BST) & 인슐린 펜 (NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
+   Rnloom v2.34.0 — 22번 혈당측정(BST) & 인슐린 펜 (NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 .wnd-root .wnd-okmark { display: inline; font-size: inherit; font-weight: 800; color: var(--wnd-ok); }
 .wnd-root .wnd-needmark { display: inline; font-size: inherit; font-weight: 800; color: var(--wnd-warn); }
@@ -1823,7 +1823,7 @@ html[data-theme="dark"] .wnd-root .wnd-stepbar b { color: #9fd0f5; }
 html[data-theme="dark"] .wnd-root .wnd-ttl small { color: #8ec8f5; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.33.0 — 23번 무균 상처·욕창 드레싱 (NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
+   Rnloom v2.34.0 — 23번 무균 상처·욕창 드레싱 (NS_WNDSIM) 전용 파츠 (모두 .wnd-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 .wnd-root .wnd-okmark { display: inline; font-size: inherit; font-weight: 800; color: var(--wnd-ok); }
 .wnd-root .wnd-needmark { display: inline; font-size: inherit; font-weight: 800; color: var(--wnd-warn); }
