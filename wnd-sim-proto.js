@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.32.0 — 23번 무균 상처·욕창 드레싱 「2D 벡터 황금 엔진」(NS_WNDSIM)
+   Rnloom v2.33.0 — 23번 무균 상처·욕창 드레싱 「2D 벡터 황금 엔진」(NS_WNDSIM)
    ─ 01~22번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 멸균 드레싱 세트(겸자·트레이)·멸균 장갑·청결 장갑·멸균 생리식염수·소독액(포비돈·클로르헥시딘)·멸균 거즈·면봉·하이드로콜로이드/폼 드레싱·방수 테이프·상처 측정 자(cm)·방수포·의료폐기물통·손소독제·간호기록지 + 함정: 수돗물·알코올(개방 상처 자극)·비멸균/개봉 방치 거즈, −2)
       → 2) 손위생(물과 비누 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명 & 통증(NRS)·진통제 시점·테이프/요오드 알레르기·이전 드레싱 상태 사정 (폐쇄형 질문 −2 · 접착제 알레르기·통증 거부 대응)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.32.0';
+  var VERSION = '2.33.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

@@ -1242,7 +1242,7 @@ html[data-theme="dark"] .stc-root .stc-optbtn.bad small { color: #ffc2cf; }
   .stc-root .stc-stepcard .stc-rateknob .lbl { display: none; }
 }
 
-/* ═══ v2.32.0 — 09번 단순도뇨 GSA 844×390 토스트 위치 보정: 우상단(상태 칩 아래·좌측 카드/수치 카드 겹침 0) ═══ */
+/* ═══ v2.33.0 — 09번 단순도뇨 GSA 844×390 토스트 위치 보정: 우상단(상태 칩 아래·좌측 카드/수치 카드 겹침 0) ═══ */
 .stc-root .stc-toasts { left: auto !important; right: calc(var(--stc-fl, 0px) + 12px) !important; top: calc(var(--stc-ft, 0px) + var(--stc-fh, 600px) * 0.02 + 25px + 8px) !important; transform: none !important; align-items: flex-end !important; justify-content: flex-start; width: auto !important; max-width: min(260px, 44%) !important; }
 .stc-root .stc-toast { max-width: 100%; text-align: right; }
 .stc-root[data-step="check"][data-emr="1"] .stc-toasts { left: 12px !important; right: auto !important; top: auto !important; bottom: 10px !important; align-items: flex-start !important; max-width: 46% !important; }
