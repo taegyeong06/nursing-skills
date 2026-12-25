@@ -293,7 +293,7 @@ html[data-theme="dark"] .ng-root .ng-steps2 span { background: rgba(23, 44, 58, 
   .ng-root { --ng-tray-w: 120px; }
   .ng-root .ng-top { padding: 4px 8px 2px; gap: 6px; }
   .ng-root .ng-home { width: 30px; height: 30px; }
-  .ng-root .ng-ttl small { font-size: 8.5px; }
+  .ng-root .ng-ttl small { font-size: 10px; }
   .ng-root .ng-ttl b { font-size: 12.5px; }
   .ng-root .ng-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
   .ng-root .ng-pill .ic, .ng-root .ng-pill .ic svg { width: 19px; height: 19px; }
@@ -305,7 +305,7 @@ html[data-theme="dark"] .ng-root .ng-steps2 span { background: rgba(23, 44, 58, 
   .ng-root .ng-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
   .ng-root .ng-chartbtn svg { width: 16px; height: 16px; }
   .ng-root .ng-stepbar { padding: 2px 8px 4px; gap: 6px; }
-  .ng-root .ng-stepbar b { font-size: 9.5px; }
+  .ng-root .ng-stepbar b { font-size: 10px; }
   .ng-root .ng-prog i { height: 4px; }
   .ng-root .ng-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
   .ng-root .ng-inst .tri { width: 14px; height: 14px; }
@@ -1204,3 +1204,10 @@ html[data-theme="dark"] .ng-root .ng-tuberes span { color: #9fd0f5; background: 
 .ng-root .ng-stepcard .ng-lrow span::before,
 .ng-root .ng-stepcard .ng-tuberes span::before { content: none; }
 .ng-root .ng-stepcard .ng-lrow > span { line-height: 1.25; }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.35.1 — 다크 모드 타이틀 캡션(.ng-ttl small) 대비 보정
+   GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"] .ng-root .ng-ttl small { color: #8ec8f5; }

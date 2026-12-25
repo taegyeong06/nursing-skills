@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.0 — 24번 비위관(L-tube) 삽입·고정·확인 「2D 벡터 황금 엔진」(NS_LTSIM)
+   Rnloom v2.35.1 — 24번 비위관(L-tube) 삽입·고정·확인 「2D 벡터 황금 엔진」(NS_LTSIM)
    ─ 01~23번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 비위관(L-tube 14~16Fr Levin)·수용성 윤활제(젤리)·50mL 주사기(관장용/Toomey)·청진기·pH 시험지·고정 테이프(Y자·나비)·곡반·방수포·수건·청결 장갑·컵과 빨대(물)·펠라이트·설압자·생리식염수·소독솜·의료폐기물통·손소독제·간호기록지 + 함정: 유성(바셀린) 윤활제·22Fr 굵은 카테터·비멸균/개봉 방치 카테터, −2)
       → 2) 손위생(물과 비누 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명·손 들기 수신호 약속 + 비강 개통성·금기(두개저 골절·식도정맥류·비출혈)·윤활제/테이프 알레르기 사정 (폐쇄형 질문 −2 · 두개저 골절 금기 시 시술하지 않고 즉시 보고 · 불안·삽입 거부 응대)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.35.0';
+  var VERSION = '2.35.1';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -276,7 +276,7 @@
 
   function parsePatient(rxText, boot) {
     var t = String(rxText || '');
-    var p = { name: 'OO', sex: '남', age: 68, regNo: '20261225', birth: '1958-05-14', room: '신경과', dx: '연하곤란 — 비위관 삽입', cc: '물을 마시면 자꾸 기침이 나고 목에 걸려요' };
+    var p = { name: '김OO', sex: '남', age: 68, regNo: '20261225', birth: '1958-05-14', room: '신경과', dx: '연하곤란 — 비위관 삽입', cc: '물을 마시면 자꾸 기침이 나고 목에 걸려요' };
     var m = /([가-힣A-Za-z]{1,5})\s*\(([남여])\s*\/\s*(\d+)\)/.exec(t);
     if (m) { p.name = m[1]; p.sex = m[2]; p.age = Number(m[3]); p.birth = (2026 - p.age) + '-05-14'; }
     var mr = /등록\s*(\d{5,})/.exec(t); if (mr) p.regNo = mr[1];

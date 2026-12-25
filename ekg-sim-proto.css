@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용 「2D 벡터 황금 엔진」(NS_EKGSIM) 스타일
+   Rnloom v2.35.1 — 16번 말초산소포화도 측정과 심전도 모니터 적용 「2D 벡터 황금 엔진」(NS_EKGSIM) 스타일
    ─ 01~13번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .ekg-root 또는 html[data-ekgsim] 하위로 스코프 격리(전역 충돌 0) · keyframe ppe* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -293,7 +293,7 @@ html[data-theme="dark"] .ekg-root .ekg-steps2 span { background: rgba(23, 44, 58
   .ekg-root { --ekg-tray-w: 120px; }
   .ekg-root .ekg-top { padding: 4px 8px 2px; gap: 6px; }
   .ekg-root .ekg-home { width: 30px; height: 30px; }
-  .ekg-root .ekg-ttl small { font-size: 8.5px; }
+  .ekg-root .ekg-ttl small { font-size: 10px; }
   .ekg-root .ekg-ttl b { font-size: 12.5px; }
   .ekg-root .ekg-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
   .ekg-root .ekg-pill .ic, .ekg-root .ekg-pill .ic svg { width: 19px; height: 19px; }
@@ -305,7 +305,7 @@ html[data-theme="dark"] .ekg-root .ekg-steps2 span { background: rgba(23, 44, 58
   .ekg-root .ekg-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
   .ekg-root .ekg-chartbtn svg { width: 16px; height: 16px; }
   .ekg-root .ekg-stepbar { padding: 2px 8px 4px; gap: 6px; }
-  .ekg-root .ekg-stepbar b { font-size: 9.5px; }
+  .ekg-root .ekg-stepbar b { font-size: 10px; }
   .ekg-root .ekg-prog i { height: 4px; }
   .ekg-root .ekg-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
   .ekg-root .ekg-inst .tri { width: 14px; height: 14px; }
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .ekg-root .ekg-optbtn.bad small { color: #ffc2cf; }
   .ekg-root .ekg-toasts { top: calc(var(--ekg-ft, 0px) + var(--ekg-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.35.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.35.1 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .ekg-root .ekg-srow { border: 1.5px solid var(--ekg-line); background: var(--ekg-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .ekg-root .ekg-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--ekg-ink); line-height: 1.2; }
 .ekg-root .ekg-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--ekg-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,14 +1285,14 @@ html[data-theme="dark"] .ekg-root .ekg-scorebar { background: #1b3a54; border-co
   .ekg-root .ekg-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.35.0 — 14번 3/11 카드 하단 힌트(.ekg-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.35.1 — 14번 3/11 카드 하단 힌트(.ekg-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .ekg-root .ekg-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--ekg-ink2); margin-top: 4px; }
 html[data-theme="dark"] .ekg-root .ekg-note { color: #cfe0ec; }
 @media (max-height: 480px) {
   .ekg-root .ekg-stepcard .ekg-note { font-size: 7.4px; line-height: 1.3; }
 }
 
-/* ══ v2.35.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
+/* ══ v2.35.1 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
 .ekg-root .ekg-linecard, .ekg-root .ekg-wastecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
 .ekg-root .ekg-lrow.now { border-color: var(--ekg-blue); background: var(--ekg-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.18); }
 .ekg-root .ekg-lrow.now::after { content: '선택'; font-size: 8px; font-weight: 800; color: #fff; background: var(--ekg-blue); border-radius: 6px; padding: 1px 5px; }
@@ -1376,7 +1376,7 @@ html[data-theme="dark"] .ekg-root .ekg-hygrow .done { color: #a9f5da; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_EKGSIM) 전용 파츠 (모두 .ekg-root 하위)
+   Rnloom v2.35.1 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_EKGSIM) 전용 파츠 (모두 .ekg-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 3열 선택 행 (센서 부위 · HR · 리듬 6종) */
 .ekg-root .ekg-optrow.ekg-row3 { flex-direction: row; flex-wrap: wrap; gap: 4px; align-items: stretch; margin-top: 4px; }
@@ -1450,3 +1450,10 @@ html[data-theme="dark"] .ekg-root .ekg-readrow em.bad { background: #4a1f2b; col
   .ekg-root[data-step="electrodes"] .ekg-stepcard .ekg-note { font-size: 6.2px; line-height: 1.2; }
   .ekg-root[data-step="electrodes"] .ekg-elecspot .ekg-tgt-lb b { font-size: 7.6px; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.35.1 — 다크 모드 타이틀 캡션(.ekg-ttl small) 대비 보정
+   GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"] .ekg-root .ekg-ttl small { color: #8ec8f5; }

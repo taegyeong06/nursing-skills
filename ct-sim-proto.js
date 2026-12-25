@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.0 — 26번 흉관 배액(Chest tube) 관리 「2D 벡터 황금 엔진」(NS_CTSIM)
+   Rnloom v2.35.1 — 26번 흉관 배액(Chest tube) 관리 「2D 벡터 황금 엔진」(NS_CTSIM)
    ─ 01~25번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 3챔버 밀폐 배액병·Kelly 겸자 2개(팁 고무 패드)·바셀린 거즈·멸균 거즈·넓은 반창고·고정 테이프·청결 장갑·멸균 장갑·멸균 생리식염수·청진기·SpO₂ 모니터·의료폐기물통·손소독제·간호기록지·벽 흡인 조절기·소독솜·클로르헥시딘 + 함정: 배액병에 수돗물·고무 패드 없는 날카로운 겸자 팁·개봉 방치 거즈, −2)
       → 2) 손위생(물과 비누 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명·손 들기 수신호 + 호흡곤란/흉통/SpO₂·V/S 사정 (폐쇄형 질문 −2 · 고령 COPD 저산소 시 반좌위·처방 저유량 산소·흉관 기능 확인·보고 분기)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.35.0';
+  var VERSION = '2.35.1';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -293,7 +293,7 @@
 
   function parsePatient(rxText, boot) {
     var t = String(rxText || '');
-    var p = { name: 'OO', sex: '남', age: 52, regNo: '20261225', birth: '1974-05-14', room: '흉부외과 병동', dx: '흉관 삽입 후 배액 관리 — 흉관 배액(Chest tube) 관리', cc: '기침하면 가슴이 아프고 배액통이 신경 쓰여요' };
+    var p = { name: '김OO', sex: '남', age: 52, regNo: '20261225', birth: '1974-05-14', room: '흉부외과 병동', dx: '흉관 삽입 후 배액 관리 — 흉관 배액(Chest tube) 관리', cc: '기침하면 가슴이 아프고 배액통이 신경 쓰여요' };
     var m = /([가-힣A-Za-z]{1,5})\s*\(([남여])\s*\/\s*(\d+)\)/.exec(t);
     if (m) { p.name = m[1]; p.sex = m[2]; p.age = Number(m[3]); p.birth = (2026 - p.age) + '-05-14'; }
     var mr = /등록\s*(\d{5,})/.exec(t); if (mr) p.regNo = mr[1];
@@ -2125,7 +2125,7 @@
       engine: 'ctsim2', version: VERSION, id: 26, isOsce: !!S.isOsce, total: 11, phase: S.phase, stepIdx: i, stepNo: i + 1, stepId: STEPS[i].id, stepLabel: stepTag(i),
       score: S.score, deductions: S.deductions.slice(), done: S.done, result: S.result,
       patient: S.patient, caseId: S.caseId, caseNote: S.caseNote, emr: S.emr, rxText: S.rxText, records: S.record.note,
-      tube: S.tube, tubeLabel: tubeLabel(), site: S.site, bottle: bottleLabel(), rate: S.rate, color: S.color, total: S.total, hours: S.hours,
+      tube: S.tube, tubeLabel: tubeLabel(), site: S.site, bottle: bottleLabel(), rate: S.rate, color: S.color, drainTotal: S.total, hours: S.hours,
       vitals: Object.assign({}, S.vitals), vitalsText: vitalsText(),
       leak: !!S.leak, bleed: !!S.bleed, calc: !!S.calc, allergy: !!S.allergy, emphysema: !!S.emphysema, peds: !!S.peds,
       dislodge: !!S.dislodge, disconnect: !!S.disconnect, tipped: !!S.tipped, pain: !!S.pain, copd: !!S.copd,

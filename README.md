@@ -1,8 +1,21 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.35.0)
+# Rnloom — Nursing Skills & OSCE Studio (v2.35.1)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.35.0** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.35.1** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-25 🩹 v2.35.1 — v2.35.0 감사 결함 수정(P1 2건 · P2 정리) + 술기 시뮬레이터 일반 공개(`SIM_MAINT.on = false`)
+- **26번 흉관 배액 GSA 844×390 우상단 잘림 해소**: `ct-sim-proto.css` `@media (max-height:480px)`에서 `.ct-top` 갭 6→4px · `.ct-hudright` 갭 7→4px로 HUD 폭 380→365px. 기록/차트 버튼 right=836px(25·30번과 동일한 8px 여백), 타이틀 전체 표시 유지 · 오버플로 0.
+- **GSA 844×390 다크 저대비 라벨 전수 보정**: 1~21번 타이틀 캡션(`.xx-ttl small`) `#2f79bf`(3.16:1) → `#8ec8f5`(8.05:1, 22~30번과 동일), 3~6번(`im`·`sc`·`id`·`iv`) 다크 `--xx-blue-dk` `#1f5f9e`(2.19:1) → `#8ec8f5`(8.05:1). 좁은 화면(844×390) 타이틀 캡션·단계 라벨 폰트 하한 8.5/9.5px → **10px**.
+- **GSA 상단 터치 타깃 ≥44px**: `ns-sfx.js` 주입 CSS에서 가시 크기는 유지한 채 `::after`로 홈·손위생 2종·음소거·기록(차트)·처방 칩 터치 영역을 44px로 확장(터치 영역 겹침 0 · 844×390 오버플로 0).
+- **`debugInfo()` 중복 키 수정**: 26번 `ct-sim-proto.js` `total: S.total`(배액량) → `drainTotal: S.total` (단계 수 `total: 11` 보존).
+- **연습모드 대상자명 통일**: 20~27번(및 19번 기관절개관 기본값) `'OO'` → `'김OO'` (1~19·28~30번과 표기 일치, 본명 0건).
+- **`#/hours` 정리**: 학교 선택기 숨은 input id를 `hours-school-input-name`으로 분리해 표시용 `#hours-school-name`과 중복 id 0 · 입학·졸업년월 미설정 상태 `0.0000000%` / `0.0000h` → `0%` / `0h` / `1,080h`(설정 후 실시간 카운터는 기존 유지).
+- **레거시 해시 리다이렉트**: `#/vocab` → `#/terms`, `#/tools` → `#/nurse`, `#/exam` → `#/rn` (`history.replaceState` 후 정상 렌더).
+- **일반 공개 전환**: `SIM_MAINT.on = false` — 비로그인·일반 회원 모두 `#/osce` 및 01~30번 술기 시뮬레이터 정상 진입·조작(패치 모달 미노출, 게스트 잠금 해제).
+- **검증**: `tests/rnloom_v2351_fix.py` 전수 검증 · `browser/rnloom-v2351/` 스크린샷 · GitHub `main` 푸시 후 3호스트(`rnloom.pages.dev`·`nursemate.pages.dev`·`taegyeong06.github.io/nursing-skills/`) sha256 일치.
+- **버전·캐시**: `2.35.1` 통일 — `index.html` `?v=2.35.1`·meta, `sw.js` `SW_VERSION='rnloom-pwa-v2.35.1-2026-12-25-v2351-fix-public'`. 원격 전용 4파일(`scripts/jobs_collector.py` · `.github/workflows/jobs-cron.yml` · `jobs-data.json` · `audio-manifest.json`) 보존.
+
 
 ## 2026-12-25 🏁 v2.35.0 — 30번 말초정맥관(PIV) 삽입·유지관리 「2D 벡터 황금 엔진」(NS_PIVSIM) 제작·검수·배포 — **확장 임상 술기 30종 100% 완결**
 - **독립 황금 모듈**: `piv-sim-proto.js` / `piv-sim-proto.css` 신설. 모든 선택자를 `.piv-root`·`html[data-pivsim]` 하위로 스코프 격리(keyframe `piv*`만 사용, 전역 충돌 0). `app.js`는 `__simIdNow === 30 && NS_PIVSIM.handles()`일 때만 `NS_PIVSIM.mount`(연습 `#/s/30/sim` + OSCE 30번 케이스), `render()`·`exitOsce()`·`goScenario()`·`labJump()`·`labInfo()` 및 나가기 시 세션(`__PIVSIM_SESSION`)·`data-pivsim` 정리. `handles(id)`는 `Number(id) === 30`일 때만 true. `engine: 'pivsim2'` · `VERSION 2.35.0`.

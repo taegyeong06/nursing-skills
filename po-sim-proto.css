@@ -293,7 +293,7 @@ html[data-theme="dark"] .po-root .po-steps2 span { background: rgba(23, 44, 58, 
   .po-root { --po-tray-w: 120px; }
   .po-root .po-top { padding: 4px 8px 2px; gap: 6px; }
   .po-root .po-home { width: 30px; height: 30px; }
-  .po-root .po-ttl small { font-size: 8.5px; }
+  .po-root .po-ttl small { font-size: 10px; }
   .po-root .po-ttl b { font-size: 12.5px; }
   .po-root .po-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
   .po-root .po-pill .ic, .po-root .po-pill .ic svg { width: 19px; height: 19px; }
@@ -305,7 +305,7 @@ html[data-theme="dark"] .po-root .po-steps2 span { background: rgba(23, 44, 58, 
   .po-root .po-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
   .po-root .po-chartbtn svg { width: 16px; height: 16px; }
   .po-root .po-stepbar { padding: 2px 8px 4px; gap: 6px; }
-  .po-root .po-stepbar b { font-size: 9.5px; }
+  .po-root .po-stepbar b { font-size: 10px; }
   .po-root .po-prog i { height: 4px; }
   .po-root .po-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
   .po-root .po-inst .tri { width: 14px; height: 14px; }
@@ -740,3 +740,10 @@ html[data-theme="dark"] .po-root .po-rxmodes button.on { background: #3b8fe0; co
   .po-root[data-step="approach"] .po-toasts,
   .po-root[data-step="observe"] .po-toasts { top: 4px; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.35.1 — 다크 모드 타이틀 캡션(.po-ttl small) 대비 보정
+   GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"] .po-root .po-ttl small { color: #8ec8f5; }

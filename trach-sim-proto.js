@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.0 — 19번 기관절개관 관리(Tracheostomy care) 「2D 벡터 황금 엔진」(NS_TRACHSIM)
+   Rnloom v2.35.1 — 19번 기관절개관 관리(Tracheostomy care) 「2D 벡터 황금 엔진」(NS_TRACHSIM)
    ─ 01~18번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 멸균 기관절개관 관리 세트·소독된 새 내관·흡인기·흡인 카테터·Ambu bag·산소·멸균 장갑·청결 장갑·멸균 생리식염수·과산화수소수(H₂O₂)·멸균 면봉·소독솜·멸균 4×4 거즈·Y거즈(전용)·파이프클리너·브러쉬·고정끈(새 타이)·가위·보호구(마스크·보안경)·방수포·손소독제·의료폐기물통·간호기록지 + 함정: 일반 거즈를 가위로 잘라 사용·수돗물·알코올 솜)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 설명 & 호흡 상태·분비물·SpO₂·활력징후·기관절개관(위치·커프·고정) 사정 (폐쇄형 질문 −2)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.35.0';
+  var VERSION = '2.35.1';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -322,7 +322,7 @@
 
   function parsePatient(rxText, boot) {
     var t = String(rxText || '');
-    var p = { name: 'OO', sex: '남', age: 68, regNo: '20261224', birth: '1958-05-14', room: '호흡기내과 503호', dx: '장기 기관절개관 유치', cc: '목 주위가 축축하고 답답해요… 드레싱을 갈아야 하나요?' };
+    var p = { name: '김OO', sex: '남', age: 68, regNo: '20261224', birth: '1958-05-14', room: '호흡기내과 503호', dx: '장기 기관절개관 유치', cc: '목 주위가 축축하고 답답해요… 드레싱을 갈아야 하나요?' };
     var m = /([가-힣A-Za-z]{1,5})\s*\(([남여])\s*\/\s*(\d+)\)/.exec(t);
     if (m) { p.name = m[1]; p.sex = m[2]; p.age = Number(m[3]); p.birth = (2026 - p.age) + '-05-14'; }
     var mr = /등록\s*(\d{5,})/.exec(t); if (mr) p.regNo = mr[1];

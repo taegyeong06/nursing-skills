@@ -1035,7 +1035,7 @@
       '<p class="school-hint">' + esc(hint) + '</p>' +
       '<div class="school-picker">' +
         '<input type="hidden" id="' + esc(prefix) + '-school-id" data-school-id value="' + esc(sid) + '">' +
-        '<input type="hidden" id="' + esc(prefix) + '-school-name" data-school-name value="' + esc(isOther ? '' : sname) + '">' +
+        '<input type="hidden" id="' + esc(opts.nameInputId || (prefix + '-school-name')) + '" data-school-name value="' + esc(isOther ? '' : sname) + '">' +
         '<div class="school-selected' + (hasSel ? ' on' : '') + '" data-school-selected>' + (hasSel ? ('<b>✓ ' + esc(isOther ? (sname || '기타 (직접 입력)') : sname) + '</b><button type="button" class="school-clear" data-school-clear aria-label="학교 선택 지우기">✕</button>') : '<span>' + emptyTxt + '</span>') + '</div>' +
         '<input id="' + esc(prefix) + '-school-search" data-school-search type="text" class="school-search" autocomplete="off" placeholder="학교 이름 검색 (예: 백석, 충북, 서울)" value="" aria-label="학교 검색" inputmode="search">' +
         '<div class="school-results" id="' + esc(prefix) + '-school-results" data-school-results role="listbox" hidden></div>' +

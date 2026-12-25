@@ -370,7 +370,7 @@ html[data-theme="dark"] .id-root .id-steps2 span { background: rgba(23, 44, 58, 
   .id-root { --id-tray-w: 120px; }
   .id-root .id-top { padding: 4px 8px 2px; gap: 6px; }
   .id-root .id-home { width: 30px; height: 30px; }
-  .id-root .id-ttl small { font-size: 8.5px; }
+  .id-root .id-ttl small { font-size: 10px; }
   .id-root .id-ttl b { font-size: 12.5px; }
   .id-root .id-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
   .id-root .id-pill .ic, .id-root .id-pill .ic svg { width: 19px; height: 19px; }
@@ -382,7 +382,7 @@ html[data-theme="dark"] .id-root .id-steps2 span { background: rgba(23, 44, 58, 
   .id-root .id-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
   .id-root .id-chartbtn svg { width: 16px; height: 16px; }
   .id-root .id-stepbar { padding: 2px 8px 4px; gap: 6px; }
-  .id-root .id-stepbar b { font-size: 9.5px; }
+  .id-root .id-stepbar b { font-size: 10px; }
   .id-root .id-prog i { height: 4px; }
   .id-root .id-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
   .id-root .id-inst .tri { width: 14px; height: 14px; }
@@ -835,3 +835,12 @@ html[data-theme="dark"] .id-root .id-rul0, html[data-theme="dark"] .id-root .id-
 @media (max-height: 480px) {
   .id-root .id-slot .ic img { width: 24px; height: 24px; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.35.1 — 다크 모드 타이틀 캡션(.id-ttl small) 대비 보정
+   GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"] .id-root .id-ttl small { color: #8ec8f5; }
+/* ══ v2.35.1 — 다크 모드 단계 라벨·보조 텍스트(--id-blue-dk) 대비 보정: #1f5f9e(2.19:1) → #8ec8f5(8.05:1) ══ */
+html[data-theme="dark"] .id-root { --id-blue-dk: #8ec8f5; }

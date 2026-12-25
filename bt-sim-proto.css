@@ -293,7 +293,7 @@ html[data-theme="dark"] .bt-root .bt-steps2 span { background: rgba(23, 44, 58, 
   .bt-root { --bt-tray-w: 120px; }
   .bt-root .bt-top { padding: 4px 8px 2px; gap: 6px; }
   .bt-root .bt-home { width: 30px; height: 30px; }
-  .bt-root .bt-ttl small { font-size: 8.5px; }
+  .bt-root .bt-ttl small { font-size: 10px; }
   .bt-root .bt-ttl b { font-size: 12.5px; }
   .bt-root .bt-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
   .bt-root .bt-pill .ic, .bt-root .bt-pill .ic svg { width: 19px; height: 19px; }
@@ -305,7 +305,7 @@ html[data-theme="dark"] .bt-root .bt-steps2 span { background: rgba(23, 44, 58, 
   .bt-root .bt-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
   .bt-root .bt-chartbtn svg { width: 16px; height: 16px; }
   .bt-root .bt-stepbar { padding: 2px 8px 4px; gap: 6px; }
-  .bt-root .bt-stepbar b { font-size: 9.5px; }
+  .bt-root .bt-stepbar b { font-size: 10px; }
   .bt-root .bt-prog i { height: 4px; }
   .bt-root .bt-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
   .bt-root .bt-inst .tri { width: 14px; height: 14px; }
@@ -1152,3 +1152,10 @@ html[data-theme="dark"] .bt-root .bt-endcard .bt-rrow.on small { color: #a9f5da;
   .bt-root .bt-judgecard .bt-actrow .bt-cardbtn { font-size: 7.2px; padding: 3px 3px; }
   .bt-root .bt-judgecard .note { font-size: 6.6px; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.35.1 — 다크 모드 타이틀 캡션(.bt-ttl small) 대비 보정
+   GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"] .bt-root .bt-ttl small { color: #8ec8f5; }

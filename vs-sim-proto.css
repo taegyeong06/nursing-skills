@@ -293,7 +293,7 @@ html[data-theme="dark"] .vs-root .vs-steps2 span { background: rgba(23, 44, 58, 
   .vs-root { --vs-tray-w: 120px; }
   .vs-root .vs-top { padding: 4px 8px 2px; gap: 6px; }
   .vs-root .vs-home { width: 30px; height: 30px; }
-  .vs-root .vs-ttl small { font-size: 8.5px; }
+  .vs-root .vs-ttl small { font-size: 10px; }
   .vs-root .vs-ttl b { font-size: 12.5px; }
   .vs-root .vs-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
   .vs-root .vs-pill .ic, .vs-root .vs-pill .ic svg { width: 19px; height: 19px; }
@@ -305,7 +305,7 @@ html[data-theme="dark"] .vs-root .vs-steps2 span { background: rgba(23, 44, 58, 
   .vs-root .vs-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
   .vs-root .vs-chartbtn svg { width: 16px; height: 16px; }
   .vs-root .vs-stepbar { padding: 2px 8px 4px; gap: 6px; }
-  .vs-root .vs-stepbar b { font-size: 9.5px; }
+  .vs-root .vs-stepbar b { font-size: 10px; }
   .vs-root .vs-prog i { height: 4px; }
   .vs-root .vs-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
   .vs-root .vs-inst .tri { width: 14px; height: 14px; }
@@ -967,3 +967,10 @@ html[data-theme="dark"] .vs-root .vs-tgt .vs-tgt-lb { color: #fff; }
   .vs-root[data-step="verify"] .vs-toasts { top: calc(var(--vs-ft, 0px) + 6px); right: calc(var(--vs-fl, 0px) + 6px); max-width: min(270px, calc(var(--vs-fw, 400px) - 14px)); }
   .vs-root[data-step="prep"] .vs-toasts, .vs-root[data-step="record"] .vs-toasts { top: calc(var(--vs-ft, 0px) + 28px); width: min(72%, 420px); }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.35.1 — 다크 모드 타이틀 캡션(.vs-ttl small) 대비 보정
+   GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"] .vs-root .vs-ttl small { color: #8ec8f5; }

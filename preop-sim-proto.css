@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.0 — 12번 수술 전 간호 「2D 벡터 황금 엔진」(NS_PREOPSIM) 스타일
+   Rnloom v2.35.1 — 12번 수술 전 간호 「2D 벡터 황금 엔진」(NS_PREOPSIM) 스타일
    ─ 01~08번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .preop-root 또는 html[data-preopsim] 하위로 스코프 격리(전역 충돌 0) · keyframe en* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -293,7 +293,7 @@ html[data-theme="dark"] .preop-root .preop-steps2 span { background: rgba(23, 44
   .preop-root { --preop-tray-w: 120px; }
   .preop-root .preop-top { padding: 4px 8px 2px; gap: 6px; }
   .preop-root .preop-home { width: 30px; height: 30px; }
-  .preop-root .preop-ttl small { font-size: 8.5px; }
+  .preop-root .preop-ttl small { font-size: 10px; }
   .preop-root .preop-ttl b { font-size: 12.5px; }
   .preop-root .preop-pill { height: 32px; padding: 0 7px 0 5px; border-radius: 10px; gap: 4px; }
   .preop-root .preop-pill .ic, .preop-root .preop-pill .ic svg { width: 19px; height: 19px; }
@@ -305,7 +305,7 @@ html[data-theme="dark"] .preop-root .preop-steps2 span { background: rgba(23, 44
   .preop-root .preop-chartbtn { width: 32px; height: 32px; border-radius: 10px; }
   .preop-root .preop-chartbtn svg { width: 16px; height: 16px; }
   .preop-root .preop-stepbar { padding: 2px 8px 4px; gap: 6px; }
-  .preop-root .preop-stepbar b { font-size: 9.5px; }
+  .preop-root .preop-stepbar b { font-size: 10px; }
   .preop-root .preop-prog i { height: 4px; }
   .preop-root .preop-inst { margin: 4px 8px 0; padding: 4px 8px; font-size: 10px; min-height: 26px; border-radius: 9px; gap: 6px; }
   .preop-root .preop-inst .tri { width: 14px; height: 14px; }
@@ -1249,3 +1249,10 @@ html[data-theme="dark"] .preop-root .preop-optbtn.bad small { color: #ffc2cf; }
 @media (max-height: 480px) {
   .preop-root .preop-toasts { top: calc(var(--preop-ft, 0px) + var(--preop-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.35.1 — 다크 모드 타이틀 캡션(.preop-ttl small) 대비 보정
+   GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"] .preop-root .preop-ttl small { color: #8ec8f5; }

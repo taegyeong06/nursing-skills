@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   Rnloom — 전 술기 공용 효과음 모듈 (NS_SFX) · v2.35.0
+   Rnloom — 전 술기 공용 효과음 모듈 (NS_SFX) · v2.35.1
    ───────────────────────────────────────────────────────────────────────
    · 외부 MP3/오디오 파일 0 — Web Audio API 즉시 합성(초경량·저지연·오프라인/PWA 100% 동작)
    · iOS Safari / Google iOS 앱(GSA/) 정책: 첫 pointerdown·touchstart·click·keydown 에서
@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.35.0';
+  var VERSION = '2.35.1';
   var LS_KEY = 'ns.sfx.muted';
   var AC = null;
   try { AC = window.AudioContext || window.webkitAudioContext || null; } catch (eAC) { AC = null; }
@@ -40,6 +40,13 @@
   }
 
   /* ── 헤더 음소거 버튼 스타일(자체 주입 — 별도 CSS 파일 없음) ── */
+  /* v2.35.1 — GSA 844×390 상단 터치 타깃(<44px) 보정: 가시 크기는 그대로 두고 ::after 로 최소 44px 터치 영역을 확보한다.
+     · home  → 위쪽 정렬 44×44 (좌우 확장 6px씩)
+     · pill(손위생) → 폭은 이미 ≥44px, 높이만 44px 로 확장
+     · ns-sfx-btn(음소거) → 오른쪽 정렬 44×44 (기록 버튼과 닿기만 하고 겹침 0)
+     · chartbtn(기록·차트) → 오른쪽 8px 여백까지 확장한 44×44 (viewport right 844 이내)
+     · rxchip(처방) → 폭 유지, 높이만 44px 확장 (overflow:visible 필요) */
+  var SFX_ROOTS = ':is(.vs-root,.po-root,.im-root,.sc-root,.id-root,.v2-root,.bt-root,.ng-root,.stc-root,.fc-root,.en-root,.preop-root,.postop-root,.adm-root,.ppe-root,.ekg-root,.o2-root,.ets-root,.trach-root,.cpr-root,.ecg-root,.bst-root,.wnd-root,.lt-root,.cvc-root,.ct-root,.fhr-root,.nb-root,.tcpr-root,.piv-root)';
   var CSS = '' +
     '.ns-sfx-btn{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;min-width:36px;padding:0;margin:0;' +
     'border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;line-height:1;' +
@@ -79,7 +86,18 @@
     '.nb-root .ns-sfx-btn{color:var(--nb-ink);background:var(--nb-panel);border-color:var(--nb-line)}' +
     '.tcpr-root .ns-sfx-btn{color:var(--tcpr-ink);background:var(--tcpr-panel);border-color:var(--tcpr-line)}' +
     '.piv-root .ns-sfx-btn{color:var(--piv-ink);background:var(--piv-panel);border-color:var(--piv-line)}' +
-    '@media (max-height:480px){.ns-sfx-btn{width:30px;height:30px;min-width:30px}.ns-sfx-btn svg.ns-sfx-ic{width:16px;height:16px}}';
+    '@media (max-height:480px){.ns-sfx-btn{width:30px;height:30px;min-width:30px}.ns-sfx-btn svg.ns-sfx-ic{width:16px;height:16px}}' +
+    /* v2.35.1 — 상단 터치 타깃 44px 확장(가시 크기 유지 · 겹침 0 · 844×390 오버플로 0) */
+    '@media (max-height:480px){' +
+      SFX_ROOTS + ' [class$="-home"],' + SFX_ROOTS + ' [class$="-pill"],' + SFX_ROOTS + ' [class$="-chartbtn"],' + SFX_ROOTS + ' .ns-sfx-btn,' + SFX_ROOTS + ' [class$="-rxchip"]{position:relative;z-index:3}' +
+      SFX_ROOTS + ' [class$="-rxchip"]{overflow:visible}' +
+      SFX_ROOTS + ' [class$="-home"]::after,' + SFX_ROOTS + ' [class$="-pill"]::after,' + SFX_ROOTS + ' [class$="-chartbtn"]::after,' + SFX_ROOTS + ' .ns-sfx-btn::after,' + SFX_ROOTS + ' [class$="-rxchip"]::after{content:"";position:absolute;pointer-events:auto}' +
+      SFX_ROOTS + ' [class$="-home"]::after{left:50%;top:0;width:44px;height:44px;transform:translateX(-50%)}' +
+      SFX_ROOTS + ' [class$="-pill"]::after{left:0;right:0;top:0;height:44px}' +
+      SFX_ROOTS + ' .ns-sfx-btn::after{right:0;top:0;width:44px;height:44px}' +
+      SFX_ROOTS + ' [class$="-chartbtn"]::after{right:-8px;top:0;width:44px;height:44px}' +
+      SFX_ROOTS + ' [class$="-rxchip"]::after{left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}' +
+    '}';
 
   var IC_ON = '<svg class="ns-sfx-ic ns-sfx-ic-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
     '<path d="M4 9.4h3.3L12 5.6v12.8L7.3 14.6H4z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>' +
