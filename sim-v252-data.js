@@ -126,5 +126,5 @@
   try { var t22 = S23.skills[22].tray['인슐린 펜 용량']; if (t22 && t22[0]) t22[0][2] = '처방된 10단위로 펜 다이얼을 맞췄어요.'; } catch (e) {}
   /* 11번 관장액 주입(피스톤) 트레이 — 기존 '관장액 주입' 트레이 그대로 사용 */
 
-  window.NS_SIM252 = { version: '2.31.0', patched: true };
+  window.NS_SIM252 = { version: '2.32.0', patched: true };
 })();

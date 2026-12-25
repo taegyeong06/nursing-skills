@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.31.0 — 20번 기본 심폐소생술 및 제세동기 적용(BLS/AED) 「2D 벡터 황금 엔진」(NS_CPRSIM)
+   Rnloom v2.32.0 — 20번 기본 심폐소생술 및 제세동기 적용(BLS/AED) 「2D 벡터 황금 엔진」(NS_CPRSIM)
    ─ 01~19번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — AED 본체·성인/소아 패드·BVM(Ambu bag)·포켓마스크·보호구·가위·마른 수건·일회용 면도기·구강/비강 기도유지기·손소독제·간호기록지 + 함정: 젖은 수건/습포·Foley 카테터·만료된 AED 패드)
       → 2) 현장 안전 확인 · 의식 확인(“괜찮으세요?”) · 지정 호명 도움 요청(코드블루/119·AED 요청) (현장 안전 누락 −2 · 도움/AED 요청 누락 −2)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.31.0';
+  var VERSION = '2.32.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.31.0 — 16번 말초산소포화도(Pulse oximeter) 측정과 심전도 모니터(EKG monitor) 적용 「2D 벡터 황금 엔진」(NS_EKGSIM)
+   Rnloom v2.32.0 — 16번 말초산소포화도(Pulse oximeter) 측정과 심전도 모니터(EKG monitor) 적용 「2D 벡터 황금 엔진」(NS_EKGSIM)
    ─ 01~15번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 맥박산소측정기·심전도 모니터 본체·EKG 케이블(3/5리드)·일회용 전극 패드·알코올 스왑·마른 거즈·아세톤(매니큐어 제거용)·손소독제·간호기록지 + 함정: 젖은 재사용 전극 패드·Foley 카테터·일반 면도날)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명 & 커튼(프라이버시) 닫기 (폐쇄형 질문 −2)
@@ -16,7 +16,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.31.0';
+  var VERSION = '2.32.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
