@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.36.0 — 26번 흉관 배액(Chest tube) 관리 「2D 벡터 황금 엔진」(NS_CTSIM)
+   Rnloom v2.37.0 — 26번 흉관 배액(Chest tube) 관리 「2D 벡터 황금 엔진」(NS_CTSIM)
    ─ 01~25번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 3챔버 밀폐 배액병·Kelly 겸자 2개(팁 고무 패드)·바셀린 거즈·멸균 거즈·넓은 반창고·고정 테이프·청결 장갑·멸균 장갑·멸균 생리식염수·청진기·SpO₂ 모니터·의료폐기물통·손소독제·간호기록지·벽 흡인 조절기·소독솜·클로르헥시딘 + 함정: 배액병에 수돗물·고무 패드 없는 날카로운 겸자 팁·개봉 방치 거즈, −2)
       → 2) 손위생(물과 비누 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명·손 들기 수신호 + 호흡곤란/흉통/SpO₂·V/S 사정 (폐쇄형 질문 −2 · 고령 COPD 저산소 시 반좌위·처방 저유량 산소·흉관 기능 확인·보고 분기)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.36.0';
+  var VERSION = '2.37.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

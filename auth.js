@@ -631,7 +631,7 @@
      체크리스트·메모·취약카드·즐겨찾기·모의시험·단어장·이수시간·OSCE 등 모든 학습 키를 동기화합니다.
      브라우저 A에서 올린 진도가 브라우저 B(사파리·네이버 앱·새로고침)에서도 그대로 보이도록
      pull 시 서버 값을 합쳐 로컬에 쓰고, 모든 학습 키 변경 시 짧은 debounce로 서버에 저장합니다. */
-  var STUDY_FIXED = { 'lpn.wrong': 1, 'lpn.hours': 1, 'lpn.stats': 1, 'lpn.mockHistory': 1, 'lpn.entries': 1, 'rn.wrong': 1, 'rn.stats': 1, 'rn.mockHistory': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1, 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.pace': 1, 'nursing.grades': 1, 'nursing.tutorial': 1, 'nursing.myGrade': 1, 'nursing.mode': 1, 'nurse.shift': 1, 'nurse.sbar': 1, 'tts.stats': 1, 'days': 1, 'osce': 1, 'charting': 1, 'communitySeen': 1, 'terms.srs': 1, 'terms.custom': 1, 'nursing.sq': 1 };
+  var STUDY_FIXED = { 'lpn.wrong': 1, 'lpn.hours': 1, 'lpn.stats': 1, 'lpn.mockHistory': 1, 'lpn.entries': 1, 'rn.wrong': 1, 'rn.stats': 1, 'rn.mockHistory': 1, 'nursing.clinical': 1, 'nursing.volunteer': 1, 'nursing.criteria': 1, 'nursing.targets': 1, 'nursing.pace': 1, 'nursing.grades': 1, 'nursing.tutorial': 1, 'nursing.myGrade': 1, 'nursing.mode': 1, 'nurse.shift': 1, 'nurse.sbar': 1, 'tts.stats': 1, 'days': 1, 'osce': 1, 'charting': 1, 'communitySeen': 1, 'terms.srs': 1, 'terms.custom': 1, 'nursing.sq': 1, 'clinical.tips': 1 };
   var STUDY_PREFIX = /^(check|memo|weak|fav|quiz|sim|score|lab)\.\d+$/;
   /* v10.7 — 체크리스트·취약카드·메모·즐겨찾기의 해제/삭제 tombstone 메타 키 */
   var STUDY_META_PREFIX = /^(checkmeta|weakmeta|memometa|favmeta)\.\d+$/;
@@ -894,6 +894,12 @@
         var fm = mergeFavMeta(local['favmeta.' + fId], remote['favmeta.' + fId]);
         if (fm) out[k] = fm.on === true;
         else out[k] = (lv === true || rv === true) ? true : (lv !== undefined ? lv : rv);
+      } else if (k === 'clinical.tips' && rv && typeof rv === 'object') {
+        /* v2.37.0 — 임상 현장 팁 도움돼요: 팁별 최신 at(토글 시각)이 이김 */
+        var lh2 = (lv && lv.helpful) || {}, rh2 = (rv && rv.helpful) || {}, mh2 = {};
+        Object.keys(rh2).forEach(function (id) { mh2[id] = rh2[id]; });
+        Object.keys(lh2).forEach(function (id) { if (!mh2[id] || (lh2[id] && lh2[id].at || 0) >= (mh2[id] && mh2[id].at || 0)) mh2[id] = lh2[id]; });
+        out[k] = { v: 1, helpful: mh2 };
       } else if (k.indexOf('quiz.') === 0 || k.indexOf('sim.') === 0 || k.indexOf('score.') === 0 || k.indexOf('lab.') === 0) {
         out[k] = mergeBestLast(lv, rv);
       } else if (Array.isArray(rv)) {

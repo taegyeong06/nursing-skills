@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.36.0 — 01번 활력징후 측정 「2D 벡터 황금 엔진」(NS_VSSIM)
+   Rnloom v2.37.0 — 01번 활력징후 측정 「2D 벡터 황금 엔진」(NS_VSSIM)
    ─ 02번 경구투약(v2.10.x)·06 정맥수액·03 근육주사·04 피하주사·05 피내주사와 동일한 화풍·HUD·11단계 흐름·페이싱.
    ─ 상단 1줄 HUD · 11단계 진행 바 · 1줄 안내 바(우측 인라인 CTA)
    ─ 1) 물품 준비 → 2) 손위생·입원팔찌↔EMR 대조·안정 확인·설명
@@ -15,8 +15,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.36.0';
-  /* v2.36.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.37.0';
+  /* v2.37.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -197,7 +197,7 @@
     if (!f || !f.length) return '정상 범위';
     return f.map(function (k) { return FINDING_NAMES[k] || k; }).join('·');
   }
-  /* v2.36.0 — 처방 요약(활력징후) */
+  /* v2.37.0 — 처방 요약(활력징후) */
   function rxSummary() {
     var t = String(S && S.rxText || '');
     var freq = /q\s*(\d+)\s*h/i.exec(t);
@@ -1476,6 +1476,7 @@
     if (!R.deductions.length) h += '<div class="vs-res-none">감점 없음 — 완벽한 수행입니다! 🎉</div>';
     else R.deductions.forEach(function (d) { h += '<div class="vs-res-err"><b>−' + d.pts + '</b><span>[' + esc(d.step) + '] ' + esc(d.text) + '</span></div>'; });
     h += '</div></div>' +
+      (window.NS_CLINICAL_TIPS ? NS_CLINICAL_TIPS.simResultHTML(1) : '') +
       '<div class="vs-res-ft"><button type="button" class="retry" data-act="vs-retry">다시 연습하기</button><button type="button" class="exit" data-act="vs-exit">확인 · 나가기</button></div>' +
       '</div></div>';
     return h;

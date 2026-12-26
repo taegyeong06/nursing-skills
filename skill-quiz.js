@@ -1,4 +1,4 @@
-/* Rnloom — 술기 진단 퀴즈 (v2.36.0)
+/* Rnloom — 술기 진단 퀴즈 (v2.37.0)
    피드백(SN.송, 2026-12-23): "준비물을 다 고르는 퀴즈 · 절차/유의사항 확인 퀴즈 · 유치도뇨·카테터 프렌치·삽입 cm 같은 핵심 수치 퀴즈"
    - ① 준비물 다중 선택: window.NS_SKILLS 각 술기의 supplies(실제 준비물) + 타 술기 준비물(distractor)
    - ② 핵심 수치: data-1~4.js · extra-skills-data.js · extra-skills-plus.js · clinical-deep-*.js 에 적힌 값만 그대로 발췌(src 검증)
@@ -11,7 +11,7 @@
   var SKILLS = (window.NS_SKILLS || []).slice().sort(function (a, b) { return a.id - b.id; });
   var BY = {};
   SKILLS.forEach(function (s) { BY[s.id] = s; });
-  var VERSION = '2.36.0';
+  var VERSION = '2.37.0';
   var STORE_KEY = 'ns.nursing.sq';
   var TYPES = ['supplies', 'numbers', 'procedure'];
   var TYPE_META = {
@@ -525,7 +525,7 @@
     var h = '';
     q.opts.forEach(function (o, i) {
       if (mode === 'preview') {
-        /* v2.36.0 — 비로그인 미리보기: 선택 불가한 예시 1문항. 옵션을 누르면 guest-lock 모달이 뜬다(sq-opt 잠금) */
+        /* v2.37.0 — 비로그인 미리보기: 선택 불가한 예시 1문항. 옵션을 누르면 guest-lock 모달이 뜬다(sq-opt 잠금) */
         h += '<button type="button" class="sq-opt sq-opt-preview" data-act="sq-opt" data-i="' + i + '" aria-label="로그인 후 선택할 수 있어요"><span class="sq-box" aria-hidden="true"></span><span class="sq-tx">' + esc(o.t) + '</span></button>';
       }
     });

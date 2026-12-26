@@ -11,8 +11,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.36.0';
-  /* v2.36.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.37.0';
+  /* v2.37.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -1514,6 +1514,7 @@
     if (!R.deductions.length) h += '<div class="po-res-none">감점 없음 — 완벽한 수행입니다! 🎉</div>';
     else R.deductions.forEach(function (d) { h += '<div class="po-res-err"><b>−' + d.pts + '</b><span>[' + esc(d.step) + '] ' + esc(d.text) + '</span></div>'; });
     h += '</div></div>' +
+      (window.NS_CLINICAL_TIPS ? NS_CLINICAL_TIPS.simResultHTML(2) : '') +
       '<div class="po-res-ft"><button type="button" class="retry" data-act="po-retry">다시 연습하기</button><button type="button" class="exit" data-act="po-exit">확인 · 나가기</button></div>' +
       '</div></div>';
     return h;

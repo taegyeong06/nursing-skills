@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.36.0 — 21번 12유도 심전도(ECG) 부착 「2D 벡터 황금 엔진」(NS_ECGSIM)
+   Rnloom v2.37.0 — 21번 12유도 심전도(ECG) 부착 「2D 벡터 황금 엔진」(NS_ECGSIM)
    ─ 01~20번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 12유도 심전도기·사지 유도 전극 4개(RA·LA·RL·LL)·흉부 유도 전극 6개(V1~V6)·전극 젤·알코올 솜·마른 거즈·일회용 면도기·프라이버시 시트·고정 테이프·수건·손소독제·간호기록지 + 함정: 젖은 찜질팩·Foley 카테터·만료/말라붙은 전극 패드)
       → 2) 손위생(물과 비누 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명 & 흉통/호흡곤란/금속 장신구·시계·휴대폰 사정 (폐쇄형 질문 −2)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.36.0';
+  var VERSION = '2.37.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

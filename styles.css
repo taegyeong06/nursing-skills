@@ -6264,7 +6264,7 @@ html[data-theme="dark"] .ob2-rxrow { background: rgba(56, 90, 170, .22); }
 html[data-theme="dark"] .ob2-rxrow small, html[data-theme="dark"] .ob2-rxrow b { color: #B9CDFF; }
 html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body li, html[data-theme="dark"] .ob2-fold-body p, html[data-theme="dark"] .ob2-say p, html[data-theme="dark"] .ob2-handoff span, html[data-theme="dark"] .ob2-clue-it { color: var(--text-2); }
 
-/* ───────────────────────── v2.36.0 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
+/* ───────────────────────── v2.37.0 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
 .sq-cta-wrap { margin: 8px 0 10px; }
 .sq-cta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--accent-soft); background: var(--accent-soft); color: var(--accent-ink); border-radius: 16px; padding: 11px 14px; min-height: 56px; cursor: pointer; font: inherit; }
 .sq-cta:active { transform: scale(.99); }
@@ -6383,4 +6383,66 @@ html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body 
 }
 @media (prefers-reduced-motion: reduce) {
   .sq-runbar i { transition: none; }
+}
+
+/* ───────────────────────── v2.37.0 · 임상 현장 팁 (이론 vs 실제) 접이식 노트 ───────────────────────── */
+details.card.fold.ctip-fold { margin-top: 8px; }
+details.card.fold.ctip-fold > summary { align-items: flex-start; gap: 8px; padding: 14px 16px; min-height: 56px; }
+.ctip-fold .ctip-sum-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ctip-fold .ctip-sum-tx b { font-size: 14.5px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; color: var(--text); overflow-wrap: anywhere; }
+.ctip-fold .ctip-sum-tx small { font-size: 11.5px; font-weight: 600; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
+.ctip-fold .ctip-body { display: grid; gap: 8px; }
+.ctip-guest-note { margin: 0; padding: 9px 11px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+.ctip-list { display: grid; gap: 10px; }
+.ctip-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 12px 11px; min-width: 0; }
+.ctip-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.ctip-no { font-size: 10.5px; font-weight: 800; color: var(--text-2); background: var(--fill); border-radius: 999px; padding: 2px 8px; line-height: 1.5; }
+.ctip-label { font-size: 10.5px; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); border-radius: 999px; padding: 2px 8px; line-height: 1.5; }
+.ctip-q { margin: 0 0 8px; font-size: 14.5px; font-weight: 800; line-height: 1.42; letter-spacing: -.01em; color: var(--text); overflow-wrap: anywhere; }
+.ctip-rows { display: grid; gap: 6px; }
+.ctip-row { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px 9px; min-width: 0; }
+.ctip-badge { display: inline-block; font-size: 10.5px; font-weight: 800; line-height: 1.5; border-radius: 6px; padding: 1px 6px; margin-bottom: 3px; }
+.ctip-row.theory .ctip-badge { background: var(--accent-soft); color: var(--accent-ink); }
+.ctip-row.ward .ctip-badge { background: var(--p-mint-bg); color: var(--p-mint-ink); }
+.ctip-row.why .ctip-badge { background: var(--warn-soft); color: var(--warn-ink); }
+.ctip-row.caution .ctip-badge { background: var(--danger-soft); color: var(--danger-ink); }
+.ctip-row-tx { margin: 0; font-size: 12.8px; font-weight: 500; line-height: 1.58; color: var(--text); overflow-wrap: anywhere; }
+.ctip-source { margin: 8px 2px 0; font-size: 11px; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+.ctip-source b { font-weight: 800; color: var(--text); }
+.ctip-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.ctip-btn { flex: 1 1 130px; min-height: 44px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 800; line-height: 1.3; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+.ctip-btn:active { transform: scale(.99); }
+.ctip-helpful.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.ctip-help-n { font-weight: 800; font-variant-numeric: tabular-nums; }
+.ctip-report-note { margin-top: 8px; padding: 10px 11px; border-radius: 11px; background: var(--warn-soft); color: var(--warn-ink); font-size: 12px; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; }
+.ctip-report-link { color: inherit; font-weight: 800; text-decoration: underline; }
+.ctip-locked { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--surface-2); border-style: dashed; }
+.ctip-locked-tx { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ctip-locked-tx b { font-size: 12.8px; font-weight: 800; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+.ctip-locked-tx small { font-size: 11px; color: var(--text-2); line-height: 1.4; }
+.ctip-locked-btn { flex: 1 1 100%; min-height: 44px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent-ink); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.ctip-disclaimer { margin: 2px 2px 0; font-size: 11px; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+
+/* 시뮬레이터 성적표 미리보기 (전 술기 공통 · 라이트/다크 토큰 사용) */
+.ctip-res { flex: none; margin: 0 16px 8px; padding: 8px 11px 6px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text); }
+.ctip-res-h { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.ctip-res-h b { font-size: 12.5px; font-weight: 800; color: var(--accent-ink); line-height: 1.35; }
+.ctip-res-n { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--accent-ink); white-space: nowrap; }
+.ctip-res-item { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 0; text-decoration: none; color: var(--text); border-top: 1px solid var(--border); }
+.ctip-res-h + .ctip-res-item { border-top: 0; }
+.ctip-res-k { flex: none; font-size: 9.5px; font-weight: 800; line-height: 1.5; border-radius: 999px; padding: 2px 6px; background: var(--card); color: var(--accent-ink); white-space: nowrap; }
+.ctip-res-q { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.38; color: var(--text); overflow-wrap: anywhere; }
+.ctip-res-go { flex: none; font-size: 15px; font-weight: 800; color: var(--accent-ink); }
+.ctip-res-more { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 2px; border-radius: 10px; background: var(--accent); color: var(--surface); font-size: 12px; font-weight: 800; text-decoration: none; }
+@media (min-width: 720px) {
+  .ctip-list { gap: 12px; }
+  .ctip-q { font-size: 15.5px; }
+}
+@media (max-width: 380px) {
+  .ctip-fold .ctip-sum-tx b { font-size: 13.5px; }
+  .ctip-q { font-size: 13.8px; }
+  .ctip-row-tx { font-size: 12.3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctip-btn:active { transform: none; }
 }

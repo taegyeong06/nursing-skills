@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.36.0 — 20번 기본 심폐소생술 및 제세동기 적용(BLS/AED) 「2D 벡터 황금 엔진」(NS_CPRSIM)
+   Rnloom v2.37.0 — 20번 기본 심폐소생술 및 제세동기 적용(BLS/AED) 「2D 벡터 황금 엔진」(NS_CPRSIM)
    ─ 01~19번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — AED 본체·성인/소아 패드·BVM(Ambu bag)·포켓마스크·보호구·가위·마른 수건·일회용 면도기·구강/비강 기도유지기·손소독제·간호기록지 + 함정: 젖은 수건/습포·Foley 카테터·만료된 AED 패드)
       → 2) 현장 안전 확인 · 의식 확인(“괜찮으세요?”) · 지정 호명 도움 요청(코드블루/119·AED 요청) (현장 안전 누락 −2 · 도움/AED 요청 누락 −2)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.36.0';
+  var VERSION = '2.37.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -744,7 +744,7 @@
     }
     if (step === 'analyze') {
       var an = S.analyze;
-      /* v2.36.0 — 분석 전(analyze 시작 전)에만 안내하고, 시작 후에는 분석 중/완료(안전 지시 누락 포함) 상태별 문구로 전환 */
+      /* v2.37.0 — 분석 전(analyze 시작 전)에만 안내하고, 시작 후에는 분석 중/완료(안전 지시 누락 포함) 상태별 문구로 전환 */
       if (!an.started) return '주변에 “모두 떨어지세요!”라고 알리고 [심전도 분석 시작] — 분석 중 접촉 금지 (−2!).';
       if (!an.done) return '심전도 분석 중… ' + Math.max(0, Math.ceil(an.t)) + '초 — [모두 떨어지세요! 지시] · 환자 접촉 금지 (−2!).';
       if (!an.safe) return '분석 중 “모두 떨어지세요!” 지시 누락 — [확인 완료 →] 시 감점 (−2).';
