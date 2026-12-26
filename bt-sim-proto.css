@@ -1155,7 +1155,7 @@ html[data-theme="dark"] .bt-root .bt-endcard .bt-rrow.on small { color: #a9f5da;
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.1 — 다크 모드 타이틀 캡션(.bt-ttl small) 대비 보정
+   Rnloom v2.35.2 — 다크 모드 타이틀 캡션(.bt-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .bt-root .bt-ttl small { color: #8ec8f5; }

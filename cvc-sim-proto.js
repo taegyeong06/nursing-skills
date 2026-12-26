@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.1 — 25번 중심정맥관(CVC) 드레싱·관리 「2D 벡터 황금 엔진」(NS_CVCSIM)
+   Rnloom v2.35.2 — 25번 중심정맥관(CVC) 드레싱·관리 「2D 벡터 황금 엔진」(NS_CVCSIM)
    ─ 01~24번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — CVC 드레싱 세트(무균 키트)·2% CHG-70% 알코올 소독액·멸균 장갑·마스크(시술자·환자)·투명 폴리우레탄 드레싱(Tegaderm)·CHG 젤 패드·멸균 거즈·무균 생리식염수·연결부 소독 캡·소독솜·청결 장갑·의료폐기물통·손소독제·날짜·시간·서명 라벨·간호기록지 + 함정: 비멸균/개봉 방치 드레싱·과산화수소/알코올 단독·수돗물, −2)
       → 2) 손위생(물과 비누 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명·손 들기 수신호 + 클로르헥시딘/테이프 알레르기·감염 징후 사정 (폐쇄형 질문 −2 · 클로르헥시딘 알레르기 시 세척·보고·포비돈 대체 분기 · 불안·거부 응대 · 소아 안정·고정 분기)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.35.1';
+  var VERSION = '2.35.2';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

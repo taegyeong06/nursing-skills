@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var DATA = {
-    version: '2.35.1',
+    version: '2.35.2',
 
     /* 장면 좌표 프레임: 새 좌표 = [cx + (x-180)*sx, cy + (y-110)*sy] (360×220 기준) */
     sceneFrame: {

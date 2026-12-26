@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.1 — 28번 신생아 기본 간호 「2D 벡터 황금 엔진」(NS_NBSIM)
+   Rnloom v2.35.2 — 28번 신생아 기본 간호 「2D 벡터 황금 엔진」(NS_NBSIM)
    ─ 01~27번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 복사 온열기(방사 보온기)·따뜻한 수건/담요·신생아 모자·신생아 체중계·줄자·액와 체온계·소아용 청진기·멸균 거즈/소독 면봉·신생아 팔찌(ID 밴드)·기저귀·손소독제·간호기록지 + 함정: 차가운 금속/젖은 수건 방치·비멸균 거즈·성인용 귀 체온계, −2)
       → 2) 손위생(물과 비누 6단계) · 개방형 질문으로 산모 성함 확인 · 신생아 팔찌(이름·성별·출생일시·체중·어머니 이름) ↔ 어머니 팔찌·기록 대조 · 목적·절차 설명 · 출생 정보/재태 주수/출생력·알레르기/위험 요인 사정 (폐쇄형 질문 −2 · 미확인 −2)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.35.1';
+  var VERSION = '2.35.2';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

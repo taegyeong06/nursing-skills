@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.1 — 17번 비강 캐뉼라를 이용한 산소요법 「2D 벡터 황금 엔진」(NS_O2SIM) 스타일
+   Rnloom v2.35.2 — 17번 비강 캐뉼라를 이용한 산소요법 「2D 벡터 황금 엔진」(NS_O2SIM) 스타일
    ─ 01~16번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .o2-root 또는 html[data-o2sim] 하위로 스코프 격리(전역 충돌 0) · keyframe o2* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .o2-root .o2-optbtn.bad small { color: #ffc2cf; }
   .o2-root .o2-toasts { top: calc(var(--o2-ft, 0px) + var(--o2-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.35.1 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.35.2 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .o2-root .o2-srow { border: 1.5px solid var(--o2-line); background: var(--o2-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .o2-root .o2-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--o2-ink); line-height: 1.2; }
 .o2-root .o2-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--o2-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,14 +1285,14 @@ html[data-theme="dark"] .o2-root .o2-scorebar { background: #1b3a54; border-colo
   .o2-root .o2-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.35.1 — 14번 3/11 카드 하단 힌트(.o2-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.35.2 — 14번 3/11 카드 하단 힌트(.o2-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .o2-root .o2-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--o2-ink2); margin-top: 4px; }
 html[data-theme="dark"] .o2-root .o2-note { color: #cfe0ec; }
 @media (max-height: 480px) {
   .o2-root .o2-stepcard .o2-note { font-size: 7.4px; line-height: 1.3; }
 }
 
-/* ══ v2.35.1 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
+/* ══ v2.35.2 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
 .o2-root .o2-linecard, .o2-root .o2-wastecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
 .o2-root .o2-lrow.now { border-color: var(--o2-blue); background: var(--o2-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.18); }
 .o2-root .o2-lrow.now::after { content: '선택'; font-size: 8px; font-weight: 800; color: #fff; background: var(--o2-blue); border-radius: 6px; padding: 1px 5px; }
@@ -1376,7 +1376,7 @@ html[data-theme="dark"] .o2-root .o2-hygrow .done { color: #a9f5da; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.1 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_O2SIM) 전용 파츠 (모두 .o2-root 하위)
+   Rnloom v2.35.2 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_O2SIM) 전용 파츠 (모두 .o2-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 3열 선택 행 (센서 부위 · HR · 리듬 6종) */
 .o2-root .o2-optrow.o2-row3 { flex-direction: row; flex-wrap: wrap; gap: 4px; align-items: stretch; margin-top: 4px; }
@@ -1452,7 +1452,7 @@ html[data-theme="dark"] .o2-root .o2-readrow em.bad { background: #4a1f2b; color
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.1 — 17번 비강 캐뉼라를 이용한 산소요법(NS_O2SIM) 전용 파츠 (모두 .o2-root 하위)
+   Rnloom v2.35.2 — 17번 비강 캐뉼라를 이용한 산소요법(NS_O2SIM) 전용 파츠 (모두 .o2-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 5/11 처방 유량 조절 — 유량계 구슬 눈금 · 슬라이더 패널 */
 .o2-root .o2-flowpanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--o2-shadow); padding: 7px 9px 8px; z-index: 8; }
@@ -1519,7 +1519,7 @@ html[data-theme="dark"] .o2-root .o2-rechbox.after.warn { background: #4a1f2b; b
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.1 — 다크 모드 타이틀 캡션(.o2-ttl small) 대비 보정
+   Rnloom v2.35.2 — 다크 모드 타이틀 캡션(.o2-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .o2-root .o2-ttl small { color: #8ec8f5; }

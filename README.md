@@ -1,8 +1,15 @@
-# Rnloom — Nursing Skills & OSCE Studio (v2.35.1)
+# Rnloom — Nursing Skills & OSCE Studio (v2.35.2)
 
 간호학과 학생·간호조무사 준비생이 한국간호교육평가원(KABONE) **핵심기본간호술 평가항목 프로토콜 제4.1판(2017)** 의 공식 20종 술기와 **3·4학년 확장 임상 술기 10종**을 연습하고, **간호조무사 국가시험**·**OSCE 실전 모의시험(300개 임상 케이스)**·**이수시간 트래커**까지 한 화면에서 대비할 수 있는 프론트엔드(HTML/CSS/JS) 웹앱입니다. 빌드 도구·서버·외부 CDN 없이 정적 파일만으로 동작하며, 로그인·회원가입과 학습기록 동기화만 Supabase(공개 publishable 키, HTTPS)를 사용합니다.
 
-> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.35.1** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+> **버전 표기 규칙**: 모든 화면·문서·주석 표기는 **v2.35.2** 로 통일합니다. (v2.1.1: 병원 공고 `지원하기 ↗` 로그인 잠금 / v2.1.0: 지역별 병원 채용공고 · 관심 지역 공고 알람 / v2.0.1: 핵심기본간호술 1~20번 + OSCE 공통 가이드 2분 핵심 영상 21편 — 술기·모의시험 탭의 🎬 버튼과 9:16 재생 팝업)
+
+## 2026-12-26 🔒 v2.35.2 — 비로그인 실습 잠금 복구(P0) + 확정 코드 오류 4건(P2) + 지시문 바 CTA 44px 터치 영역
+- **비로그인 실습 잠금 복구(P0)**: `SIM_MAINT.on = false` 유지(패치 모달은 관리자 외 미노출). 비로그인(둘러보기)은 `#/osce`·`#/s/:id/sim` 진입 시 **‘로그인 후 이용할 수 있는 기능이에요’ 모달**을 띄우고 `#/`(OSCE)·`#/s/:id/tasks`(술기 체크리스트)로 돌아간다. `guestLockedRouteInfo`의 OSCE·시뮬레이터 잠금에서 `SIM_MAINT.on &&` 제거, `guestOpenSim()` 예외와 클릭 게이트 예외 제거, 시뮬레이터 마운트 직전 `isGuest()` 방어 가드 추가(OSCE stage=sim 등 우회 진입 원천 차단). 홈 바로가기 OSCE 링크 3곳(`#v2-ql-osce`·`#v2-dd-osce`·`#v2-today-weak`)에 `data-guest-lock="OSCE 실전 모의시험"` 부여 → 해시 이동 없이 즉시 모달. **로그인·초대코드 체험 계정(`isGuest() === false`)은 30종 시뮬레이터·OSCE 정상 이용**.
+- **확정 코드 오류 4건(P2)**: ① `cpr-sim-proto.js` `curInstruction()`의 `analyze` 단계 무조건 `return` 뒤 도달 불가 코드 제거 → 분석 전·중·완료(안전 지시 누락 포함) 안내 문구 정상 전환. ② `charting.js` `FREE_CASE` 중복 `cc` 키 1개 제거. ③ `styles.css` `.ncalc-range`의 오타 `var(--surface- technique)` 선언 제거. ④ `nurse.js` `ivDrugInfoHTML()` 중복 `id="iv-a-info"`(32회) → 선택 약물 요약 카드에만 `id="iv-a-info"` 부여, 약물 목록은 class 기반 분리(`#/nurse/iv` 중복 id 0).
+- **30종 지시문 바 `준비 완료 →` 터치 영역 ≥44px**: `ns-sfx.js` 주입 CSS에 `[data-act$="-prep-done"]::after` 규칙(세로 44px · 가로는 버튼 폭 그대로 ≥61px) 추가 — 시각 레이아웃 변경 0, 30종 GSA 844×390·데스크톱 실측 ≥44px, 겹침·오버플로 0.
+- **검증**: `tests/rnloom_v2352_patch.py` · `tests/rnloom_v2352_patch_live.py` · `browser/rnloom-v2352/` 스크린샷 · GitHub `main` 푸시 후 3호스트(`rnloom.pages.dev`·`nursemate.pages.dev`·`taegyeong06.github.io/nursing-skills/`) sha256 일치.
+- **버전·캐시**: `2.35.2` 통일 — `index.html` `?v=2.35.2`·meta, `sw.js` `SW_VERSION='rnloom-pwa-v2.35.2-2026-12-26-v2352-guest-lock-patch'`. 원격 전용 4파일(`scripts/jobs_collector.py` · `.github/workflows/jobs-cron.yml` · `jobs-data.json` · `audio-manifest.json`) 보존.
 
 ## 2026-12-25 🩹 v2.35.1 — v2.35.0 감사 결함 수정(P1 2건 · P2 정리) + 술기 시뮬레이터 일반 공개(`SIM_MAINT.on = false`)
 - **26번 흉관 배액 GSA 844×390 우상단 잘림 해소**: `ct-sim-proto.css` `@media (max-height:480px)`에서 `.ct-top` 갭 6→4px · `.ct-hudright` 갭 7→4px로 HUD 폭 380→365px. 기록/차트 버튼 right=836px(25·30번과 동일한 8px 여백), 타이틀 전체 표시 유지 · 오버플로 0.
@@ -12,7 +19,7 @@
 - **연습모드 대상자명 통일**: 20~27번(및 19번 기관절개관 기본값) `'OO'` → `'김OO'` (1~19·28~30번과 표기 일치, 본명 0건).
 - **`#/hours` 정리**: 학교 선택기 숨은 input id를 `hours-school-input-name`으로 분리해 표시용 `#hours-school-name`과 중복 id 0 · 입학·졸업년월 미설정 상태 `0.0000000%` / `0.0000h` → `0%` / `0h` / `1,080h`(설정 후 실시간 카운터는 기존 유지).
 - **레거시 해시 리다이렉트**: `#/vocab` → `#/terms`, `#/tools` → `#/nurse`, `#/exam` → `#/rn` (`history.replaceState` 후 정상 렌더).
-- **일반 공개 전환**: `SIM_MAINT.on = false` — 비로그인·일반 회원 모두 `#/osce` 및 01~30번 술기 시뮬레이터 정상 진입·조작(패치 모달 미노출, 게스트 잠금 해제).
+- **일반 공개 전환**: `SIM_MAINT.on = false` — 패치 모달 미노출(관리자 외). ⚠️ v2.35.1의 비로그인 게스트 잠금 해제(`guestOpenSim`)는 v2.35.2에서 **비로그인 로그인 잠금으로 복구**됐고, 로그인·초대코드 체험 계정만 `#/osce` 및 01~30번 술기 시뮬레이터를 정상 이용합니다.
 - **검증**: `tests/rnloom_v2351_fix.py` 전수 검증 · `browser/rnloom-v2351/` 스크린샷 · GitHub `main` 푸시 후 3호스트(`rnloom.pages.dev`·`nursemate.pages.dev`·`taegyeong06.github.io/nursing-skills/`) sha256 일치.
 - **버전·캐시**: `2.35.1` 통일 — `index.html` `?v=2.35.1`·meta, `sw.js` `SW_VERSION='rnloom-pwa-v2.35.1-2026-12-25-v2351-fix-public'`. 원격 전용 4파일(`scripts/jobs_collector.py` · `.github/workflows/jobs-cron.yml` · `jobs-data.json` · `audio-manifest.json`) 보존.
 

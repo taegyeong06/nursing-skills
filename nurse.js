@@ -1711,9 +1711,10 @@
       return '<span class="iv-fluid-chip ok">💧 ' + esc(f ? f.short : fid) + '</span>';
     }).join('');
   }
-  function ivDrugInfoHTML(drug) {
+  /* v2.35.2 — id 중복 해소: 약물 목록(32개 <details>)은 id 없이 class 기반, 선택 약물 요약 카드만 고유 id(기본 'iv-a-info')를 받는다 */
+  function ivDrugInfoHTML(drug, idAttr) {
     if (!drug || !drug.diluents) return '';
-    return '<div class="iv-drug-info" id="iv-a-info">' +
+    return '<div class="iv-drug-info"' + (idAttr ? ' id="' + esc(idAttr) + '"' : '') + '>' +
       '<div class="iv-di-hd"><b>' + esc(drug.name) + '</b><span class="tag">' + (IV_CAT_IC[drug.cat] || '') + ' ' + esc(IV_CAT_LABEL[drug.cat] || '') + '</span></div>' +
       '<p class="iv-di-line"><b>추천 희석액</b> ' + ivDrugChips(drug) + '</p>' +
       (drug.dilution ? '<p class="iv-di-line"><b>희석·용량</b> ' + esc(drug.dilution) + '</p>' : '') +
@@ -1775,7 +1776,7 @@
           '<label class="nfield"><span>약물 B 또는 수액</span>' + ivSelectHTML('b') + '</label>' +
         '</div>' +
         '<div class="iv-result-host" id="iv-result-host" aria-live="polite">' + ivResultHTML() + '</div>' +
-        '<div id="iv-a-info-host">' + ivDrugInfoHTML(IV_DRUG_MAP[st.iv.a]) + '</div>' +
+        '<div id="iv-a-info-host">' + ivDrugInfoHTML(IV_DRUG_MAP[st.iv.a], 'iv-a-info') + '</div>' +
         '<p class="ncalc-warn">호환성은 <b>농도·제형·온도·희석 수액·혼합 순서</b>에 따라 달라질 수 있어요. 교육·참고용 DB이므로 실제 투여 전 병원 프로토콜·약사·제품 설명서를 반드시 확인하세요.</p>' +
       '</section>' +
       '<section class="card ncard" id="iv-highlight-card">' +
@@ -2019,7 +2020,7 @@
       var host = document.getElementById('iv-result-host');
       if (host) host.innerHTML = ivResultHTML();
       var ih = document.getElementById('iv-a-info-host');
-      if (ih) ih.innerHTML = ivDrugInfoHTML(IV_DRUG_MAP[st.iv.a]);
+      if (ih) ih.innerHTML = ivDrugInfoHTML(IV_DRUG_MAP[st.iv.a], 'iv-a-info');
       return true;
     }
     if (t.hasAttribute('data-shiftpat')) {

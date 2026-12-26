@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.1 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_PPESIM)
+   Rnloom v2.35.2 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_PPESIM)
    ─ 01~14번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 멸균 가운·멸균 장갑·수술용 마스크·N95 호흡기·보안경·페이스쉴드·모자·격리용 가운·손소독제·격리의료폐기물·손상성·일반의료폐기물·일반쓰레기통·간호기록지 + 함정: 찢어진·젖은 가운·일반 비닐봉투(바늘 폐기)·면 마스크·사용한 장갑)
       → 2) 손위생(파란 원 6단계) + 격리 주의 유형 확인(표준·접촉·비말·공기) + 장신구/시계 점검
@@ -16,7 +16,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.35.1';
+  var VERSION = '2.35.2';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
