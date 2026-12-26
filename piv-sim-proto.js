@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.2 — 30번 말초정맥관(PIV) 삽입·유지관리 「2D 벡터 황금 엔진」(NS_PIVSIM)
+   Rnloom v2.36.0 — 30번 말초정맥관(PIV) 삽입·유지관리 「2D 벡터 황금 엔진」(NS_PIVSIM)
    ─ 01~29번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 말초정맥 카테터(18~24G)·지혈대·CHG 소독솜·멸균 투명 드레싱·연장관/수액세트·NS 플러싱 주사기·반창고·방수 패드·손상성 폐기물함·청결 장갑·손소독제·간호기록지 + 함정: 유효기간 지난 카테터·부적절 게이지(26G)·비멸균 거즈, −2)
       → 2) 손위생 6단계 · 대상자 확인(개방형+입원팔찌 대조) · 처방·목적·설명 · 알레르기(라텍스/CHG/테이프)·항응고제·수술측(유방절제·동정맥루) 금기 확인
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.35.2';
+  var VERSION = '2.36.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

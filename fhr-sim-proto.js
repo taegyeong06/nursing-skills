@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.2 — 27번 분만·태아심음 청진 「2D 벡터 황금 엔진」(NS_FHRSIM)
+   Rnloom v2.36.0 — 27번 분만·태아심음 청진 「2D 벡터 황금 엔진」(NS_FHRSIM)
    ─ 01~26번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 도플러 태아심음계·초음파 젤·핀아르드 청진기(탯줄청진기)·전자태아감시기(CTG) 탐촉자 2개(FHR·TOCO)·변환기 벨트·시계/타이머·산모 수건·담요·청결 장갑·알코올 솜/소독 티슈·손소독제·간호기록지·산모 활력징후 측정기구 + 함정: 차가운/유성 윤활제·미소독 탐촉자·성인용 청진기 단독 의존, −2)
       → 2) 손위생(물과 비누 6단계) + 산모 확인(개방형 질문·입원팔찌↔기록 대조) + 목적·절차 설명 + 임신 주수/산과력(GTPAL)·파막/출혈/태동·진통 양상·산모 V/S 사정 (폐쇄형 질문 −2 · 검사 거부·불안 분기: 설명·프라이버시·동의)
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.35.2';
+  var VERSION = '2.36.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.35.2 — 13번 수술 후 간호 「2D 벡터 황금 엔진」(NS_POSTOPSIM)
+   Rnloom v2.36.0 — 13번 수술 후 간호 「2D 벡터 황금 엔진」(NS_POSTOPSIM)
    ─ 01~12번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — JP drain·Hemovac 배액통·배액 측정컵(눈금 계량컵)·소독솜(알코올 스왑)·일회용 장갑·IV PCA 펌프·IV PCA 안내서·간호기록지·손소독제·거즈·반창고·청진기·V/S 기구·곡반·쟁반·의료폐기물 용기·겸자(kelly) + 함정: 일반 일회용 면도날·Foley 유치도뇨관·인센티브 스파이로미터·제모크림)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·팔찌↔처방지 대조) + 의식 명료 확인·기저 활력징후(V/S) 측정·통증(NRS) 사정·수술 후 간호 설명
@@ -16,8 +16,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.35.2';
-  /* v2.35.2 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.36.0';
+  /* v2.36.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

@@ -30,6 +30,8 @@
     'open-tutorial': 1, 'tut-next': 1, 'tut-prev': 1, 'tut-skip': 1, 'tut-grade': 1,
     'open': 1,
     'terms-subject': 1, 'terms-sort-open': 1, 'terms-sort-close': 1, 'terms-sort-backdrop': 1, 'terms-sort-set': 1, 'terms-listfilter': 1, 'terms-top': 1, 'terms-clearq': 1,
+    /* v2.36.0 — 술기 진단 퀴즈 허브 유형 탭 둘러보기만 허용 (퀴즈 시작·선택·제출·채점은 로그인 잠금) */
+    'sq-tab': 1,
     'lab-cat': 1, 'lab-open': 1, 'nanda-domain': 1, 'nanda-open': 1,
     'badge-view': 1, 'install-tab': 1, 'install-now': 1, 'sns-soon': 1, 'contact-send': 1,
     'auth-mode': 1, 'auth-privacy-open': 1, 'auth-privacy-close': 1, 'auth-privacy-backdrop': 1, 'auth-recover': 1, 'auth-resend': 1, 'pw-toggle': 1,
@@ -55,6 +57,8 @@
       if (act === 'terms-hide' || act === 'terms-row-reveal') return '단어장 뜻 가리기';
       return '의학용어 단어장 학습';
     }
+    /* v2.36.0 — 술기 진단 퀴즈(준비물 · 핵심 수치 · 절차) — 비로그인 시작·선택·제출·채점 잠금 */
+    if (act.indexOf('sq-') === 0) return '술기 진단 퀴즈';
     if (act === 'fav') return '즐겨찾기';
     if (act === 'open-weak') return '취약 카드 모아보기';
     if (act === 'open-scripts' || act.indexOf('tts') === 0) return '환자 안내 멘트 · 음성 듣기';
@@ -81,7 +85,7 @@
   }
   function guestLockedRouteInfo(r) {
     if (!r) return null;
-    /* v2.35.2 — 비로그인(둘러보기)은 OSCE·술기 시뮬레이터에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 복귀).
+    /* v2.36.0 — 비로그인(둘러보기)은 OSCE·술기 시뮬레이터에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 복귀).
        SIM_MAINT.on 은 패치 중 점검 모달 전용(false 유지)이고, 로그인·초대코드 체험 계정(isGuest() === false)은 30종 전부 이용한다. */
     if (r.view === 'osce') return { label: 'OSCE 실전 모의시험', back: '#/' };
     if (r.view === 'charting') return { label: '차팅(간호기록) 연습', back: '#/' };
@@ -373,7 +377,7 @@
     if (!m.enroll && m.grad) return '입학년월을 고르면 바로 저장되고 실시간으로 올라가요.';
     return '입학년월 · 졸업년월을 고르면 즉시 자동 저장되고 1초마다 실시간으로 올라가요.';
   }
-  /* v2.35.2 — 입학·졸업년월 미설정 상태에서는 과한 소수(0.0000000% · 0.0000h) 대신 깔끔한 초기 표기(0% · 0h · 1,080h) */
+  /* v2.36.0 — 입학·졸업년월 미설정 상태에서는 과한 소수(0.0000000% · 0.0000h) 대신 깔끔한 초기 표기(0% · 0h · 1,080h) */
   function fmtTrimLocale(n) { var v = Math.round((+n || 0) * 100) / 100; return Math.max(0, v).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   function paceEarnedText(m) { return m.configured ? fmtNumDec(m.earned, PACE_HOURS_DECIMALS) + 'h' : fmtTrimLocale(m.earned) + 'h'; }
   function paceRemainText(m) { return m.configured ? fmtNumDec(m.remain, 2) + 'h' : fmtTrimLocale(m.remain) + 'h'; }
@@ -815,7 +819,7 @@
   }
 
   /* ───────── 라우팅 ───────── */
-  /* v2.35.2 — 레거시 해시 리다이렉트: #/vocab → #/terms, #/tools → #/nurse, #/exam → #/rn (주소를 교체하고 정상 렌더) */
+  /* v2.36.0 — 레거시 해시 리다이렉트: #/vocab → #/terms, #/tools → #/nurse, #/exam → #/rn (주소를 교체하고 정상 렌더) */
   var LEGACY_HASH_REDIRECT = { vocab: 'terms', tools: 'nurse', exam: 'rn' };
   function legacyHashRedirect() {
     var h = (location.hash || '').replace(/^#\/?/, '');
@@ -836,6 +840,13 @@
       var m = p[2] || 'tasks';
       if (['tasks', 'timer', 'sim', 'cards'].indexOf(m) === -1) m = 'tasks';
       return { view: 'skill', id: +p[1], mode: m };
+    }
+    if (p[0] === 'quiz') {
+      /* v2.36.0 — 술기 진단 퀴즈: #/quiz(허브) · #/quiz/:type · #/quiz/run(세션 풀이) */
+      if (p[1] === 'run') return { view: 'quiz', qmode: 'run' };
+      var qt = p[1] || 'supplies';
+      if (['supplies', 'numbers', 'procedure'].indexOf(qt) === -1) qt = 'supplies';
+      return { view: 'quiz', qtype: qt };
     }
     if (p[0] === 'weak') return { view: 'weak' };
     if (p[0] === 'terms') return { view: 'terms' };
@@ -1000,12 +1011,12 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.35.2 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.36.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
   function render() {
-    legacyHashRedirect(); /* v2.35.2 — #/vocab · #/tools · #/exam 레거시 해시를 새 주소로 교체 */
+    legacyHashRedirect(); /* v2.36.0 — #/vocab · #/tools · #/exam 레거시 해시를 새 주소로 교체 */
     var __scrollState = captureScrollState();
     var r = route();
     detectDevice();
@@ -1078,7 +1089,7 @@
       }
     }
     document.documentElement.dataset.authed = guest ? '0' : '1';
-    var key = r.view + ':' + (r.id || '') + (r.mode ? ':' + r.mode : '') + (r.view === 'nurse' ? ':' + (r.tool || '') : '');
+    var key = r.view + ':' + (r.id || '') + (r.mode ? ':' + r.mode : '') + (r.view === 'nurse' ? ':' + (r.tool || '') : '') + (r.view === 'quiz' ? (r.qmode ? ':run' : ':' + (r.qtype || '')) : '');
     var changed = key !== lastKey;
     var showTut = guest ? (r.view === 'tutorial') : ((r.view === 'home' && !isTutorialDone()) || r.view === 'tutorial');
     if (changed && (r.view === 'tutorial' || (r.view === 'home' && showTut))) ui.tutStep = 0;
@@ -1155,6 +1166,7 @@
     else if (r.view === 'home') app.innerHTML = homeHTML();
     else if (r.view === 'weak') app.innerHTML = weakHTML();
     else if (r.view === 'terms') app.innerHTML = termsHTML();
+    else if (r.view === 'quiz') app.innerHTML = (window.NS_SKQUIZ ? window.NS_SKQUIZ.html(r) : '<div class="page"><div class="empty"><b>불러오는 중…</b></div></div>');
     else if (r.view === 'community' || r.view === 'feedback') app.innerHTML = (window.NS_COMMUNITY ? NS_COMMUNITY.pageHTML(r.view) : '<div class="page"><div class="empty"><b>불러오는 중…</b></div></div>');
     else if (r.view === 'record') app.innerHTML = recordHTML();
     else if (r.view === 'profile') app.innerHTML = profileHTML();
@@ -1214,31 +1226,31 @@
        v2.9.0 — 04번 피하주사(간이 혈당측정 포함)는 독립 황금 모듈(NS_SCSIM)이 전담 (연습 #/s/4/sim + OSCE 4번 케이스)
        v2.9.0 — 05번 피내주사(AST 피부반응검사)는 독립 황금 모듈(NS_IDSIM)이 전담 (연습 #/s/5/sim + OSCE 5번 케이스)
        v2.10.1 — 02번 경구투약은 독립 황금 모듈(NS_POSIM)이 전담 (연습 #/s/2/sim + OSCE 2번 케이스)
-       v2.35.2 — 06번 정맥 수액(NS_IVSIM)은 __simIdNow === 6 명시 조건일 때만 마운트(나머지 술기는 NS_SIM2D로)
-       v2.35.2 — 08번 간헐적 위관영양은 독립 황금 모듈(NS_NGSIM)이 전담 (연습 #/s/8/sim + OSCE 8번 케이스)
-       v2.35.2 — 09번 단순도뇨는 독립 황금 모듈(NS_STCSIM)이 전담 (연습 #/s/9/sim + OSCE 9번 케이스)
-       v2.35.2 — 10번 유치도뇨는 독립 황금 모듈(NS_FCSIM)이 전담 (연습 #/s/10/sim + OSCE 10번 케이스)
-       v2.35.2 — 11번 배출관장은 독립 황금 모듈(NS_ENSIM)이 전담 (연습 #/s/11/sim + OSCE 11번 케이스)
-       v2.35.2 — 12번 수술 전 간호는 독립 황금 모듈(NS_PREOPSIM)이 전담 (연습 #/s/12/sim + OSCE 12번 케이스)
-       v2.35.2 — 13번 수술 후 간호는 독립 황금 모듈(NS_POSTOPSIM)이 전담 (연습 #/s/13/sim + OSCE 13번 케이스)
-       v2.35.2 — 14번 입원관리하기는 독립 황금 모듈(NS_ADMSIM)이 전담 (연습 #/s/14/sim + OSCE 14번 케이스)
- v2.35.2 — 15번 보호 장구 착용 및 폐기물관리는 독립 황금 모듈(NS_PPESIM)이 전담 (연습 #/s/15/sim + OSCE 15번 케이스)
-       v2.35.2 — 16번 말초산소포화도 측정과 심전도 모니터 적용은 독립 황금 모듈(NS_EKGSIM)이 전담 (연습 #/s/16/sim + OSCE 16번 케이스)
-       v2.35.2 — 17번 비강 캐뉼라를 이용한 산소요법은 독립 황금 모듈(NS_O2SIM)이 전담 (연습 #/s/17/sim + OSCE 17번 케이스)
-       v2.35.2 — 18번 기관 내 흡인(Endotracheal suction)은 독립 황금 모듈(NS_ETSSIM)이 전담 (연습 #/s/18/sim + OSCE 18번 케이스)
-       v2.35.2 — 19번 기관절개관 관리(Tracheostomy care)는 독립 황금 모듈(NS_TRACHSIM)이 전담 (연습 #/s/19/sim + OSCE 19번 케이스)
-       v2.35.2 — 21번 12유도 심전도(ECG) 부착은 독립 황금 모듈(NS_ECGSIM)이 전담 (연습 #/s/21/sim + OSCE 21번 케이스)
-       v2.35.2 — 22번 혈당측정(BST) & 인슐린 펜은 독립 황금 모듈(NS_BSTSIM)이 전담 (연습 #/s/22/sim + OSCE 22번 케이스)
-       v2.35.2 — 23번 무균 상처·욕창 드레싱은 독립 황금 모듈(NS_WNDSIM)이 전담 (연습 #/s/23/sim + OSCE 23번 케이스)
-       v2.35.2 — 24번 비위관(L-tube) 삽입·고정·확인은 독립 황금 모듈(NS_LTSIM)이 전담 (연습 #/s/24/sim + OSCE 24번 케이스)
-       v2.35.2 — 25번 중심정맥관(CVC) 드레싱·관리는 독립 황금 모듈(NS_CVCSIM)이 전담 (연습 #/s/25/sim + OSCE 25번 케이스)
-       v2.35.2 — 26번 흉관 배액(Chest tube) 관리는 독립 황금 모듈(NS_CTSIM)이 전담 (연습 #/s/26/sim + OSCE 26번 케이스)
-       v2.35.2 — 27번 분만·태아심음 청진은 독립 황금 모듈(NS_FHRSIM)이 전담 (연습 #/s/27/sim + OSCE 27번 케이스)
-       v2.35.2 — 28번 신생아 기본 간호는 독립 황금 모듈(NS_NBSIM)이 전담 (연습 #/s/28/sim + OSCE 28번 케이스)
-       v2.35.2 — 29번 BLS·제세동기 심화(팀 CPR)는 독립 황금 모듈(NS_TCPRSIM)이 전담 (연습 #/s/29/sim + OSCE 29번 케이스)
-       v2.35.2 — 30번 말초정맥관(PIV) 삽입·유지관리는 독립 황금 모듈(NS_PIVSIM)이 전담 (연습 #/s/30/sim + OSCE 30번 케이스) */
+       v2.36.0 — 06번 정맥 수액(NS_IVSIM)은 __simIdNow === 6 명시 조건일 때만 마운트(나머지 술기는 NS_SIM2D로)
+       v2.36.0 — 08번 간헐적 위관영양은 독립 황금 모듈(NS_NGSIM)이 전담 (연습 #/s/8/sim + OSCE 8번 케이스)
+       v2.36.0 — 09번 단순도뇨는 독립 황금 모듈(NS_STCSIM)이 전담 (연습 #/s/9/sim + OSCE 9번 케이스)
+       v2.36.0 — 10번 유치도뇨는 독립 황금 모듈(NS_FCSIM)이 전담 (연습 #/s/10/sim + OSCE 10번 케이스)
+       v2.36.0 — 11번 배출관장은 독립 황금 모듈(NS_ENSIM)이 전담 (연습 #/s/11/sim + OSCE 11번 케이스)
+       v2.36.0 — 12번 수술 전 간호는 독립 황금 모듈(NS_PREOPSIM)이 전담 (연습 #/s/12/sim + OSCE 12번 케이스)
+       v2.36.0 — 13번 수술 후 간호는 독립 황금 모듈(NS_POSTOPSIM)이 전담 (연습 #/s/13/sim + OSCE 13번 케이스)
+       v2.36.0 — 14번 입원관리하기는 독립 황금 모듈(NS_ADMSIM)이 전담 (연습 #/s/14/sim + OSCE 14번 케이스)
+ v2.36.0 — 15번 보호 장구 착용 및 폐기물관리는 독립 황금 모듈(NS_PPESIM)이 전담 (연습 #/s/15/sim + OSCE 15번 케이스)
+       v2.36.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용은 독립 황금 모듈(NS_EKGSIM)이 전담 (연습 #/s/16/sim + OSCE 16번 케이스)
+       v2.36.0 — 17번 비강 캐뉼라를 이용한 산소요법은 독립 황금 모듈(NS_O2SIM)이 전담 (연습 #/s/17/sim + OSCE 17번 케이스)
+       v2.36.0 — 18번 기관 내 흡인(Endotracheal suction)은 독립 황금 모듈(NS_ETSSIM)이 전담 (연습 #/s/18/sim + OSCE 18번 케이스)
+       v2.36.0 — 19번 기관절개관 관리(Tracheostomy care)는 독립 황금 모듈(NS_TRACHSIM)이 전담 (연습 #/s/19/sim + OSCE 19번 케이스)
+       v2.36.0 — 21번 12유도 심전도(ECG) 부착은 독립 황금 모듈(NS_ECGSIM)이 전담 (연습 #/s/21/sim + OSCE 21번 케이스)
+       v2.36.0 — 22번 혈당측정(BST) & 인슐린 펜은 독립 황금 모듈(NS_BSTSIM)이 전담 (연습 #/s/22/sim + OSCE 22번 케이스)
+       v2.36.0 — 23번 무균 상처·욕창 드레싱은 독립 황금 모듈(NS_WNDSIM)이 전담 (연습 #/s/23/sim + OSCE 23번 케이스)
+       v2.36.0 — 24번 비위관(L-tube) 삽입·고정·확인은 독립 황금 모듈(NS_LTSIM)이 전담 (연습 #/s/24/sim + OSCE 24번 케이스)
+       v2.36.0 — 25번 중심정맥관(CVC) 드레싱·관리는 독립 황금 모듈(NS_CVCSIM)이 전담 (연습 #/s/25/sim + OSCE 25번 케이스)
+       v2.36.0 — 26번 흉관 배액(Chest tube) 관리는 독립 황금 모듈(NS_CTSIM)이 전담 (연습 #/s/26/sim + OSCE 26번 케이스)
+       v2.36.0 — 27번 분만·태아심음 청진은 독립 황금 모듈(NS_FHRSIM)이 전담 (연습 #/s/27/sim + OSCE 27번 케이스)
+       v2.36.0 — 28번 신생아 기본 간호는 독립 황금 모듈(NS_NBSIM)이 전담 (연습 #/s/28/sim + OSCE 28번 케이스)
+       v2.36.0 — 29번 BLS·제세동기 심화(팀 CPR)는 독립 황금 모듈(NS_TCPRSIM)이 전담 (연습 #/s/29/sim + OSCE 29번 케이스)
+       v2.36.0 — 30번 말초정맥관(PIV) 삽입·유지관리는 독립 황금 모듈(NS_PIVSIM)이 전담 (연습 #/s/30/sim + OSCE 30번 케이스) */
     var __s3dHost = document.getElementById('sim2d-host');
-    /* v2.35.2 — 방어 심화 가드: 비로그인(게스트)은 시뮬레이터를 절대 마운트하지 않는다.
+    /* v2.36.0 — 방어 심화 가드: 비로그인(게스트)은 시뮬레이터를 절대 마운트하지 않는다.
        라우트 게이트를 우회한 진입(예: OSCE stage=sim)에서도 로그인 유도 모달만 띄우고 빠져나간다.
        로그인·초대코드 체험 계정(isGuest() === false)은 이 가드를 지나지 않고 30종 모두 정상 마운트된다. */
     if (isGuest() && __s3dHost) {
@@ -1254,7 +1266,7 @@
     try { __simIdNow = (window.NS_APP_SIM && window.NS_APP_SIM.skillId) ? Number(window.NS_APP_SIM.skillId() || 0) : 0; } catch (eSimId) {}
     /* v2.6.4 — 안전장치: 앱 이탈 확인 모달(ui.exitConfirm)이 열려 있는 동안에는 시뮬레이터를 다시 mount하지 않는다.
        (확인 모달 render에서 06번이 재시작·재마운트되어 모달이 #v2-root 뒤에 가려지는 일 방지) */
-    /* v2.35.2 — 01번 활력징후 측정은 독립 황금 모듈(NS_VSSIM)이 전담 (연습 #/s/1/sim + OSCE 1번 케이스) */
+    /* v2.36.0 — 01번 활력징후 측정은 독립 황금 모듈(NS_VSSIM)이 전담 (연습 #/s/1/sim + OSCE 1번 케이스) */
     if (__s3dHost && !ui.exitConfirm && __simIdNow === 1 && window.NS_VSSIM && window.NS_APP_SIM) {
       try { window.NS_VSSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eVs) { if (window.console) console.error('[vssim]', eVs); }
     } else if (__s3dHost && !ui.exitConfirm && __simIdNow === 7 && window.NS_BTSIM && window.NS_BTSIM.handles && window.NS_BTSIM.handles() && window.NS_APP_SIM) {
@@ -2024,6 +2036,7 @@
         '<nav class="modes" aria-label="학습 모드">' + modes.map(function (m) {
           return '<a href="#/s/' + sk.id + '/' + m[0] + '" class="' + (r.mode === m[0] ? 'on' : '') + '"' + (r.mode === m[0] ? ' aria-current="page"' : '') + '>' + m[1] + '</a>';
         }).join('') + '</nav>' +
+        (r.mode !== 'sim' ? '<div class="sq-cta-wrap"><button type="button" class="sq-cta" id="skill-quiz-cta" data-act="sq-start" data-type="diagnose" data-skill="' + sk.id + '"><span class="sq-cta-ic" aria-hidden="true">⚡</span><span class="sq-cta-tx"><b>먼저 퀴즈로 점검하기</b><small>' + esc(sk.name) + ' · 준비물 · 핵심 수치 · 절차를 30초에 진단</small></span><span class="sq-cta-go" aria-hidden="true">→</span></button></div>' : '') +
         (skillVideoInfo(sk.id) ? '<div class="skill-video-bar"><button type="button" class="skill-video-btn" id="skill-video-btn"' + videoBtnAttrs(skillVideoInfo(sk.id)) + ' aria-label="' + esc(sk.name) + ' 2분 핵심 영상 보기"><span class="svb-play" aria-hidden="true">▶</span><span class="svb-tx"><b>🎬 2분 핵심 영상 보기</b><small>' + esc(sk.name) + ' · OSCE 핵심 술기 흐름</small></span></button></div>' : '') +
         '<div class="skill-body">' + body + '</div>' +
       '</div>';
@@ -3889,6 +3902,7 @@
           '<p class="term-prog-tx small muted" id="terms-progress-tx">학습 진행률 <b>' + pct + '%</b> · 외운 카드 ' + learned + ' / ' + scope.length + ' · 마스터 ' + masteredN + '</p>' +
         '</div>' +
       '</section>' +
+      '<a class="sq-terms-link" href="#/quiz" id="terms-quiz-link"><span class="sq-tl-ic" aria-hidden="true">⚡</span><span class="sq-tl-tx"><b>술기·수치 퀴즈</b><small>준비물 · 카테터 Fr · 삽입 cm · 절차를 30초에 점검</small></span><span class="sq-tl-go" aria-hidden="true">→</span></a>' +
       '<div class="terms-tabs" role="tablist" aria-label="과목별 단어장 탭" id="terms-tabs">' + tabs + '</div>' +
       '<label class="searchbox terms-searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
         '<input id="terms-search" type="search" inputmode="search" autocomplete="off" placeholder="' + (isGuest() ? '로그인 후 단어 검색을 이용할 수 있어요.' : '단어 검색: 용어·약어·뜻·어원 (예: brady, NPO, 혈압)') + '" value="' + esc(q) + '"' + (isGuest() ? ' readonly data-guest-lock="단어장 검색"' : '') + ' aria-label="단어장 검색">' +
@@ -4335,7 +4349,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.35.2 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.36.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -8149,7 +8163,7 @@
     if (simMaintBlocked() && (act === 'open-osce' || act.indexOf('osce-') === 0)) { ui.simMaint = true; rerender(); return; }
 
     /* v1.2.2 — 비로그인 둘러보기: 탐색(허용 목록) 외의 실제 기능은 ‘로그인 후 이용할 수 있는 기능이에요’ 안내 후 중단
-       v2.35.2 — OSCE·시뮬레이터는 비로그인 진입 자체가 잠금(라우트 게이트·마운트 가드)이므로 내부 조작 예외를 두지 않는다 */
+       v2.36.0 — OSCE·시뮬레이터는 비로그인 진입 자체가 잠금(라우트 게이트·마운트 가드)이므로 내부 조작 예외를 두지 않는다 */
     if (isGuest() && !guestActionAllowed(act, t)) { guestLock(guestFeatureLabel(act, t)); return; }
     /* v1.2.2 — 게스트 잠금 안내 모달 */
     if (act === 'guest-lock-close') { if (AUTH && AUTH.closeGuestLock) AUTH.closeGuestLock(); return; }
@@ -8163,6 +8177,10 @@
       ui.settingsOpen = false; ui.settingsAnchor = null;
       if (location.hash === '#/login') render(); else location.hash = '#/login';
       return;
+    }
+    /* v2.36.0 — 술기 진단 퀴즈(준비물 다중선택 · 핵심 수치 · 절차/유의사항): 유형 탭 · 시작 · 선택 · 제출 · 다음 · 오답 복습 */
+    if (act.indexOf('sq-') === 0 && window.NS_SKQUIZ && window.NS_SKQUIZ.handleAction) {
+      if (window.NS_SKQUIZ.handleAction(act, t, e, { rerender: rerender })) return;
     }
     /* v2.0.1 — 술기 2분 영상 재생 팝업: 열기 · 닫기(✕·배경 클릭) */
     if (act === 'video-open') { var vinfo = videoInfoFromBtn(t); if (vinfo) openVideoModal(vinfo); return; }
@@ -9565,7 +9583,7 @@
   });
 
   window.addEventListener('hashchange', function () {
-    legacyHashRedirect(); /* v2.35.2 — 레거시 해시(#/vocab · #/tools · #/exam) 즉시 교체 */
+    legacyHashRedirect(); /* v2.36.0 — 레거시 해시(#/vocab · #/tools · #/exam) 즉시 교체 */
     if (videoModal) closeVideoModal(); /* v2.0.1 — 화면 이동 시 열린 영상 팝업은 일시정지 후 닫기 */
     if (AUTH && AUTH.ui && AUTH.ui.guestLock) AUTH.ui.guestLock = null; /* v1.2.2 — 화면 이동 시 잠금 안내 닫기 */
     ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {}
@@ -10027,7 +10045,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.35.2', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.36.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
     /* v2.6.3 — 인앱 웹뷰에서 해시 이동이 지연·무시될 때도 확실히 홈(#/)으로 복귀시키는 강제 보정 */
     goHome: function () { try { if ((location.hash || '#/') !== '#/') history.replaceState(null, '', '#/'); } catch (eGH) { try { location.hash = '#/'; } catch (eGH2) {} } try { render(); window.scrollTo(0, 0); } catch (eGR) {} } };
 

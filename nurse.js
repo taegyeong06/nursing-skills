@@ -1711,7 +1711,7 @@
       return '<span class="iv-fluid-chip ok">💧 ' + esc(f ? f.short : fid) + '</span>';
     }).join('');
   }
-  /* v2.35.2 — id 중복 해소: 약물 목록(32개 <details>)은 id 없이 class 기반, 선택 약물 요약 카드만 고유 id(기본 'iv-a-info')를 받는다 */
+  /* v2.36.0 — id 중복 해소: 약물 목록(32개 <details>)은 id 없이 class 기반, 선택 약물 요약 카드만 고유 id(기본 'iv-a-info')를 받는다 */
   function ivDrugInfoHTML(drug, idAttr) {
     if (!drug || !drug.diluents) return '';
     return '<div class="iv-drug-info"' + (idAttr ? ' id="' + esc(idAttr) + '"' : '') + '>' +
