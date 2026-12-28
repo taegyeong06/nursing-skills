@@ -9,7 +9,7 @@
      <video preload="metadata"> 온디맨드 스트리밍으로 재생합니다(모바일 SW 설치 실패·용량 초과 방지). */
 'use strict';
 
-var SW_VERSION = 'rnloom-pwa-v2.42.0-2026-12-28-v2420-trach-interactive';
+var SW_VERSION = 'rnloom-pwa-v2.43.0-2026-12-28-v2430-wound-interactive';
 var STATIC_CACHE = 'rnloom-static-' + SW_VERSION;
 var MEDIA_CACHE = 'rnloom-media-' + SW_VERSION;
 var NETWORK_TIMEOUT = 3500;

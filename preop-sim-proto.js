@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.42.0 — 12번 수술 전 간호 「2D 벡터 황금 엔진」(NS_PREOPSIM)
+   Rnloom v2.43.0 — 12번 수술 전 간호 「2D 벡터 황금 엔진」(NS_PREOPSIM)
    ─ 01~11번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 인센티브 스파이로미터·전기 클리퍼·제모크림(제모제)·항균 비누·소독액·수술 전 체크리스트·수술복(환의)·손소독제·간호기록지·일회용 장갑·거즈·휴지·종이수건·담요·베개·스크린(커튼)·탄력 압박스타킹 + 함정: 일반 일회용 면도날·지용성 바셀린·Foley 유치도뇨관·수술 후 배액관(JP·Hemovac)·PCA 진통펌프)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·팔찌↔처방지 대조) + 수술 동의서·수술 부위 마킹·수술 이해/불안 사정
@@ -16,8 +16,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.42.0';
-  /* v2.42.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.43.0';
+  /* v2.43.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -76,7 +76,7 @@
     { k: 'underwear', n: '속옷', x: 0.430, y: 0.735, s: '수술복으로 갈아입음', icon: 'underwear' },
     { k: 'makeup', n: '화장(립·페디큐어)', x: 0.260, y: 0.620, s: '피부·혈액순환 관찰 방해 예방', icon: 'makeup' }
   ];
-  /* v2.42.0 — 직접 조작 좌표(프레임 uv 0..1) · rx·ry 는 프레임 가로/세로 대비 반경 */
+  /* v2.43.0 — 직접 조작 좌표(프레임 uv 0..1) · rx·ry 는 프레임 가로/세로 대비 반경 */
   var POS = {
     chart: { x: 0.611, y: 0.479, rx: 0.085, ry: 0.135 },
     wrist: { x: 0.495, y: 0.570 }, consent: { x: 0.760, y: 0.635 }, mark: { x: 0.385, y: 0.700 },
@@ -825,7 +825,7 @@
       '<div class="rx">' + esc(p.dx) + ' <b>' + esc(rxSummary()) + '</b></div>' +
       '</div>';
   }
-  /* ── v2.42.0 직접 조작 공통 HTML ── */
+  /* ── v2.43.0 직접 조작 공통 HTML ── */
   function dhot(act, k, x, y, inner, cls, aria) {
     var c2 = (cls || '') + (y > 0.70 ? ' lbl-top' : '');
     return '<button type="button" class="preop-dhot ' + c2 + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + ' style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + inner + '</button>';
