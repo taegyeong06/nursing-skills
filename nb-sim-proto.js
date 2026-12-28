@@ -1,40 +1,51 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.47.0 — 28번 신생아 기본 간호 「2D 벡터 황금 엔진」(NS_NBSIM)
+   Rnloom v2.48.0 — 28번 신생아 기본 간호 「2D 벡터 황금 엔진」(NS_NBSIM) — 직접 조작형 전면 개편
    ─ 01~27번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
-   ─ 1) 물품 준비(카트 — 복사 온열기(방사 보온기)·따뜻한 수건/담요·신생아 모자·신생아 체중계·줄자·액와 체온계·소아용 청진기·멸균 거즈/소독 면봉·신생아 팔찌(ID 밴드)·기저귀·손소독제·간호기록지 + 함정: 차가운 금속/젖은 수건 방치·비멸균 거즈·성인용 귀 체온계, −2)
-      → 2) 손위생(물과 비누 6단계) · 개방형 질문으로 산모 성함 확인 · 신생아 팔찌(이름·성별·출생일시·체중·어머니 이름) ↔ 어머니 팔찌·기록 대조 · 목적·절차 설명 · 출생 정보/재태 주수/출생력·알레르기/위험 요인 사정 (폐쇄형 질문 −2 · 미확인 −2)
-      → 3) 복사 온열기 예열 · 드래프트 차단 · 마른 따뜻한 수건으로 양수 닦기(증발성 열 손실 예방) · 젖은 수건 즉시 교체 · 모자 착용 (열 손실 방치 −2)
-      → 4) APGAR 점수 사정(1분·5분: 외관/맥박/반사/근긴장/호흡 0~10점) 및 저APGAR(<7점) 시 응급 소생 준비·즉시 보고 분기
-      → 5) 신생아 활력징후 — 액와 체온 36.5~37.5℃·심박수 110~160회/분·호흡수 30~60회/분·SpO₂·피부색(청색증)·근긴장도·활동성 사정, 저체온/빈호흡·호흡곤란 분기 대응
-      → 6) 신체 계측(체중·신장·두위·흉위) — 저출생체중(2.5kg 미만)/거대아(4.0kg 초과)·두위/흉위 비율 이상 감별
-      → 7) 제대 관리 — 제대 잔단 혈관 수 확인(동맥 2개·정맥 1개)·클램프 상태·출혈/발적/악취/삼출(감염 징후) 확인·멸균 소독솜과 생리식염수로 청결·건조 유지(기저귀 제대 아래로 접기, 알코올/연고 임의 도포 주의) · 제대 출혈·제대염·소독제 접촉 피부염·약간 붉고 축축한 제대 분기
-      → 8) 예방 처치 — 눈 예방(처방 안연고·에리스로마이신) 양안 적용 · 비타민 K 1mg 외측광근 근주 확인 · 신생아 식별 팔찌(엄마↔아기 대조)·보안 태그·발도장 확인
-      → 9) 안전·감염 예방 및 저혈당/황달 관찰 — 조기 수유·피부 대 피부 접촉 권장, 첫 태변(24~48시간)·첫 소변(24시간 이내) 확인, 발뒤꿈치 채혈 기준 분기, 황달·저혈당·수유 후 사래/청색증 분기
-      → 10) 포대기/앙와위(똑바로 눕히기 — SIDS 예방) 안정 · 보호자 교육(체온·수유·배변/배뇨·제대 관리·황달/위험 신호 시 즉시 보고) · 마무리 손위생 6단계(누락 −2 · 보호자 불안 분기: 시범·재시범 교육)
-      → 11) 간호기록지(주호소 c.c·~을 호소함·본명 0건·출생 정보/재태 주수·APGAR 1/5분·V/S·체중/신장/두위/흉위·제대 상태·예방 처치(안연고·비타민K)·ID 대조·수유/소변/태변·보고 여부·보호자 반응·scrollTop 보존) → 성적표(다시 연습하기·확인·나가기)
+   ─ 1) 물품 준비(카트 — 복사 온열기(방사 보온기)·따뜻한 수건/담요·신생아 모자·신생아 체중계·줄자·액와 체온계·소아용 청진기·멸균 거즈/소독 면봉·신생아 팔찌(ID 밴드)·기저귀·손소독제·간호기록지 + 함정: 차가운 금속·젖은 수건 방치·비멸균 거즈·성인용 귀 체온계, −2)
+      → 2) 손위생(물과 비누 6단계 문지름) · 개방형/폐쇄형 질문 핫스팟(폐쇄형 −2) · 신생아 팔찌→대조 구역 드래그 · 목적·절차 설명·출생 정보·모체 위험 요인/알레르기·처방 확인 핫스팟 · 분기(초산모 불안 → 손위생 필요성 설명·시범·함께 씻기, 오답 −2)
+      → 3) 보온 — [복사 온열기]→아기 구역 드래그 · [드래프트 차단] 핫스팟 · 구역 안 문지르기(마른 수건으로 양수 닦기) · [마른 수건]→아기 드래그(젖은 수건 교체) · [모자]→머리 드래그 · 함정(차가운 금속·젖은 수건 방치 −2) · 분기(미숙아 저체온 → 보온·체온/혈당/호흡 확인·보고, 오답 −2)
+      → 4) APGAR — 5항목(외관·맥박·반사·근긴장·호흡) 핫스팟 → 1분 합계 슬라이더(0~10) → 5분 합계 슬라이더(0~10) → 판별 핫스팟(정상 7점 이상·저APGAR·“10점만 정상” 함정 −2) · 분기(미숙아 경계 APGAR → 관찰 강화·담당 보고, 오답 −2)
+      → 5) 활력징후 — [액와 체온계]→겨드랑이 드래그 → [액와 체온 유지] 1초 홀드 → 체온 슬라이더(35.0~38.5℃) · [소아용 청진기]→좌측 흉부 드래그 → [1분간 심박 청진] 1초 홀드 → 심박수 슬라이더(80~200) · [호흡수 1분간 관찰] 핫스팟 → 호흡수 슬라이더(20~100) · [SpO₂ 센서]→발 드래그 · 피부색·청색증/근긴장도·활동성 핫스팟 · 함정(구강·직장·귀 체온계 −2) · 분기(빈호흡·호흡곤란 → 기도 확보·산소·보온·즉시 보고, 오답 −2)
+      → 6) 신체 계측 — [신생아 체중계]→계측 구역 드래그 → 체중 슬라이더(1.00~5.00kg) → 구역 안 문지르기(줄자로 신장·두위·흉위) → 신장·두위·흉위 슬라이더 → 감별 핫스팟(정상·저출생체중·거대아·두위/흉위 비율 이상) · 분기(거대아 → 조기 수유·혈당 확인·담당 보고·관찰, 오답 −2)
+      → 7) 제대 관리 — [혈관 수 확인]·[클램프 상태 확인]·[출혈·감염 징후 사정] 핫스팟 · 구역 안 문지르기(멸균 소독솜·생리식염수로 청결) · [기저귀]→제대 아래로 접기 드래그 · 함정(물에 담그기·클램프 세게 조임 −2) · 분기(제대 출혈/제대염/소독제 접촉 피부염/제대 약간 붉고 축축, 오답 −2)
+      → 8) 예방 처치 — [처방 안연고]→양쪽 눈 드래그 · [비타민 K 1mg]→대퇴부 외측광근 드래그 · 함정(둔부·삼각근·복부 근주 −2) · [식별 팔찌 재확인]·[보안 태그·팔찌 고정]·[발도장 채취·대조] 핫스팟
+      → 9) 관찰 — [조기 수유·피부 대 피부 접촉]·[첫 태변·첫 소변]·[황달 범위 사정]·[감염 예방·팔찌/보안 태그] 핫스팟 · [채혈침]→발뒤꿈치 가쪽(외측) 드래그 · 함정(엄지발가락 끝·발바닥 안쪽 채혈 −2) · 혈당 슬라이더(20~120mg/dL) · 분기(수유 후 사래·청색증/저혈당/황달, 오답 −2)
+      → 10) 마무리 — [포대기]→아기 구역 드래그 · [앙와위(똑바로 눕히기 — SIDS 예방)]·[보호자 교육 — 체온·수유·제대·배설]·[보호자 교육 — 위험 신호] 핫스팟 · 함정(옆으로·엎드려 재우기·베개/두꺼운 담요/배 조이기 −2) · 분기(초산모 불안 → 머리·목 지지·손위생 시범·재시범, 오답 −2) · 마무리 손위생 6단계 문지름
+      → 11) 간호기록지(출생 정보·APGAR 1/5분·V/S·신체 계측·제대 상태·예방 처치·ID 대조·수유/배설/황달·보고 여부·보호자 반응·9체크) → 성적표(다시 연습하기·확인·나가기)
    ─ 모든 선택자 .nb-root 하위 스코프 격리 · html[data-nbsim]은 마운트 중에만 존재
    ═══════════════════════════════════════════════════════════════════════════ */
 
 (function () {
   'use strict';
-  var VERSION = '2.47.0';
+
+  var VERSION = '2.48.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
+  var HOLD_DUR = 1.0;                                                  /* 액와 체온 유지·1분간 심박 청진 홀드 */
+  var TEMP_MIN = 350, TEMP_MAX = 385, TEMP_TOL = 1;                    /* 액와 체온 ×10 (35.0~38.5℃) */
+  var HR_MIN = 80, HR_MAX = 200, HR_TOL = 2;                           /* 심박수(회/분) */
+  var RR_MIN = 20, RR_MAX = 100, RR_TOL = 1;                           /* 호흡수(회/분) */
+  var APG_MIN = 0, APG_MAX = 10;                                       /* APGAR 합계(0~10) */
+  var WT_MIN = 100, WT_MAX = 500, WT_TOL = 4;                          /* 체중 ×100 (1.00~5.00kg) */
+  var LEN_MIN = 35, LEN_MAX = 60, LEN_TOL = 0;                         /* 신장(cm) */
+  var HEAD_MIN = 25, HEAD_MAX = 42, HEAD_TOL = 0;                      /* 두위(cm) */
+  var CHEST_MIN = 25, CHEST_MAX = 42, CHEST_TOL = 0;                   /* 흉위(cm) */
+  var GLU_MIN = 20, GLU_MAX = 120, GLU_TOL = 1;                        /* 혈당(mg/dL) */
   var OUT = '#3d5666', OUT2 = '#2c4658';
 
   var STEPS = [
     { id: 'prep', tag: '물품 준비' },
-    { id: 'check', tag: '손위생·신원 대조·출생 정보 사정' },
-    { id: 'warm', tag: '복사 온열기·마른 수건·모자로 보온' },
-    { id: 'apgar', tag: 'APGAR 사정(1분·5분)·저APGAR 대응' },
-    { id: 'vitals', tag: '활력징후(액와 체온·HR·RR·SpO₂)·이상 분기' },
-    { id: 'measure', tag: '신체 계측(체중·신장·두위·흉위)·감별' },
-    { id: 'cord', tag: '제대 관리(혈관·클램프·감염·건조)' },
+    { id: 'check', tag: '손위생·신원 대조(엄마↔아기)·출생 정보·위험 요인' },
+    { id: 'warm', tag: '복사 온열기·드래프트 차단·마른 수건·모자로 보온' },
+    { id: 'apgar', tag: 'APGAR 1분·5분 사정(외관·맥박·반사·근긴장·호흡)·판별' },
+    { id: 'vitals', tag: '활력징후(액와 체온·심박수·호흡수·SpO₂)·이상 분기' },
+    { id: 'measure', tag: '신체 계측(체중·신장·두위·흉위)·저출생/거대아 감별' },
+    { id: 'cord', tag: '제대 관리(혈관·클램프·감염 징후·청결·건조)' },
     { id: 'prevent', tag: '예방 처치(안연고·비타민 K)·식별 팔찌·발도장' },
-    { id: 'observe', tag: '안전·감염 예방·저혈당/황달 관찰·발뒤꿈치 채혈' },
-    { id: 'finish', tag: '포대기/앙와위 안정·보호자 교육·마무리 손위생' },
+    { id: 'observe', tag: '조기 수유·배설·황달·저혈당·발뒤꿈치 채혈' },
+    { id: 'finish', tag: '포대기·앙와위 안정·보호자 교육·마무리 손위생' },
     { id: 'recordstep', tag: '간호기록지 작성' }
   ];
   var HYG_STEPS = [
@@ -77,184 +88,128 @@
     [0.23, 0.468], [0.38, 0.468], [0.53, 0.468], [0.68, 0.468],
     [0.23, 0.680], [0.38, 0.680], [0.53, 0.680], [0.68, 0.680]
   ];
-  var ASK_OPTS = [
-    ['open', '“성함이 어떻게 되세요?”라고 개방형으로 물어 산모 성함을 확인하고, 신생아 팔찌(이름·성별·출생일시·체중·어머니 이름)를 어머니 팔찌·기록과 함께 대조한다', '정답 — 개방형 질문·엄마↔아기 팔찌 대조'],
-    ['closed', '“OOO 님이세요?”라고 폐쇄형으로 물어 확인한다', '함정 −2 (폐쇄형 질문)']
+  /* ── STEP 2 확인 ── */
+  var CHECK_HOTS = [
+    ['explain', '설명·수신호', '목적·절차 설명 · 불편하면 손 들기', '📢'],
+    ['history', '출생 정보', '재태 주수·출생체중·분만 형태·출생 시 상태', '📋'],
+    ['risk', '위험 요인', '모체 위험(임신성 당뇨·고혈압·B형간염)·알레르기', '🩺'],
+    ['rx', '처방 확인', '신생아 기본 간호·예방 처치 처방', '📑']
   ];
-  var CHECK_ROWS = [
-    ['band', '① 산모 입원팔찌·기록과 신생아 팔찌(이름·성별·출생일시·체중·어머니 이름)를 대조해 신원을 확인한다'],
-    ['explain', '② 어머니(보호자)에게 간호 목적·절차를 설명하고 수신호를 약속한다'],
-    ['history', '③ 출생 정보(재태 주수·출생체중·분만 형태·출생 시 상태)를 확인한다'],
-    ['risk', '④ 모체 위험 요인(임신성 당뇨·고혈압·B형간염 등)·신생아 알레르기·위험 요인을 사정한다'],
-    ['rx', '⑤ 처방(신생아 기본 간호·예방 처치)과 이전 관찰 결과를 확인한다']
+  /* 보호자 불안(손위생 설명) — STEP 2 분기 (newborn-parent-anxious) */
+  var CHECK_ANX_OPTS = [
+    ['hygok', '설명·시범·함께 씻기', '손위생이 신생아 감염을 막는 가장 중요한 방법임을 설명하고 물과 비누로 6단계 손 씻기를 시범 보여 함께 하도록 한다'],
+    ['skip', '그냥 만지게 두기', '바쁘니 이번에는 손을 씻지 않고 만지게 한다 — 신생아 감염 위험 (−2)'],
+    ['block', '만지지 못하게', '아기를 만지지 못하게 한다 — 보호자 협조를 막음 (−2)'],
+    ['later', '“알아서 하세요”', '“알아서 하세요”라고 말하고 지나간다 — 교육·지지 필요 (−2)']
   ];
-  var WARM_ROWS = [
-    ['warmer', '① 복사 온열기(방사 보온기)를 미리 예열하고 신생아를 그 아래에 둔다'],
-    ['draft', '② 문·창문을 닫고 드래프트(찬 공기 흐름)를 차단한다'],
-    ['towel', '③ 마른 따뜻한 수건으로 양수·분비물을 즉시 닦아 증발성 열 손실을 예방한다'],
-    ['replace', '④ 젖은 수건은 즉시 마른 따뜻한 수건으로 교체한다'],
-    ['hat', '⑤ 모자를 씌우고 담요로 감싸 머리·몸의 열 손실을 줄인다']
-  ];
-  var APGAR_ROWS = [
-    ['appearance', '① 외관(Appearance) — 피부색(분홍·청색증)을 사정한다'],
-    ['pulse', '② 맥박(Pulse) — 심박수 100회/분 이상인지 확인한다'],
-    ['grimace', '③ 반사(Grimace) — 자극에 울음·찡그림 반응이 있는지 확인한다'],
-    ['activity', '④ 근긴장도(Activity) — 사지 굴곡·활동성이 있는지 확인한다'],
-    ['respiration', '⑤ 호흡(Respiration) — 울음·호흡수가 충분한지 확인한다']
-  ];
-  var APGAR_OPTS = [
-    ['normal', '1분·5분 점수 모두 7점 이상 정상 — 두 점수를 그대로 기록하고 경과를 관찰한다', '7점 이상 — 정상'],
-    ['ten', '10점이 아니면 모두 비정상이다', '함정 −2 (7점 이상은 정상)'],
-    ['only1', '1분 점수만 확인하면 된다', '함정 −2 (5분 점수도 사정)'],
-    ['adjust', '간호사가 사정한 점수를 임의로 조정해 기록한다', '함정 −2 (사정 점수 그대로 기록)']
-  ];
-  /* 저APGAR(<7점) — STEP 4 분기 */
-  var LOWAPGAR_OPTS = [
-    ['lowok', '저APGAR(<7점)로 즉시 담당·소아과·신생아 소생팀에 보고하고 응급 소생 준비(기도 확보·양압환기·산소·흉부압박·보온)를 한다', '정답 — 즉시 보고·응급 소생 준비'],
-    ['wait', '5분 뒤에 다시 보면 되므로 지켜본다', '함정 −2 (저APGAR는 즉시 소생·보고)'],
-    ['wash', '찬 물로 얼굴을 씻겨 깨운다', '함정 −2 (저체온·악화 위험)'],
-    ['silent', '기록만 하고 보고하지 않는다', '함정 −2 (즉시 보고 필요)']
-  ];
-  var TEMP_OPTS = [
-    ['axilla', '예열된 액와 체온계로 겨드랑이 중앙에 밀착해 측정하고 36.5~37.5℃ 정상 범위인지 확인한다', '정답 — 액와 체온·정상 36.5~37.5℃'],
-    ['oral', '구강 체온계로 입에 물려 측정한다', '함정 −2 (신생아는 액와 측정)'],
-    ['rectal', '직장에 체온계를 깊숙이 넣어 측정한다', '함정 −2 (천공 위험 — 액와 측정)'],
-    ['wet', '겨드랑이를 젖은 수건으로 닦은 뒤 그대로 측정한다', '함정 −2 (물기가 있으면 낮게 측정)']
-  ];
-  /* 저체온·미숙아 — STEP 5 분기 */
+  /* ── STEP 3 보온 ── */
+  /* 저체온(미숙아) — STEP 3 분기 (newborn-preterm-cold) */
   var COLD_OPTS = [
-    ['coldok', '방사 보온대·모자·담요·피부 접촉으로 보온하고 체온·혈당·호흡을 확인해 담당에게 보고한다', '정답 — 보온·체온/혈당/호흡 확인·보고'],
-    ['naked', '알몸으로 두고 관찰한다', '함정 −2 (저체온이 악화)'],
-    ['coldwater', '찬 물로 씻긴다', '함정 −2 (체온이 더 떨어짐)'],
-    ['stopfeed', '수유를 중단하고 다음 라운드까지 둔다', '함정 −2 (보온·혈당 확인이 우선)']
+    ['coldok', '보온·혈당확인·보고', '방사 보온대·모자·담요·피부 접촉(캥거루 케어)으로 보온하고 체온·혈당·호흡을 확인해 담당에게 보고한다'],
+    ['naked', '알몸으로 관찰', '알몸으로 두고 관찰한다 — 저체온이 악화 (−2)'],
+    ['coldwater', '찬 물로 씻기', '찬 물로 씻긴다 — 체온이 더 떨어짐 (−2)'],
+    ['stopfeed', '수유 중단', '수유를 중단하고 다음 라운드까지 둔다 — 보온·혈당 확인이 우선 (−2)']
   ];
-  /* 빈호흡·호흡곤란 — STEP 5 분기 */
+  /* ── STEP 4 APGAR ── */
+  var APGAR_COMPS = [
+    ['appearance', '외관', '외관(Appearance) 피부색 — 분홍(2)·몸통 분홍/사지 청색(1)·전신 청색(0)', '🎨'],
+    ['pulse', '맥박', '맥박(Pulse) 심박수 — 100회/분 이상(2)·100 미만(1)·무맥(0)', '💗'],
+    ['grimace', '반사', '반사(Grimace) 자극에 울음·재채기·찡그림(2)·찡그림만(1)·무반응(0)', '😣'],
+    ['activity', '근긴장', '근긴장도(Activity) 사지 굴곡·활발한 움직임(2)·약간 굴곡(1)·축 처짐(0)', '💪'],
+    ['respiration', '호흡', '호흡(Respiration) 강한 울음·호흡 40~60회(2)·느리고 불규칙(1)·무호흡(0)', '🌬']
+  ];
+  var APG_CLS_OPTS = [
+    ['normal', '정상(7점 이상)', '7점 이상 — 경과 관찰·기록', '✅'],
+    ['low', '저APGAR(7점 미만)', '4~6점 중등도·3점 이하 심한 질식 — 즉시 보고·응급 소생 준비', '🚨'],
+    ['ten', '“10점만 정상”', '10점이 아니면 모두 비정상? — 함정 −2 (7점 이상은 정상)', '🚫']
+  ];
+  /* 경계 APGAR(1분 7점) — STEP 4 분기 (newborn-preterm-cold) */
+  var APG_LOW7_OPTS = [
+    ['apgok', '경계 — 관찰·보고', '1분 7점·5분 8점으로 7점 이상이지만 경계 소견 — 보온을 유지하고 호흡·피부색·근긴장도를 관찰하며 담당에게 보고한다'],
+    ['wait', '정상이라 그냥 둠', '5분 점수가 8점이니 정상이라며 아무것도 하지 않는다 — 관찰·보고 필요 (−2)'],
+    ['rescue', '바로 응급 소생', '10점이 되지 않으니 응급 소생(양압환기·흉부압박)을 바로 시작한다 — 7점 이상은 정상, 과잉 처치 (−2)'],
+    ['silent', '기록만·보고 없음', '기록만 하고 보고하지 않는다 — 미숙아 경계 소견 보고 필요 (−2)']
+  ];
+  /* ── STEP 5 활력징후 ── */
+  /* 빈호흡·호흡곤란 — STEP 5 분기 (newborn-tachypnea) */
   var TACHYPNEA_OPTS = [
-    ['tachyok', '호흡곤란으로 판단해 기도 확보·산소·보온을 하고 즉시 담당에게 보고한다', '정답 — 기도 확보·산소·보온·즉시 보고'],
-    ['normal', '정상이라며 기록만 한다', '함정 −2 (호흡곤란 소견)'],
-    ['feed', '수유를 더 준다', '함정 −2 (흡인·악화 위험)'],
-    ['coolair', '찬 공기로 안정시킨다', '함정 −2 (저체온·악화 위험)']
+    ['tachyok', '기도·산소·보온·보고', '호흡곤란으로 판단해 기도 확보·산소·보온을 하고 즉시 담당에게 보고한다'],
+    ['normal', '정상이라 기록만', '정상이라며 기록만 한다 — 호흡곤란 소견 (−2)'],
+    ['feed', '수유 더 주기', '수유를 더 준다 — 흡인·악화 위험 (−2)'],
+    ['coolair', '찬 공기 쐬기', '찬 공기로 안정시킨다 — 저체온·악화 위험 (−2)']
   ];
-  var VITALS_ROWS = [
-    ['temp', '① 액와 체온을 측정해 정상 범위(36.5~37.5℃)인지 확인한다'],
-    ['hr', '② 심박수(정상 110~160회/분)를 청진·촉진으로 1분간 측정한다'],
-    ['rr', '③ 호흡수(정상 30~60회/분)를 1분간 측정하고 늑간·흉골 함몰, 콧날개 벌림을 확인한다'],
-    ['color', '④ 피부색(청색증)·근긴장도·활동성을 사정한다'],
-    ['spo2', '⑤ SpO₂를 확인하고 저체온·빈호흡·청색증 등 이상 소견 시 즉시 보고를 준비한다']
-  ];
+  /* ── STEP 6 신체 계측 ── */
   var MEASURE_OPTS = [
-    ['normal', '체중·신장·두위·흉위 모두 재태 주수에 적합한 정상 범위 — 기록한다', '재태 주수에 적합'],
-    ['lowbw', '출생체중 2.5kg 미만(저출생체중아) — 보온·수유 강화·혈당 관찰·보고', '2.5kg 미만(저출생체중아)'],
-    ['bigbaby', '출생체중 4.0kg 초과(거대아) — 저혈당·분만손상 관찰 강화·보고', '4.0kg 초과(거대아)'],
-    ['ratio', '두위·흉위 비율 이상 — 수두증·소두증 의심, 담당에게 보고', '두위/흉위 비율 이상']
+    ['normal', '정상', '재태 주수에 적합한 정상 범위 — 기록한다 (체중 2.5~4.0kg · 두위가 흉위보다 1~2cm 큼)', '✅'],
+    ['lowbw', '저출생체중', '출생체중 2.5kg 미만 — 보온·수유 강화·혈당 관찰·보고', '⬇'],
+    ['bigbaby', '거대아', '출생체중 4.0kg 초과 — 저혈당·분만손상 관찰 강화·보고', '⬆'],
+    ['ratio', '비율 이상', '두위/흉위 비율 이상(3cm 이상 차이·역전) — 수두증·소두증 의심, 보고', '🚫']
   ];
-  var MEASURE_ROWS = [
-    ['weight', '① 체중을 측정한다(출생체중·현재 체중 확인 — 신생아 체중계에 안전하게 눕힌다)'],
-    ['length', '② 신장(키)을 측정한다(머리부터 발뒤꿈치까지)'],
-    ['head', '③ 두위(머리둘레)를 측정한다(눈썹 위·뒤통수 가장 넓은 부위)'],
-    ['chest', '④ 흉위(가슴둘레)를 측정해 두위와 비교한다(두위가 흉위보다 1~2cm 큰 것이 정상)']
+  /* 거대아(4.0kg 초과) — STEP 6 분기 (newborn-hypoglycemia) */
+  var BIGBABY_OPTS = [
+    ['bigok', '조기수유·혈당·보고', '출생체중 4.0kg 초과(거대아)·당뇨모체아 — 저혈당 위험으로 조기 수유·혈당 확인·담당에게 보고하고 경과를 관찰한다'],
+    ['normal', '관찰 없이 기록만', '몸집이 큰 것은 좋은 일이라며 특별한 관찰 없이 기록만 한다 — 거대아 저혈당·분만손상 위험 (−2)'],
+    ['stopfeed', '수유 중단', '저혈당을 막기 위해 수유를 중단한다 — 조기 수유가 저혈당 예방 (−2)'],
+    ['sugar', '임의 포도당 투여', '간호사가 임의로 포도당 수액을 정맥 투여한다 — 처방·보고 필요 (−2)']
   ];
-  var CORD_OPTS = [
-    ['clean', '멸균 소독솜과 생리식염수로 제대 주변을 청결히 닦고 건조하게 유지하며 기저귀를 제대 아래로 접는다', '정답 — 청결·건조·기저귀 제대 아래로'],
-    ['water', '배꼽을 물에 담가 씻긴다', '함정 −2 (건조 유지가 원칙)'],
-    ['overdiaper', '기저귀를 제대 위까지 올려 덮는다', '함정 −2 (소변·대변 오염·습기)'],
-    ['tightclamp', '클램프를 더 세게 조인다', '함정 −2 (상처·출혈 위험)']
-  ];
+  /* ── STEP 7 제대 관리 ── */
   /* 제대 주변 약간 붉고 축축 — STEP 7 분기 (newborn-routine) */
   var CORDQ_OPTS = [
-    ['cordqok', '제대를 청결·건조하게 유지하고 발적·악취·농성 분비물이 있으면 제대염으로 보고한다', '정답 — 청결·건조 유지·제대염 징후 시 보고'],
-    ['water', '배꼽을 물에 담가 씻긴다', '함정 −2 (건조 유지가 원칙)'],
-    ['overdiaper', '기저귀를 제대 위까지 올린다', '함정 −2 (제대를 덮어 습기 유발)'],
-    ['tightclamp', '클램프를 더 세게 조인다', '함정 −2 (상처·출혈 위험)']
+    ['cordqok', '청결·건조·징후보고', '제대를 청결·건조하게 유지하고 발적·악취·농성 분비물이 있으면 제대염으로 보고한다'],
+    ['water', '물에 담가 씻기', '배꼽을 물에 담가 씻긴다 — 건조 유지가 원칙 (−2)'],
+    ['overdiaper', '기저귀 위로 덮기', '기저귀를 제대 위까지 올린다 — 제대를 덮어 습기 유발 (−2)'],
+    ['tightclamp', '클램프 세게 조임', '클램프를 더 세게 조인다 — 상처·출혈 위험 (−2)']
   ];
-  /* 제대염 — STEP 7 분기 */
+  /* 제대염 — STEP 7 분기 (newborn-omphalitis) */
   var OMPH_OPTS = [
-    ['omphok', '제대염·패혈증을 의심해 즉시 보고하고 배양·항생제 처방을 준비하며 보온·활력징후를 관찰한다', '정답 — 즉시 보고·배양/항생제 준비·보온/V/S 관찰'],
-    ['only', '소독만 하고 보고하지 않는다', '함정 −2 (전신 감염 위험 — 즉시 보고)'],
-    ['water', '제대를 물로 불린다', '함정 −2 (건조 유지가 원칙)'],
-    ['undress', '체온이 높으니 옷을 벗겨 둔다', '함정 −2 (신생아 저체온·불안정 위험)']
+    ['omphok', '즉시보고·배양준비', '제대염·패혈증을 의심해 즉시 보고하고 배양·항생제 처방을 준비하며 보온·활력징후를 관찰한다'],
+    ['only', '소독만·보고 없음', '소독만 하고 보고하지 않는다 — 전신 감염 위험, 즉시 보고 (−2)'],
+    ['water', '물로 불리기', '제대를 물로 불린다 — 건조 유지가 원칙 (−2)'],
+    ['undress', '옷 벗겨 두기', '체온이 높으니 옷을 벗겨 둔다 — 신생아 저체온·불안정 위험 (−2)']
   ];
-  /* 소독제 접촉 피부염 — STEP 7 분기 */
+  /* 소독제 접촉 피부염 — STEP 7 분기 (newborn-gel-allergy) */
   var GELALLERGY_OPTS = [
-    ['allergyok', '자극·알레르기를 의심해 순한 생리식염수로 닦고 보고하며 대체 소독제를 담당에게 확인한다', '정답 — 생리식염수 세척·보고·대체 소독제 확인'],
-    ['repeat', '같은 소독제를 여러 번 바른다', '함정 −2 (자극이 악화)'],
-    ['rub', '문지르고 그대로 둔다', '함정 −2 (피부 손상이 심해짐)'],
-    ['noreport', '보고하지 않는다', '함정 −2 (피부 상태 기록·보고 필요)']
+    ['allergyok', '세척·보고·대체확인', '자극·알레르기를 의심해 순한 생리식염수로 닦고 보고하며 대체 소독제를 담당에게 확인한다'],
+    ['repeat', '같은 소독제 반복', '같은 소독제를 여러 번 바른다 — 자극이 악화 (−2)'],
+    ['rub', '문지르고 방치', '문지르고 그대로 둔다 — 피부 손상이 심해짐 (−2)'],
+    ['noreport', '보고하지 않음', '보고하지 않는다 — 피부 상태 기록·보고 필요 (−2)']
   ];
-  /* 제대 출혈 — STEP 7 분기 */
+  /* 제대 출혈 — STEP 7 분기 (newborn-cord-bleed) */
   var CORDBLEED_OPTS = [
-    ['bleedok', '멸균 거즈로 직접 압박하고 활력징후·출혈량을 확인해 담당에게 즉시 보고한다', '정답 — 직접 압박·V/S/출혈량 확인·즉시 보고'],
-    ['removeclamp', '클램프를 임의로 떼고 지켜본다', '함정 −2 (출혈이 계속될 수 있음)'],
-    ['wash', '물로 씻어 낸다', '함정 −2 (감염·출혈 악화 위험)'],
-    ['later', '다음 라운드에 보고한다', '함정 −2 (즉시 압박·보고 필요)']
+    ['bleedok', '거즈 압박·즉시보고', '멸균 거즈로 직접 압박하고 활력징후·출혈량을 확인해 담당에게 즉시 보고한다'],
+    ['removeclamp', '클램프 떼고 관찰', '클램프를 임의로 떼고 지켜본다 — 출혈이 계속될 수 있음 (−2)'],
+    ['wash', '물로 씻기', '물로 씻어 낸다 — 감염·출혈 악화 위험 (−2)'],
+    ['later', '다음에 보고', '다음 라운드에 보고한다 — 즉시 압박·보고 필요 (−2)']
   ];
-  var CORD_ROWS = [
-    ['vessels', '① 제대 잔단의 혈관 수(동맥 2개·정맥 1개)를 확인한다'],
-    ['clamp', '② 제대 클램프가 단단히 고정되어 있는지 확인한다(느슨하면 재고정·보고, 임의로 세게 조이지 않는다)'],
-    ['sign', '③ 출혈·발적·부종·악취·삼출물(감염 징후)이 있는지 사정한다'],
-    ['clean', '④ 멸균 소독솜과 생리식염수로 제대 주변을 청결히 닦는다'],
-    ['dry', '⑤ 건조하게 유지하고 기저귀를 제대(배꼽) 아래로 접어 통풍을 유지한다']
-  ];
-  var VITK_OPTS = [
-    ['vastus', '비타민 K 1mg을 대퇴부 외측광근에 근주한다(처방·용량 확인, 26~27G 주사침)', '정답 — 대퇴부 외측광근 근주'],
-    ['gluteal', '둔부(엉덩이)에 근주한다', '함정 −2 (좌골신경 손상 위험 — 금기)'],
-    ['deltoid', '상완 삼각근에 근주한다', '함정 −2 (신생아 근육량 부족)'],
-    ['abdomen', '복부에 피하주사한다', '함정 −2 (근주 부위·경로 오류)']
-  ];
-  var PREVENT_ROWS = [
-    ['eye', '① 처방을 확인하고 눈 예방(처방 안연고 — 에리스로마이신)을 양쪽 아래 눈꺼풀 결막낭에 안쪽→가쪽으로 적용한다'],
-    ['vitk', '② 비타민 K 1mg을 대퇴부 외측광근에 근주한다(처방·용량 확인)'],
-    ['band', '③ 신생아 식별 팔찌(엄마↔아기 대조: 이름·성별·출생일시·체중·어머니 이름)가 정확한지 다시 확인한다'],
-    ['tag', '④ 팔찌·보안 태그가 단단히 고정되어 있는지(헐거움·조임) 확인한다'],
-    ['foot', '⑤ 발도장을 채취해 어머니 기록과 대조한다']
-  ];
-  var HEEL_OPTS = [
-    ['heel', '발뒤꿈치 가쪽(외측)을 채혈하고, 혈당 <40mg/dL(또는 증상 시 <45)이면 저혈당으로 즉시 보고·수유·포도당 처방 준비를 한다', '정답 — 발뒤꿈치 가쪽 채혈·저혈당 기준·보고'],
-    ['toe', '엄지발가락 끝을 찔러 채혈한다', '함정 −2 (신경·골수염 위험)'],
-    ['center', '발뒤꿈치 중앙을 깊게 찌른다', '함정 −2 (골막·골수염 위험)'],
-    ['medial', '발바닥 안쪽(내측)을 찔러 채혈한다', '함정 −2 (내측 신경 위험 — 가쪽 채혈)']
-  ];
-  /* 황달 — STEP 9 분기 */
+  /* ── STEP 9 관찰 ── */
+  /* 황달 — STEP 9 분기 (newborn-jaundice) */
   var JAUNDICE_OPTS = [
-    ['jaundiceok', '황달 범위·수유·배설을 사정해 담당에게 즉시 보고하고 빌리루빈 측정·광선요법을 준비한다', '정답 — 황달 범위/수유/배설 사정·즉시 보고·빌리루빈/광선요법 준비'],
-    ['normal', '정상 황달이라며 안심시킨다', '함정 −2 (범위·수유 저하는 병적 황달을 시사)'],
-    ['sun', '햇빛에 오래 노출시킨다', '함정 −2 (화상·탈수 위험)'],
-    ['stopfeed', '수유를 중단한다', '함정 −2 (수유·수분 유지가 중요)']
+    ['jaundiceok', '보고·빌리루빈준비', '황달 범위·수유·배설을 사정해 담당에게 즉시 보고하고 빌리루빈 측정·광선요법을 준비한다'],
+    ['normal', '정상이라 안심', '정상 황달이라며 안심시킨다 — 범위·수유 저하는 병적 황달을 시사 (−2)'],
+    ['sun', '햇빛 노출', '햇빛에 오래 노출시킨다 — 화상·탈수 위험 (−2)'],
+    ['stopfeed', '수유 중단', '수유를 중단한다 — 수유·수분 유지가 중요 (−2)']
   ];
-  /* 저혈당 — STEP 9 분기 */
+  /* 저혈당 — STEP 9 분기 (newborn-hypoglycemia) */
   var HYPO_OPTS = [
-    ['hypook', '즉시 수유·정맥 포도당 처방 준비를 하고 담당에게 보고하며 혈당·체온·호흡을 재확인한다', '정답 — 즉시 수유·포도당 처방 준비·담당 보고·재확인'],
-    ['wait', '정상이라며 다음 수유까지 기다린다', '함정 −2 (저혈당은 뇌손상 위험)'],
-    ['water', '물만 먹인다', '함정 −2 (당질·포도당 보충 필요)'],
-    ['temponly', '체온만 재고 끝낸다', '함정 −2 (혈당 재확인·보고 필요)']
+    ['hypook', '수유·포도당·보고', '즉시 수유·정맥 포도당 처방 준비를 하고 담당에게 보고하며 혈당·체온·호흡을 재확인한다'],
+    ['wait', '다음 수유까지 대기', '정상이라며 다음 수유까지 기다린다 — 저혈당은 뇌손상 위험 (−2)'],
+    ['water', '물만 먹이기', '물만 먹인다 — 당질·포도당 보충 필요 (−2)'],
+    ['temponly', '체온만 재기', '체온만 재고 끝낸다 — 혈당 재확인·보고 필요 (−2)']
   ];
-  /* 수유 후 사래·청색증 — STEP 9 분기 */
+  /* 수유 후 사래·청색증 — STEP 9 분기 (newborn-choking-feeding) */
   var CHOKING_OPTS = [
-    ['chokeok', '즉시 수유를 멈추고 옆으로 눕혀 기도 분비물을 배출시키며 산소·흡인 준비 후 담당을 호출한다', '정답 — 수유 중단·옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출'],
-    ['continue', '계속 수유를 시킨다', '함정 −2 (흡인·질식 위험)'],
-    ['sleep', '바로 눕혀 잠들게 한다', '함정 −2 (기도 확보가 먼저)'],
-    ['hitback', '등을 세게 때린다', '함정 −2 (손상 위험 — 지침에 따름)']
+    ['chokeok', '수유중단·측위·호출', '즉시 수유를 멈추고 옆으로 눕혀 기도 분비물을 배출시키며 산소·흡인 준비 후 담당을 호출한다'],
+    ['continue', '계속 수유', '계속 수유를 시킨다 — 흡인·질식 위험 (−2)'],
+    ['sleep', '눕혀 재우기', '바로 눕혀 잠들게 한다 — 기도 확보가 먼저 (−2)'],
+    ['hitback', '등 세게 때리기', '등을 세게 때린다 — 손상 위험, 지침에 따름 (−2)']
   ];
-  var OBSERVE_ROWS = [
-    ['feed', '① 조기 수유(생후 30분~1시간 이내)·피부 대 피부 접촉(캥거루 케어)을 권장하고 수유·구토·흡인·트림 여부를 관찰한다'],
-    ['stool', '② 첫 소변(24시간 이내)·첫 태변(24~48시간 이내)의 양·색·횟수를 확인한다'],
-    ['jaundice', '③ 피부·공막의 황달(노란기) 범위를 확인한다(머리→가슴→배→사지)'],
-    ['glucose', '④ 저혈당 위험(조산아·거대아·당뇨모체아·저체온)을 확인하고 발뒤꿈치 가쪽 채혈로 혈당을 확인한다(저혈당 <40mg/dL)'],
-    ['safety', '⑤ 손위생·장갑·기구 멸균 등 감염 예방 수칙을 지키고 팔찌·보안 태그 고정을 확인한다']
-  ];
-  var FIN_ROWS = [
-    ['swaddle', '① 신생아를 포대기로 안전하게 감싸고 앙와위(똑바로 눕히기 — SIDS 예방)로 편안하게 눕힌다'],
-    ['thermoedu', '② 보호자에게 체온 유지(모자·담요·피부 접촉)와 수유(조기 수유·수유 후 트림)를 교육한다'],
-    ['boweledu', '③ 배변·배뇨(첫 태변·첫 소변) 관찰과 제대 관리(청결·건조, 기저귀를 제대 아래로)를 교육한다'],
-    ['warnedu', '④ 황달·위험 신호(체온저하·호흡곤란·청색증·축 처짐·수유 거부·경련·제대 감염 징후) 시 즉시 보고하도록 교육한다'],
-    ['safehold', '⑤ 신생아를 안전하게 지지(머리·목 지지)하고 보온을 유지한 채 상태·관찰 결과를 어머니에게 설명한다']
-  ];
-  /* 보호자 불안·교육 거부 — STEP 10 분기 */
+  /* ── STEP 10 마무리 ── */
+  /* 보호자 불안·교육 거부 — STEP 10 분기 (newborn-parent-anxious) */
   var ANXIOUS_OPTS = [
-    ['anxiousok', '안전하게 머리·목을 지지하는 방법과 손위생을 시범 보이고 보호자가 직접 해보도록 확인한다', '정답 — 시범·재시범 교육·확인'],
-    ['dismiss', '“알아서 하세요”라고 말한다', '함정 −2 (교육·지지 필요)'],
-    ['nomtouch', '아기를 만지지 못하게 한다', '함정 −2 (협조를 막음)'],
-    ['handover', '교육 없이 아기를 건넨다', '함정 −2 (낙상·손상 위험)']
+    ['anxiousok', '시범·재시범·확인', '안전하게 머리·목을 지지하는 방법과 손위생을 시범 보이고 보호자가 직접 해보도록 확인한다'],
+    ['dismiss', '“알아서 하세요”', '“알아서 하세요”라고 말한다 — 교육·지지 필요 (−2)'],
+    ['nomtouch', '만지지 못하게', '아기를 만지지 못하게 한다 — 협조를 막음 (−2)'],
+    ['handover', '교육없이 건네기', '교육 없이 아기를 건넨다 — 낙상·손상 위험 (−2)']
   ];
   var RECORD_RESPS_UI = [
     '신생아 상태·관찰 결과(체온·제대·배설·수유)를 어머니에게 설명하고 이상 시 즉시 알리도록 교육함',
@@ -262,6 +217,56 @@
     '마무리 손위생(6단계)을 시행하고 사용한 물품을 정리함',
     '보호자의 불안·질문에 시범·재시범으로 응대하고 손위생을 교육함'
   ];
+  var APGAR_LABEL = { normal: '7점 이상 정상', low: '7점 미만 저APGAR', ten: '10점만 정상(오답)' };
+  var MEASURE_LABEL = { normal: '정상 범위', lowbw: '저출생체중아(<2.5kg)', bigbaby: '거대아(>4.0kg)', ratio: '두위/흉위 비율 이상' };
+
+  /* ── v2.48.0 직접 조작형 좌표(POS) ──────────────────────────────────────
+     화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.nb-icard)가 왼쪽 30%를 차지하므로
+     모든 부유 요소(핫스팟·드래그 아이템)는 x ≥ 0.37에 둔다.
+     핫스팟 박스는 가로 0.10·세로 0.164 비율이므로 중심 간격 ≥ 0.14(가로)·0.18(세로). */
+  var POS = {
+    /* 2/11 check — nb_supplies */
+    askOpen: { x: 0.42, y: 0.085 }, askClosed: { x: 0.56, y: 0.085 },
+    ckExplain: { x: 0.70, y: 0.085 }, ckHistory: { x: 0.84, y: 0.085 },
+    ckRisk: { x: 0.70, y: 0.30 }, ckRx: { x: 0.84, y: 0.30 },
+    bandItem: { x: 0.42, y: 0.30 }, rxZone: { x: 0.48, y: 0.50, rx: 0.085, ry: 0.09 },
+    evA: { x: 0.44, y: 0.64 }, evB: { x: 0.62, y: 0.64 }, evC: { x: 0.44, y: 0.86 }, evD: { x: 0.62, y: 0.86 },
+    /* 3/11 warm — nb_apgar_temp */
+    wDraft: { x: 0.42, y: 0.085 }, wTrap: { x: 0.56, y: 0.085 },
+    warmerItem: { x: 0.88, y: 0.24 }, towelItem: { x: 0.88, y: 0.44 }, hatItem: { x: 0.88, y: 0.64 },
+    warmerZone: { x: 0.64, y: 0.26, rx: 0.12, ry: 0.135 },
+    headZone: { x: 0.48, y: 0.33, rx: 0.07, ry: 0.07 },
+    bodyZone: { x: 0.52, y: 0.56, rx: 0.13, ry: 0.13 },
+    /* 4/11 apgar — nb_apgar_temp */
+    apg1: { x: 0.42, y: 0.085 }, apg2: { x: 0.56, y: 0.085 }, apg3: { x: 0.70, y: 0.085 }, apg4: { x: 0.84, y: 0.085 }, apg5: { x: 0.42, y: 0.30 },
+    acNormal: { x: 0.42, y: 0.085 }, acLow: { x: 0.56, y: 0.085 }, acTen: { x: 0.70, y: 0.085 },
+    /* 5/11 vitals — nb_apgar_temp */
+    obsRr: { x: 0.42, y: 0.085 }, colorHot: { x: 0.56, y: 0.085 }, toneHot: { x: 0.70, y: 0.085 }, trapTemp: { x: 0.42, y: 0.30 },
+    thermoItem: { x: 0.88, y: 0.24 }, stethItem: { x: 0.88, y: 0.42 }, spo2Item: { x: 0.88, y: 0.60 },
+    axillaZone: { x: 0.42, y: 0.56, rx: 0.07, ry: 0.06 }, chestZone: { x: 0.48, y: 0.62, rx: 0.07, ry: 0.065 }, footZone: { x: 0.61, y: 0.70, rx: 0.07, ry: 0.06 },
+    /* 6/11 measure — nb_measure */
+    scaleItem: { x: 0.88, y: 0.26 }, measZone: { x: 0.74, y: 0.27, rx: 0.13, ry: 0.11 },
+    mNormal: { x: 0.42, y: 0.085 }, mLow: { x: 0.56, y: 0.085 }, mBig: { x: 0.70, y: 0.085 }, mRatio: { x: 0.84, y: 0.085 },
+    /* 7/11 cord — nb_cord */
+    cordVessels: { x: 0.42, y: 0.085 }, cordClamp: { x: 0.56, y: 0.085 }, cordSign: { x: 0.70, y: 0.085 },
+    cordWater: { x: 0.42, y: 0.30 }, cordTight: { x: 0.56, y: 0.30 },
+    cordZone: { x: 0.64, y: 0.50, rx: 0.12, ry: 0.13 },
+    diaperItem: { x: 0.88, y: 0.30 }, diaperZone: { x: 0.84, y: 0.74, rx: 0.10, ry: 0.12 },
+    /* 8/11 prevent — nb_supplies */
+    pvBand: { x: 0.42, y: 0.085 }, pvTag: { x: 0.56, y: 0.085 }, pvFoot: { x: 0.70, y: 0.085 },
+    pvGluteal: { x: 0.42, y: 0.30 }, pvDeltoid: { x: 0.56, y: 0.30 }, pvAbdomen: { x: 0.70, y: 0.30 },
+    eyeItem: { x: 0.88, y: 0.26 }, vitkItem: { x: 0.88, y: 0.44 },
+    eyeZone: { x: 0.50, y: 0.58, rx: 0.08, ry: 0.075 }, vitkZone: { x: 0.72, y: 0.68, rx: 0.085, ry: 0.085 },
+    /* 9/11 observe — nb_measure */
+    obFeed: { x: 0.42, y: 0.085 }, obStool: { x: 0.56, y: 0.085 }, obJaundice: { x: 0.70, y: 0.085 }, obSafety: { x: 0.84, y: 0.085 },
+    obToe: { x: 0.42, y: 0.30 }, obMedial: { x: 0.56, y: 0.30 },
+    lancetItem: { x: 0.88, y: 0.28 }, heelZone: { x: 0.78, y: 0.36, rx: 0.075, ry: 0.07 },
+    /* 10/11 finish — nb_apgar_temp */
+    fiSupine: { x: 0.42, y: 0.085 }, fiEdu1: { x: 0.56, y: 0.085 }, fiEdu2: { x: 0.70, y: 0.085 },
+    fiProne: { x: 0.84, y: 0.085 }, fiBundle: { x: 0.42, y: 0.30 },
+    swaddleItem: { x: 0.88, y: 0.44 }, swaddleZone: { x: 0.52, y: 0.56, rx: 0.13, ry: 0.14 }
+  };
+
   /* ── SVG 아이콘 (48×48, 통일 외곽선) ── */
   function ic(kind) {
     var o = 'stroke="' + OUT + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
@@ -282,6 +287,15 @@
       case 'coldmetal': return '<svg viewBox="0 0 48 48"><rect x="10" y="16" width="24" height="18" rx="4" ' + f('#e6f6fb') + o + '/><path d="M14 22 h16 M14 28 h10" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/><path d="M30 10 c3 4 3 7 0 9 c-3 -2 -3 -5 0 -9 z" ' + f('#9fd0f5') + '/><path d="M8 8 L40 40" stroke="#d8435f" stroke-width="3.2" stroke-linecap="round"/></svg>';
       case 'dirtygauze': return '<svg viewBox="0 0 48 48"><rect x="8" y="12" width="26" height="24" rx="4" ' + f('#ffe9ee') + o + '/><path d="M13 18 l5 5 M18 18 l-5 5 M20 24 l5 5 M25 24 l-5 5" stroke="#c58a99" stroke-width="1.8" stroke-linecap="round"/><circle cx="27" cy="31" r="2.2" ' + f('#f7c9d3') + '/><path d="M8 8 L40 40" stroke="#d8435f" stroke-width="3.2" stroke-linecap="round"/></svg>';
       case 'earthermo': return '<svg viewBox="0 0 48 48"><path d="M14 14 c0 -6 5 -9 10 -9 s10 3 10 9 c0 5 -3 8 -6 10 l-2 8 h-9 l-1 -8 c-2 -2 -2 -5 -2 -10 z" ' + f('#ffe9ee') + o + '/><rect x="19" y="30" width="7" height="12" rx="3" ' + f('#ffffff') + o + '/><path d="M8 8 L40 40" stroke="#d8435f" stroke-width="3.2" stroke-linecap="round"/></svg>';
+      case 'ointment': return '<svg viewBox="0 0 48 48"><rect x="8" y="20" width="22" height="14" rx="3" ' + f('#ffffff') + o + '/><path d="M30 24 l8 -4 v12 l-8 -4 z" ' + f('#eaf6ff') + o + '/><path d="M12 26 h14" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/><circle cx="41.5" cy="29" r="2.2" ' + f('#bfe0f6') + o + '/></svg>';
+      case 'vitk': return '<svg viewBox="0 0 48 48"><rect x="20" y="6" width="8" height="20" rx="2" ' + f('#eaf6ff') + o + '/><rect x="18" y="24" width="12" height="6" rx="2" ' + f('#cfe9fb') + o + '/><path d="M24 30 v8" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/><path d="M24 38 l-3 6 h6 z" ' + f('#9db6c9') + o + '/></svg>';
+      case 'lancet': return '<svg viewBox="0 0 48 48"><rect x="14" y="10" width="12" height="22" rx="4" ' + f('#eaf6ff') + o + '/><path d="M20 32 v8 M17 40 h6" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="34" cy="30" r="5" ' + f('#f7c9d3') + o + '/></svg>';
+      case 'spo2': return '<svg viewBox="0 0 48 48"><path d="M10 18 h28 a5 5 0 0 1 5 5 v6 a5 5 0 0 1 -5 5 h-28 a5 5 0 0 1 -5 -5 v-6 a5 5 0 0 1 5 -5 z" ' + f('#eaf6ff') + o + '/><rect x="18" y="22" width="12" height="7" rx="2" ' + f('#f7c9d3') + o + '/><path d="M43 26 c3 2 3 6 0 8" fill="none" ' + o + '/></svg>';
+      case 'swaddle': return '<svg viewBox="0 0 48 48"><path d="M10 18 c4 -8 24 -8 28 0 l-4 22 h-20 z" ' + f('#fbf4ea') + o + '/><circle cx="24" cy="16" r="6" ' + f('#f8d7c2') + o + '/><path d="M14 28 h20 M18 22 l10 12" stroke="#d9c6a8" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'handwarm': return '<svg viewBox="0 0 48 48"><path d="M15 30 V18 a3 3 0 0 1 6 0 v-6 a3 3 0 0 1 6 0 v6 V12 a3 3 0 0 1 6 0 v12 V19 a3 3 0 0 1 6 0 v11 c0 8 -5 12 -12 12 h-2 c-6 0 -10 -4 -10 -12 z" ' + f('#f8d7c2') + o + '/></svg>';
+      case 'timer': return '<svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="14" ' + f('#ffffff') + o + '/><path d="M24 27 V18 M24 27 L30 31" fill="none" ' + o + '/><path d="M20 7 h8 M24 7 v6" stroke="' + OUT + '" stroke-width="2.8" stroke-linecap="round"/></svg>';
+      case 'leftlie': return '<svg viewBox="0 0 48 48"><rect x="6" y="26" width="36" height="10" rx="3" ' + f('#eef5fb') + o + '/><path d="M12 26 c0 -8 6 -14 14 -14 c6 0 10 4 10 10 v4 z" ' + f('#f8d7c2') + o + '/></svg>';
+      case 'phone': return '<svg viewBox="0 0 48 48"><path d="M14 8 l6 6 -3 5 c2 5 5 8 10 10 l5 -3 6 6 -4 6 c-12 -1 -25 -14 -26 -26 z" ' + f('#eaf6ff') + o + '/></svg>';
       case 'box': default: return '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" ' + f('#eef5fb') + o + '/><path d="M16 20 h16 M16 26 h10" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
   }
@@ -302,6 +316,22 @@
     if (/기저귀/.test(n)) return 'diaper';
     if (/손소독/.test(n)) return 'sanitizer';
     if (/기록지/.test(n)) return 'record';
+    return 'box';
+  }
+  function dragIcon(k) {
+    if (k === 'band') return 'band';
+    if (k === 'warmer') return 'warmer';
+    if (k === 'towel') return 'towel';
+    if (k === 'hat') return 'hat';
+    if (k === 'thermo') return 'thermo';
+    if (k === 'steth') return 'steth';
+    if (k === 'spo2') return 'spo2';
+    if (k === 'scale') return 'scale';
+    if (k === 'diaper') return 'diaper';
+    if (k === 'eye') return 'ointment';
+    if (k === 'vitk') return 'vitk';
+    if (k === 'lancet') return 'lancet';
+    if (k === 'swaddle') return 'swaddle';
     return 'box';
   }
   /* ── 유틸 ── */
@@ -369,38 +399,57 @@
   }
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
-  function newCheck() { return { ask: '', askOk: false, rows: { band: false, explain: false, history: false, risk: false, rx: false }, ev: '', evOk: false }; }
-  function newWarm() { return { rows: { warmer: false, draft: false, towel: false, replace: false, hat: false }, trap1: false, trap2: false }; }
-  function newApgar() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { appearance: false, pulse: false, grimace: false, activity: false, respiration: false } }; }
-  function newVitals() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { temp: false, hr: false, rr: false, color: false, spo2: false } }; }
-  function newMeasure() { return { opt: '', optOk: false, rows: { weight: false, length: false, head: false, chest: false } }; }
-  function newCord() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { vessels: false, clamp: false, sign: false, clean: false, dry: false }, trap: false }; }
-  function newPrevent() { return { opt: '', optOk: false, rows: { eye: false, vitk: false, band: false, tag: false, foot: false }, trap: false }; }
-  function newObserve() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { feed: false, stool: false, jaundice: false, glucose: false, safety: false } }; }
-  function newFinish() { return { rows: {}, trap: false, ev: '', evOk: false }; }
+  function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
+  /* v2.48.0 — 직접 조작형 단계 상태 */
+  function newCheck() { return { ask: '', askOk: false, wri: false, explain: false, history: false, risk: false, rx: false, ev: '', evOk: false }; }
+  function newWarm() { return { warmer: false, draft: false, towel: false, replace: false, hat: false, scrub: 0, rubKey: false, trap: false, ev: '', evOk: false }; }
+  function newApgar() { return { comps: { appearance: false, pulse: false, grimace: false, activity: false, respiration: false }, sub: 'comp', a1: 5, a1Set: false, a1Ok: false, a5: 5, a5Set: false, a5Ok: false, cls: '', clsOk: false, ev: '', evOk: false }; }
+  function newVitals() { return { therm: false, tempHold: 0, tempDone: false, tempVal: 355, tempSet: false, tempOk: false, steth: false, hrHold: 0, hrDone: false, hrVal: 110, hrSet: false, hrOk: false, rrObs: false, rrVal: 40, rrSet: false, rrOk: false, spo2: false, color: false, tone: false, trap: false, ev: '', evOk: false }; }
+  function newMeasure() { return { weigh: false, scrub: 0, rubKey: false, sub: 'wt', wt: 200, wtSet: false, wtOk: false, len: 45, lenSet: false, lenOk: false, head: 32, headSet: false, headOk: false, chest: 32, chestSet: false, chestOk: false, cls: '', clsOk: false, ev: '', evOk: false }; }
+  function newCord() { return { vessels: false, clamp: false, sign: false, clean: 0, cleaned: false, dry: false, trapWater: false, trapTight: false, ev: '', evOk: false }; }
+  function newPrevent() { return { eye: false, vitk: false, band: false, tag: false, foot: false, trapGluteal: false, trapDeltoid: false, trapAbdomen: false }; }
+  function newObserve() { return { feed: false, stool: false, jaundice: false, safety: false, heel: false, gluVal: 60, gluSet: false, gluOk: false, trapToe: false, trapMedial: false, ev: '', evOk: false }; }
+  function newFinish() { return { swaddle: false, supine: false, edu1: false, edu2: false, trapProne: false, trapBundle: false, ev: '', evOk: false }; }
   function newRecord() { return { open: false, checks: nine(false), resp: '', note: '', submitted: false }; }
 
-  /* ── 분기 판정 ── */
-  function apgarEvType() { if (!S) return ''; if (S.lowapgar) return 'lowapgar'; return ''; }
-  function apgarEvOpts() { return apgarEvType() === 'lowapgar' ? LOWAPGAR_OPTS : []; }
-  function apgarEvGood() { return 'lowok'; }
-  function apgarEvTitle() {
-    if (apgarEvType() === 'lowapgar') return '1분 APGAR ' + S.apgar1 + '점 · 5분 ' + S.apgar5 + '점 — 7점 미만(저APGAR)입니다. 즉시 보고와 응급 소생 준비가 필요합니다!';
+  /* ── STEP 2 분기: 초산모 불안(손위생 설명) ── */
+  function checkEvType() { if (!S) return ''; if (S.anxious) return 'anxious'; return ''; }
+  function checkEvOpts() { return checkEvType() === 'anxious' ? CHECK_ANX_OPTS : []; }
+  function checkEvGood() { return 'hygok'; }
+  function checkEvRevealed() { return !!(S && checkEvType() && S.check.explain); }
+  function checkEvTitle() {
+    if (checkEvType() === 'anxious') return '어머니: “아기 안아 보는 것도 무섭고 손 씻으라고 해서…” — 손위생을 안내하자 초산모가 부담스러워합니다!';
     return '';
   }
-  function vitalsEvType() { if (!S) return ''; if (S.cold) return 'cold'; if (S.tachypnea) return 'tachypnea'; return ''; }
-  function vitalsEvOpts() {
-    var k = vitalsEvType();
-    if (k === 'cold') return COLD_OPTS;
-    if (k === 'tachypnea') return TACHYPNEA_OPTS;
-    return [];
+  /* ── STEP 3 분기: 저체온(미숙아) ── */
+  function warmEvType() { if (!S) return ''; if (S.cold) return 'cold'; return ''; }
+  function warmEvOpts() { return warmEvType() === 'cold' ? COLD_OPTS : []; }
+  function warmEvGood() { return 'coldok'; }
+  function warmEvRevealed() { return !!(S && warmEvType() && S.warm.warmer && S.warm.towel && S.warm.replace && S.warm.hat); }
+  function warmEvTitle() {
+    if (warmEvType() === 'cold') return '미숙아(재태 ' + S.gest + '주 · ' + Number(S.bw).toFixed(1) + 'kg) — 복사 온열기 아래에서도 피부가 냉하고 축 처지며 체온 ' + Number(S.temp).toFixed(1) + '℃입니다(저체온)!';
+    return '';
   }
-  function vitalsEvGood() { return vitalsEvType() === 'cold' ? 'coldok' : 'tachyok'; }
+  /* ── STEP 4 APGAR ── */
+  function apgarEvType() { if (!S) return ''; if (S.apgar1 <= 7) return 'low7'; return ''; }
+  function apgarEvOpts() { return apgarEvType() === 'low7' ? APG_LOW7_OPTS : []; }
+  function apgarEvGood() { return 'apgok'; }
+  function apgarEvRevealed() { return !!(S && apgarEvType() && S.apgar.a5Ok && S.apgar.clsOk); }
+  function apgarEvTitle() {
+    if (apgarEvType() === 'low7') return '1분 APGAR ' + S.apgar1 + '점 · 5분 ' + S.apgar5 + '점(재태 ' + S.gest + '주 미숙아) — 7점 이상이지만 경계 소견입니다!';
+    return '';
+  }
+  function apgarCorrectCls() { return S.apgar5 >= 7 ? 'normal' : 'low'; }
+  /* ── STEP 5 분기: 빈호흡·호흡곤란 ── */
+  function vitalsEvType() { if (!S) return ''; if (S.tachypnea) return 'tachypnea'; return ''; }
+  function vitalsEvOpts() { return vitalsEvType() === 'tachypnea' ? TACHYPNEA_OPTS : []; }
+  function vitalsEvGood() { return 'tachyok'; }
+  function vitalsEvRevealed() { var v = S && S.vitals; return !!(v && vitalsEvType() && v.tempOk && v.hrOk && v.rrOk && v.spo2 && v.color && v.tone); }
   function vitalsEvTitle() {
-    if (vitalsEvType() === 'cold') return '체온 ' + Number(S.temp).toFixed(1) + '℃ — 정상 범위(36.5~37.5℃) 미만(저체온)이고 무기력·수유 저하가 있습니다!';
     if (vitalsEvType() === 'tachypnea') return '호흡수 ' + S.rr + '회/분(정상 30~60회/분)이고 늑간 함몰·콧날개 벌림이 보입니다 — 빈호흡·호흡곤란입니다!';
     return '';
   }
+  /* ── STEP 6 신체 계측 ── */
   function measureCorrect() {
     if (!S) return 'normal';
     if (S.bigBaby) return 'bigbaby';
@@ -408,6 +457,15 @@
     if (S.ratioAbn) return 'ratio';
     return 'normal';
   }
+  function measureEvType() { if (!S) return ''; if (S.bigBaby) return 'bigbaby'; return ''; }
+  function measureEvOpts() { return measureEvType() === 'bigbaby' ? BIGBABY_OPTS : []; }
+  function measureEvGood() { return 'bigok'; }
+  function measureEvRevealed() { return !!(S && measureEvType() && S.measure.clsOk); }
+  function measureEvTitle() {
+    if (measureEvType() === 'bigbaby') return '출생체중 ' + Number(S.bw).toFixed(1) + 'kg(4.0kg 초과 거대아) · 모체 위험 ' + S.risk + ' — 저혈당·분만손상 위험이 큽니다!';
+    return '';
+  }
+  /* ── STEP 7 제대 관리 ── */
   function cordEvType() {
     if (!S) return '';
     if (S.cordBleed) return 'cordBleed';
@@ -431,6 +489,7 @@
     if (k === 'gelAllergy') return 'allergyok';
     return 'cordqok';
   }
+  function cordEvRevealed() { return !!(S && cordEvType() && S.cord.sign && S.cord.cleaned && S.cord.dry); }
   function cordEvTitle() {
     var k = cordEvType();
     if (k === 'cordBleed') return '제대 잔단 클램프 옆에서 선홍색 피가 계속 배어 나와 옷에 혈흔이 있습니다 — 제대 출혈입니다!';
@@ -439,6 +498,7 @@
     if (k === 'routine') return '제대 주변이 약간 붉고 축축해 보입니다 — 청결·건조 유지와 제대염 징후 사정이 필요합니다!';
     return '';
   }
+  /* ── STEP 9 관찰 ── */
   function observeEvType() {
     if (!S) return '';
     if (S.choking) return 'choking';
@@ -459,75 +519,80 @@
     if (k === 'hypoglycemia') return 'hypook';
     return 'jaundiceok';
   }
+  function observeEvRevealed() { var o = S && S.observe; return !!(o && observeEvType() && o.feed && o.stool && o.jaundice && o.safety && o.heel && o.gluOk); }
   function observeEvTitle() {
     var k = observeEvType();
     if (k === 'choking') return '수유 직후 아기 얼굴이 파랗게 변하고 숨이 힘들어합니다(SpO₂ ' + S.spo2 + '%) — 수유 후 사래·청색증입니다!';
-    if (k === 'hypoglycemia') return '혈당이 ' + S.glucose + 'mg/dL이고 아기가 축 처져 잘 빨지 못합니다 — 신생아 저혈당입니다!';
+    if (k === 'hypoglycemia') return '혈당이 ' + S.glucose + 'mg/dL(정상 40 이상)이고 아기가 축 처져 잘 빨지 못합니다 — 신생아 저혈당입니다!';
     if (k === 'jaundice') return '생후 2일 아기의 황달이 얼굴·가슴에서 배까지 번지고 잘 먹지 않습니다 — 황달이 진행 중입니다!';
     return '';
   }
+  /* ── STEP 10 분기: 보호자 불안·교육 거부 ── */
   function finishEvType() { if (!S) return ''; if (S.anxious) return 'anxious'; return ''; }
   function finishEvOpts() { return finishEvType() === 'anxious' ? ANXIOUS_OPTS : []; }
   function finishEvGood() { return 'anxiousok'; }
+  function finishEvRevealed() { return !!(S && finishEvType() && S.finish.swaddle && S.finish.edu1 && S.finish.edu2); }
   function finishEvTitle() {
     if (finishEvType() === 'anxious') return '보호자: “아기 목을 어떻게 잡아야 하나요?” — 초산모가 안아 보는 것도 무섭고 손 씻으라고 해서 부담스러워합니다!';
     return '';
   }
-  function finRows() { return FIN_ROWS; }
 
   function checkReady() {
-    if (!S) return false;
     var c = S.check;
-    return S.hygList.main.count > 0 && c.askOk && CHECK_ROWS.every(function (r) { return c.rows[r[0]]; });
+    return S.hygList.main.count > 0 && !!c.askOk && !!c.wri && !!c.explain && !!c.history && !!c.risk && !!c.rx && (!checkEvType() || !!c.evOk);
   }
   function warmReady() {
-    if (!S) return false;
-    return WARM_ROWS.every(function (r) { return S.warm.rows[r[0]]; });
+    var w = S.warm;
+    if (!w.warmer || !w.draft || !w.towel || !w.replace || !w.hat) return false;
+    if (warmEvType() && !w.evOk) return false;
+    return true;
   }
   function apgarReady() {
-    if (!S) return false;
-    if (apgarEvType()) { if (!S.apgar.evOk) return false; }
-    else if (!S.apgar.optOk) return false;
-    return APGAR_ROWS.every(function (r) { return S.apgar.rows[r[0]]; });
+    var a = S.apgar;
+    if (!APGAR_COMPS.every(function (x) { return !!a.comps[x[0]]; })) return false;
+    if (!a.a1Ok || !a.a5Ok || !a.clsOk) return false;
+    if (apgarEvType() && !a.evOk) return false;
+    return true;
   }
   function vitalsReady() {
-    if (!S) return false;
-    if (vitalsEvType()) { if (!S.vitals.evOk) return false; }
-    else if (!S.vitals.optOk) return false;
-    return VITALS_ROWS.every(function (r) { return S.vitals.rows[r[0]]; });
+    var v = S.vitals;
+    if (!v.tempOk || !v.hrOk || !v.rrOk || !v.spo2 || !v.color || !v.tone) return false;
+    if (vitalsEvType() && !v.evOk) return false;
+    return true;
   }
   function measureReady() {
-    if (!S) return false;
-    return S.measure.optOk && MEASURE_ROWS.every(function (r) { return S.measure.rows[r[0]]; });
+    var m = S.measure;
+    if (!m.wtOk || !m.lenOk || !m.headOk || !m.chestOk || !m.clsOk) return false;
+    if (measureEvType() && !m.evOk) return false;
+    return true;
   }
   function cordReady() {
-    if (!S) return false;
-    if (cordEvType()) { if (!S.cord.evOk) return false; }
-    else if (!S.cord.optOk) return false;
-    return CORD_ROWS.every(function (r) { return S.cord.rows[r[0]]; });
+    var c = S.cord;
+    if (!c.vessels || !c.clamp || !c.sign || !c.cleaned || !c.dry) return false;
+    if (cordEvType() && !c.evOk) return false;
+    return true;
   }
   function preventReady() {
-    if (!S) return false;
-    return S.prevent.optOk && PREVENT_ROWS.every(function (r) { return S.prevent.rows[r[0]]; });
+    var p = S.prevent;
+    return !!(p.eye && p.vitk && p.band && p.tag && p.foot);
   }
   function observeReady() {
-    if (!S) return false;
-    if (observeEvType()) { if (!S.observe.evOk) return false; }
-    else if (!S.observe.optOk) return false;
-    return OBSERVE_ROWS.every(function (r) { return S.observe.rows[r[0]]; });
+    var o = S.observe;
+    if (!o.feed || !o.stool || !o.jaundice || !o.safety || !o.heel || !o.gluOk) return false;
+    if (observeEvType() && !o.evOk) return false;
+    return true;
   }
   function finishReady() {
-    if (!S) return false;
     var f = S.finish;
-    if (finishEvType() && !f.evOk) return false;
-    if (!FIN_ROWS.every(function (r) { return !!f.rows[r[0]]; })) return false;
+    if (!f.swaddle || !f.supine || !f.edu1 || !f.edu2) return false;
     if (S.hygList.fin.count < 1) return false;
+    if (finishEvType() && !f.evOk) return false;
     return true;
   }
   function recordChecks() {
-    var c1 = '물과 비누로 손위생(6단계)을 시행하고 개방형 질문으로 산모 성함을 확인해 신생아 팔찌(이름·성별·출생일시·체중·어머니 이름)를 어머니 팔찌·기록과 대조했으며 출생 정보·재태 주수·출생력·알레르기·위험 요인을 사정했다';
+    var c1 = '물과 비누로 손위생(6단계)을 시행하고 개방형 질문으로 어머니 성함을 확인해 신생아 팔찌(이름·성별·출생일시·체중·어머니 이름)를 어머니 팔찌·기록과 대조했으며 출생 정보·재태 주수·출생력·알레르기·위험 요인을 사정했다';
     var c2 = '복사 온열기(방사 보온기)를 예열하고 드래프트를 차단한 뒤 마른 따뜻한 수건으로 양수·분비물을 닦아 증발성 열 손실을 예방하고 젖은 수건을 즉시 교체·모자를 씌웠다';
-    var c3 = 'APGAR 점수(1분·5분 — 외관·맥박·반사·근긴장·호흡 0~10점)를 사정하고 저APGAR(<7점) 시 응급 소생 준비·즉시 보고를 시행했다';
+    var c3 = 'APGAR 점수(1분·5분 — 외관·맥박·반사·근긴장·호흡 0~10점)를 사정하고 7점 이상 정상·저/경계 APGAR 시 보고·소생 준비를 시행했다';
     var c4 = '신생아 활력징후 — 액와 체온 36.5~37.5℃·심박수 110~160회/분·호흡수 30~60회/분·SpO₂·피부색(청색증)·근긴장도·활동성을 사정하고 이상 소견 시 보고·대응했다';
     var c5 = '신체 계측(체중·신장·두위·흉위)을 시행하고 저출생체중(2.5kg 미만)·거대아(4.0kg 초과)·두위/흉위 비율 이상을 감별했다';
     var c6 = '제대 관리 — 제대 잔단 혈관 수(동맥 2개·정맥 1개)·클램프 상태·출혈/발적/악취/삼출(감염 징후)을 확인하고 멸균 소독솜과 생리식염수로 청결·건조 유지하며 기저귀를 제대 아래로 접었다';
@@ -559,9 +624,9 @@
       times: { start: hhmmNow(), measured: '', reported: '' },
       items: buildItems(), prep: { sel: [], selMap: {}, wrong: [] },
       emrOpen: false, aborted: '',
-      hygList: { main: newHyg(), mid: newHyg(), fin: newHyg() },
+      hygList: newHygList(),
       check: newCheck(), warm: newWarm(), apgar: newApgar(), vitals: newVitals(), measure: newMeasure(), cord: newCord(), prevent: newPrevent(), observe: newObserve(), finish: newFinish(), record: newRecord(),
-      armed: null, drag: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
+      armed: null, drag: null, hold: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
     };
     st.mother = motherNameOf(pt);
     return st;
@@ -590,7 +655,50 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     씬 빌더 (일러스트 — nb_*.webp + 카트)
+     v2.48.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
+     ═══════════════════════════════════════════════════════════════ */
+  function dhot(act, k, x, y, inner, cls, aria, hold) {
+    var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
+    return '<button type="button" class="nb-dhot ' + c2 + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + (hold ? ' data-hold="' + hold + '"' : '') + ' style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + inner + '</button>';
+  }
+  function dzone(x, y, rx, ry, label, cls) {
+    return '<div class="nb-dzone ' + (cls || '') + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (label ? '<span>' + label + '</span>' : '') + '</div>';
+  }
+  function ditem(attr, key, x, y, inner, lb, cls) {
+    return '<button type="button" class="nb-ditem ' + (cls || '') + '" ' + attr + '="' + esc(key) + '" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;">' +
+      '<span class="di-ic">' + inner + '</span>' + (lb ? '<span class="di-lb">' + esc(lb) + '</span>' : '') + '</button>';
+  }
+  function dscrub(id, x, y, rx, ry, inner, cls) {
+    return '<div class="nb-scrubzone ' + (cls || '') + '" id="nb-scrub-' + id + '" data-scrub="' + id + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (inner || '') + '</div>';
+  }
+  function inZone(x, y, z) { var dx = (x - z.x) / z.rx, dy = (y - z.y) / z.ry; return dx * dx + dy * dy <= 1.0; }
+  function bubInner(icn, title, sub) { return '<span class="nb-bic">' + icn + '</span><span class="nb-blb"><b>' + title + '</b><small>' + sub + '</small></span>'; }
+  function placedMark(x, y, kind) { return '<div class="nb-signmark" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"><span class="nb-sign-ic">' + ic(kind) + '</span></div>'; }
+  function pctBar(prog, need) { return Math.round(clamp((prog || 0) / (need || 1), 0, 1) * 100) + '%'; }
+  /* 카드 슬라이더 (APGAR · 체온 · 심박수 · 호흡수 · 체중/신장/두위/흉위 · 혈당) */
+  function sliderHTML(id, min, max, val, aria) {
+    var pct = clamp((val - min) / (max - min), 0, 1) * 100;
+    return '<div class="nb-vslider"><div class="nb-vtrack" id="nb-' + id + 'track"><div class="nb-vfill" id="nb-' + id + 'fill" style="width:' + pct.toFixed(1) + '%;"></div>' +
+      '<button type="button" class="nb-vknob" id="nb-' + id + 'knob" data-sl="' + id + '" style="left:' + pct.toFixed(1) + '%;" aria-label="' + esc(aria || id) + '"></button></div></div>';
+  }
+  /* 홀드 버튼 (액와 체온 유지 · 1분간 심박 청진) */
+  function holdBtnHTML(key, b, small, pct, idSuffix) {
+    var suf = idSuffix || key;
+    return '<button type="button" class="nb-holdbtn" data-hold="' + key + '" id="nb-hold-' + suf + '"><b>' + b + '</b><small>' + small + '</small><span class="hbar"><i id="nb-hold-' + suf + '-bar" style="width:' + Math.round(Math.max(0, Math.min(1, pct || 0)) * 100) + '%;"></i></span></button>';
+  }
+  /* 분기 선택지 핫스팟 4개 (evA~evD) */
+  function evHotHTML(act, opts, good, cur, ok, posArr) {
+    var h = '';
+    opts.forEach(function (o, k) {
+      var goodOne = o[0] === good, chosen = cur === o[0];
+      var cls = 'nb-bub' + (goodOne ? '' : ' nb-bub-bad') + (chosen && ok ? ' on' : '') + (chosen && !ok ? ' bad' : '');
+      h += dhot(act, o[0], posArr[k].x, posArr[k].y, bubInner(goodOne ? (ok ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+    });
+    return h;
+  }
+  function evPos() { return [POS.evA, POS.evB, POS.evC, POS.evD]; }
+  /* ═══════════════════════════════════════════════════════════════
+     씬 빌더 (일러스트 — assets/nb/*.webp + assets/iv/cart_scene.webp)
      ═══════════════════════════════════════════════════════════════ */
   function nbimg(href, x, y, w, h, fit) {
     return '<image href="assets/nb/' + href + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"' + (fit ? ' preserveAspectRatio="xMidYMid meet"' : ' preserveAspectRatio="none"') + '/>';
@@ -607,6 +715,7 @@
   function apgarTempScene() { return nbSceneImg('nb_apgar_temp.webp'); }
   function cordScene() { return nbSceneImg('nb_cord.webp'); }
   function measureScene() { return nbSceneImg('nb_measure.webp'); }
+
   /* ═══════════════════════════════════════════════════════════════
      루트 HTML · 마운트 · 레이아웃
      ═══════════════════════════════════════════════════════════════ */
@@ -616,12 +725,12 @@
     return '<div class="nb-root" id="nb-root">' +
       '<header class="nb-top">' +
         '<button type="button" class="nb-home" data-act="nb-home" aria-label="술기 목록으로">' + HOME_IC + '</button>' +
-        '<div class="nb-ttl"><small>확장 임상 술기 28 · 신생아 기본 간호</small><b>신생아 기본 간호 · 체온 유지 · APGAR · 제대 관리 · 신생아 사정</b></div>' +
+        '<div class="nb-ttl"><small>확장 임상 술기 28 · 신생아 기본 간호</small><b>신생아 기본 간호 · 체온 유지·APGAR·활력징후·계측·제대·예방 처치</b></div>' +
         '<div class="nb-hudsp"></div>' +
         '<div class="nb-hudright">' +
           '<button type="button" class="nb-pill" id="nb-hyg-soap" data-act="nb-hyg" data-m="soap"><span class="ic"><svg viewBox="0 0 48 48"><path d="M12 20 h24 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 v-10 a4 4 0 0 1 4 -4 z" fill="#fff" stroke="#3d5666" stroke-width="2.6"/><path d="M16 20 c0 -8 6 -12 16 -10 c2 4 0 8 -4 10" fill="#bfe6f6" stroke="#3d5666" stroke-width="2.4" stroke-linecap="round"/><path d="M22 10 c-2 4 -1 7 2 10" stroke="#5ea8e8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span><span><b>물과 비누</b><small>손위생</small></span></button>' +
-          '<button type="button" class="nb-pill" id="nb-hyg-gel" data-act="nb-hyg" data-m="gel"><span class="ic">' + ic('gelbottle') + '</span><span><b>손소독제</b><small>펌프</small></span></button>' +
-          '<div class="nb-clock">⏱ <span id="nb-elapsed">00:00</span><em>/ 15:00</em></div>' +
+          '<button type="button" class="nb-pill" id="nb-hyg-gel" data-act="nb-hyg" data-m="gel"><span class="ic">' + ic('sanitizer') + '</span><span><b>손소독제</b><small>펌프</small></span></button>' +
+          '<div class="nb-clock">⏱ <span id="nb-elapsed">00:00</span><em>/ 10:00</em></div>' +
           '<div class="nb-score" id="nb-score">100<small>점</small><em id="nb-delta"></em></div>' +
           sfxBtn() +
           '<button type="button" class="nb-chartbtn" data-act="nb-emr" aria-label="EMR 전자 의무기록 열기">' + CHART_IC + '</button>' +
@@ -638,7 +747,7 @@
           '<div class="nb-toasts" id="nb-toasts"></div>' +
         '</main>' +
         '<aside class="nb-tray" id="nb-tray">' +
-          '<div class="nb-tray-hd"><b><svg viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 h9 l3 -5 h12"/><path d="M2 15 h24"/></svg><span id="nb-traytitle">필요한 물품</span></b><small id="nb-traysub">눌러서 선택하세요 (함정 주의)</small></div>' +
+          '<div class="nb-tray-hd"><b><svg viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 h9 l3 -5 h12"/><path d="M2 15 h24"/></svg><span id="nb-traytitle">필요한 물품</span></b><small id="nb-traysub">눌러서 선택하거나 무대로 끌어다 놓으세요</small></div>' +
           '<div class="nb-tray-list" id="nb-tray-list"></div>' +
           '<div class="nb-tray-ind" id="nb-tray-ind"></div>' +
         '</aside>' +
@@ -678,7 +787,7 @@
     };
     if (isFloatingBarEnv()) M.root.classList.add('nb-floater');
     var isOsceNow = !!(bridge.isOsce && bridge.isOsce());
-    var sessionKey = '28nb|' + (isOsceNow ? 'osce' : 'practice');
+    var sessionKey = '27nb|' + (isOsceNow ? 'osce' : 'practice');
     if (window.__NBSIM_SESSION && window.__NBSIM_SESSION.key === sessionKey && window.__NBSIM_SESSION.S && !window.__NBSIM_SESSION.S.done) {
       S = window.__NBSIM_SESSION.S; M.resumed = true;
     } else {
@@ -818,10 +927,10 @@
   function inFrame(uv, pad) { pad = pad == null ? 0.03 : pad; return !!uv && uv.u >= -pad && uv.u <= 1 + pad && uv.v >= -pad && uv.v <= 1 + pad; }
 
   /* ═══════════════════════════════════════════════════════════════
-     페인트 (HUD · 단계바 · 안내 · 무대 · 오버레이 · 트레이 · CTA)
+     페인트 (HUD · 단계바 · 안내 · 씬 · 오버레이 · CTA)
      ═══════════════════════════════════════════════════════════════ */
   function paintAll() {
-    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); updateLive(); syncModals();
+    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); syncModals();
   }
   function hygNeedAt() {
     var id = curStep().id;
@@ -865,81 +974,117 @@
     for (var k = 0; k < 11; k++) h += '<i class="' + (k < i ? 'done' : k === i ? 'now' : '') + '"></i>';
     M.refs.prog.innerHTML = h;
   }
+  function compsLeft() { var a = S.apgar.comps; return APGAR_COMPS.filter(function (x) { return !a[x[0]]; }); }
   function curInstruction() {
     var i = curStepIdx(), step = STEPS[i].id;
     if (step === 'prep') {
       var okN = S.items.filter(function (x) { return x.ok; }).length;
-      return '처방을 확인하고 필요 물품 ' + okN + '개를 카트에 담으세요 — 차가운 금속·젖은 수건 방치·비멸균 거즈·성인용 귀 체온계는 함정 −2!';
+      return '처방을 확인하고 필요 물품 ' + okN + '개를 눌러 카트에 담으세요 — 차가운 금속·젖은 수건, 비멸균 거즈, 성인용 귀 체온계는 함정 −2!';
     }
     if (step === 'check') {
       var c = S.check;
-      if (S.hygList.main.count < 1) return '① 물과 비누로 손위생(6단계)을 먼저 시행하세요 — 상단 [물과 비누] 버튼 (누락 −2!).';
-      if (!c.askOk) return c.ask === 'closed' ? '폐쇄형 질문은 산모 확인 오류를 부릅니다 — 개방형 질문으로 다시 확인하세요 (−2).' : '② “성함이 어떻게 되세요?”라고 개방형 질문으로 산모 성함을 확인하고 엄마↔아기 팔찌를 대조하세요.';
-      var missC = CHECK_ROWS.filter(function (r) { return !c.rows[r[0]]; });
-      if (missC.length) return '신원 대조·설명·출생 정보·위험 요인·처방 사정 ' + (CHECK_ROWS.length - missC.length) + '/' + CHECK_ROWS.length + ' — ' + missC[0][1].replace(/^[①②③④⑤]\s*/, '');
-      return '손위생·산모 확인·신원 대조·출생 정보 사정 완료 — [확인 완료 →]를 누르세요.';
+      if (S.hygList.main.count < 1) return '먼저 손위생을 수행하세요 — 상단 [물과 비누] 또는 [손소독제]를 누르고 파란 원 안을 6단계 문지르기.';
+      if (!c.askOk) return '어머니 확인 — 개방형 질문 핫스팟(“성함이 어떻게 되세요?”)을 누르세요. 폐쇄형 질문 −2!';
+      if (!c.wri) return '[신생아 팔찌] 아이템을 대조 구역(점선)으로 끌어다 어머니 팔찌·기록과 성명·성별·출생일시·체중·어머니 이름을 대조하세요.';
+      if (!c.explain) return '어머니에게 신생아 기본 간호의 목적·절차를 설명하고 불편하면 손을 드는 수신호를 약속하는 핫스팟을 누르세요.';
+      if (!c.history) return '출생 정보(재태 주수·출생체중·분만 형태·출생 시 상태)를 확인하는 핫스팟을 누르세요.';
+      if (!c.risk) return '모체 위험 요인(임신성 당뇨·고혈압·B형간염)·신생아 알레르기·위험 요인을 사정하는 핫스팟을 누르세요.';
+      if (!c.rx) return '처방(신생아 기본 간호·예방 처치)과 이전 관찰 결과를 확인하는 핫스팟을 누르세요.';
+      if (checkEvType() && checkEvRevealed() && !c.evOk) return '⚠ ' + esc(checkEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '손위생·신원 대조·출생 정보·위험 요인 사정 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'warm') {
-      var wr = S.warm;
-      var missW = WARM_ROWS.filter(function (r) { return !wr.rows[r[0]]; });
-      if (missW.length) return '복사 온열기 예열·드래프트 차단·마른 수건으로 양수 닦기·젖은 수건 교체·모자 착용 ' + (WARM_ROWS.length - missW.length) + '/' + WARM_ROWS.length + ' — ' + missW[0][1].replace(/^[①②③④⑤]\s*/, '');
-      return '복사 온열기·마른 수건·모자로 보온 완료 — [확인 완료 →]를 누르세요.';
+      var w = S.warm;
+      if (!w.warmer) return '[복사 온열기] 아이템을 무대의 보온 구역(점선)으로 끌어다 아기 아래에 두세요(예열).';
+      if (!w.draft) return '[드래프트 차단] 핫스팟을 눌러 문·창문을 닫고 찬 공기 흐름을 막으세요.';
+      if (!w.towel) return '무대의 구역 안을 문질러 마른 따뜻한 수건으로 양수·분비물을 닦아 증발성 열 손실을 막으세요.';
+      if (!w.replace) return '[마른 수건] 아이템을 무대로 끌어다 젖은 수건을 즉시 마른 따뜻한 수건으로 교체하세요.';
+      if (!w.hat) return '[신생아 모자] 아이템을 머리 구역(점선)으로 끌어다 씌우세요.';
+      if (warmEvType() && warmEvRevealed() && !w.evOk) return '⚠ ' + esc(warmEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '복사 온열기·드래프트 차단·마른 수건·교체·모자 보온 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'apgar') {
-      var ap = S.apgar;
-      if (apgarEvType() && !ap.evOk) return '⚠ ' + apgarEvTitle() + ' 알맞게 대응하세요.';
-      if (!apgarEvType() && !ap.optOk) return ap.opt ? 'APGAR 판정이 올바르지 않습니다 — 7점 이상은 정상, 1분·5분 점수를 모두 사정해 그대로 기록합니다 (−2).' : '① 1분·5분 APGAR 점수 판정을 고르세요 — 7점 이상 정상!';
-      var missA = APGAR_ROWS.filter(function (r) { return !ap.rows[r[0]]; });
-      if (missA.length) return 'APGAR 5요소(외관·맥박·반사·근긴장·호흡) ' + (APGAR_ROWS.length - missA.length) + '/' + APGAR_ROWS.length + ' — ' + missA[0][1].replace(/^[①②③④⑤]\s*/, '');
-      return 'APGAR 사정 완료 — [확인 완료 →]를 누르세요.';
+      var a = S.apgar;
+      var left = compsLeft();
+      if (left.length) return 'APGAR 5항목 핫스팟을 눌러 사정하세요 — 남은 항목: ' + left.map(function (x) { return x[1]; }).join(' · ') + ' (' + (5 - left.length) + '/5).';
+      if (a.a1Set && !a.a1Ok) return '1분 APGAR 합계가 아직 맞지 않습니다 — 슬라이더를 조정해 1분 점수를 맞추세요 (현재 ' + a.a1 + '점).';
+      if (!a.a1Set) return '슬라이더를 움직여 1분 APGAR 합계(0~10점)를 맞추세요 (태어난 직후 1분에 사정).';
+      if (a.a5Set && !a.a5Ok) return '5분 APGAR 합계가 아직 맞지 않습니다 — 슬라이더를 조정해 5분 점수를 맞추세요 (현재 ' + a.a5 + '점).';
+      if (!a.a5Set) return '슬라이더를 움직여 5분 APGAR 합계(0~10점)를 맞추세요.';
+      if (!a.clsOk) return '판별 핫스팟을 고르세요 — 7점 이상 정상 · 7점 미만 저APGAR(즉시 보고·응급 소생) · “10점만 정상” 함정 −2!';
+      if (apgarEvType() && apgarEvRevealed() && !a.evOk) return '⚠ ' + esc(apgarEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return 'APGAR(외관·맥박·반사·근긴장·호흡 · 1분/5분 · 판별) 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'vitals') {
-      var vt = S.vitals;
-      if (vitalsEvType() && !vt.evOk) return '⚠ ' + vitalsEvTitle() + ' 알맞게 대응하세요.';
-      if (!vitalsEvType() && !vt.optOk) return vt.opt ? '체온 측정 방법이 올바르지 않습니다 — 신생아는 액와 체온계로 측정합니다 (36.5~37.5℃) (−2).' : '① 액와 체온 측정 방법을 고르세요 — 36.5~37.5℃ 정상 범위!';
-      var missV = VITALS_ROWS.filter(function (r) { return !vt.rows[r[0]]; });
-      if (missV.length) return '활력징후(체온·HR·RR·피부색·SpO₂) ' + (VITALS_ROWS.length - missV.length) + '/' + VITALS_ROWS.length + ' — ' + missV[0][1].replace(/^[①②③④⑤]\s*/, '');
-      return '신생아 활력징후 사정 완료 — [확인 완료 →]를 누르세요.';
+      var v = S.vitals;
+      if (!v.therm) return '[액와 체온계] 아이템을 겨드랑이 구역(점선)으로 끌어다 대세요.';
+      if (!v.tempDone) return '카드의 [액와 체온 유지] 버튼을 1초 이상 꾹 누르고 있어 체온을 측정하세요.';
+      if (!v.tempOk) return '슬라이더를 움직여 표시된 액와 체온에 맞추세요 (현재 ' + (v.tempVal / 10).toFixed(1) + '℃).';
+      if (!v.steth) return '[소아용 청진기] 아이템을 심장(좌측 흉부) 구역(점선)으로 끌어다 대세요.';
+      if (!v.hrDone) return '카드의 [1분간 심박 청진] 버튼을 1초 이상 꾹 누르고 있어 심박수를 측정하세요.';
+      if (!v.hrOk) return '슬라이더를 움직여 청진한 심박수에 맞추세요 (현재 ' + v.hrVal + '회/분).';
+      if (!v.rrObs) return '[호흡수 1분간 관찰] 핫스팟을 눌러 호흡수와 늑간·흉골 함몰, 콧날개 벌림을 보세요.';
+      if (!v.rrOk) return '슬라이더를 움직여 1분간 센 호흡수에 맞추세요 (현재 ' + v.rrVal + '회/분).';
+      if (!v.spo2) return '[SpO₂ 센서] 아이템을 발 구역(점선)으로 끌어다 SpO₂를 측정하세요.';
+      if (!v.color) return '[피부색·청색증 사정] 핫스팟을 누르세요.';
+      if (!v.tone) return '[근긴장도·활동성 사정] 핫스팟을 누르세요.';
+      if (vitalsEvType() && vitalsEvRevealed() && !v.evOk) return '⚠ ' + esc(vitalsEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '활력징후(액와 체온·심박수·호흡수·SpO₂·피부색·근긴장도) 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'measure') {
-      var ms = S.measure;
-      if (!ms.optOk) return ms.opt ? '계측 판정이 올바르지 않습니다 — 저출생체중(2.5kg 미만)·거대아(4.0kg 초과)·두위/흉위 비율 이상을 감별하세요 (−2).' : '① 신체 계측 판정을 고르세요 — 정상 범위·저출생체중·거대아·두위/흉위 비율 이상!';
-      var missM = MEASURE_ROWS.filter(function (r) { return !ms.rows[r[0]]; });
-      if (missM.length) return '신체 계측(체중·신장·두위·흉위) ' + (MEASURE_ROWS.length - missM.length) + '/' + MEASURE_ROWS.length + ' — ' + missM[0][1].replace(/^[①②③④]\s*/, '');
-      return '신체 계측·감별 완료 — [확인 완료 →]를 누르세요.';
+      var m = S.measure;
+      if (!m.weigh) return '[신생아 체중계] 아이템을 무대의 계측 구역(점선)으로 끌어다 놓으세요.';
+      if (!m.wtSet) return '슬라이더를 움직여 체중(kg)을 맞추세요 (현재 ' + (m.wt / 100).toFixed(2) + 'kg).';
+      if (m.wtSet && !m.wtOk) return '체중이 아직 맞지 않습니다 — 슬라이더를 다시 맞추세요 (현재 ' + (m.wt / 100).toFixed(2) + 'kg).';
+      if (!m.rubKey && !m.lenSet) return '무대의 구역 안을 문질러 줄자로 신장(머리→발뒤꿈치)을 측정하세요.';
+      if (!m.lenOk) return '슬라이더를 움직여 신장(cm)을 맞추세요 (현재 ' + m.len + 'cm).';
+      if (!m.headOk) return '슬라이더를 움직여 두위(cm — 눈썹 위·뒤통수 가장 넓은 부위)를 맞추세요 (현재 ' + m.head + 'cm).';
+      if (!m.chestOk) return '슬라이더를 움직여 흉위(cm — 젖꼭지 높이)를 맞추세요 (현재 ' + m.chest + 'cm).';
+      if (!m.clsOk) return '감별 핫스팟을 고르세요 — 정상 / 저출생체중(2.5kg 미만) / 거대아(4.0kg 초과) / 두위·흉위 비율 이상.';
+      if (measureEvType() && measureEvRevealed() && !m.evOk) return '⚠ ' + esc(measureEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '신체 계측(체중·신장·두위·흉위)과 감별 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'cord') {
       var cd = S.cord;
-      if (cordEvType() && !cd.evOk) return '⚠ ' + cordEvTitle() + ' 알맞게 대응하세요.';
-      if (!cordEvType() && !cd.optOk) return cd.opt ? '제대 청결·건조 방법이 올바르지 않습니다 — 멸균 소독솜·생리식염수로 청결히 닦고 건조 유지, 기저귀는 제대 아래로 (−2).' : '① 제대 청결·건조 방법을 고르세요 — 청결·건조·기저귀 제대 아래로!';
-      var missCd = CORD_ROWS.filter(function (r) { return !cd.rows[r[0]]; });
-      if (missCd.length) return '제대 관리(혈관·클램프·감염 징후·청결·건조) ' + (CORD_ROWS.length - missCd.length) + '/' + CORD_ROWS.length + ' — ' + missCd[0][1].replace(/^[①②③④⑤]\s*/, '');
-      return '제대 관리 완료 — [확인 완료 →]를 누르세요.';
+      if (!cd.vessels) return '[혈관 수 확인] 핫스팟을 눌러 제대 잔단의 동맥 2개·정맥 1개를 확인하세요.';
+      if (!cd.clamp) return '[클램프 상태 확인] 핫스팟을 눌러 단단히 고정되었는지 확인하세요.';
+      if (!cd.sign) return '[출혈·감염 징후 사정] 핫스팟을 눌러 출혈·발적·부종·악취·삼출을 확인하세요.';
+      if (!cd.cleaned) return '무대의 구역 안을 문질러 멸균 소독솜·생리식염수로 제대 주변을 청결히 닦으세요.';
+      if (!cd.dry) return '[기저귀] 아이템을 무대로 끌어다 제대(배꼽) 아래로 접어 통풍을 유지하세요.';
+      if (cordEvType() && cordEvRevealed() && !cd.evOk) return '⚠ ' + esc(cordEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '제대 관리(혈관·클램프·징후·청결·건조) 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'prevent') {
       var pv = S.prevent;
-      if (!pv.optOk) return pv.opt ? '비타민 K 근주 부위·방법이 올바르지 않습니다 — 대퇴부 외측광근에 1mg 근주합니다 (−2).' : '① 비타민 K 근주 부위·방법을 고르세요 — 대퇴부 외측광근!';
-      var missP = PREVENT_ROWS.filter(function (r) { return !pv.rows[r[0]]; });
-      if (missP.length) return '예방 처치(안연고·비타민 K·식별 팔찌·보안 태그·발도장) ' + (PREVENT_ROWS.length - missP.length) + '/' + PREVENT_ROWS.length + ' — ' + missP[0][1].replace(/^[①②③④⑤]\s*/, '');
-      return '예방 처치·식별 확인 완료 — [확인 완료 →]를 누르세요.';
+      if (!pv.eye) return '[처방 안연고] 아이템을 양쪽 눈 구역(점선)으로 끌어다 적용하세요(안쪽→가쪽).';
+      if (!pv.vitk) return '[비타민 K 1mg] 아이템을 대퇴부 외측광근 구역(점선)으로 끌어다 근주하세요 — 둔부·삼각근·복부는 함정 −2!';
+      if (!pv.band) return '[식별 팔찌 재확인] 핫스팟을 눌러 어머니↔아기 대조를 다시 확인하세요.';
+      if (!pv.tag) return '[보안 태그·팔찌 고정] 핫스팟을 눌러 헐거움·조임을 확인하세요.';
+      if (!pv.foot) return '[발도장 채취·대조] 핫스팟을 눌러 발도장을 채취해 어머니 기록과 대조하세요.';
+      return '예방 처치(안연고·비타민 K·식별 팔찌·보안 태그·발도장) 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'observe') {
       var ob = S.observe;
-      if (observeEvType() && !ob.evOk) return '⚠ ' + observeEvTitle() + ' 알맞게 대응하세요.';
-      if (!observeEvType() && !ob.optOk) return ob.opt ? '발뒤꿈치 채혈 기준이 올바르지 않습니다 — 발뒤꿈치 가쪽(외측) 채혈, 혈당 <40mg/dL이면 저혈당으로 보고합니다 (−2).' : '① 발뒤꿈치 채혈 기준·방법을 고르세요 — 가쪽(외측) 채혈·저혈당 <40mg/dL!';
-      var missO = OBSERVE_ROWS.filter(function (r) { return !ob.rows[r[0]]; });
-      if (missO.length) return '안전·감염 예방·저혈당/황달 관찰 ' + (OBSERVE_ROWS.length - missO.length) + '/' + OBSERVE_ROWS.length + ' — ' + missO[0][1].replace(/^[①②③④⑤]\s*/, '');
-      return '저혈당·황달 관찰 완료 — [확인 완료 →]를 누르세요.';
+      if (!ob.feed) return '[조기 수유·피부 대 피부 접촉] 핫스팟을 눌러 권장하고 수유·구토·흡인·트림을 관찰하세요.';
+      if (!ob.stool) return '[첫 태변·첫 소변 확인] 핫스팟을 눌러 양·색·횟수를 확인하세요(태변 24~48시간·소변 24시간 이내).';
+      if (!ob.jaundice) return '[황달 범위 사정] 핫스팟을 눌러 피부·공막의 노란기 범위(머리→가슴→배→사지)를 확인하세요.';
+      if (!ob.safety) return '[감염 예방·팔찌/보안 태그] 핫스팟을 눌러 손위생·장갑·기구 멸균과 고정을 확인하세요.';
+      if (!ob.heel) return '[채혈침] 아이템을 발뒤꿈치 가쪽(외측) 구역(점선)으로 끌어다 채혈하세요 — 엄지발가락·발바닥 중앙·내측은 함정 −2!';
+      if (!ob.gluOk) return '슬라이더를 움직여 혈당계에 표시된 혈당(mg/dL)을 맞추세요 (현재 ' + ob.gluVal + 'mg/dL).';
+      if (observeEvType() && observeEvRevealed() && !ob.evOk) return '⚠ ' + esc(observeEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '조기 수유·배설·황달·안전·발뒤꿈치 채혈 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'finish') {
-      var fr = finRows();
-      if (finishEvType() && !S.finish.evOk) return '⚠ ' + finishEvTitle() + ' 알맞게 대응하세요.';
-      var missFr = fr.filter(function (r) { return !S.finish.rows[r[0]]; });
-      if (missFr.length) return '포대기/앙와위 안정·보호자 교육 ' + (fr.length - missFr.length) + '/' + fr.length + ' — ' + missFr[0][1].replace(/^[①②③④⑤]\s*/, '');
-      if (S.hygList.fin.count < 1) return '마무리 손위생 — [물과 비누로 손위생(6단계)]을 시행하세요 (누락 −2!).';
-      return '포대기/앙와위 안정·보호자 교육·마무리 손위생 완료 — [간호 완료 →]를 누르세요.';
+      var fi = S.finish;
+      if (!fi.swaddle) return '[포대기] 아이템을 아기 구역(점선)으로 끌어다 안전하게 감싸세요.';
+      if (!fi.supine) return '[앙와위(똑바로 눕히기 — SIDS 예방)] 핫스팟을 누르세요 — 옆으로·엎드려 재우기 −2!';
+      if (!fi.edu1) return '[보호자 교육 — 체온·수유·제대·배설] 핫스팟을 누르세요.';
+      if (!fi.edu2) return '[보호자 교육 — 위험 신호] 황달·저체온·호흡곤란·청색증·축 처짐·수유 거부·경련·제대 감염 시 즉시 보고하도록 교육하는 핫스팟을 누르세요.';
+      if (finishEvType() && finishEvRevealed() && !fi.evOk) return '⚠ ' + esc(finishEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      if (S.hygList.fin.count < 1) return '마무리 손위생을 수행하세요 — 카드의 [마무리 손위생 →] (물과 비누 6단계 문지름).';
+      return '포대기·앙와위 안정·보호자 교육·마무리 손위생 완료 — [간호 완료 →]를 누르세요.';
     }
-    if (step === 'recordstep') return '간호기록지에 주호소(c.c)·출생 정보·APGAR(1/5분)·V/S·체중/신장/두위/흉위·제대 상태·예방 처치·ID 대조·수유/소변/태변·보호자 반응·보고 여부를 기록하세요.';
+    if (step === 'recordstep') return '간호기록지에 출생 정보·APGAR 1/5분·V/S·신체 계측·제대 상태·예방 처치·ID 대조·수유/배설/황달·이상 소견 보고 여부·보호자 반응을 기록하세요.';
     return '';
   }
   function paintInst() {
@@ -958,221 +1103,18 @@
     var e = document.getElementById('nb-cd-n'); if (e && e.textContent !== String(n)) e.textContent = String(n);
     var b = document.getElementById('nb-cd-bar'); if (b) b.style.width = Math.round((1 - c.t / c.dur) * 100) + '%';
   }
-  function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
-  /* ═══════════════════════════════════════════════════════════════
-     단계별 카드 · 오버레이
-     ═══════════════════════════════════════════════════════════════ */
-  function lrow(act, k, on, text) {
-    return '<button type="button" class="nb-lrow' + (on ? ' on' : '') + '" data-act="' + act + '" data-k="' + k + '"><span>' + (on ? '✓ ' : '') + esc(text) + '</span></button>';
-  }
-  function srow(act, k, on, text) {
-    return '<div class="nb-lrow' + (on ? ' on' : '') + '" data-k="' + k + '"><span>' + (on ? '✓ ' : '○ ') + esc(text) + '</span></div>';
-  }
-  function optbtn(act, k, cls, b, small) {
-    return '<button type="button" class="nb-optbtn' + (cls || '') + '" data-act="' + act + '" data-k="' + k + '"><b>' + b + '</b><small>' + small + '</small></button>';
-  }
-  function rxCardHTML() {
-    var p = S.patient;
-    return '<div class="nb-card nb-rxcard" id="nb-rxcard">' +
-      '<div class="t">📋 처방 · <span class="nb-rxtp">신생아</span></div>' +
-      '<div class="rxline">' + esc(rxSummary()) + '</div>' +
-      '<div class="rxsub">' + esc(p.name) + ' (' + esc(p.sex) + '/' + esc(p.age) + ') · ' + esc(p.room) + ' · ' + esc(p.dx) + '</div>' +
-      '</div>';
-  }
-  function checkCardHTML() {
-    var c = S.check, hygDone = S.hygList.main.count > 0;
-    var h = rxCardHTML() +
-      '<div class="nb-card nb-stepcard nb-linecard" id="nb-ckcard"><div class="t">🧼 손위생 · 산모 확인 · 신원 대조 &amp; 출생 정보 사정</div>' +
-      '<div class="nb-vitsub">① 물과 비누로 <b>손위생 6단계</b>를 시행합니다 (상단 [물과 비누] 버튼) ' + (hygDone ? '<b class="nb-okmark">✓ 완료</b>' : '<b class="nb-needmark">미시행 — 누락 −2!</b>') + '</div>' +
-      '<div class="nb-vitsub" style="margin-top:3px;">② 산모 확인 — 개방형 질문으로 성함을 묻고 신생아 팔찌(이름·성별·출생일시·체중·어머니 이름)를 어머니 팔찌·기록과 대조합니다.</div>' +
-      '<div class="nb-optrow">' +
-      ASK_OPTS.map(function (o) {
-        var cls = c.ask === o[0] ? (c.askOk ? ' on' : ' bad') : '';
-        return optbtn('nb-ask-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') +
-      '</div>';
-    h += CHECK_ROWS.map(function (r) { return lrow('nb-check-row', r[0], c.rows[r[0]], r[1]); }).join('') +
-      '<div class="nb-tuberes"><span>신생아</span><b>' + esc(S.patient.name) + ' (' + sexTxt() + ') · 재태 ' + S.gest + '주 · ' + esc(S.ageTxt) + ' · ' + esc(S.patient.room) + '</b></div>' +
-      '<div class="nb-tuberes"><span>신생아 팔찌</span><b>' + esc(bandText()) + '</b></div>' +
-      '<div class="nb-tuberes"><span>출생 정보</span><b>' + Number(S.bw).toFixed(1) + 'kg · ' + esc(S.birthType) + ' · 모체 위험 ' + esc(S.risk) + ' · 알레르기 ' + esc(S.patient.allergy || '없음') + '</b></div>' +
-      '<div class="nb-tuberes"><span>V/S · SpO₂</span><b id="nb-vitals-val">' + esc(vitalsText()) + '</b></div>' +
-      '<div class="nb-note">폐쇄형 질문 −2! · 손위생 누락 −2! · 산모 성함(개방형)·신생아 팔찌(엄마↔아기 대조)·출생 정보·재태 주수·출생력·알레르기/위험 요인을 꼭 사정하세요.</div></div>';
-    return h;
-  }
-  function warmCardHTML() {
-    var w = S.warm;
-    var h = '<div class="nb-card nb-stepcard nb-linecard" id="nb-wmcard"><div class="t">🔥 복사 온열기 예열 · 드래프트 차단 · 마른 수건·모자로 보온</div>' +
-      '<div class="nb-wdisp"><small>체온</small><b id="nb-warm-val">' + Number(S.temp).toFixed(1) + '<em> ℃</em></b><span>정상 36.5~37.5℃ · 복사 온열기 아래 보온</span></div>' +
-      '<div class="nb-vitsub">출생 직후 체온 유지 — <b>따뜻하게 유지·마른 수건·모자</b> 순서로 누르세요 (열 손실 방치 −2!)</div>' +
-      WARM_ROWS.map(function (r) { return lrow('nb-warm-row', r[0], w.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="nb-cta nb-cardbtn nb-dangerbtn" data-act="nb-warm-trap1">젖은 수건·차가운 금속 기구를 그대로 둔다</button>' +
-      '<button type="button" class="nb-cta nb-cardbtn nb-dangerbtn" data-act="nb-warm-trap2">복사 온열기 밖에서 알몸으로 오래 노출한다</button>' +
-      '<div class="nb-note">열 손실 방치 −2! · 신생아는 체표면적이 크고 갈색지방이 적어 저체온 위험이 큽니다 · 복사 온열기(방사 보온기) 예열·드래프트 차단·마른 따뜻한 수건으로 양수 닦기(증발성 열 손실 예방)·젖은 수건 즉시 교체·모자 착용으로 보온합니다.</div></div>';
-    return h;
-  }
-  function apgarCardHTML() {
-    var ap = S.apgar, ev = apgarEvType();
-    var h = '<div class="nb-card nb-stepcard nb-linecard" id="nb-apcard"><div class="t">🩺 APGAR 점수 사정(1분·5분) — 외관·맥박·반사·근긴장·호흡</div>' +
-      '<div class="nb-wdisp"><small>APGAR</small><b id="nb-ap-val">' + S.apgar1 + '<em> / </em>' + S.apgar5 + '<em> 점</em></b><span>1분 ' + S.apgar1 + '점 · 5분 ' + S.apgar5 + '점 · 7점 이상 정상</span></div>';
-    if (ev) {
-      h += '<div class="nb-tuberes bad"><span>저APGAR(&lt;7점)</span><b>' + esc(apgarEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="nb-optrow">' +
-        apgarEvOpts().map(function (o) {
-          var cls = ap.ev === o[0] ? (ap.evOk ? ' on' : ' bad') : '';
-          return optbtn('nb-apgar-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="nb-vitsub">① 1분·5분 APGAR 점수 판정을 고르세요 — <b>7점 이상 정상</b>!</div>' +
-        '<div class="nb-optrow">' +
-        APGAR_OPTS.map(function (o) {
-          var cls = ap.opt === o[0] ? (ap.optOk ? ' on' : ' bad') : '';
-          return optbtn('nb-apgar-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += APGAR_ROWS.map(function (r) { return lrow('nb-apgar-row', r[0], ap.rows[r[0]], r[1]); }).join('') +
-      '<div class="nb-note">APGAR는 1분·5분에 각각 사정합니다 — 외관(피부색)·맥박(≥100회/분)·반사(울음·찡그림)·근긴장도(사지 굴곡)·호흡(울음·호흡수) 각 0~2점, 합계 0~10점 · 7점 이상 정상, 4~6점 중등도, 3점 이하 심한 질식 · 7점 미만(저APGAR)이면 즉시 보고·응급 소생 준비!</div></div>';
-    return h;
-  }
-  function vitalsCardHTML() {
-    var vt = S.vitals, ev = vitalsEvType();
-    var h = '<div class="nb-card nb-stepcard nb-linecard" id="nb-vtcard"><div class="t">🌡 신생아 활력징후 — 액와 체온 · HR · RR · SpO₂ · 피부색</div>' +
-      '<div class="nb-wdisp"><small>V/S</small><b id="nb-vt-val">' + Number(S.temp).toFixed(1) + '<em> ℃</em> · ' + S.hr + '<em>회</em> · ' + S.rr + '<em>회</em></b><span>HR 110~160회/분 · RR 30~60회/분 · SpO₂ ' + S.spo2 + '% · 체온 36.5~37.5℃</span></div>';
-    if (ev) {
-      var lb = ev === 'cold' ? '저체온(미숙아)' : '빈호흡·호흡곤란';
-      h += '<div class="nb-tuberes bad"><span>' + lb + '</span><b>' + esc(vitalsEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="nb-optrow">' +
-        vitalsEvOpts().map(function (o) {
-          var cls = vt.ev === o[0] ? (vt.evOk ? ' on' : ' bad') : '';
-          return optbtn('nb-vitals-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="nb-vitsub">① 액와 체온 측정 방법을 고르세요 — <b>액와 체온계로 측정, 정상 36.5~37.5℃</b>!</div>' +
-        '<div class="nb-optrow">' +
-        TEMP_OPTS.map(function (o) {
-          var cls = vt.opt === o[0] ? (vt.optOk ? ' on' : ' bad') : '';
-          return optbtn('nb-vitals-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += VITALS_ROWS.map(function (r) { return lrow('nb-vitals-row', r[0], vt.rows[r[0]], r[1]); }).join('') +
-      '<div class="nb-note">정상 범위 — 액와 체온 36.5~37.5℃ · 심박수 110~160회/분 · 호흡수 30~60회/분 · SpO₂ 95% 이상 · 저체온(35.6℃)·빈호흡(72회/분)+늑간 함몰·청색증은 즉시 보고·중재! · 간헐적 호흡정지(5~10초)는 정상일 수 있으나 청색증·서맥 동반 시 병적입니다.</div></div>';
-    return h;
-  }
-  function measureCardHTML() {
-    var ms = S.measure;
-    var h = '<div class="nb-card nb-stepcard nb-linecard" id="nb-mscard"><div class="t">📏 신체 계측 — 체중 · 신장 · 두위 · 흉위</div>' +
-      '<div class="nb-wdisp"><small>계측</small><b id="nb-ms-val">' + Number(S.bw).toFixed(1) + '<em> kg</em> · ' + S.len + '<em> cm</em></b><span>두위 ' + S.head + 'cm · 흉위 ' + S.chest + 'cm · 정상 체중 2.5~4.0kg</span></div>' +
-      '<div class="nb-vitsub">① 신체 계측 판정을 고르세요 — <b>정상 범위·저출생체중(&lt;2.5kg)·거대아(&gt;4.0kg)·두위/흉위 비율 이상</b>!</div>' +
-      '<div class="nb-optrow">' +
-      MEASURE_OPTS.map(function (o) {
-        var cls = ms.opt === o[0] ? (ms.optOk ? ' on' : ' bad') : '';
-        return optbtn('nb-measure-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') + '</div>' +
-      MEASURE_ROWS.map(function (r) { return lrow('nb-measure-row', r[0], ms.rows[r[0]], r[1]); }).join('') +
-      '<div class="nb-note">출생 체중 2.5~4.0kg가 정상 범위입니다 · 2.5kg 미만은 저출생체중아(보온·수유·혈당 관찰 강화·보고), 4.0kg 초과는 거대아(저혈당·분만손상 관찰 강화·보고) · 신생아 두위는 흉위보다 1~2cm 큰 것이 정상이며 두위가 흉위보다 3cm 이상 크거나 작으면 수두증·소두증을 의심해 보고합니다.</div></div>';
-    return h;
-  }
-  function cordCardHTML() {
-    var cd = S.cord, ev = cordEvType();
-    var h = '<div class="nb-card nb-stepcard nb-linecard" id="nb-cdcard"><div class="t">🩹 제대(배꼽) 관리 — 혈관 수·클램프·감염 징후·청결·건조</div>' +
-      '<div class="nb-wdisp"><small>제대</small><b id="nb-cd-val">' + (cd.optOk || cd.evOk ? '동맥 2 · 정맥 1' : '동맥 2 · 정맥 1 확인') + '</b><span>출혈·발적·악취·삼출 확인 · 건조 유지 · 기저귀 제대 아래로</span></div>';
-    if (ev) {
-      var lb = ev === 'cordBleed' ? '제대 출혈' : (ev === 'omphalitis' ? '제대염 의심' : (ev === 'gelAllergy' ? '소독제 접촉 피부염' : '제대 약간 붉고 축축'));
-      h += '<div class="nb-tuberes bad"><span>' + lb + '</span><b>' + esc(cordEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="nb-optrow">' +
-        cordEvOpts().map(function (o) {
-          var cls = cd.ev === o[0] ? (cd.evOk ? ' on' : ' bad') : '';
-          return optbtn('nb-cord-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="nb-vitsub">① 제대 청결·건조 방법을 고르세요 — <b>멸균 소독솜·생리식염수로 청결히 닦고 건조 유지, 기저귀는 제대 아래로</b>!</div>' +
-        '<div class="nb-optrow">' +
-        CORD_OPTS.map(function (o) {
-          var cls = cd.opt === o[0] ? (cd.optOk ? ' on' : ' bad') : '';
-          return optbtn('nb-cord-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += CORD_ROWS.map(function (r) { return lrow('nb-cord-row', r[0], cd.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="nb-cta nb-cardbtn nb-dangerbtn" data-act="nb-cord-trap">제대에 알코올·연고를 임의로 도포한다</button>' +
-      '<div class="nb-note">혈관 수 확인(동맥 2개·정맥 1개) · 클램프가 느슨하면 재고정·보고(임의로 세게 조이지 않음) · 출혈·발적·악취·삼출물은 감염 징후로 즉시 보고 · 멸균 소독솜과 생리식염수로 청결히 닦고 건조 유지(자극·화상·지연 이탈 위험으로 알코올·연고를 임의로 도포하지 않음) · 기저귀는 제대 아래로 접어 통풍을 유지합니다.</div></div>';
-    return h;
-  }
-  function preventCardHTML() {
-    var pv = S.prevent;
-    var h = '<div class="nb-card nb-stepcard nb-linecard" id="nb-pvcard"><div class="t">💉 예방 처치 — 눈 안연고 · 비타민 K · 식별 팔찌 · 발도장</div>' +
-      '<div class="nb-wdisp"><small>예방</small><b id="nb-pv-val">' + (pv.optOk ? '외측광근 IM' : '비타민 K 부위') + '</b><span>처방 안연고(에리스로마이신) · 비타민 K 1mg IM · 팔찌·보안 태그·발도장</span></div>' +
-      '<div class="nb-vitsub">① 비타민 K 근주 부위·방법을 고르세요 — <b>대퇴부 외측광근에 1mg 근주</b>!</div>' +
-      '<div class="nb-optrow">' +
-      VITK_OPTS.map(function (o) {
-        var cls = pv.opt === o[0] ? (pv.optOk ? ' on' : ' bad') : '';
-        return optbtn('nb-prevent-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') + '</div>' +
-      PREVENT_ROWS.map(function (r) { return lrow('nb-prevent-row', r[0], pv.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="nb-cta nb-cardbtn nb-dangerbtn" data-act="nb-prevent-trap">안연고 튜브 끝이 눈에 닿게 도포한다</button>' +
-      '<div class="nb-note">눈 예방 — 처방 안연고(에리스로마이신 등)를 양쪽 아래 눈꺼풀 결막낭에 안쪽→가쪽으로 적용하며 튜브 끝이 눈·속눈썹에 닿지 않게 합니다 · 비타민 K 1mg은 대퇴부 외측광근에 근주합니다(둔부 근주 금지 — 좌골신경 손상 위험) · 신생아 식별 팔찌(이름·성별·출생일시·체중·어머니 이름)를 엄마↔아기 대조하고 보안 태그·발도장을 확인합니다.</div></div>';
-    return h;
-  }
-  function observeCardHTML() {
-    var ob = S.observe, ev = observeEvType();
-    var h = '<div class="nb-card nb-stepcard nb-linecard" id="nb-obcard"><div class="t">🍼 안전·감염 예방 — 저혈당/황달 관찰 · 발뒤꿈치 채혈 기준</div>' +
-      '<div class="nb-wdisp"><small>혈당</small><b id="nb-ob-val">' + S.glucose + '<em> mg/dL</em></b><span>저혈당 &lt;40mg/dL · 첫 태변 24~48시간 · 첫 소변 24시간 이내 · 황달 범위</span></div>';
-    if (ev) {
-      var lb = ev === 'choking' ? '수유 후 사래·청색증' : (ev === 'hypoglycemia' ? '신생아 저혈당' : '신생아 황달');
-      h += '<div class="nb-tuberes bad"><span>' + lb + '</span><b>' + esc(observeEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="nb-optrow">' +
-        observeEvOpts().map(function (o) {
-          var cls = ob.ev === o[0] ? (ob.evOk ? ' on' : ' bad') : '';
-          return optbtn('nb-observe-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="nb-vitsub">① 발뒤꿈치 채혈 기준·방법을 고르세요 — <b>발뒤꿈치 가쪽(외측) 채혈 · 혈당 &lt;40mg/dL이면 저혈당</b>!</div>' +
-        '<div class="nb-optrow">' +
-        HEEL_OPTS.map(function (o) {
-          var cls = ob.opt === o[0] ? (ob.optOk ? ' on' : ' bad') : '';
-          return optbtn('nb-observe-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += OBSERVE_ROWS.map(function (r) { return lrow('nb-observe-row', r[0], ob.rows[r[0]], r[1]); }).join('') +
-      '<div class="nb-note">조기 수유(생후 30분~1시간 이내)·피부 대 피부 접촉(캥거루 케어)을 권장합니다 · 첫 태변은 24~48시간, 첫 소변은 24시간 이내에 보는 것이 일반적이며 양·색·횟수를 기록합니다 · 생후 24시간 이내 황달·2주 이상 지속·흰 대변은 병적 황달 · 발뒤꿈치 가쪽 채혈(내측·중앙·엄지발가락 금지)로 혈당 확인, 40mg/dL 미만이면 저혈당으로 즉시 보고·수유·포도당 처방 준비!</div></div>';
-    return h;
-  }
-  function finishCardHTML() {
-    var fr = finRows();
-    var hyDone = S.hygList.fin.count > 0;
-    var ev = finishEvType();
-    var h = '<div class="nb-card nb-stepcard nb-linecard" id="nb-fncard"><div class="t">🧸 포대기/앙와위 안정 · 보호자 교육 · 마무리 손위생</div>';
-    if (ev) {
-      h += '<div class="nb-tuberes bad"><span>보호자 불안·교육 거부</span><b>' + esc(finishEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="nb-optrow">' +
-        finishEvOpts().map(function (o) {
-          var cls = S.finish.ev === o[0] ? (S.finish.evOk ? ' on' : ' bad') : '';
-          return optbtn('nb-finish-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += fr.map(function (r) { return lrow('nb-fin-row', r[0], !!S.finish.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="nb-cta nb-cardbtn nb-dangerbtn" data-act="nb-fin-trap">장갑만 벗고 손위생 없이 마무리한다</button>' +
-      '<button type="button" class="nb-cta nb-cardbtn' + (hyDone ? ' done' : '') + '" data-act="nb-hyg-fin">' + (hyDone ? '물과 비누로 손위생 완료 ✓' : '물과 비누로 손위생 → (6단계)') + '</button>' +
-      '<div class="nb-note">마무리 손위생 누락 −2! · 신생아는 포대기로 안전하게 감싸 앙와위(똑바로 눕히기 — SIDS 예방)로 눕힙니다 · 보호자에게 체온 유지·수유·배변/배뇨·제대 관리·황달/위험 신호(체온저하·호흡곤란·청색증·축 처짐·수유 거부·경련·제대 감염 징후) 시 즉시 보고를 교육합니다 · 머리·목을 안전하게 지지한 채 상태를 설명하고 장갑을 벗고 손위생 6단계를 시행합니다.</div></div>';
-    return h;
-  }
-  function recordStepCardHTML() {
-    return '<div class="nb-card nb-stepcard nb-recstep" id="nb-recstep">' +
-      '<div class="t">🗒 간호기록지 작성</div>' +
-      '<div class="nb-vitsub">출생 정보·APGAR(1/5분)·V/S·체중/신장/두위/흉위·제대 상태·예방 처치(안연고·비타민K)·ID 대조·수유/소변/태변·보호자 반응·보고 여부를 기록하세요.</div>' +
-      '<button type="button" class="nb-cta nb-cardbtn" data-act="nb-open-record">간호기록지 작성 →</button></div>';
+  function instRefresh() {
+    if (!M || !S || S.complete) return;
+    /* curInstruction()에는 <b> 태그가 섞여 있으므로 HTML로 넣는다 */
+    M.refs.instTx.innerHTML = curInstruction();
   }
   function sceneForStep() {
-    var id = curStep().id;
+    var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'prep') return cartScene();
-    if (id === 'check') return suppliesScene();
-    if (id === 'warm') return apgarTempScene();
-    if (id === 'apgar') return apgarTempScene();
-    if (id === 'vitals') return apgarTempScene();
-    if (id === 'measure') return measureScene();
+    if (id === 'check' || id === 'prevent' || id === 'recordstep') return suppliesScene();
+    if (id === 'warm' || id === 'apgar' || id === 'vitals' || id === 'finish') return apgarTempScene();
+    if (id === 'measure' || id === 'observe') return measureScene();
     if (id === 'cord') return cordScene();
-    if (id === 'prevent') return measureScene();
-    if (id === 'observe') return measureScene();
-    if (id === 'finish') return measureScene();
-    if (id === 'recordstep') return suppliesScene();
     return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>';
   }
   function paintScene() {
@@ -1181,70 +1123,35 @@
   }
   function paintOverlay() {
     if (!M) return;
-    var id = curStep().id, h = '';
+    var i = curStepIdx(), id = STEPS[i].id, h = '';
     if (id === 'prep') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
       h += '<div class="nb-card nb-rxcard" id="nb-rxcard">' +
-        '<div class="t">📋 처방 · <span class="nb-rxtp">신생아</span></div>' +
+        '<div class="t">📋 처방 · <span class="nb-rxtp">신생아 기본 간호</span></div>' +
         '<div class="rxline">' + esc(rxSummary()) + '</div>' +
-        '<div class="rxsub">' + esc(S.patient.name) + ' (' + sexTxt() + ') · ' + esc(S.patient.room) + ' · ' + esc(S.patient.dx) + '</div>' +
-        '<div class="rxsub rxneed">복사 온열기(방사 보온기)·따뜻한 수건/담요·모자·체중계·줄자·액와 체온계·소아용 청진기·멸균 거즈/소독 면봉(생리식염수·멸균 장갑 포함)·신생아 팔찌(ID 밴드)·기저귀·손소독제·간호기록지 — 필요 물품 ' + okN + '개</div>' +
+        '<div class="rxsub">' + esc(S.patient.name) + ' (' + esc(sexTxt()) + ') · ' + esc(S.ageTxt) + ' · 재태 ' + S.gest + '주 · ' + Number(S.bw).toFixed(1) + 'kg · ' + esc(S.patient.room) + '</div>' +
+        '<div class="rxsub rxneed">복사 온열기·따뜻한 수건/담요·모자·신생아 체중계·줄자·액와 체온계·소아용 청진기·멸균 거즈/소독 면봉·신생아 팔찌(ID)·기저귀·손소독제·간호기록지 — 필요 물품 ' + okN + '개</div>' +
         '</div>';
       h += '<div class="nb-chip nb-countchip">🧺 담은 물품 <b id="nb-cnt">' + S.prep.sel.length + '</b> / ' + okN + '</div>';
       S.prep.sel.forEach(function (idx, k) {
         var it = S.items[idx]; var sl = PREP_SLOTS[k] || PREP_SLOTS[PREP_SLOTS.length - 1];
-        h += '<div class="nb-slot sm" style="left:' + (sl[0] * 100).toFixed(1) + '%;top:' + (sl[1] * 100).toFixed(1) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.short || it.name) + '</b></div>';
+        h += '<div class="nb-slot sm" style="left:' + (sl[0] * 100) + '%;top:' + (sl[1] * 100) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.short || it.name) + '</b></div>';
       });
-    } else if (id === 'check') {
-      h += checkCardHTML();
-      var ckDone = CHECK_ROWS.every(function (r) { return S.check.rows[r[0]]; });
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hygList.main.count > 0 ? '손위생 ✓' : '손위생 필요') + ' · ' + (S.check.askOk ? '신원 대조 ✓' : '산모 확인') + ' · ' + (ckDone ? '출생 정보 ✓' : '출생 정보 사정') + '</div>';
-    } else if (id === 'warm') {
-      h += warmCardHTML();
-      var wrd = WARM_ROWS.filter(function (r) { return S.warm.rows[r[0]]; }).length;
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">보온 ' + wrd + '/' + WARM_ROWS.length + (S.warm.rows.hat ? ' · 모자 ✓' : '') + '</div>';
-    } else if (id === 'apgar') {
-      h += apgarCardHTML();
-      var apd = APGAR_ROWS.filter(function (r) { return S.apgar.rows[r[0]]; }).length;
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">' + (apgarEvType() ? (S.apgar.evOk ? '저APGAR 대응 ✓' : '저APGAR!') : (S.apgar.optOk ? '정상(≥7) ✓' : 'APGAR 판정')) + ' · ' + S.apgar1 + '/' + S.apgar5 + '점 · ' + apd + '/5</div>';
-    } else if (id === 'vitals') {
-      h += vitalsCardHTML();
-      var vtd = VITALS_ROWS.filter(function (r) { return S.vitals.rows[r[0]]; }).length;
-      var vtLb = vitalsEvType() ? (S.vitals.evOk ? '이상 대응 ✓' : (vitalsEvType() === 'cold' ? '저체온!' : '빈호흡!')) : (S.vitals.optOk ? '액와 체온 ✓' : '활력징후 사정');
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">' + vtLb + ' · ' + Number(S.temp).toFixed(1) + '℃ · 판정 ' + vtd + '/5</div>';
-    } else if (id === 'measure') {
-      h += measureCardHTML();
-      var msd = MEASURE_ROWS.filter(function (r) { return S.measure.rows[r[0]]; }).length;
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">' + (S.measure.optOk ? '계측 판정 ✓' : '신체 계측') + ' · ' + Number(S.bw).toFixed(1) + 'kg · ' + msd + '/4</div>';
-    } else if (id === 'cord') {
-      h += cordCardHTML();
-      var cdd_ = CORD_ROWS.filter(function (r) { return S.cord.rows[r[0]]; }).length;
-      var cdLb = cordEvType() ? (S.cord.evOk ? '제대 대응 ✓' : ({ cordBleed: '제대 출혈!', omphalitis: '제대염!', gelAllergy: '접촉 피부염!', routine: '제대 축축·붉음' })[cordEvType()]) : (S.cord.optOk ? '청결·건조 ✓' : '제대 관리');
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">' + cdLb + ' · 확인 ' + cdd_ + '/5</div>';
-    } else if (id === 'prevent') {
-      h += preventCardHTML();
-      var pvd = PREVENT_ROWS.filter(function (r) { return S.prevent.rows[r[0]]; }).length;
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">' + (S.prevent.optOk ? '외측광근 ✓' : '비타민 K 부위') + ' · ' + (S.prevent.rows.band ? '팔찌 ✓' : '팔찌 대조') + ' · ' + pvd + '/5</div>';
-    } else if (id === 'observe') {
-      h += observeCardHTML();
-      var obd = OBSERVE_ROWS.filter(function (r) { return S.observe.rows[r[0]]; }).length;
-      var obLb = observeEvType() ? (S.observe.evOk ? '관찰 대응 ✓' : ({ choking: '사래·청색증!', hypoglycemia: '저혈당!', jaundice: '황달!' })[observeEvType()]) : (S.observe.optOk ? '채혈 기준 ✓' : '저혈당/황달 관찰');
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">' + obLb + ' · 혈당 ' + S.glucose + ' · ' + obd + '/5</div>';
-    } else if (id === 'finish') {
-      h += finishCardHTML();
-      var frd = finRows().filter(function (r) { return !!S.finish.rows[r[0]]; }).length;
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">' + (finishEvType() ? (S.finish.evOk ? '보호자 교육 ✓' : '보호자 불안!') : '안정·교육') + ' · ' + frd + '/' + finRows().length + (S.hygList.fin.count ? ' · 손위생 ✓' : ' · 손위생 필요') + '</div>';
-    } else if (id === 'recordstep') {
-      h += recordStepCardHTML();
-      h += '<div class="nb-chip nb-bpchip" style="left:auto;right:2%;top:2%;">' + esc(nbLabel()) + ' · ' + Number(S.bw).toFixed(1) + 'kg</div>';
-    }
-    var __scV = null; try { var __pv = M.refs.ov.querySelector('.nb-linecard'); if (__pv) __scV = __pv.scrollTop; } catch (ePv) {}
+    } else if (id === 'check') h += overlayCheck();
+    else if (id === 'warm') h += overlayWarm();
+    else if (id === 'apgar') h += overlayApgar();
+    else if (id === 'vitals') h += overlayVitals();
+    else if (id === 'measure') h += overlayMeasure();
+    else if (id === 'cord') h += overlayCord();
+    else if (id === 'prevent') h += overlayPrevent();
+    else if (id === 'observe') h += overlayObserve();
+    else if (id === 'finish') h += overlayFinish();
+    else if (id === 'recordstep') h += recordStepCardHTML();
     M.refs.ov.innerHTML = h;
-    if (__scV != null) { try { var __pv2 = M.refs.ov.querySelector('.nb-linecard'); if (__pv2) __pv2.scrollTop = __scV; } catch (ePv2) {} }
   }
   function paintTray() {
     if (!M) return;
-    var id = curStep().id;
+    var id = STEPS[curStepIdx()].id;
     var list = M.refs.trayList; list.innerHTML = '';
     if (id === 'prep') {
       M.refs.tray.classList.remove('hidden'); list.classList.remove('single');
@@ -1252,7 +1159,7 @@
       S.items.forEach(function (it) {
         var on = !!S.prep.selMap[it.i], bad = S.prep.wrong.indexOf(it.i) >= 0;
         var badTxt = bad ? '불필요' : (on ? '담음' : '');
-        list.insertAdjacentHTML('beforeend', '<button type="button" class="nb-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.short || it.name) + '</b><small>' + badTxt + '</small></button>');
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="nb-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b><small>' + badTxt + '</small></button>');
       });
     } else {
       M.refs.tray.classList.add('hidden');
@@ -1261,14 +1168,17 @@
   }
   function paintCta() {
     if (!M) return;
-    var id = curStep().id, h = '';
+    var i = curStepIdx(), id = STEPS[i].id, h = '';
     if (S.complete) {
       h = '<button type="button" class="nb-cta sub" data-act="nb-count-skip">바로 다음 →</button>';
       M.refs.cta.innerHTML = h; return;
     }
-    if (id === 'prep') h = '<button type="button" class="nb-cta" data-act="nb-prep-done">준비 완료 →</button>';
-    else if (id === 'check') h = '<button type="button" class="nb-cta' + (checkReady() ? '' : ' alt') + '" data-act="nb-check-done">확인 완료 →</button>';
-    else if (id === 'warm') h = '<button type="button" class="nb-cta' + (warmReady() ? '' : ' alt') + '" data-act="nb-warm-done">확인 완료 →</button>';
+    if (id === 'prep') {
+      var okN = S.items.filter(function (it) { return it.ok; }).length;
+      h = '<button type="button" class="nb-cta" data-act="nb-prep-done"' + (S.prep.sel.length >= okN ? '' : ' disabled') + '>준비 완료 →</button>';
+    } else if (id === 'check') {
+      h = '<button type="button" class="nb-cta' + (checkReady() ? '' : ' alt') + '" data-act="nb-check-done"' + (S.hygList.main.count > 0 ? '' : ' disabled') + '>확인 완료 →</button>';
+    } else if (id === 'warm') h = '<button type="button" class="nb-cta' + (warmReady() ? '' : ' alt') + '" data-act="nb-warm-done">확인 완료 →</button>';
     else if (id === 'apgar') h = '<button type="button" class="nb-cta' + (apgarReady() ? '' : ' alt') + '" data-act="nb-apgar-done">확인 완료 →</button>';
     else if (id === 'vitals') h = '<button type="button" class="nb-cta' + (vitalsReady() ? '' : ' alt') + '" data-act="nb-vitals-done">확인 완료 →</button>';
     else if (id === 'measure') h = '<button type="button" class="nb-cta' + (measureReady() ? '' : ' alt') + '" data-act="nb-measure-done">확인 완료 →</button>';
@@ -1279,7 +1189,528 @@
     else if (id === 'recordstep') h = '<button type="button" class="nb-cta" data-act="nb-open-record">간호기록지 작성 →</button>';
     M.refs.cta.innerHTML = h;
   }
-  function updateLive() {}
+
+  /* ── 2/11 손위생·신원 대조·출생 정보·위험 요인 ── */
+  function overlayCheck() {
+    var c = S.check, p = S.patient, h = '';
+    var st = (S.hygList.main.count > 0 ? '✓' : '○') + '손위생 ' + (c.askOk ? '✓' : '○') + '개방형 ' + (c.wri ? '✓' : '○') + '팔찌대조 ' + (c.explain ? '✓' : '○') + '설명 ' + (c.history ? '✓' : '○') + '출생정보 ' + (c.risk ? '✓' : '○') + '위험요인 ' + (c.rx ? '✓' : '○') + '처방확인' + (checkEvType() ? ' ' + (c.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="nb-card nb-icard" id="nb-ckcard">' +
+      '<div class="t">🩺 손위생 · 신원 대조 · 출생 정보·위험 요인</div>' +
+      '<div class="nb-vitsub"><b>' + esc(p.name) + '</b> (' + esc(sexTxt()) + ') · ' + esc(p.regNo) + ' · ' + esc(p.room) + ' · ' + esc(p.dx) + '</div>' +
+      '<div class="nb-vitsub">처방: <b>' + esc(rxSummary()) + '</b></div>' +
+      '<div class="nb-vitsub">신생아 팔찌: <b>' + esc(bandText()) + '</b> · 어머니 <b>' + esc(S.mother) + '</b> 님</div>' +
+      '<div class="nb-vitsub">손위생(6단계) → <b>개방형 질문</b> → <b>신생아 팔찌↔어머니 팔찌·기록 대조</b> → 설명·수신호 → 출생 정보 → 모체 위험·알레르기 → 처방 확인.</div>' +
+      '<div class="nb-vitsub"><b>신생아</b> ' + esc(p.cc) + ' · ' + esc(S.ageTxt) + ' · 재태 ' + S.gest + '주 · ' + Number(S.bw).toFixed(1) + 'kg · ' + esc(S.birthType) + ' · ' + esc(S.bornAt) + ' 출생</div>';
+    if (checkEvType() && checkEvRevealed()) {
+      h += '<div class="nb-vitsub nb-warnline"><b>⚠ ' + esc(checkEvTitle()) + '</b></div>';
+    }
+    h += '<div class="nb-brph' + (checkReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="nb-note">폐쇄형 질문 −2! · 손위생 누락 −2! · 신생아 팔찌(이름·성별·출생일시·체중·어머니 이름)를 어머니 팔찌·기록과 2가지 이상 대조하세요. 출생 정보·모체 위험 요인(임신성 당뇨·고혈압·B형간염)·알레르기를 빠뜨리지 마세요.</div></div>';
+    h += dhot('nb-ask', 'open', POS.askOpen.x, POS.askOpen.y, bubInner(c.ask === 'open' && c.askOk ? '✓' : '💬', '개방형 질문', '“성함이 어떻게 되세요?”'), 'nb-bub' + (c.ask === 'open' && c.askOk ? ' on' : ''), '개방형 질문 — 어머니 성함을 확인');
+    h += dhot('nb-ask', 'closed', POS.askClosed.x, POS.askClosed.y, bubInner(c.ask === 'closed' ? '✗' : '🚫', '폐쇄형 질문', '“OO님 맞으시죠?” · 함정 −2'), 'nb-bub nb-bub-bad' + (c.ask === 'closed' ? ' bad' : ''), '폐쇄형 질문 — 함정');
+    var ckPos = { explain: POS.ckExplain, history: POS.ckHistory, risk: POS.ckRisk, rx: POS.ckRx };
+    CHECK_HOTS.forEach(function (o) {
+      var pz = ckPos[o[0]];
+      h += dhot('nb-ck', o[0], pz.x, pz.y, bubInner(c[o[0]] ? '✓' : o[3], o[1], o[2]), 'nb-bub' + (c[o[0]] ? ' on' : ''), o[1] + ' — ' + o[2]);
+    });
+    if (!c.wri) {
+      h += dzone(POS.rxZone.x, POS.rxZone.y, POS.rxZone.rx, POS.rxZone.ry, '팔찌·기록 대조', 'nb-zone-rx');
+      h += ditem('data-drag', 'band', POS.bandItem.x, POS.bandItem.y, ic('band'), '신생아 팔찌', 'nb-di-band');
+    } else {
+      h += placedMark(POS.rxZone.x, POS.rxZone.y, 'band');
+    }
+    if (checkEvType() && checkEvRevealed() && !c.evOk) {
+      h += evHotHTML('nb-ck-ev', checkEvOpts(), checkEvGood(), c.ev, c.evOk, evPos());
+    }
+    return h;
+  }
+
+  /* ── 3/11 복사 온열기·드래프트 차단·마른 수건·모자 보온 ── */
+  function overlayWarm() {
+    var w = S.warm, h = '';
+    var st = (w.warmer ? '✓' : '○') + '온열기 ' + (w.draft ? '✓' : '○') + '드래프트 ' + (w.towel ? '✓' : '○') + '양수 닦기 ' + (w.replace ? '✓' : '○') + '수건 교체 ' + (w.hat ? '✓' : '○') + '모자' + (warmEvType() ? ' ' + (w.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="nb-card nb-icard" id="nb-wmcard"><div class="t">🔥 복사 온열기·드래프트 차단·마른 수건·모자</div>' +
+      '<div class="nb-wdisp"><small>보온</small><b>' + (w.warmer ? '복사 온열기 ✓' : '—') + '</b><span>' + (w.hat ? '모자·수건 교체 ✓' : '예열 → 차단 → 닦기 → 교체 → 모자') + '</span></div>' +
+      '<div class="nb-vitsub">[복사 온열기]→아기 구역 → [드래프트 차단] → 구역 안 문지르기(마른 수건으로 양수 닦기) → [마른 수건]→아기 → [모자]→머리.</div>';
+    if (warmEvType() && warmEvRevealed()) {
+      h += '<div class="nb-vitsub nb-warnline"><b>⚠ ' + esc(warmEvTitle()) + '</b></div>';
+    }
+    h += '<div class="nb-brph' + (warmReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="nb-note">신생아는 체표면적이 커 열 손실이 빠릅니다 — 전도(차가운 금속·체중계)·증발(젖은 피부·수건)·대류(드래프트)·복사(찬 벽) 열 손실을 막습니다. 복사 온열기는 미리 예열하고, 젖은 수건은 즉시 마른 따뜻한 수건으로 교체합니다.</div></div>';
+    if (!w.draft) {
+      h += dhot('nb-warm', 'draft', POS.wDraft.x, POS.wDraft.y, bubInner('🚪', '드래프트 차단', '문·창문 닫기 · 찬 공기 차단'), 'nb-bub', '문·창문을 닫고 드래프트를 차단');
+    } else {
+      h += placedMark(POS.wDraft.x, POS.wDraft.y, 'draftchk');
+    }
+    h += dhot('nb-warm-trap', 'cold', POS.wTrap.x, POS.wTrap.y, bubInner('🚫', '젖은 수건 방치', '차가운 금속·젖은 수건 방치 — 함정 −2 (전도·증발 열 손실)'), 'nb-bub nb-bub-bad' + (w.trap ? ' bad' : ''), '차가운 금속 기구·젖은 수건을 그대로 둠 — 함정');
+    if (!w.warmer) {
+      h += dzone(POS.warmerZone.x, POS.warmerZone.y, POS.warmerZone.rx, POS.warmerZone.ry, '복사 온열기', 'nb-zone-warmer');
+      h += ditem('data-drag', 'warmer', POS.warmerItem.x, POS.warmerItem.y, ic('warmer'), '복사 온열기', 'nb-di-warmer');
+    } else {
+      h += placedMark(POS.warmerZone.x, POS.warmerZone.y, 'warmer');
+    }
+    if (w.warmer && !w.towel) {
+      var pc = Math.round(clamp((w.scrub || 0) / 0.25, 0, 1) * 100);
+      h += dscrub('warm', POS.bodyZone.x, POS.bodyZone.y, POS.bodyZone.rx, POS.bodyZone.ry, '<span id="nb-rubspan-warm">마른 따뜻한 수건으로 양수·분비물 닦기 ' + pc + '%</span>', 'nb-zone-body');
+    } else if (w.towel && !w.replace) {
+      h += dzone(POS.bodyZone.x, POS.bodyZone.y, POS.bodyZone.rx, POS.bodyZone.ry, '수건 교체', 'nb-zone-body');
+      h += ditem('data-drag', 'towel', POS.towelItem.x, POS.towelItem.y, ic('towel'), '마른 수건', 'nb-di-towel');
+    } else if (w.replace && !w.hat) {
+      h += dzone(POS.headZone.x, POS.headZone.y, POS.headZone.rx, POS.headZone.ry, '머리', 'nb-zone-head');
+      h += ditem('data-drag', 'hat', POS.hatItem.x, POS.hatItem.y, ic('hat'), '신생아 모자', 'nb-di-hat');
+    } else if (w.hat) {
+      if (!(warmEvType() && warmEvRevealed())) {
+        h += placedMark(POS.bodyZone.x, POS.bodyZone.y, 'towel');
+        h += placedMark(POS.headZone.x, POS.headZone.y, 'hat');
+      }
+    }
+    if (warmEvType() && warmEvRevealed() && !w.evOk) {
+      h += evHotHTML('nb-warm-ev', warmEvOpts(), warmEvGood(), w.ev, w.evOk, evPos());
+    }
+    return h;
+  }
+
+  /* ── 4/11 APGAR 1분·5분 사정 ── */
+  function overlayApgar() {
+    var a = S.apgar, h = '';
+    var doneC = 5 - compsLeft().length;
+    var st = '항목 ' + doneC + '/5 ' + (a.a1Ok ? '✓' : '○') + '1분 ' + (a.a5Ok ? '✓' : '○') + '5분 ' + (a.clsOk ? '✓' : '○') + '판별' + (apgarEvType() ? ' ' + (a.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="nb-card nb-icard" id="nb-apcard"><div class="t">🧮 APGAR 사정 — 외관·맥박·반사·근긴장·호흡 (0~10점)</div>' +
+      '<div class="nb-wdisp"><small>APGAR</small><b id="nb-apgarval">' + (a.a1Ok ? '1분 ' + a.a1 + '점' : '1분 —') + ' / ' + (a.a5Ok ? '5분 ' + a.a5 + '점' : '5분 —') + '</b><span>' + (a.clsOk ? esc(APGAR_LABEL[a.cls || apgarCorrectCls()] || '') : '1분·5분 각 5항목 0~2점') + '</span></div>';
+    if (a.sub === 'comp') {
+      h += '<div class="nb-vitsub">무대의 <b>5항목 핫스팟</b>을 눌러 각 항목을 사정하세요 — 외관·맥박·반사·근긴장·호흡 (0~2점).</div>';
+    } else if (a.sub === 'a1') {
+      h += sliderHTML('apg1', APG_MIN, APG_MAX, a.a1, '1분 APGAR 합계 슬라이더') +
+        '<div class="nb-vticks"><span>0</span><span>5</span><span>10점</span></div>' +
+        '<div class="nb-vitsub">슬라이더로 <b>1분 APGAR 합계</b>를 맞추세요 — 현재 <b id="nb-apg1cur">' + a.a1 + '점</b>.</div>';
+    } else if (a.sub === 'a5') {
+      h += sliderHTML('apg5', APG_MIN, APG_MAX, a.a5, '5분 APGAR 합계 슬라이더') +
+        '<div class="nb-vticks"><span>0</span><span>7</span><span>10점</span></div>' +
+        '<div class="nb-vitsub">슬라이더로 <b>5분 APGAR 합계</b>를 맞추세요 — 현재 <b id="nb-apg5cur">' + a.a5 + '점</b>.</div>';
+    } else if (a.sub === 'cls') {
+      h += '<div class="nb-vitsub">무대의 <b>판별 핫스팟</b>을 고르세요 — 7점 이상 정상 · 7점 미만 저APGAR(즉시 보고·응급 소생) · “10점만 정상” 은 함정!</div>';
+    } else {
+      h += '<div class="nb-vitsub">APGAR 판별 완료 — 7점 이상은 정상, 4~6점 중등도·3점 이하 심한 질식은 즉시 보고·응급 소생 준비.</div>';
+    }
+    if (apgarEvType() && apgarEvRevealed()) {
+      h += '<div class="nb-vitsub nb-warnline"><b>⚠ ' + esc(apgarEvTitle()) + '</b></div>';
+    }
+    h += '<div class="nb-brph' + (apgarReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="nb-note">외관(피부색)·맥박(심박 100 이상)·반사(자극에 울음·찡그림)·근긴장도(사지 굴곡)·호흡(울음·호흡수)을 각 0~2점으로 1분·5분에 사정합니다. 7점 이상 정상, 저APGAR(&lt;7점)는 즉시 담당·소아과·소생팀 보고·응급 소생 준비.</div></div>';
+    if (a.sub === 'comp') {
+      var cpos = { appearance: POS.apg1, pulse: POS.apg2, grimace: POS.apg3, activity: POS.apg4, respiration: POS.apg5 };
+      APGAR_COMPS.forEach(function (o) {
+        var pz = cpos[o[0]], on = !!a.comps[o[0]];
+        h += dhot('nb-apg', o[0], pz.x, pz.y, bubInner(on ? '✓' : o[3], o[1], o[2]), 'nb-bub' + (on ? ' on' : ''), o[1] + ' — ' + o[2]);
+      });
+    } else if (a.sub === 'cls') {
+      var clpos = { normal: POS.acNormal, low: POS.acLow, ten: POS.acTen };
+      var ccorr = apgarCorrectCls();
+      APG_CLS_OPTS.forEach(function (o) {
+        var pz = clpos[o[0]], good = o[0] === ccorr, chosen = a.cls === o[0];
+        var cls = 'nb-bub' + (good ? '' : ' nb-bub-bad') + (chosen && a.clsOk ? ' on' : '') + (chosen && !a.clsOk ? ' bad' : '');
+        h += dhot('nb-apg-cls', o[0], pz.x, pz.y, bubInner(good ? (a.clsOk ? '✓' : o[3]) : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+      });
+    }
+    if (apgarEvType() && apgarEvRevealed() && !a.evOk) {
+      h += evHotHTML('nb-apg-ev', apgarEvOpts(), apgarEvGood(), a.ev, a.evOk, evPos());
+    }
+    return h;
+  }
+
+  /* ── 5/11 활력징후(액와 체온·심박수·호흡수·SpO₂·피부색·근긴장도) ── */
+  function overlayVitals() {
+    var v = S.vitals, h = '';
+    var st = (v.tempOk ? '✓' : '○') + '체온 ' + (v.hrOk ? '✓' : '○') + '심박 ' + (v.rrOk ? '✓' : '○') + '호흡 ' + (v.spo2 ? '✓' : '○') + 'SpO₂ ' + (v.color ? '✓' : '○') + '피부색 ' + (v.tone ? '✓' : '○') + '근긴장' + (vitalsEvType() ? ' ' + (v.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="nb-card nb-icard" id="nb-vtcard"><div class="t">🌡 활력징후 — 액와 체온·심박수·호흡수·SpO₂</div>' +
+      '<div class="nb-wdisp"><small>V/S</small><b id="nb-vsval">' + (v.tempOk ? (v.tempVal / 10).toFixed(1) + '℃' : '—') + ' · ' + (v.hrOk ? v.hrVal + '' : '—') + ' · ' + (v.rrOk ? v.rrVal + '' : '—') + '</b><span>BT · HR · RR' + (v.spo2 ? ' · SpO₂ ' + S.spo2 + '%' : '') + '</span></div>';
+    if (!v.therm) h += '<div class="nb-vitsub">[액와 체온계] 아이템을 <b>겨드랑이</b> 구역으로 끌어다 대세요.</div>';
+    else if (!v.tempDone) h += holdBtnHTML('temp', '액와 체온 유지', '꾹 누르고 있어야 측정돼요', v.tempHold / HOLD_DUR, 'temp');
+    else if (!v.tempOk) h += sliderHTML('temp', TEMP_MIN, TEMP_MAX, v.tempVal, '액와 체온 슬라이더') +
+      '<div class="nb-vticks"><span>35.0</span><span>36.5</span><span>37.5</span><span>38.5℃</span></div>' +
+      '<div class="nb-vitsub">슬라이더로 액와 체온을 맞추세요 — 현재 <b id="nb-tempcur">' + (v.tempVal / 10).toFixed(1) + '℃</b>.</div>';
+    else if (!v.steth) h += '<div class="nb-vitsub">액와 체온 <b>' + (v.tempVal / 10).toFixed(1) + '℃</b> ✓ — [소아용 청진기]를 <b>심장(좌측 흉부)</b> 구역으로 끌어다 대세요.</div>';
+    else if (!v.hrDone) h += holdBtnHTML('hr', '1분간 심박 청진', '꾹 누르고 있어야 심박수를 셉니다', v.hrHold / HOLD_DUR, 'hr');
+    else if (!v.hrOk) h += sliderHTML('hr', HR_MIN, HR_MAX, v.hrVal, '심박수 슬라이더') +
+      '<div class="nb-vticks"><span>80</span><span>110</span><span>160</span><span>200회/분</span></div>' +
+      '<div class="nb-vitsub">슬라이더로 청진한 심박수를 맞추세요 — 현재 <b id="nb-hrcur">' + v.hrVal + '회/분</b>.</div>';
+    else if (!v.rrObs) h += '<div class="nb-vitsub">심박수 <b>' + v.hrVal + '회/분</b> ✓ — 무대의 <b>[호흡수 1분간 관찰]</b> 핫스팟을 누르세요.</div>';
+    else if (!v.rrOk) h += sliderHTML('rr', RR_MIN, RR_MAX, v.rrVal, '호흡수 슬라이더') +
+      '<div class="nb-vticks"><span>20</span><span>30</span><span>60</span><span>100회/분</span></div>' +
+      '<div class="nb-vitsub">슬라이더로 1분간 센 호흡수를 맞추세요 — 현재 <b id="nb-rrcur">' + v.rrVal + '회/분</b>.</div>';
+    else if (!v.spo2) h += '<div class="nb-vitsub">호흡수 <b>' + v.rrVal + '회/분</b> ✓ — [SpO₂ 센서]를 <b>발</b> 구역으로 끌어다 대세요.</div>';
+    else h += '<div class="nb-vitsub">활력징후 측정 완료 — 무대의 <b>[피부색·청색증 사정]</b>·<b>[근긴장도·활동성 사정]</b> 핫스팟을 누르세요.</div>';
+    if (vitalsEvType() && vitalsEvRevealed()) {
+      h += '<div class="nb-vitsub nb-warnline"><b>⚠ ' + esc(vitalsEvTitle()) + '</b></div>';
+    }
+    h += '<div class="nb-brph' + (vitalsReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="nb-note">정상 — 액와 체온 36.5~37.5℃ · 심박수 110~160회/분 · 호흡수 30~60회/분 · SpO₂ · 피부색(청색증)·근긴장도·활동성. 저체온·빈호흡(60회/분 초과)·늑간 함몰·청색증 시 기도 확보·산소·보온 후 즉시 보고합니다.</div></div>';
+    if (!v.therm) {
+      h += dzone(POS.axillaZone.x, POS.axillaZone.y, POS.axillaZone.rx, POS.axillaZone.ry, '겨드랑이', 'nb-zone-axilla');
+      h += ditem('data-drag', 'thermo', POS.thermoItem.x, POS.thermoItem.y, ic('thermo'), '액와 체온계', 'nb-di-thermo');
+    } else { h += placedMark(POS.axillaZone.x, POS.axillaZone.y, 'thermo'); }
+    if (v.tempOk && !v.steth) {
+      h += dzone(POS.chestZone.x, POS.chestZone.y, POS.chestZone.rx, POS.chestZone.ry, '좌측 흉부', 'nb-zone-chest');
+      h += ditem('data-drag', 'steth', POS.stethItem.x, POS.stethItem.y, ic('steth'), '소아용 청진기', 'nb-di-steth');
+    } else if (v.steth) { h += placedMark(POS.chestZone.x, POS.chestZone.y, 'steth'); }
+    if (v.rrOk && !v.spo2) {
+      h += dzone(POS.footZone.x, POS.footZone.y, POS.footZone.rx, POS.footZone.ry, '발', 'nb-zone-foot');
+      h += ditem('data-drag', 'spo2', POS.spo2Item.x, POS.spo2Item.y, ic('spo2'), 'SpO₂ 센서', 'nb-di-spo2');
+    } else if (v.spo2) { h += placedMark(POS.footZone.x, POS.footZone.y, 'spo2'); }
+    if (v.therm && !v.tempOk) {
+      h += dhot('nb-vt-trap', 'oral', POS.trapTemp.x, POS.trapTemp.y, bubInner('🚫', '구강·직장 체온', '구강·직장·귀 체온 측정 — 함정 −2 (신생아는 액와 체온)'), 'nb-bub nb-bub-bad' + (v.trap ? ' bad' : ''), '구강·직장·귀 체온계로 측정 — 함정');
+    }
+    if (!v.rrObs)
+      h += dhot('nb-vt', 'rr', POS.obsRr.x, POS.obsRr.y, bubInner('🫁', '호흡수 관찰', '호흡수 1분간 관찰 — 흉부 상승·늑간 함몰·콧날개 벌림'), 'nb-bub', '호흡수를 1분간 관찰하고 늑간·흉골 함몰, 콧날개 벌림을 확인');
+    else h += placedMark(POS.obsRr.x, POS.obsRr.y, 'timer');
+    if (v.rrOk && !v.color)
+      h += dhot('nb-vt', 'color', POS.colorHot.x, POS.colorHot.y, bubInner('🎨', '피부색·청색증', '피부색 사정 — 중심 청색증·말초 청색증·창백'), 'nb-bub', '피부색과 청색증을 사정');
+    else if (v.color) h += placedMark(POS.colorHot.x, POS.colorHot.y, 'draftchk');
+    if (v.color && !v.tone)
+      h += dhot('nb-vt', 'tone', POS.toneHot.x, POS.toneHot.y, bubInner('💪', '근긴장·활동', '근긴장도·활동성 사정 — 사지 굴곡·움직임·울음'), 'nb-bub', '근긴장도와 활동성을 사정');
+    else if (v.tone) h += placedMark(POS.toneHot.x, POS.toneHot.y, 'draftchk');
+    if (vitalsEvType() && vitalsEvRevealed() && !v.evOk) {
+      h += evHotHTML('nb-vt-ev', vitalsEvOpts(), vitalsEvGood(), v.ev, v.evOk, evPos());
+    }
+    return h;
+  }
+
+  /* ── 6/11 신체 계측(체중·신장·두위·흉위) ── */
+  function overlayMeasure() {
+    var m = S.measure, h = '';
+    var st = (m.wtOk ? '✓' : '○') + '체중 ' + (m.lenOk ? '✓' : '○') + '신장 ' + (m.headOk ? '✓' : '○') + '두위 ' + (m.chestOk ? '✓' : '○') + '흉위 ' + (m.clsOk ? '✓' : '○') + '감별' + (measureEvType() ? ' ' + (m.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="nb-card nb-icard" id="nb-mscard"><div class="t">📏 신체 계측 — 체중·신장·두위·흉위</div>' +
+      '<div class="nb-wdisp"><small>계측</small><b id="nb-msval">' + (m.wtOk ? (m.wt / 100).toFixed(1) + 'kg' : '—') + ' · ' + (m.lenOk ? m.len + 'cm' : '—') + ' · ' + (m.headOk ? m.head + '' : '—') + ' · ' + (m.chestOk ? m.chest + '' : '—') + '</b><span>체중 · 신장 · 두위 · 흉위</span></div>';
+    if (!m.weigh) h += '<div class="nb-vitsub">[신생아 체중계] 아이템을 무대의 <b>계측 구역</b>으로 끌어다 아기를 안전하게 눕히세요.</div>';
+    else if (m.sub === 'wt') h += sliderHTML('wt', WT_MIN, WT_MAX, m.wt, '체중 슬라이더') +
+      '<div class="nb-vticks"><span>1.0</span><span>2.5</span><span>4.0</span><span>5.0kg</span></div>' +
+      '<div class="nb-vitsub">슬라이더로 <b>체중</b>을 맞추세요 — 현재 <b id="nb-wtcur">' + (m.wt / 100).toFixed(2) + 'kg</b>.</div>';
+    else if (m.sub === 'scrub') h += '<div class="nb-vitsub">체중 <b>' + (m.wt / 100).toFixed(1) + 'kg</b> ✓ — 무대의 구역 안을 문질러 <b>줄자로 신장·두위·흉위</b>를 재세요.</div>';
+    else if (m.sub === 'len') h += sliderHTML('len', LEN_MIN, LEN_MAX, m.len, '신장 슬라이더') +
+      '<div class="nb-vticks"><span>35</span><span>45</span><span>60cm</span></div>' +
+      '<div class="nb-vitsub">슬라이더로 <b>신장(머리→발뒤꿈치)</b>을 맞추세요 — 현재 <b id="nb-lencur">' + m.len + 'cm</b>.</div>';
+    else if (m.sub === 'head') h += sliderHTML('head', HEAD_MIN, HEAD_MAX, m.head, '두위 슬라이더') +
+      '<div class="nb-vticks"><span>25</span><span>34</span><span>42cm</span></div>' +
+      '<div class="nb-vitsub">슬라이더로 <b>두위(눈썹 위·뒤통수 가장 넓은 부위)</b>를 맞추세요 — 현재 <b id="nb-headcur">' + m.head + 'cm</b>.</div>';
+    else if (m.sub === 'chest') h += sliderHTML('chest', CHEST_MIN, CHEST_MAX, m.chest, '흉위 슬라이더') +
+      '<div class="nb-vticks"><span>25</span><span>32</span><span>42cm</span></div>' +
+      '<div class="nb-vitsub">슬라이더로 <b>흉위(젖꼭지 높이)</b>를 맞추세요 — 현재 <b id="nb-chestcur">' + m.chest + 'cm</b>.</div>';
+    else if (m.sub === 'cls') h += '<div class="nb-vitsub">무대의 <b>감별 핫스팟</b>을 고르세요 — 정상 · 저출생체중(2.5kg 미만) · 거대아(4.0kg 초과) · 두위/흉위 비율 이상.</div>';
+    else h += '<div class="nb-vitsub">계측·감별 완료 — 두위는 흉위보다 1~2cm 큰 것이 정상입니다.</div>';
+    if (measureEvType() && measureEvRevealed()) {
+      h += '<div class="nb-vitsub nb-warnline"><b>⚠ ' + esc(measureEvTitle()) + '</b></div>';
+    }
+    h += '<div class="nb-brph' + (measureReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="nb-note">출생 체중 2.5~4.0kg 정상 · 2.5kg 미만 저출생체중아(보온·수유 강화·혈당 관찰·보고) · 4.0kg 초과 거대아(저혈당·분만손상 관찰·보고) · 두위는 흉위보다 1~2cm 큰 것이 정상, 3cm 이상 차이·역전 시 수두증·소두증 의심 보고.</div></div>';
+    if (!m.weigh) {
+      h += dzone(POS.measZone.x, POS.measZone.y, POS.measZone.rx, POS.measZone.ry, '체중계', 'nb-zone-meas');
+      h += ditem('data-drag', 'scale', POS.scaleItem.x, POS.scaleItem.y, ic('scale'), '신생아 체중계', 'nb-di-scale');
+    } else if (m.sub === 'scrub') {
+      var pc = Math.round(clamp((m.scrub || 0) / 0.25, 0, 1) * 100);
+      h += dscrub('meas', POS.measZone.x, POS.measZone.y, POS.measZone.rx, POS.measZone.ry, '<span id="nb-rubspan-meas">줄자로 신장·두위·흉위 재기 ' + pc + '%</span>', 'nb-zone-meas');
+    } else if (m.weigh) {
+      h += placedMark(POS.measZone.x, POS.measZone.y, 'scale');
+    }
+    if (m.sub === 'cls') {
+      var mpos = { normal: POS.mNormal, lowbw: POS.mLow, bigbaby: POS.mBig, ratio: POS.mRatio };
+      var mcorr = measureCorrect();
+      MEASURE_OPTS.forEach(function (o) {
+        var pz = mpos[o[0]], good = o[0] === mcorr, chosen = m.cls === o[0];
+        var cls = 'nb-bub' + (good ? '' : ' nb-bub-bad') + (chosen && m.clsOk ? ' on' : '') + (chosen && !m.clsOk ? ' bad' : '');
+        h += dhot('nb-ms-cls', o[0], pz.x, pz.y, bubInner(good ? (m.clsOk ? '✓' : o[3]) : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+      });
+    }
+    if (measureEvType() && measureEvRevealed() && !m.evOk) {
+      h += evHotHTML('nb-ms-ev', measureEvOpts(), measureEvGood(), m.ev, m.evOk, evPos());
+    }
+    return h;
+  }
+
+  /* ── 7/11 제대 관리 ── */
+  function overlayCord() {
+    var c = S.cord, h = '';
+    var st = (c.vessels ? '✓' : '○') + '혈관 ' + (c.clamp ? '✓' : '○') + '클램프 ' + (c.sign ? '✓' : '○') + '징후사정 ' + (c.cleaned ? '✓' : '○') + '청결 ' + (c.dry ? '✓' : '○') + '건조(기저귀)' + (cordEvType() ? ' ' + (c.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="nb-card nb-icard" id="nb-cdcard"><div class="t">🪢 제대 관리 — 혈관·클램프·감염 징후·청결·건조</div>' +
+      '<div class="nb-vitsub">[혈관 수 확인] · [클램프 상태 확인] · [출혈·감염 징후 사정] → 구역 안 문지르기(멸균 소독솜·생리식염수로 청결) → [기저귀]→제대 아래로 접기.</div>';
+    if (cordEvType() && cordEvRevealed()) {
+      h += '<div class="nb-vitsub nb-warnline"><b>⚠ ' + esc(cordEvTitle()) + '</b></div>';
+    }
+    h += '<div class="nb-brph' + (cordReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="nb-note">제대 잔단: 동맥 2개·정맥 1개(백색 젤리 모양) · 클램프는 임의로 세게 조이지 않습니다 · 출혈·발적·부종·악취·삼출물(감염 징후) 확인·보고 · 멸균 소독솜과 생리식염수로 닦아 청결·건조 유지 · 알코올·연고 임의 도포 주의 · 기저귀는 제대 아래로 접어 통풍.</div></div>';
+    if (!c.vessels) h += dhot('nb-cord', 'vessels', POS.cordVessels.x, POS.cordVessels.y, bubInner('🩸', '혈관 수', '혈관 수 확인 — 동맥 2개 · 정맥 1개'), 'nb-bub', '제대 잔단의 혈관 수(동맥 2개·정맥 1개) 확인');
+    else h += placedMark(POS.cordVessels.x, POS.cordVessels.y, 'draftchk');
+    if (!c.clamp) h += dhot('nb-cord', 'clamp', POS.cordClamp.x, POS.cordClamp.y, bubInner('📎', '클램프', '클램프 상태 확인 — 단단히 고정(느슨하면 보고)'), 'nb-bub', '제대 클램프 고정 상태 확인');
+    else h += placedMark(POS.cordClamp.x, POS.cordClamp.y, 'draftchk');
+    if (!c.sign) h += dhot('nb-cord', 'sign', POS.cordSign.x, POS.cordSign.y, bubInner('🔍', '감염 징후', '출혈·발적·부종·악취·삼출 사정'), 'nb-bub', '출혈·발적·부종·악취·삼출물(감염 징후) 사정');
+    else h += placedMark(POS.cordSign.x, POS.cordSign.y, 'draftchk');
+    h += dhot('nb-cord-trap', 'water', POS.cordWater.x, POS.cordWater.y, bubInner('🚫', '물에 담그기', '배꼽을 물에 담가 씻기 — 함정 −2 (건조 유지가 원칙)'), 'nb-bub nb-bub-bad' + (c.trapWater ? ' bad' : ''), '배꼽을 물에 담가 씻기 — 함정');
+    h += dhot('nb-cord-trap', 'tight', POS.cordTight.x, POS.cordTight.y, bubInner('🚫', '클램프 세게', '클램프를 더 세게 조임 — 함정 −2 (상처·출혈 위험)'), 'nb-bub nb-bub-bad' + (c.trapTight ? ' bad' : ''), '클램프를 더 세게 조이기 — 함정');
+    if (c.sign && !c.cleaned) {
+      var pc = Math.round(clamp((c.clean || 0) / 0.25, 0, 1) * 100);
+      h += dscrub('cord', POS.cordZone.x, POS.cordZone.y, POS.cordZone.rx, POS.cordZone.ry, '<span id="nb-rubspan-cord">제대 주변 청결 — 문지르기 ' + pc + '%</span>', 'nb-zone-cord');
+    } else if (c.cleaned && !c.dry) {
+      h += dzone(POS.diaperZone.x, POS.diaperZone.y, POS.diaperZone.rx, POS.diaperZone.ry, '기저귀 접기', 'nb-zone-diaper');
+      h += ditem('data-drag', 'diaper', POS.diaperItem.x, POS.diaperItem.y, ic('diaper'), '기저귀', 'nb-di-diaper');
+    } else if (c.cleaned && c.dry) {
+      h += placedMark(POS.diaperZone.x, POS.diaperZone.y, 'diaper');
+    }
+    if (cordEvType() && cordEvRevealed() && !c.evOk) {
+      h += evHotHTML('nb-cord-ev', cordEvOpts(), cordEvGood(), c.ev, c.evOk, evPos());
+    }
+    return h;
+  }
+
+  /* ── 8/11 예방 처치(안연고·비타민 K·식별 팔찌·보안 태그·발도장) ── */
+  function overlayPrevent() {
+    var p = S.prevent, h = '';
+    var st = (p.eye ? '✓' : '○') + '안연고 ' + (p.vitk ? '✓' : '○') + '비타민K ' + (p.band ? '✓' : '○') + '팔찌 ' + (p.tag ? '✓' : '○') + '보안태그 ' + (p.foot ? '✓' : '○') + '발도장';
+    h += '<div class="nb-card nb-icard" id="nb-pvcard"><div class="t">💉 예방 처치 — 안연고·비타민 K·식별 팔찌·발도장</div>' +
+      '<div class="nb-vitsub">[처방 안연고]→양쪽 눈 구역 · [비타민 K 1mg]→대퇴부 외측광근 구역 · [식별 팔찌 재확인] · [보안 태그·고정] · [발도장 채취·대조].</div>' +
+      '<div class="nb-brph' + (preventReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="nb-note">처방 안연고(에리스로마이신)는 양쪽 아래 눈꺼풀 결막낭에 안쪽→가쪽으로, 튜브 끝이 눈에 닿지 않게 적용합니다 · 비타민 K 1mg(26~27G)은 대퇴부 외측광근에 근주하며 둔부(좌골신경 손상)·삼각근·복부는 금기입니다 · 팔찌·보안 태그가 단단히 고정되었는지 확인하고 발도장을 어머니 기록과 대조합니다.</div></div>';
+    if (!p.eye) {
+      h += dzone(POS.eyeZone.x, POS.eyeZone.y, POS.eyeZone.rx, POS.eyeZone.ry, '양쪽 눈', 'nb-zone-eye');
+      h += ditem('data-drag', 'eye', POS.eyeItem.x, POS.eyeItem.y, ic('ointment'), '처방 안연고', 'nb-di-eye');
+    } else h += placedMark(POS.eyeZone.x, POS.eyeZone.y, 'ointment');
+    if (!p.vitk) {
+      h += dzone(POS.vitkZone.x, POS.vitkZone.y, POS.vitkZone.rx, POS.vitkZone.ry, '대퇴 외측광근', 'nb-zone-vitk');
+      h += ditem('data-drag', 'vitk', POS.vitkItem.x, POS.vitkItem.y, ic('vitk'), '비타민 K 1mg', 'nb-di-vitk');
+    } else h += placedMark(POS.vitkZone.x, POS.vitkZone.y, 'vitk');
+    h += dhot('nb-pv-trap', 'gluteal', POS.pvGluteal.x, POS.pvGluteal.y, bubInner('🚫', '둔부 근주', '둔부(엉덩이) 근주 — 함정 −2 (좌골신경 손상 금기)'), 'nb-bub nb-bub-bad' + (p.trapGluteal ? ' bad' : ''), '둔부에 근주 — 함정');
+    h += dhot('nb-pv-trap', 'deltoid', POS.pvDeltoid.x, POS.pvDeltoid.y, bubInner('🚫', '삼각근 근주', '상완 삼각근 근주 — 함정 −2 (신생아 근육량 부족)'), 'nb-bub nb-bub-bad' + (p.trapDeltoid ? ' bad' : ''), '상완 삼각근에 근주 — 함정');
+    h += dhot('nb-pv-trap', 'abdomen', POS.pvAbdomen.x, POS.pvAbdomen.y, bubInner('🚫', '복부 피하', '복부 피하주사 — 함정 −2 (근주 부위·경로 오류)'), 'nb-bub nb-bub-bad' + (p.trapAbdomen ? ' bad' : ''), '복부에 피하주사 — 함정');
+    if (!p.band) h += dhot('nb-pv', 'band', POS.pvBand.x, POS.pvBand.y, bubInner('🏷', '식별 팔찌', '식별 팔찌 재확인 — 엄마↔아기 대조 일치'), 'nb-bub', '신생아 식별 팔찌를 어머니 팔찌·기록과 다시 대조');
+    else h += placedMark(POS.pvBand.x, POS.pvBand.y, 'band');
+    if (!p.tag) h += dhot('nb-pv', 'tag', POS.pvTag.x, POS.pvTag.y, bubInner('🔒', '보안 태그', '보안 태그·팔찌 고정 — 헐거움·조임 확인'), 'nb-bub', '팔찌·보안 태그가 단단히 고정되었는지 확인');
+    else h += placedMark(POS.pvTag.x, POS.pvTag.y, 'draftchk');
+    if (!p.foot) h += dhot('nb-pv', 'foot', POS.pvFoot.x, POS.pvFoot.y, bubInner('👣', '발도장', '발도장 채취·어머니 기록과 대조'), 'nb-bub', '발도장을 채취해 어머니 기록과 대조');
+    else h += placedMark(POS.pvFoot.x, POS.pvFoot.y, 'record');
+    return h;
+  }
+
+  /* ── 9/11 조기 수유·배설·황달·저혈당·발뒤꿈치 채혈 ── */
+  function overlayObserve() {
+    var o = S.observe, h = '';
+    var st = (o.feed ? '✓' : '○') + '수유 ' + (o.stool ? '✓' : '○') + '배설 ' + (o.jaundice ? '✓' : '○') + '황달 ' + (o.safety ? '✓' : '○') + '안전 ' + (o.heel ? '✓' : '○') + '채혈 ' + (o.gluOk ? '✓' : '○') + '혈당' + (observeEvType() ? ' ' + (o.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="nb-card nb-icard" id="nb-obcard"><div class="t">👶 조기 수유·배설·황달·저혈당·발뒤꿈치 채혈</div>' +
+      '<div class="nb-wdisp"><small>혈당</small><b id="nb-gluv">' + (o.gluOk ? o.gluVal + ' mg/dL' : '—') + '</b><span>' + (o.gluOk ? (o.gluVal < 40 ? '⚠ 40 미만 — 저혈당!' : '정상 40 이상') : '발뒤꿈치 가쪽 채혈 후 측정') + '</span></div>';
+    if (o.heel && !o.gluOk) h += sliderHTML('glu', GLU_MIN, GLU_MAX, o.gluVal, '혈당 슬라이더') +
+      '<div class="nb-vticks"><span>20</span><span>40</span><span>60</span><span>120mg/dL</span></div>' +
+      '<div class="nb-vitsub">슬라이더로 혈당계에 표시된 혈당을 맞추세요 — 현재 <b id="nb-glucur">' + o.gluVal + ' mg/dL</b>.</div>';
+    else h += '<div class="nb-vitsub">[조기 수유·피부 대 피부 접촉] · [첫 태변·첫 소변 확인] · [황달 범위 사정] · [감염 예방·팔찌/보안 태그] → [채혈침]→발뒤꿈치 가쪽(외측) → 혈당 슬라이더.</div>';
+    if (observeEvType() && observeEvRevealed()) {
+      h += '<div class="nb-vitsub nb-warnline"><b>⚠ ' + esc(observeEvTitle()) + '</b></div>';
+    }
+    h += '<div class="nb-brph' + (observeReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="nb-note">조기 수유(생후 30분~1시간 이내)·피부 대 피부 접촉(캥거루 케어) 권장 · 첫 태변 24~48시간·첫 소변 24시간 이내 · 황달 범위(머리→가슴→배→사지), 생후 24시간 이내 황달·진행·수유 저하 시 즉시 보고 · 발뒤꿈치 가쪽(외측) 채혈 — 엄지발가락 끝·발바닥 중앙·내측은 골막·신경 손상 위험으로 금지 · 혈당 &lt;40mg/dL는 저혈당으로 즉시 보고·수유·포도당 처방 준비.</div></div>';
+    if (!o.feed) h += dhot('nb-ob', 'feed', POS.obFeed.x, POS.obFeed.y, bubInner('🍼', '조기 수유', '조기 수유·피부 대 피부 접촉 — 수유·구토·흡인·트림 관찰'), 'nb-bub', '조기 수유와 피부 대 피부 접촉을 권장하고 수유·구토·흡인·트림 관찰');
+    else h += placedMark(POS.obFeed.x, POS.obFeed.y, 'draftchk');
+    if (!o.stool) h += dhot('nb-ob', 'stool', POS.obStool.x, POS.obStool.y, bubInner('🚼', '태변·소변', '첫 태변(24~48h)·첫 소변(24h 이내) 확인'), 'nb-bub', '첫 태변과 첫 소변의 양·색·횟수 확인');
+    else h += placedMark(POS.obStool.x, POS.obStool.y, 'draftchk');
+    if (!o.jaundice) h += dhot('nb-ob', 'jaundice', POS.obJaundice.x, POS.obJaundice.y, bubInner('🟡', '황달 범위', '황달 범위 사정 — 머리→가슴→배→사지'), 'nb-bub', '피부·공막의 황달 범위 사정');
+    else h += placedMark(POS.obJaundice.x, POS.obJaundice.y, 'draftchk');
+    if (!o.safety) h += dhot('nb-ob', 'safety', POS.obSafety.x, POS.obSafety.y, bubInner('🧼', '감염 예방', '손위생·기구 멸균·팔찌/보안 태그 고정 확인'), 'nb-bub', '손위생·장갑·기구 멸균 등 감염 예방 수칙과 팔찌·보안 태그 고정 확인');
+    else h += placedMark(POS.obSafety.x, POS.obSafety.y, 'draftchk');
+    h += dhot('nb-ob-trap', 'toe', POS.obToe.x, POS.obToe.y, bubInner('🚫', '엄지발가락·중앙', '엄지발가락 끝·발뒤꿈치 중앙 채혈 — 함정 −2 (골수염·신경 손상)'), 'nb-bub nb-bub-bad' + (o.trapToe ? ' bad' : ''), '엄지발가락 끝으로 채혈 — 함정');
+    h += dhot('nb-ob-trap', 'medial', POS.obMedial.x, POS.obMedial.y, bubInner('🚫', '발바닥 내측', '발바닥 안쪽(내측) 채혈 — 함정 −2 (내측 신경 위험)'), 'nb-bub nb-bub-bad' + (o.trapMedial ? ' bad' : ''), '발바닥 안쪽으로 채혈 — 함정');
+    if (!o.heel) {
+      h += dzone(POS.heelZone.x, POS.heelZone.y, POS.heelZone.rx, POS.heelZone.ry, '발뒤꿈치 가쪽', 'nb-zone-heel');
+      h += ditem('data-drag', 'lancet', POS.lancetItem.x, POS.lancetItem.y, ic('lancet'), '채혈침', 'nb-di-lancet');
+    } else h += placedMark(POS.heelZone.x, POS.heelZone.y, 'lancet');
+    if (observeEvType() && observeEvRevealed() && !o.evOk) {
+      h += evHotHTML('nb-ob-ev', observeEvOpts(), observeEvGood(), o.ev, o.evOk, evPos());
+    }
+    return h;
+  }
+
+  /* ── 10/11 포대기·앙와위 안정·보호자 교육·마무리 손위생 ── */
+  function overlayFinish() {
+    var f = S.finish, h = '';
+    var st = (f.swaddle ? '✓' : '○') + '포대기 ' + (f.supine ? '✓' : '○') + '앙와위 ' + (f.edu1 ? '✓' : '○') + '교육1 ' + (f.edu2 ? '✓' : '○') + '교육2 ' + (S.hygList.fin.count > 0 ? '✓' : '○') + '마무리 손위생' + (finishEvType() ? ' ' + (f.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="nb-card nb-icard" id="nb-fncard"><div class="t">🛏 포대기·앙와위 안정·보호자 교육·마무리 손위생</div>' +
+      '<div class="nb-vitsub">[포대기]→아기 구역 → [앙와위(똑바로 눕히기 — SIDS 예방)] → [보호자 교육 — 체온·수유·제대·배설] → [보호자 교육 — 위험 신호] → 마무리 손위생(6단계).</div>' +
+      '<button type="button" class="nb-cta nb-cardbtn' + (S.hygList.fin.count > 0 ? ' done' : '') + '" data-act="nb-hyg-fin" style="margin-top:4px;width:100%;justify-content:center;">' + (S.hygList.fin.count > 0 ? '마무리 손위생 완료 ✓' : '마무리 손위생 → (물과 비누 6단계)') + '</button>';
+    if (finishEvType() && finishEvRevealed()) {
+      h += '<div class="nb-vitsub nb-warnline"><b>⚠ ' + esc(finishEvTitle()) + '</b></div>';
+    }
+    h += '<div class="nb-brph' + (finishReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="nb-note">신생아는 포대기로 안전하게 감싸 <b>앙와위(똑바로 눕히기 — SIDS 예방)</b>로 눕힙니다(엎드려·옆으로 재우기 금지) · 보호자에게 체온 유지·수유(조기 수유·수유 후 트림)·배변/배뇨·제대 관리(청결·건조, 기저귀 제대 아래로)·위험 신호(체온 저하·호흡곤란·청색증·축 처짐·수유 거부·경련·제대 감염 징후) 시 즉시 보고를 교육합니다 · 마무리 손위생 6단계.</div></div>';
+    if (!f.swaddle) {
+      h += dzone(POS.swaddleZone.x, POS.swaddleZone.y, POS.swaddleZone.rx, POS.swaddleZone.ry, '포대기로 감싸기', 'nb-zone-swaddle');
+      h += ditem('data-drag', 'swaddle', POS.swaddleItem.x, POS.swaddleItem.y, ic('swaddle'), '포대기', 'nb-di-swaddle');
+    } else h += placedMark(POS.swaddleZone.x, POS.swaddleZone.y, 'swaddle');
+    if (!f.supine) h += dhot('nb-fin', 'supine', POS.fiSupine.x, POS.fiSupine.y, bubInner('🛏', '앙와위', '앙와위(똑바로 눕히기) — SIDS 예방'), 'nb-bub', '앙와위(똑바로 눕히기)로 눕히기');
+    else h += placedMark(POS.fiSupine.x, POS.fiSupine.y, 'leftlie');
+    if (!f.edu1) h += dhot('nb-fin', 'edu1', POS.fiEdu1.x, POS.fiEdu1.y, bubInner('📢', '돌봄 교육', '체온 유지·수유(트림)·제대 관리(청결·건조)·배변/배뇨'), 'nb-bub', '보호자에게 체온 유지·수유·배변/배뇨·제대 관리 교육');
+    else h += placedMark(POS.fiEdu1.x, POS.fiEdu1.y, 'draftchk');
+    if (!f.edu2) h += dhot('nb-fin', 'edu2', POS.fiEdu2.x, POS.fiEdu2.y, bubInner('⚠', '위험신호 교육', '황달·저체온·호흡곤란·청색증·축 처짐·수유 거부·경련·제대 감염 → 즉시 보고'), 'nb-bub', '황달·위험 신호 시 즉시 보고하도록 교육');
+    else h += placedMark(POS.fiEdu2.x, POS.fiEdu2.y, 'phone');
+    h += dhot('nb-fin-trap', 'prone', POS.fiProne.x, POS.fiProne.y, bubInner('🚫', '엎드려 재우기', '옆으로·엎드려 재우기 — 함정 −2 (SIDS 위험)'), 'nb-bub nb-bub-bad' + (f.trapProne ? ' bad' : ''), '옆으로·엎드려 재우기 — 함정');
+    h += dhot('nb-fin-trap', 'bundle', POS.fiBundle.x, POS.fiBundle.y, bubInner('🚫', '베개·과잉포대', '베개·두꺼운 담요·배 조이기 — 함정 −2 (질식·저체온 위험)'), 'nb-bub nb-bub-bad' + (f.trapBundle ? ' bad' : ''), '베개·두꺼운 담요로 덮거나 배를 조이기 — 함정');
+    if (finishEvType() && finishEvRevealed() && !f.evOk) {
+      h += evHotHTML('nb-fin-ev', finishEvOpts(), finishEvGood(), f.ev, f.evOk, evPos());
+    }
+    return h;
+  }
+
+  function recordStepCardHTML() {
+    return '<div class="nb-card nb-icard nb-recstep" id="nb-recstep">' +
+      '<div class="t">🗒 간호기록지 작성</div>' +
+      '<div class="nb-vitsub">출생 정보·APGAR 1/5분·활력징후·신체 계측·제대 상태·예방 처치·ID 대조·수유/배설/황달·이상 소견 보고 여부·보호자 반응을 기록하세요.</div>' +
+      '<button type="button" class="nb-cta nb-cardbtn" data-act="nb-open-record">간호기록지 작성 →</button></div>';
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     v2.48.0 — 슬라이더(APGAR·액와 체온·심박수·호흡수·체중/신장/두위/흉위·혈당) · 홀드(체온 유지·1분 심박 청진) · 루프
+     ═══════════════════════════════════════════════════════════════ */
+  function sliderFromClient(kind, cx) {
+    if (!S) return;
+    var tr = document.getElementById('nb-' + kind + 'track'); if (!tr) return;
+    var r = tr.getBoundingClientRect(); if (r.width < 10) return;
+    var f = clamp((cx - r.left) / r.width, 0, 1);
+    var kn = document.getElementById('nb-' + kind + 'knob'); if (kn) kn.style.left = (f * 100).toFixed(1) + '%';
+    var fl = document.getElementById('nb-' + kind + 'fill'); if (fl) fl.style.width = (f * 100).toFixed(1) + '%';
+    if (kind === 'apg1') {
+      var v1 = Math.round(APG_MIN + f * (APG_MAX - APG_MIN));
+      S.apgar.a1 = v1; S.apgar.a1Set = true;
+      var e1 = document.getElementById('nb-apg1cur'); if (e1) e1.textContent = v1 + '점';
+    } else if (kind === 'apg5') {
+      var v2 = Math.round(APG_MIN + f * (APG_MAX - APG_MIN));
+      S.apgar.a5 = v2; S.apgar.a5Set = true;
+      var e2 = document.getElementById('nb-apg5cur'); if (e2) e2.textContent = v2 + '점';
+    } else if (kind === 'temp') {
+      var v3 = Math.round(TEMP_MIN + f * (TEMP_MAX - TEMP_MIN));
+      S.vitals.tempVal = v3; S.vitals.tempSet = true;
+      var e3 = document.getElementById('nb-tempcur'); if (e3) e3.textContent = (v3 / 10).toFixed(1) + '℃';
+    } else if (kind === 'hr') {
+      var v4 = Math.round(HR_MIN + f * (HR_MAX - HR_MIN));
+      S.vitals.hrVal = v4; S.vitals.hrSet = true;
+      var e4 = document.getElementById('nb-hrcur'); if (e4) e4.textContent = v4 + '회/분';
+    } else if (kind === 'rr') {
+      var v5 = Math.round(RR_MIN + f * (RR_MAX - RR_MIN));
+      S.vitals.rrVal = v5; S.vitals.rrSet = true;
+      var e5 = document.getElementById('nb-rrcur'); if (e5) e5.textContent = v5 + '회/분';
+    } else if (kind === 'wt') {
+      var v6 = Math.round(WT_MIN + f * (WT_MAX - WT_MIN));
+      S.measure.wt = v6; S.measure.wtSet = true;
+      var e6 = document.getElementById('nb-wtcur'); if (e6) e6.textContent = (v6 / 100).toFixed(2) + 'kg';
+    } else if (kind === 'len') {
+      var v7 = Math.round(LEN_MIN + f * (LEN_MAX - LEN_MIN));
+      S.measure.len = v7; S.measure.lenSet = true;
+      var e7 = document.getElementById('nb-lencur'); if (e7) e7.textContent = v7 + 'cm';
+    } else if (kind === 'head') {
+      var v8 = Math.round(HEAD_MIN + f * (HEAD_MAX - HEAD_MIN));
+      S.measure.head = v8; S.measure.headSet = true;
+      var e8 = document.getElementById('nb-headcur'); if (e8) e8.textContent = v8 + 'cm';
+    } else if (kind === 'chest') {
+      var v9 = Math.round(CHEST_MIN + f * (CHEST_MAX - CHEST_MIN));
+      S.measure.chest = v9; S.measure.chestSet = true;
+      var e9 = document.getElementById('nb-chestcur'); if (e9) e9.textContent = v9 + 'cm';
+    } else if (kind === 'glu') {
+      var v10 = Math.round(GLU_MIN + f * (GLU_MAX - GLU_MIN));
+      S.observe.gluVal = v10; S.observe.gluSet = true;
+      var e10 = document.getElementById('nb-glucur'); if (e10) e10.textContent = v10 + ' mg/dL';
+    }
+  }
+  function sliderCheck(kind) {
+    if (!S) return;
+    if (kind === 'apg1') {
+      var a = S.apgar; if (!a.a1Set) return;
+      var ok1 = Number(a.a1) === Number(S.apgar1);
+      a.a1Ok = ok1;
+      if (ok1) { fx('tap'); toast('1분 APGAR ' + a.a1 + '점 ✓ — 이제 5분 APGAR를 사정하세요', 'ok'); a.sub = 'a5'; }
+      else { fx('warn'); toast('1분 APGAR 합계가 다릅니다 — 각 항목 점수를 다시 더해 보세요 (현재 ' + a.a1 + '점)', 'info'); }
+    } else if (kind === 'apg5') {
+      var a2 = S.apgar; if (!a2.a5Set) return;
+      var ok2 = Number(a2.a5) === Number(S.apgar5);
+      a2.a5Ok = ok2;
+      if (ok2) { fx('tap'); toast('5분 APGAR ' + a2.a5 + '점 ✓ — 정상/저APGAR를 판별하세요', 'ok'); a2.sub = 'cls'; }
+      else { fx('warn'); toast('5분 APGAR 합계가 다릅니다 — 다시 사정해 맞추세요 (현재 ' + a2.a5 + '점)', 'info'); }
+    } else if (kind === 'temp') {
+      var v = S.vitals; if (!v.tempSet) return;
+      var ok3 = Math.abs(Number(v.tempVal) - Number(S.temp) * 10) <= TEMP_TOL;
+      v.tempOk = ok3;
+      if (ok3) { fx('tap'); toast('액와 체온 ' + (v.tempVal / 10).toFixed(1) + '℃ ✓ — 이제 소아용 청진기로 심박수를 청진하세요', 'ok'); }
+      else { fx('warn'); toast('표시된 액와 체온과 다릅니다 — 슬라이더를 다시 맞추세요 (현재 ' + (v.tempVal / 10).toFixed(1) + '℃)', 'info'); }
+    } else if (kind === 'hr') {
+      var h = S.vitals; if (!h.hrSet) return;
+      var ok4 = Math.abs(Number(h.hrVal) - Number(S.hr)) <= HR_TOL;
+      h.hrOk = ok4;
+      if (ok4) { fx('tap'); toast('심박수 ' + h.hrVal + '회/분 ✓ — 이제 호흡수를 1분간 관찰하세요', 'ok'); }
+      else { fx('warn'); toast('청진한 심박수와 다릅니다 — 다시 세어 맞추세요 (현재 ' + h.hrVal + '회/분)', 'info'); }
+    } else if (kind === 'rr') {
+      var r2 = S.vitals; if (!r2.rrSet) return;
+      var ok5 = Math.abs(Number(r2.rrVal) - Number(S.rr)) <= RR_TOL;
+      r2.rrOk = ok5;
+      if (ok5) { fx('tap'); toast('호흡수 ' + r2.rrVal + '회/분 ✓ — 이제 SpO₂ 센서를 발에 대세요', 'ok'); }
+      else { fx('warn'); toast('관찰한 호흡수와 다릅니다 — 다시 세어 맞추세요 (현재 ' + r2.rrVal + '회/분)', 'info'); }
+    } else if (kind === 'wt') {
+      var m = S.measure; if (!m.wtSet) return;
+      var ok6 = Math.abs(Number(m.wt) - Number(S.bw) * 100) <= WT_TOL;
+      m.wtOk = ok6;
+      if (ok6) { fx('tap'); toast('체중 ' + (m.wt / 100).toFixed(1) + 'kg ✓ — 이제 무대에서 줄자로 신장·두위·흉위를 재세요', 'ok'); m.sub = 'scrub'; }
+      else { fx('warn'); toast('체중계 표시와 다릅니다 — 슬라이더를 다시 맞추세요 (현재 ' + (m.wt / 100).toFixed(2) + 'kg)', 'info'); }
+    } else if (kind === 'len') {
+      var m2 = S.measure; if (!m2.lenSet) return;
+      var ok7 = Number(m2.len) === Number(S.len);
+      m2.lenOk = ok7;
+      if (ok7) { fx('tap'); toast('신장 ' + m2.len + 'cm ✓ — 이제 두위를 측정하세요', 'ok'); m2.sub = 'head'; }
+      else { fx('warn'); toast('신장이 다릅니다 — 다시 측정해 맞추세요 (현재 ' + m2.len + 'cm)', 'info'); }
+    } else if (kind === 'head') {
+      var m3 = S.measure; if (!m3.headSet) return;
+      var ok8 = Number(m3.head) === Number(S.head);
+      m3.headOk = ok8;
+      if (ok8) { fx('tap'); toast('두위 ' + m3.head + 'cm ✓ — 이제 흉위를 측정하세요', 'ok'); m3.sub = 'chest'; }
+      else { fx('warn'); toast('두위가 다릅니다 — 다시 측정해 맞추세요 (현재 ' + m3.head + 'cm)', 'info'); }
+    } else if (kind === 'chest') {
+      var m4 = S.measure; if (!m4.chestSet) return;
+      var ok9 = Number(m4.chest) === Number(S.chest);
+      m4.chestOk = ok9;
+      if (ok9) { fx('tap'); toast('흉위 ' + m4.chest + 'cm ✓ — 이제 계측 소견을 감별하세요', 'ok'); m4.sub = 'cls'; }
+      else { fx('warn'); toast('흉위가 다릅니다 — 다시 측정해 맞추세요 (현재 ' + m4.chest + 'cm)', 'info'); }
+    } else if (kind === 'glu') {
+      var o = S.observe; if (!o.gluSet) return;
+      var ok10 = Math.abs(Number(o.gluVal) - Number(S.glucose)) <= GLU_TOL;
+      o.gluOk = ok10;
+      if (ok10) { fx('tap'); toast('혈당 ' + o.gluVal + 'mg/dL ✓' + (o.gluVal < 40 ? ' — ⚠ 40 미만 저혈당!' : ' — 정상 범위(40 이상)'), o.gluVal < 40 ? 'warn' : 'ok'); }
+      else { fx('warn'); toast('혈당계 표시와 다릅니다 — 슬라이더를 다시 맞추세요 (현재 ' + o.gluVal + 'mg/dL)', 'info'); }
+    }
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function holdRelease(silent) {
+    if (!S || !S.hold) return;
+    var hk = S.hold.k; S.hold = null;
+    var reset = false;
+    if (hk === 'temp' && S.vitals && !S.vitals.tempDone) { S.vitals.tempHold = 0; reset = true; if (!silent) toast('꾹 누르고 있어야 액와 체온이 측정돼요 — 1초 이상 유지', 'info'); }
+    if (hk === 'hr' && S.vitals && !S.vitals.hrDone) { S.vitals.hrHold = 0; reset = true; if (!silent) toast('꾹 누르고 있어야 1분간 심박 청진이 진행돼요 — 1초 이상 유지', 'info'); }
+    var hb = document.querySelector('.nb-holdbtn.holding'); if (hb) hb.classList.remove('holding');
+    if (reset) { paintOverlay(); instRefresh(); }
+  }
+  function updateLive(dt) {
+    if (!S || !M) return;
+    dt = dt || 0;
+    if (!S.hold) return;
+    var hk = S.hold.k, sid = STEPS[curStepIdx()].id;
+    if (hk === 'temp') {
+      if (sid !== 'vitals' || S.vitals.tempDone) { S.hold = null; return; }
+      S.vitals.tempHold = Math.min(HOLD_DUR, (S.vitals.tempHold || 0) + dt);
+      var b1 = document.getElementById('nb-hold-temp-bar'); if (b1) b1.style.width = Math.round(S.vitals.tempHold / HOLD_DUR * 100) + '%';
+      if (S.vitals.tempHold >= HOLD_DUR) {
+        S.hold = null; S.vitals.tempDone = true; fx('tap');
+        toast('액와 체온 측정 완료 ✓ — 슬라이더로 표시된 체온을 맞추세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    } else if (hk === 'hr') {
+      if (sid !== 'vitals' || S.vitals.hrDone) { S.hold = null; return; }
+      S.vitals.hrHold = Math.min(HOLD_DUR, (S.vitals.hrHold || 0) + dt);
+      var b2 = document.getElementById('nb-hold-hr-bar'); if (b2) b2.style.width = Math.round(S.vitals.hrHold / HOLD_DUR * 100) + '%';
+      if (S.vitals.hrHold >= HOLD_DUR) {
+        S.hold = null; S.vitals.hrDone = true; fx('tap');
+        toast('1분간 심박 청진 완료 ✓ — 청진한 심박수를 슬라이더로 맞추세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    }
+  }
   function loop(ts) {
     if (!M || M.dead) return;
     var dt = Math.min(0.08, Math.max(0, (ts - M.last) / 1000)); M.last = ts;
@@ -1289,9 +1720,10 @@
       var c = S.complete; c.t -= dt;
       if (c.t <= 0) finishCountdown(); else updateCountdownUI();
     }
-    updateLive();
+    updateLive(dt);
     M.raf = requestAnimationFrame(loop);
   }
+
   /* ═══════════════════════════════════════════════════════════════
      모달: 손위생 · EMR · 간호기록지 · 성적표 · 나가기 확인
      ═══════════════════════════════════════════════════════════════ */
@@ -1302,8 +1734,8 @@
   }
   function openHyg(key, method) {
     if (!S || !S.hygList[key]) return;
-    S._hygKey = key; S._hygMethod = method || 'gel';
-    var hy = S.hygList[key]; hy.open = true; hy.phase = 'idle'; hy.method = method || 'gel'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = [];
+    S._hygKey = key; S._hygMethod = method || 'soap';
+    var hy = S.hygList[key]; hy.open = true; hy.phase = 'idle'; hy.method = method || 'soap'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = [];
     if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals();
   }
   function closeHyg() {
@@ -1391,7 +1823,7 @@
     var h = '<div class="nb-cover" id="nb-hyg-cover"><div class="nb-hygcard">' +
       '<div class="nb-hyg-hd"><b>🧼 손위생</b><span class="stp">' + (hy.phase === 'idle' ? methodName : (hy.step + 1) + ' / 6 · ' + cur.n) + '</span><button type="button" class="x" data-act="nb-hyg-close" aria-label="닫기">×</button></div>' +
       '<div class="nb-hyg-body">' +
-        '<div class="nb-hyg-frame" id="nb-hyg-frame" data-method="' + esc(hy.method || 'gel') + '">' +
+        '<div class="nb-hyg-frame" id="nb-hyg-frame" data-method="' + esc(hy.method || 'soap') + '">' +
           '<svg class="nb-hyg-svg" viewBox="0 0 990 605" aria-hidden="true">' + handsHygSVG() + '</svg>' +
           '<img class="nb-hyg-img" id="nb-hyg-img" src="assets/iv/hyg_scene.webp" alt="손위생 일러스트" draggable="false">' +
           (cur ? '<div class="nb-hyg-ring" id="nb-hyg-ring" style="left:' + (cur.cx * 100) + '%;top:' + (cur.cy * 100) + '%;width:30%;height:48%;"><span>' + esc(cur.n) + ' · ' + esc(cur.s) + '</span></div>' : '') +
@@ -1601,9 +2033,12 @@
     }
   }
 
+  /* ═══════════════════════════════════════════════════════════════
+     단계 전환 · 완료 · 결과
+     ═══════════════════════════════════════════════════════════════ */
   function enterStep(i) {
     i = clamp(Number(i) || 0, 0, 10);
-    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null;
+    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.hold = null; S.emrOpen = false; S.complete = null;
     var id = STEPS[i].id;
     if (id === 'check') S.check = newCheck();
     if (id === 'warm') S.warm = newWarm();
@@ -1625,7 +2060,7 @@
     var i = curStepIdx();
     if (i === 4 && !S.times.measured) S.times.measured = hhmmNow();
     if (msg) toast(msg + ' ✓', 'ok');
-    S.drag = null; S.armed = null;
+    S.drag = null; S.armed = null; S.hold = null;
     if (i >= 10) { return; }
     S.complete = { t: COUNTDOWN_DUR, dur: COUNTDOWN_DUR, next: i + 1, msg: msg || (STEPS[i].tag + ' 완료') };
     paintInst(); paintCta(); paintOverlay();
@@ -1653,33 +2088,17 @@
     };
     paintCta(); syncModals();
   }
-  function finishAborted() {
-    if (!S || S.done) return;
-    if (S.aborted !== 'air') return;
-    fx('fanfare');
-    S.record.open = false; S.emrOpen = false; S._hygKey = null;
-    var elapsed = Math.max(1, Math.floor((Date.now() - S.startAt) / 1000));
-    var pass = S.score >= 80;
-    var saved = null;
-    try { if (M.bridge && M.bridge.finishPractice) saved = M.bridge.finishPractice(28, { pct: S.score, pass: pass, elapsed: elapsed }); } catch (e) {}
-    S.done = true; S.phase = 'done'; S._guardArmed = false; if (M) M.guardArmed = false;
-    S.result = {
-      pct: S.score, pass: pass, elapsed: elapsed, deductions: S.deductions.slice(), aborted: S.aborted,
-      steps: S.stepLog.map(function (x, k) { return { no: k + 1, tag: stepTag(k), ok: x.ok, pts: x.pts }; }),
-      best: saved && saved.best != null ? saved.best : S.score
-    };
-    paintCta(); syncModals();
-  }
   function retry() {
     var boot = M.bridge.boot(28, true);
     S = buildState(boot, M.bridge); S._once = {};
     window.__NBSIM_SESSION = { key: (window.__NBSIM_SESSION && window.__NBSIM_SESSION.key) || '28nb|practice', S: S };
     try { M.refs.toasts.innerHTML = ''; } catch (eT) {}
     ghostHide();
-    S.emrOpen = false; S._hygKey = null; S.drag = null; S.armed = null;
+    S.emrOpen = false; S._hygKey = null; S.drag = null; S.hold = null; S.armed = null;
     M.guardArmed = true; S._guardArmed = true; pushHistoryGuard();
     paintAll();
   }
+
   /* ═══════════════════════════════════════════════════════════════
      이벤트 · 인터랙션
      ═══════════════════════════════════════════════════════════════ */
@@ -1763,16 +2182,121 @@
     }
     if (t.closest && t.closest('#nb-fx')) return;
     if (S.complete && t.closest && t.closest('#nb-frame')) return;
+    if (S.done) return;
     if (t.closest && t.closest('.nb-tray-item')) return;
+    var i = curStepIdx(), id = STEPS[i].id;
+    /* ── 무대 드래그 아이템 ── */
+    var di = t.closest && t.closest('.nb-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      if (dk) { S.drag = { mode: 'ditem', k: dk, x0: e.clientX, y0: e.clientY, moved: false, icon: dragIcon(dk) }; try { e.preventDefault(); } catch (erJ) {} return; }
+    }
+    /* ── 문지름 구역 (보온·계측·제대) ── */
+    var scz = t.closest && t.closest('.nb-scrubzone');
+    if (scz) {
+      var sk = scz.getAttribute('data-scrub');
+      var okScrub = (sk === 'warm' && S.warm.warmer && !S.warm.towel) || (sk === 'meas' && S.measure.sub === 'scrub') || (sk === 'cord' && S.cord.sign && !S.cord.cleaned);
+      if (okScrub) {
+        var uvS0 = uvFromClient(e.clientX, e.clientY);
+        S.drag = { mode: 'scrub', kind: sk, lu: uvS0 ? uvS0.u : null, lv: uvS0 ? uvS0.v : null };
+        try { e.preventDefault(); } catch (erS) {}
+      }
+      return;
+    }
+    /* ── 홀드 버튼 (액와 체온 유지 · 1분간 심박 청진) ── */
+    var hb = t.closest && t.closest('.nb-holdbtn, .nb-dhot[data-hold]');
+    if (hb) {
+      if (S.complete) return;
+      S.hold = { k: hb.getAttribute('data-hold'), id: e.pointerId == null ? 1 : e.pointerId };
+      hb.classList.add('holding');
+      try { e.preventDefault(); } catch (erH) {}
+      return;
+    }
+    /* ── 슬라이더 (APGAR · 체온 · 심박수 · 호흡수 · 계측 · 혈당) ── */
+    var slEl = t.closest && t.closest('.nb-vknob, .nb-vtrack');
+    if (slEl) {
+      var m0 = /^nb-([a-z0-9]+)track$/.exec(slEl.id || '');
+      var kind = slEl.getAttribute('data-sl') || (m0 ? m0[1] : '');
+      var allow = false;
+      if (kind === 'apg1') allow = id === 'apgar' && S.apgar.sub === 'a1' && !S.apgar.a1Ok;
+      else if (kind === 'apg5') allow = id === 'apgar' && S.apgar.sub === 'a5' && !S.apgar.a5Ok;
+      else if (kind === 'temp') allow = id === 'vitals' && S.vitals.tempDone && !S.vitals.tempOk;
+      else if (kind === 'hr') allow = id === 'vitals' && S.vitals.hrDone && !S.vitals.hrOk;
+      else if (kind === 'rr') allow = id === 'vitals' && S.vitals.rrObs && !S.vitals.rrOk;
+      else if (kind === 'wt') allow = id === 'measure' && S.measure.weigh && S.measure.sub === 'wt' && !S.measure.wtOk;
+      else if (kind === 'len') allow = id === 'measure' && S.measure.sub === 'len' && !S.measure.lenOk;
+      else if (kind === 'head') allow = id === 'measure' && S.measure.sub === 'head' && !S.measure.headOk;
+      else if (kind === 'chest') allow = id === 'measure' && S.measure.sub === 'chest' && !S.measure.chestOk;
+      else if (kind === 'glu') allow = id === 'observe' && S.observe.heel && !S.observe.gluOk;
+      if (allow) {
+        S.drag = { mode: 'sl', kind: kind };
+        sliderFromClient(kind, e.clientX);
+        try { e.preventDefault(); } catch (erN) {}
+      }
+      return;
+    }
+    /* ── 일반 탭 [data-act] ── */
     if (t.closest && t.closest('[data-act]')) {
       var tapEl = t.closest('[data-act]');
       if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
       return;
     }
   }
+  function scrubMove(uv) {
+    var d = S && S.drag; if (!d || d.kind == null) return;
+    var kind = d.kind, need = 0.25, cur = 0, z = null;
+    if (kind === 'warm') { if (S.warm.towel) return; z = POS.bodyZone; cur = S.warm.scrub || 0; }
+    else if (kind === 'meas') { if (S.measure.sub !== 'scrub') return; z = POS.measZone; cur = S.measure.scrub || 0; }
+    else if (kind === 'cord') { if (S.cord.cleaned) return; z = POS.cordZone; cur = S.cord.clean || 0; }
+    if (!z) return;
+    if (!inZone(uv.u, uv.v, z)) { d.lu = null; return; }
+    if (d.lu == null) { d.lu = uv.u; d.lv = uv.v; return; }
+    var dist = Math.hypot(uv.u - d.lu, uv.v - d.lv);
+    d.lu = uv.u; d.lv = uv.v;
+    if (dist < 0.002) return;
+    cur = Math.min(need, cur + dist);
+    var pc = Math.round(clamp(cur / need, 0, 1) * 100);
+    var bar = document.getElementById('nb-rubspan-' + kind);
+    if (kind === 'warm') {
+      S.warm.scrub = cur;
+      if (bar) bar.textContent = '마른 따뜻한 수건으로 양수·분비물 닦기 ' + pc + '%';
+      if (cur >= need - 1e-6) {
+        S.warm.towel = true; S.warm.scrub = 0; fx('hyg_scrub');
+        toast('양수·분비물 닦기 ✓ — 젖은 수건은 즉시 마른 따뜻한 수건으로 교체하세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    } else if (kind === 'meas') {
+      S.measure.scrub = cur;
+      if (bar) bar.textContent = '줄자로 신장·두위·흉위 측정 — 구역 안 문지르기 ' + pc + '%';
+      if (cur >= need - 1e-6) {
+        S.measure.scrub = 0; S.measure.rubKey = false; S.measure.sub = 'len'; fx('hyg_scrub');
+        toast('줄자로 신장·두위·흉위 측정 준비 ✓ — 슬라이더로 신장을 맞추세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    } else if (kind === 'cord') {
+      S.cord.clean = cur;
+      if (bar) bar.textContent = '멸균 소독솜·생리식염수로 제대 주변 청결 — 문지르기 ' + pc + '%';
+      if (cur >= need - 1e-6) {
+        S.cord.cleaned = true; S.cord.clean = 0; fx('hyg_scrub');
+        toast('제대 주변 청결 ✓ — 이제 기저귀를 제대 아래로 접어 통풍을 유지하세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    }
+  }
   function onPointerMoveWin(e) {
     if (!M || !S) return;
     if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
+    if (S.drag && S.drag.mode === 'sl') { sliderFromClient(S.drag.kind, e.clientX); return; }
+    if (S.drag && S.drag.mode === 'scrub') {
+      var uvS = uvFromClient(e.clientX, e.clientY); if (!uvS) return;
+      scrubMove(uvS);
+      return;
+    }
+    if (!S.drag || S.drag.mode !== 'ditem') return;
+    var d = S.drag;
+    if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+    if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
   }
   function onPointerUpWin(e) {
     if (!M || !S) return;
@@ -1789,7 +2313,19 @@
         S._tapAct = null;
       }
     }
-    if (S.drag) S.drag = null;
+    if (S.hold) {
+      if (e.type === 'pointercancel' || S.hold.id == null || e.pointerId === S.hold.id) holdRelease(false);
+    }
+    var d = S.drag; if (!d) return;
+    if (d.mode === 'sl') { S.drag = null; sliderCheck(d.kind); return; }
+    if (d.mode === 'scrub') { S.drag = null; return; }
+    if (d.mode === 'ditem') {
+      var uv = uvFromClient(e.clientX, e.clientY);
+      S.drag = null; ghostHide();
+      M._supUntil = performance.now() + 240;
+      if (d.moved && uv) dropDitem(uv, d.k);
+      return;
+    }
   }
   function onInputRoot(e) {
     var t = e.target; if (!t) return;
@@ -1833,32 +2369,16 @@
           paintTray(); paintOverlay(); paintCta(); return;
         }
         if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); fx('tap'); }
-        else { if (S.prep.sel.length >= S.items.filter(function (it) { return it.ok; }).length) { toast('카트 선반이 가득 찼어요', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
+        else {
+          var okN0 = S.items.filter(function (x) { return x.ok; }).length;
+          if (S.prep.sel.length >= okN0) { toast('카트 선반이 가득 찼어요', 'info'); return; }
+          S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick');
+        }
         paintTray(); paintOverlay(); paintCta(); return;
       }
     }
   }
 
-  function measureWrongMsg(mk) {
-    var c = measureCorrect();
-    if (c === 'lowbw') {
-      if (mk === 'normal') return '출생체중 2.5kg 미만(저출생체중아)인데 정상으로 판정함 — 보온·수유 강화·혈당 관찰·보고가 필요합니다 (−2)';
-      if (mk === 'bigbaby') return '저출생체중아(2.5kg 미만)를 거대아로 판정함 — 저출생체중아로 보고·보온·수유·혈당 관찰 (−2)';
-      return '저출생체중아(2.5kg 미만)를 두위/흉위 비율 이상으로 판정함 — 출생체중 기준으로 감별합니다 (−2)';
-    }
-    if (c === 'bigbaby') {
-      if (mk === 'normal') return '출생체중 4.0kg 초과(거대아)인데 정상으로 판정함 — 저혈당·분만손상 관찰 강화·보고가 필요합니다 (−2)';
-      if (mk === 'lowbw') return '거대아(4.0kg 초과)를 저출생체중아로 판정함 — 거대아로 보고·저혈당 관찰 (−2)';
-      return '거대아(4.0kg 초과)를 두위/흉위 비율 이상으로 판정함 — 출생체중 기준으로 감별합니다 (−2)';
-    }
-    if (c === 'ratio') {
-      if (mk === 'normal') return '두위/흉위 비율 이상인데 정상으로 판정함 — 수두증·소두증을 의심해 담당에게 보고합니다 (−2)';
-      return '두위/흉위 비율 이상을 출생체중 기준으로 판정함 — 두위가 흉위보다 3cm 이상 크거나 작으면 수두증·소두증을 의심해 보고합니다 (−2)';
-    }
-    if (mk === 'lowbw') return '정상 범위인데 저출생체중아로 판정함 — 출생체중 2.5kg 이상으로 정상 범위입니다 (−2)';
-    if (mk === 'bigbaby') return '정상 범위인데 거대아로 판정함 — 출생체중 4.0kg 이하로 정상 범위입니다 (−2)';
-    return '정상 범위인데 두위/흉위 비율 이상으로 판정함 — 두위가 흉위보다 1~2cm 큰 정상 비율입니다 (−2)';
-  }
   function handleAct(act, el) {
     var i = curStepIdx(), id = curStep().id;
     if (!act) return;
@@ -1868,13 +2388,14 @@
     if (act === 'nb-count-skip') { skipCountdown(); return; }
     if (act === 'nb-retry') { retry(); return; }
     if (act === 'nb-exit') { exitToHome(); return; }
-    if (act === 'nb-abort-done') { finishAborted(); return; }
     if (act === 'nb-hyg') {
       var mth = el ? el.getAttribute('data-m') : 'soap';
-      if (id === 'finish') openHyg('fin', mth);
-      else openHyg('main', mth);
+      if (id === 'check') openHyg('main', mth);
+      else if (id === 'finish') openHyg('fin', mth);
+      else toast('이 단계에서는 상단 손위생 버튼이 필요하지 않아요', 'info');
       return;
     }
+    if (act === 'nb-hyg-fin') { if (id !== 'finish') return; openHyg('fin', 'soap'); return; }
     if (act === 'nb-emr') { S.emrOpen = !S.emrOpen; syncModals(); return; }
     if (act === 'nb-emr-close') { S.emrOpen = false; syncModals(); return; }
     if (act === 'nb-hyg-close') { closeHyg(); return; }
@@ -1889,395 +2410,422 @@
       if (S.prep.sel.length < okN) { addErr('prep-miss', '물품 준비 누락 — ' + (missP[0] ? missP[0].name : '필수 물품') + ' 등 ' + missP.length + '개가 빠졌어요 (−2)', 'prep-miss', 2); return; }
       completeStep('물품 준비 완료'); return;
     }
-    /* ── 2/11 손위생·산모 확인·신원 대조·출생 정보 사정 ── */
-    if (act === 'nb-ask-opt') {
+    /* ── 2/11 손위생·신원 대조·출생 정보·위험 요인 ── */
+    if (act === 'nb-ask') {
       if (id !== 'check') return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
       var ak = el.getAttribute('data-k'); S.check.ask = ak;
-      if (ak === 'open') { S.check.askOk = true; fx('tap'); toast('개방형 질문 ✓ — “성함이 어떻게 되세요?” 엄마↔아기 팔찌 대조', 'ok'); }
-      else { S.check.askOk = false; addErr('ask-closed', '폐쇄형 질문 — “OOO 님이세요?”라고 물으면 동명이인·산모 오인을 막을 수 없습니다. 개방형 질문으로 성함을 확인하고 신생아 팔찌를 어머니와 대조합니다 (−2)', 'ask-closed', 2); }
+      if (ak === 'open') { S.check.askOk = true; fx('tap'); toast('개방형 질문 ✓ — “성함이 어떻게 되세요?”', 'ok'); }
+      else { S.check.askOk = false; addErr('ask-closed', '폐쇄형 질문 — “OOO 님이세요?”라고 물으면 동명이인·산모 오인을 막을 수 없습니다. 개방형 질문으로 성함을 확인합니다 (−2)', 'ask-closed', 2); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'nb-check-row') {
+    if (act === 'nb-ck') {
       if (id !== 'check') return;
-      var ck0 = el.getAttribute('data-k'); S.check.rows[ck0] = !S.check.rows[ck0]; fx('tap');
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
+      var ck = el.getAttribute('data-k');
+      if (S.check[ck]) return;
+      S.check[ck] = true; fx('tap');
+      if (ck === 'explain') toast('목적·절차·손 들기 수신호 약속 ✓ — 불편하면 손을 들도록 안내', 'ok');
+      else if (ck === 'history') toast('출생 정보 ✓ — 재태 ' + S.gest + '주 · ' + Number(S.bw).toFixed(1) + 'kg · ' + S.birthType + ' · ' + S.ageTxt, 'ok');
+      else if (ck === 'risk') { if (S.risk && S.risk !== '없음') toast('⚠ 모체 위험 요인: ' + S.risk + ' — 관찰 강화·보고 기준 확인', 'warn'); else toast('모체 위험 요인·알레르기 없음 ✓', 'ok'); }
+      else if (ck === 'rx') toast('처방 확인 ✓ — 신생아 기본 간호 · 예방 처치(안연고·비타민 K)', 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'nb-ck-ev') {
+      if (id !== 'check' || !checkEvType()) return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
+      if (!checkEvRevealed()) return;
+      var ek = el.getAttribute('data-k'); S.check.ev = ek;
+      if (ek === checkEvGood()) { S.check.evOk = true; fx('ok'); toast('손위생 필요성 설명 · 시범 · 함께 손 씻기 ✓', 'ok'); }
+      else {
+        S.check.evOk = false;
+        var emsg;
+        if (ek === 'skip') emsg = '손을 씻지 않고 만지게 함 — 신생아는 면역이 약해 감염 위험이 큽니다. 손위생 필요성을 설명하고 시범 보여 함께 손을 씻습니다 (−2)';
+        else if (ek === 'block') emsg = '아기를 만지지 못하게 함 — 보호자 협조를 막습니다. 필요성을 설명하고 시범·재시범으로 함께 합니다 (−2)';
+        else emsg = '“알아서 하세요”라고 말하고 지나감 — 초산모 불안을 키웁니다. 필요성 설명·시범·지지가 필요합니다 (−2)';
+        addErr('check-ev-wrong', emsg, 'check-ev-wrong', 2);
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'nb-check-done') {
       if (id !== 'check') return;
-      if (S.hygList.main.count < 1) { addErr('check-hyg', '손위생 누락 — 산모 확인 전 물과 비누로 손위생(6단계)을 시행해야 합니다 (−2)', 'check-hyg', 2); return; }
-      if (!S.check.askOk) { addErr('check-ask', '산모 확인(개방형 질문) 누락 — “성함이 어떻게 되세요?”라고 개방형으로 물어 신생아 팔찌를 어머니 팔찌·기록과 대조해야 합니다 (−2)', 'check-ask', 2); return; }
-      var missC = CHECK_ROWS.filter(function (r) { return !S.check.rows[r[0]]; });
-      if (missC.length) { addErr('check-rows', '산모 확인·설명·출생 정보·위험 요인·처방 사정 누락 — ' + missC[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'check-rows-' + missC[0][0], 2); return; }
-      completeStep('손위생·신원 대조·출생 정보 사정 완료'); return;
+      if (S.hygList.main.count < 1) { addErr('check-hyg', '손위생 누락 — 신원 확인 전 물과 비누로 손위생(6단계)을 시행해야 합니다 (−2)', 'check-hyg', 2); return; }
+      if (!S.check.askOk) { addErr('check-ask', '어머니 확인(개방형 질문) 누락 — “성함이 어떻게 되세요?”라고 개방형으로 물어 신생아 팔찌를 대조해야 합니다 (−2)', 'check-ask', 2); return; }
+      if (!S.check.wri) { addErr('check-band', '신생아 팔찌↔어머니 팔찌·기록 대조 누락 — 신생아 팔찌를 대조 구역으로 끌어다 확인해야 합니다 (−2)', 'check-band', 2); return; }
+      var cmiss = [];
+      if (!S.check.explain) cmiss.push('목적·절차 설명'); if (!S.check.history) cmiss.push('출생 정보 확인');
+      if (!S.check.risk) cmiss.push('모체 위험 요인·알레르기'); if (!S.check.rx) cmiss.push('처방·이전 관찰 확인');
+      if (cmiss.length) { addErr('check-miss', '설명·사정 누락 — ' + cmiss.join(' · ') + ' (−2)', 'check-miss', 2); return; }
+      if (checkEvType() && !S.check.evOk) { addErr('check-ev', '보호자 불안 대응 누락 — 손위생 필요성을 설명하고 시범 보여 함께 하도록 해야 합니다 (−2)', 'check-ev', 2); return; }
+      completeStep('손위생·신원 대조·출생 정보·위험 요인 사정 완료'); return;
     }
-    /* ── 3/11 복사 온열기·마른 수건·모자로 보온 ── */
-    if (act === 'nb-warm-row') {
+    /* ── 3/11 보온 ── */
+    if (act === 'nb-warm') {
       if (id !== 'warm') return;
-      var wk = el.getAttribute('data-k'); S.warm.rows[wk] = !S.warm.rows[wk]; fx('tap');
+      if (el.getAttribute('data-k') !== 'draft' || S.warm.draft) return;
+      S.warm.draft = true; fx('tap'); toast('드래프트 차단 ✓ — 문·창문을 닫아 대류 열 손실을 막음', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'nb-warm-trap1') {
+    if (act === 'nb-warm-trap') {
       if (id !== 'warm') return;
-      S.warm.trap1 = true;
-      addErr('warm-trap1', '젖은 수건·차가운 금속 방치 — 젖은 수건·차가운 금속 기구는 증발·전도 열 손실을 일으킵니다. 마른 따뜻한 수건으로 즉시 교체하고 기구는 예열합니다 (−2)', 'warm-trap1', 2);
+      S.warm.trap = true;
+      addErr('warm-trap', '차가운 금속 기구·젖은 수건 방치 — 전도·증발 열 손실로 저체온이 악화됩니다. 예열한 따뜻한 기구와 마른 따뜻한 수건을 사용합니다 (−2)', 'warm-trap', 2);
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'nb-warm-trap2') {
-      if (id !== 'warm') return;
-      S.warm.trap2 = true;
-      addErr('warm-trap2', '복사 온열기 밖 노출 — 알몸으로 오래 노출하면 저체온·저혈당 위험이 커집니다. 복사 온열기 아래에서 피부 노출을 최소화합니다 (−2)', 'warm-trap2', 2);
+    if (act === 'nb-warm-ev') {
+      if (id !== 'warm' || !warmEvType() || !warmEvRevealed()) return;
+      var wek = el.getAttribute('data-k'); S.warm.ev = wek;
+      if (wek === warmEvGood()) { S.warm.evOk = true; S.times.reported = hhmmNow(); fx('ok'); toast('저체온 — 방사 보온대·모자·담요·피부 접촉 보온·체온/혈당/호흡 확인·담당 보고 ✓', 'ok'); }
+      else {
+        S.warm.evOk = false;
+        var wmsg;
+        if (wek === 'naked') wmsg = '알몸으로 두고 관찰 — 저체온이 악화됩니다. 방사 보온대·모자·담요·피부 접촉으로 보온합니다 (−2)';
+        else if (wek === 'coldwater') wmsg = '찬 물로 씻김 — 체온이 더 떨어집니다. 보온·체온/혈당/호흡 확인·보고 (−2)';
+        else wmsg = '수유를 중단하고 다음 라운드까지 둠 — 보온·혈당 확인이 우선입니다. 조기 수유를 권장합니다 (−2)';
+        addErr('warm-ev-wrong', wmsg, 'warm-ev-wrong', 2);
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'nb-warm-done') {
       if (id !== 'warm') return;
-      var missW = WARM_ROWS.filter(function (r) { return !S.warm.rows[r[0]]; });
-      if (missW.length) { addErr('warm-rows', '복사 온열기·마른 수건·모자로 보온 누락 — ' + missW[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'warm-rows-' + missW[0][0], 2); return; }
-      completeStep('복사 온열기·마른 수건·모자로 보온 완료'); return;
+      var wm = [];
+      if (!S.warm.warmer) wm.push('복사 온열기'); if (!S.warm.draft) wm.push('드래프트 차단'); if (!S.warm.towel) wm.push('마른 수건으로 양수 닦기');
+      if (!S.warm.replace) wm.push('젖은 수건 교체'); if (!S.warm.hat) wm.push('모자');
+      if (wm.length) { addErr('warm-miss', '보온 누락 — ' + wm.join(' · ') + ' (−2)', 'warm-miss', 2); return; }
+      if (warmEvType() && !S.warm.evOk) { addErr('warm-ev-miss', '저체온 대응 누락 — 방사 보온대·모자·담요·피부 접촉 보온·체온/혈당/호흡 확인·담당 보고가 필요합니다 (−2)', 'warm-ev-miss', 2); return; }
+      completeStep('보온(복사 온열기·드래프트 차단·마른 수건·교체·모자) 완료'); return;
     }
-    /* ── 4/11 APGAR 사정(1분·5분)·저APGAR 대응 ── */
-    if (act === 'nb-apgar-ev-opt') {
-      if (id !== 'apgar') return;
-      var apek = el.getAttribute('data-k'); S.apgar.ev = apek;
-      if (apek === apgarEvGood()) { S.apgar.evOk = true; S.times.reported = hhmmNow(); fx('ok'); toast('저APGAR(<7점) — 즉시 보고·응급 소생 준비(기도 확보·양압환기·산소·흉부압박·보온) ✓', 'ok'); }
+    /* ── 4/11 APGAR ── */
+    if (act === 'nb-apg') {
+      if (id !== 'apgar' || S.apgar.sub !== 'comp') return;
+      var akp = el.getAttribute('data-k');
+      if (S.apgar.comps[akp]) return;
+      S.apgar.comps[akp] = true; fx('tap');
+      var cnm = ''; APGAR_COMPS.forEach(function (o) { if (o[0] === akp) cnm = o[1]; });
+      toast(cnm + ' 사정 ✓', 'ok');
+      if (compsLeft().length === 0) { S.apgar.sub = 'a1'; toast('5항목 사정 완료 ✓ — 슬라이더로 1분 APGAR 합계를 맞추세요', 'ok'); }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'nb-apg-cls') {
+      if (id !== 'apgar' || S.apgar.sub !== 'cls') return;
+      var ack = el.getAttribute('data-k'); S.apgar.cls = ack;
+      if (ack === apgarCorrectCls()) {
+        S.apgar.clsOk = true; S.apgar.sub = 'done'; fx('tap');
+        toast('APGAR 판별 ✓ — ' + (ack === 'normal' ? '7점 이상 정상' : '7점 미만 저APGAR: 즉시 보고·응급 소생'), ack === 'normal' ? 'ok' : 'warn');
+      } else {
+        S.apgar.clsOk = false;
+        var acmsg;
+        if (ack === 'ten') acmsg = '“10점이 아니면 모두 비정상” — 7점 이상은 정상입니다. 저APGAR(7점 미만)만 즉시 보고·응급 소생 준비입니다 (−2)';
+        else acmsg = '판별 오류 — 1분 ' + S.apgar1 + '점·5분 ' + S.apgar5 + '점은 7점 이상으로 정상입니다 (−2)';
+        addErr('apg-cls-wrong', acmsg, 'apg-cls-wrong', 2);
+      }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'nb-apg-ev') {
+      if (id !== 'apgar' || !apgarEvType() || !apgarEvRevealed()) return;
+      var aek = el.getAttribute('data-k'); S.apgar.ev = aek;
+      if (aek === apgarEvGood()) { S.apgar.evOk = true; S.times.reported = hhmmNow(); fx('ok'); toast('경계 APGAR — 보온 유지·호흡/피부색/근긴장도 관찰·담당 보고 ✓', 'ok'); }
       else {
         S.apgar.evOk = false;
         var apmsg;
-        if (apek === 'wait') apmsg = '5분 뒤에 다시 보면 된다며 지켜봄 — 저APGAR(<7점)는 즉시 보고·응급 소생 준비가 필요합니다 (−2)';
-        else if (apek === 'wash') apmsg = '찬 물로 얼굴을 씻겨 깨움 — 저체온·악화 위험이 있습니다. 즉시 보고·응급 소생 준비·보온 (−2)';
-        else apmsg = '기록만 하고 보고하지 않음 — 저APGAR는 즉시 보고가 필요합니다 (−2)';
-        addErr('apgar-ev-wrong', apmsg, 'apgar-ev-wrong', 2);
+        if (aek === 'wait') apmsg = '5분 점수가 8점이라며 아무것도 하지 않음 — 1분 7점·미숙아는 경계 소견으로 관찰 강화·담당 보고가 필요합니다 (−2)';
+        else if (aek === 'rescue') apmsg = '10점이 아니라고 응급 소생을 시작함 — 7점 이상은 정상이므로 과잉 처치입니다. 경계 소견 관찰·보고가 맞습니다 (−2)';
+        else apmsg = '기록만 하고 보고하지 않음 — 미숙아 경계 소견은 담당에게 보고합니다 (−2)';
+        addErr('apg-ev-wrong', apmsg, 'apg-ev-wrong', 2);
       }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'nb-apgar-opt') {
-      if (id !== 'apgar' || apgarEvType()) return;
-      var apok = el.getAttribute('data-k'); S.apgar.opt = apok;
-      if (apok === 'normal') { S.apgar.optOk = true; fx('tap'); toast('정상(7점 이상) — 1분·5분 점수 기록·경과 관찰 ✓', 'ok'); }
-      else {
-        S.apgar.optOk = false;
-        var apwm;
-        if (apok === 'ten') apwm = '10점이 아니면 모두 비정상이라고 함 — 7점 이상은 정상입니다. 1분·5분 점수를 그대로 기록합니다 (−2)';
-        else if (apok === 'only1') apwm = '1분 점수만 확인하면 된다고 함 — 5분 점수도 함께 사정·기록합니다 (−2)';
-        else apwm = '사정한 점수를 임의로 조정해 기록함 — 사정한 점수를 그대로 기록합니다 (−2)';
-        addErr('apgar-wrong', apwm, 'apgar-wrong', 2);
-      }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'nb-apgar-row') {
-      if (id !== 'apgar') return;
-      var aprk = el.getAttribute('data-k'); S.apgar.rows[aprk] = !S.apgar.rows[aprk]; fx('tap');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'nb-apgar-done') {
       if (id !== 'apgar') return;
-      if (apgarEvType() && !S.apgar.evOk) { addErr('apgar-ev-miss', '저APGAR(<7점) 대응 누락 — 즉시 담당·소아과·신생아 소생팀에 보고하고 응급 소생 준비(기도 확보·양압환기·산소·흉부압박·보온)를 해야 합니다 (−2)', 'apgar-ev-miss', 2); return; }
-      if (!apgarEvType() && !S.apgar.optOk) {
-        if (S.apgar.opt) addErr('apgar-miss', 'APGAR 판정 오류 — 7점 이상은 정상이며 1분·5분 점수를 그대로 기록합니다 (−2)', 'apgar-miss', 2);
-        else addErr('apgar-none', 'APGAR 판정 선택 누락 — 7점 이상 정상, 1분·5분 점수 기록 (−2)', 'apgar-none', 2);
-        return;
-      }
-      var missA = APGAR_ROWS.filter(function (r) { return !S.apgar.rows[r[0]]; });
-      if (missA.length) { addErr('apgar-rows', 'APGAR 5요소(외관·맥박·반사·근긴장·호흡) 사정 누락 — ' + missA[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'apgar-rows-' + missA[0][0], 2); return; }
-      completeStep('APGAR 사정 완료'); return;
+      if (compsLeft().length) { addErr('apg-comp', 'APGAR 항목 사정 누락 — 외관·맥박·반사·근긴장·호흡 5항목을 모두 사정해야 합니다 (−2)', 'apg-comp', 2); return; }
+      if (!S.apgar.a1Ok) { addErr('apg-a1', '1분 APGAR 합계 미완료 — 각 항목 점수를 합한 1분 점수(' + S.apgar1 + '점)를 슬라이더로 맞춰야 합니다 (−2)', 'apg-a1', 2); return; }
+      if (!S.apgar.a5Ok) { addErr('apg-a5', '5분 APGAR 합계 미완료 — 5분 점수(' + S.apgar5 + '점)를 슬라이더로 맞춰야 합니다 (−2)', 'apg-a5', 2); return; }
+      if (!S.apgar.clsOk) { addErr('apg-cls', 'APGAR 판별 누락 — 7점 이상 정상·7점 미만 저APGAR를 판별해야 합니다 (−2)', 'apg-cls', 2); return; }
+      if (apgarEvType() && !S.apgar.evOk) { addErr('apg-ev-miss', '경계 APGAR 대응 누락 — 보온 유지·관찰 강화·담당 보고가 필요합니다 (−2)', 'apg-ev-miss', 2); return; }
+      completeStep('APGAR 1분·5분 사정·판별 완료'); return;
     }
-    /* ── 5/11 활력징후(액와 체온·HR·RR·SpO₂)·이상 분기 ── */
-    if (act === 'nb-vitals-ev-opt') {
+    /* ── 5/11 활력징후 ── */
+    if (act === 'nb-vt') {
       if (id !== 'vitals') return;
-      var vtek = el.getAttribute('data-k'); S.vitals.ev = vtek;
-      var vet = vitalsEvType();
-      if (vtek === vitalsEvGood()) {
-        S.vitals.evOk = true; S.times.reported = hhmmNow(); fx('ok');
-        if (vet === 'cold') toast('저체온(미숙아) — 방사 보온대·모자·담요·피부 접촉 보온·체온/혈당/호흡 확인·담당 보고 ✓', 'ok');
-        else toast('빈호흡·호흡곤란 — 기도 확보·산소·보온·담당 즉시 보고 ✓', 'ok');
-      } else {
-        S.vitals.evOk = false;
-        var vtmsg;
-        if (vet === 'cold') {
-          if (vtek === 'naked') vtmsg = '알몸으로 두고 관찰함 — 저체온이 악화됩니다. 방사 보온대·모자·담요·피부 접촉으로 보온하고 체온·혈당·호흡을 확인해 보고합니다 (−2)';
-          else if (vtek === 'coldwater') vtmsg = '찬 물로 씻김 — 체온이 더 떨어집니다. 보온·체온·혈당 확인·보고 (−2)';
-          else vtmsg = '수유를 중단하고 다음 라운드까지 둠 — 보온·혈당 확인이 우선입니다. 보온 후 혈당·수유 확인·보고 (−2)';
-        } else {
-          if (vtek === 'normal') vtmsg = '정상이라며 기록만 함 — 호흡수 60회/분 초과·늑간 함몰은 호흡곤란 소견입니다. 기도 확보·산소·보온·즉시 보고 (−2)';
-          else if (vtek === 'feed') vtmsg = '수유를 더 줌 — 흡인·악화 위험이 있습니다. 기도 확보·산소·보온·즉시 보고 (−2)';
-          else vtmsg = '찬 공기로 안정시킴 — 저체온·악화 위험이 있습니다. 보온·산소·즉시 보고 (−2)';
-        }
-        addErr('vitals-ev-wrong', vtmsg, 'vitals-ev-wrong', 2);
+      var vk = el.getAttribute('data-k'); var vv = S.vitals;
+      if (vk === 'rr') {
+        if (vv.rrObs) return;
+        if (!vv.tempOk || !vv.hrOk) { toast('먼저 액와 체온과 심박수를 측정하세요', 'info'); return; }
+        vv.rrObs = true; fx('tap');
+        toast('호흡수 관찰 ✓ — ' + (S.tachypnea ? '⚠ 호흡이 빠르고 늑간이 함몰됩니다!' : '복부 호흡 규칙적 · 늑간 함몰 없음'), S.tachypnea ? 'warn' : 'ok');
+      } else if (vk === 'color') {
+        if (vv.color) return;
+        if (!vv.spo2) { toast('먼저 SpO₂ 센서를 발에 대세요', 'info'); return; }
+        vv.color = true; fx('tap'); toast('피부색 사정 ✓ — ' + (S.choking ? '⚠ 중심 청색증(얼굴·입술 파람)' : '전신 분홍 · 청색증 없음'), S.choking ? 'warn' : 'ok');
+      } else if (vk === 'tone') {
+        if (vv.tone) return;
+        if (!vv.color) { toast('먼저 피부색을 사정하세요', 'info'); return; }
+        vv.tone = true; fx('tap'); toast('근긴장도·활동성 사정 ✓ — ' + (S.hypoglycemia || S.cold ? '⚠ 축 처지고 움직임 적음' : '사지 굴곡·활발한 움직임'), (S.hypoglycemia || S.cold) ? 'warn' : 'ok');
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'nb-vitals-opt') {
-      if (id !== 'vitals' || vitalsEvType()) return;
-      var vtok = el.getAttribute('data-k'); S.vitals.opt = vtok;
-      if (vtok === 'axilla') { S.vitals.optOk = true; fx('tap'); toast('액와 체온 측정 — 36.5~37.5℃ 정상 범위 ✓', 'ok'); }
+    if (act === 'nb-vt-trap') {
+      if (id !== 'vitals') return;
+      S.vitals.trap = true;
+      addErr('vt-trap', '구강·직장·귀 체온계 측정 — 신생아는 예열된 액와 체온계로 겨드랑이 중앙에 밀착해 측정합니다. 직장은 천공·귀는 부적절합니다 (−2)', 'vt-trap', 2);
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'nb-vt-ev') {
+      if (id !== 'vitals' || !vitalsEvType() || !vitalsEvRevealed()) return;
+      var vek = el.getAttribute('data-k'); S.vitals.ev = vek;
+      if (vek === vitalsEvGood()) { S.vitals.evOk = true; S.times.reported = hhmmNow(); fx('ok'); toast('빈호흡·호흡곤란 — 기도 확보·산소·보온·담당 즉시 보고 ✓', 'ok'); }
       else {
-        S.vitals.optOk = false;
-        var vtwm;
-        if (vtok === 'oral') vtwm = '구강 체온계로 입에 물려 측정함 — 신생아 체온은 액와(겨드랑이) 체온계로 측정합니다 (−2)';
-        else if (vtok === 'rectal') vtwm = '직장에 체온계를 깊숙이 넣어 측정함 — 천공 위험이 있어 신생아는 액와 측정을 합니다 (−2)';
-        else vtwm = '겨드랑이를 젖은 수건으로 닦은 채 측정함 — 물기가 있으면 체온이 낮게 측정됩니다. 건조 후 액와 측정 (−2)';
-        addErr('vitals-wrong', vtwm, 'vitals-wrong', 2);
+        S.vitals.evOk = false;
+        var vmsg;
+        if (vek === 'normal') vmsg = '정상이라며 기록만 함 — 호흡수 72회/분·늑간 함몰은 호흡곤란입니다. 기도 확보·산소·보온·즉시 보고 (−2)';
+        else if (vek === 'feed') vmsg = '수유를 더 줌 — 흡인·악화 위험이 큽니다. 기도 확보·산소·보온·보고 (−2)';
+        else vmsg = '찬 공기로 안정시킴 — 저체온·악화 위험이 있습니다. 보온·산소·보고 (−2)';
+        addErr('vt-ev-wrong', vmsg, 'vt-ev-wrong', 2);
       }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'nb-vitals-row') {
-      if (id !== 'vitals') return;
-      var vtrk = el.getAttribute('data-k'); S.vitals.rows[vtrk] = !S.vitals.rows[vtrk]; fx('tap');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'nb-vitals-done') {
       if (id !== 'vitals') return;
-      if (vitalsEvType() && !S.vitals.evOk) {
-        addErr('vitals-ev-miss', (vitalsEvType() === 'cold' ? '저체온 대응 누락 — 방사 보온대·모자·담요·피부 접촉 보온·체온/혈당/호흡 확인·보고가 필요합니다' : '빈호흡·호흡곤란 대응 누락 — 기도 확보·산소·보온·즉시 보고가 필요합니다') + ' (−2)', 'vitals-ev-miss', 2);
-        return;
-      }
-      if (!vitalsEvType() && !S.vitals.optOk) {
-        if (S.vitals.opt) addErr('vitals-miss', '체온 측정 방법 오류 — 신생아는 액와 체온계로 측정해 36.5~37.5℃ 정상 범위인지 확인합니다 (−2)', 'vitals-miss', 2);
-        else addErr('vitals-none', '액와 체온 측정 방법 선택 누락 — 정상 36.5~37.5℃ (−2)', 'vitals-none', 2);
-        return;
-      }
-      var missV = VITALS_ROWS.filter(function (r) { return !S.vitals.rows[r[0]]; });
-      if (missV.length) { addErr('vitals-rows', '활력징후(체온·HR·RR·피부색·SpO₂) 사정 누락 — ' + missV[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'vitals-rows-' + missV[0][0], 2); return; }
-      completeStep('신생아 활력징후 사정 완료'); return;
+      var vv2 = S.vitals;
+      if (!vv2.tempOk) { addErr('vt-temp', '액와 체온 측정 미완료 — 액와 체온계를 겨드랑이에 대고 홀드로 측정해 슬라이더를 맞춰야 합니다 (−2)', 'vt-temp', 2); return; }
+      if (!vv2.hrOk) { addErr('vt-hr', '심박수 측정 미완료 — 소아용 청진기로 1분간 청진(홀드)해 슬라이더를 맞춰야 합니다 (−2)', 'vt-hr', 2); return; }
+      if (!vv2.rrOk) { addErr('vt-rr', '호흡수 측정 미완료 — 1분간 관찰한 호흡수(' + S.rr + '회/분)를 슬라이더로 맞춰야 합니다 (−2)', 'vt-rr', 2); return; }
+      if (!vv2.spo2) { addErr('vt-spo2', 'SpO₂ 측정 누락 — SpO₂ 센서를 발에 대야 합니다 (−2)', 'vt-spo2', 2); return; }
+      if (!vv2.color) { addErr('vt-color', '피부색·청색증 사정 누락 — 중심·말초 청색증과 창백을 확인해야 합니다 (−2)', 'vt-color', 2); return; }
+      if (!vv2.tone) { addErr('vt-tone', '근긴장도·활동성 사정 누락 — 사지 굴곡·움직임·울음을 확인해야 합니다 (−2)', 'vt-tone', 2); return; }
+      if (vitalsEvType() && !vv2.evOk) { addErr('vt-ev-miss', '빈호흡·호흡곤란 대응 누락 — 기도 확보·산소·보온·즉시 보고가 필요합니다 (−2)', 'vt-ev-miss', 2); return; }
+      completeStep('활력징후(액와 체온·심박수·호흡수·SpO₂·피부색·근긴장도) 사정 완료'); return;
     }
-    /* ── 6/11 신체 계측(체중·신장·두위·흉위)·감별 ── */
-    if (act === 'nb-measure-opt') {
-      if (id !== 'measure') return;
-      var msk = el.getAttribute('data-k'); S.measure.opt = msk;
-      if (msk === measureCorrect()) { S.measure.optOk = true; fx('tap'); toast('계측 판정 ✓ — ' + measureText(), 'ok'); }
-      else {
-        S.measure.optOk = false;
-        addErr('measure-wrong', measureWrongMsg(msk), 'measure-wrong', 2);
+    /* ── 6/11 신체 계측 ── */
+    if (act === 'nb-ms-cls') {
+      if (id !== 'measure' || S.measure.sub !== 'cls') return;
+      var mck = el.getAttribute('data-k'); S.measure.cls = mck;
+      if (mck === measureCorrect()) {
+        S.measure.clsOk = true; S.measure.sub = 'done'; fx('tap');
+        toast('계측 소견 감별 ✓ — ' + MEASURE_LABEL[mck], mck === 'normal' ? 'ok' : 'warn');
+      } else {
+        S.measure.clsOk = false;
+        addErr('ms-cls-wrong', '계측 소견 감별 오류 — 실제는 "' + MEASURE_LABEL[measureCorrect()] + '"입니다. 체중·두위/흉위를 정확히 판독합니다 (−2)', 'ms-cls-wrong', 2);
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'nb-measure-row') {
-      if (id !== 'measure') return;
-      var msrk = el.getAttribute('data-k'); S.measure.rows[msrk] = !S.measure.rows[msrk]; fx('tap');
+    if (act === 'nb-ms-ev') {
+      if (id !== 'measure' || !measureEvType() || !measureEvRevealed()) return;
+      var mek = el.getAttribute('data-k'); S.measure.ev = mek;
+      if (mek === measureEvGood()) { S.measure.evOk = true; S.times.reported = hhmmNow(); fx('ok'); toast('거대아 — 조기 수유·혈당 확인·담당 보고·관찰 ✓', 'ok'); }
+      else {
+        S.measure.evOk = false;
+        var mmsg;
+        if (mek === 'normal') mmsg = '특별한 관찰 없이 기록만 함 — 4.0kg 초과 거대아·당뇨모체아는 저혈당·분만손상 위험이 큽니다. 조기 수유·혈당 확인·보고 (−2)';
+        else if (mek === 'stopfeed') mmsg = '수유를 중단함 — 저혈당을 막으려면 오히려 조기 수유가 필요합니다. 보고·혈당 확인 (−2)';
+        else mmsg = '포도당 수액을 임의로 정맥 투여함 — 처방·보고가 필요합니다. 조기 수유·혈당 확인·담당 보고 (−2)';
+        addErr('ms-ev-wrong', mmsg, 'ms-ev-wrong', 2);
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'nb-measure-done') {
       if (id !== 'measure') return;
-      if (!S.measure.optOk) {
-        if (S.measure.opt) addErr('measure-miss', '신체 계측 판정 오류 — ' + measureWrongMsg(S.measure.opt), 'measure-miss', 2);
-        else addErr('measure-none', '신체 계측 판정 선택 누락 — 정상 범위·저출생체중·거대아·두위/흉위 비율 이상 (−2)', 'measure-none', 2);
-        return;
-      }
-      var missM = MEASURE_ROWS.filter(function (r) { return !S.measure.rows[r[0]]; });
-      if (missM.length) { addErr('measure-rows', '신체 계측(체중·신장·두위·흉위) 누락 — ' + missM[0][1].replace(/^[①②③④]\s*/, '') + ' (−2)', 'measure-rows-' + missM[0][0], 2); return; }
-      completeStep('신체 계측·감별 완료'); return;
+      var ms = S.measure;
+      if (!ms.wtOk) { addErr('ms-wt', '체중 측정 미완료 — 신생아 체중계로 측정해 슬라이더를 맞춰야 합니다 (−2)', 'ms-wt', 2); return; }
+      if (!ms.lenOk) { addErr('ms-len', '신장 측정 미완료 — 줄자로 머리→발뒤꿈치까지 재어 슬라이더를 맞춰야 합니다 (−2)', 'ms-len', 2); return; }
+      if (!ms.headOk) { addErr('ms-head', '두위 측정 미완료 — 눈썹 위·뒤통수 가장 넓은 부위를 재어 슬라이더를 맞춰야 합니다 (−2)', 'ms-head', 2); return; }
+      if (!ms.chestOk) { addErr('ms-chest', '흉위 측정 미완료 — 젖꼭지 높이에서 흉위를 재어 슬라이더를 맞춰야 합니다 (−2)', 'ms-chest', 2); return; }
+      if (!ms.clsOk) { addErr('ms-cls', '계측 소견 감별 누락 — 정상·저출생체중·거대아·비율 이상을 감별해야 합니다 (−2)', 'ms-cls', 2); return; }
+      if (measureEvType() && !ms.evOk) { addErr('ms-ev-miss', '거대아 대응 누락 — 조기 수유·혈당 확인·담당 보고·관찰이 필요합니다 (−2)', 'ms-ev-miss', 2); return; }
+      completeStep('신체 계측(체중·신장·두위·흉위)·감별 완료'); return;
     }
-    /* ── 7/11 제대 관리(혈관·클램프·감염·건조) ── */
-    if (act === 'nb-cord-ev-opt') {
+    /* ── 7/11 제대 관리 ── */
+    if (act === 'nb-cord') {
       if (id !== 'cord') return;
-      var cdek = el.getAttribute('data-k'); S.cord.ev = cdek;
-      var cdt = cordEvType();
-      if (cdek === cordEvGood()) {
+      var cdk = el.getAttribute('data-k'); var cdo = S.cord;
+      if (cdo[cdk]) return;
+      cdo[cdk] = true; fx('tap');
+      if (cdk === 'vessels') toast('혈관 수 확인 ✓ — 동맥 2개 · 정맥 1개(백색 젤리 모양)', 'ok');
+      else if (cdk === 'clamp') toast('클램프 고정 상태 확인 ✓ — 단단히 고정됨', 'ok');
+      else if (cdk === 'sign') {
+        var cvt0 = cordEvType();
+        if (cvt0 === 'cordBleed') toast('⚠ 제대 잔단 클램프 옆에서 선홍색 피가 계속 배어 나옵니다!', 'warn');
+        else if (cvt0 === 'omphalitis') toast('⚠ 제대 주변 발적·부종·누런 분비물·악취 — 제대염 의심!', 'warn');
+        else if (cvt0 === 'gelAllergy') toast('⚠ 제대 주변 피부가 붉어지고 발진 — 소독제 접촉 피부염 의심!', 'warn');
+        else if (cvt0 === 'routine') toast('제대 주변 약간 붉고 축축 — 청결·건조 유지와 제대염 징후 사정 필요', 'warn');
+        else toast('제대 잔단 사정 ✓ — 출혈·발적·부종·악취·삼출 없음', 'ok');
+      }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'nb-cord-trap') {
+      if (id !== 'cord') return;
+      var ctt = el.getAttribute('data-k');
+      if (ctt === 'water') { S.cord.trapWater = true; addErr('cord-trap', '배꼽을 물에 담가 씻김 — 건조 유지가 원칙입니다. 멸균 소독솜·생리식염수로 닦고 말려 청결·건조 유지 (−2)', 'cord-trap', 2); }
+      else { S.cord.trapTight = true; addErr('cord-trap2', '클램프를 더 세게 조임 — 제대 잔단 상처·출혈 위험이 있습니다. 느슨하면 재고정·보고 (−2)', 'cord-trap2', 2); }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'nb-cord-ev') {
+      if (id !== 'cord' || !cordEvType() || !cordEvRevealed()) return;
+      var cek = el.getAttribute('data-k'); S.cord.ev = cek;
+      var cvt = cordEvType();
+      if (cek === cordEvGood()) {
         S.cord.evOk = true; S.times.reported = hhmmNow(); fx('ok');
-        if (cdt === 'cordBleed') toast('제대 출혈 — 멸균 거즈 직접 압박·활력징후/출혈량 확인·담당 즉시 보고 ✓', 'ok');
-        else if (cdt === 'omphalitis') toast('제대염 의심 — 즉시 보고·배양/항생제 처방 준비·보온/V/S 관찰 ✓', 'ok');
-        else if (cdt === 'gelAllergy') toast('소독제 접촉 피부염 — 생리식염수 세척·보고·대체 소독제 확인 ✓', 'ok');
-        else toast('제대 청결·건조 유지 — 제대염 징후 시 보고 ✓', 'ok');
+        if (cvt === 'cordBleed') toast('제대 출혈 — 멸균 거즈 직접 압박·V/S/출혈량 확인·담당 즉시 보고 ✓', 'ok');
+        else if (cvt === 'omphalitis') toast('제대염 — 즉시 보고·배양/항생제 처방 준비·보온/V/S 관찰 ✓', 'ok');
+        else if (cvt === 'gelAllergy') toast('소독제 접촉 피부염 — 생리식염수 세척·보고·대체 소독제 확인 ✓', 'ok');
+        else toast('제대 약간 붉고 축축 — 청결·건조 유지·제대염 징후 시 보고 ✓', 'ok');
       } else {
         S.cord.evOk = false;
         var cdmsg;
-        if (cdt === 'cordBleed') {
-          if (cdek === 'removeclamp') cdmsg = '클램프를 임의로 떼고 지켜봄 — 출혈이 계속될 수 있습니다. 멸균 거즈로 직접 압박하고 활력징후·출혈량을 확인해 즉시 보고합니다 (−2)';
-          else if (cdek === 'wash') cdmsg = '물로 씻어 냄 — 감염·출혈 악화 위험이 있습니다. 멸균 거즈 직접 압박·V/S/출혈량 확인·즉시 보고 (−2)';
-          else cdmsg = '다음 라운드에 보고함 — 제대 출혈은 즉시 멸균 거즈로 압박하고 담당에게 보고해야 합니다 (−2)';
-        } else if (cdt === 'omphalitis') {
-          if (cdek === 'only') cdmsg = '소독만 하고 보고하지 않음 — 제대염은 패혈증으로 진행할 수 있어 즉시 보고·배양/항생제 준비가 필요합니다 (−2)';
-          else if (cdek === 'water') cdmsg = '제대를 물로 불림 — 건조 유지가 원칙입니다. 제대염 의심 시 즉시 보고·배양/항생제 준비 (−2)';
-          else cdmsg = '체온이 높으니 옷을 벗겨 둠 — 신생아 저체온·불안정 위험이 있습니다. 보온·활력징후 관찰·즉시 보고 (−2)';
-        } else if (cdt === 'gelAllergy') {
-          if (cdek === 'repeat') cdmsg = '같은 소독제를 여러 번 바름 — 자극이 악화됩니다. 순한 생리식염수로 닦고 보고·대체 소독제 확인 (−2)';
-          else if (cdek === 'rub') cdmsg = '문지르고 그대로 둠 — 피부 손상이 심해집니다. 생리식염수로 닦고 보고·대체 소독제 확인 (−2)';
-          else cdmsg = '보고하지 않음 — 피부 상태 기록·보고와 대체 소독제 확인이 필요합니다 (−2)';
+        if (cvt === 'cordBleed') {
+          if (cek === 'removeclamp') cdmsg = '클램프를 임의로 떼고 지켜봄 — 출혈이 계속될 수 있습니다. 멸균 거즈로 직접 압박·V/S/출혈량 확인·담당 즉시 보고 (−2)';
+          else if (cek === 'wash') cdmsg = '물로 씻어 냄 — 감염·출혈 악화 위험이 있습니다. 멸균 거즈 직접 압박·즉시 보고 (−2)';
+          else cdmsg = '다음 라운드에 보고함 — 즉시 압박·보고가 필요합니다 (−2)';
+        } else if (cvt === 'omphalitis') {
+          if (cek === 'only') cdmsg = '소독만 하고 보고하지 않음 — 전신 감염(패혈증) 위험이 있어 즉시 보고·배양/항생제 준비가 필요합니다 (−2)';
+          else if (cek === 'water') cdmsg = '제대를 물로 불림 — 건조 유지가 원칙입니다. 즉시 보고·보온·V/S 관찰 (−2)';
+          else cdmsg = '체온이 높으니 옷을 벗겨 둠 — 신생아 저체온·불안정 위험이 있습니다. 보온·V/S 관찰·보고 (−2)';
+        } else if (cvt === 'gelAllergy') {
+          if (cek === 'repeat') cdmsg = '같은 소독제를 여러 번 바름 — 자극이 악화됩니다. 생리식염수로 세척·보고·대체 소독제 확인 (−2)';
+          else if (cek === 'rub') cdmsg = '문지르고 그대로 둠 — 피부 손상이 심해집니다. 생리식염수 세척·보고 (−2)';
+          else cdmsg = '보고하지 않음 — 피부 상태 기록·보고가 필요합니다 (−2)';
         } else {
-          if (cdek === 'water') cdmsg = '배꼽을 물에 담가 씻김 — 건조 유지가 원칙입니다. 멸균 소독솜·생리식염수로 청결히 닦고 건조하게 유지합니다 (−2)';
-          else if (cdek === 'overdiaper') cdmsg = '기저귀를 제대 위까지 올림 — 제대를 덮어 습기를 유발합니다. 기저귀는 제대 아래로 접습니다 (−2)';
-          else cdmsg = '클램프를 더 세게 조임 — 상처·출혈 위험이 있습니다. 클램프 상태만 확인하고 느슨하면 보고합니다 (−2)';
+          if (cek === 'water') cdmsg = '배꼽을 물에 담가 씻김 — 건조 유지가 원칙입니다. 청결·건조 유지·제대염 징후 관찰 (−2)';
+          else if (cek === 'overdiaper') cdmsg = '기저귀를 제대 위까지 올림 — 소변·대변 오염과 습기를 유발합니다. 제대 아래로 접기 (−2)';
+          else cdmsg = '클램프를 더 세게 조임 — 상처·출혈 위험이 있습니다. 청결·건조 유지·관찰 (−2)';
         }
         addErr('cord-ev-wrong', cdmsg, 'cord-ev-wrong', 2);
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'nb-cord-opt') {
-      if (id !== 'cord' || cordEvType()) return;
-      var cdok = el.getAttribute('data-k'); S.cord.opt = cdok;
-      if (cdok === 'clean') { S.cord.optOk = true; fx('tap'); toast('멸균 소독솜·생리식염수 청결·건조 유지 · 기저귀 제대 아래로 ✓', 'ok'); }
-      else {
-        S.cord.optOk = false;
-        var cdwm;
-        if (cdok === 'water') cdwm = '배꼽을 물에 담가 씻김 — 건조 유지가 원칙입니다. 멸균 소독솜·생리식염수로 청결히 닦고 건조하게 유지합니다 (−2)';
-        else if (cdok === 'overdiaper') cdwm = '기저귀를 제대 위까지 올려 덮음 — 소변·대변 오염과 습기로 감염 위험이 커집니다. 기저귀는 제대 아래로 접습니다 (−2)';
-        else cdwm = '클램프를 더 세게 조임 — 상처·출혈 위험이 있습니다. 클램프는 상태만 확인하고 느슨하면 보고합니다 (−2)';
-        addErr('cord-wrong', cdwm, 'cord-wrong', 2);
-      }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'nb-cord-row') {
-      if (id !== 'cord') return;
-      var cdrk = el.getAttribute('data-k'); S.cord.rows[cdrk] = !S.cord.rows[cdrk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'nb-cord-trap') {
-      if (id !== 'cord') return;
-      S.cord.trap = true;
-      addErr('cord-trap', '제대에 알코올·연고를 임의로 도포함 — 자극·화상·지연 이탈 위험이 있어 처방 없이 알코올·연고를 임의로 바르지 않습니다. 멸균 소독솜·생리식염수로 청결·건조 유지 (−2)', 'cord-trap', 2);
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'nb-cord-done') {
       if (id !== 'cord') return;
-      if (cordEvType() && !S.cord.evOk) {
-        var cev = cordEvType();
-        addErr('cord-ev-miss', (cev === 'cordBleed' ? '제대 출혈 대응 누락 — 멸균 거즈 직접 압박·활력징후/출혈량 확인·담당 즉시 보고가 필요합니다' : (cev === 'omphalitis' ? '제대염 의심 대응 누락 — 즉시 보고·배양/항생제 처방 준비·보온/V/S 관찰이 필요합니다' : (cev === 'gelAllergy' ? '소독제 접촉 피부염 대응 누락 — 생리식염수 세척·보고·대체 소독제 확인이 필요합니다' : '제대 청결·건조 유지 대응 누락 — 발적·악취·농성 분비물 있으면 제대염으로 보고합니다'))) + ' (−2)', 'cord-ev-miss', 2);
-        return;
-      }
-      if (!cordEvType() && !S.cord.optOk) {
-        if (S.cord.opt) addErr('cord-miss', '제대 청결·건조 방법 오류 — 멸균 소독솜·생리식염수로 청결히 닦고 건조 유지, 기저귀는 제대 아래로 접습니다 (−2)', 'cord-miss', 2);
-        else addErr('cord-none', '제대 청결·건조 방법 선택 누락 — 청결·건조·기저귀 제대 아래로 (−2)', 'cord-none', 2);
-        return;
-      }
-      var missCd = CORD_ROWS.filter(function (r) { return !S.cord.rows[r[0]]; });
-      if (missCd.length) { addErr('cord-rows', '제대 관리(혈관·클램프·감염 징후·청결·건조) 누락 — ' + missCd[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'cord-rows-' + missCd[0][0], 2); return; }
-      completeStep('제대 관리 완료'); return;
+      var cd = S.cord;
+      if (!cd.vessels) { addErr('cord-vessels', '혈관 수 확인 누락 — 제대 잔단의 동맥 2개·정맥 1개를 확인해야 합니다 (−2)', 'cord-vessels', 2); return; }
+      if (!cd.clamp) { addErr('cord-clamp', '클램프 상태 확인 누락 — 단단히 고정되었는지 확인해야 합니다 (−2)', 'cord-clamp', 2); return; }
+      if (!cd.sign) { addErr('cord-sign', '출혈·감염 징후 사정 누락 — 출혈·발적·부종·악취·삼출물을 확인해야 합니다 (−2)', 'cord-sign', 2); return; }
+      if (!cd.cleaned) { addErr('cord-clean', '제대 청결 누락 — 멸균 소독솜·생리식염수로 제대 주변을 닦아야 합니다 (−2)', 'cord-clean', 2); return; }
+      if (!cd.dry) { addErr('cord-dry', '건조 유지 누락 — 기저귀를 제대 아래로 접어 통풍을 유지해야 합니다 (−2)', 'cord-dry', 2); return; }
+      if (cordEvType() && !cd.evOk) { addErr('cord-ev-miss', '제대 이상 소견 대응 누락 — ' + (cordEvType() === 'cordBleed' ? '멸균 거즈 직접 압박·V/S/출혈량 확인·즉시 보고' : (cordEvType() === 'omphalitis' ? '즉시 보고·배양/항생제 준비·보온/V/S 관찰' : (cordEvType() === 'gelAllergy' ? '생리식염수 세척·보고·대체 소독제 확인' : '청결·건조 유지·제대염 징후 시 보고'))) + '가 필요합니다 (−2)', 'cord-ev-miss', 2); return; }
+      completeStep('제대 관리(혈관·클램프·징후·청결·건조) 완료'); return;
     }
-    /* ── 8/11 예방 처치(안연고·비타민 K)·식별 팔찌·발도장 ── */
-    if (act === 'nb-prevent-opt') {
+    /* ── 8/11 예방 처치 ── */
+    if (act === 'nb-pv') {
       if (id !== 'prevent') return;
-      var pvk = el.getAttribute('data-k'); S.prevent.opt = pvk;
-      if (pvk === 'vastus') { S.prevent.optOk = true; fx('tap'); toast('비타민 K 1mg — 대퇴부 외측광근 근주 ✓', 'ok'); }
-      else {
-        S.prevent.optOk = false;
-        var pvwm;
-        if (pvk === 'gluteal') pvwm = '둔부(엉덩이)에 근주함 — 좌골신경 손상 위험으로 신생아 둔부 근주는 금기입니다. 대퇴부 외측광근에 근주합니다 (−2)';
-        else if (pvk === 'deltoid') pvwm = '상완 삼각근에 근주함 — 신생아는 근육량이 부족해 대퇴부 외측광근에 근주합니다 (−2)';
-        else pvwm = '복부에 피하주사함 — 비타민 K는 대퇴부 외측광근에 근주합니다 (−2)';
-        addErr('prevent-wrong', pvwm, 'prevent-wrong', 2);
-      }
+      var pvk = el.getAttribute('data-k'); var pvo = S.prevent;
+      if (pvo[pvk]) return;
+      pvo[pvk] = true; fx('tap');
+      if (pvk === 'band') toast('식별 팔찌 재확인 ✓ — 엄마↔아기 팔찌·기록 일치', 'ok');
+      else if (pvk === 'tag') toast('보안 태그·팔찌 고정 확인 ✓ — 헐거움·조임 없음', 'ok');
+      else toast('발도장 채취·어머니 기록 대조 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'nb-prevent-row') {
+    if (act === 'nb-pv-trap') {
       if (id !== 'prevent') return;
-      var pvrk = el.getAttribute('data-k'); S.prevent.rows[pvrk] = !S.prevent.rows[pvrk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'nb-prevent-trap') {
-      if (id !== 'prevent') return;
-      S.prevent.trap = true;
-      addErr('prevent-trap', '안연고 튜브 끝이 눈에 닿게 도포함 — 튜브 끝이 눈·속눈썹에 닿으면 오염·각막 손상 위험이 있어 눈에서 1~2cm 떨어져 도포합니다 (−2)', 'prevent-trap', 2);
+      var ptk = el.getAttribute('data-k');
+      if (ptk === 'gluteal') { S.prevent.trapGluteal = true; addErr('pv-gluteal', '둔부(엉덩이) 근주 — 좌골신경 손상 위험으로 신생아 비타민 K 근주는 금기입니다. 대퇴부 외측광근에 근주합니다 (−2)', 'pv-gluteal', 2); }
+      else if (ptk === 'deltoid') { S.prevent.trapDeltoid = true; addErr('pv-deltoid', '상완 삼각근 근주 — 신생아는 근육량이 부족해 부적절합니다. 대퇴부 외측광근에 근주합니다 (−2)', 'pv-deltoid', 2); }
+      else { S.prevent.trapAbdomen = true; addErr('pv-abdomen', '복부 피하주사 — 근주 부위·경로 오류입니다. 비타민 K 1mg은 대퇴부 외측광근에 근주합니다 (−2)', 'pv-abdomen', 2); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'nb-prevent-done') {
       if (id !== 'prevent') return;
-      if (!S.prevent.optOk) {
-        if (S.prevent.opt) addErr('prevent-miss', '비타민 K 근주 부위·방법 오류 — 대퇴부 외측광근에 1mg 근주합니다 (−2)', 'prevent-miss', 2);
-        else addErr('prevent-none', '비타민 K 근주 부위·방법 선택 누락 — 대퇴부 외측광근 (−2)', 'prevent-none', 2);
-        return;
-      }
-      var missP = PREVENT_ROWS.filter(function (r) { return !S.prevent.rows[r[0]]; });
-      if (missP.length) { addErr('prevent-rows', '예방 처치(안연고·비타민 K·식별 팔찌·보안 태그·발도장) 누락 — ' + missP[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'prevent-rows-' + missP[0][0], 2); return; }
-      completeStep('예방 처치·식별 확인 완료'); return;
+      var pv = S.prevent, pvm = [];
+      if (!pv.eye) pvm.push('처방 안연고 양안'); if (!pv.vitk) pvm.push('비타민 K 대퇴부 외측광근'); if (!pv.band) pvm.push('식별 팔찌 재확인'); if (!pv.tag) pvm.push('보안 태그 고정'); if (!pv.foot) pvm.push('발도장');
+      if (pvm.length) { addErr('pv-miss', '예방 처치 누락 — ' + pvm.join(' · ') + ' (−2)', 'pv-miss', 2); return; }
+      completeStep('예방 처치(안연고·비타민 K·식별 팔찌·보안 태그·발도장) 완료'); return;
     }
-    /* ── 9/11 안전·감염 예방·저혈당/황달 관찰·발뒤꿈치 채혈 ── */
-    if (act === 'nb-observe-ev-opt') {
+    /* ── 9/11 관찰 ── */
+    if (act === 'nb-ob') {
       if (id !== 'observe') return;
-      var obek = el.getAttribute('data-k'); S.observe.ev = obek;
-      var obt = observeEvType();
-      if (obek === observeEvGood()) {
+      var obk = el.getAttribute('data-k'); var ob = S.observe;
+      if (ob[obk]) return;
+      ob[obk] = true; fx('tap');
+      if (obk === 'feed') toast('조기 수유·피부 대 피부 접촉 권장 ✓ — ' + S.feed, 'ok');
+      else if (obk === 'stool') toast('첫 태변·첫 소변 확인 ✓ — ' + S.stool, 'ok');
+      else if (obk === 'jaundice') { if (S.jaundice) toast('⚠ 얼굴·가슴에서 배까지 황달이 번지고 잘 먹지 않음!', 'warn'); else toast('황달 범위 사정 ✓ — 얼굴·공막 황달 없음', 'ok'); }
+      else toast('감염 예방·팔찌/보안 태그 확인 ✓', 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'nb-ob-trap') {
+      if (id !== 'observe') return;
+      var otk = el.getAttribute('data-k');
+      if (otk === 'toe') { S.observe.trapToe = true; addErr('ob-toe', '엄지발가락 끝·발뒤꿈치 중앙 채혈 — 골막·골수염·신경 손상 위험이 있습니다. 발뒤꿈치 가쪽(외측)에서 채혈합니다 (−2)', 'ob-toe', 2); }
+      else { S.observe.trapMedial = true; addErr('ob-medial', '발바닥 안쪽(내측) 채혈 — 내측 신경 손상 위험이 있습니다. 발뒤꿈치 가쪽(외측)에서 채혈합니다 (−2)', 'ob-medial', 2); }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'nb-ob-ev') {
+      if (id !== 'observe' || !observeEvType() || !observeEvRevealed()) return;
+      var oek = el.getAttribute('data-k'); S.observe.ev = oek;
+      var ovt = observeEvType();
+      if (oek === observeEvGood()) {
         S.observe.evOk = true; S.times.reported = hhmmNow(); fx('ok');
-        if (obt === 'choking') toast('수유 후 사래·청색증 — 수유 중단·옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출 ✓', 'ok');
-        else if (obt === 'hypoglycemia') toast('신생아 저혈당 — 즉시 수유·정맥 포도당 처방 준비·담당 보고·재확인 ✓', 'ok');
-        else toast('신생아 황달 — 범위/수유/배설 사정·담당 즉시 보고·빌리루빈 측정/광선요법 준비 ✓', 'ok');
+        if (ovt === 'choking') toast('수유 후 사래·청색증 — 수유 중단·옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출 ✓', 'ok');
+        else if (ovt === 'hypoglycemia') toast('저혈당 — 즉시 수유·정맥 포도당 처방 준비·담당 보고·혈당/체온/호흡 재확인 ✓', 'ok');
+        else toast('황달 진행 — 범위/수유/배설 사정·담당 즉시 보고·빌리루빈 측정/광선요법 준비 ✓', 'ok');
       } else {
         S.observe.evOk = false;
-        var obmsg;
-        if (obt === 'choking') {
-          if (obek === 'continue') obmsg = '계속 수유를 시킴 — 흡인·질식 위험이 큽니다. 즉시 수유 중단·옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출 (−2)';
-          else if (obek === 'sleep') obmsg = '바로 눕혀 잠들게 함 — 기도 확보가 먼저입니다. 수유 중단·옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출 (−2)';
-          else obmsg = '등을 세게 때림 — 손상 위험이 있어 지침에 따른 처치를 합니다. 수유 중단·옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출 (−2)';
-        } else if (obt === 'hypoglycemia') {
-          if (obek === 'wait') obmsg = '정상이라며 다음 수유까지 기다림 — 신생아 저혈당은 뇌손상 위험이 있어 즉시 수유·정맥 포도당 처방 준비·보고가 필요합니다 (−2)';
-          else if (obek === 'water') obmsg = '물만 먹임 — 당질·포도당 보충이 필요합니다. 즉시 수유·정맥 포도당 처방 준비·보고 (−2)';
-          else obmsg = '체온만 재고 끝냄 — 혈당 재확인·보고가 필요합니다. 즉시 수유·포도당 처방 준비·보고 (−2)';
+        var omsg;
+        if (ovt === 'choking') {
+          if (oek === 'continue') omsg = '계속 수유를 시킴 — 흡인·질식 위험이 큽니다. 즉시 수유 중단·옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출 (−2)';
+          else if (oek === 'sleep') omsg = '바로 눕혀 잠들게 함 — 기도 확보가 먼저입니다. 옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출 (−2)';
+          else omsg = '등을 세게 때림 — 손상 위험이 있습니다. 지침에 따라 수유 중단·기도 확보·담당 호출 (−2)';
+        } else if (ovt === 'hypoglycemia') {
+          if (oek === 'wait') omsg = '정상이라며 다음 수유까지 기다림 — 저혈당은 뇌손상 위험이 있습니다. 즉시 수유·포도당 처방 준비·보고 (−2)';
+          else if (oek === 'water') omsg = '물만 먹임 — 당질·포도당 보충이 필요합니다. 즉시 수유·정맥 포도당 처방 준비·담당 보고 (−2)';
+          else omsg = '체온만 재고 끝냄 — 혈당 재확인·담당 보고가 필요합니다 (−2)';
         } else {
-          if (obek === 'normal') obmsg = '정상 황달이라며 안심시킴 — 황달이 얼굴·가슴에서 배까지 번지고 잘 먹지 않으면 병적 황달을 시사합니다. 즉시 보고·빌리루빈 측정·광선요법 준비 (−2)';
-          else if (obek === 'sun') obmsg = '햇빛에 오래 노출시킴 — 화상·탈수 위험이 있습니다. 즉시 보고·빌리루빈 측정·광선요법 준비 (−2)';
-          else obmsg = '수유를 중단함 — 수유·수분 유지가 중요합니다. 즉시 보고·빌리루빈 측정·광선요법 준비 (−2)';
+          if (oek === 'normal') omsg = '정상 황달이라며 안심시킴 — 범위 확장·수유 저하는 병적 황달을 시사합니다. 즉시 보고·빌리루빈 측정·광선요법 준비 (−2)';
+          else if (oek === 'sun') omsg = '햇빛에 오래 노출시킴 — 화상·탈수 위험이 있습니다. 즉시 보고·광선요법 준비 (−2)';
+          else omsg = '수유를 중단함 — 수유·수분 유지가 중요합니다. 즉시 보고·빌리루빈 측정·광선요법 준비 (−2)';
         }
-        addErr('observe-ev-wrong', obmsg, 'observe-ev-wrong', 2);
+        addErr('ob-ev-wrong', omsg, 'ob-ev-wrong', 2);
       }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'nb-observe-opt') {
-      if (id !== 'observe' || observeEvType()) return;
-      var obok = el.getAttribute('data-k'); S.observe.opt = obok;
-      if (obok === 'heel') { S.observe.optOk = true; fx('tap'); toast('발뒤꿈치 가쪽 채혈 · 저혈당 <40mg/dL — 즉시 보고·수유·포도당 처방 준비 ✓', 'ok'); }
-      else {
-        S.observe.optOk = false;
-        var obwm;
-        if (obok === 'toe') obwm = '엄지발가락 끝을 찔러 채혈함 — 신경·골수염 위험이 있습니다. 발뒤꿈치 가쪽(외측)을 채혈합니다 (−2)';
-        else if (obok === 'center') obwm = '발뒤꿈치 중앙을 깊게 찌름 — 골막·골수염 위험이 있습니다. 발뒤꿈치 가쪽(외측)을 채혈합니다 (−2)';
-        else obwm = '발바닥 안쪽(내측)을 찔러 채혈함 — 내측 신경 위험이 있어 가쪽(외측)을 채혈합니다 (−2)';
-        addErr('observe-wrong', obwm, 'observe-wrong', 2);
-      }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'nb-observe-row') {
-      if (id !== 'observe') return;
-      var obrk = el.getAttribute('data-k'); S.observe.rows[obrk] = !S.observe.rows[obrk]; fx('tap');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'nb-observe-done') {
       if (id !== 'observe') return;
-      if (observeEvType() && !S.observe.evOk) {
-        var oev = observeEvType();
-        addErr('observe-ev-miss', (oev === 'choking' ? '수유 후 사래·청색증 대응 누락 — 수유 중단·옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출이 필요합니다' : (oev === 'hypoglycemia' ? '신생아 저혈당 대응 누락 — 즉시 수유·정맥 포도당 처방 준비·담당 보고·혈당/체온/호흡 재확인이 필요합니다' : '신생아 황달 대응 누락 — 황달 범위/수유/배설 사정·담당 즉시 보고·빌리루빈 측정/광선요법 준비가 필요합니다')) + ' (−2)', 'observe-ev-miss', 2);
-        return;
-      }
-      if (!observeEvType() && !S.observe.optOk) {
-        if (S.observe.opt) addErr('observe-miss', '발뒤꿈치 채혈 기준·방법 오류 — 발뒤꿈치 가쪽(외측) 채혈, 혈당 <40mg/dL이면 저혈당으로 즉시 보고합니다 (−2)', 'observe-miss', 2);
-        else addErr('observe-none', '발뒤꿈치 채혈 기준 선택 누락 — 가쪽(외측) 채혈·저혈당 <40mg/dL (−2)', 'observe-none', 2);
-        return;
-      }
-      var missO = OBSERVE_ROWS.filter(function (r) { return !S.observe.rows[r[0]]; });
-      if (missO.length) { addErr('observe-rows', '안전·감염 예방·저혈당/황달 관찰 누락 — ' + missO[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'observe-rows-' + missO[0][0], 2); return; }
-      completeStep('저혈당·황달 관찰 완료'); return;
+      var ob2 = S.observe, om2 = [];
+      if (!ob2.feed) om2.push('조기 수유·피부 접촉'); if (!ob2.stool) om2.push('첫 태변·첫 소변'); if (!ob2.jaundice) om2.push('황달 범위'); if (!ob2.safety) om2.push('감염 예방·팔찌 확인'); if (!ob2.heel) om2.push('발뒤꿈치 가쪽 채혈'); if (!ob2.gluOk) om2.push('혈당 측정');
+      if (om2.length) { addErr('ob-miss', '관찰 누락 — ' + om2.join(' · ') + ' (−2)', 'ob-miss', 2); return; }
+      if (observeEvType() && !ob2.evOk) { addErr('ob-ev-miss', '이상 소견 대응 누락 — ' + (observeEvType() === 'choking' ? '수유 중단·옆으로 눕혀 분비물 배출·산소/흡인 준비·담당 호출' : (observeEvType() === 'hypoglycemia' ? '즉시 수유·정맥 포도당 처방 준비·담당 보고·재확인' : '황달 범위/수유/배설 사정·즉시 보고·빌리루빈/광선요법 준비')) + '가 필요합니다 (−2)', 'ob-ev-miss', 2); return; }
+      completeStep('조기 수유·배설·황달·발뒤꿈치 채혈·혈당 확인 완료'); return;
     }
-    /* ── 10/11 포대기/앙와위 안정·보호자 교육·마무리 손위생 ── */
-    if (act === 'nb-finish-ev-opt') {
+    /* ── 10/11 마무리 ── */
+    if (act === 'nb-fin') {
       if (id !== 'finish') return;
-      var fvek = el.getAttribute('data-k'); S.finish.ev = fvek;
-      if (fvek === finishEvGood()) { S.finish.evOk = true; fx('ok'); toast('보호자 불안 — 머리·목 지지·손위생 시범·재시범 교육 ✓', 'ok'); }
-      else {
-        S.finish.evOk = false;
-        var fvmsg;
-        if (fvek === 'dismiss') fvmsg = '“알아서 하세요”라고 말함 — 보호자에게는 교육·지지가 필요합니다. 머리·목 지지와 손위생을 시범 보이고 직접 해보도록 확인합니다 (−2)';
-        else if (fvek === 'nomtouch') fvmsg = '아기를 만지지 못하게 함 — 보호자 협조를 막습니다. 안전하게 머리·목을 지지하는 방법과 손위생을 시범·재시범으로 교육합니다 (−2)';
-        else fvmsg = '교육 없이 아기를 건넴 — 낙상·손상 위험이 있습니다. 머리·목 지지와 손위생을 시범 보이고 직접 해보도록 확인합니다 (−2)';
-        addErr('finish-ev-wrong', fvmsg, 'finish-ev-wrong', 2);
-      }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'nb-fin-row') {
-      if (id !== 'finish') return;
-      var frk = el.getAttribute('data-k'); S.finish.rows[frk] = !S.finish.rows[frk]; fx('tap');
+      var ffk = el.getAttribute('data-k');
+      if (S.finish[ffk]) return;
+      S.finish[ffk] = true; fx('tap');
+      if (ffk === 'supine') toast('앙와위(똑바로 눕히기) ✓ — SIDS 예방', 'ok');
+      else if (ffk === 'edu1') toast('보호자 교육 ✓ — 체온 유지·수유·트림·제대 관리·배변/배뇨', 'ok');
+      else if (ffk === 'edu2') { if (finishEvType()) toast('⚠ ' + finishEvTitle(), 'warn'); else toast('보호자 교육 ✓ — 황달·저체온·호흡곤란·청색증·축 처짐·수유 거부·경련·제대 감염 시 즉시 보고', 'ok'); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'nb-fin-trap') {
       if (id !== 'finish') return;
-      S.finish.trap = true;
-      addErr('fin-trap', '장갑만 벗고 손위생 없이 마무리함 — 장갑을 벗고 물과 비누로 손위생 6단계를 시행해야 합니다 (−2)', 'fin-trap', 2);
+      var ftk = el.getAttribute('data-k');
+      if (ftk === 'prone') { S.finish.trapProne = true; addErr('fin-prone', '옆으로·엎드려 재우기 — SIDS(영아돌연사증후군) 위험이 커집니다. 반드시 앙와위(똑바로 눕히기)로 재웁니다 (−2)', 'fin-prone', 2); }
+      else { S.finish.trapBundle = true; addErr('fin-bundle', '베개·두꺼운 담요·배 조이기 — 질식·저체온 위험이 있습니다. 포대기로 편안하게 감싸 앙와위로 눕힙니다 (−2)', 'fin-bundle', 2); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'nb-hyg-fin') { if (id !== 'finish') return; openHyg('fin', 'soap'); return; }
+    if (act === 'nb-fin-ev') {
+      if (id !== 'finish' || !finishEvType() || !finishEvRevealed()) return;
+      var fvek = el.getAttribute('data-k'); S.finish.ev = fvek;
+      if (fvek === finishEvGood()) { S.finish.evOk = true; fx('ok'); toast('머리·목 지지·손위생 시범·재시범 교육·직접 시행 확인 ✓', 'ok'); }
+      else {
+        S.finish.evOk = false;
+        var fvmsg;
+        if (fvek === 'dismiss') fvmsg = '“알아서 하세요”라고 말함 — 초산모 불안이 커집니다. 머리·목 지지·손위생을 시범 보이고 직접 해보도록 확인합니다 (−2)';
+        else if (fvek === 'nomtouch') fvmsg = '아기를 만지지 못하게 함 — 보호자 협조를 막습니다. 시범·재시범 교육·확인이 필요합니다 (−2)';
+        else fvmsg = '교육 없이 아기를 건넴 — 낙상·손상 위험이 있습니다. 시범·재시범 후 직접 해보도록 확인합니다 (−2)';
+        addErr('finish-ev-wrong', fvmsg, 'finish-ev-wrong', 2);
+      }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
     if (act === 'nb-finish-done') {
       if (id !== 'finish') return;
-      if (finishEvType() && !S.finish.evOk) { addErr('finish-ev-miss', '보호자 불안·교육 거부 대응 누락 — 머리·목 지지·손위생을 시범 보이고 보호자가 직접 해보도록 확인해야 합니다 (−2)', 'finish-ev-miss', 2); return; }
-      var missFr = finRows().filter(function (r) { return !S.finish.rows[r[0]]; });
-      if (missFr.length) { addErr('fin-rows', '포대기/앙와위 안정·보호자 교육 누락 — ' + missFr[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'fin-rows-' + missFr[0][0], 2); return; }
-      if (S.hygList.fin.count < 1) { addErr('fin-hyg', '마무리 손위생 누락 — 물과 비누로 손위생(6단계)을 시행해야 합니다 (−2)', 'fin-hyg', 2); return; }
-      completeStep('포대기/앙와위 안정·보호자 교육·마무리 손위생 완료'); return;
+      var fim = [];
+      if (!S.finish.swaddle) fim.push('포대기'); if (!S.finish.supine) fim.push('앙와위 안정'); if (!S.finish.edu1) fim.push('보호자 교육(체온·수유·제대·배설)'); if (!S.finish.edu2) fim.push('보호자 교육(위험 신호)');
+      if (S.hygList.fin.count < 1) fim.push('마무리 손위생');
+      if (fim.length) { addErr('finish-miss', '마무리 누락 — ' + fim.join(' · ') + ' (−2)', 'finish-miss', 2); return; }
+      if (finishEvType() && !S.finish.evOk) { addErr('finish-ev-miss', '보호자 불안 대응 누락 — 머리·목 지지·손위생 시범·재시범 교육·직접 시행 확인이 필요합니다 (−2)', 'finish-ev-miss', 2); return; }
+      completeStep('포대기·앙와위 안정·보호자 교육·마무리 손위생 완료'); return;
     }
     /* ── 11/11 간호기록지 ── */
     if (act === 'nb-open-record') { if (id !== 'finish' && id !== 'recordstep') return; fx('tap'); openRecord(); return; }
@@ -2303,6 +2851,127 @@
       finish(); return;
     }
   }
+
+  function dropDitem(uv, k) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'check') {
+      if (k !== 'band' || S.check.wri) return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
+      if (inZone(uv.u, uv.v, POS.rxZone)) { S.check.wri = true; fx('drop'); toast('신생아 팔찌 ↔ 어머니 팔찌·기록 대조 ✓ — ' + bandText(), 'ok'); paintOverlay(); paintCta(); instRefresh(); }
+      else toast('대조 구역(점선)으로 신생아 팔찌를 끌어다 놓으세요', 'info');
+      return;
+    }
+    if (id === 'warm') {
+      var w = S.warm;
+      if (k === 'warmer') {
+        if (w.warmer) return;
+        if (!inZone(uv.u, uv.v, POS.warmerZone)) { toast('복사 온열기 구역(점선)으로 끌어다 놓으세요', 'info'); return; }
+        w.warmer = true; fx('drop');
+        toast('복사 온열기(방사 보온기) 예열 ✓ — 아기를 온열기 아래에 두었어요', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'towel') {
+        if (w.replace) return;
+        if (!w.towel) { toast('먼저 마른 수건으로 양수·분비물을 닦으세요 (구역 안 문지르기)', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.bodyZone)) { toast('아기 구역(점선)으로 마른 수건을 끌어다 놓으세요', 'info'); return; }
+        w.replace = true; fx('drop'); toast('젖은 수건 → 마른 따뜻한 수건으로 교체 ✓', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'hat') {
+        if (w.hat) return;
+        if (!w.replace) { toast('먼저 젖은 수건을 마른 수건으로 교체하세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.headZone)) { toast('머리 구역(점선)으로 모자를 끌어다 놓으세요', 'info'); return; }
+        w.hat = true; fx('drop');
+        toast('신생아 모자 착용 ✓ — 머리 열 손실을 줄였어요' + (warmEvType() ? ' · ⚠ 체온을 확인하세요!' : ''), warmEvType() ? 'warn' : 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'vitals') {
+      var v = S.vitals;
+      if (k === 'thermo') {
+        if (v.therm) return;
+        if (!inZone(uv.u, uv.v, POS.axillaZone)) { toast('겨드랑이 구역(점선)으로 액와 체온계를 끌어다 대세요', 'info'); return; }
+        v.therm = true; fx('drop'); toast('액와 체온계를 겨드랑이 중앙에 밀착 ✓ — 카드의 [액와 체온 유지]를 꾹 누르세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'steth') {
+        if (v.steth) return;
+        if (!v.tempOk) { toast('먼저 액와 체온을 측정하세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.chestZone)) { toast('심장(좌측 흉부) 구역(점선)으로 소아용 청진기를 끌어다 대세요', 'info'); return; }
+        v.steth = true; fx('drop'); toast('소아용 청진기를 좌측 흉부에 대었어요 ✓ — [1분간 심박 청진]을 꾹 누르세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'spo2') {
+        if (v.spo2) return;
+        if (!v.rrOk) { toast('먼저 호흡수를 관찰·측정하세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.footZone)) { toast('발 구역(점선)으로 SpO₂ 센서를 끌어다 대세요', 'info'); return; }
+        v.spo2 = true; fx('drop');
+        toast('SpO₂ 센서 부착 ✓ — ' + S.spo2 + '%' + (S.spo2 < 95 ? ' · ⚠ 저산소 의심!' : ''), S.spo2 < 95 ? 'warn' : 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'measure') {
+      var m = S.measure;
+      if (k === 'scale') {
+        if (m.weigh) return;
+        if (!inZone(uv.u, uv.v, POS.measZone)) { toast('계측 구역(점선)으로 신생아 체중계를 끌어다 놓으세요', 'info'); return; }
+        m.weigh = true; fx('drop'); toast('신생아 체중계에 안전하게 눕힘 ✓ — 슬라이더로 체중을 맞추세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'cord') {
+      var c = S.cord;
+      if (k === 'diaper') {
+        if (c.dry) return;
+        if (!c.cleaned) { toast('먼저 멸균 소독솜·생리식염수로 제대 주변을 닦으세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.diaperZone)) { toast('기저귀 구역(점선)으로 기저귀를 끌어다 제대 아래로 접으세요', 'info'); return; }
+        c.dry = true; fx('drop'); toast('기저귀를 제대(배꼽) 아래로 접어 통풍 유지 ✓', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'prevent') {
+      var p = S.prevent;
+      if (k === 'eye') {
+        if (p.eye) return;
+        if (!inZone(uv.u, uv.v, POS.eyeZone)) { toast('양쪽 눈 구역(점선)으로 처방 안연고를 끌어다 적용하세요', 'info'); return; }
+        p.eye = true; fx('drop'); toast('처방 안연고(에리스로마이신) 양안 적용 ✓ — 안쪽→가쪽, 튜브 끝이 눈에 닿지 않게', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'vitk') {
+        if (p.vitk) return;
+        if (!inZone(uv.u, uv.v, POS.vitkZone)) { toast('대퇴부 외측광근 구역(점선)으로 비타민 K를 끌어다 근주하세요 — 둔부·삼각근·복부는 금기!', 'info'); return; }
+        p.vitk = true; fx('drop'); toast('비타민 K 1mg 대퇴부 외측광근 근주 ✓', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'observe') {
+      var o = S.observe;
+      if (k === 'lancet') {
+        if (o.heel) return;
+        if (!(o.feed && o.stool && o.jaundice && o.safety)) { toast('먼저 조기 수유·배설·황달·안전 확인을 완료하세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.heelZone)) { toast('발뒤꿈치 가쪽(외측) 구역(점선)으로 채혈침을 끌어다 채혈하세요', 'info'); return; }
+        o.heel = true; fx('drop'); toast('발뒤꿈치 가쪽(외측) 채혈 ✓ — 슬라이더로 혈당계 표시값을 맞추세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'finish') {
+      var f = S.finish;
+      if (k === 'swaddle') {
+        if (f.swaddle) return;
+        if (!inZone(uv.u, uv.v, POS.swaddleZone)) { toast('아기 구역(점선)으로 포대기를 끌어다 감싸세요', 'info'); return; }
+        f.swaddle = true; fx('drop'); toast('포대기로 안전하게 감쌈 ✓', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+  }
+
   /* ═══════════════════════════════════════════════════════════════
      디버그 · 외부 API
      ═══════════════════════════════════════════════════════════════ */
@@ -2310,16 +2979,11 @@
     var hl = S.hygList;
     return { main: hl.main.count, mid: hl.mid.count, fin: hl.fin.count };
   }
-  function finRowsState() {
-    var o = {};
-    finRows().forEach(function (r) { o[r[0]] = !!S.finish.rows[r[0]]; });
-    return o;
-  }
   function debugInfo() {
     if (!S) return null;
     var i = curStepIdx();
     var hyAct = hygState();
-    var c = S.check, wr = S.warm, ap = S.apgar, vt = S.vitals, ms = S.measure, cd = S.cord, pv = S.prevent, ob = S.observe, fn = S.finish;
+    var c = S.check, w = S.warm, a = S.apgar, v = S.vitals, m = S.measure, cd = S.cord, pv = S.prevent, ob = S.observe, fn = S.finish;
     return {
       engine: 'nbsim2', version: VERSION, id: 28, isOsce: !!S.isOsce, total: 11, phase: S.phase, stepIdx: i, stepNo: i + 1, stepId: STEPS[i].id, stepLabel: stepTag(i),
       score: S.score, deductions: S.deductions.slice(), done: S.done, result: S.result,
@@ -2330,75 +2994,45 @@
       cordQ: !!S.cordQ, cold: !!S.cold, tachypnea: !!S.tachypnea, omphalitis: !!S.omphalitis, gelAllergy: !!S.gelAllergy,
       hypoglycemia: !!S.hypoglycemia, choking: !!S.choking, jaundice: !!S.jaundice, cordBleed: !!S.cordBleed, anxious: !!S.anxious,
       lowapgar: !!S.lowapgar, lowWeight: !!S.lowWeight, bigBaby: !!S.bigBaby, ratioAbn: !!S.ratioAbn,
-      evType: '', apgarEvType: apgarEvType(), vitalsEvType: vitalsEvType(), cordEvType: cordEvType(), observeEvType: observeEvType(), finishEvType: finishEvType(), aborted: S.aborted || '',
+      evType: checkEvType(), checkEvType: checkEvType(), warmEvType: warmEvType(), apgarEvType: apgarEvType(), vitalsEvType: vitalsEvType(),
+      measureEvType: measureEvType(), cordEvType: cordEvType(), observeEvType: observeEvType(), finishEvType: finishEvType(), aborted: S.aborted || '',
+      measureCorrect: measureCorrect(), apgarCorrectCls: apgarCorrectCls(),
       times: Object.assign({}, S.times),
       items: S.items.map(function (x) { return { name: x.name, ok: x.ok, grp: x.grp || '' }; }),
       prep: { sel: S.prep.sel.slice(), wrong: S.prep.wrong.slice() },
       hyg: { done: S.hygList.main.count > 0, count: S.hygList.main.count, open: hyAct ? hyAct.open : false, phase: hyAct ? hyAct.phase : 'idle', step: hyAct ? hyAct.step : 0, prog: hyAct ? hyAct.prog : 0, moved: hyAct ? (hyAct.moved || 0) : 0, need: hyAct ? (hyAct.need || 0) : 0, method: (hyAct && hyAct.method) || S._hygMethod || null, mode: S._hygKey || null },
       hygList: hygSum(),
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
-      check: { ask: c.ask, askOk: !!c.askOk, rows: Object.assign({}, c.rows), ready: checkReady() },
-      warm: { rows: Object.assign({}, wr.rows), trap1: !!wr.trap1, trap2: !!wr.trap2, ready: warmReady() },
-      apgar: { opt: ap.opt, optOk: !!ap.optOk, ev: ap.ev, evOk: !!ap.evOk, evType: apgarEvType(), rows: Object.assign({}, ap.rows), ready: apgarReady() },
-      vitals: { opt: vt.opt, optOk: !!vt.optOk, ev: vt.ev, evOk: !!vt.evOk, evType: vitalsEvType(), rows: Object.assign({}, vt.rows), ready: vitalsReady() },
-      measure: { opt: ms.opt, optOk: !!ms.optOk, correct: measureCorrect(), rows: Object.assign({}, ms.rows), ready: measureReady() },
-      cord: { opt: cd.opt, optOk: !!cd.optOk, ev: cd.ev, evOk: !!cd.evOk, evType: cordEvType(), rows: Object.assign({}, cd.rows), trap: !!cd.trap, ready: cordReady() },
-      prevent: { opt: pv.opt, optOk: !!pv.optOk, rows: Object.assign({}, pv.rows), trap: !!pv.trap, ready: preventReady() },
-      observe: { opt: ob.opt, optOk: !!ob.optOk, ev: ob.ev, evOk: !!ob.evOk, evType: observeEvType(), rows: Object.assign({}, ob.rows), ready: observeReady() },
-      finish: { rows: finRowsState(), rowKeys: finRows().map(function (r) { return r[0]; }), trap: !!fn.trap, ev: fn.ev, evOk: !!fn.evOk, evType: finishEvType(), ready: finishReady() },
+      check: { ask: c.ask, askOk: !!c.askOk, wri: !!c.wri, explain: !!c.explain, history: !!c.history, risk: !!c.risk, rx: !!c.rx, ev: c.ev, evOk: !!c.evOk, evType: checkEvType(), evRevealed: checkEvRevealed(), ready: checkReady() },
+      warm: { warmer: !!w.warmer, draft: !!w.draft, towel: !!w.towel, replace: !!w.replace, hat: !!w.hat, scrub: Math.round((w.scrub || 0) * 1000) / 1000, trap: !!w.trap, ev: w.ev, evOk: !!w.evOk, evType: warmEvType(), evRevealed: warmEvRevealed(), ready: warmReady() },
+      apgar: { comps: Object.assign({}, a.comps), sub: a.sub, a1: Number(a.a1), a1Set: !!a.a1Set, a1Ok: !!a.a1Ok, a5: Number(a.a5), a5Set: !!a.a5Set, a5Ok: !!a.a5Ok, cls: a.cls, clsOk: !!a.clsOk, correct: apgarCorrectCls(), ev: a.ev, evOk: !!a.evOk, evType: apgarEvType(), evRevealed: apgarEvRevealed(), ready: apgarReady() },
+      vitals: { therm: !!v.therm, tempHold: Math.round((v.tempHold || 0) * 100) / 100, tempDone: !!v.tempDone, tempVal: Number(v.tempVal), tempSet: !!v.tempSet, tempOk: !!v.tempOk, steth: !!v.steth, hrHold: Math.round((v.hrHold || 0) * 100) / 100, hrDone: !!v.hrDone, hrVal: Number(v.hrVal), hrSet: !!v.hrSet, hrOk: !!v.hrOk, rrObs: !!v.rrObs, rrVal: Number(v.rrVal), rrSet: !!v.rrSet, rrOk: !!v.rrOk, spo2: !!v.spo2, color: !!v.color, tone: !!v.tone, trap: !!v.trap, ev: v.ev, evOk: !!v.evOk, evType: vitalsEvType(), evRevealed: vitalsEvRevealed(), ready: vitalsReady() },
+      measure: { weigh: !!m.weigh, scrub: Math.round((m.scrub || 0) * 1000) / 1000, sub: m.sub, wt: Number(m.wt), wtSet: !!m.wtSet, wtOk: !!m.wtOk, len: Number(m.len), lenSet: !!m.lenSet, lenOk: !!m.lenOk, head: Number(m.head), headSet: !!m.headSet, headOk: !!m.headOk, chest: Number(m.chest), chestSet: !!m.chestSet, chestOk: !!m.chestOk, cls: m.cls, clsOk: !!m.clsOk, correct: measureCorrect(), ev: m.ev, evOk: !!m.evOk, evType: measureEvType(), evRevealed: measureEvRevealed(), ready: measureReady() },
+      cord: { vessels: !!cd.vessels, clamp: !!cd.clamp, sign: !!cd.sign, clean: Math.round((cd.clean || 0) * 1000) / 1000, cleaned: !!cd.cleaned, dry: !!cd.dry, trapWater: !!cd.trapWater, trapTight: !!cd.trapTight, ev: cd.ev, evOk: !!cd.evOk, evType: cordEvType(), evRevealed: cordEvRevealed(), ready: cordReady() },
+      prevent: { eye: !!pv.eye, vitk: !!pv.vitk, band: !!pv.band, tag: !!pv.tag, foot: !!pv.foot, trapGluteal: !!pv.trapGluteal, trapDeltoid: !!pv.trapDeltoid, trapAbdomen: !!pv.trapAbdomen, ready: preventReady() },
+      observe: { feed: !!ob.feed, stool: !!ob.stool, jaundice: !!ob.jaundice, safety: !!ob.safety, heel: !!ob.heel, gluVal: Number(ob.gluVal), gluSet: !!ob.gluSet, gluOk: !!ob.gluOk, trapToe: !!ob.trapToe, trapMedial: !!ob.trapMedial, ev: ob.ev, evOk: !!ob.evOk, evType: observeEvType(), evRevealed: observeEvRevealed(), ready: observeReady() },
+      finish: { swaddle: !!fn.swaddle, supine: !!fn.supine, edu1: !!fn.edu1, edu2: !!fn.edu2, trapProne: !!fn.trapProne, trapBundle: !!fn.trapBundle, ev: fn.ev, evOk: !!fn.evOk, evType: finishEvType(), evRevealed: finishEvRevealed(), fin: S.hygList.fin.count > 0, ready: finishReady() },
       record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, totalChecks: recordChecks().length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
       complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
       armed: S.armed,
+      hold: S.hold ? S.hold.k : '',
       html: S.record.open ? 'record' : S._hygKey ? 'hyg' : S.done ? 'result' : null
     };
   }
-  function prefillThrough(n) {
-    if (n >= 1) {
-      S.check = { ask: 'open', askOk: true, rows: { band: true, explain: true, history: true, risk: true, rx: true }, ev: '', evOk: false };
-      S.hygList.main.count = Math.max(1, S.hygList.main.count);
-    }
-    if (n >= 2) {
-      S.warm = { rows: { warmer: true, draft: true, towel: true, replace: true, hat: true }, trap1: false, trap2: false };
-    }
-    if (n >= 3) {
-      var aev = apgarEvType();
-      S.apgar = { opt: aev ? '' : 'normal', optOk: !aev, ev: aev ? apgarEvGood() : '', evOk: !!aev, rows: { appearance: true, pulse: true, grimace: true, activity: true, respiration: true } };
-      if (aev && !S.times.reported) S.times.reported = hhmmNow();
-    }
-    if (n >= 4) {
-      var vev = vitalsEvType();
-      S.vitals = { opt: vev ? '' : 'axilla', optOk: !vev, ev: vev ? vitalsEvGood() : '', evOk: !!vev, rows: { temp: true, hr: true, rr: true, color: true, spo2: true } };
-      if (!S.times.measured) S.times.measured = hhmmNow();
-      if (vev && !S.times.reported) S.times.reported = hhmmNow();
-    }
-    if (n >= 5) {
-      S.measure = { opt: measureCorrect(), optOk: true, rows: { weight: true, length: true, head: true, chest: true } };
-    }
-    if (n >= 6) {
-      var cev = cordEvType();
-      S.cord = { opt: cev ? '' : 'clean', optOk: !cev, ev: cev ? cordEvGood() : '', evOk: !!cev, rows: { vessels: true, clamp: true, sign: true, clean: true, dry: true }, trap: false };
-      if (cev && !S.times.reported) S.times.reported = hhmmNow();
-    }
-    if (n >= 7) {
-      S.prevent = { opt: 'vastus', optOk: true, rows: { eye: true, vitk: true, band: true, tag: true, foot: true }, trap: false };
-    }
-    if (n >= 8) {
-      var oev = observeEvType();
-      S.observe = { opt: oev ? '' : 'heel', optOk: !oev, ev: oev ? observeEvGood() : '', evOk: !!oev, rows: { feed: true, stool: true, jaundice: true, glucose: true, safety: true } };
-      if (oev && !S.times.reported) S.times.reported = hhmmNow();
-    }
-    if (n >= 9) {
-      S.finish = { rows: {}, trap: false, ev: finishEvType() ? finishEvGood() : '', evOk: !!finishEvType() };
-      finRows().forEach(function (r) { S.finish.rows[r[0]] = true; });
-      S.hygList.fin.count = Math.max(1, S.hygList.fin.count);
-    }
-  }
+  function checkFull() { return { ask: 'open', askOk: true, wri: true, explain: true, history: true, risk: true, rx: true, ev: checkEvType() ? checkEvGood() : '', evOk: !!checkEvType() }; }
+  function warmFull() { return { warmer: true, draft: true, towel: true, replace: true, hat: true, scrub: 0, rubKey: false, trap: false, ev: warmEvType() ? warmEvGood() : '', evOk: !!warmEvType() }; }
+  function apgarFull() { return { comps: { appearance: true, pulse: true, grimace: true, activity: true, respiration: true }, sub: 'done', a1: S.apgar1, a1Set: true, a1Ok: true, a5: S.apgar5, a5Set: true, a5Ok: true, cls: apgarCorrectCls(), clsOk: true, ev: apgarEvType() ? apgarEvGood() : '', evOk: !!apgarEvType() }; }
+  function vitalsFull() { return { therm: true, tempHold: HOLD_DUR, tempDone: true, tempVal: S.temp * 10, tempSet: true, tempOk: true, steth: true, hrHold: HOLD_DUR, hrDone: true, hrVal: S.hr, hrSet: true, hrOk: true, rrObs: true, rrVal: S.rr, rrSet: true, rrOk: true, spo2: true, color: true, tone: true, trap: false, ev: vitalsEvType() ? vitalsEvGood() : '', evOk: !!vitalsEvType() }; }
+  function measureFull() { return { weigh: true, scrub: 0, rubKey: false, sub: 'done', wt: S.bw * 100, wtSet: true, wtOk: true, len: S.len, lenSet: true, lenOk: true, head: S.head, headSet: true, headOk: true, chest: S.chest, chestSet: true, chestOk: true, cls: measureCorrect(), clsOk: true, ev: measureEvType() ? measureEvGood() : '', evOk: !!measureEvType() }; }
+  function cordFull() { return { vessels: true, clamp: true, sign: true, clean: 0, cleaned: true, dry: true, trapWater: false, trapTight: false, ev: cordEvType() ? cordEvGood() : '', evOk: !!cordEvType() }; }
+  function preventFull() { return { eye: true, vitk: true, band: true, tag: true, foot: true, trapGluteal: false, trapDeltoid: false, trapAbdomen: false }; }
+  function observeFull() { return { feed: true, stool: true, jaundice: true, safety: true, heel: true, gluVal: S.glucose, gluSet: true, gluOk: true, trapToe: false, trapMedial: false, ev: observeEvType() ? observeEvGood() : '', evOk: !!observeEvType() }; }
+  function finishFull() { return { swaddle: true, supine: true, edu1: true, edu2: true, trapProne: false, trapBundle: false, ev: finishEvType() ? finishEvGood() : '', evOk: !!finishEvType() }; }
   function jump(i) {
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null; S.aborted = '';
-    S._once = {};
-    S.hygList = { main: newHyg(), mid: newHyg(), fin: newHyg() };
+    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.hold = null; S.complete = null; S.aborted = ''; S._once = {};
+    S.hygList = newHygList();
     S.check = newCheck(); S.warm = newWarm(); S.apgar = newApgar(); S.vitals = newVitals(); S.measure = newMeasure(); S.cord = newCord(); S.prevent = newPrevent(); S.observe = newObserve(); S.finish = newFinish(); S.record = newRecord();
     S.times = { start: hhmmNow(), measured: '', reported: '' };
     if (M && !M.guardArmed) { M.guardArmed = true; S._guardArmed = true; pushHistoryGuard(); }
@@ -2408,13 +3042,16 @@
       S.items.forEach(function (it) { if (it.ok && S.prep.sel.length < cap) { S.prep.sel.push(it.i); S.prep.selMap[it.i] = true; } });
     }
     enterStep(i);
-    prefillThrough(i);
+    if (i >= 2) { S.check = checkFull(); S.hygList.main.count = Math.max(1, S.hygList.main.count); if (checkEvType() && !S.times.reported) S.times.reported = hhmmNow(); }
+    if (i >= 3) { S.warm = warmFull(); if (warmEvType() && !S.times.reported) S.times.reported = hhmmNow(); }
+    if (i >= 4) { S.apgar = apgarFull(); if (apgarEvType() && !S.times.reported) S.times.reported = hhmmNow(); }
+    if (i >= 5) { S.vitals = vitalsFull(); if (!S.times.measured) S.times.measured = hhmmNow(); if (vitalsEvType() && !S.times.reported) S.times.reported = hhmmNow(); }
+    if (i >= 6) { S.measure = measureFull(); if (measureEvType() && !S.times.reported) S.times.reported = hhmmNow(); }
+    if (i >= 7) { S.cord = cordFull(); if (cordEvType() && !S.times.reported) S.times.reported = hhmmNow(); }
+    if (i >= 8) S.prevent = preventFull();
+    if (i >= 9) { S.observe = observeFull(); if (observeEvType() && !S.times.reported) S.times.reported = hhmmNow(); }
+    if (i >= 10) { S.finish = finishFull(); S.hygList.fin.count = Math.max(1, S.hygList.fin.count); if (!S.times.measured) S.times.measured = hhmmNow(); if (finishEvType() && !S.times.reported) S.times.reported = hhmmNow(); }
     paintAll();
-  }
-  function prefillAll() {
-    S.hygList.main.count = Math.max(1, S.hygList.main.count); S.hygList.fin.count = Math.max(1, S.hygList.fin.count);
-    prefillThrough(9);
-    if (!S.times.measured) S.times.measured = hhmmNow();
   }
 
   window.NS_NBSIM = {
@@ -2431,9 +3068,13 @@
       open: function (key, method) { openHyg(key || 'fin', method || 'soap'); },
       finishToRecord: function () {
         if (!S || S.done) return;
-        prefillAll();
+        S.hygList.main.count = Math.max(1, S.hygList.main.count); S.hygList.fin.count = Math.max(1, S.hygList.fin.count);
+        S.check = checkFull(); S.warm = warmFull(); S.apgar = apgarFull(); S.vitals = vitalsFull(); S.measure = measureFull();
+        S.cord = cordFull(); S.prevent = preventFull(); S.observe = observeFull(); S.finish = finishFull();
+        if (!S.times.measured) S.times.measured = hhmmNow();
+        if ((checkEvType() || warmEvType() || apgarEvType() || vitalsEvType() || measureEvType() || cordEvType() || observeEvType() || finishEvType()) && !S.times.reported) S.times.reported = hhmmNow();
         S.record = newRecord();
-        S.complete = null; S.armed = null; S.drag = null; S._hygKey = null;
+        S.complete = null; S.armed = null; S.drag = null; S.hold = null; S._hygKey = null;
         S.stepIdx = 10;
         paintAll();
         openRecord();
