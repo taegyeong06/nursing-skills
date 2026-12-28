@@ -1,27 +1,32 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.44.0 — 25번 중심정맥관(CVC) 드레싱·관리 「2D 벡터 황금 엔진」(NS_CVCSIM)
+   Rnloom v2.45.0 — 25번 중심정맥관(CVC) 드레싱·관리 「2D 벡터 황금 엔진」(NS_CVCSIM) — 직접 조작형 전면 개편
    ─ 01~24번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — CVC 드레싱 세트(무균 키트)·2% CHG-70% 알코올 소독액·멸균 장갑·마스크(시술자·환자)·투명 폴리우레탄 드레싱(Tegaderm)·CHG 젤 패드·멸균 거즈·무균 생리식염수·연결부 소독 캡·소독솜·청결 장갑·의료폐기물통·손소독제·날짜·시간·서명 라벨·간호기록지 + 함정: 비멸균/개봉 방치 드레싱·과산화수소/알코올 단독·수돗물, −2)
-      → 2) 손위생(물과 비누 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명·손 들기 수신호 + 클로르헥시딘/테이프 알레르기·감염 징후 사정 (폐쇄형 질문 −2 · 클로르헥시딘 알레르기 시 세척·보고·포비돈 대체 분기 · 불안·거부 응대 · 소아 안정·고정 분기)
-      → 3) 프라이버시 보호 · 마스크(시술자 + 환자 고개 반대 방향) · 편안한 반좌위 · 방수포 · 청결 장갑
-      → 4) 헌 드레싱 제거(가장자리→중심·털 나는 방향·피부와 평행하게 천천히, 카테터 이탈 주의 · 고령 피부 취약 시 보호제·실리콘 드레싱 대체) · 청결 장갑 벗기(맨손 −2, 잡아당김 −2)
-      → 5) 삽입 부위 사정(발적·종창·열감·압통·화농성 삼출·봉합사·노출 길이 cm·이전 기록 비교) · CLABSI 의심 시 혈액배양 2세트·즉시 보고 분기(미보고 −2) · 카테터 부분 이탈 시 밀어 넣지 말고 즉시 보고 분기
-      → 6) 두 번째 손위생 후 멸균 키트 개봉(가장자리 2.5cm 바깥) · 멸균 장갑 착용(무균술 위반 −2)
-      → 7) 2% CHG(클로르헥시딘)-알코올 소독(중심→바깥 마찰 소독 30초 이상~완전 자연 건조 · 입으로 불거나 부채질 −2 · 오염→청결 −2 · 클로르헥시딘 알레르기 시 포비돈 대체)
-      → 8) 드레싱 적용(완전 건조 후 CHG 젤 패드/투명 폴리우레탄 드레싱 허브까지 공기방울 없이 밀착 — 삼출·출혈 시 멸균 거즈 드레싱 전환 48h 교체 · 부적합 드레싱/미건조 −2 · 날짜·시간·서명 라벨)
-      → 9) 허브·연결부 관리(Scrub the hub 15초·완전 건조 · 루멘 clamp/개통·역류 · 소독 캡 · 교환 주기 안내: 투명 7일·거즈 2일 · 공기색전 분기: clamp·100% O2·왼쪽 Trendelenburg · PICC 폐색 분기: 강제 flush 금지·보고)
-      → 10) 오염물 분리배출(일반 쓰레기통 −2) · 체위 정리 · 환자 교육(감염 징후·젖음/이탈 시 보고·손 대지 않기) · 고정·삽입 길이 표시·연결부 점검 · 마무리 손위생 6단계(누락 −2)
-      → 11) 간호기록지(주호소 c.c·~을 호소함·본명 0건·카테터 종류·삽입 부위/루멘 수·노출 길이 cm·부위 사정·소독액·드레싱 종류/교환일·감염 보고 여부·대상자 반응·scrollTop 보존) → 성적표(다시 연습하기·확인·나가기)
+      → 2) 손위생(6단계 문지름) · 개방형/폐쇄형 질문 핫스팟 · 입원팔찌→처방 대조 드래그 · 설명·알레르기·감염 징후·카테터 확인 핫스팟 · 클로르헥시딘 알레르기(세척·보고·포비돈 대체)/불안 거부/소아 안정·고정 분기(함정 −2)
+      → 3) 마스크 핫스팟 3(시술자·환자 모두, 환자 고개 반대 방향) · 편안한 반좌위·노출 핫스팟 · 커튼·스크린→대상자 드래그 · 방수포 드래그 · 청결 장갑 드래그
+      → 4) 헌 드레싱 제거 방법 핫스팟 5(가장자리→중심·평행 / 고령·피부 취약 시 피부 보호제·실리콘 대체 / 세게 당김·알코올·가위 −2) · 문지름 구역에서 가장자리→중심으로 떼기 · 카테터 고정·오염 확인 핫스팟 · 사용한 청결 장갑 뒤집어 벗기 드래그(맨손 −2)
+      → 5) 삽입 부위 사정 핫스팟 4(발적·삼출·봉합사·이전 비교) · 노출 길이 자→카테터 드래그 · 노출 길이(cm) 슬라이더 판정(5~40) · CLABSI 의심(혈액배양 2세트·즉시 보고)/카테터 이탈(밀어 넣지 말고 길이 확인·보고) 분기
+      → 6) 두 번째 손위생(6단계) · 멸균 키트 개봉 방법 핫스팟 4(가장자리 2.5cm 바깥 정답 · 중앙 찢기·입으로 불기·비소독 침대 −2) · 멸균 장갑→손 드래그(안쪽 면 만지기 −2)
+      → 7) 소독액·방법 핫스팟 4(2% CHG-알코올 정답 / 클로르헥시딘 알레르기 시 포비돈 대체 / 알코올 솜 한 번·바깥→중심 −2) · 문지름 구역에서 중심→바깥 30초 이상 마찰 소독 · [자연 건조] 핫스팟(입으로 불기·부채질 −2)
+      → 8) 드레싱 종류 핫스팟 4(투명 드레싱 정답 / 삼출·출혈 시 멸균 거즈 48h / 미건조·허브 노출 −2) · CHG 젤 패드(거즈)→삽입 부위 드래그 · 투명 드레싱→드레싱 구역 드래그 · 날짜·시간·서명 라벨→라벨 자리 드래그 · 건조 확인·교환일 기록 핫스팟 · 공기방울 함정 −2
+      → 9) 허브 소독 방법 핫스팟 4(15초 이상 scrub the hub 정답 · 한 번 닦기·캡만·물티슈 −2) · 문지름 구역에서 허브 15초 이상 문지르기 · 루멘 확인·교환 주기 핫스팟 · 소독 캡→루멘 연결부 드래그 · 공기색전(clamp·100% 산소·왼쪽 Trendelenburg)/PICC 폐색(강제 flush 금지·보고) 분기
+      → 10) 체위 정리·교육·고정/연결부 점검 핫스팟 · 오염 물품·사용한 장갑→의료폐기물통 드래그(일반 쓰레기통 −2) · 마무리 손위생 6단계 문지름
+      → 11) 간호기록지(주호소 c.c·카테터 종류·삽입 부위/루멘 수·노출 길이 cm·부위 사정·소독액·드레싱 종류/교환일·감염 보고 여부·대상자 반응·scrollTop 보존) → 성적표(다시 연습하기·확인·나가기)
    ─ 모든 선택자 .cvc-root 하위 스코프 격리 · html[data-cvcsim]은 마운트 중에만 존재
    ═══════════════════════════════════════════════════════════════════════════ */
 
 (function () {
   'use strict';
-  var VERSION = '2.44.0';
+
+  var VERSION = '2.45.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
+  var LEN_MIN = 5, LEN_MAX = 40;           /* 노출 길이 슬라이더 5~40 cm (0.5cm 단위) */
+  var PEEL_NEED = 0.16;                    /* 헌 드레싱 떼기 문지름(이동 경로) */
+  var CLEAN_NEED = 0.95;                   /* 2% CHG-알코올 30초 이상 문지름(이동 경로) */
+  var HUB_NEED = 0.42;                     /* Scrub the hub 15초 문지름(이동 경로) */
   var OUT = '#3d5666', OUT2 = '#2c4658';
 
   var STEPS = [
@@ -82,140 +87,110 @@
     ['open', '“성함이 어떻게 되세요?”라고 개방형으로 물어 대상자 성명을 확인한다', '정답 — 개방형 질문'],
     ['closed', '“OOO 님이세요?”라고 폐쇄형으로 물어 확인한다', '함정 −2 (폐쇄형 질문)']
   ];
-  var CHECK_ROWS = [
-    ['band', '① 처방지와 입원팔찌·등록번호를 대조해 대상자를 확인한다'],
-    ['explain', '② 드레싱 교환의 목적·절차를 설명하고 불편하면 손을 드는 수신호를 약속한다'],
-    ['allergy', '③ 클로르헥시딘 소독액·접착 테이프 알레르기 병력을 확인한다'],
-    ['infection', '④ 발열·오한·삽입 부위 통증·삼출 등 감염 징후를 사정한다'],
-    ['site', '⑤ 카테터 종류·삽입 부위·노출 길이(cm)·교환 예정일을 확인한다']
+  var CHECK_HOTS = [
+    ['explain', '목적·절차 설명', '손 들기 수신호 약속', '📢'],
+    ['allergy', '알레르기 사정', 'CHG 소독액·테이프 병력', '⚠️'],
+    ['infection', '감염 징후 사정', '발열·오한·통증·삼출', '🌡️'],
+    ['site', '카테터·노출 확인', '종류·부위·cm·교환일', '📏']
   ];
-  /* 클로르헥시딘 알레르기 병력 — STEP 2 분기 (세척·보고·대체 소독제 확인) */
+  /* 클로르헥시딘 알레르기 — STEP 2 분기 (세척·보고·대체 소독제 확인) : [key, 제목, 판정, 전문] */
   var CHG_OPTS = [
-    ['povidone', '클로르헥시딘 알레르기 — 즉시 소독제를 멈추고 생리식염수로 씻어낸 뒤 알레르기를 보고하고 대체 소독제(포비돈 등)를 담당에게 확인한다', '정답 — 세척·보고·대체 소독제(포비돈) 확인'],
-    ['continue', '같은 소독제를 계속 바른다', '함정 −2 (알레르기·화상 악화)'],
-    ['rub', '문지르고 그냥 드레싱한다', '함정 −2 (자극이 심해짐)'],
-    ['skip', '보고 없이 넘어간다', '함정 −2 (보고·대체가 필요)']
+    ['povidone', '세척·보고·포비돈 대체', '정답 — 세척·보고·대체', '클로르헥시딘 알레르기 — 즉시 소독제를 멈추고 생리식염수로 씻어낸 뒤 알레르기를 보고하고 대체 소독제(포비돈 등)를 담당에게 확인한다'],
+    ['continue', '같은 소독제 계속', '함정 −2 (알레르기·화상 악화)', '같은 소독제를 계속 바른다'],
+    ['rub', '문지르고 그냥 드레싱', '함정 −2 (자극이 심해짐)', '문지르고 그냥 드레싱한다'],
+    ['skip', '보고 없이 넘어가기', '함정 −2 (보고·대체 필요)', '보고 없이 넘어간다']
   ];
   /* 불안·드레싱 거부 — STEP 2 분기 */
   var REFUSE_OPTS = [
-    ['explain', '절차를 단계적으로 설명하고 불안을 완화한 뒤 동의를 얻어 시행하며 필요 시 담당과 상의한다', '정답 — 설명·불안 완화·동의 확인'],
-    ['force', '환자를 누르고 강제로 한다', '함정 −2 (거부·손상 위험)'],
-    ['silent', '설명 없이 진행한다', '함정 −2 (불안이 커집니다)'],
-    ['delay', '교환을 무기한 미룬다', '함정 −2 (감염·이탈 위험)']
+    ['explain', '설명·불안 완화·동의 확인', '정답 — 동의 후 시행', '절차를 단계적으로 설명하고 불안을 완화한 뒤 동의를 얻어 시행하며 필요 시 담당과 상의한다'],
+    ['force', '누르고 강제로 시행', '함정 −2 (거부·손상 위험)', '환자를 누르고 강제로 한다'],
+    ['silent', '설명 없이 진행', '함정 −2 (불안이 커짐)', '설명 없이 진행한다'],
+    ['delay', '교환을 무기한 미룸', '함정 −2 (감염·이탈 위험)', '교환을 무기한 미룬다']
   ];
   /* 소아·움직임 — STEP 2 분기 */
   var PEDS_OPTS = [
-    ['soothe', '보호자와 함께 아이를 안정시키고 고개·몸을 고정한 뒤 천천히 무균 교환한다', '정답 — 보호자와 안정·고정 후 천천히 무균 교환'],
-    ['force', '아이를 억지로 누르고 빠르게 끝낸다', '함정 −2 (이탈·손상 위험)'],
-    ['stop', '울면 그만두고 나중에 한다', '함정 −2 (안정 후 시행해야 함)'],
-    ['loose', '관을 느슨하게 고정한다', '함정 −2 (이탈 위험)']
+    ['soothe', '보호자와 안정·고정 후 교환', '정답 — 천천히 무균 교환', '보호자와 함께 아이를 안정시키고 고개·몸을 고정한 뒤 천천히 무균 교환한다'],
+    ['force', '억지로 누르고 빠르게', '함정 −2 (이탈·손상 위험)', '아이를 억지로 누르고 빠르게 끝낸다'],
+    ['stop', '울면 그만두고 나중에', '함정 −2 (안정 후 시행해야 함)', '울면 그만두고 나중에 한다'],
+    ['loose', '관을 느슨하게 고정', '함정 −2 (이탈 위험)', '관을 느슨하게 고정한다']
   ];
-  var PROTECT_ROWS = [
-    ['privacy', '① 커튼·스크린으로 프라이버시를 보호한다'],
-    ['mask', '② 시술자와 환자 모두 마스크를 착용하고 환자는 고개를 반대 방향으로 돌린다'],
-    ['position', '③ 편안한 체위(등받이를 올린 반좌위)로 하고 삽입 부위를 노출한다'],
-    ['pad', '④ 방수포를 삽입 부위 아래에 깐다'],
-    ['gloves', '⑤ 청결 장갑을 착용한다']
+  /* 3/11 마스크 — [key, 제목, 판정] */
+  var MASK_OPTS = [
+    ['good', '시술자·환자 모두 마스크', '환자 고개 반대 방향', '😷'],
+    ['solo', '시술자만 마스크', '함정 −2 (환자 비말)', '🚫'],
+    ['none', '마스크 없이 시행', '함정 −2 (감염 위험)', '🚫']
   ];
+  /* 4/11 헌 드레싱 제거 방법 — [key, 제목, 판정, 전문] */
   var REMOVE_OPTS = [
-    ['parallel', '헌 드레싱 가장자리를 잡고 피부와 평행하게(털 나는 방향) 가장자리→중심으로 천천히 떼어낸다 — 카테터 이탈 주의', '정답 — 가장자리→중심·피부와 평행·천천히'],
-    ['silicone', '고령·피부 취약 — 피부 보호제를 바르고 실리콘 드레싱으로 대체해 피부와 평행하게 제거한다', '피부 취약 시 정답 — 피부 보호제·실리콘 드레싱 대체'],
-    ['yank', '드레싱을 위쪽으로 세게 잡아당겨 한 번에 뗀다', '함정 −2 (피부박탈·카테터 이탈)'],
-    ['alcohol', '알코올로 테이프를 적셔 문지르며 뗀다', '함정 −2 (피부 자극·건조)'],
-    ['scissor', '카테터 옆으로 가위를 넣고 드레싱을 잘라 뗀다', '함정 −2 (카테터 손상)']
+    ['parallel', '가장자리→중심·평행 제거', '정답 — 피부와 평행·천천히', '헌 드레싱 가장자리를 잡고 피부와 평행하게(털 나는 방향) 가장자리→중심으로 천천히 떼어낸다 — 카테터 이탈 주의'],
+    ['silicone', '보호제·실리콘 대체 제거', '고령·피부 취약 시 정답', '고령·피부 취약 — 피부 보호제를 바르고 실리콘 드레싱으로 대체해 피부와 평행하게 제거한다'],
+    ['yank', '위로 세게 잡아당겨 떼기', '함정 −2 (피부박탈·이탈)', '드레싱을 위쪽으로 세게 잡아당겨 한 번에 뗀다'],
+    ['alcohol', '알코올로 적셔 문지르기', '함정 −2 (피부 자극·건조)', '알코올로 테이프를 적셔 문지르며 뗀다'],
+    ['scissor', '가위로 잘라 제거', '함정 −2 (카테터 손상)', '카테터 옆으로 가위를 넣고 드레싱을 잘라 뗀다']
   ];
-  var REMOVE_ROWS = [
-    ['direction', '① 헌 드레싱을 가장자리→중심·털 나는 방향으로 피부와 평행하게 천천히 제거한다'],
-    ['guard', '② 한 손으로 카테터를 피부에 고정하고 카테터가 당겨지지 않게 한다'],
-    ['inspect', '③ 헌 드레싱의 오염·삼출물·날짜 표시를 확인하고 의료폐기물통에 버린다'],
-    ['doff', '④ 청결 장갑을 손목에서 안쪽→바깥으로 뒤집어 벗는다']
-  ];
-  var ASSESS_ROWS = [
-    ['redness', '① 발적·종창·열감·압통을 관찰한다'],
-    ['drainage', '② 화농성 삼출물·출혈·체액 누출을 확인한다'],
-    ['suture', '③ 봉합사 고정 상태와 카테터 노출 길이(cm)를 확인한다'],
-    ['compare', '④ 이전 기록의 노출 길이와 비교해 카테터 이동·이탈 여부를 확인한다']
+  /* 5/11 삽입 부위 사정 — 4개 관찰 핫스팟 */
+  var ASSESS_HOTS = [
+    ['redness', '발적·종창·열감·압통', '삽입 부위 사정', '🔴'],
+    ['drainage', '화농성 삼출·출혈', '체액 누출 확인', '💧'],
+    ['suture', '봉합사·노출 길이', '고정 상태 확인', '🧵'],
+    ['compare', '이전 기록과 비교', '이동·이탈 여부', '📋']
   ];
   /* CLABSI 의심(발열·오한·발적·농성 삼출) — STEP 5 분기 */
   var CLABSI_OPTS = [
-    ['report', 'CLABSI를 의심해 혈액배양 2세트를 채혈하고 담당에게 즉시 보고해 항생제·제거 여부를 결정한다', '정답 — 혈액배양 2세트·담당 즉시 보고'],
-    ['antipyretic', '해열제만 주고 관찰한다', '함정 −2 (배양·항생제가 필요한 응급)'],
-    ['silent', '드레싱만 갈고 보고하지 않는다', '함정 −2 (보고·배양이 필요)'],
-    ['remove', '카테터를 임의 제거하고 귀가시킨다', '함정 −2 (의료진 결정이 필요)']
+    ['report', '혈액배양 2세트·즉시 보고', '정답 — 배양·보고', 'CLABSI를 의심해 혈액배양 2세트를 채혈하고 담당에게 즉시 보고해 항생제·제거 여부를 결정한다'],
+    ['antipyretic', '해열제만 주고 관찰', '함정 −2 (배양·항생제 필요)', '해열제만 주고 관찰한다'],
+    ['silent', '드레싱만 갈고 미보고', '함정 −2 (보고·배양 필요)', '드레싱만 갈고 보고하지 않는다'],
+    ['remove', '임의 제거하고 귀가', '함정 −2 (의료진 결정 필요)', '카테터를 임의 제거하고 귀가시킨다']
   ];
   /* 카테터 부분 이탈 — STEP 5 분기 */
   var PULLED_OPTS = [
-    ['hold', '카테터를 다시 밀어 넣지 말고 삽입 길이를 확인해 담당에게 즉시 보고한다', '정답 — 밀어 넣지 말고 삽입 길이 확인·즉시 보고'],
-    ['push', '카테터를 다시 밀어 넣어 고정한다', '함정 −2 (감염·공기색전·손상 위험)'],
-    ['cover', '그냥 드레싱만 붙인다', '함정 −2 (이탈 보고가 필요)'],
-    ['pull', '카테터를 잡고 세게 당긴다', '함정 −2 (손상·출혈 위험)']
+    ['hold', '밀어 넣지 말고 길이 확인·보고', '정답 — 즉시 보고', '카테터를 다시 밀어 넣지 말고 삽입 길이를 확인해 담당에게 즉시 보고한다'],
+    ['push', '다시 밀어 넣어 고정', '함정 −2 (감염·공기색전·손상)', '카테터를 다시 밀어 넣어 고정한다'],
+    ['cover', '그냥 드레싱만 붙임', '함정 −2 (이탈 보고 필요)', '그냥 드레싱만 붙인다'],
+    ['pull', '잡고 세게 당김', '함정 −2 (손상·출혈 위험)', '카테터를 잡고 세게 당긴다']
   ];
+  /* 6/11 멸균 키트 개봉 — [key, 제목, 판정, 전문] */
   var OPEN_OPTS = [
-    ['edge', '멸균 키트 포장의 가장자리 2.5cm 바깥을 잡고 벗겨서 개봉한다', '정답 — 가장자리 2.5cm 바깥을 잡고 개봉'],
-    ['tear', '포장을 중앙부터 빠르게 찢어 연다', '함정 −2 (무균술 위반)'],
-    ['blow', '입으로 불어 포장을 연다', '함정 −2 (오염)'],
-    ['table', '키트를 소독하지 않은 침대 위에 올려 개봉한다', '함정 −2 (오염)']
+    ['edge', '가장자리 2.5cm 바깥 개봉', '정답 — 가장자리 2.5cm 바깥', '멸균 키트 포장의 가장자리 2.5cm 바깥을 잡고 벗겨서 개봉한다'],
+    ['tear', '중앙부터 찢어 열기', '함정 −2 (무균술 위반)', '포장을 중앙부터 빠르게 찢어 연다'],
+    ['blow', '입으로 불어 열기', '함정 −2 (오염)', '입으로 불어 포장을 연다'],
+    ['table', '비소독 침대 위에서 개봉', '함정 −2 (오염)', '키트를 소독하지 않은 침대 위에 올려 개봉한다']
   ];
-  var OPEN_ROWS = [
-    ['hyg', '① 두 번째 손위생(물과 비누 6단계)을 시행한다'],
-    ['outer', '② 포장 가장자리 2.5cm 바깥을 잡아 멸균 부위를 만지지 않고 개봉한다'],
-    ['gloves', '③ 멸균 장갑을 앞면만 만지며 무균적으로 착용한다']
-  ];
+  /* 7/11 소독액·방법 — [key, 제목, 판정, 전문] */
   var CLEAN_OPTS = [
-    ['chg', '2% CHG-70% 알코올로 삽입 부위 중심에서 바깥으로 원형·격자로 30초 이상 충분히 문지른 뒤 완전히 자연 건조한다', '정답 — 2% CHG-알코올 중심→바깥 30초 이상·자연 건조'],
-    ['povidone', '클로르헥시딘 알레르기 — 포비돈-요오드로 대체 소독하고 담당에게 확인한다', '클로르헥시딘 알레르기 시 정답 — 포비돈 대체 소독'],
-    ['alcohol', '알코올 솜으로 한 번만 살짝 닦는다', '함정 −2 (접촉 시간·범위 부족)'],
-    ['backward', '바깥(오염)에서 중심으로 문지른다', '함정 −2 (오염 확산)']
+    ['chg', '2% CHG-알코올 중심→바깥', '정답 — 30초 이상·자연 건조', '2% CHG-70% 알코올로 삽입 부위 중심에서 바깥으로 원형·격자로 30초 이상 충분히 문지른 뒤 완전히 자연 건조한다'],
+    ['povidone', '포비돈-요오드 대체', '알레르기 시 정답', '클로르헥시딘 알레르기 — 포비돈-요오드로 대체 소독하고 담당에게 확인한다'],
+    ['alcohol', '알코올 솜 한 번 닦기', '함정 −2 (접촉 시간·범위 부족)', '알코올 솜으로 한 번만 살짝 닦는다'],
+    ['backward', '바깥→중심으로 문지르기', '함정 −2 (오염 확산)', '바깥(오염)에서 중심으로 문지른다']
   ];
-  var CLEAN_ROWS = [
-    ['center', '① 삽입 부위 중심에서 바깥으로 충분히 넓게(지름 10cm 이상) 마찰 소독한다'],
-    ['area', '② 카테터 허브·연결부까지 소독 범위에 포함한다'],
-    ['dry', '③ 30초 이상 마찰 후 완전히 자연 건조한다']
-  ];
+  /* 8/11 드레싱 적용 — [key, 제목, 판정, 전문] */
   var APPLY_OPTS = [
-    ['transparent', '완전 건조 후 CHG 젤 패드를 삽입 부위에 놓고 투명 폴리우레탄 드레싱을 주름·공기방울 없이 허브까지 밀착한다', '정답 — CHG 젤 패드·투명 드레싱 허브까지 밀착'],
-    ['gauze', '삼출·출혈이 있어 멸균 거즈 드레싱으로 덮고 48시간 이내 교체한다', '삼출·출혈 시 정답 — 멸균 거즈 드레싱·48시간 교체'],
-    ['damp', '소독제가 아직 마르지 않았는데 바로 드레싱을 덮는다', '함정 −2 (미건조 — 자극·감염 예방 효과 저하)'],
-    ['hubopen', '카테터 허브는 노출한 채 삽입 부위만 덮는다', '함정 −2 (허브까지 덮어야 함)'],
-    ['bubble', '공기방울이 남은 채 드레싱을 붙인다', '함정 −2 (밀착 불량)']
+    ['transparent', 'CHG 젤 패드 + 투명 드레싱', '정답 — 허브까지 공기방울 없이', '완전 건조 후 CHG 젤 패드를 삽입 부위에 놓고 투명 폴리우레탄 드레싱을 주름·공기방울 없이 허브까지 밀착한다'],
+    ['gauze', '멸균 거즈 드레싱(48시간)', '삼출·출혈 시 정답', '삼출·출혈이 있어 멸균 거즈 드레싱으로 덮고 48시간 이내 교체한다'],
+    ['damp', '마르기 전에 바로 덮기', '함정 −2 (미건조 — 자극·감염)', '소독제가 아직 마르지 않았는데 바로 드레싱을 덮는다'],
+    ['hubopen', '허브는 노출한 채 덮기', '함정 −2 (허브까지 덮어야 함)', '카테터 허브는 노출한 채 삽입 부위만 덮는다'],
+    ['bubble', '공기방울 남은 채 붙이기', '함정 −2 (밀착 불량)', '공기방울이 남은 채 드레싱을 붙인다']
   ];
-  var APPLY_ROWS = [
-    ['dry', '① 소독제가 완전히 자연 건조되었는지 확인한다'],
-    ['film', '② CHG 젤 패드(거즈)를 삽입 부위에 놓고 투명 드레싱을 허브까지 공기방울 없이 밀착한다'],
-    ['label', '③ 드레싱에 날짜·시간·서명 라벨을 붙인다'],
-    ['record', '④ 드레싱 종류와 교환일(투명 7일·거즈 2일)을 기록한다']
-  ];
+  /* 9/11 허브 소독 방법 — [key, 제목, 판정, 전문] */
   var HUB_OPTS = [
-    ['scrub', '클로르헥시딘으로 15초 이상 문질러 소독(Scrub the hub)하고 완전히 건조 후 연결한다', '정답 — 15초 이상 scrub the hub·완전 건조'],
-    ['once', '알코올 솜으로 한 번 살짝 닦고 바로 연결한다', '함정 −2 (접촉 시간 부족)'],
-    ['caponly', '소독 없이 새 캡만 끼운다', '함정 −2 (오염된 허브가 감염을 일으킴)'],
-    ['wetwipe', '물티슈로 닦고 연결한다', '함정 −2 (소독 효과 없음)']
-  ];
-  var HUB_ROWS = [
-    ['scrub', '① 모든 루멘 연결부(허브)를 2% CHG-알코올로 15초 이상 문질러 소독하고 완전히 건조한다'],
-    ['lumen', '② 각 루멘의 clamp 상태와 개통(역류·저항)을 확인한다'],
-    ['cap', '③ 모든 루멘에 소독 캡을 적용하고 연결부가 느슨하지 않은지 확인한다'],
-    ['freq', '④ 드레싱 교환 주기(투명 7일·거즈 2일)와 날짜·시간·서명 표시를 확인·안내한다']
+    ['scrub', '15초 이상 scrub the hub', '정답 — 15초 이상·완전 건조', '클로르헥시딘으로 15초 이상 문질러 소독(Scrub the hub)하고 완전히 건조 후 연결한다'],
+    ['once', '한 번 살짝 닦고 연결', '함정 −2 (접촉 시간 부족)', '알코올 솜으로 한 번 살짝 닦고 바로 연결한다'],
+    ['caponly', '소독 없이 새 캡만', '함정 −2 (허브 오염)', '소독 없이 새 캡만 끼운다'],
+    ['wetwipe', '물티슈로 닦고 연결', '함정 −2 (소독 효과 없음)', '물티슈로 닦고 연결한다']
   ];
   /* 공기색전 — STEP 9 분기 (즉시 clamp·100% 산소·왼쪽 Trendelenburg) */
   var AIR_OPTS = [
-    ['clamp', '즉시 연결부를 clamp하고 100% 산소를 주며 왼쪽 Trendelenburg 자세로 응급팀을 호출한다', '정답 — clamp·100% 산소·왼쪽 Trendelenburg·응급 호출'],
-    ['sit', '환자를 앉혀 숨을 쉬게 한다', '함정 −2 (왼쪽 Trendelenburg가 필요)'],
-    ['open', '연결부를 열어 확인한다', '함정 −2 (공기 유입이 늘어남)'],
-    ['o2off', '산소를 끄고 관찰한다', '함정 −2 (100% 산소가 필요)']
+    ['clamp', 'clamp·100% 산소·왼쪽 Trendelenburg', '정답 — 응급팀 호출', '즉시 연결부를 clamp하고 100% 산소를 주며 왼쪽 Trendelenburg 자세로 응급팀을 호출한다'],
+    ['sit', '환자를 앉혀 숨을 쉬게', '함정 −2 (왼쪽 Trendelenburg 필요)', '환자를 앉혀 숨을 쉬게 한다'],
+    ['open', '연결부를 열어 확인', '함정 −2 (공기 유입 증가)', '연결부를 열어 확인한다'],
+    ['o2off', '산소를 끄고 관찰', '함정 −2 (100% 산소 필요)', '산소를 끄고 관찰한다']
   ];
   /* PICC 주입 저항·폐색 — STEP 9 분기 */
   var OCCL_OPTS = [
-    ['report', '강제 flush하지 말고 담당에게 보고해 폐색 원인 확인·처방(tPA 등)을 받는다', '정답 — 강제 flush 금지·담당 보고·처방'],
-    ['flush', '생리식염수를 힘껏 밀어 넣는다', '함정 −2 (혈전 이동·카테터 파열)'],
-    ['shake', '카테터를 흔들어 다시 넣는다', '함정 −2 (손상·감염 위험)'],
-    ['discard', '그냥 사용하지 말고 버린다', '함정 −2 (의료진 평가가 필요)']
-  ];
-  var FIN_ROWS = [
-    ['waste', '① 헌 드레싱·장갑 등 오염 물품을 의료폐기물통에 분리배출한다'],
-    ['tidy', '② 체위를 편안하게 정리하고 주변을 정돈한다'],
-    ['edu', '③ CVC를 임의로 만지거나 당기지 않기·드레싱이 젖지 않게 하기·통증·발열 시 즉시 알리기를 교육한다'],
-    ['check', '④ 드레싱 교환 후 카테터 고정 상태·삽입 길이 표시·연결부가 느슨하지 않은지 점검한다']
+    ['report', '강제 flush 금지·담당 보고', '정답 — 원인 확인·처방', '강제 flush하지 말고 담당에게 보고해 폐색 원인 확인·처방(tPA 등)을 받는다'],
+    ['flush', '생리식염수를 힘껏 밀어 넣기', '함정 −2 (혈전 이동·파열)', '생리식염수를 힘껏 밀어 넣는다'],
+    ['shake', '카테터를 흔들어 다시 넣기', '함정 −2 (손상·감염 위험)', '카테터를 흔들어 다시 넣는다'],
+    ['discard', '그냥 사용 안 하고 버리기', '함정 −2 (의료진 평가 필요)', '그냥 사용하지 말고 버린다']
   ];
   var RECORD_RESPS_UI = [
     'CVC를 임의로 만지거나 당기지 않고 드레싱이 젖지 않게 하며 통증·발열 시 즉시 알리도록 교육함',
@@ -223,6 +198,65 @@
     '삽입 부위 소독 후 피부 자극·알레르기 반응 없음 — 드레싱 밀착 양호',
     '허브 소독 후 루멘 개통·고정 상태 양호, 소독 캡 적용함'
   ];
+  var REMOVE_LABEL = { parallel: '가장자리→중심·피부와 평행 제거', silicone: '피부 보호제·실리콘 드레싱 대체 제거', yank: '세게 잡아당김', alcohol: '알코올로 적셔 제거', scissor: '가위로 잘라 제거' };
+  var CLEAN_LABEL = { chg: '2% CHG-70% 알코올', povidone: '포비돈-요오드(대체)', alcohol: '알코올 솜 한 번', backward: '바깥→중심' };
+  var APPLY_LABEL = { transparent: 'CHG 젤 패드 + 투명 폴리우레탄 드레싱', gauze: '멸균 거즈 드레싱(48시간 교체)', damp: '미건조 드레싱', hubopen: '허브 노출 드레싱', bubble: '공기방울 드레싱' };
+  var HUB_LABEL = { scrub: '15초 이상 scrub the hub', once: '한 번 살짝 닦음', caponly: '소독 없이 캡만', wetwipe: '물티슈' };
+
+  /* ── v2.45.0 직접 조작형 좌표(POS) ──────────────────────────────────────
+     화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.cvc-icard)가 왼쪽 30%를 차지하므로
+     모든 부유 요소(핫스팟·드래그 아이템)는 x ≥ 0.37에 둔다.
+     핫스팟/아이템 박스는 가로 0.10·세로 0.164 비율이므로 중심 간격 ≥ 0.14(가로)·0.18(세로). */
+  var POS = {
+    /* 2/11 check — cvc_supplies */
+    askOpen: { x: 0.42, y: 0.085 }, askClosed: { x: 0.56, y: 0.085 },
+    ckExplain: { x: 0.70, y: 0.085 }, ckAllergy: { x: 0.84, y: 0.085 },
+    ckInfection: { x: 0.70, y: 0.30 }, ckSite: { x: 0.84, y: 0.30 },
+    bandItem: { x: 0.42, y: 0.30 }, rxZone: { x: 0.50, y: 0.52, rx: 0.07, ry: 0.085 },
+    evA: { x: 0.44, y: 0.64 }, evB: { x: 0.62, y: 0.64 }, evC: { x: 0.44, y: 0.86 }, evD: { x: 0.62, y: 0.86 },
+    /* 3/11 protect — cvc_supplies */
+    maskGood: { x: 0.42, y: 0.085 }, maskSolo: { x: 0.56, y: 0.085 }, maskNone: { x: 0.70, y: 0.085 },
+    posHot: { x: 0.84, y: 0.085 },
+    curtainItem: { x: 0.90, y: 0.26 }, curtainZone: { x: 0.62, y: 0.36, rx: 0.08, ry: 0.10 },
+    padItem: { x: 0.90, y: 0.50 }, padZone: { x: 0.62, y: 0.60, rx: 0.085, ry: 0.10 },
+    gloveItem: { x: 0.90, y: 0.80 }, gloveZone: { x: 0.44, y: 0.80, rx: 0.075, ry: 0.085 },
+    /* 4/11 remove — cvc_assess */
+    rmParallel: { x: 0.42, y: 0.085 }, rmSilicone: { x: 0.56, y: 0.085 }, rmYank: { x: 0.70, y: 0.085 }, rmAlcohol: { x: 0.84, y: 0.085 },
+    rmScissor: { x: 0.42, y: 0.30 },
+    peel: { x: 0.54, y: 0.48, rx: 0.07, ry: 0.12 },
+    guardHot: { x: 0.70, y: 0.30 }, inspectHot: { x: 0.84, y: 0.30 },
+    doffZone: { x: 0.64, y: 0.86, rx: 0.07, ry: 0.075 },
+    gloveDoffItem: { x: 0.78, y: 0.86 }, bareTrap: { x: 0.42, y: 0.86 },
+    /* 5/11 assess — cvc_assess */
+    asRedness: { x: 0.42, y: 0.085 }, asDrainage: { x: 0.56, y: 0.085 }, asSuture: { x: 0.70, y: 0.085 }, asCompare: { x: 0.84, y: 0.085 },
+    rulerItem: { x: 0.90, y: 0.30 }, lenZone: { x: 0.50, y: 0.57, rx: 0.055, ry: 0.085 },
+    /* 6/11 open — cvc_supplies */
+    opEdge: { x: 0.42, y: 0.085 }, opTear: { x: 0.56, y: 0.085 }, opBlow: { x: 0.70, y: 0.085 }, opTable: { x: 0.84, y: 0.085 },
+    openGloveZone: { x: 0.64, y: 0.44, rx: 0.075, ry: 0.10 },
+    sterileGloveItem: { x: 0.90, y: 0.36 }, openTouchTrap: { x: 0.90, y: 0.62 },
+    /* 7/11 clean — cvc_clean */
+    clChg: { x: 0.42, y: 0.085 }, clPovidone: { x: 0.56, y: 0.085 }, clAlcohol: { x: 0.70, y: 0.085 }, clBackward: { x: 0.84, y: 0.085 },
+    clean: { x: 0.50, y: 0.49, rx: 0.135, ry: 0.185 },
+    dryHot: { x: 0.84, y: 0.34 }, blowTrap: { x: 0.84, y: 0.58 },
+    /* 8/11 apply — cvc_dressing */
+    apTransparent: { x: 0.42, y: 0.085 }, apGauze: { x: 0.56, y: 0.085 }, apDamp: { x: 0.70, y: 0.085 }, apHubopen: { x: 0.84, y: 0.085 },
+    bubbleTrap: { x: 0.42, y: 0.86 }, recordHot: { x: 0.56, y: 0.86 }, dryCheckHot: { x: 0.70, y: 0.86 },
+    siteZone: { x: 0.50, y: 0.50, rx: 0.05, ry: 0.07 },
+    filmZone: { x: 0.50, y: 0.46, rx: 0.115, ry: 0.20 },
+    labelZone: { x: 0.635, y: 0.665, rx: 0.04, ry: 0.06 },
+    applyItem: { x: 0.90, y: 0.34 },
+    /* 9/11 hub — cvc_dressing */
+    hbScrub: { x: 0.42, y: 0.085 }, hbOnce: { x: 0.56, y: 0.085 }, hbCaponly: { x: 0.70, y: 0.085 }, hbWetwipe: { x: 0.84, y: 0.085 },
+    lumenHot: { x: 0.42, y: 0.30 }, freqHot: { x: 0.84, y: 0.30 },
+    hubScrub: { x: 0.49, y: 0.56, rx: 0.055, ry: 0.09 },
+    capItem: { x: 0.90, y: 0.56 }, capZone: { x: 0.46, y: 0.87, rx: 0.075, ry: 0.07 },
+    /* 10/11 finish — cvc_supplies */
+    fiPosition: { x: 0.42, y: 0.085 }, fiEdu: { x: 0.56, y: 0.085 }, fiCheck: { x: 0.70, y: 0.085 },
+    wasteOldItem: { x: 0.42, y: 0.52 }, wasteGloveItem: { x: 0.42, y: 0.74 },
+    finWasteZone: { x: 0.60, y: 0.68, rx: 0.055, ry: 0.08 },
+    trashTrap: { x: 0.90, y: 0.86 }
+  };
+
   /* ── SVG 아이콘 (48×48, 통일 외곽선) ── */
   function ic(kind) {
     var o = 'stroke="' + OUT + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
@@ -247,6 +281,11 @@
       case 'label': return '<svg viewBox="0 0 48 48"><path d="M10 16 h28 v18 h-20 l-8 -9 z" ' + f('#fff7d9') + o + '/><path d="M18 22 h14 M18 27 h10" stroke="#c9a93e" stroke-width="2" stroke-linecap="round"/></svg>';
       case 'record': return '<svg viewBox="0 0 48 48"><rect x="11" y="7" width="26" height="34" rx="4" ' + f('#ffffff') + o + '/><path d="M16 16 h16 M16 22 h16 M16 28 h10 M16 34 h7" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
       case 'catheter': return '<svg viewBox="0 0 48 48"><path d="M10 38 C16 30 18 20 28 16 C34 13 40 15 40 20" fill="none" stroke="' + OUT + '" stroke-width="4.4" stroke-linecap="round"/><path d="M10 38 C16 30 18 20 28 16 C34 13 40 15 40 20" fill="none" stroke="#cfe9fb" stroke-width="2" stroke-linecap="round"/><rect x="30" y="26" width="12" height="8" rx="2.4" ' + f('#9fd0f5') + o + '/><path d="M33 36 l4 6 M37 34 l2 7" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      case 'curtain': return '<svg viewBox="0 0 48 48"><path d="M7 8 h34" stroke="' + OUT + '" stroke-width="3.2" stroke-linecap="round"/><path d="M10 8 C12 22 8 34 14 42 L20 42 C18 32 20 20 18 8 Z" ' + f('#bfe0f6') + o + '/><path d="M24 8 C26 22 22 34 28 42 L34 42 C32 32 34 20 32 8 Z" ' + f('#9fc8e8') + o + '/><path d="M38 8 C40 18 38 26 42 34" fill="none" ' + o + '/></svg>';
+      case 'band': return '<svg viewBox="0 0 48 48"><rect x="5" y="17" width="38" height="14" rx="4" ' + f('#e8f6ff') + o + '/><rect x="14" y="21" width="20" height="6" rx="2" ' + f('#cfe5f8') + o + '/><path d="M18 24 h12" stroke="#5ea8e8" stroke-width="2" stroke-linecap="round"/><circle cx="37" cy="24" r="2" fill="#5ea8e8"/></svg>';
+      case 'pad': return '<svg viewBox="0 0 48 48"><path d="M9 16 L37 12 L41 32 L13 37 Z" ' + f('#bfe0f6') + o + '/><path d="M15 23 L35 20 M17 30 L33 28" stroke="#7fb4e0" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/></svg>';
+      case 'ruler': return '<svg viewBox="0 0 48 48"><rect x="5" y="16" width="38" height="16" rx="3" ' + f('#ffffff') + o + '/><path d="M12 16 v6 M18 16 v8 M24 16 v6 M30 16 v8 M36 16 v6" stroke="#2f79bf" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'olddress': return '<svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="28" rx="6" ' + f('#e8d2ae') + o + '/><rect x="15" y="16" width="18" height="16" rx="3" ' + f('#c99e6a') + o + '/><path d="M15 30 L33 16" stroke="#8f6a42" stroke-width="2" stroke-dasharray="3 3"/></svg>';
       case 'box': default: return '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" ' + f('#eef5fb') + o + '/><path d="M16 20 h16 M16 26 h10" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
   }
@@ -285,10 +324,6 @@
      상태 · 세션
      ═══════════════════════════════════════════════════════════════ */
   var S = null, M = null;
-  var REMOVE_LABEL = { parallel: '가장자리→중심·피부와 평행 제거', silicone: '피부 보호제·실리콘 드레싱 대체 제거', yank: '세게 잡아당김', alcohol: '알코올로 적셔 제거', scissor: '가위로 잘라 제거' };
-  var CLEAN_LABEL = { chg: '2% CHG-70% 알코올', povidone: '포비돈-요오드(대체)', alcohol: '알코올 솜 한 번', backward: '바깥→중심' };
-  var APPLY_LABEL = { transparent: 'CHG 젤 패드 + 투명 폴리우레탄 드레싱', gauze: '멸균 거즈 드레싱(48시간 교체)', damp: '미건조 드레싱', hubopen: '허브 노출 드레싱', bubble: '공기방울 드레싱' };
-  var HUB_LABEL = { scrub: '15초 이상 scrub the hub', once: '한 번 살짝 닦음', caponly: '소독 없이 캡만', wetwipe: '물티슈' };
 
   function parsePatient(rxText, boot) {
     var t = String(rxText || '');
@@ -327,19 +362,28 @@
   }
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
-  function newCheck() { return { ask: '', askOk: false, rows: { band: false, explain: false, allergy: false, infection: false, site: false }, ev: '', evOk: false }; }
-  function newProtect() { return { rows: { privacy: false, mask: false, position: false, pad: false, gloves: false } }; }
-  function newRemove() { return { opt: '', optOk: false, rows: { direction: false, guard: false, inspect: false, doff: false }, bare: false }; }
-  function newAssess() { return { rows: { redness: false, drainage: false, suture: false, compare: false }, ev: '', evOk: false }; }
-  function newOpen() { return { opt: '', optOk: false, rows: { hyg: false, outer: false, gloves: false } }; }
-  function newClean() { return { opt: '', optOk: false, rows: { center: false, area: false, dry: false }, blew: false }; }
-  function newApply() { return { opt: '', optOk: false, rows: { dry: false, film: false, label: false, record: false } }; }
-  function newHub() { return { opt: '', optOk: false, rows: { scrub: false, lumen: false, cap: false, freq: false }, ev: '', evOk: false }; }
-  function newFinish() { return { rows: {}, trash: false, branch: '', branchOk: false }; }
+  function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
+  /* v2.45.0 — 직접 조작형 단계 상태 */
+  function newCheck() { return { ask: '', askOk: false, wri: false, explain: false, allergy: false, infection: false, site: false, ev: '', evOk: false }; }
+  function newProtect() { return { mask: '', maskOk: false, position: false, curtain: false, pad: false, glove: false }; }
+  function newRemove() { return { opt: '', optOk: false, peelProg: 0, peeled: false, guard: false, inspect: false, glove: false, bare: false }; }
+  function newAssess() { return { rows: { redness: false, drainage: false, suture: false, compare: false }, lenChecked: false, lenVal: LEN_MIN, lenSet: false, lenOk: false, ev: '', evOk: false }; }
+  function newOpen() { return { opt: '', optOk: false, glove: false, touch: false }; }
+  function newClean() { return { opt: '', optOk: false, prog: 0, scrubbed: false, dry: false, blew: false }; }
+  function newApply() { return { opt: '', optOk: false, gel: false, film: false, label: false, dry: false, record: false, bubble: false }; }
+  function newHub() { return { ev: '', evOk: false, opt: '', optOk: false, prog: 0, scrubbed: false, lumen: false, cap: false, freq: false }; }
+  function newFinish() { return { position: false, edu: false, check: false, waste: false, tidy: false, trash: false }; }
   function newRecord() { return { open: false, checks: nine(false), resp: '', note: '', submitted: false }; }
+
   function evType() { if (!S) return ''; if (S.chgAllergy) return 'chg'; if (S.refuse) return 'refuse'; if (S.peds) return 'peds'; return ''; }
   function evOpts() { var k = evType(); return k === 'chg' ? CHG_OPTS : (k === 'refuse' ? REFUSE_OPTS : (k === 'peds' ? PEDS_OPTS : [])); }
   function evGood() { var k = evType(); return k === 'chg' ? 'povidone' : (k === 'refuse' ? 'explain' : 'soothe'); }
+  function evRevealed() {
+    if (!S || !evType()) return false;
+    if (evType() === 'chg') return !!S.check.allergy;
+    if (evType() === 'refuse') return !!(S.check.explain && S.check.allergy);
+    return !!S.check.explain;
+  }
   function evTitle() {
     if (evType() === 'chg') return '클로르헥시딘 알레르기 — 대상자: “소독약 바른 부위가 빨갛고 가려워요.” 클로르헥시딘 접촉 피부염 병력이 있습니다!';
     if (evType() === 'refuse') return '불안·드레싱 거부 — 대상자: “관이 빠질까 봐 무서워서 만지지도 못해요…”';
@@ -349,6 +393,11 @@
   function assessEvType() { if (!S) return ''; if (S.clabsi) return 'clabsi'; if (S.pulled) return 'pulled'; return ''; }
   function assessEvOpts() { return assessEvType() === 'clabsi' ? CLABSI_OPTS : (assessEvType() === 'pulled' ? PULLED_OPTS : []); }
   function assessEvGood() { return assessEvType() === 'clabsi' ? 'report' : 'hold'; }
+  function assessEvRevealed() {
+    if (!S || !assessEvType()) return false;
+    if (assessEvType() === 'clabsi') return !!(S.assess.rows.redness && S.assess.rows.drainage);
+    return !!(S.assess.rows.suture || S.assess.lenChecked);
+  }
   function assessEvTitle() {
     if (assessEvType() === 'clabsi') return '발열 38.6℃·오한·삽입 부위 발적·농성 삼출 — CLABSI(카테터 관련 혈류감염)가 의심됩니다!';
     if (assessEvType() === 'pulled') return '드레싱을 떼던 중 카테터가 2cm 빠져나와 보입니다 — 카테터가 부분 이탈했습니다!';
@@ -365,36 +414,6 @@
   function removeCorrect() { return S && S.frail ? 'silicone' : 'parallel'; }
   function cleanCorrect() { return S && S.chgAllergy ? 'povidone' : 'chg'; }
   function applyCorrect() { return S && S.exudate ? 'gauze' : 'transparent'; }
-  function finRows() { return FIN_ROWS; }
-  function checkReady() {
-    if (!S) return false;
-    var c = S.check;
-    return S.hygList.main.count > 0 && c.askOk && (!evType() || c.evOk) && CHECK_ROWS.every(function (r) { return c.rows[r[0]]; });
-  }
-  function protectReady() { return !!S && PROTECT_ROWS.every(function (r) { return S.protect.rows[r[0]]; }); }
-  function removeReady() { return !!S && S.remove.optOk && REMOVE_ROWS.every(function (r) { return S.remove.rows[r[0]]; }); }
-  function assessReady() {
-    if (!S) return false;
-    if (assessEvType() && !S.assess.evOk) return false;
-    return ASSESS_ROWS.every(function (r) { return S.assess.rows[r[0]]; });
-  }
-  function openReady() { return !!S && S.hygList.mid.count > 0 && S.open.optOk && OPEN_ROWS.every(function (r) { return S.open.rows[r[0]]; }); }
-  function cleanReady() { return !!S && S.clean.optOk && CLEAN_ROWS.every(function (r) { return S.clean.rows[r[0]]; }); }
-  function applyReady() { return !!S && S.apply.optOk && APPLY_ROWS.every(function (r) { return S.apply.rows[r[0]]; }); }
-  function hubReady() {
-    if (!S) return false;
-    var h = S.hub;
-    if (S.airEmbolism) return h.evOk;
-    if (S.occlusion && !h.evOk) return false;
-    return h.optOk && HUB_ROWS.every(function (r) { return h.rows[r[0]]; });
-  }
-  function finishReady() {
-    if (!S) return false;
-    var f = S.finish;
-    if (!FIN_ROWS.every(function (r) { return !!f.rows[r[0]]; })) return false;
-    if (S.hygList.fin.count < 1) return false;
-    return true;
-  }
   function recordChecks() {
     var head = '물과 비누로 손위생(6단계)을 시행하고 개방형 질문으로 성함을 물어 입원팔찌·등록번호를 처방지와 대조해 확인했다';
     var c2 = '중심정맥관 드레싱 교환의 목적·절차를 설명하고 손 들기 수신호를 약속했으며 클로르헥시딘·테이프 알레르기와 감염 징후·노출 길이를 사정했다';
@@ -425,9 +444,9 @@
       times: { start: hhmmNow(), measured: '', reported: '' },
       items: buildItems(), prep: { sel: [], selMap: {}, wrong: [] },
       emrOpen: false, aborted: '',
-      hygList: { main: newHyg(), mid: newHyg(), fin: newHyg() },
+      hygList: newHygList(),
       check: newCheck(), protect: newProtect(), remove: newRemove(), assess: newAssess(), open: newOpen(), clean: newClean(), apply: newApply(), hub: newHub(), finish: newFinish(), record: newRecord(),
-      armed: null, drag: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
+      armed: null, drag: null, hold: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
     };
     return st;
   }
@@ -455,7 +474,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     씬 빌더 (일러스트 — cvc_*.webp + 카트)
+     씬 빌더 (일러스트 — assets/cvc/*.webp + assets/iv/cart_scene.webp)
      ═══════════════════════════════════════════════════════════════ */
   function cvcimg(href, x, y, w, h, fit) {
     return '<image href="assets/cvc/' + href + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"' + (fit ? ' preserveAspectRatio="xMidYMid meet"' : ' preserveAspectRatio="none"') + '/>';
@@ -472,6 +491,7 @@
   function assessScene() { return cvcSceneImg('cvc_assess.webp'); }
   function cleanScene() { return cvcSceneImg('cvc_clean.webp'); }
   function dressingScene() { return cvcSceneImg('cvc_dressing.webp'); }
+
   /* ═══════════════════════════════════════════════════════════════
      루트 HTML · 마운트 · 레이아웃
      ═══════════════════════════════════════════════════════════════ */
@@ -503,7 +523,7 @@
           '<div class="cvc-toasts" id="cvc-toasts"></div>' +
         '</main>' +
         '<aside class="cvc-tray" id="cvc-tray">' +
-          '<div class="cvc-tray-hd"><b><svg viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 h9 l3 -5 h12"/><path d="M2 15 h24"/></svg><span id="cvc-traytitle">필요한 물품</span></b><small id="cvc-traysub">눌러서 선택하세요 (함정 주의)</small></div>' +
+          '<div class="cvc-tray-hd"><b><svg viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 h9 l3 -5 h12"/><path d="M2 15 h24"/></svg><span id="cvc-traytitle">필요한 물품</span></b><small id="cvc-traysub">눌러서 선택하거나 무대로 끌어다 놓으세요</small></div>' +
           '<div class="cvc-tray-list" id="cvc-tray-list"></div>' +
           '<div class="cvc-tray-ind" id="cvc-tray-ind"></div>' +
         '</aside>' +
@@ -683,10 +703,10 @@
   function inFrame(uv, pad) { pad = pad == null ? 0.03 : pad; return !!uv && uv.u >= -pad && uv.u <= 1 + pad && uv.v >= -pad && uv.v <= 1 + pad; }
 
   /* ═══════════════════════════════════════════════════════════════
-     페인트 (HUD · 단계바 · 안내 · 무대 · 오버레이 · 트레이 · CTA)
+     페인트 (HUD · 단계바 · 안내)
      ═══════════════════════════════════════════════════════════════ */
   function paintAll() {
-    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); updateLive(); syncModals();
+    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); syncModals();
   }
   function hygNeedAt() {
     var id = curStep().id;
@@ -736,77 +756,96 @@
     var i = curStepIdx(), step = STEPS[i].id;
     if (step === 'prep') {
       var okN = S.items.filter(function (x) { return x.ok; }).length;
-      return '처방을 확인하고 필요 물품 ' + okN + '개를 카트에 담으세요 — 개봉 방치 드레싱·과산화수소/알코올 단독·수돗물은 함정 −2!';
+      return '처방을 확인하고 필요 물품 ' + okN + '개를 눌러 카트에 담으세요 — 비멸균·개봉 방치 드레싱, 과산화수소·알코올 단독, 수돗물은 함정 −2!';
     }
     if (step === 'check') {
       var c = S.check;
-      if (S.hygList.main.count < 1) return '① 물과 비누로 손위생(6단계)을 먼저 시행하세요 — 상단 [물과 비누] 버튼 (누락 −2!).';
-      if (!c.askOk) return c.ask === 'closed' ? '폐쇄형 질문은 대상자 확인 오류를 부릅니다 — 개방형 질문으로 다시 확인하세요 (−2).' : '② “성함이 어떻게 되세요?”라고 개방형 질문으로 대상자 성명을 확인하세요.';
-      if (evType() && !c.evOk) return evTitle() + ' 알맞게 응대하세요.';
-      var missC = CHECK_ROWS.filter(function (r) { return !c.rows[r[0]]; });
-      if (missC.length) return '대상자 확인·설명·사정 ' + (CHECK_ROWS.length - missC.length) + '/' + CHECK_ROWS.length + ' — ' + missC[0][1].replace(/^[①②③④⑤]\s*/, '');
+      if (S.hygList.main.count < 1) return '먼저 손위생을 수행하세요 — 상단 [물과 비누] 또는 [손소독제]를 누르고 파란 원 안을 6단계 문지르기.';
+      if (!c.askOk) return '대상자 확인 — 개방형 질문 핫스팟(“성함이 어떻게 되세요?”)을 누르세요. 폐쇄형 질문 −2!';
+      if (!c.wri) return '입원팔찌 아이템을 처방 대조 구역(점선)으로 끌어다 놓아 성명·등록번호를 대조하세요.';
+      if (!c.explain) return '대상자에게 드레싱 교환의 목적·절차를 설명하고 불편하면 손을 드는 수신호를 약속하는 핫스팟을 누르세요.';
+      if (!c.allergy) return '클로르헥시딘 소독액·접착 테이프 알레르기 병력 사정 핫스팟을 누르세요.';
+      if (!c.infection) return '발열·오한·삽입 부위 통증·삼출 등 감염 징후 사정 핫스팟을 누르세요.';
+      if (!c.site) return '카테터 종류·삽입 부위·노출 길이(cm)·교환 예정일 확인 핫스팟을 누르세요.';
+      if (evType() && evRevealed() && !c.evOk) return '⚠ ' + esc(evTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
       return '손위생·대상자 확인·설명·알레르기/감염 사정 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'protect') {
-      var pr2 = S.protect;
-      var missPr = PROTECT_ROWS.filter(function (r) { return !pr2.rows[r[0]]; });
-      if (missPr.length) return '프라이버시·마스크·체위·방수포·청결 장갑 ' + (PROTECT_ROWS.length - missPr.length) + '/' + PROTECT_ROWS.length + ' — ' + missPr[0][1].replace(/^[①②③④⑤]\s*/, '');
+      var p = S.protect;
+      if (!p.maskOk) return '마스크 핫스팟 3개 중 올바른 방법을 누르세요 — 시술자·환자 모두 마스크를 착용하고 환자는 고개를 반대 방향으로!';
+      if (!p.position) return '편안한 체위(등받이를 올린 반좌위)로 하고 삽입 부위를 노출하는 핫스팟을 누르세요.';
+      if (!p.curtain) return '[커튼·스크린] 아이템을 대상자(점선 구역)로 끌어다 프라이버시를 보호하세요.';
+      if (!p.pad) return '[방수포] 아이템을 삽입 부위 아래(점선 구역)로 끌어다 까세요.';
+      if (!p.glove) return '[청결 장갑] 아이템을 간호사 손(점선 구역)으로 끌어다 착용하세요.';
       return '프라이버시·마스크·체위·방수포·청결 장갑 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'remove') {
       var rm = S.remove;
-      if (!rm.optOk) return rm.opt ? '제거 방법이 올바르지 않습니다 — 가장자리→중심·피부와 평행하게 천천히 제거하세요 (−2).' : '① 헌 드레싱 제거 방법을 고르세요 — 가장자리→중심·피부와 평행하게 천천히!';
-      var missR = REMOVE_ROWS.filter(function (r) { return !rm.rows[r[0]]; });
-      if (missR.length) return '헌 드레싱 제거·청결 장갑 벗기 ' + (REMOVE_ROWS.length - missR.length) + '/' + REMOVE_ROWS.length + ' — ' + missR[0][1].replace(/^[①②③④]\s*/, '');
+      if (!rm.optOk) return rm.opt ? '제거 방법이 올바르지 않습니다 — ' + (S.frail ? '고령·피부 취약: 피부 보호제·실리콘 드레싱 대체 후 평행 제거!' : '가장자리→중심·피부와 평행하게 천천히 제거하세요') + ' (−2).' : '헌 드레싱 제거 방법 핫스팟을 고르세요 — ' + (S.frail ? '고령·피부 취약: 피부 보호제·실리콘 드레싱 대체!' : '가장자리→중심·피부와 평행하게 천천히!');
+      if (!rm.peeled) return '문지름 구역에서 헌 드레싱을 가장자리→중심으로 천천히 떼어내세요 (' + pctBar(rm.peelProg, PEEL_NEED) + ').';
+      if (!rm.guard) return '한 손으로 카테터를 피부에 고정해 이탈을 막는 핫스팟을 누르세요.';
+      if (!rm.inspect) return '헌 드레싱의 오염·삼출물·날짜 표시를 확인하는 핫스팟을 누르세요.';
+      if (!rm.glove) return '[사용한 청결 장갑] 아이템을 점선 구역으로 끌어다 손목에서 안쪽→바깥으로 뒤집어 벗기세요 (맨손 −2!).';
       return '헌 드레싱 제거·청결 장갑 벗기 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'assess') {
       var as = S.assess;
-      if (assessEvType() && !as.evOk) return '⚠ ' + assessEvTitle() + ' 알맞게 대응하세요.';
-      var missA0 = ASSESS_ROWS.filter(function (r) { return !as.rows[r[0]]; });
-      if (missA0.length) return '삽입 부위 사정 ' + (ASSESS_ROWS.length - missA0.length) + '/' + ASSESS_ROWS.length + ' — ' + missA0[0][1].replace(/^[①②③④]\s*/, '');
+      var missA = ['redness', 'drainage', 'suture', 'compare'].filter(function (k) { return !as.rows[k]; });
+      if (missA.length) {
+        var hts = ASSESS_HOTS.filter(function (o) { return o[0] === missA[0]; })[0];
+        return '삽입 부위 사정 ' + (4 - missA.length) + '/4 — ' + esc(hts[1]) + ' 핫스팟을 누르세요.';
+      }
+      if (!as.lenChecked) return '[노출 길이 자] 아이템을 노출된 카테터(점선 구역)로 끌어다 대고, 카드의 슬라이더로 노출 길이(cm)를 맞추세요.';
+      if (!as.lenOk) return '슬라이더로 측정한 노출 길이(cm)를 맞추세요 — 현재 ' + fmtCm(as.lenVal) + ' cm.';
+      if (assessEvType() && assessEvRevealed() && !as.evOk) return '⚠ ' + esc(assessEvTitle()) + ' — 무대의 대응 핫스팟에서 올바르게 대응하세요 (함정 −2!).';
       return '삽입 부위 사정 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'open') {
       var op = S.open;
-      if (S.hygList.mid.count < 1) return '① 두 번째 손위생(물과 비누 6단계)을 먼저 시행하세요 — 상단 [물과 비누] 버튼 (누락 −2!).';
-      if (!op.optOk) return op.opt ? '개봉 방법이 올바르지 않습니다 — 포장 가장자리 2.5cm 바깥을 잡고 개봉하세요 (−2).' : '② 멸균 키트 개봉 방법을 고르세요 — 가장자리 2.5cm 바깥을 잡고 개봉!';
-      var missO = OPEN_ROWS.filter(function (r) { return !op.rows[r[0]]; });
-      if (missO.length) return '멸균 키트 개봉·멸균 장갑 ' + (OPEN_ROWS.length - missO.length) + '/' + OPEN_ROWS.length + ' — ' + missO[0][1].replace(/^[①②③]\s*/, '');
+      if (S.hygList.mid.count < 1) return '두 번째 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제] 또는 카드의 [두 번째 손위생 →] (6단계 문지르기, 누락 −2!).';
+      if (!op.optOk) return op.opt ? '개봉 방법이 올바르지 않습니다 — 포장 가장자리 2.5cm 바깥을 잡고 개봉하세요 (−2).' : '멸균 키트 개봉 방법 핫스팟을 고르세요 — 가장자리 2.5cm 바깥을 잡고 개봉!';
+      if (!op.glove) return '[멸균 장갑] 아이템을 간호사 손(점선 구역)으로 끌어다 앞면만 만지며 무균적으로 착용하세요 (안쪽 면 만지기 −2!).';
       return '두 번째 손위생·멸균 키트 개봉·멸균 장갑 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'clean') {
       var cl = S.clean;
-      if (!cl.optOk) return cl.opt ? '소독 방법이 올바르지 않습니다 — ' + (S.chgAllergy ? '포비돈-요오드로 대체 소독하세요' : '2% CHG-알코올로 중심→바깥 30초 이상 문지르고 자연 건조하세요') + ' (−2).' : '① 소독액과 방법을 고르세요 — ' + (S.chgAllergy ? '클로르헥시딘 알레르기: 포비돈-요오드 대체!' : '2% CHG-70% 알코올로 중심→바깥 마찰 소독!');
-      var missCl = CLEAN_ROWS.filter(function (r) { return !cl.rows[r[0]]; });
-      if (missCl.length) return '2% CHG-알코올 소독·자연 건조 ' + (CLEAN_ROWS.length - missCl.length) + '/' + CLEAN_ROWS.length + ' — ' + missCl[0][1].replace(/^[①②③]\s*/, '');
+      if (!cl.optOk) return cl.opt ? '소독 방법이 올바르지 않습니다 — ' + (S.chgAllergy ? '포비돈-요오드로 대체 소독하세요' : '2% CHG-알코올로 중심→바깥 30초 이상 문지르고 자연 건조하세요') + ' (−2).' : '소독액과 방법 핫스팟을 고르세요 — ' + (S.chgAllergy ? '클로르헥시딘 알레르기: 포비돈-요오드 대체!' : '2% CHG-70% 알코올로 중심→바깥 마찰 소독!');
+      if (!cl.scrubbed) return '문지름 구역에서 삽입 부위 중심→바깥으로 원형·격자로 30초 이상 충분히 문지르세요 (' + pctBar(cl.prog, CLEAN_NEED) + ').';
+      if (!cl.dry) return '소독제가 완전히 자연 건조되도록 두는 [자연 건조] 핫스팟을 누르세요 — 입으로 불거나 부채질 −2!';
       return '중심→바깥 마찰 소독·완전 자연 건조 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'apply') {
       var ap = S.apply;
-      if (!ap.optOk) return ap.opt ? '드레싱 선택이 올바르지 않습니다 — ' + (S.exudate ? '삼출·출혈 시 멸균 거즈 드레싱(48시간 교체)' : '완전 건조 후 CHG 젤 패드·투명 드레싱 밀착') + ' (−2).' : '① 드레싱 종류를 고르세요 — 완전 건조 후 CHG 젤 패드/투명 필름 밀착!';
-      var missAp = APPLY_ROWS.filter(function (r) { return !ap.rows[r[0]]; });
-      if (missAp.length) return '드레싱 적용·라벨 ' + (APPLY_ROWS.length - missAp.length) + '/' + APPLY_ROWS.length + ' — ' + missAp[0][1].replace(/^[①②③④]\s*/, '');
+      if (!ap.optOk) return ap.opt ? '드레싱 선택이 올바르지 않습니다 — ' + (S.exudate ? '삼출·출혈 시 멸균 거즈 드레싱(48시간 교체)' : '완전 건조 후 CHG 젤 패드·투명 드레싱 밀착') + ' (−2).' : '드레싱 종류 핫스팟을 고르세요 — ' + (S.exudate ? '삼출·출혈 시 멸균 거즈 드레싱!' : '완전 건조 후 CHG 젤 패드·투명 드레싱!');
+      if (!ap.gel) return '[' + (S.exudate ? '멸균 거즈 드레싱' : 'CHG 젤 패드') + '] 아이템을 삽입 부위(점선 구역)로 끌어다 놓으세요.';
+      if (!ap.film) return '[투명 폴리우레탄 드레싱] 아이템을 드레싱 구역(점선)으로 끌어다 허브까지 주름·공기방울 없이 밀착하세요.';
+      if (!ap.dry) return '드레싱 덮기 전에 소독제가 완전히 건조되었는지 확인하는 핫스팟을 누르세요 (미건조 드레싱 −2!).';
+      if (!ap.label) return '[날짜·시간·서명 라벨] 아이템을 라벨 자리(점선 구역)로 끌어다 붙이세요.';
+      if (!ap.record) return '드레싱 종류와 교환일(투명 7일·거즈 2일)을 기록하는 핫스팟을 누르세요.';
       return '드레싱 적용·날짜/시간/서명 라벨 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'hub') {
       var hb = S.hub;
-      if (S.airEmbolism && !hb.evOk) return '⚠ 연결부를 여는 순간 흉통·호흡곤란·저혈압 — 공기색전 의심! 즉시 clamp·100% 산소·왼쪽 Trendelenburg·응급팀 호출!';
-      if (S.aborted === 'air') return '공기색전 의심 — 즉시 clamp·100% 산소·왼쪽 Trendelenburg·응급팀 호출 후 담당에게 보고했습니다. [보고 완료 →]를 누르세요.';
-      if (S.occlusion && !hb.evOk) return '⚠ 생리식염수 주입 시 저항·통증 — PICC 폐색 의심! 강제 flush 금지·담당에게 보고하세요.';
-      if (!hb.optOk) return hb.opt ? 'hub 소독 방법이 올바르지 않습니다 — 15초 이상 scrub the hub 후 완전 건조하세요 (−2).' : '① 연결부(허브) 소독 방법을 고르세요 — 15초 이상 scrub the hub·완전 건조!';
-      var missH = HUB_ROWS.filter(function (r) { return !hb.rows[r[0]]; });
-      if (missH.length) return '허브·루멘·소독 캡·교환 주기 ' + (HUB_ROWS.length - missH.length) + '/' + HUB_ROWS.length + ' — ' + missH[0][1].replace(/^[①②③④]\s*/, '');
+      if (S.airEmbolism && !hb.evOk) return '⚠ ' + esc(hubEvTitle()) + ' 무대 핫스팟에서 즉시 대응하세요 — 함정 −2!';
+      if (S.occlusion && !hb.evOk) return '⚠ ' + esc(hubEvTitle()) + ' 무대 핫스팟에서 올바르게 대응하세요 — 함정 −2!';
+      if (!hb.optOk) return hb.opt ? 'hub 소독 방법이 올바르지 않습니다 — 15초 이상 scrub the hub 후 완전 건조하세요 (−2).' : '연결부(허브) 소독 방법 핫스팟을 고르세요 — 15초 이상 scrub the hub·완전 건조!';
+      if (!hb.scrubbed) return '문지름 구역에서 허브를 15초 이상 문질러 소독하세요 (' + pctBar(hb.prog, HUB_NEED) + ').';
+      if (!hb.lumen) return '각 루멘의 clamp 상태와 개통(역류·저항)을 확인하는 핫스팟을 누르세요.';
+      if (!hb.cap) return '[소독 캡] 아이템을 루멘 연결부(점선 구역)로 끌어다 적용하세요.';
+      if (!hb.freq) return '드레싱 교환 주기(투명 7일·거즈 2일) 안내 핫스팟을 누르세요.';
       return '허브 scrub·루멘·고정·교환 주기 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'finish') {
-      var fr = finRows();
-      var missFr = fr.filter(function (r) { return !S.finish.rows[r[0]]; });
-      if (missFr.length) return '분리배출·체위 정리·교육·점검 ' + (fr.length - missFr.length) + '/' + fr.length + ' — ' + missFr[0][1].replace(/^[①②③④]\s*/, '');
-      if (S.hygList.fin.count < 1) return '마무리 손위생 — [물과 비누로 손위생(6단계)]을 시행하세요 (누락 −2!).';
+      var fi = S.finish;
+      if (!fi.position) return '체위를 편안하게 정리하고 주변을 정돈하는 핫스팟을 누르세요.';
+      if (!fi.edu) return 'CVC를 임의로 만지거나 당기지 않기·드레싱이 젖지 않게 하기·통증·발열 시 즉시 알리기 교육 핫스팟을 누르세요.';
+      if (!fi.check) return '고정 상태·삽입 길이 표시·연결부가 느슨하지 않은지 점검하는 핫스팟을 누르세요.';
+      if (!fi.waste) return '[오염 물품] 아이템을 의료폐기물통(점선 구역)으로 끌어다 분리배출하세요 — 일반 쓰레기통 −2!';
+      if (!fi.tidy) return '[사용한 장갑] 아이템을 의료폐기물통(점선 구역)으로 끌어다 분리배출하세요.';
+      if (S.hygList.fin.count < 1) return '마무리 손위생을 수행하세요 — 카드의 [마무리 손위생 →] (물과 비누 6단계 문지름).';
       return '분리배출·체위 정리·교육·마무리 손위생 완료 — [간호 완료 →]를 누르세요.';
     }
-    if (step === 'recordstep') return '간호기록지에 주호소(c.c)·삽입 부위/루멘 수·노출 길이 cm·부위 사정·소독액·드레싱 종류/교체일·감염 보고 여부·대상자 반응을 기록하세요.';
+    if (step === 'recordstep') return '간호기록지에 주호소(c.c)·카테터 종류·삽입 부위/루멘 수·노출 길이 cm·부위 사정·소독액·드레싱 종류/교환일·감염 보고 여부·대상자 반응을 기록하세요.';
     return '';
   }
   function paintInst() {
@@ -825,202 +864,393 @@
     var e = document.getElementById('cvc-cd-n'); if (e && e.textContent !== String(n)) e.textContent = String(n);
     var b = document.getElementById('cvc-cd-bar'); if (b) b.style.width = Math.round((1 - c.t / c.dur) * 100) + '%';
   }
-  function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
+  function instRefresh() {
+    if (!M || !S || S.complete) return;
+    /* curInstruction()에는 <b> 태그가 섞여 있으므로 HTML로 넣는다 */
+    M.refs.instTx.innerHTML = curInstruction();
+  }
+
   /* ═══════════════════════════════════════════════════════════════
-     단계별 카드 · 오버레이
+     v2.45.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 문지름 구역 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
-  function lrow(act, k, on, text) {
-    return '<button type="button" class="cvc-lrow' + (on ? ' on' : '') + '" data-act="' + act + '" data-k="' + k + '"><span>' + (on ? '✓ ' : '') + esc(text) + '</span></button>';
+  function dhot(act, k, x, y, inner, cls, aria) {
+    var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
+    return '<button type="button" class="cvc-dhot ' + c2 + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + ' style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + inner + '</button>';
   }
-  function srow(act, k, on, text) {
-    return '<div class="cvc-lrow' + (on ? ' on' : '') + '"><span>' + (on ? '✓ ' : '○ ') + esc(text) + '</span></div>';
+  function dzone(x, y, rx, ry, label, cls) {
+    return '<div class="cvc-dzone ' + (cls || '') + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (label ? '<span>' + label + '</span>' : '') + '</div>';
   }
-  function optbtn(act, k, cls, b, small) {
-    return '<button type="button" class="cvc-optbtn' + (cls || '') + '" data-act="' + act + '" data-k="' + k + '"><b>' + b + '</b><small>' + small + '</small></button>';
+  function ditem(attr, key, x, y, inner, lb, cls) {
+    return '<button type="button" class="cvc-ditem ' + (cls || '') + '" ' + attr + '="' + esc(key) + '" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;">' +
+      '<span class="di-ic">' + inner + '</span>' + (lb ? '<span class="di-lb">' + esc(lb) + '</span>' : '') + '</button>';
   }
-  function rxCardHTML() {
-    var p = S.patient;
-    return '<div class="cvc-card cvc-rxcard" id="cvc-rxcard">' +
-      '<div class="t">📋 처방 · <span class="cvc-rxtp">CVC</span></div>' +
-      '<div class="rxline">' + esc(rxSummary()) + '</div>' +
-      '<div class="rxsub">' + esc(p.name) + ' (' + esc(p.sex) + '/' + esc(p.age) + ') · ' + esc(p.room) + ' · ' + esc(p.dx) + '</div>' +
-      '</div>';
+  function dscrub(id, x, y, rx, ry, inner, cls) {
+    return '<div class="cvc-scrubzone ' + (cls || '') + '" id="cvc-scrub-' + id + '" data-scrub="' + id + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (inner || '') + '</div>';
   }
-  function checkCardHTML() {
-    var c = S.check, hygDone = S.hygList.main.count > 0;
-    var ev = evType();
-    var h = rxCardHTML() +
-      '<div class="cvc-card cvc-stepcard cvc-linecard" id="cvc-ckcard"><div class="t">🧼 손위생 · 대상자 확인 · 설명 &amp; 알레르기/감염 사정</div>' +
-      '<div class="cvc-vitsub">① 물과 비누로 <b>손위생 6단계</b>를 시행합니다 (상단 [물과 비누] 버튼) ' + (hygDone ? '<b class="cvc-okmark">✓ 완료</b>' : '<b class="cvc-needmark">미시행 — 누락 −2!</b>') + '</div>' +
-      '<div class="cvc-vitsub" style="margin-top:3px;">② 대상자 확인 — 개방형 질문으로 성함을 묻고 입원팔찌·등록번호를 처방지와 대조합니다.</div>' +
-      '<div class="cvc-optrow">' +
-      ASK_OPTS.map(function (o) {
-        var cls = c.ask === o[0] ? (c.askOk ? ' on' : ' bad') : '';
-        return optbtn('cvc-ask-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') +
-      '</div>';
-    if (ev) {
-      h += '<div class="cvc-tuberes bad"><span>' + (ev === 'chg' ? '클로르헥시딘 알레르기' : (ev === 'refuse' ? '불안·거부' : '소아')) + '</span><b>' + esc(evTitle()) + ' — 알맞게 응대하세요!</b></div>' +
-        '<div class="cvc-optrow">' +
-        evOpts().map(function (o) {
-          var cls = c.ev === o[0] ? (c.evOk ? ' on' : ' bad') : '';
-          return optbtn('cvc-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
+  function inZone(x, y, z) { var dx = (x - z.x) / z.rx, dy = (y - z.y) / z.ry; return dx * dx + dy * dy <= 1.0; }
+  function bubInner(icn, title, sub) { return '<span class="cvc-bic">' + icn + '</span><span class="cvc-blb"><b>' + title + '</b><small>' + sub + '</small></span>'; }
+  function placedMark(x, y, kind) { return '<div class="cvc-signmark" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"><span class="cvc-sign-ic">' + ic(kind) + '</span></div>'; }
+  function pctBar(prog, need) { return Math.round(clamp((prog || 0) / (need || 1), 0, 1) * 100) + '%'; }
+  /* 카드 슬라이더 (노출 길이 cm) */
+  function sliderHTML(id, min, max, val, aria) {
+    var pct = clamp((val - min) / (max - min), 0, 1) * 100;
+    return '<div class="cvc-vslider"><div class="cvc-vtrack" id="cvc-' + id + 'track"><div class="cvc-vfill" id="cvc-' + id + 'fill" style="width:' + pct.toFixed(1) + '%;"></div>' +
+      '<button type="button" class="cvc-vknob" id="cvc-' + id + 'knob" data-sl="' + id + '" style="left:' + pct.toFixed(1) + '%;" aria-label="' + esc(aria || id) + '"></button></div></div>';
+  }
+
+  /* ── 2/11 손위생·대상자 확인·설명·알레르기/감염 사정 ── */
+  function overlayCheck() {
+    var c = S.check, p = S.patient, h = '';
+    var st = (S.hygList.main.count > 0 ? '✓' : '○') + '손위생 ' + (c.askOk ? '✓' : '○') + '개방형 ' + (c.wri ? '✓' : '○') + '팔찌대조 ' + (c.explain ? '✓' : '○') + '설명 ' + (c.allergy ? '✓' : '○') + '알레르기 ' + (c.infection ? '✓' : '○') + '감염사정 ' + (c.site ? '✓' : '○') + '카테터' + (evType() ? ' ' + (c.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="cvc-card cvc-icard" id="cvc-ckcard">' +
+      '<div class="t">🩺 손위생 · 대상자 확인 · 설명·알레르기/감염 사정</div>' +
+      '<div class="cvc-vitsub"><b>' + esc(p.name) + '</b> (' + esc(p.sex) + '/' + esc(p.age) + ' · ' + esc(p.regNo) + ' · ' + esc(p.room) + ') · ' + esc(p.dx) + '</div>' +
+      '<div class="cvc-vitsub">처방: <b>' + esc(rxSummary()) + '</b></div>' +
+      '<div class="cvc-vitsub">손위생(6단계) → <b>개방형 질문</b> → <b>입원팔찌↔처방 대조</b> → 설명·수신호 → 알레르기 → 감염 징후 → 카테터 확인.</div>' +
+      '<div class="cvc-vitsub"><b>대상자</b> ' + esc(p.cc) + ' 호소 · ' + esc(S.cath) + ' · ' + esc(S.site) + ' · 노출 ' + fmtCm(S.exposed) + ' cm</div>';
+    if (evType() && evRevealed()) {
+      h += '<div class="cvc-vitsub cvc-warnline"><b>⚠ ' + esc(evTitle()) + '</b></div>';
     }
-    h += CHECK_ROWS.map(function (r) { return lrow('cvc-check-row', r[0], c.rows[r[0]], r[1]); }).join('') +
-      '<div class="cvc-tuberes"><span>대상자</span><b>' + esc(S.patient.name) + ' (' + esc(S.patient.sex) + '/' + esc(S.patient.age) + ') · ' + esc(S.patient.room) + ' · ' + esc(S.patient.cc) + '</b></div>' +
+    h += '<div class="cvc-brph' + (checkReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
       '<div class="cvc-note">폐쇄형 질문 −2! · 손위생 누락 −2! · 클로르헥시딘·테이프 알레르기와 발열·오한·삼출 등 감염 징후를 빠뜨리지 마세요. 알레르기 시 세척·보고 후 포비돈 대체, 테이프 알레르기·피부 취약 시 실리콘 대체입니다.</div></div>';
-    return h;
-  }
-  function protectCardHTML() {
-    var p = S.protect;
-    var h = '<div class="cvc-card cvc-stepcard cvc-linecard" id="cvc-ptcard"><div class="t">🛏 프라이버시 · 마스크 · 체위 · 방수포 · 청결 장갑</div>' +
-      '<div class="cvc-vitsub">드레싱 교환 전 대상자를 안전하게 준비합니다 — 순서대로 누르세요.</div>' +
-      PROTECT_ROWS.map(function (r) { return lrow('cvc-protect-row', r[0], p.rows[r[0]], r[1]); }).join('') +
-      '<div class="cvc-note">시술자·환자 모두 마스크를 착용하고 환자는 고개를 반대 방향으로 돌립니다 · 편안한 반좌위로 삽입 부위를 노출하고 방수포를 깐 뒤 청결 장갑을 착용합니다.</div></div>';
-    return h;
-  }
-  function removeCardHTML() {
-    var rm = S.remove;
-    var h = '<div class="cvc-card cvc-stepcard cvc-linecard" id="cvc-rmcard"><div class="t">🩹 헌 드레싱 제거 · 청결 장갑 벗기</div>' +
-      '<div class="cvc-tuberes"><span>카테터</span><b>' + esc(cathLabel()) + ' · ' + esc(S.site) + ' · 노출 ' + fmtCm(S.exposed) + ' cm</b></div>' +
-      '<div class="cvc-vitsub">① 헌 드레싱 제거 방법을 고르세요 — <b>가장자리→중심, 피부와 평행하게 천천히</b>!</div>' +
-      '<div class="cvc-optrow">' +
-      REMOVE_OPTS.map(function (o) {
-        var cls = rm.opt === o[0] ? (rm.optOk ? ' on' : ' bad') : '';
-        return optbtn('cvc-remove-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') + '</div>' +
-      REMOVE_ROWS.map(function (r) { return lrow('cvc-remove-row', r[0], rm.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="cvc-cta cvc-cardbtn cvc-dangerbtn" data-act="cvc-remove-bare">청결 장갑을 맨손으로 잡아당겨 벗는다</button>' +
-      '<div class="cvc-note">세게 잡아당김·알코올로 문지름·가위 사용 −2! · 가장자리→중심·털 나는 방향으로 피부와 평행하게 천천히 제거하며 한 손으로 카테터를 고정해 이탈을 막습니다 · 청결 장갑은 손목에서 안쪽→바깥으로 뒤집어 벗습니다(맨손 −2).</div></div>';
-    return h;
-  }
-  function assessCardHTML() {
-    var as = S.assess;
-    var ev = assessEvType();
-    var h = '<div class="cvc-card cvc-stepcard cvc-linecard" id="cvc-ascard"><div class="t">🔍 삽입 부위 사정 · 감염/이탈 보고</div>' +
-      '<div class="cvc-wdisp"><small>노출 길이</small><b id="cvc-exp-val">' + fmtCm(S.exposed) + '<em> cm</em></b><span>' + esc(S.site) + ' · ' + S.lumens + '루멘</span></div>';
-    if (ev) {
-      h += '<div class="cvc-tuberes bad"><span>' + (ev === 'clabsi' ? 'CLABSI 의심' : '카테터 이탈') + '</span><b>' + esc(assessEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="cvc-optrow">' +
-        assessEvOpts().map(function (o) {
-          var cls = as.ev === o[0] ? (as.evOk ? ' on' : ' bad') : '';
-          return optbtn('cvc-assess-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
+    h += dhot('cvc-ask', 'open', POS.askOpen.x, POS.askOpen.y, bubInner(c.ask === 'open' && c.askOk ? '✓' : '💬', '개방형 질문', '“성함이 어떻게 되세요?”'), 'cvc-bub' + (c.ask === 'open' && c.askOk ? ' on' : ''), '개방형 질문 — 성함을 확인');
+    h += dhot('cvc-ask', 'closed', POS.askClosed.x, POS.askClosed.y, bubInner(c.ask === 'closed' ? '✗' : '🚫', '폐쇄형 질문', '“OO님 맞으시죠?” · 함정 −2'), 'cvc-bub cvc-bub-bad' + (c.ask === 'closed' ? ' bad' : ''), '폐쇄형 질문 — 함정');
+    var ckPos = { explain: POS.ckExplain, allergy: POS.ckAllergy, infection: POS.ckInfection, site: POS.ckSite };
+    CHECK_HOTS.forEach(function (o) {
+      var pz = ckPos[o[0]];
+      h += dhot('cvc-ck', o[0], pz.x, pz.y, bubInner(c[o[0]] ? '✓' : o[3], o[1], o[2]), 'cvc-bub' + (c[o[0]] ? ' on' : ''), o[1] + ' — ' + o[2]);
+    });
+    if (!c.wri) {
+      h += dzone(POS.rxZone.x, POS.rxZone.y, POS.rxZone.rx, POS.rxZone.ry, '처방 대조 — 입원팔찌를 끌어다 놓기', 'cvc-zone-rx');
+      h += ditem('data-drag', 'band', POS.bandItem.x, POS.bandItem.y, ic('band'), '입원팔찌', 'cvc-di-band');
+    } else {
+      h += placedMark(POS.rxZone.x, POS.rxZone.y, 'band');
     }
-    h += '<div class="cvc-vitsub">① 삽입 부위를 사정하세요 — <b>발적·종창·열감·압통·화농성 삼출·봉합사·노출 길이(cm)</b>!</div>' +
-      ASSESS_ROWS.map(function (r) { return lrow('cvc-assess-row', r[0], as.rows[r[0]], r[1]); }).join('') +
+    if (evType() && evRevealed()) {
+      var eo = evOpts(), eg = evGood(), evPos = [POS.evA, POS.evB, POS.evC, POS.evD];
+      eo.forEach(function (o, k) {
+        var good = o[0] === eg;
+        var chosen = c.ev === o[0];
+        var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && c.evOk ? ' on' : '') + (chosen && !c.evOk ? ' bad' : '');
+        h += dhot('cvc-ev', o[0], evPos[k].x, evPos[k].y, bubInner(good ? (c.evOk ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+      });
+    }
+    return h;
+  }
+
+  /* ── 3/11 프라이버시(커튼)·마스크·체위·방수포·청결 장갑 ── */
+  function overlayProtect() {
+    var p = S.protect, h = '';
+    var st = (p.maskOk ? '✓' : '○') + '마스크 ' + (p.position ? '✓' : '○') + '체위 ' + (p.curtain ? '✓' : '○') + '프라이버시 ' + (p.pad ? '✓' : '○') + '방수포 ' + (p.glove ? '✓' : '○') + '청결 장갑';
+    h += '<div class="cvc-card cvc-icard" id="cvc-prcard"><div class="t">🛏 프라이버시 · 마스크 · 체위 · 방수포 · 청결 장갑</div>' +
+      '<div class="cvc-vitsub">마스크 핫스팟(시술자·환자 모두, 환자 고개 반대 방향) → [편안한 반좌위·노출] 핫스팟 → [커튼·스크린]을 대상자(점선)로 → [방수포]를 삽입 부위 아래로 → [청결 장갑]을 손으로.</div>' +
+      '<div class="cvc-brph' + (protectReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="cvc-note">시술자만 마스크·마스크 없이 시행 −2 (비말 감염)! · 시술자와 환자 모두 마스크를 착용하고 환자는 고개를 반대 방향으로 돌립니다 · 편안한 반좌위로 삽입 부위를 노출하고 방수포를 깐 뒤 청결 장갑을 착용합니다.</div></div>';
+    MASK_OPTS.forEach(function (o, k) {
+      var pz = k === 0 ? POS.maskGood : (k === 1 ? POS.maskSolo : POS.maskNone);
+      var good = o[0] === 'good';
+      var chosen = p.mask === o[0];
+      var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && p.maskOk ? ' on' : '') + (!good && chosen ? ' bad' : '');
+      h += dhot('cvc-mask', o[0], pz.x, pz.y, bubInner(good ? (p.maskOk ? '✓' : o[3]) : o[3], o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+    });
+    h += dhot('cvc-pos', 'position', POS.posHot.x, POS.posHot.y, bubInner(p.position ? '✓' : '🛏', '편안한 반좌위', '등받이 올리고 삽입 부위 노출'), 'cvc-bub' + (p.position ? ' on' : ''), '편안한 반좌위로 삽입 부위를 노출');
+    if (!p.curtain) {
+      h += dzone(POS.curtainZone.x, POS.curtainZone.y, POS.curtainZone.rx, POS.curtainZone.ry, '커튼·스크린 — 프라이버시 보호', 'cvc-zone-curtain');
+      h += ditem('data-drag', 'curtain', POS.curtainItem.x, POS.curtainItem.y, ic('curtain'), '커튼·스크린', 'cvc-di-curtain');
+    } else h += placedMark(POS.curtainZone.x, POS.curtainZone.y, 'curtain');
+    if (p.curtain && p.position) {
+      if (!p.pad) {
+        h += dzone(POS.padZone.x, POS.padZone.y, POS.padZone.rx, POS.padZone.ry, '방수포 — 삽입 부위 아래', 'cvc-zone-pad');
+        h += ditem('data-drag', 'pad', POS.padItem.x, POS.padItem.y, ic('pad'), '방수포', 'cvc-di-pad');
+      } else h += placedMark(POS.padZone.x, POS.padZone.y, 'pad');
+    }
+    if (p.pad) {
+      if (!p.glove) {
+        h += dzone(POS.gloveZone.x, POS.gloveZone.y, POS.gloveZone.rx, POS.gloveZone.ry, '청결 장갑 — 간호사 손', 'cvc-zone-hand');
+        h += ditem('data-drag', 'cleangloves', POS.gloveItem.x, POS.gloveItem.y, ic('gloves'), '청결 장갑', 'cvc-di-cglove');
+      } else h += placedMark(POS.gloveZone.x, POS.gloveZone.y, 'gloves');
+    }
+    return h;
+  }
+
+  /* ── 4/11 헌 드레싱 제거(문지름 구역)·카테터 고정·오염 확인·청결 장갑 벗기 ── */
+  function overlayRemove() {
+    var rm = S.remove, h = '';
+    var st = (rm.optOk ? '✓' : '○') + '제거 방법 ' + (rm.peeled ? '✓' : '○') + '드레싱 제거 ' + (rm.guard ? '✓' : '○') + '카테터 고정 ' + (rm.inspect ? '✓' : '○') + '오염 확인 ' + (rm.glove ? '✓' : '○') + '장갑 벗기';
+    h += '<div class="cvc-card cvc-icard" id="cvc-rmcard"><div class="t">🩹 헌 드레싱 제거 · 청결 장갑 벗기</div>' +
+      '<div class="cvc-tuberes"><span>카테터</span><b>' + esc(cathLabel()) + ' · ' + esc(S.site) + ' · 노출 ' + fmtCm(S.exposed) + ' cm</b></div>' +
+      '<div class="cvc-vitsub">제거 방법 핫스팟 선택 → 문지름 구역에서 헌 드레싱을 <b>가장자리→중심</b>으로 천천히 떼기 → 카테터 고정·오염 확인 핫스팟 → [사용한 청결 장갑]을 점선 구역으로 끌어다 뒤집어 벗기.</div>';
+    if (rm.optOk && !rm.peeled) {
+      h += '<div class="cvc-dialhead">헌 드레싱 떼기 — <b id="cvc-peelval">' + pctBar(rm.peelProg, PEEL_NEED) + '</b></div><div class="cvc-hyg-bar"><i id="cvc-peel-bar" style="width:' + pctBar(rm.peelProg, PEEL_NEED) + '%;"></i></div>';
+    }
+    h += '<div class="cvc-brph' + (removeReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="cvc-note">세게 잡아당김·알코올로 문지름·가위 사용 −2! · 가장자리→중심·털 나는 방향으로 피부와 평행하게 천천히 제거하며 한 손으로 카테터를 고정해 이탈을 막습니다 · 청결 장갑은 손목에서 안쪽→바깥으로 뒤집어 벗습니다(맨손 −2) · 고령·피부 취약 시 피부 보호제·실리콘 드레싱 대체.</div></div>';
+    var rcorr = removeCorrect();
+    var rpos = { parallel: POS.rmParallel, silicone: POS.rmSilicone, yank: POS.rmYank, alcohol: POS.rmAlcohol, scissor: POS.rmScissor };
+    REMOVE_OPTS.forEach(function (o) {
+      var pz = rpos[o[0]], good = o[0] === rcorr, chosen = rm.opt === o[0];
+      var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && rm.optOk ? ' on' : '') + (!good && chosen ? ' bad' : '');
+      h += dhot('cvc-rm-opt', o[0], pz.x, pz.y, bubInner(good ? (rm.optOk ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+    });
+    if (rm.optOk) {
+      if (!rm.peeled) {
+        h += dscrub('peel', POS.peel.x, POS.peel.y, POS.peel.rx, POS.peel.ry, '<span>가장자리→중심으로 천천히 떼어내기</span>', 'cvc-zone-peel-scrub');
+      } else {
+        h += placedMark(POS.peel.x, POS.peel.y, 'olddress');
+      }
+      h += dhot('cvc-rm', 'guard', POS.guardHot.x, POS.guardHot.y, bubInner(rm.guard ? '✓' : '✋', '카테터 고정', '한 손으로 피부에 고정·이탈 방지'), 'cvc-bub' + (rm.guard ? ' on' : ''), '한 손으로 카테터를 고정해 이탈 방지');
+      h += dhot('cvc-rm', 'inspect', POS.inspectHot.x, POS.inspectHot.y, bubInner(rm.inspect ? '✓' : '👁', '오염·삼출·날짜 확인', '헌 드레싱 상태'), 'cvc-bub' + (rm.inspect ? ' on' : ''), '헌 드레싱의 오염·삼출물·날짜 표시 확인');
+    }
+    if (rm.peeled) {
+      if (!rm.glove) {
+        h += dzone(POS.doffZone.x, POS.doffZone.y, POS.doffZone.rx, POS.doffZone.ry, '청결 장갑 — 뒤집어 벗기', 'cvc-zone-doff');
+        h += ditem('data-drag', 'dirtygloves', POS.gloveDoffItem.x, POS.gloveDoffItem.y, ic('gloves'), '사용한 청결 장갑', 'cvc-di-dglove');
+      } else h += placedMark(POS.doffZone.x, POS.doffZone.y, 'gloves');
+    }
+    h += dhot('cvc-rm-trap', 'bare', POS.bareTrap.x, POS.bareTrap.y, bubInner('🚫', '맨손으로 잡아당겨 벗기', '함정 −2 (오염)'), 'cvc-bub cvc-bub-bad' + (rm.bare ? ' bad' : ''), '청결 장갑을 맨손으로 잡아당겨 벗기 — 함정');
+    return h;
+  }
+
+  /* ── 5/11 삽입 부위 사정(핫스팟 4 + 노출 길이 자 드래그 + 슬라이더 + 감염/이탈 분기) ── */
+  function overlayAssess() {
+    var m = S.assess, h = '';
+    var st = (m.rows.redness ? '✓' : '○') + '발적 ' + (m.rows.drainage ? '✓' : '○') + '삼출 ' + (m.rows.suture ? '✓' : '○') + '봉합사 ' + (m.rows.compare ? '✓' : '○') + '이전 비교 ' + (m.lenOk ? '✓' : '○') + '노출 ' + fmtCm(S.exposed) + ' cm' + (assessEvType() ? ' ' + (m.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="cvc-card cvc-icard" id="cvc-ascard"><div class="t">🔍 삽입 부위 사정 · 감염/이탈 보고</div>' +
+      '<div class="cvc-wdisp"><small>노출 길이</small><b id="cvc-exp-val">' + (m.lenOk ? fmtCm(S.exposed) : '—') + '<em> cm</em></b><span>' + esc(S.site) + ' · ' + S.lumens + '루멘</span></div>' +
+      '<div class="cvc-vitsub">발적·삼출·봉합사·이전 기록 핫스팟 4 → [노출 길이 자]를 카테터(점선)로 끌어다 대고 <b>슬라이더로 노출 길이(cm)</b> 맞추기.</div>';
+    if (m.lenChecked && !m.lenOk) {
+      h += '<div class="cvc-dialhead">자로 잰 노출 길이 — <b id="cvc-lenval">' + fmtCm(m.lenVal) + '</b> cm</div>' + sliderHTML('len', LEN_MIN, LEN_MAX, m.lenVal, '노출 길이 슬라이더') +
+        '<div class="cvc-vticks"><span>5</span><span>20</span><span>40 cm</span></div>';
+    }
+    if (assessEvType() && assessEvRevealed()) {
+      h += '<div class="cvc-vitsub cvc-warnline"><b>⚠ ' + esc(assessEvTitle()) + ' — 무대 핫스팟에서 올바르게 대응하세요!</b></div>';
+    }
+    h += '<div class="cvc-brph' + (assessReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
       '<div class="cvc-note">감염 의심 시 즉시 보고 −2! · 발적·농성 삼출·발열·오한은 CLABSI를 의심해 혈액배양 2세트·담당 즉시 보고 · 카테터가 빠져나오면 다시 밀어 넣지 말고 삽입 길이 확인 후 즉시 보고합니다.</div></div>';
+    var apos = { redness: POS.asRedness, drainage: POS.asDrainage, suture: POS.asSuture, compare: POS.asCompare };
+    ASSESS_HOTS.forEach(function (o) {
+      var pz = apos[o[0]];
+      h += dhot('cvc-as', o[0], pz.x, pz.y, bubInner(m.rows[o[0]] ? '✓' : o[3], o[1], o[2]), 'cvc-bub' + (m.rows[o[0]] ? ' on' : ''), o[1] + ' — ' + o[2]);
+    });
+    if (!m.lenChecked) {
+      h += dzone(POS.lenZone.x, POS.lenZone.y, POS.lenZone.rx, POS.lenZone.ry, '노출된 카테터 — 자를 대고 길이 재기', 'cvc-zone-len');
+      h += ditem('data-drag', 'assruler', POS.rulerItem.x, POS.rulerItem.y, ic('ruler'), '노출 길이 자', 'cvc-di-assruler');
+    } else {
+      h += placedMark(POS.lenZone.x, POS.lenZone.y, 'ruler');
+    }
+    if (assessEvType() && assessEvRevealed()) {
+      var eo = assessEvOpts(), eg = assessEvGood(), evPos = [POS.evA, POS.evB, POS.evC, POS.evD];
+      eo.forEach(function (o, k) {
+        var good = o[0] === eg, chosen = m.ev === o[0];
+        var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && m.evOk ? ' on' : '') + (chosen && !m.evOk ? ' bad' : '');
+        h += dhot('cvc-as-ev', o[0], evPos[k].x, evPos[k].y, bubInner(good ? (m.evOk ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+      });
+    }
     return h;
   }
-  function openCardHTML() {
-    var op = S.open, hyDone = S.hygList.mid.count > 0;
-    var h = '<div class="cvc-card cvc-stepcard cvc-linecard" id="cvc-opcard"><div class="t">🧤 두 번째 손위생 · 멸균 키트 개봉 · 멸균 장갑</div>' +
-      '<div class="cvc-vitsub">① 두 번째 <b>손위생 6단계</b>를 시행합니다 (상단 [물과 비누] 버튼) ' + (hyDone ? '<b class="cvc-okmark">✓ 완료</b>' : '<b class="cvc-needmark">미시행 — 누락 −2!</b>') + '</div>' +
-      '<div class="cvc-vitsub">② 멸균 키트 개봉 방법을 고르세요 — <b>가장자리 2.5cm 바깥을 잡고 개봉</b>!</div>' +
-      '<div class="cvc-optrow">' +
-      OPEN_OPTS.map(function (o) {
-        var cls = op.opt === o[0] ? (op.optOk ? ' on' : ' bad') : '';
-        return optbtn('cvc-open-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') + '</div>' +
-      OPEN_ROWS.map(function (r) { return lrow('cvc-open-row', r[0], op.rows[r[0]], r[1]); }).join('') +
-      '<div class="cvc-note">중앙을 찢거나 입으로 불거나 비소독 침대 위에 올리면 −2! · 포장 가장자리 2.5cm 바깥을 잡아 멸균 부위를 만지지 않고 개봉하고 멸균 장갑을 앞면만 만지며 착용합니다.</div></div>';
+
+  /* ── 6/11 두 번째 손위생·멸균 키트 개봉·멸균 장갑 ── */
+  function overlayOpen() {
+    var op = S.open, h = '';
+    var hyDone = S.hygList.mid.count > 0;
+    var st = (hyDone ? '✓' : '○') + '두 번째 손위생 ' + (op.optOk ? '✓' : '○') + '개봉 ' + (op.glove ? '✓' : '○') + '멸균 장갑';
+    h += '<div class="cvc-card cvc-icard" id="cvc-opcard"><div class="t">🧤 두 번째 손위생 · 멸균 키트 개봉 · 멸균 장갑</div>' +
+      '<div class="cvc-vitsub">① 두 번째 <b>손위생 6단계</b> → ② 멸균 키트 개봉 방법 핫스팟(가장자리 2.5cm 바깥) → ③ [멸균 장갑]을 간호사 손(점선)으로 끌어다 앞면만 만지며 착용.</div>' +
+      '<button type="button" class="cvc-cta cvc-cardbtn' + (hyDone ? ' done' : '') + '" data-act="cvc-hyg-mid" style="margin-top:4px;width:100%;justify-content:center;">' + (hyDone ? '두 번째 손위생 완료 ✓' : '두 번째 손위생 → (물과 비누 6단계)') + '</button>' +
+      '<div class="cvc-brph' + (openReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="cvc-note">중앙을 찢거나 입으로 불거나 비소독 침대 위에 올리면 −2! · 포장 가장자리 2.5cm 바깥을 잡아 멸균 부위를 만지지 않고 개봉하고 멸균 장갑을 앞면만 만지며 착용합니다(안쪽 면 만지기 −2).</div></div>';
+    var opos = { edge: POS.opEdge, tear: POS.opTear, blow: POS.opBlow, table: POS.opTable };
+    OPEN_OPTS.forEach(function (o) {
+      var pz = opos[o[0]], good = o[0] === 'edge', chosen = op.opt === o[0];
+      var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && op.optOk ? ' on' : '') + (!good && chosen ? ' bad' : '');
+      h += dhot('cvc-op-opt', o[0], pz.x, pz.y, bubInner(good ? (op.optOk ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+    });
+    h += dhot('cvc-op-trap', 'touch', POS.openTouchTrap.x, POS.openTouchTrap.y, bubInner('🚫', '장갑 안쪽 면 만지기', '함정 −2 (오염)'), 'cvc-bub cvc-bub-bad' + (op.touch ? ' bad' : ''), '멸균 장갑 안쪽 면을 만짐 — 함정');
+    if (op.optOk) {
+      if (!op.glove) {
+        h += dzone(POS.openGloveZone.x, POS.openGloveZone.y, POS.openGloveZone.rx, POS.openGloveZone.ry, '간호사 손 — 멸균 장갑 앞면만 잡기', 'cvc-zone-sglove');
+        h += ditem('data-drag', 'sterilegloves', POS.sterileGloveItem.x, POS.sterileGloveItem.y, ic('sgloves'), '멸균 장갑', 'cvc-di-sglove');
+      } else h += placedMark(POS.openGloveZone.x, POS.openGloveZone.y, 'sgloves');
+    }
     return h;
   }
-  function cleanCardHTML() {
-    var cl = S.clean;
-    var h = '<div class="cvc-card cvc-stepcard cvc-linecard" id="cvc-clcard"><div class="t">🧪 2% CHG-알코올 소독 · 완전 자연 건조</div>' +
+
+  /* ── 7/11 2% CHG-알코올 소독(문지름 구역)·완전 자연 건조 ── */
+  function overlayClean() {
+    var cl = S.clean, h = '';
+    var st = (cl.optOk ? '✓' : '○') + '소독액·방법 ' + (cl.scrubbed ? '✓' : '○') + '30초 이상 마찰 소독 ' + (cl.dry ? '✓' : '○') + '자연 건조';
+    h += '<div class="cvc-card cvc-icard" id="cvc-clcard"><div class="t">🧪 2% CHG-알코올 소독 · 완전 자연 건조</div>' +
       '<div class="cvc-wdisp"><small>소독액</small><b id="cvc-clean-val">' + (cl.optOk ? (cl.opt === 'povidone' ? '포비돈' : 'CHG') : '—') + '</b><span>' + (cl.optOk && cl.opt === 'povidone' ? '클로르헥시딘 알레르기 대체' : '2% CHG-70% 알코올 · 중심→바깥 30초↑') + '</span></div>' +
-      '<div class="cvc-vitsub">① 소독액과 방법을 고르세요 — <b>' + (S.chgAllergy ? '클로르헥시딘 알레르기: 포비돈-요오드 대체' : '2% CHG-70% 알코올 중심→바깥 마찰 소독') + '</b>!</div>' +
-      '<div class="cvc-optrow">' +
-      CLEAN_OPTS.map(function (o) {
-        var cls = cl.opt === o[0] ? (cl.optOk ? ' on' : ' bad') : '';
-        return optbtn('cvc-clean-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') + '</div>' +
-      CLEAN_ROWS.map(function (r) { return lrow('cvc-clean-row', r[0], cl.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="cvc-cta cvc-cardbtn cvc-dangerbtn" data-act="cvc-clean-blow">입으로 불거나 부채질해 빨리 말린다</button>' +
-      '<div class="cvc-note">입으로 불기/부채질 −2! · 오염→청결 방향 −2! · 2% CHG-알코올로 삽입 부위 중심→바깥으로 30초 이상 충분히 마찰 소독하고 완전히 자연 건조합니다(소독제 1회용 · 알코올 솜 한 번 닦기 금지).</div></div>';
+      '<div class="cvc-vitsub">소독액·방법 핫스팟 선택 → 문지름 구역에서 <b>중심→바깥</b>으로 30초 이상 문지르기 → [자연 건조] 핫스팟.</div>';
+    if (cl.optOk && !cl.scrubbed) {
+      h += '<div class="cvc-dialhead">마찰 소독 — <b id="cvc-cleanval">' + pctBar(cl.prog, CLEAN_NEED) + '</b></div><div class="cvc-hyg-bar"><i id="cvc-clean-bar" style="width:' + pctBar(cl.prog, CLEAN_NEED) + '%;"></i></div>';
+    }
+    h += '<div class="cvc-brph' + (cleanReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="cvc-note">입으로 불기/부채질 −2! · 오염→청결 방향 −2! · 2% CHG-알코올로 삽입 부위 중심→바깥으로 30초 이상 충분히 마찰 소독하고 완전히 자연 건조합니다(알코올 솜 한 번 닦기 금지). 클로르헥시딘 알레르기 시 포비돈-요오드 대체.</div></div>';
+    var cpos = { chg: POS.clChg, povidone: POS.clPovidone, alcohol: POS.clAlcohol, backward: POS.clBackward };
+    var ccorr = cleanCorrect();
+    CLEAN_OPTS.forEach(function (o) {
+      var pz = cpos[o[0]], good = o[0] === ccorr, chosen = cl.opt === o[0];
+      var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && cl.optOk ? ' on' : '') + (!good && chosen ? ' bad' : '');
+      h += dhot('cvc-cl-opt', o[0], pz.x, pz.y, bubInner(good ? (cl.optOk ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+    });
+    h += dhot('cvc-cl-trap', 'blew', POS.blowTrap.x, POS.blowTrap.y, bubInner('🚫', '입으로 불거나 부채질', '함정 −2 (오염·자극)'), 'cvc-bub cvc-bub-bad' + (cl.blew ? ' bad' : ''), '입으로 불거나 부채질해 빨리 말림 — 함정');
+    if (cl.optOk && !cl.scrubbed) {
+      h += dscrub('clean', POS.clean.x, POS.clean.y, POS.clean.rx, POS.clean.ry, '<span>중심→바깥으로 원형·격자로 30초 이상 문지르기</span>', 'cvc-zone-clean-scrub');
+    } else if (cl.scrubbed) {
+      h += placedMark(POS.clean.x, POS.clean.y, 'swab');
+    }
+    if (cl.scrubbed) {
+      h += dhot('cvc-cl', 'dry', POS.dryHot.x, POS.dryHot.y, bubInner(cl.dry ? '✓' : '⏳', '자연 건조', '완전히 말리기'), 'cvc-bub' + (cl.dry ? ' on' : ''), '소독제가 완전히 자연 건조되도록 기다리기');
+    }
     return h;
   }
-  function applyCardHTML() {
-    var ap = S.apply;
-    var h = '<div class="cvc-card cvc-stepcard cvc-linecard" id="cvc-apcard"><div class="t">🩹 드레싱 적용 · 날짜/시간/서명 라벨</div>' +
+
+  /* ── 8/11 드레싱 적용(CHG 젤 패드·투명 드레싱·라벨 드래그)·교환일 기록 ── */
+  function overlayApply() {
+    var ap = S.apply, h = '';
+    var st = (ap.optOk ? '✓' : '○') + '드레싱 선택 ' + (ap.gel ? '✓' : '○') + (S.exudate ? '거즈' : 'CHG 젤 패드') + ' ' + (ap.film ? '✓' : '○') + '드레싱 밀착 ' + (ap.dry ? '✓' : '○') + '건조 확인 ' + (ap.label ? '✓' : '○') + '라벨 ' + (ap.record ? '✓' : '○') + '교환일 기록';
+    h += '<div class="cvc-card cvc-icard" id="cvc-apcard"><div class="t">🩹 드레싱 적용 · 날짜/시간/서명 라벨</div>' +
       '<div class="cvc-wdisp"><small>드레싱</small><b id="cvc-apply-val">' + (ap.optOk ? (ap.opt === 'gauze' ? '거즈 2일' : '투명 7일') : '—') + '</b><span>' + (S.exudate ? '삼출·출혈 → 멸균 거즈 드레싱 48시간' : 'CHG 젤 패드 + 투명 폴리우레탄 7일') + '</span></div>' +
-      '<div class="cvc-vitsub">① 드레싱과 적용 방법을 고르세요 — <b>' + (S.exudate ? '삼출·출혈 시 멸균 거즈 드레싱(48시간 교체)' : '완전 건조 후 CHG 젤 패드·투명 필름 밀착') + '</b>!</div>' +
-      '<div class="cvc-optrow">' +
-      APPLY_OPTS.map(function (o) {
-        var cls = ap.opt === o[0] ? (ap.optOk ? ' on' : ' bad') : '';
-        return optbtn('cvc-apply-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') + '</div>' +
-      APPLY_ROWS.map(function (r) { return lrow('cvc-apply-row', r[0], ap.rows[r[0]], r[1]); }).join('') +
-      '<div class="cvc-note">미건조·허브 노출·공기방울 −2! · 완전 건조 후 CHG 젤 패드를 삽입 부위에 놓고 투명 폴리우레탄 드레싱을 주름·공기방울 없이 허브까지 밀착합니다 · 삼출·출혈 시 멸균 거즈 드레싱으로 전환해 48시간 내 교체합니다 · 날짜·시간·서명 라벨 부착.</div></div>';
+      '<div class="cvc-vitsub">드레싱 종류 핫스팟 → [' + (S.exudate ? '멸균 거즈 드레싱' : 'CHG 젤 패드') + ']를 삽입 부위(점선)로' + (S.exudate ? ' → ' : ' → [투명 드레싱]을 드레싱 구역으로 → ') + '[날짜·시간·서명 라벨]을 라벨 자리로 → 건조 확인·교환일 기록 핫스팟.</div>';
+    h += '<div class="cvc-brph' + (applyReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="cvc-note">미건조·허브 노출·공기방울 −2! · 완전 건조 후 CHG 젤 패드를 삽입 부위에 놓고 투명 폴리우레탄 드레싱을 주름·공기방울 없이 허브까지 밀착합니다 · 삼출·출혈 시 멸균 거즈 드레싱으로 전환해 48시간 내 교체 · 날짜·시간·서명 라벨 부착.</div></div>';
+    var apos = { transparent: POS.apTransparent, gauze: POS.apGauze, damp: POS.apDamp, hubopen: POS.apHubopen };
+    var acorr = applyCorrect();
+    APPLY_OPTS.forEach(function (o) {
+      if (o[0] === 'bubble') return;
+      var pz = apos[o[0]], good = o[0] === acorr, chosen = ap.opt === o[0];
+      var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && ap.optOk ? ' on' : '') + (!good && chosen ? ' bad' : '');
+      h += dhot('cvc-ap-opt', o[0], pz.x, pz.y, bubInner(good ? (ap.optOk ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+    });
+    h += dhot('cvc-ap-trap', 'bubble', POS.bubbleTrap.x, POS.bubbleTrap.y, bubInner('🚫', '공기방울 남은 채 붙이기', '함정 −2 (밀착 불량)'), 'cvc-bub cvc-bub-bad' + (ap.bubble ? ' bad' : ''), '공기방울이 남은 채 드레싱을 붙임 — 함정');
+    h += dhot('cvc-ap', 'record', POS.recordHot.x, POS.recordHot.y, bubInner(ap.record ? '✓' : '🗒', '교환일 기록', '투명 7일·거즈 2일'), 'cvc-bub' + (ap.record ? ' on' : ''), '드레싱 종류와 교환일 기록');
+    h += dhot('cvc-ap', 'dry', POS.dryCheckHot.x, POS.dryCheckHot.y, bubInner(ap.dry ? '✓' : '🌬', '건조 확인', '미건조 드레싱 금지'), 'cvc-bub' + (ap.dry ? ' on' : ''), '소독제가 완전히 자연 건조되었는지 확인');
+    if (ap.optOk) {
+      if (!ap.gel) {
+        if (S.exudate) {
+          h += dzone(POS.siteZone.x, POS.siteZone.y, POS.siteZone.rx, POS.siteZone.ry, '삽입 부위 — 멸균 거즈 드레싱', 'cvc-zone-site');
+          h += ditem('data-drag', 'gauzedress', POS.applyItem.x, POS.applyItem.y, ic('gauze'), '멸균 거즈 드레싱', 'cvc-di-gauze');
+        } else {
+          h += dzone(POS.siteZone.x, POS.siteZone.y, POS.siteZone.rx, POS.siteZone.ry, '삽입 부위 — CHG 젤 패드', 'cvc-zone-site');
+          h += ditem('data-drag', 'chgpaditem', POS.applyItem.x, POS.applyItem.y, ic('chgpad'), 'CHG 젤 패드', 'cvc-di-chgpad');
+        }
+      } else {
+        h += placedMark(POS.siteZone.x, POS.siteZone.y, S.exudate ? 'gauze' : 'chgpad');
+        if (S.exudate) {
+          h += placedMark(POS.filmZone.x, POS.filmZone.y, 'gauze');
+        } else if (!ap.film) {
+          h += dzone(POS.filmZone.x, POS.filmZone.y, POS.filmZone.rx, POS.filmZone.ry, '투명 폴리우레탄 드레싱 — 허브까지 공기방울 없이', 'cvc-zone-film');
+          h += ditem('data-drag', 'dressfilm', POS.applyItem.x, POS.applyItem.y, ic('film'), '투명 폴리우레탄 드레싱', 'cvc-di-film');
+        } else {
+          h += placedMark(POS.filmZone.x, POS.filmZone.y, 'film');
+        }
+        if (ap.film && !ap.label) {
+          h += dzone(POS.labelZone.x, POS.labelZone.y, POS.labelZone.rx, POS.labelZone.ry, '라벨 자리 — 날짜·시간·서명', 'cvc-zone-label');
+          h += ditem('data-drag', 'datelabel', POS.applyItem.x, POS.applyItem.y, ic('label'), '날짜·시간·서명 라벨', 'cvc-di-label');
+        } else if (ap.label) {
+          h += placedMark(POS.labelZone.x, POS.labelZone.y, 'label');
+        }
+      }
+    }
     return h;
   }
-  function hubCardHTML() {
-    var hb = S.hub;
-    var ev = hubEvType();
-    var h = '<div class="cvc-card cvc-stepcard cvc-linecard" id="cvc-hbcard"><div class="t">🔗 허브·연결부 관리 — Scrub the hub 15초</div>';
-    if (ev === 'air') {
-      h += '<div class="cvc-tuberes bad"><span>공기색전</span><b>' + esc(hubEvTitle()) + ' 즉시 clamp·100% 산소·왼쪽 Trendelenburg·응급팀 호출!</b></div>' +
-        '<div class="cvc-optrow">' +
-        AIR_OPTS.map(function (o) {
-          var cls = hb.ev === o[0] ? (hb.evOk ? ' on' : ' bad') : '';
-          return optbtn('cvc-hub-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-      if (hb.evOk) h += '<div class="cvc-tuberes ok"><span>대응</span><b>즉시 clamp·100% 산소·왼쪽 Trendelenburg·응급팀 호출 후 담당에게 보고 ✓</b></div>';
-      h += '<div class="cvc-note">공기색전 의심 시 즉시 연결부를 잠그고 100% 산소·왼쪽 Trendelenburg 자세로 응급팀을 호출합니다 · 앉히거나 연결부를 열어 확인하지 않습니다.</div></div>';
+
+  /* ── 9/11 허브 scrub(문지름 구역)·루멘·소독 캡·교환 주기 (+ 공기색전/폐색 분기) ── */
+  function overlayHub() {
+    var hb = S.hub, h = '', ev = hubEvType();
+    if (ev === 'air' && !hb.evOk) {
+      h += '<div class="cvc-card cvc-icard" id="cvc-hbcard"><div class="t">🔗 허브·연결부 관리 — 공기색전 응급</div>' +
+        '<div class="cvc-vitsub cvc-warnline"><b>⚠ ' + esc(hubEvTitle()) + ' 즉시 clamp·100% 산소·왼쪽 Trendelenburg·응급팀 호출!</b></div>' +
+        '<div class="cvc-brph' + (hb.evOk ? ' ok' : '') + '">○ 공기색전 대응 필요</div>' +
+        '<div class="cvc-note">공기색전 의심 시 즉시 연결부를 잠그고 100% 산소·왼쪽 Trendelenburg 자세로 응급팀을 호출합니다 · 앉히거나 연결부를 열어 확인하지 않습니다 · 공기 유입을 막는 것이 최우선입니다.</div></div>';
+      var airPos = [POS.evA, POS.evB, POS.evC, POS.evD];
+      AIR_OPTS.forEach(function (o, k) {
+        var good = o[0] === 'clamp', chosen = hb.ev === o[0];
+        var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && hb.evOk ? ' on' : '') + (chosen && !hb.evOk ? ' bad' : '');
+        h += dhot('cvc-hb-ev', o[0], airPos[k].x, airPos[k].y, bubInner(good ? (hb.evOk ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+      });
       return h;
     }
     if (ev === 'occl' && !hb.evOk) {
-      h += '<div class="cvc-tuberes bad"><span>PICC 폐색</span><b>' + esc(hubEvTitle()) + '</b></div>' +
-        '<div class="cvc-optrow">' +
-        OCCL_OPTS.map(function (o) {
-          var cls = hb.ev === o[0] ? (hb.evOk ? ' on' : ' bad') : '';
-          return optbtn('cvc-hub-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>' +
+      h += '<div class="cvc-card cvc-icard" id="cvc-hbcard"><div class="t">🔗 허브·연결부 관리 — PICC 폐색</div>' +
+        '<div class="cvc-vitsub cvc-warnline"><b>⚠ ' + esc(hubEvTitle()) + ' 강제 flush 금지·담당에게 보고!</b></div>' +
+        '<div class="cvc-brph">○ PICC 폐색 대응 필요</div>' +
         '<div class="cvc-note">주입 저항·통증 시 강제 flush 금지! · 강제 flush는 혈전 이동·카테터 파열을 일으킵니다. 담당에게 보고해 원인 확인·처방(tPA 등)을 받습니다.</div></div>';
+      var ocPos = [POS.evA, POS.evB, POS.evC, POS.evD];
+      OCCL_OPTS.forEach(function (o, k) {
+        var good = o[0] === 'report', chosen = hb.ev === o[0];
+        var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && hb.evOk ? ' on' : '') + (chosen && !hb.evOk ? ' bad' : '');
+        h += dhot('cvc-hb-ev', o[0], ocPos[k].x, ocPos[k].y, bubInner(good ? (hb.evOk ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+      });
       return h;
     }
-    h += '<div class="cvc-tuberes"><span>루멘</span><b>' + esc(cathLabel()) + ' · ' + S.lumens + '루멘 · ' + esc(S.site) + ' · 노출 ' + fmtCm(S.exposed) + ' cm</b></div>' +
-      '<div class="cvc-vitsub">① 연결부(허브) 소독 방법을 고르세요 — <b>15초 이상 scrub the hub 후 완전 건조</b>!</div>' +
-      '<div class="cvc-optrow">' +
-      HUB_OPTS.map(function (o) {
-        var cls = hb.opt === o[0] ? (hb.optOk ? ' on' : ' bad') : '';
-        return optbtn('cvc-hub-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') + '</div>' +
-      HUB_ROWS.map(function (r) { return lrow('cvc-hub-row', r[0], hb.rows[r[0]], r[1]); }).join('') +
+    var st = (hb.optOk ? '✓' : '○') + 'hub 소독 방법 ' + (hb.scrubbed ? '✓' : '○') + '15초 이상 scrub ' + (hb.lumen ? '✓' : '○') + '루멘 확인 ' + (hb.cap ? '✓' : '○') + '소독 캡 ' + (hb.freq ? '✓' : '○') + '교환 주기' + (ev ? ' ✓ ' + (ev === 'air' ? '공기색전' : '폐색') + ' 대응' : '');
+    h += '<div class="cvc-card cvc-icard" id="cvc-hbcard"><div class="t">🔗 허브·연결부 관리 — Scrub the hub 15초</div>' +
+      '<div class="cvc-tuberes"><span>루멘</span><b>' + esc(cathLabel()) + ' · ' + S.lumens + '루멘 · ' + esc(S.site) + ' · 노출 ' + fmtCm(S.exposed) + ' cm</b></div>' +
+      '<div class="cvc-vitsub">허브 소독 방법 핫스팟 → 문지름 구역에서 허브를 <b>15초 이상</b> 문질러 소독 → 루멘 확인·교환 주기 핫스팟 → [소독 캡]을 루멘 연결부(점선)로.</div>';
+    if (hb.optOk && !hb.scrubbed) {
+      h += '<div class="cvc-dialhead">Scrub the hub — <b id="cvc-hubval">' + pctBar(hb.prog, HUB_NEED) + '</b></div><div class="cvc-hyg-bar"><i id="cvc-hub-bar" style="width:' + pctBar(hb.prog, HUB_NEED) + '%;"></i></div>';
+    }
+    h += '<div class="cvc-brph' + (hubReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
       '<div class="cvc-note">한 번 살짝 닦기·소독 없이 캡만·물티슈 −2! · 클로르헥시딘으로 15초 이상 문질러 소독(Scrub the hub)하고 완전히 건조 후 연결합니다 · 모든 루멘 clamp·개통 확인·소독 캡 적용 · 교환 주기(투명 7일·거즈 2일) 안내.</div></div>';
+    var hpos = { scrub: POS.hbScrub, once: POS.hbOnce, caponly: POS.hbCaponly, wetwipe: POS.hbWetwipe };
+    HUB_OPTS.forEach(function (o) {
+      var pz = hpos[o[0]], good = o[0] === 'scrub', chosen = hb.opt === o[0];
+      var cls = 'cvc-bub' + (good ? '' : ' cvc-bub-bad') + (chosen && hb.optOk ? ' on' : '') + (!good && chosen ? ' bad' : '');
+      h += dhot('cvc-hb-opt', o[0], pz.x, pz.y, bubInner(good ? (hb.optOk ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+    });
+    h += dhot('cvc-hb', 'lumen', POS.lumenHot.x, POS.lumenHot.y, bubInner(hb.lumen ? '✓' : '🔗', '루멘 clamp·개통 확인', '역류·저항 확인'), 'cvc-bub' + (hb.lumen ? ' on' : ''), '각 루멘의 clamp 상태와 개통 확인');
+    h += dhot('cvc-hb', 'freq', POS.freqHot.x, POS.freqHot.y, bubInner(hb.freq ? '✓' : '🗓', '교환 주기 안내', '투명 7일·거즈 2일'), 'cvc-bub' + (hb.freq ? ' on' : ''), '드레싱 교환 주기와 날짜·시간·서명 표시 확인·안내');
+    if (hb.optOk && !hb.scrubbed) {
+      h += dscrub('hub', POS.hubScrub.x, POS.hubScrub.y, POS.hubScrub.rx, POS.hubScrub.ry, '<span>허브를 15초 이상 문질러 소독</span>', 'cvc-zone-hub-scrub');
+    } else if (hb.scrubbed) {
+      h += placedMark(POS.hubScrub.x, POS.hubScrub.y, 'chg');
+    }
+    if (hb.scrubbed) {
+      if (!hb.cap) {
+        h += dzone(POS.capZone.x, POS.capZone.y, POS.capZone.rx, POS.capZone.ry, '루멘 연결부 — 소독 캡 적용', 'cvc-zone-cap');
+        h += ditem('data-drag', 'cap', POS.capItem.x, POS.capItem.y, ic('cap'), '소독 캡', 'cvc-di-cap');
+      } else h += placedMark(POS.capZone.x, POS.capZone.y, 'cap');
+    }
     return h;
   }
-  function finishCardHTML() {
-    var fr = finRows();
-    var hyDone = S.hygList.fin.count > 0;
-    var h = '<div class="cvc-card cvc-stepcard cvc-linecard" id="cvc-fncard"><div class="t">🧹 분리배출 · 체위 정리 · 교육 · 마무리 손위생</div>' +
-      fr.map(function (r) { return lrow('cvc-fin-row', r[0], !!S.finish.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="cvc-cta cvc-cardbtn cvc-dangerbtn" data-act="cvc-fin-trash">사용한 장갑·헌 드레싱을 일반 쓰레기통에 버린다</button>' +
-      '<button type="button" class="cvc-cta cvc-cardbtn' + (hyDone ? ' done' : '') + '" data-act="cvc-hyg-fin">' + (hyDone ? '물과 비누로 손위생 완료 ✓' : '물과 비누로 손위생 → (6단계)') + '</button>' +
+
+  /* ── 10/11 체위 정리·교육·점검·분리배출·마무리 손위생 ── */
+  function overlayFinish() {
+    var fi = S.finish, h = '';
+    var st = (fi.position ? '✓' : '○') + '체위 정리 ' + (fi.edu ? '✓' : '○') + '교육 ' + (fi.check ? '✓' : '○') + '고정·연결부 점검 ' + (fi.waste ? '✓' : '○') + '오염 물품 ' + (fi.tidy ? '✓' : '○') + '사용한 장갑 ' + (S.hygList.fin.count > 0 ? '✓' : '○') + '마무리 손위생';
+    h += '<div class="cvc-card cvc-icard" id="cvc-fncard"><div class="t">🗑 분리배출 · 체위 정리 · 교육 · 마무리 손위생</div>' +
+      '<div class="cvc-vitsub">체위 정리·교육·점검 핫스팟 → [오염 물품]·[사용한 장갑]을 의료폐기물통(점선)으로 → 마무리 손위생(6단계).</div>' +
+      '<button type="button" class="cvc-cta cvc-cardbtn' + (S.hygList.fin.count > 0 ? ' done' : '') + '" data-act="cvc-hyg-fin" style="margin-top:4px;width:100%;justify-content:center;">' + (S.hygList.fin.count > 0 ? '마무리 손위생 완료 ✓' : '마무리 손위생 → (물과 비누 6단계)') + '</button>' +
+      '<div class="cvc-brph' + (finishReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
       '<div class="cvc-note">일반 쓰레기통 오분리 −2! · 오염 물품은 의료폐기물통에 분리배출합니다 · 체위를 편안하게 정리하고 CVC를 임의로 만지거나 당기지 않기·드레싱이 젖지 않게 하기·통증·발열 시 즉시 알리기를 교육합니다 · 고정 상태·삽입 길이 표시·연결부 점검 후 마무리 손위생(6단계)을 시행합니다.</div></div>';
+    h += dhot('cvc-fin', 'position', POS.fiPosition.x, POS.fiPosition.y, bubInner(fi.position ? '✓' : '🛏', '체위 정리', '편안하게·주변 정돈'), 'cvc-bub' + (fi.position ? ' on' : ''), '체위를 편안하게 정리하고 주변을 정돈');
+    h += dhot('cvc-fin', 'edu', POS.fiEdu.x, POS.fiEdu.y, bubInner(fi.edu ? '✓' : '📢', '교육', '당기지 않기·젖지 않게·보고'), 'cvc-bub' + (fi.edu ? ' on' : ''), 'CVC 임의로 만지거나 당기지 않기·젖지 않게 하기·통증·발열 시 보고 교육');
+    h += dhot('cvc-fin', 'check', POS.fiCheck.x, POS.fiCheck.y, bubInner(fi.check ? '✓' : '🔎', '고정·연결부 점검', '삽입 길이 표시·루멘'), 'cvc-bub' + (fi.check ? ' on' : ''), '카테터 고정 상태·삽입 길이 표시·연결부 점검');
+    if (!fi.waste || !fi.tidy) {
+      h += dzone(POS.finWasteZone.x, POS.finWasteZone.y, POS.finWasteZone.rx, POS.finWasteZone.ry, '의료폐기물통 — 분리배출', 'cvc-zone-mwaste');
+      if (!fi.waste) h += ditem('data-drag', 'wasteold', POS.wasteOldItem.x, POS.wasteOldItem.y, ic('olddress'), '오염 물품', 'cvc-di-wold');
+      if (!fi.tidy) h += ditem('data-drag', 'wasteglove', POS.wasteGloveItem.x, POS.wasteGloveItem.y, ic('gloves'), '사용한 장갑', 'cvc-di-wglove');
+    } else h += placedMark(POS.finWasteZone.x, POS.finWasteZone.y, 'biowaste');
+    h += dhot('cvc-fin-trap', 'trash', POS.trashTrap.x, POS.trashTrap.y, bubInner('🚫', '일반 쓰레기통에 버리기', '함정 −2'), 'cvc-bub cvc-bub-bad' + (fi.trash ? ' bad' : ''), '오염 물품을 일반 쓰레기통에 버리기 — 함정');
     return h;
   }
+
   function recordStepCardHTML() {
-    return '<div class="cvc-card cvc-stepcard cvc-recstep" id="cvc-recstep">' +
+    return '<div class="cvc-card cvc-icard cvc-recstep" id="cvc-recstep">' +
       '<div class="t">🗒 간호기록지 작성</div>' +
-      '<div class="cvc-vitsub">주호소(c.c)·삽입 부위/루멘 수·노출 길이 cm·부위 사정·소독액·드레싱 종류/교체일·감염 보고 여부·대상자 반응을 기록하세요.</div>' +
+      '<div class="cvc-vitsub">주호소(c.c)·카테터 종류·삽입 부위/루멘 수·노출 길이 cm·부위 사정·소독액·드레싱 종류/교환일·감염 보고 여부·대상자 반응을 기록하세요.</div>' +
       '<button type="button" class="cvc-cta cvc-cardbtn" data-act="cvc-open-record">간호기록지 작성 →</button></div>';
   }
+
   function sceneForStep() {
-    var id = curStep().id;
+    var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'prep') return cartScene();
-    if (id === 'check') return suppliesScene();
-    if (id === 'protect') return suppliesScene();
-    if (id === 'remove') return assessScene();
-    if (id === 'assess') return assessScene();
-    if (id === 'open') return suppliesScene();
+    if (id === 'check' || id === 'protect' || id === 'open' || id === 'finish' || id === 'recordstep') return suppliesScene();
+    if (id === 'remove' || id === 'assess') return assessScene();
     if (id === 'clean') return cleanScene();
-    if (id === 'apply') return dressingScene();
-    if (id === 'hub') return dressingScene();
-    if (id === 'finish') return suppliesScene();
-    if (id === 'recordstep') return suppliesScene();
+    if (id === 'apply' || id === 'hub') return dressingScene();
     return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>';
   }
   function paintScene() {
@@ -1029,7 +1259,7 @@
   }
   function paintOverlay() {
     if (!M) return;
-    var id = curStep().id, h = '';
+    var i = curStepIdx(), id = STEPS[i].id, h = '';
     if (id === 'prep') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
       h += '<div class="cvc-card cvc-rxcard" id="cvc-rxcard">' +
@@ -1041,57 +1271,23 @@
       h += '<div class="cvc-chip cvc-countchip">🧺 담은 물품 <b id="cvc-cnt">' + S.prep.sel.length + '</b> / ' + okN + '</div>';
       S.prep.sel.forEach(function (idx, k) {
         var it = S.items[idx]; var sl = PREP_SLOTS[k] || PREP_SLOTS[PREP_SLOTS.length - 1];
-        h += '<div class="cvc-slot sm" style="left:' + (sl[0] * 100).toFixed(1) + '%;top:' + (sl[1] * 100).toFixed(1) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.short || it.name) + '</b></div>';
+        h += '<div class="cvc-slot sm" style="left:' + (sl[0] * 100) + '%;top:' + (sl[1] * 100) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.short || it.name) + '</b></div>';
       });
-    } else if (id === 'check') {
-      h += checkCardHTML();
-      var ckDone = CHECK_ROWS.every(function (r) { return S.check.rows[r[0]]; });
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hygList.main.count > 0 ? '손위생 ✓' : '손위생 필요') + ' · ' + (S.check.askOk ? '대상자 확인 ✓' : '대상자 확인') + ' · ' + (ckDone ? '설명·사정 ✓' : '설명·사정') + (evType() && S.check.evOk ? ' · 분기 대응 ✓' : '') + '</div>';
-    } else if (id === 'protect') {
-      h += protectCardHTML();
-      var prd = PROTECT_ROWS.filter(function (r) { return S.protect.rows[r[0]]; }).length;
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">보호·준비 ' + prd + '/5</div>';
-    } else if (id === 'remove') {
-      h += removeCardHTML();
-      var rmd = REMOVE_ROWS.filter(function (r) { return S.remove.rows[r[0]]; }).length;
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.remove.optOk ? esc(REMOVE_LABEL[S.remove.opt].split(' ')[0]) + ' ✓' : '제거 방법') + ' · 제거 ' + rmd + '/4' + (S.remove.bare ? ' · 맨손!' : '') + '</div>';
-    } else if (id === 'assess') {
-      h += assessCardHTML();
-      var asd = ASSESS_ROWS.filter(function (r) { return S.assess.rows[r[0]]; }).length;
-      var asch = assessEvType() ? (S.assess.evOk ? '보고 대응 ✓' : (assessEvType() === 'clabsi' ? 'CLABSI 의심!' : '카테터 이탈!')) : '사정';
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">' + asch + ' · ' + asd + '/4 · 노출 ' + fmtCm(S.exposed) + ' cm</div>';
-    } else if (id === 'open') {
-      h += openCardHTML();
-      var opd = OPEN_ROWS.filter(function (r) { return S.open.rows[r[0]]; }).length;
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hygList.mid.count > 0 ? '손위생 ✓' : '손위생 필요') + ' · ' + (S.open.optOk ? '개봉 ✓' : '개봉 방법') + ' · 멸균 장갑 ' + opd + '/3</div>';
-    } else if (id === 'clean') {
-      h += cleanCardHTML();
-      var cld = CLEAN_ROWS.filter(function (r) { return S.clean.rows[r[0]]; }).length;
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.clean.optOk ? (S.clean.opt === 'povidone' ? '포비돈 ✓' : 'CHG ✓') : '소독액') + ' · 소독 ' + cld + '/3' + (S.clean.blew ? ' · 입으로 불기!' : '') + '</div>';
-    } else if (id === 'apply') {
-      h += applyCardHTML();
-      var apd = APPLY_ROWS.filter(function (r) { return S.apply.rows[r[0]]; }).length;
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.apply.optOk ? (S.apply.opt === 'gauze' ? '거즈 드레싱 ✓' : '투명 드레싱 ✓') : '드레싱') + ' · 적용 ' + apd + '/4' + (S.apply.rows.label ? ' · 라벨 ✓' : '') + '</div>';
-    } else if (id === 'hub') {
-      h += hubCardHTML();
-      var hbd = HUB_ROWS.filter(function (r) { return S.hub.rows[r[0]]; }).length;
-      var hbch = S.airEmbolism ? (S.hub.evOk ? '공기색전 대응 ✓' : '공기색전 의심!') : (S.occlusion && !S.hub.evOk ? 'PICC 폐색!' : (S.hub.optOk ? 'scrub ✓' : 'hub 소독') + ' · 허브 ' + hbd + '/4');
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">' + hbch + '</div>';
-    } else if (id === 'finish') {
-      h += finishCardHTML();
-      var frd = finRows().filter(function (r) { return !!S.finish.rows[r[0]]; }).length;
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">분리배출·교육 ' + frd + '/' + finRows().length + (S.hygList.fin.count ? ' · 손위생 ✓' : ' · 손위생 필요') + '</div>';
-    } else if (id === 'recordstep') {
-      h += recordStepCardHTML();
-      h += '<div class="cvc-chip cvc-bpchip" style="left:auto;right:2%;top:2%;">' + esc(cathLabel()) + ' · ' + esc(S.site) + ' · ' + fmtCm(S.exposed) + ' cm</div>';
-    }
-    var __scV = null; try { var __pv = M.refs.ov.querySelector('.cvc-linecard'); if (__pv) __scV = __pv.scrollTop; } catch (ePv) {}
+    } else if (id === 'check') h += overlayCheck();
+    else if (id === 'protect') h += overlayProtect();
+    else if (id === 'remove') h += overlayRemove();
+    else if (id === 'assess') h += overlayAssess();
+    else if (id === 'open') h += overlayOpen();
+    else if (id === 'clean') h += overlayClean();
+    else if (id === 'apply') h += overlayApply();
+    else if (id === 'hub') h += overlayHub();
+    else if (id === 'finish') h += overlayFinish();
+    else if (id === 'recordstep') h += recordStepCardHTML();
     M.refs.ov.innerHTML = h;
-    if (__scV != null) { try { var __pv2 = M.refs.ov.querySelector('.cvc-linecard'); if (__pv2) __pv2.scrollTop = __scV; } catch (ePv2) {} }
   }
   function paintTray() {
     if (!M) return;
-    var id = curStep().id;
+    var id = STEPS[curStepIdx()].id;
     var list = M.refs.trayList; list.innerHTML = '';
     if (id === 'prep') {
       M.refs.tray.classList.remove('hidden'); list.classList.remove('single');
@@ -1106,16 +1302,47 @@
     }
     updateTrayInd();
   }
+  function checkReady() {
+    var c = S.check;
+    return S.hygList.main.count > 0 && !!c.askOk && !!c.wri && !!c.explain && !!c.allergy && !!c.infection && !!c.site && (!evType() || !!c.evOk);
+  }
+  function protectReady() { var p = S.protect; return !!p.maskOk && !!p.position && !!p.curtain && !!p.pad && !!p.glove; }
+  function removeReady() { var r = S.remove; return !!r.optOk && !!r.peeled && !!r.guard && !!r.inspect && !!r.glove; }
+  function assessReady() {
+    var m = S.assess;
+    if (!(m.rows.redness && m.rows.drainage && m.rows.suture && m.rows.compare)) return false;
+    if (!m.lenOk) return false;
+    if (assessEvType() && !m.evOk) return false;
+    return true;
+  }
+  function openReady() { var o = S.open; return S.hygList.mid.count > 0 && !!o.optOk && !!o.glove; }
+  function cleanReady() { var c = S.clean; return !!c.optOk && !!c.scrubbed && !!c.dry; }
+  function applyReady() { var a = S.apply; return !!a.optOk && !!a.gel && !!a.film && !!a.label && !!a.dry && !!a.record; }
+  function hubReady() {
+    var h = S.hub;
+    if (S.airEmbolism) return !!h.evOk;
+    if (S.occlusion && !h.evOk) return false;
+    return !!h.optOk && !!h.scrubbed && !!h.lumen && !!h.cap && !!h.freq;
+  }
+  function finishReady() {
+    var f = S.finish;
+    if (!f.position || !f.edu || !f.check || !f.waste || !f.tidy) return false;
+    if (S.hygList.fin.count < 1) return false;
+    return true;
+  }
   function paintCta() {
     if (!M) return;
-    var id = curStep().id, h = '';
+    var i = curStepIdx(), id = STEPS[i].id, h = '';
     if (S.complete) {
       h = '<button type="button" class="cvc-cta sub" data-act="cvc-count-skip">바로 다음 →</button>';
       M.refs.cta.innerHTML = h; return;
     }
-    if (id === 'prep') h = '<button type="button" class="cvc-cta" data-act="cvc-prep-done">준비 완료 →</button>';
-    else if (id === 'check') h = '<button type="button" class="cvc-cta' + (checkReady() ? '' : ' alt') + '" data-act="cvc-check-done">확인 완료 →</button>';
-    else if (id === 'protect') h = '<button type="button" class="cvc-cta' + (protectReady() ? '' : ' alt') + '" data-act="cvc-protect-done">확인 완료 →</button>';
+    if (id === 'prep') {
+      var okN = S.items.filter(function (it) { return it.ok; }).length;
+      h = '<button type="button" class="cvc-cta" data-act="cvc-prep-done"' + (S.prep.sel.length >= okN ? '' : ' disabled') + '>준비 완료 →</button>';
+    } else if (id === 'check') {
+      h = '<button type="button" class="cvc-cta' + (checkReady() ? '' : ' alt') + '" data-act="cvc-check-done"' + (S.hygList.main.count > 0 ? '' : ' disabled') + '>확인 완료 →</button>';
+    } else if (id === 'protect') h = '<button type="button" class="cvc-cta' + (protectReady() ? '' : ' alt') + '" data-act="cvc-protect-done">확인 완료 →</button>';
     else if (id === 'remove') h = '<button type="button" class="cvc-cta' + (removeReady() ? '' : ' alt') + '" data-act="cvc-remove-done">확인 완료 →</button>';
     else if (id === 'assess') h = '<button type="button" class="cvc-cta' + (assessReady() ? '' : ' alt') + '" data-act="cvc-assess-done">확인 완료 →</button>';
     else if (id === 'open') h = '<button type="button" class="cvc-cta' + (openReady() ? '' : ' alt') + '" data-act="cvc-open-done">확인 완료 →</button>';
@@ -1126,7 +1353,95 @@
     else if (id === 'recordstep') h = '<button type="button" class="cvc-cta" data-act="cvc-open-record">간호기록지 작성 →</button>';
     M.refs.cta.innerHTML = h;
   }
-  function updateLive() {}
+
+  /* ═══════════════════════════════════════════════════════════════
+     v2.45.0 — 슬라이더(노출 길이 cm) · 문지름 구역(헌 드레싱 떼기·CHG 소독·hub scrub) · 루프
+     ═══════════════════════════════════════════════════════════════ */
+  function sliderFromClient(kind, cx) {
+    if (!S) return;
+    var tr = document.getElementById('cvc-' + kind + 'track'); if (!tr) return;
+    var r = tr.getBoundingClientRect(); if (r.width < 10) return;
+    var f = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    if (kind === 'len') {
+      var val = Math.round((LEN_MIN + f * (LEN_MAX - LEN_MIN)) * 2) / 2;
+      val = Math.max(LEN_MIN, Math.min(LEN_MAX, val));
+      S.assess.lenVal = val; S.assess.lenSet = true;
+      var lv = document.getElementById('cvc-lenval'); if (lv) lv.textContent = fmtCm(val);
+      var pct = ((val - LEN_MIN) / (LEN_MAX - LEN_MIN)) * 100;
+      var kn = document.getElementById('cvc-lenknob'); if (kn) kn.style.left = pct.toFixed(1) + '%';
+      var fl = document.getElementById('cvc-lenfill'); if (fl) fl.style.width = pct.toFixed(1) + '%';
+    }
+  }
+  function lenCheck() {
+    if (!S || !S.assess || !S.assess.lenSet) return;
+    var m = S.assess;
+    var ok = Math.abs(Number(m.lenVal) - Number(S.exposed)) <= 0.25 + 1e-9;
+    m.lenOk = ok;
+    if (ok) { fx('tap'); toast('노출 길이 ' + fmtCm(S.exposed) + ' cm ✓ — 이전 기록과 동일, 카테터 이동 없음', 'ok'); }
+    else { fx('warn'); toast('자로 잰 노출 길이와 다릅니다 — 슬라이더를 측정값에 맞추세요 (현재 ' + fmtCm(m.lenVal) + ' cm)', 'info'); }
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function scrubPath(uv, d) {
+    if (!d.last) { d.last = { u: uv.u, v: uv.v }; return 0; }
+    var dist = Math.sqrt(Math.pow(uv.u - d.last.u, 2) + Math.pow(uv.v - d.last.v, 2));
+    d.last = { u: uv.u, v: uv.v };
+    return dist;
+  }
+  function scrubMove(uv) {
+    var d = S && S.drag;
+    if (!d || d.mode !== 'scrub') return;
+    var kind = d.kind;
+    if (kind === 'peel') {
+      var rm = S.remove;
+      if (rm.peeled || !rm.optOk) return;
+      if (!inZone(uv.u, uv.v, POS.peel)) { d.last = null; return; }
+      var dist = scrubPath(uv, d);
+      if (dist <= 0) return;
+      rm.peelProg = Math.min(PEEL_NEED, (rm.peelProg || 0) + dist);
+      var bar = document.getElementById('cvc-peel-bar'); if (bar) bar.style.width = pctBar(rm.peelProg, PEEL_NEED);
+      var val = document.getElementById('cvc-peelval'); if (val) val.textContent = pctBar(rm.peelProg, PEEL_NEED);
+      if (rm.peelProg >= PEEL_NEED - 1e-6) {
+        rm.peeled = true; fx('ok');
+        toast('헌 드레싱 제거 ✓ — 가장자리→중심·피부와 평행하게 천천히', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+      return;
+    }
+    if (kind === 'clean') {
+      var cl = S.clean;
+      if (cl.scrubbed || !cl.optOk) return;
+      if (!inZone(uv.u, uv.v, POS.clean)) { d.last = null; return; }
+      var dist2 = scrubPath(uv, d);
+      if (dist2 <= 0) return;
+      cl.prog = Math.min(CLEAN_NEED, (cl.prog || 0) + dist2);
+      var bar2 = document.getElementById('cvc-clean-bar'); if (bar2) bar2.style.width = pctBar(cl.prog, CLEAN_NEED);
+      var val2 = document.getElementById('cvc-cleanval'); if (val2) val2.textContent = pctBar(cl.prog, CLEAN_NEED);
+      if (cl.prog >= CLEAN_NEED - 1e-6) {
+        cl.scrubbed = true; fx('ok');
+        toast('중심→바깥 30초 이상 마찰 소독 완료 ✓ — 완전히 자연 건조하세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+      return;
+    }
+    if (kind === 'hub') {
+      var hb = S.hub;
+      if (hb.scrubbed || !hb.optOk) return;
+      if (!inZone(uv.u, uv.v, POS.hubScrub)) { d.last = null; return; }
+      var dist3 = scrubPath(uv, d);
+      if (dist3 <= 0) return;
+      hb.prog = Math.min(HUB_NEED, (hb.prog || 0) + dist3);
+      var bar3 = document.getElementById('cvc-hub-bar'); if (bar3) bar3.style.width = pctBar(hb.prog, HUB_NEED);
+      var val3 = document.getElementById('cvc-hubval'); if (val3) val3.textContent = pctBar(hb.prog, HUB_NEED);
+      if (hb.prog >= HUB_NEED - 1e-6) {
+        hb.scrubbed = true; fx('ok');
+        toast('15초 이상 Scrub the hub 완료 ✓ — 완전히 건조 후 연결·소독 캡', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+      return;
+    }
+  }
+  function scrubEnd() { /* 진행률은 prog에 유지 */ }
+
   function loop(ts) {
     if (!M || M.dead) return;
     var dt = Math.min(0.08, Math.max(0, (ts - M.last) / 1000)); M.last = ts;
@@ -1136,9 +1451,9 @@
       var c = S.complete; c.t -= dt;
       if (c.t <= 0) finishCountdown(); else updateCountdownUI();
     }
-    updateLive();
     M.raf = requestAnimationFrame(loop);
   }
+
   /* ═══════════════════════════════════════════════════════════════
      모달: 손위생 · EMR · 간호기록지 · 성적표 · 나가기 확인
      ═══════════════════════════════════════════════════════════════ */
@@ -1149,8 +1464,8 @@
   }
   function openHyg(key, method) {
     if (!S || !S.hygList[key]) return;
-    S._hygKey = key; S._hygMethod = method || 'gel';
-    var hy = S.hygList[key]; hy.open = true; hy.phase = 'idle'; hy.method = method || 'gel'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = [];
+    S._hygKey = key; S._hygMethod = method || 'soap';
+    var hy = S.hygList[key]; hy.open = true; hy.phase = 'idle'; hy.method = method || 'soap'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = [];
     if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals();
   }
   function closeHyg() {
@@ -1206,7 +1521,7 @@
     hy.count = (hy.count || 0) + 1;
     S._hygKey = null;
     syncModals(); paintHud(); paintCta(); instRefresh(); paintOverlay();
-    var msg = key === 'fin' ? '마무리 손위생 완료 ✓' : '손위생 완료 ✓ (6단계)';
+    var msg = key === 'fin' ? '마무리 손위생 완료 ✓' : (key === 'mid' ? '두 번째 손위생 완료 ✓ (6단계)' : '손위생 완료 ✓ (6단계)');
     toast(msg, 'ok');
   }
   function handsHygSVG() {
@@ -1238,7 +1553,7 @@
     var h = '<div class="cvc-cover" id="cvc-hyg-cover"><div class="cvc-hygcard">' +
       '<div class="cvc-hyg-hd"><b>🧼 손위생</b><span class="stp">' + (hy.phase === 'idle' ? methodName : (hy.step + 1) + ' / 6 · ' + cur.n) + '</span><button type="button" class="x" data-act="cvc-hyg-close" aria-label="닫기">×</button></div>' +
       '<div class="cvc-hyg-body">' +
-        '<div class="cvc-hyg-frame" id="cvc-hyg-frame" data-method="' + esc(hy.method || 'gel') + '">' +
+        '<div class="cvc-hyg-frame" id="cvc-hyg-frame" data-method="' + esc(hy.method || 'soap') + '">' +
           '<svg class="cvc-hyg-svg" viewBox="0 0 990 605" aria-hidden="true">' + handsHygSVG() + '</svg>' +
           '<img class="cvc-hyg-img" id="cvc-hyg-img" src="assets/iv/hyg_scene.webp" alt="손위생 일러스트" draggable="false">' +
           (cur ? '<div class="cvc-hyg-ring" id="cvc-hyg-ring" style="left:' + (cur.cx * 100) + '%;top:' + (cur.cy * 100) + '%;width:30%;height:48%;"><span>' + esc(cur.n) + ' · ' + esc(cur.s) + '</span></div>' : '') +
@@ -1422,9 +1737,12 @@
     }
   }
 
+  /* ═══════════════════════════════════════════════════════════════
+     단계 전환 · 완료 · 결과
+     ═══════════════════════════════════════════════════════════════ */
   function enterStep(i) {
     i = clamp(Number(i) || 0, 0, 10);
-    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null;
+    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.hold = null; S.emrOpen = false; S.complete = null;
     var id = STEPS[i].id;
     if (id === 'check') S.check = newCheck();
     if (id === 'protect') S.protect = newProtect();
@@ -1446,7 +1764,7 @@
     var i = curStepIdx();
     if (i === 3 && !S.times.measured) S.times.measured = hhmmNow();
     if (msg) toast(msg + ' ✓', 'ok');
-    S.drag = null; S.armed = null;
+    S.drag = null; S.armed = null; S.hold = null;
     if (i >= 10) { return; }
     S.complete = { t: COUNTDOWN_DUR, dur: COUNTDOWN_DUR, next: i + 1, msg: msg || (STEPS[i].tag + ' 완료') };
     paintInst(); paintCta(); paintOverlay();
@@ -1497,10 +1815,11 @@
     window.__CVCSIM_SESSION = { key: (window.__CVCSIM_SESSION && window.__CVCSIM_SESSION.key) || '25cvc|practice', S: S };
     try { M.refs.toasts.innerHTML = ''; } catch (eT) {}
     ghostHide();
-    S.emrOpen = false; S._hygKey = null; S.drag = null; S.armed = null;
+    S.emrOpen = false; S._hygKey = null; S.drag = null; S.hold = null; S.armed = null;
     M.guardArmed = true; S._guardArmed = true; pushHistoryGuard();
     paintAll();
   }
+
   /* ═══════════════════════════════════════════════════════════════
      이벤트 · 인터랙션
      ═══════════════════════════════════════════════════════════════ */
@@ -1561,6 +1880,21 @@
     M.ghost.innerHTML = ic(kind); M.ghost.style.left = x + 'px'; M.ghost.style.top = y + 'px'; M.ghost.style.display = 'block';
   }
   function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
+  function dragIcon(k) {
+    if (k === 'band') return 'band';
+    if (k === 'curtain') return 'curtain';
+    if (k === 'pad') return 'pad';
+    if (k === 'cleangloves' || k === 'dirtygloves' || k === 'wasteglove') return 'gloves';
+    if (k === 'sterilegloves') return 'sgloves';
+    if (k === 'assruler') return 'ruler';
+    if (k === 'wasteold') return 'olddress';
+    if (k === 'chgpaditem') return 'chgpad';
+    if (k === 'gauzedress') return 'gauze';
+    if (k === 'dressfilm') return 'film';
+    if (k === 'datelabel') return 'label';
+    if (k === 'cap') return 'cap';
+    return 'box';
+  }
   function onPointerDownRoot(e) {
     if (!M || !S) return;
     var t = e.target;
@@ -1584,7 +1918,58 @@
     }
     if (t.closest && t.closest('#cvc-fx')) return;
     if (S.complete && t.closest && t.closest('#cvc-frame')) return;
+    if (S.done) return;
     if (t.closest && t.closest('.cvc-tray-item')) return;
+    var i = curStepIdx(), id = STEPS[i].id;
+    /* ── 무대 드래그 아이템 ── */
+    var di = t.closest && t.closest('.cvc-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      if (dk) { S.drag = { mode: 'ditem', k: dk, x0: e.clientX, y0: e.clientY, moved: false, icon: dragIcon(dk) }; try { e.preventDefault(); } catch (erJ) {} return; }
+    }
+    /* ── 슬라이더 (노출 길이 cm) ── */
+    var slEl = t.closest && t.closest('.cvc-vknob, .cvc-vtrack');
+    if (slEl) {
+      var m0 = /^cvc-([a-z]+)track$/.exec(slEl.id || '');
+      var kind = slEl.getAttribute('data-sl') || (m0 ? m0[1] : '');
+      if (kind === 'len') {
+        if (id !== 'assess' || !S.assess.lenChecked || S.assess.lenOk) return;
+        S.drag = { mode: 'len' };
+        sliderFromClient('len', e.clientX);
+        try { e.preventDefault(); } catch (erN) {}
+        return;
+      }
+    }
+    /* ── 문지름 구역 (헌 드레싱 떼기 · CHG 소독 · hub scrub) ── */
+    var scz = t.closest && t.closest('.cvc-scrubzone');
+    if (scz) {
+      var sk = scz.getAttribute('data-scrub');
+      var uvS0 = uvFromClient(e.clientX, e.clientY);
+      var okS = false;
+      if (sk === 'peel') {
+        if (id !== 'remove') return;
+        if (!S.remove.optOk) { toast('먼저 헌 드레싱 제거 방법 핫스팟을 고르세요', 'info'); return; }
+        if (S.remove.peeled) return;
+        okS = true;
+      } else if (sk === 'clean') {
+        if (id !== 'clean') return;
+        if (!S.clean.optOk) { toast('먼저 소독액·방법 핫스팟을 고르세요', 'info'); return; }
+        if (S.clean.scrubbed) return;
+        okS = true;
+      } else if (sk === 'hub') {
+        if (id !== 'hub') return;
+        if (!S.hub.optOk) { toast('먼저 hub 소독 방법 핫스팟을 고르세요', 'info'); return; }
+        if (S.hub.scrubbed) return;
+        okS = true;
+      }
+      if (okS) {
+        S.drag = { mode: 'scrub', kind: sk, last: uvS0 ? { u: uvS0.u, v: uvS0.v } : null };
+        try { e.preventDefault(); } catch (erS) {}
+      }
+      return;
+    }
+    /* ── 일반 탭 [data-act] ── */
     if (t.closest && t.closest('[data-act]')) {
       var tapEl = t.closest('[data-act]');
       if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
@@ -1594,6 +1979,16 @@
   function onPointerMoveWin(e) {
     if (!M || !S) return;
     if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
+    if (S.drag && S.drag.mode === 'len') { sliderFromClient('len', e.clientX); return; }
+    if (S.drag && S.drag.mode === 'scrub') {
+      var uvS = uvFromClient(e.clientX, e.clientY); if (!uvS) return;
+      scrubMove(uvS);
+      return;
+    }
+    if (!S.drag || S.drag.mode !== 'ditem') return;
+    var d = S.drag;
+    if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+    if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
   }
   function onPointerUpWin(e) {
     if (!M || !S) return;
@@ -1610,7 +2005,16 @@
         S._tapAct = null;
       }
     }
-    if (S.drag) S.drag = null;
+    var d = S.drag; if (!d) return;
+    if (d.mode === 'len') { S.drag = null; lenCheck(); return; }
+    if (d.mode === 'scrub') { S.drag = null; scrubEnd(); return; }
+    if (d.mode === 'ditem') {
+      var uv = uvFromClient(e.clientX, e.clientY);
+      S.drag = null; ghostHide();
+      M._supUntil = performance.now() + 240;
+      if (d.moved && uv) dropDitem(uv, d.k);
+      return;
+    }
   }
   function onInputRoot(e) {
     var t = e.target; if (!t) return;
@@ -1654,7 +2058,11 @@
           paintTray(); paintOverlay(); paintCta(); return;
         }
         if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); fx('tap'); }
-        else { if (S.prep.sel.length >= S.items.filter(function (it) { return it.ok; }).length) { toast('카트 선반이 가득 찼어요', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
+        else {
+          var okN0 = S.items.filter(function (x) { return x.ok; }).length;
+          if (S.prep.sel.length >= okN0) { toast('카트 선반이 가득 찼어요', 'info'); return; }
+          S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick');
+        }
         paintTray(); paintOverlay(); paintCta(); return;
       }
     }
@@ -1672,11 +2080,13 @@
     if (act === 'cvc-abort-done') { finishAborted(); return; }
     if (act === 'cvc-hyg') {
       var mth = el ? el.getAttribute('data-m') : 'soap';
-      if (id === 'finish') openHyg('fin', mth);
+      if (id === 'check') openHyg('main', mth);
       else if (id === 'open') openHyg('mid', mth);
-      else openHyg('main', mth);
+      else if (id === 'finish') openHyg('fin', mth);
+      else toast('이 단계에서는 상단 손위생 버튼이 필요하지 않아요', 'info');
       return;
     }
+    if (act === 'cvc-hyg-mid') { if (id !== 'open') return; openHyg('mid', 'soap'); return; }
     if (act === 'cvc-emr') { S.emrOpen = !S.emrOpen; syncModals(); return; }
     if (act === 'cvc-emr-close') { S.emrOpen = false; syncModals(); return; }
     if (act === 'cvc-hyg-close') { closeHyg(); return; }
@@ -1692,15 +2102,34 @@
       completeStep('물품 준비 완료'); return;
     }
     /* ── 2/11 손위생·대상자 확인·설명·알레르기/감염 사정 ── */
-    if (act === 'cvc-ask-opt') {
+    if (act === 'cvc-ask') {
       if (id !== 'check') return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
       var ak = el.getAttribute('data-k'); S.check.ask = ak;
       if (ak === 'open') { S.check.askOk = true; fx('tap'); toast('개방형 질문 ✓ — “성함이 어떻게 되세요?”', 'ok'); }
       else { S.check.askOk = false; addErr('ask-closed', '폐쇄형 질문 — “OOO 님이세요?”라고 물으면 동명이인·대상자 오인을 막을 수 없습니다. 개방형 질문으로 성함을 확인합니다 (−2)', 'ask-closed', 2); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-ev-opt') {
+    if (act === 'cvc-ck') {
       if (id !== 'check') return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
+      var ck = el.getAttribute('data-k');
+      if (S.check[ck]) return;
+      S.check[ck] = true; fx('tap');
+      if (ck === 'explain') toast('목적·절차·손 들기 수신호 약속 ✓ — 불편하면 손을 들도록 안내', 'ok');
+      else if (ck === 'allergy') {
+        if (S.chgAllergy) toast('⚠ 클로르헥시딘 소독액 알레르기 병력 확인 — 즉시 멈추고 세척·보고, 포비돈 대체!', 'warn');
+        else toast('클로르헥시딘 소독액·테이프 알레르기 없음 ✓', 'ok');
+      } else if (ck === 'infection') {
+        if (S.clabsi) toast('⚠ 발열 ' + (S.temp || 38.6).toFixed(1) + '℃·오한·발적·농성 삼출 — CLABSI 의심 징후!', 'warn');
+        else toast('발열·오한·삽입 부위 통증·삼출 등 감염 징후 없음 ✓', 'ok');
+      } else if (ck === 'site') toast('카테터 확인 ✓ — ' + S.cath + ' · ' + S.site + ' · 노출 ' + fmtCm(S.exposed) + ' cm', 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'cvc-ev') {
+      if (id !== 'check') return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
+      if (!evRevealed()) return;
       var ek = el.getAttribute('data-k'); S.check.ev = ek;
       var et = evType();
       if (ek === evGood()) {
@@ -1728,34 +2157,43 @@
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-check-row') {
-      if (id !== 'check') return;
-      var ck0 = el.getAttribute('data-k'); S.check.rows[ck0] = !S.check.rows[ck0]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'cvc-check-done') {
       if (id !== 'check') return;
       if (S.hygList.main.count < 1) { addErr('check-hyg', '손위생 누락 — 대상자 확인 전 물과 비누로 손위생(6단계)을 시행해야 합니다 (−2)', 'check-hyg', 2); return; }
-      if (!S.check.askOk) { addErr('check-ask', '대상자 확인(개방형 질문) 누락 — “성함이 어떻게 되세요?”라고 개방형으로 물어 입원팔찌·등록번호를 대조해야 합니다 (−2)', 'check-ask', 2); return; }
+      var cmiss = [];
+      if (!S.check.askOk) cmiss.push('개방형 질문'); if (!S.check.wri) cmiss.push('입원팔찌↔처방 대조');
+      if (!S.check.explain) cmiss.push('설명·수신호'); if (!S.check.allergy) cmiss.push('알레르기 사정');
+      if (!S.check.infection) cmiss.push('감염 징후 사정'); if (!S.check.site) cmiss.push('카테터·노출 확인');
+      if (cmiss.length) { addErr('check-miss', '대상자 확인·사정 누락 — ' + cmiss.join(' · ') + ' (−2)', 'check-miss', 2); return; }
       if (evType() && !S.check.evOk) { addErr('check-ev', (evType() === 'chg' ? '클로르헥시딘 알레르기 대응 누락 — 세척·보고·대체 소독제(포비돈) 확인이 필요합니다' : (evType() === 'refuse' ? '불안·드레싱 거부 대응 누락 — 설명·불안 완화·동의 확인이 필요합니다' : '소아 대응 누락 — 보호자와 안정·고정 후 천천히 무균 교환이 필요합니다')) + ' (−2)', 'check-ev', 2); return; }
-      var missC = CHECK_ROWS.filter(function (r) { return !S.check.rows[r[0]]; });
-      if (missC.length) { addErr('check-rows', '대상자 확인·설명·사정 누락 — ' + missC[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'check-rows-' + missC[0][0], 2); return; }
       completeStep('손위생·대상자 확인·설명·알레르기/감염 사정 완료'); return;
     }
     /* ── 3/11 프라이버시·마스크·체위·방수포·청결 장갑 ── */
-    if (act === 'cvc-protect-row') {
+    if (act === 'cvc-mask') {
       if (id !== 'protect') return;
-      var pk = el.getAttribute('data-k'); S.protect.rows[pk] = !S.protect.rows[pk]; fx('tap');
+      var mk = el.getAttribute('data-k'); S.protect.mask = mk;
+      if (mk === 'good') { S.protect.maskOk = true; fx('tap'); toast('시술자·환자 모두 마스크 ✓ — 환자는 고개를 반대 방향으로', 'ok'); }
+      else if (mk === 'solo') { S.protect.maskOk = false; addErr('mask-solo', '시술자만 마스크 착용 — 환자 비말·분비물로 삽입 부위가 오염됩니다. 시술자·환자 모두 마스크를 착용하고 환자는 고개를 반대 방향으로 돌립니다 (−2)', 'mask-solo', 2); }
+      else { S.protect.maskOk = false; addErr('mask-none', '마스크 없이 시행 — 대화·비말로 삽입 부위가 오염됩니다. 시술자·환자 모두 마스크를 착용합니다 (−2)', 'mask-none', 2); }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'cvc-pos') {
+      if (id !== 'protect') return;
+      if (!S.protect.maskOk) { toast('먼저 마스크 핫스팟에서 올바른 방법을 고르세요', 'info'); return; }
+      if (S.protect.position) return;
+      S.protect.position = true; fx('tap'); toast('편안한 반좌위 · 삽입 부위 노출 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'cvc-protect-done') {
       if (id !== 'protect') return;
-      var missPr = PROTECT_ROWS.filter(function (r) { return !S.protect.rows[r[0]]; });
-      if (missPr.length) { addErr('protect-rows', '프라이버시·마스크·체위·방수포·청결 장갑 누락 — ' + missPr[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'protect-rows-' + missPr[0][0], 2); return; }
+      var pm = [];
+      if (!S.protect.maskOk) pm.push('마스크(시술자·환자)'); if (!S.protect.position) pm.push('편안한 반좌위·노출');
+      if (!S.protect.curtain) pm.push('프라이버시(커튼·스크린)'); if (!S.protect.pad) pm.push('방수포'); if (!S.protect.glove) pm.push('청결 장갑');
+      if (pm.length) { addErr('protect-miss', '프라이버시·마스크·체위·방수포·청결 장갑 누락 — ' + pm.join(' · ') + ' (−2)', 'protect-miss', 2); return; }
       completeStep('프라이버시·마스크·체위·방수포·청결 장갑 완료'); return;
     }
     /* ── 4/11 헌 드레싱 제거·청결 장갑 벗기 ── */
-    if (act === 'cvc-remove-opt') {
+    if (act === 'cvc-rm-opt') {
       if (id !== 'remove') return;
       var rk = el.getAttribute('data-k'); S.remove.opt = rk;
       var rcorr = removeCorrect();
@@ -1772,12 +2210,16 @@
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-remove-row') {
+    if (act === 'cvc-rm') {
       if (id !== 'remove') return;
-      var rrk = el.getAttribute('data-k'); S.remove.rows[rrk] = !S.remove.rows[rrk]; fx('tap');
+      var rkk = el.getAttribute('data-k');
+      if (!S.remove.peeled) { toast('먼저 문지름 구역에서 헌 드레싱을 떼어내세요', 'info'); return; }
+      if (S.remove[rkk]) return;
+      S.remove[rkk] = true; fx('tap');
+      toast(rkk === 'guard' ? '한 손으로 카테터 고정 ✓ — 이탈 방지' : '헌 드레싱 오염·삼출물·날짜 표시 확인 ✓ — 의료폐기물로 배출', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-remove-bare') {
+    if (act === 'cvc-rm-trap') {
       if (id !== 'remove') return;
       S.remove.bare = true;
       addErr('remove-bare', '청결 장갑을 맨손으로 잡아당겨 벗음 — 맨손으로 장갑 표면을 만지면 오염됩니다. 손목에서 안쪽→바깥으로 뒤집어 벗깁니다 (−2)', 'remove-bare', 2);
@@ -1786,17 +2228,30 @@
     if (act === 'cvc-remove-done') {
       if (id !== 'remove') return;
       if (!S.remove.optOk) {
-        if (S.remove.opt) addErr('remove-miss', '헌 드레싱 제거 방법 오류 — 가장자리→중심·피부와 평행하게 천천히 제거해야 합니다 (−2)', 'remove-miss', 2);
-        else addErr('remove-none', '헌 드레싱 제거 방법 선택 누락 — 가장자리→중심·피부와 평행하게 제거해야 합니다 (−2)', 'remove-none', 2);
+        if (S.remove.opt) addErr('remove-miss', '헌 드레싱 제거 방법 오류 — ' + (S.frail ? '피부 보호제·실리콘 드레싱 대체 후 평행 제거' : '가장자리→중심·피부와 평행하게 천천히 제거') + '해야 합니다 (−2)', 'remove-miss', 2);
+        else addErr('remove-miss', '헌 드레싱 제거 방법 선택 누락 — 가장자리→중심·피부와 평행하게 제거해야 합니다 (−2)', 'remove-miss', 2);
         return;
       }
-      var missR = REMOVE_ROWS.filter(function (r) { return !S.remove.rows[r[0]]; });
-      if (missR.length) { addErr('remove-rows', '헌 드레싱 제거·청결 장갑 벗기 누락 — ' + missR[0][1].replace(/^[①②③④]\s*/, '') + ' (−2)', 'remove-rows-' + missR[0][0], 2); return; }
+      var rmm = [];
+      if (!S.remove.peeled) rmm.push('헌 드레싱 떼기(문지름)'); if (!S.remove.guard) rmm.push('카테터 고정'); if (!S.remove.inspect) rmm.push('오염·날짜 확인'); if (!S.remove.glove) rmm.push('청결 장갑 뒤집어 벗기');
+      if (rmm.length) { addErr('remove-rows', '헌 드레싱 제거·청결 장갑 벗기 누락 — ' + rmm.join(' · ') + ' (−2)', 'remove-rows', 2); return; }
       completeStep('헌 드레싱 제거·청결 장갑 벗기 완료'); return;
     }
     /* ── 5/11 삽입 부위 사정·감염/이탈 보고 ── */
-    if (act === 'cvc-assess-ev-opt') {
+    if (act === 'cvc-as') {
       if (id !== 'assess') return;
+      var ask2 = el.getAttribute('data-k');
+      if (S.assess.rows[ask2]) return;
+      S.assess.rows[ask2] = true; fx('tap');
+      if (ask2 === 'redness') { if (S.clabsi) toast('⚠ 발적·종창·열감·압통 — 삽입 부위 염증 소견!', 'warn'); else toast('발적·종창·열감·압통 없음 ✓', 'ok'); }
+      else if (ask2 === 'drainage') { if (S.clabsi) toast('⚠ 화농성 삼출물 — CLABSI 의심!', 'warn'); else toast('화농성 삼출·출혈·체액 누출 없음 ✓', 'ok'); }
+      else if (ask2 === 'suture') { if (S.pulled) toast('⚠ 카테터가 2cm 빠져나옴 — 봉합사 고정 확인, 노출 길이 재측정 필요!', 'warn'); else if (S.frail) toast('봉합사 고정 양호 · 고령·피부 취약(표피 박탈 위험) 확인', 'warn'); else toast('봉합사 고정 양호 · 노출 길이 ' + fmtCm(S.exposed) + ' cm 확인', 'ok'); }
+      else { if (S.pulled) toast('⚠ 이전 기록과 비교 — 노출 길이 2cm 이탈!', 'warn'); else toast('이전 기록과 비교 ✓ — 카테터 이동·이탈 없음', 'ok'); }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'cvc-as-ev') {
+      if (id !== 'assess' || !assessEvType()) return;
+      if (!assessEvRevealed()) return;
       var aev = el.getAttribute('data-k'); S.assess.ev = aev;
       var aet = assessEvType();
       if (aev === assessEvGood()) {
@@ -1819,23 +2274,18 @@
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-assess-row') {
-      if (id !== 'assess') return;
-      var ark = el.getAttribute('data-k'); S.assess.rows[ark] = !S.assess.rows[ark]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'cvc-assess-done') {
       if (id !== 'assess') return;
-      if (assessEvType() && !S.assess.evOk) {
-        addErr('assess-ev-miss', (assessEvType() === 'clabsi' ? 'CLABSI 의심 대응 누락 — 혈액배양 2세트 채혈·담당 즉시 보고가 필요합니다' : '카테터 이탈 대응 누락 — 다시 밀어 넣지 말고 삽입 길이 확인·담당 즉시 보고가 필요합니다') + ' (−2)', 'assess-ev-miss', 2);
-        return;
-      }
-      var missAs = ASSESS_ROWS.filter(function (r) { return !S.assess.rows[r[0]]; });
-      if (missAs.length) { addErr('assess-rows', '삽입 부위 사정 누락 — ' + missAs[0][1].replace(/^[①②③④]\s*/, '') + ' (−2)', 'assess-rows-' + missAs[0][0], 2); return; }
+      var asm = S.assess;
+      var missAs = ['redness', 'drainage', 'suture', 'compare'].filter(function (k) { return !asm.rows[k]; });
+      if (missAs.length) { addErr('assess-rows', '삽입 부위 사정 누락 — 발적·삼출·봉합사·이전 비교 핫스팟을 모두 확인해야 합니다 (−2)', 'assess-rows', 2); return; }
+      if (!asm.lenChecked) { addErr('assess-len', '노출 길이 확인 누락 — [노출 길이 자]를 카테터에 대고 노출 길이(cm)를 재어 슬라이더로 맞춰야 합니다 (−2)', 'assess-len', 2); return; }
+      if (!asm.lenOk) { addErr('assess-len-ok', '노출 길이 판정 오류 — 자로 잰 노출 길이와 슬라이더 값이 다릅니다 (−2)', 'assess-len-ok', 2); return; }
+      if (assessEvType() && !asm.evOk) { addErr('assess-ev-miss', (assessEvType() === 'clabsi' ? 'CLABSI 의심 대응 누락 — 혈액배양 2세트 채혈·담당 즉시 보고가 필요합니다' : '카테터 이탈 대응 누락 — 다시 밀어 넣지 말고 삽입 길이 확인·담당 즉시 보고가 필요합니다') + ' (−2)', 'assess-ev-miss', 2); return; }
       completeStep('삽입 부위 사정 완료'); return;
     }
     /* ── 6/11 두 번째 손위생·멸균 키트 개봉·멸균 장갑 ── */
-    if (act === 'cvc-open-opt') {
+    if (act === 'cvc-op-opt') {
       if (id !== 'open') return;
       var ok2 = el.getAttribute('data-k'); S.open.opt = ok2;
       if (ok2 === 'edge') { S.open.optOk = true; fx('tap'); toast('가장자리 2.5cm 바깥을 잡고 개봉 ✓', 'ok'); }
@@ -1847,9 +2297,10 @@
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-open-row') {
+    if (act === 'cvc-op-trap') {
       if (id !== 'open') return;
-      var ork = el.getAttribute('data-k'); S.open.rows[ork] = !S.open.rows[ork]; fx('tap');
+      S.open.touch = true;
+      addErr('open-touch', '멸균 장갑 안쪽 면을 맨손으로 만짐 — 장갑이 오염됩니다. 장갑은 앞면(접힌 면)만 만지며 무균적으로 착용합니다 (−2)', 'open-touch', 2);
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'cvc-open-done') {
@@ -1860,12 +2311,11 @@
         else addErr('open-none', '멸균 키트 개봉 방법 선택 누락 — 가장자리 2.5cm 바깥을 잡고 개봉해야 합니다 (−2)', 'open-none', 2);
         return;
       }
-      var missO = OPEN_ROWS.filter(function (r) { return !S.open.rows[r[0]]; });
-      if (missO.length) { addErr('open-rows', '멸균 키트 개봉·멸균 장갑 누락 — ' + missO[0][1].replace(/^[①②③]\s*/, '') + ' (−2)', 'open-rows-' + missO[0][0], 2); return; }
+      if (!S.open.glove) { addErr('open-glove', '멸균 장갑 착용 누락 — [멸균 장갑]을 간호사 손으로 끌어다 앞면만 만지며 착용해야 합니다 (−2)', 'open-glove', 2); return; }
       completeStep('두 번째 손위생·멸균 키트 개봉·멸균 장갑 완료'); return;
     }
     /* ── 7/11 2% CHG-알코올 소독·완전 건조 ── */
-    if (act === 'cvc-clean-opt') {
+    if (act === 'cvc-cl-opt') {
       if (id !== 'clean') return;
       var clk = el.getAttribute('data-k'); S.clean.opt = clk;
       var ccorr = cleanCorrect();
@@ -1881,30 +2331,32 @@
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-clean-row') {
-      if (id !== 'clean') return;
-      var clrk = el.getAttribute('data-k'); S.clean.rows[clrk] = !S.clean.rows[clrk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'cvc-clean-blow') {
+    if (act === 'cvc-cl-trap') {
       if (id !== 'clean') return;
       S.clean.blew = true;
       addErr('clean-blow', '입으로 불거나 부채질해 빨리 말림 — 오염·자극 위험이 있습니다. 완전히 자연 건조합니다 (−2)', 'clean-blow', 2);
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'cvc-cl') {
+      if (id !== 'clean') return;
+      if (!S.clean.scrubbed) { toast('먼저 문지름 구역에서 중심→바깥으로 30초 이상 문지르세요', 'info'); return; }
+      if (S.clean.dry) return;
+      S.clean.dry = true; fx('tap'); toast('완전히 자연 건조 확인 ✓ — 마를 때까지 기다림', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'cvc-clean-done') {
       if (id !== 'clean') return;
       if (!S.clean.optOk) {
         if (S.clean.opt) addErr('clean-miss', '소독 방법 오류 — ' + (S.chgAllergy ? '포비돈-요오드로 대체 소독해야 합니다' : '2% CHG-알코올로 중심→바깥 30초 이상 문지르고 자연 건조해야 합니다') + ' (−2)', 'clean-miss', 2);
-        else addErr('clean-none', '소독액·방법 선택 누락 — 2% CHG-알코올로 중심→바깥 마찰 소독해야 합니다 (−2)', 'clean-none', 2);
+        else addErr('clean-miss', '소독액·방법 선택 누락 — 2% CHG-알코올로 중심→바깥 마찰 소독해야 합니다 (−2)', 'clean-miss', 2);
         return;
       }
-      var missCl = CLEAN_ROWS.filter(function (r) { return !S.clean.rows[r[0]]; });
-      if (missCl.length) { addErr('clean-rows', '2% CHG-알코올 소독·자연 건조 누락 — ' + missCl[0][1].replace(/^[①②③]\s*/, '') + ' (−2)', 'clean-rows-' + missCl[0][0], 2); return; }
-      completeStep('2% CHG-알코올 소독·완전 자연 건조 완료'); return;
+      if (!S.clean.scrubbed) { addErr('clean-scrub', '마찰 소독 누락 — 문지름 구역에서 중심→바깥으로 30초 이상 문질러야 합니다 (−2)', 'clean-scrub', 2); return; }
+      if (!S.clean.dry) { addErr('clean-dry', '자연 건조 누락 — 소독제가 완전히 마른 뒤 드레싱을 적용해야 합니다 (−2)', 'clean-dry', 2); return; }
+      completeStep(cleanCorrect() === 'povidone' ? '포비돈-요오드 대체 소독·완전 자연 건조 완료' : '2% CHG-알코올 소독·완전 자연 건조 완료'); return;
     }
     /* ── 8/11 드레싱 적용·날짜/시간/서명 라벨 ── */
-    if (act === 'cvc-apply-opt') {
+    if (act === 'cvc-ap-opt') {
       if (id !== 'apply') return;
       var apk = el.getAttribute('data-k'); S.apply.opt = apk;
       var acorr = applyCorrect();
@@ -1915,31 +2367,47 @@
         if (S.exudate && apk === 'transparent') apmsg = '삼출·출혈이 있어 투명 드레싱으로는 밀착·관찰이 어렵습니다. 멸균 거즈 드레싱으로 전환해 48시간 내 교체합니다 (−2)';
         else if (!S.exudate && apk === 'gauze') apmsg = '삼출·출혈이 없어 거즈 드레싱은 적절하지 않습니다. CHG 젤 패드·투명 폴리우레탄 드레싱을 밀착합니다 (−2)';
         else if (apk === 'damp') apmsg = '아직 마르지 않은 소독제 위에 드레싱을 덮음 — 미건조: 피부 자극·감염 예방 효과가 떨어집니다. 완전히 자연 건조 후 적용합니다 (−2)';
-        else if (apk === 'hubopen') apmsg = '카테터 허브를 노출한 채 삽입 부위만 덮음 — 허브까지 덮어야 오염을 막습니다 (−2)';
-        else apmsg = '공기방울이 남은 채 드레싱을 붙임 — 밀착 불량으로 오염·박탈 위험이 커집니다. 주름·공기방울 없이 밀착합니다 (−2)';
+        else apmsg = '카테터 허브를 노출한 채 삽입 부위만 덮음 — 허브까지 덮어야 오염을 막습니다 (−2)';
         addErr('apply-wrong', apmsg, 'apply-wrong', 2);
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-apply-row') {
+    if (act === 'cvc-ap-trap') {
       if (id !== 'apply') return;
-      var aprk = el.getAttribute('data-k'); S.apply.rows[aprk] = !S.apply.rows[aprk]; fx('tap');
+      S.apply.bubble = true;
+      addErr('apply-bubble', '공기방울이 남은 채 드레싱을 붙임 — 밀착 불량으로 오염·박탈 위험이 커집니다. 주름·공기방울 없이 밀착합니다 (−2)', 'apply-bubble', 2);
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'cvc-ap') {
+      if (id !== 'apply') return;
+      var apk2 = el.getAttribute('data-k');
+      if (apk2 === 'record') {
+        if (!S.apply.label) { toast('먼저 드레싱을 붙이고 라벨을 부착하세요', 'info'); return; }
+        if (S.apply.record) return;
+        S.apply.record = true; fx('tap'); toast('드레싱 종류·교환일 기록 ✓ — ' + (S.exudate ? '멸균 거즈 48시간(2일)' : '투명 폴리우레탄 7일'), 'ok');
+      } else {
+        if (!S.apply.film) { toast('먼저 드레싱을 적용하세요', 'info'); return; }
+        if (S.apply.dry) return;
+        S.apply.dry = true; fx('tap'); toast('소독제 완전 건조 확인 ✓ — 미건조 드레싱 금지', 'ok');
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'cvc-apply-done') {
       if (id !== 'apply') return;
       if (!S.apply.optOk) {
         if (S.apply.opt) addErr('apply-miss', '드레싱 선택 오류 — ' + (S.exudate ? '멸균 거즈 드레싱(48시간 교체)' : 'CHG 젤 패드·투명 폴리우레탄 드레싱 밀착') + ' (−2)', 'apply-miss', 2);
-        else addErr('apply-none', '드레싱 선택 누락 — 드레싱 종류를 골라야 합니다 (−2)', 'apply-none', 2);
+        else addErr('apply-miss', '드레싱 선택 누락 — 드레싱 종류를 골라야 합니다 (−2)', 'apply-miss', 2);
         return;
       }
-      var missAp = APPLY_ROWS.filter(function (r) { return !S.apply.rows[r[0]]; });
-      if (missAp.length) { addErr('apply-rows', '드레싱 적용·라벨 누락 — ' + missAp[0][1].replace(/^[①②③④]\s*/, '') + ' (−2)', 'apply-rows-' + missAp[0][0], 2); return; }
+      var apm = [];
+      if (!S.apply.gel) apm.push(S.exudate ? '멸균 거즈 드레싱' : 'CHG 젤 패드'); if (!S.apply.film) apm.push('드레싱 밀착');
+      if (!S.apply.label) apm.push('날짜·시간·서명 라벨'); if (!S.apply.dry) apm.push('건조 확인'); if (!S.apply.record) apm.push('교환일 기록');
+      if (apm.length) { addErr('apply-rows', '드레싱 적용·라벨 누락 — ' + apm.join(' · ') + ' (−2)', 'apply-rows', 2); return; }
       completeStep('드레싱 적용·날짜/시간/서명 라벨 완료'); return;
     }
     /* ── 9/11 허브·연결부 관리 ── */
-    if (act === 'cvc-hub-ev-opt') {
-      if (id !== 'hub') return;
+    if (act === 'cvc-hb-ev') {
+      if (id !== 'hub' || !hubEvType()) return;
       var hev = el.getAttribute('data-k'); S.hub.ev = hev;
       var het = hubEvType();
       if (hev === hubEvGood()) {
@@ -1962,8 +2430,10 @@
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-hub-opt') {
+    if (act === 'cvc-hb-opt') {
       if (id !== 'hub') return;
+      if (S.airEmbolism && !S.hub.evOk) return;
+      if (S.occlusion && !S.hub.evOk) return;
       var hk = el.getAttribute('data-k'); S.hub.opt = hk;
       if (hk === 'scrub') { S.hub.optOk = true; fx('tap'); toast('15초 이상 scrub the hub·완전 건조 ✓', 'ok'); }
       else {
@@ -1974,9 +2444,14 @@
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-hub-row') {
+    if (act === 'cvc-hb') {
       if (id !== 'hub') return;
-      var hrk = el.getAttribute('data-k'); S.hub.rows[hrk] = !S.hub.rows[hrk]; fx('tap');
+      if (S.airEmbolism && !S.hub.evOk) return;
+      if (S.occlusion && !S.hub.evOk) return;
+      var hkk = el.getAttribute('data-k');
+      if (S.hub[hkk]) return;
+      S.hub[hkk] = true; fx('tap');
+      toast(hkk === 'lumen' ? '각 루멘 clamp·개통 확인 ✓ — 역류·저항 없음' : '교환 주기 안내 ✓ — 투명 7일·거즈 2일', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'cvc-hub-done') {
@@ -1985,20 +2460,25 @@
       if (S.occlusion && !S.hub.evOk) { addErr('hub-ev-miss', 'PICC 폐색 대응 누락 — 강제 flush 금지·담당 보고·처방이 필요합니다 (−2)', 'hub-ev-miss', 2); return; }
       if (!S.hub.optOk) {
         if (S.hub.opt) addErr('hub-miss', 'hub 소독 방법 오류 — 15초 이상 scrub the hub 후 완전 건조해야 합니다 (−2)', 'hub-miss', 2);
-        else addErr('hub-none', 'hub 소독 방법 선택 누락 — 15초 이상 scrub the hub가 필요합니다 (−2)', 'hub-none', 2);
+        else addErr('hub-miss', 'hub 소독 방법 선택 누락 — 15초 이상 scrub the hub가 필요합니다 (−2)', 'hub-miss', 2);
         return;
       }
-      var missH = HUB_ROWS.filter(function (r) { return !S.hub.rows[r[0]]; });
-      if (missH.length) { addErr('hub-rows', '허브·루멘·소독 캡·교환 주기 누락 — ' + missH[0][1].replace(/^[①②③④]\s*/, '') + ' (−2)', 'hub-rows-' + missH[0][0], 2); return; }
+      if (!S.hub.scrubbed) { addErr('hub-scrub', '허브 소독 누락 — 문지름 구역에서 15초 이상 scrub the hub 해야 합니다 (−2)', 'hub-scrub', 2); return; }
+      var hbm = [];
+      if (!S.hub.lumen) hbm.push('루멘 clamp·개통 확인'); if (!S.hub.cap) hbm.push('소독 캡 적용'); if (!S.hub.freq) hbm.push('교환 주기 안내');
+      if (hbm.length) { addErr('hub-rows', '허브·루멘·소독 캡·교환 주기 누락 — ' + hbm.join(' · ') + ' (−2)', 'hub-rows', 2); return; }
       completeStep('허브 scrub·루멘·고정·교환 주기 완료'); return;
     }
     /* ── 10/11 분리배출·체위 정리·교육·마무리 손위생 ── */
-    if (act === 'cvc-fin-row') {
+    if (act === 'cvc-fin') {
       if (id !== 'finish') return;
-      var frk = el.getAttribute('data-k'); S.finish.rows[frk] = !S.finish.rows[frk]; fx('tap');
+      var ffk = el.getAttribute('data-k');
+      if (S.finish[ffk]) return;
+      S.finish[ffk] = true; fx('tap');
+      toast(ffk === 'position' ? '체위 편안하게 정리·주변 정돈 ✓' : (ffk === 'edu' ? 'CVC 임의로 만지거나 당기지 않기·드레싱이 젖지 않게 하기·통증·발열 시 즉시 알리기 교육 ✓' : '고정 상태·삽입 길이 표시·연결부 점검 ✓'), 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'cvc-fin-trash') {
+    if (act === 'cvc-fin-trap') {
       if (id !== 'finish') return;
       S.finish.trash = true;
       addErr('fin-trash', '일반 쓰레기통 오분리 — 사용한 장갑·헌 드레싱은 감염성 의료폐기물입니다. 의료폐기물통에 분리배출합니다 (−2)', 'fin-trash', 2);
@@ -2007,9 +2487,11 @@
     if (act === 'cvc-hyg-fin') { if (id !== 'finish') return; openHyg('fin', 'soap'); return; }
     if (act === 'cvc-finish-done') {
       if (id !== 'finish') return;
-      var missFr = finRows().filter(function (r) { return !S.finish.rows[r[0]]; });
-      if (missFr.length) { addErr('fin-rows', '분리배출·체위 정리·교육·점검 누락 — ' + missFr[0][1].replace(/^[①②③④]\s*/, '') + ' (−2)', 'fin-rows-' + missFr[0][0], 2); return; }
-      if (S.hygList.fin.count < 1) { addErr('fin-hyg', '마무리 손위생 누락 — 물과 비누로 손위생(6단계)을 시행해야 합니다 (−2)', 'fin-hyg', 2); return; }
+      var fim = [];
+      if (!S.finish.position) fim.push('체위 정리'); if (!S.finish.edu) fim.push('교육'); if (!S.finish.check) fim.push('고정·연결부 점검');
+      if (!S.finish.waste) fim.push('오염 물품 분리배출'); if (!S.finish.tidy) fim.push('사용한 장갑 분리배출');
+      if (S.hygList.fin.count < 1) fim.push('마무리 손위생');
+      if (fim.length) { addErr('finish-miss', '체위 정리·교육·분리배출·마무리 누락 — ' + fim.join(' · ') + ' (−2)', 'finish-miss', 2); return; }
       completeStep('분리배출·체위 정리·교육·마무리 손위생 완료'); return;
     }
     /* ── 11/11 간호기록지 ── */
@@ -2036,17 +2518,129 @@
       finish(); return;
     }
   }
+
+  function dropDitem(uv, k) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'check') {
+      if (k !== 'band' || S.check.wri) return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
+      if (inZone(uv.u, uv.v, POS.rxZone)) { S.check.wri = true; fx('drop'); toast('입원팔찌 ↔ 처방 대조 ✓ — 성명·등록번호 일치 (' + S.patient.name + ' · ' + S.patient.regNo + ')', 'ok'); paintOverlay(); paintCta(); instRefresh(); }
+      else toast('처방 대조 구역(점선)으로 입원팔찌를 끌어다 놓으세요', 'info');
+      return;
+    }
+    if (id === 'protect') {
+      var p = S.protect;
+      if (k === 'curtain') {
+        if (p.curtain) return;
+        if (!inZone(uv.u, uv.v, POS.curtainZone)) { toast('커튼·스크린은 대상자(점선 구역)로 끌어다 프라이버시를 보호하세요', 'info'); return; }
+        p.curtain = true; fx('drop'); toast('커튼·스크린으로 프라이버시 보호 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'pad') {
+        if (p.pad) return;
+        if (!p.curtain) { toast('먼저 커튼·스크린으로 프라이버시를 보호하세요', 'info'); return; }
+        if (!p.position) { toast('먼저 편안한 반좌위·노출 핫스팟을 고르세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.padZone)) { toast('방수포는 삽입 부위 아래(점선 구역)로 끌어다 까세요', 'info'); return; }
+        p.pad = true; fx('drop'); toast('방수포 깔기 ✓ — 삽입 부위 아래', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'cleangloves') {
+        if (p.glove) return;
+        if (!p.pad) { toast('먼저 방수포를 까세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.gloveZone)) { toast('청결 장갑은 간호사 손(점선 구역)으로 끌어다 착용하세요', 'info'); return; }
+        p.glove = true; fx('drop'); toast('청결 장갑 착용 ✓ — 헌 드레싱 제거 준비', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'remove') {
+      var rm = S.remove;
+      if (k === 'dirtygloves') {
+        if (rm.glove) return;
+        if (!rm.peeled) { toast('먼저 문지름 구역에서 헌 드레싱을 떼어내세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.doffZone)) { toast('사용한 청결 장갑을 점선 구역으로 끌어다 손목에서 안쪽→바깥으로 뒤집어 벗기세요', 'info'); return; }
+        rm.glove = true; fx('drop'); toast('청결 장갑 뒤집어 벗기 ✓ — 손목에서 안쪽→바깥으로', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'assess') {
+      var m = S.assess;
+      if (k === 'assruler') {
+        if (m.lenChecked) return;
+        if (!inZone(uv.u, uv.v, POS.lenZone)) { toast('노출 길이 자를 노출된 카테터(점선 구역)로 끌어다 대세요', 'info'); return; }
+        m.lenChecked = true; fx('drop'); toast('노출 길이 자 대기 ✓ — 카드의 슬라이더로 잰 길이(cm)를 맞추세요', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'open') {
+      var o = S.open;
+      if (k === 'sterilegloves') {
+        if (o.glove) return;
+        if (!o.optOk) { toast('먼저 멸균 키트 개봉 방법 핫스팟을 고르세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.openGloveZone)) { toast('멸균 장갑을 간호사 손(점선 구역)으로 끌어다 앞면만 만지며 착용하세요', 'info'); return; }
+        o.glove = true; fx('drop'); toast('멸균 장갑 착용 ✓ — 앞면만 만지며 무균적으로', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'apply') {
+      var a = S.apply;
+      if (k === 'chgpaditem') {
+        if (a.gel) return;
+        if (!a.optOk) { toast('먼저 드레싱 종류 핫스팟을 고르세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.siteZone)) { toast('CHG 젤 패드를 삽입 부위(점선 구역)로 끌어다 놓으세요', 'info'); return; }
+        a.gel = true; fx('drop'); toast('CHG 젤 패드 배치 ✓ — 삽입 부위 중심', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'gauzedress') {
+        if (a.gel) return;
+        if (!a.optOk) { toast('먼저 드레싱 종류 핫스팟을 고르세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.siteZone)) { toast('멸균 거즈 드레싱을 삽입 부위(점선 구역)로 끌어다 놓으세요', 'info'); return; }
+        a.gel = true; a.film = true; fx('drop'); toast('멸균 거즈 드레싱 적용 ✓ — 48시간 이내 교체', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'dressfilm') {
+        if (a.film) return;
+        if (!a.gel) { toast('먼저 CHG 젤 패드를 삽입 부위에 놓으세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.filmZone)) { toast('투명 폴리우레탄 드레싱을 드레싱 구역(점선)으로 끌어다 허브까지 밀착하세요', 'info'); return; }
+        a.film = true; fx('drop'); toast('투명 폴리우레탄 드레싱 밀착 ✓ — 허브까지 공기방울 없이', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'datelabel') {
+        if (a.label) return;
+        if (!a.film) { toast('먼저 드레싱을 적용하세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.labelZone)) { toast('날짜·시간·서명 라벨을 라벨 자리(점선 구역)로 끌어다 붙이세요', 'info'); return; }
+        a.label = true; fx('snap'); toast('날짜·시간·서명 라벨 부착 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'hub') {
+      var hb = S.hub;
+      if (S.airEmbolism && !hb.evOk) return;
+      if (S.occlusion && !hb.evOk) return;
+      if (k === 'cap') {
+        if (hb.cap) return;
+        if (!hb.scrubbed) { toast('먼저 문지름 구역에서 허브를 15초 이상 문질러 소독하세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.capZone)) { toast('소독 캡을 루멘 연결부(점선 구역)로 끌어다 적용하세요', 'info'); return; }
+        hb.cap = true; fx('drop'); toast('소독 캡 적용 ✓ — 모든 루멘 연결부', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'finish') {
+      var fi = S.finish;
+      if (k === 'wasteold') {
+        if (fi.waste) return;
+        if (!inZone(uv.u, uv.v, POS.finWasteZone)) { toast('오염 물품은 의료폐기물통(점선 구역)으로 끌어다 버리세요', 'info'); return; }
+        fi.waste = true; fx('drop'); toast('오염 물품 의료폐기물통 분리배출 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'wasteglove') {
+        if (fi.tidy) return;
+        if (!inZone(uv.u, uv.v, POS.finWasteZone)) { toast('사용한 장갑은 의료폐기물통(점선 구역)으로 끌어다 분리배출하세요', 'info'); return; }
+        fi.tidy = true; fx('drop'); toast('사용한 장갑 의료폐기물통 분리배출 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+  }
+
   /* ═══════════════════════════════════════════════════════════════
      디버그 · 외부 API
      ═══════════════════════════════════════════════════════════════ */
   function hygSum() {
     var hl = S.hygList;
     return { main: hl.main.count, mid: hl.mid.count, fin: hl.fin.count };
-  }
-  function finRowsState() {
-    var o = {};
-    finRows().forEach(function (r) { o[r[0]] = !!S.finish.rows[r[0]]; });
-    return o;
   }
   function debugInfo() {
     if (!S) return null;
@@ -2064,65 +2658,39 @@
       times: Object.assign({}, S.times),
       items: S.items.map(function (x) { return { name: x.name, ok: x.ok, grp: x.grp || '' }; }),
       prep: { sel: S.prep.sel.slice(), wrong: S.prep.wrong.slice() },
-      hyg: { done: S.hygList.main.count > 0, count: S.hygList.main.count, open: hyAct ? hyAct.open : false, phase: hyAct ? hyAct.phase : 'idle', step: hyAct ? hyAct.step : 0, prog: hyAct ? hyAct.prog : 0, moved: hyAct ? (hyAct.moved || 0) : 0, need: hyAct ? (hyAct.need || 0) : 0, method: (hyAct && hyAct.method) || S._hygMethod || null, mode: S._hygKey || null },
+      hyg: { done: S.hygList.main.count > 0, count: S.hygList.main.count, open: hyAct ? hyAct.open : false, phase: hyAct ? hyAct.phase : 'idle', step: hyAct ? hyAct.step : 0, prog: hyAct ? hyAct.prog : 0, moved: hyAct ? (hyAct.moved || 0) : 0, need: hyAct ? (hyAct.need || 0) : 0, method: (hyAct && hyAct.method) || S._hygMethod || null, key: S._hygKey || null, mode: S._hygKey || null },
       hygList: hygSum(),
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
-      check: { ask: c.ask, askOk: !!c.askOk, rows: Object.assign({}, c.rows), ev: c.ev, evOk: !!c.evOk, evType: evType(), ready: checkReady() },
-      protect: { rows: Object.assign({}, pt.rows), ready: protectReady() },
-      remove: { opt: rm.opt, optOk: !!rm.optOk, correct: removeCorrect(), rows: Object.assign({}, rm.rows), bare: !!rm.bare, ready: removeReady() },
-      assess: { rows: Object.assign({}, as.rows), ev: as.ev, evOk: !!as.evOk, evType: assessEvType(), ready: assessReady() },
-      open: { opt: op.opt, optOk: !!op.optOk, rows: Object.assign({}, op.rows), ready: openReady() },
-      clean: { opt: cl.opt, optOk: !!cl.optOk, correct: cleanCorrect(), rows: Object.assign({}, cl.rows), blew: !!cl.blew, ready: cleanReady() },
-      apply: { opt: ap.opt, optOk: !!ap.optOk, correct: applyCorrect(), rows: Object.assign({}, ap.rows), ready: applyReady() },
-      hub: { opt: hb.opt, optOk: !!hb.optOk, rows: Object.assign({}, hb.rows), ev: hb.ev, evOk: !!hb.evOk, evType: hubEvType(), ready: hubReady() },
-      finish: { rows: finRowsState(), rowKeys: finRows().map(function (r) { return r[0]; }), trash: !!fn.trash, branch: fn.branch, branchOk: !!fn.branchOk, branchType: '', ready: finishReady() },
+      check: { ask: c.ask, askOk: !!c.askOk, wri: !!c.wri, explain: !!c.explain, allergy: !!c.allergy, infection: !!c.infection, site: !!c.site, ev: c.ev, evOk: !!c.evOk, evType: evType(), evRevealed: evRevealed(), ready: checkReady() },
+      protect: { mask: pt.mask, maskOk: !!pt.maskOk, position: !!pt.position, curtain: !!pt.curtain, pad: !!pt.pad, glove: !!pt.glove, ready: protectReady() },
+      remove: { opt: rm.opt, optOk: !!rm.optOk, correct: removeCorrect(), peelProg: Math.round((rm.peelProg || 0) * 1000) / 1000, peeled: !!rm.peeled, guard: !!rm.guard, inspect: !!rm.inspect, glove: !!rm.glove, bare: !!rm.bare, ready: removeReady() },
+      assess: { rows: Object.assign({}, as.rows), lenChecked: !!as.lenChecked, lenVal: Number(as.lenVal), lenSet: !!as.lenSet, lenOk: !!as.lenOk, ev: as.ev, evOk: !!as.evOk, evType: assessEvType(), evRevealed: assessEvRevealed(), ready: assessReady() },
+      open: { opt: op.opt, optOk: !!op.optOk, glove: !!op.glove, touch: !!op.touch, ready: openReady() },
+      clean: { opt: cl.opt, optOk: !!cl.optOk, correct: cleanCorrect(), prog: Math.round((cl.prog || 0) * 1000) / 1000, scrubbed: !!cl.scrubbed, dry: !!cl.dry, blew: !!cl.blew, ready: cleanReady() },
+      apply: { opt: ap.opt, optOk: !!ap.optOk, correct: applyCorrect(), gel: !!ap.gel, film: !!ap.film, label: !!ap.label, dry: !!ap.dry, record: !!ap.record, bubble: !!ap.bubble, ready: applyReady() },
+      hub: { ev: hb.ev, evOk: !!hb.evOk, evType: hubEvType(), opt: hb.opt, optOk: !!hb.optOk, prog: Math.round((hb.prog || 0) * 1000) / 1000, scrubbed: !!hb.scrubbed, lumen: !!hb.lumen, cap: !!hb.cap, freq: !!hb.freq, ready: hubReady() },
+      finish: { position: !!fn.position, edu: !!fn.edu, check: !!fn.check, waste: !!fn.waste, tidy: !!fn.tidy, trash: !!fn.trash, fin: S.hygList.fin.count > 0, ready: finishReady() },
       record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, totalChecks: recordChecks().length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
       complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
       armed: S.armed,
+      hold: S.hold ? S.hold.k : '',
       html: S.record.open ? 'record' : S._hygKey ? 'hyg' : S.done ? 'result' : null
     };
   }
-  function prefillThrough(n) {
-    if (n >= 1) {
-      S.check = { ask: 'open', askOk: true, rows: { band: true, explain: true, allergy: true, infection: true, site: true }, ev: evType() ? evGood() : '', evOk: !!evType() };
-      S.hygList.main.count = Math.max(1, S.hygList.main.count);
-    }
-    if (n >= 2) {
-      S.protect = { rows: { privacy: true, mask: true, position: true, pad: true, gloves: true } };
-    }
-    if (n >= 3) {
-      S.remove = { opt: removeCorrect(), optOk: true, rows: { direction: true, guard: true, inspect: true, doff: true }, bare: false };
-      if (!S.times.measured) S.times.measured = hhmmNow();
-    }
-    if (n >= 4) {
-      S.assess = { rows: { redness: true, drainage: true, suture: true, compare: true }, ev: assessEvType() ? assessEvGood() : '', evOk: !!assessEvType() };
-      if (assessEvType() && !S.times.reported) S.times.reported = hhmmNow();
-    }
-    if (n >= 5) {
-      S.open = { opt: 'edge', optOk: true, rows: { hyg: true, outer: true, gloves: true } };
-      S.hygList.mid.count = Math.max(1, S.hygList.mid.count);
-    }
-    if (n >= 6) {
-      S.clean = { opt: cleanCorrect(), optOk: true, rows: { center: true, area: true, dry: true }, blew: false };
-    }
-    if (n >= 7) {
-      S.apply = { opt: applyCorrect(), optOk: true, rows: { dry: true, film: true, label: true, record: true } };
-    }
-    if (n >= 8) {
-      S.hub = { opt: 'scrub', optOk: true, rows: { scrub: true, lumen: true, cap: true, freq: true }, ev: hubEvType() ? hubEvGood() : '', evOk: !!hubEvType() };
-      if (S.airEmbolism) { S.aborted = 'air'; if (!S.times.reported) S.times.reported = hhmmNow(); }
-    }
-    if (n >= 9) {
-      S.finish = { rows: {}, trash: false, branch: '', branchOk: false };
-      finRows().forEach(function (r) { S.finish.rows[r[0]] = true; });
-      S.hygList.fin.count = Math.max(1, S.hygList.fin.count);
-    }
-  }
+  function checkFull() { return { ask: 'open', askOk: true, wri: true, explain: true, allergy: true, infection: true, site: true, ev: evType() ? evGood() : '', evOk: !!evType() }; }
+  function protectFull() { return { mask: 'good', maskOk: true, position: true, curtain: true, pad: true, glove: true }; }
+  function removeFull() { return { opt: removeCorrect(), optOk: true, peelProg: PEEL_NEED, peeled: true, guard: true, inspect: true, glove: true, bare: false }; }
+  function assessFull() { return { rows: { redness: true, drainage: true, suture: true, compare: true }, lenChecked: true, lenVal: S.exposed, lenSet: true, lenOk: true, ev: assessEvType() ? assessEvGood() : '', evOk: !!assessEvType() }; }
+  function openFull() { return { opt: 'edge', optOk: true, glove: true, touch: false }; }
+  function cleanFull() { return { opt: cleanCorrect(), optOk: true, prog: CLEAN_NEED, scrubbed: true, dry: true, blew: false }; }
+  function applyFull() { return { opt: applyCorrect(), optOk: true, gel: true, film: true, label: true, dry: true, record: true, bubble: false }; }
+  function hubFull() { return { ev: hubEvType() ? hubEvGood() : '', evOk: !!hubEvType(), opt: 'scrub', optOk: true, prog: HUB_NEED, scrubbed: true, lumen: true, cap: true, freq: true }; }
+  function finishFull() { return { position: true, edu: true, check: true, waste: true, tidy: true, trash: false }; }
   function jump(i) {
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null; S.aborted = '';
-    S.hygList = { main: newHyg(), mid: newHyg(), fin: newHyg() };
+    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.hold = null; S.complete = null; S.aborted = '';
+    S.hygList = newHygList();
     S.check = newCheck(); S.protect = newProtect(); S.remove = newRemove(); S.assess = newAssess(); S.open = newOpen(); S.clean = newClean(); S.apply = newApply(); S.hub = newHub(); S.finish = newFinish(); S.record = newRecord();
     S.times = { start: hhmmNow(), measured: '', reported: '' };
     if (M && !M.guardArmed) { M.guardArmed = true; S._guardArmed = true; pushHistoryGuard(); }
@@ -2132,12 +2700,16 @@
       S.items.forEach(function (it) { if (it.ok && S.prep.sel.length < cap) { S.prep.sel.push(it.i); S.prep.selMap[it.i] = true; } });
     }
     enterStep(i);
-    prefillThrough(i);
+    if (i >= 2) { S.check = checkFull(); S.hygList.main.count = Math.max(1, S.hygList.main.count); }
+    if (i >= 3) S.protect = protectFull();
+    if (i >= 4) { S.remove = removeFull(); if (!S.times.measured) S.times.measured = hhmmNow(); }
+    if (i >= 5) { S.assess = assessFull(); if (assessEvType() && !S.times.reported) S.times.reported = hhmmNow(); }
+    if (i >= 6) { S.open = openFull(); S.hygList.mid.count = Math.max(1, S.hygList.mid.count); }
+    if (i >= 7) S.clean = cleanFull();
+    if (i >= 8) S.apply = applyFull();
+    if (i >= 9) { S.hub = hubFull(); if (S.airEmbolism) { S.aborted = 'air'; if (!S.times.reported) S.times.reported = hhmmNow(); } }
+    if (i >= 10) { S.finish = finishFull(); S.hygList.fin.count = Math.max(1, S.hygList.fin.count); }
     paintAll();
-  }
-  function prefillAll() {
-    S.hygList.main.count = Math.max(1, S.hygList.main.count); S.hygList.fin.count = Math.max(1, S.hygList.fin.count);
-    prefillThrough(9);
   }
 
   window.NS_CVCSIM = {
@@ -2154,9 +2726,13 @@
       open: function (key, method) { openHyg(key || 'fin', method || 'soap'); },
       finishToRecord: function () {
         if (!S || S.done) return;
-        prefillAll();
+        S.hygList.main.count = Math.max(1, S.hygList.main.count); S.hygList.mid.count = Math.max(1, S.hygList.mid.count); S.hygList.fin.count = Math.max(1, S.hygList.fin.count);
+        S.check = checkFull(); S.protect = protectFull(); S.remove = removeFull(); S.assess = assessFull();
+        S.open = openFull(); S.clean = cleanFull(); S.apply = applyFull(); S.hub = hubFull(); S.finish = finishFull();
+        if (!S.times.measured) S.times.measured = hhmmNow();
+        if ((assessEvType() || S.airEmbolism) && !S.times.reported) S.times.reported = hhmmNow();
         S.record = newRecord();
-        S.complete = null; S.armed = null; S.drag = null; S._hygKey = null;
+        S.complete = null; S.armed = null; S.drag = null; S.hold = null; S._hygKey = null;
         S.stepIdx = 10;
         paintAll();
         openRecord();
