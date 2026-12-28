@@ -895,7 +895,7 @@
         if (fm) out[k] = fm.on === true;
         else out[k] = (lv === true || rv === true) ? true : (lv !== undefined ? lv : rv);
       } else if (k === 'clinical.tips' && rv && typeof rv === 'object') {
-        /* v2.37.0 — 임상 현장 팁 도움돼요: 팁별 최신 at(토글 시각)이 이김 */
+        /* v2.38.0 — 임상 현장 팁 도움돼요: 팁별 최신 at(토글 시각)이 이김 */
         var lh2 = (lv && lv.helpful) || {}, rh2 = (rv && rv.helpful) || {}, mh2 = {};
         Object.keys(rh2).forEach(function (id) { mh2[id] = rh2[id]; });
         Object.keys(lh2).forEach(function (id) { if (!mh2[id] || (lh2[id] && lh2[id].at || 0) >= (mh2[id] && mh2[id].at || 0)) mh2[id] = lh2[id]; });

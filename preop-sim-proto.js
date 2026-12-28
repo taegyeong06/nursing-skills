@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.37.0 — 12번 수술 전 간호 「2D 벡터 황금 엔진」(NS_PREOPSIM)
+   Rnloom v2.38.0 — 12번 수술 전 간호 「2D 벡터 황금 엔진」(NS_PREOPSIM)
    ─ 01~11번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 인센티브 스파이로미터·전기 클리퍼·제모크림(제모제)·항균 비누·소독액·수술 전 체크리스트·수술복(환의)·손소독제·간호기록지·일회용 장갑·거즈·휴지·종이수건·담요·베개·스크린(커튼)·탄력 압박스타킹 + 함정: 일반 일회용 면도날·지용성 바셀린·Foley 유치도뇨관·수술 후 배액관(JP·Hemovac)·PCA 진통펌프)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·팔찌↔처방지 대조) + 수술 동의서·수술 부위 마킹·수술 이해/불안 사정
@@ -16,8 +16,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.37.0';
-  /* v2.37.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.38.0';
+  /* v2.38.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -66,19 +66,44 @@
     [0.292, 0.660], [0.365, 0.660], [0.438, 0.660], [0.511, 0.660], [0.584, 0.660], [0.657, 0.660], [0.730, 0.660]
   ];
   var REMOVE_ITEMS = [
-    { k: 'denture', n: '의치(틀니) 제거', s: '기도폐쇄·흡인 예방 · 의치통에 보관' },
-    { k: 'hearing', n: '보청기 제거', s: '수술실 전기기구·화상 예방' },
-    { k: 'glasses', n: '안경 제거', s: '각막 손상·압박 예방' },
-    { k: 'contact', n: '콘택트렌즈 제거', s: '각막 건조·손상 예방' },
-    { k: 'jewelry', n: '장신구(반지·목걸이·피어싱) 제거', s: '화상·부종 시 압박·분실 예방' },
-    { k: 'manicure', n: '매니큐어(네일아트) 제거', s: '아세톤 리무버로 제거 · SpO₂ 오차·화상 예방' },
-    { k: 'wig', n: '가발 제거', s: '화상·감염 예방' },
-    { k: 'underwear', n: '속옷 제거', s: '수술복으로 갈아입음' },
-    { k: 'makeup', n: '화장(립·페디큐어) 제거', s: '피부·혈액순환 관찰 방해 예방' }
+    { k: 'denture', n: '의치(틀니)', x: 0.345, y: 0.450, s: '기도폐쇄·흡인 예방 · 의치통에 보관', icon: 'denture' },
+    { k: 'hearing', n: '보청기', x: 0.460, y: 0.430, s: '수술실 전기기구·화상 예방', icon: 'hearing' },
+    { k: 'glasses', n: '안경', x: 0.225, y: 0.270, s: '각막 손상·압박 예방', icon: 'glasses' },
+    { k: 'contact', n: '콘택트렌즈', x: 0.440, y: 0.240, s: '각막 건조·손상 예방', icon: 'contact' },
+    { k: 'jewelry', n: '장신구(반지·목걸이·피어싱)', x: 0.575, y: 0.570, s: '화상·부종 시 압박·분실 예방', icon: 'jewelry' },
+    { k: 'manicure', n: '매니큐어(네일아트)', x: 0.600, y: 0.750, s: '아세톤 리무버로 제거 · SpO₂ 정확도·피부색 관찰', icon: 'manicure' },
+    { k: 'wig', n: '가발·헤어핀', x: 0.333, y: 0.160, s: '화상·감염 예방', icon: 'wig' },
+    { k: 'underwear', n: '속옷', x: 0.430, y: 0.735, s: '수술복으로 갈아입음', icon: 'underwear' },
+    { k: 'makeup', n: '화장(립·페디큐어)', x: 0.260, y: 0.620, s: '피부·혈액순환 관찰 방해 예방', icon: 'makeup' }
   ];
-  var SP_PREP = [['cream', '제모제(제모크림)', '손목 안쪽 패치 테스트 후 도포 — 정답'], ['clipper', '전기 클리퍼', '수술 부위만 필요 시 제모 — 정답'], ['razor', '일반 면도날(면도기)', '피부 미세손상·SSI 위험 — 함정 −2']];
-  var SP_MODE = [['inhale', '들이마시기(들숨)', '최대한 내쉬고 깊게 들이마시기 — 정답'], ['blow', '불기(날숨)', '지표를 불어서 올림 — 함정 −2']];
-  var SP_HOLD = [['1', '1초', '너무 짧음 — 함정 −2'], ['35', '3~5초', '기준선 유지 — 정답'], ['10', '10초 이상', '과대환기·어지럼 — 함정 −2']];
+  /* v2.38.0 — 직접 조작 좌표(프레임 uv 0..1) · rx·ry 는 프레임 가로/세로 대비 반경 */
+  var POS = {
+    chart: { x: 0.611, y: 0.479, rx: 0.085, ry: 0.135 },
+    wrist: { x: 0.495, y: 0.570 }, consent: { x: 0.760, y: 0.635 }, mark: { x: 0.385, y: 0.700 },
+    qOpen: { x: 0.400, y: 0.110 }, qClosed: { x: 0.550, y: 0.110 }, explain: { x: 0.800, y: 0.130 },
+    headboard: { x: 0.100, y: 0.550, rx: 0.075, ry: 0.110 },
+    cup: { x: 0.680, y: 0.665 }, meal: { x: 0.885, y: 0.665 }, outbin: { x: 0.500, y: 0.840, rx: 0.100, ry: 0.085 },
+    ask: { x: 0.400, y: 0.115 }, chartHot: { x: 0.600, y: 0.400 },
+    cuffT: { x: 0.432, y: 0.535, rx: 0.050, ry: 0.070 }, tempT: { x: 0.365, y: 0.565, rx: 0.045, ry: 0.065 },
+    teeth: { x: 0.130, y: 0.800 }, valuables: { x: 0.880, y: 0.480 },
+    wristPatch: { x: 0.860, y: 0.260, rx: 0.085, ry: 0.160 },
+    abdomen: { x: 0.425, y: 0.645, rx: 0.100, ry: 0.135 },
+    pillow: { x: 0.500, y: 0.785, rx: 0.120, ry: 0.090 },
+    cough: { x: 0.470, y: 0.600 }, position: { x: 0.130, y: 0.800 }, leg: { x: 0.720, y: 0.820 }, teach: { x: 0.620, y: 0.100 },
+    mouthpiece: { x: 0.440, y: 0.470 },
+    gownZ: { x: 0.420, y: 0.500, rx: 0.080, ry: 0.105 }, blanketZ: { x: 0.500, y: 0.760, rx: 0.105, ry: 0.085 },
+    ivHot: { x: 0.550, y: 0.520 }, drainHot: { x: 0.330, y: 0.720 }, abxHot: { x: 0.760, y: 0.280 }, voidHot: { x: 0.360, y: 0.100 },
+    rail: { x: 0.500, top: 0.160, bot: 0.760 }
+  };
+  var BR_HOLD = 2.4;         /* 심호흡 가이드 홀드(초) — 3초 홀드 호흡 가이드 */
+  var SP_EXH = 1.1;          /* 스파이로미터 내쉬기 홀드(초) */
+  var SP_RISE = 2.2;         /* 공이 기준선까지 올라가는 시간(초) */
+  var SP_ZONE = 0.85;        /* 기준선(목표 구역) 진입 공 높이 0..1 */
+  var SP_HOLD = 3.0;         /* 기준선 3~5초 유지 */
+  var SKIN_T = 3.0;          /* 제모크림 제품 설명서 제시 시간(초) */
+  var SKIN_NEED = 0.85;      /* 커버리지 목표 85% */
+  var SKIN_COLS = 6, SKIN_ROWS = 5;
+  var LAB_NAMES = { bt: '체온(BT)', bp: '혈압(BP)', spo2: 'SpO₂', lab: 'CBC·응고·혈당', cxr: '흉부 X선', meds: '복용약' };
 
   /* ── SVG 아이콘 (48×48, 통일 외곽선 · 일러스트는 assets/vs·en 재사용) ── */
   function ic(kind) {
@@ -143,6 +168,14 @@
       case 'makeup': return '<svg viewBox="0 0 48 48"><rect x="19" y="20" width="10" height="20" rx="2" ' + f('#f6d67a') + o + '/><path d="M21 20 l1 -7 h4 l1 7" ' + f('#e4574f') + o + '/><path d="M19 28 h10" ' + o + '/></svg>';
       case 'teeth': return '<svg viewBox="0 0 48 48"><path d="M16 12 c4 -4 12 -4 16 0 c3 4 1 10 0 16 c-1 6 -2 10 -5 10 c-2 0 -2 -6 -3 -6 s-1 6 -3 6 c-3 0 -4 -4 -5 -10 c-1 -6 -3 -12 0 -16 z" ' + f('#ffffff') + o + '/><path d="M21 24 l-2 4" stroke="#d8435f" stroke-width="2" stroke-linecap="round"/></svg>';
       case 'valuables': return '<svg viewBox="0 0 48 48"><rect x="9" y="16" width="30" height="22" rx="4" ' + f('#e6eef4') + o + '/><path d="M14 16 v-4 a10 10 0 0 1 20 0 v4" fill="none" ' + o + '/><circle cx="24" cy="26" r="3.4" ' + f('#f2c27a') + o + '/><path d="M24 29 v4" ' + o + '/></svg>';
+      case 'band': return '<svg viewBox="0 0 48 48"><rect x="6" y="18" width="36" height="14" rx="7" fill="#eaf6ff" stroke="' + OUT + '" stroke-width="2.6"/><rect x="15" y="21" width="18" height="8" rx="2" fill="#ffffff" stroke="#7fa3c2" stroke-width="2"/><path d="M20 25 h8" stroke="#5b7a90" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'consent': return '<svg viewBox="0 0 48 48"><rect x="10" y="6" width="28" height="36" rx="4" fill="#ffffff" stroke="' + OUT + '" stroke-width="2.6"/><path d="M16 14 h16 M16 20 h16 M16 26 h8" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/><path d="M17 35 c3 -4 5 1 8 -3 c2 -2 4 0 7 -2" fill="none" stroke="#1f5f9e" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      case 'cup': return '<svg viewBox="0 0 48 48"><path d="M13 12 h22 l-2 28 a4 4 0 0 1 -4 3.4 h-10 a4 4 0 0 1 -4 -3.4 z" fill="#eaf6ff" stroke="' + OUT + '" stroke-width="2.6"/><path d="M15 22 h18 l-1.4 18 h-15.2 z" fill="#bfe1fa" stroke="none"/><path d="M17 8 c-2 3 2 5 0 8 M24 7 c-2 3 2 5 0 8 M31 8 c-2 3 2 5 0 8" fill="none" stroke="#3f86c9" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'meal': return '<svg viewBox="0 0 48 48"><rect x="5" y="22" width="38" height="14" rx="5" fill="#e6eef4" stroke="' + OUT + '" stroke-width="2.6"/><path d="M11 22 c2 -8 24 -8 26 0" fill="#f6d67a" stroke="' + OUT + '" stroke-width="2.4"/><circle cx="16" cy="19" r="3" fill="#ffffff" stroke="' + OUT + '" stroke-width="1.8"/><circle cx="24" cy="18" r="3" fill="#9fd0f5" stroke="' + OUT + '" stroke-width="1.8"/><circle cx="32" cy="19" r="3" fill="#b7e4c7" stroke="' + OUT + '" stroke-width="1.8"/><path d="M10 29 h28" stroke="#9fc0dc" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'sign': return '<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="26" rx="4" fill="#ffffff" stroke="' + OUT + '" stroke-width="2.6"/><path d="M6 12 a4 4 0 0 1 4 -4 h28 a4 4 0 0 1 4 4 v5 h-36 z" fill="#1f5f9e" stroke="' + OUT + '" stroke-width="2.4"/><text x="24" y="16" text-anchor="middle" font-size="7.4" font-weight="800" fill="#ffffff">NPO</text><path d="M12 24 h24 M12 29 h16" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/><path d="M24 34 v6 M20 40 h8" stroke="' + OUT + '" stroke-width="2.6" stroke-linecap="round"/></svg>';
+      case 'cuff': return '<svg viewBox="0 0 48 48"><rect x="7" y="16" width="34" height="20" rx="6" fill="#dfe8f2" stroke="' + OUT + '" stroke-width="2.6"/><circle cx="33" cy="26" r="7" fill="#ffffff" stroke="' + OUT + '" stroke-width="2.2"/><path d="M33 26 l3 -3" stroke="#d8435f" stroke-width="2.2" stroke-linecap="round"/><path d="M7 22 h9 M7 30 h9" stroke="#7fa3c2" stroke-width="2" stroke-linecap="round"/><path d="M15 36 c2 6 8 7 12 4" fill="none" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      case 'gauze': return '<svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="22" rx="4" fill="#f6fbff" stroke="' + OUT + '" stroke-width="2.6"/><path d="M8 21 h32 M8 29 h32 M18 14 v22 M30 14 v22" fill="none" stroke="#b9d0e2" stroke-width="1.8"/><path d="M13 17 l4 4 M30 26 l4 4" stroke="#7fb4e8" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'blanket': return '<svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="26" rx="6" fill="#cfe5f8" stroke="' + OUT + '" stroke-width="2.6"/><path d="M7 20 c8 4 26 4 34 0 M7 28 c8 4 26 4 34 0" fill="none" stroke="#7fa9c9" stroke-width="2"/></svg>';
       case 'box': default: return '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" ' + f('#eef5fb') + o + '/><path d="M16 20 h16 M16 26 h10" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
   }
@@ -270,14 +303,51 @@
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygDone() { return newHyg(); }
   function newCheck() { return { openQ: '', matched: { name: false, reg: false }, consent: false, marking: false, explained: false }; }
-  function newNpo() { return { asked: false, intakeOk: false, brokenShown: false, brokenDone: false, brokenAct: '', allergy: false, edu: false }; }
-  function newVit() { return { measured: false, lab: false, febShown: false, febDone: false, febAct: '' }; }
+  function newNpo() { return { asked: false, intakeOk: false, brokenShown: false, brokenDone: false, brokenAct: '', allergy: false, edu: false, signOn: false, cupOut: false, mealOut: false }; }
+  function newVit() { return { measured: false, bp: false, temp: false, lab: false, febShown: false, febDone: false, febAct: '', caught: {} }; }
   function newRemove() { return { rm: { denture: false, hearing: false, glasses: false, contact: false, jewelry: false, manicure: false, wig: false, underwear: false, makeup: false }, teeth: false, valuables: false }; }
-  function newSkin() { return { method: '', patch: false, exposed: false, applied: false, wiped: false, cleansed: false, hygiene: false, shower: false, rubbed: false }; }
-  function newBreath() { return { deep: false, cough: false, splint: false, position: false, leg: false, teachBack: false }; }
-  function newSpiro() { return { exhaleFirst: false, mode: '', deepIn: false, hold: '', exhaleSlow: false, freq: false, practice: false, mark: false }; }
-  function newVoid() { return { voided: false, iv: false, abx: false, gown: false }; }
-  function newFinal() { return { checklist: false, rails: false, waste: { sorted: { gloves: false, pack: false }, done: false }, restored: false }; }
+  function skinCellList() {
+    var out = [];
+    for (var r = 0; r < SKIN_ROWS; r++) for (var c = 0; c < SKIN_COLS; c++) {
+      var nx = ((c + 0.5) / SKIN_COLS) * 2 - 1, ny = ((r + 0.5) / SKIN_ROWS) * 2 - 1;
+      if (nx * nx + ny * ny > 1.0) continue;
+      out.push({ u: POS.abdomen.x + nx * POS.abdomen.rx * 0.90, v: POS.abdomen.y + ny * POS.abdomen.ry * 0.90 });
+    }
+    return out;
+  }
+  var SKIN_CELLS = skinCellList();
+  function newSkin() {
+    var cov = [], wcov = [];
+    for (var k = 0; k < SKIN_CELLS.length; k++) { cov.push(false); wcov.push(false); }
+    return { method: '', patch: false, exposed: true, applied: false, wiped: false, cleansed: false, hygiene: false, shower: false, rubbed: false,
+             phase: 'patch', waitT: 0, cov: cov, wcov: wcov, covN: 0, wcovN: 0, total: SKIN_CELLS.length, check: false };
+  }
+  function newBreath() { return { deep: false, cough: false, splint: false, position: false, leg: false, legTaps: 0, teachBack: false, hin: 0, hout: 0, inDone: false, outDone: false }; }
+  function newSpiro() { return { exhaleFirst: false, mode: '', deepIn: false, hold: '', exhaleSlow: false, freq: false, practice: false, mark: false, mp: false, vol: 0, holdT: 0, hex: 0, holding: false }; }
+  function newVoid() { return { voided: false, iv: false, abx: false, gown: false, blanket: false, drain: false }; }
+  function newFinal() { return { checklist: false, rails: false, waste: { sorted: { gloves: false, pack: false }, done: false }, restored: false, railV: 0.76 }; }
+  function labAbnKeys() {
+    if (!S) return [];
+    var v = S.vitals, out = ['meds'];
+    if (S.vit && S.vit.temp && S.febrile) out.unshift('bt');
+    if (S.vit && S.vit.bp && (v.sys >= 140 || v.dia >= 90)) out.unshift('bp');
+    if (S.vit && S.vit.bp && v.spo2 < 95) out.push('spo2');
+    return out;
+  }
+  function labRows() {
+    var v = S.vitals, abn = labAbnKeys();
+    function isA(k) { return abn.indexOf(k) >= 0; }
+    return [
+      { k: 'bt', v: (S.vit && S.vit.temp) ? fmt1(v.bt) + ' ℃' : '측정 전', abn: isA('bt') },
+      { k: 'bp', v: (S.vit && S.vit.bp) ? v.sys + '/' + v.dia + ' mmHg' : '측정 전', abn: isA('bp') },
+      { k: 'spo2', v: v.spo2 + ' %', abn: isA('spo2') },
+      { k: 'lab', v: 'WBC 6.2K · Hb 13.5 · PLT 240K · INR 1.05 · Glu 98', abn: false },
+      { k: 'cxr', v: '이상 없음', abn: false },
+      { k: 'meds', v: '아스피린(항혈소판제) — 중단·유지 담당 의사 확인', abn: isA('meds') }
+    ];
+  }
+  function skinCovPct() { return S.skin.total ? S.skin.covN / S.skin.total : 0; }
+  function skinWipePct() { return S.skin.total ? S.skin.wcovN / S.skin.total : 0; }
   function newRecord() { return { open: false, checks: nine(false), resp: '', note: '', submitted: false }; }
   function recordChecks() {
     return [
@@ -312,7 +382,7 @@
       hyg: newHyg(), hyg3: newHygDone(),
       check: newCheck(), npo: newNpo(), vit: newVit(), remove: newRemove(), skin: newSkin(), breath: newBreath(), spiro: newSpiro(), voidiv: newVoid(), fin: newFinal(),
       record: newRecord(),
-      armed: null, drag: null, done: false, result: null, lastStepAt: Date.now(), _once: {},
+      armed: null, drag: null, hold: null, done: false, result: null, lastStepAt: Date.now(), _once: {},
       held: false, holdReason: ''
     };
     return st;
@@ -645,92 +715,84 @@
     }
     if (step === 'check') {
       var ch = S.check;
-      if (S.hyg.count < 1) return '먼저 손위생을 수행하세요 — 상단 [손소독제] 또는 [물과 비누]를 누르세요(파란 원 6단계).';
-      if (ch.openQ !== 'open') return '대상자에게 개방형으로 이름을 질문하세요 — “성함이 어떻게 되세요?” (폐쇄형 질문은 −2)';
-      var m = ['name', 'reg'].filter(function (k) { return ch.matched[k]; }).length;
-      if (m < 2) return '입원팔찌 ↔ 처방지 대조(' + m + '/2): 성명·등록번호를 확인하세요.';
-      if (!ch.consent) return '수술 동의서 작성 여부를 확인하세요 — 누락 시 −2!';
-      if (!ch.marking) return '수술 부위 마킹(표시)을 확인하세요 — 누락 시 −2!';
-      if (!ch.explained) return '수술에 대해 정확히 알고 있는지 확인하고 수술 전 간호의 목적·절차 설명과 불안 사정을 하세요.';
+      if (S.hyg.count < 1) return '① 상단 [손소독제]·[물과 비누]로 손위생 6단계(문지르기)를 수행하세요.';
+      if (ch.openQ !== 'open') return '② 대상자에게 개방형으로 질문 — 말풍선 “성함이 어떻게 되세요?”를 누르세요 (폐쇄형은 −2).';
+      if (!ch.matched.name || !ch.matched.reg) return '③ 입원팔찌를 차트(처방지) 위로 끌어다 놓아 성명·등록번호를 대조하세요.';
+      if (!ch.consent) return '④ 수술 동의서를 차트 위로 끌어다 놓아 작성을 확인하세요 (누락 −2).';
+      if (!ch.marking) return '⑤ 복부의 수술 부위 마킹 표시를 눌러 확인하세요 (누락 −2).';
+      if (!ch.explained) return '⑥ 간호사 말풍선을 눌러 수술 설명·불안 사정을 하세요.';
       return '대상자 확인·동의서·마킹·설명 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'npo') {
       var np = S.npo;
-      if (!np.asked) return '① 대상자에게 마지막 경구섭취(물·음식)를 확인하세요 — 수술 전날 의사 지시 시간부터 물 포함 금지!';
-      if (S.npoBreak && np.brokenShown && !np.brokenDone) return '⚠ 금식 위반 — “아까 목이 말라서 물을 마셨어요” → 즉시 수술실·담당 의사에게 보고하고 수술 일정·금식을 재확인하세요!';
-      if (!np.allergy) return '② 알레르기·과거력·복용 중인 약(항응고제·당뇨약 등)을 확인하세요.';
-      if (!np.edu) return '③ 전일 금식(NPO) 및 장준비를 교육하세요 — 의사 지시 시간부터 물을 포함한 어떠한 경구섭취도 하지 않습니다.';
-      return '금식·알레르기·과거력 확인 완료 — [확인 완료 →]를 누르세요.';
+      if (!np.signOn) return '① 금식(NPO) 안내판을 침상 헤드보드 위로 끌어다 붙이세요 — 물 포함 경구섭취 금지·장준비.';
+      if (!np.cupOut || !np.mealOut) return '② 침상 옆 물컵·식판을 식기 반납함으로 끌어다 치우세요' + (np.cupOut ? '' : ' — 물컵') + (np.mealOut ? '' : ' — 식판') + '.';
+      if (!np.asked) return '③ 대상자 말풍선을 눌러 마지막 경구섭취(물·음식)를 확인하세요.';
+      if (S.npoBreak && np.brokenShown && !np.brokenDone) return '⚠ 금식 위반 — “아까 물을 마셨어요” → 즉시 수술실·담당 의사에게 보고하고 일정·금식을 재확인하세요!';
+      if (!np.allergy) return '④ 차트를 눌러 알레르기·과거력·복용 약(항응고제·당뇨약 등)을 확인하세요.';
+      return '금식(NPO)·알레르기·과거력 확인 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'vitals') {
       var vt = S.vit;
-      if (!vt.measured) return '① 기저 활력징후(V/S)를 측정·확인하세요 — 수술 전 기준값으로 기록합니다.';
+      if (!vt.bp) return '① 우측 트레이의 혈압 커프를 환자 상완 위로 끌어다 놓아 측정하세요.';
+      if (!vt.temp) return '② 전자 체온계를 환자 겨드랑이 위로 끌어다 놓아 측정하세요.';
       if (S.febrile && vt.febShown && !vt.febDone) return '⚠ 발열(BT ' + fmt1(S.vitals.bt) + '℃) — 담당 의사에게 보고하고 수술 일정·검사를 재확인하세요!';
-      if (!vt.lab) return '② 임상 검사(혈액검사·혈당·응고검사·흉부 X선) 결과를 확인하세요.';
+      var caut = labAbnKeys().filter(function (k) { return !vt.caught[k]; });
+      if (caut.length) return '③ 검사표에서 주의·이상 항목을 눌러 확인하세요 — 남음 ' + caut.length + '개 (' + caut.map(function (k) { return LAB_NAMES[k] || k; }).join('·') + ').';
       return '기저 V/S·임상 검사 확인 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'remove') {
       var rm = S.remove.rm;
       var left = REMOVE_ITEMS.filter(function (it) { return !rm[it.k]; });
-      if (left.length) return '제거할 물품 ' + left.length + '개가 남아 있어요 — ' + left.slice(0, 3).map(function (x) { return x.n.replace(' 제거', ''); }).join('·') + (left.length > 3 ? ' 등' : '') + '. 하나라도 방치 시 화상·기도폐쇄·SpO₂ 오차 −2!';
+      if (left.length) return '몸에 붙은 제거 물품 ' + left.length + '개 — ' + left.slice(0, 3).map(function (x) { return x.n; }).join('·') + (left.length > 3 ? ' 등' : '') + '을 눌러 벗기거나 보관함으로 끌어다 놓으세요.';
       if (!S.remove.teeth) return '흔들리는 치아가 있는지 확인하세요 — 기도 삽관 시 치아 손상·흡인 예방.';
       if (!S.remove.valuables) return '귀중품은 병원 보관함에 잠그거나 가족이 보관하도록 안내하세요.';
       return '제거 물품·흔들리는 치아·귀중품 확인 완료 — [제거 완료 →]를 누르세요.';
     }
     if (step === 'skin') {
       var sk = S.skin;
-      if (!sk.method) return '① 제모 방법을 고르세요 — 제모제(손목 안쪽 패치 테스트) 또는 전기 클리퍼. 일반 면도날은 −2!';
-      if (sk.method === 'razor') return '일반 면도날은 피부 미세손상·감염 위험 −2! — 전기 클리퍼/제모제를 선택하세요.';
-      if (sk.method === 'cream' && !sk.patch) return '② 손목 안쪽에 제모제 소량을 발라 제품 설명서 시간 후 발진(민감성 반응)이 없는지 확인하세요 — 패치 테스트 누락 −2!';
-      if (!sk.exposed) return '③ 누운 자세에서 복부를 노출하세요(커튼으로 프라이버시 유지).';
-      if (!sk.applied) return sk.method === 'clipper' ? '④ 전기 클리퍼로 수술 부위만 필요 시 제모하고 피부 손상·염증을 확인하세요.' : '④ 제모제를 수술 부위 전체(복부: 유두선~서혜부 위)에 문지르지 말고 붙여 바르세요.';
-      if (!sk.wiped) return '⑤ 제품 설명서에 제시된 시간이 지난 뒤 닦아내세요 — 시간 엄수! (문지르기·조기 제거는 −2)';
-      if (!sk.cleansed) return '⑥ 항균 비누·소독액으로 수술 부위를 세정하세요 — 주름·배꼽 포함!';
-      if (!sk.hygiene) return '⑦ 장갑을 벗고 손소독제로 손위생을 실시하세요.';
-      return '피부 준비 완료 — ' + skinMethodName() + ' · [완료 →]를 누르세요.';
+      if (sk.phase === 'patch') return '① 제모크림을 손목 안쪽(패치 테스트) 위로 끌어다 놓아 민감성 반응을 확인하세요.';
+      if (sk.phase === 'apply') return '② 제모크림을 수술 부위(복부: 유두선~서혜부 위) 위에서 문질러 전체를 덮으세요 — 커버리지 ' + Math.round(skinCovPct() * 100) + '%.';
+      if (sk.phase === 'wait') return '③ 제품 설명서 제시 시간 대기 — ' + Math.ceil(sk.waitT) + '초 뒤에 닦아내세요 (조기 제거 −2).';
+      if (sk.phase === 'wipe') return '④ 거즈로 복부를 문질러 제모크림을 닦아내세요 — 닦기 ' + Math.round(skinWipePct() * 100) + '% (주름·배꼽 포함).';
+      if (!sk.check) return '⑤ 복부의 피부 상태 표시를 눌러 발적·상처 없음을 확인하세요.';
+      return '수술 부위 피부 준비 완료 — [피부 준비 완료 →]를 누르세요.';
     }
     if (step === 'breathing') {
       var br = S.breath;
-      var miss = [];
-      if (!br.deep) miss.push('복식호흡');
-      if (!br.cough) miss.push('효과적인 기침');
-      if (!br.splint) miss.push('수술 부위 지지(Splinting)');
-      if (!br.position) miss.push('체위변경·조기이상');
-      if (!br.leg) miss.push('다리운동(발목 펌핑)');
-      if (miss.length) return '교육 항목: ' + miss.join(' · ') + ' — 모두 교육하세요.';
-      if (!br.teachBack) return '대상자에게 시범을 보이게 하고 이해도를 확인하세요.';
+      if (!br.inDone) return '① [코로 들이마시기]를 3초 동안 꾹 누르고 계세요.';
+      if (!br.outDone) return '② [입으로 천천히 내쉬기]를 3초 동안 꾹 누르고 계세요.';
+      if (!br.splint) return '③ 베개를 절개 부위(복부) 위로 끌어다 놓아 지지(Splinting)를 준비하세요.';
+      if (!br.cough) return '④ 가슴의 [효과적인 기침] 표시를 눌러 “하” 소리내어 기침하도록 교육하세요.';
+      if (!br.position) return '⑤ [체위 변경] 표시를 눌러 2시간마다 체위 변경·조기이상을 확인하세요.';
+      if (!br.leg) return '⑥ [발목 펌핑]을 2회 눌러 굽혔다 펴기 다리운동을 확인하세요 (' + br.legTaps + '/2).';
+      if (!br.teachBack) return '⑦ 말풍선을 눌러 대상자 시범·이해도 확인(되묻기)을 하세요.';
       return '심호흡·기침·체위변경·다리운동 교육 완료 — [교육 완료 →]를 누르세요.';
     }
     if (step === 'spirometer') {
       var sp = S.spiro;
-      if (!sp.exhaleFirst) return '① “먼저 최대한 숨을 내쉬세요” — 호스를 물기 전 준비 동작을 교육하세요.';
-      if (!sp.mode) return '② 사용 방식 선택 — 천천히 깊게 들이마시기(들숨)! 불기(날숨)는 −2!';
-      if (sp.mode === 'blow') return '스파이로미터는 불어서(날숨)가 아니라 최대한 내쉰 뒤 깊게 들이마시며(들숨) 사용해요 — 들이마시기를 선택하세요.';
-      if (!sp.deepIn) return '③ 호스를 입에 물고 천천히 깊게 숨을 들이마시도록 교육하세요.';
-      if (!sp.hold) return '④ 지표가 기준선에 3~5초 유지되도록 숨을 참으세요 (1초·10초 이상은 −2).';
-      if (sp.hold !== '35') return '지표 유지 시간을 3~5초로 맞추세요 — 현재 ' + sp.hold + '초.';
-      if (!sp.exhaleSlow) return '⑤ 숨을 참은 뒤 천천히 내쉬도록 교육하세요.';
-      if (!sp.freq) return '⑥ 수술 후 사용 빈도를 설명하세요 — 5~10회 반복·매회 휴지기·1시간에 10분(과대환기는 두통·어지럼).';
-      if (!sp.practice) return '⑦ 대상자가 직접 사용해 보도록 하세요.';
-      if (!sp.mark) return '⑧ 최대 흡식량을 확인하고 indicator로 지정하세요.';
-      return '인센티브 스파이로미터 교육 완료 — [교육 완료 →]를 누르세요.';
+      if (!sp.mp) return '① 환자 입의 [마우스피스]를 눌러 물리게 하세요 — 입술로 꽉 물고 앉아 어깨 편하게.';
+      if (!sp.exhaleFirst) return '② [숨 내쉬기]를 꾹 눌러 최대한 숨을 내쉬도록 지도하세요.';
+      if (sp.hold !== '35') return '③ [들이마시기]를 꾹 눌러 공을 기준선까지 올리고 3~5초 유지하세요 — 현재 ' + (sp.holdT || 0).toFixed(1) + '초.';
+      if (!sp.exhaleSlow) return '④ [천천히 내쉬기]를 꾹 눌러 숨을 내쉬도록 지도하세요.';
+      return '인센티브 스파이로미터 사용법 실습 완료 — [교육 완료 →]를 누르세요.';
     }
     if (step === 'voidiv') {
       var vd = S.voidiv;
-      var m9 = [];
-      if (!vd.voided) m9.push('수술 전 화장실 다녀오기(자연배뇨)');
-      if (!vd.iv) m9.push('정맥로 확인');
-      if (!vd.abx) m9.push('예방적 항생제·전투약 확인');
-      if (!vd.gown) m9.push('수술복 착용');
-      if (m9.length) return '확인 필요: ' + m9.join(' · ') + ' — 모두 확인하세요. (배뇨 안내 누락 −2)';
+      if (!vd.gown) return '① 수술복(환의)을 환자 위로 끌어다 놓으세요.';
+      if (!vd.blanket) return '② 담요를 환자 다리 위로 끌어다 놓아 정돈하세요.';
+      if (!vd.iv) return '③ 팔의 [IV 라인] 표시를 눌러 정맥로 개방성을 확인하세요.';
+      if (!vd.drain) return '④ 복부의 [배액관 여부] 표시를 눌러 배액관이 없음을 확인하세요.';
+      if (!vd.abx) return '⑤ 링거대의 [항생제·전투약] 라벨을 눌러 확인하세요.';
+      if (!vd.voided) return '⑥ 말풍선을 눌러 수술 전 화장실 다녀오기(자연배뇨)를 안내하세요.';
       return '배뇨·정맥로·항생제·전투약·수술복 확인 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'final') {
       var fn = S.fin;
-      if (!fn.checklist) return '① 수술 전 체크리스트를 최종 확인하세요 — 수술동의서·부위 마킹·NPO·제거 물품·V/S·검사.';
-      if (!fn.rails) return '② 낙상 예방 — 침대 난간 올리기·바퀴 고정을 확인하세요 (누락 −2!).';
-      if (!fn.waste.done) return '③ 사용한 장갑·종이수건(의료폐기물)과 겉포장(일반)을 트레이에서 알맞은 용기로 끌어다 버리세요.';
-      if (!S.hyg3.done) return '④ 마무리 손위생을 수행하세요 — [마무리 손위생 →] 버튼.';
+      if (!fn.checklist) return '① 수술 전 체크리스트를 최종 확인하세요 — 동의서·마킹·NPO·제거 물품·V/S·검사.';
+      if (!fn.rails) return '② 침대 난간 손잡이를 위로 끌어 올리세요 (낙상 예방·바퀴 고정, 누락 −2).';
+      if (!fn.waste.done) return '③ 사용한 장갑·종이수건(의료폐기물)과 겉포장(일반)을 알맞은 용기로 끌어다 버리세요.';
+      if (!S.hyg3.done) return '④ [마무리 손위생 →]을 눌러 6단계 손위생을 수행하세요.';
       return '최종 확인 완료 — [이동 준비 완료 →]를 누르세요.';
     }
     if (step === 'recordstep') return '간호기록지에 교육 내용·이해도, 피부 준비 수행 내용, 수술 부위 상태, NPO 시작 시각, 제거 물품, V/S를 기록하세요.';
@@ -757,178 +819,217 @@
   /* ── 단계별 카드 HTML ── */
   function drugCardHTML() {
     var p = S.patient;
-    return '<div class="preop-card preop-drugcard preop-noptr">' +
+    return '<div class="preop-card preop-drugcard" id="preop-drugcard">' +
       '<div class="lb">수술 전 간호 처방 · 대상자</div>' +
       '<div class="nm">' + esc(p.name) + ' <small>' + esc(p.sex) + '/' + esc(p.age) + ' · ' + esc(p.regNo) + ' · ' + esc(p.room) + '</small></div>' +
-      '<div class="rx">' + esc(p.dx) + '<br><b>' + esc(rxSummary()) + '</b></div>' +
+      '<div class="rx">' + esc(p.dx) + ' <b>' + esc(rxSummary()) + '</b></div>' +
       '</div>';
   }
-  function checkPanelHTML() {
-    var c = S.check, p = S.patient;
-    function mrow(k, lb, val) {
-      return '<button type="button" class="preop-wrow' + (c.matched[k] ? ' on' : '') + '" data-act="preop-cmatch" data-k="' + k + '"><span><small>' + lb + '</small><br>' + esc(val) + '</span></button>';
-    }
-    function crow(key, lb, val) {
-      return '<button type="button" class="preop-wrow' + (c[key] ? ' on' : '') + '" data-act="preop-ccheck" data-k="' + key + '"><span><small>' + lb + '</small><br>' + esc(val) + '</span></button>';
-    }
-    return '<div class="preop-verifypanel" id="preop-verifypanel">' + drugCardHTML() +
-      '<div class="preop-card preop-wristcard" id="preop-wristcard">' +
-        '<div class="hd">🪪 대상자 확인 · 입원팔찌 ↔ 처방지</div>' +
-        '<div class="preop-qrow">' +
-          '<button type="button" class="preop-qbtn' + (c.openQ === 'open' ? ' on' : '') + '" data-act="preop-cq" data-k="open"><small>개방형 질문</small><b>“성함이 어떻게 되세요?”</b></button>' +
-          '<button type="button" class="preop-qbtn' + (c.openQ === 'closed' ? ' bad' : '') + '" data-act="preop-cq" data-k="closed"><small>폐쇄형 질문</small><b>“' + esc(p.name) + ' 님 맞으세요?”</b></button>' +
-        '</div>' +
-        mrow('name', '성명', p.name + ' ↔ 입원팔찌 ↔ 처방지') +
-        mrow('reg', '등록번호', p.regNo + ' ↔ 처방지 ↔ EMR') +
-        crow('consent', '수술 동의서', '수술 동의서 작성 여부 확인') +
-        crow('marking', '수술 부위 마킹', '수술 부위 표시(마킹) 확인') +
-        crow('explained', '수술 이해·불안 사정', '수술에 대해 정확히 알고 있는지 확인 · 목적·절차 설명 · 불안 사정') +
+  /* ── v2.38.0 직접 조작 공통 HTML ── */
+  function dhot(act, k, x, y, inner, cls, aria) {
+    var c2 = (cls || '') + (y > 0.70 ? ' lbl-top' : '');
+    return '<button type="button" class="preop-dhot ' + c2 + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + ' style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + inner + '</button>';
+  }
+  function dzone(x, y, rx, ry, label, cls) {
+    return '<div class="preop-dzone ' + (cls || '') + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (label ? '<span>' + label + '</span>' : '') + '</div>';
+  }
+  function ditem(attr, key, x, y, inner, lb, cls) {
+    return '<button type="button" class="preop-ditem ' + (cls || '') + '" ' + attr + '="' + esc(key) + '" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;">' +
+      '<span class="di-ic">' + inner + '</span>' + (lb ? '<span class="di-lb">' + esc(lb) + '</span>' : '') + '</button>';
+  }
+  function inZone(x, y, z) { var dx = (x - z.x) / z.rx, dy = (y - z.y) / z.ry; return dx * dx + dy * dy <= 1.0; }
+  function holdBtnHTML(key, b, small, pct) {
+    return '<button type="button" class="preop-holdbtn" data-hold="' + key + '" id="preop-hold-btn"><b>' + b + '</b><small>' + small + '</small><span class="hbar"><i id="preop-hold-bar" style="width:' + Math.round(Math.max(0, Math.min(1, pct || 0)) * 100) + '%;"></i></span></button>';
+  }
+  function bubInner(icn, title, sub) { return '<span class="preop-bic">' + icn + '</span><span class="preop-blb"><b>' + title + '</b><small>' + sub + '</small></span>'; }
+  function npoEventHTML() {
+    return '<div class="preop-eventcard" id="preop-npo-event"><div class="t">⚠ 금식 위반 — “아까 목이 말라서 물을 마셨어요”</div>' +
+      '<div class="sub">물도 금식(NPO)에 포함! 즉시 보고·재확인하세요.</div>' +
+      '<div class="preop-optrow">' +
+        '<button type="button" class="preop-optbtn" data-act="preop-npo-act" data-k="report"><b>즉시 수술실·담당 의사에게 알리고 수술 일정·금식 상태를 재확인한다</b><small>정답 — 흡인 위험·수술 지연 확인</small></button>' +
+        '<button type="button" class="preop-optbtn" data-act="preop-npo-act" data-k="ignore"><b>물은 금식에 해당하지 않으니 그대로 둔다</b><small>함정 — 물도 금식 포함 −2</small></button>' +
+        '<button type="button" class="preop-optbtn" data-act="preop-npo-act" data-k="scold"><b>환자를 꾸짖고 기록하지 않는다</b><small>함정 — 보고 누락 −2</small></button>' +
       '</div></div>';
   }
-  function npoCardHTML() {
-    var np = S.npo;
-    var h = '<div class="preop-card preop-stepcard preop-linecard preop-npocard" id="preop-npocard">' +
-      '<div class="t">🍽️ 금식(NPO) · 알레르기·과거력 확인</div>' +
-      '<div class="preop-vitsub">수술 전날 의사가 지시한 시간부터는 <b>물을 포함한 어떠한 경구섭취도</b> 하지 않습니다(최소 ' + NPO_HOURS + '시간).</div>' +
-      '<button type="button" class="preop-lrow' + (np.asked ? ' on' : '') + '" data-act="preop-npo-ask"><span>' + (np.asked ? '✓ ' : '') + '① 대상자에게 마지막 경구섭취 확인 — “마지막으로 드신 게 언제예요?”</span></button>';
-    if (np.asked) {
-      if (S.npoBreak && np.brokenShown && !np.brokenDone) {
-        h += '<div class="preop-tuberes bad"><span>⚠ 금식 위반</span><b>“아까 목이 말라서 물을 마셨어요” — 물도 금식에 포함!</b></div>' +
-          '<div class="preop-optrow">' +
-            '<button type="button" class="preop-optbtn" data-act="preop-npo-act" data-k="report"><b>즉시 수술실·담당 의사에게 알리고 수술 일정·금식 상태를 재확인한다</b><small>정답 — 흡인 위험·수술 지연 확인</small></button>' +
-            '<button type="button" class="preop-optbtn" data-act="preop-npo-act" data-k="ignore"><b>물은 금식에 해당하지 않으니 그대로 둔다</b><small>함정 — 물도 금식 포함 −2</small></button>' +
-            '<button type="button" class="preop-optbtn" data-act="preop-npo-act" data-k="scold"><b>환자를 꾸짖고 기록하지 않는다</b><small>함정 — 보고 누락 −2</small></button>' +
-          '</div>';
-      } else if (S.npoBreak && np.brokenDone) {
-        h += '<div class="preop-tuberes ok"><span>보고·재확인 완료</span><b>금식 위반(물 섭취) → 즉시 보고 · 수술 일정·금식 상태 재확인 ✓</b></div>';
-      } else if (!S.npoBreak) {
-        h += '<div class="preop-tuberes ok"><span>확인</span><b>마지막 경구섭취 — 자정부터 금식(물 포함) 중 ✓</b></div>';
-      }
-    }
-    h += '<button type="button" class="preop-lrow' + (np.allergy ? ' on' : '') + '" data-act="preop-npo-allergy"><span>' + (np.allergy ? '✓ ' : '') + '② 알레르기·과거력·복용 약(항응고제·당뇨약 등) 확인</span></button>' +
-      '<button type="button" class="preop-lrow' + (np.edu ? ' on' : '') + '" data-act="preop-npo-edu"><span>' + (np.edu ? '✓ ' : '') + '③ 전일 금식(NPO)·장준비 교육 — 의사 지시 시간부터 물 포함 경구섭취 금지</span></button>' +
-      '<div class="preop-note">금식 위반(물·식사 섭취)을 확인하면 그대로 두지 말고 <b>즉시 의사·수술실에 보고</b>하고 수술 지연 여부를 확인합니다 — 미보고 −2!</div></div>';
+  function febEventHTML() {
+    return '<div class="preop-eventcard" id="preop-feb-event"><div class="t">⚠ 발열 — BT ' + fmt1(S.vitals.bt) + '℃</div>' +
+      '<div class="sub">수술 전 발열은 감염·흡인 위험 신호!</div>' +
+      '<div class="preop-optrow">' +
+        '<button type="button" class="preop-optbtn" data-act="preop-vs-feb" data-k="report"><b>담당 의사에게 보고하고 수술 일정·검사를 재확인한다</b><small>정답</small></button>' +
+        '<button type="button" class="preop-optbtn" data-act="preop-vs-feb" data-k="treat"><b>해열제를 임의로 먹이고 수술을 진행한다</b><small>함정 — 처방 없는 투약 −2</small></button>' +
+        '<button type="button" class="preop-optbtn" data-act="preop-vs-feb" data-k="ignore"><b>발열은 무시하고 준비를 계속한다</b><small>함정 — 보고 누락 −2</small></button>' +
+      '</div></div>';
+  }
+  function overlayCheck() {
+    var c = S.check, h = '';
+    h += drugCardHTML();
+    h += dzone(POS.chart.x, POS.chart.y, POS.chart.rx, POS.chart.ry, '처방지·차트', 'preop-zone-chart' + ((c.matched.name && c.matched.reg && c.consent) ? ' done' : ''));
+    h += dhot('preop-cq', 'open', POS.qOpen.x, POS.qOpen.y, bubInner('💬', '개방형 질문', '“성함이 어떻게 되세요?”'), 'preop-bub' + (c.openQ === 'open' ? ' on' : ''), '개방형 질문');
+    h += dhot('preop-cq', 'closed', POS.qClosed.x, POS.qClosed.y, bubInner('💬', '폐쇄형 질문', '“' + esc(S.patient.name) + ' 님 맞으세요?”'), 'preop-bub preop-bub-bad' + (c.openQ === 'closed' ? ' bad' : ''), '폐쇄형 질문');
+    h += dhot('preop-ccheck', 'explained', POS.explain.x, POS.explain.y, bubInner('🩺', '설명·불안 사정', c.explained ? '확인 ✓' : '눌러서 확인'), 'preop-bub' + (c.explained ? ' on' : ''), '수술 설명·불안 사정');
+    if (!c.matched.name || !c.matched.reg) h += ditem('data-drag', 'band', POS.wrist.x, POS.wrist.y, ic('band'), '입원팔찌 → 차트로', 'preop-di-band');
+    if (!c.consent) h += ditem('data-drag', 'consent', POS.consent.x, POS.consent.y, ic('consent'), '수술 동의서 → 차트로', 'preop-di-consent');
+    h += dhot('preop-ccheck', 'marking', POS.mark.x, POS.mark.y, bubInner('✎', '수술 부위 마킹', c.marking ? '확인 ✓' : '눌러서 확인'), 'preop-bub preop-mini' + (c.marking ? ' on' : ''), '수술 부위 마킹');
+    h += '<div class="preop-chip preop-vchip">' + (S.hyg.count > 0 ? '손위생 ✓' : '손위생 ✗') + ' · ' + (c.openQ === 'open' ? '질문 ✓' : '질문 ✗') + ' · ' + ((c.matched.name && c.matched.reg) ? '팔찌 ✓' : '팔찌 ✗') + (c.consent ? ' · 동의서 ✓' : '') + (c.marking ? ' · 마킹 ✓' : '') + '</div>';
     return h;
   }
-  function vitalsCardHTML() {
-    var vt = S.vit, v = S.vitals;
-    var h = '<div class="preop-card preop-stepcard preop-linecard" id="preop-vitcard">' +
-      '<div class="t">🩺 기저 활력징후 · 임상 검사 확인</div>' +
-      '<div class="preop-vitsub">수술 전 기준값 — BT ' + fmt1(v.bt) + '℃ · PR ' + v.hr + ' · RR ' + v.rr + ' · BP ' + v.sys + '/' + v.dia + ' · SpO₂ ' + v.spo2 + '%</div>' +
-      '<button type="button" class="preop-lrow' + (vt.measured ? ' on' : '') + '" data-act="preop-vs-measure"><span>' + (vt.measured ? '✓ ' : '') + '① 기저 활력징후(V/S) 측정·확인' + (S.febrile ? ' — BT ' + fmt1(v.bt) + '℃ 발열' : '') + '</span></button>';
-    if (vt.measured && S.febrile && vt.febShown && !vt.febDone) {
-      h += '<div class="preop-tuberes bad"><span>⚠ 발열</span><b>BT ' + fmt1(v.bt) + '℃ — 수술 전 발열은 감염·흡인 위험 신호!</b></div>' +
-        '<div class="preop-optrow">' +
-          '<button type="button" class="preop-optbtn" data-act="preop-vs-feb" data-k="report"><b>담당 의사에게 보고하고 수술 일정·검사를 재확인한다</b><small>정답</small></button>' +
-          '<button type="button" class="preop-optbtn" data-act="preop-vs-feb" data-k="treat"><b>해열제를 임의로 먹이고 수술을 진행한다</b><small>함정 — 처방 없는 투약 −2</small></button>' +
-          '<button type="button" class="preop-optbtn" data-act="preop-vs-feb" data-k="ignore"><b>발열은 무시하고 준비를 계속한다</b><small>함정 — 보고 누락 −2</small></button>' +
-        '</div>';
-    } else if (vt.measured && S.febrile && vt.febDone) {
-      h += '<div class="preop-tuberes ok"><span>보고 완료</span><b>발열(BT ' + fmt1(v.bt) + '℃) → 담당 의사 보고 · 수술 일정·검사 재확인 ✓</b></div>';
-    } else if (vt.measured && !S.febrile) {
-      h += '<div class="preop-tuberes ok"><span>V/S 정상</span><b>BT ' + fmt1(v.bt) + '℃ · 정상 범위 — 기준값 기록 ✓</b></div>';
-    }
-    h += '<button type="button" class="preop-lrow' + (vt.lab ? ' on' : '') + '" data-act="preop-vs-lab"><span>' + (vt.lab ? '✓ ' : '') + '② 임상 검사 확인 — 혈액검사(CBC)·혈당·응고검사(PT/aPTT)·흉부 X선</span></button>' +
-      '<div class="preop-note">기저 V/S와 검사 결과는 수술 전 기준값이에요 — 발열·이상 소견은 담당 의사에게 보고합니다.</div></div>';
+  function overlayNpo() {
+    var n = S.npo, h = '';
+    if (!n.signOn) h += dzone(POS.headboard.x, POS.headboard.y, POS.headboard.rx, POS.headboard.ry, '금식 안내판 부착', 'preop-zone-sign');
+    else h += '<div class="preop-signon" style="left:' + (POS.headboard.x * 100) + '%;top:' + (POS.headboard.y * 100) + '%;"><b>NPO</b><span>금식 — 물 포함<br>자정부터</span></div>';
+    var outDone = n.cupOut && n.mealOut;
+    h += dzone(POS.outbin.x, POS.outbin.y, POS.outbin.rx, POS.outbin.ry, outDone ? '식기 반납함 ✓' : '식기 반납함 — 여기로 끌어다 치우기', 'preop-zone-out' + (outDone ? ' done' : ''));
+    if (!n.cupOut) h += ditem('data-drag', 'cup', POS.cup.x, POS.cup.y, ic('cup'), '물컵', 'preop-di-cup');
+    if (!n.mealOut) h += ditem('data-drag', 'meal', POS.meal.x, POS.meal.y, ic('meal'), '식판', 'preop-di-meal');
+    h += dhot('preop-npo-ask', '', POS.ask.x, POS.ask.y, bubInner('💬', '경구섭취 확인', n.asked ? '확인 ✓' : '마지막으로 드신 게 언제예요?'), 'preop-bub' + (n.asked ? ' on' : ''), '마지막 경구섭취 확인');
+    h += dhot('preop-npo-allergy', '', POS.chartHot.x, POS.chartHot.y, bubInner('📋', '알레르기 확인', n.allergy ? '확인 ✓' : '차트로 확인'), 'preop-bub preop-mini' + (n.allergy ? ' on' : ''), '알레르기·과거력 확인');
+    h += '<div class="preop-notechip">NPO: 전날 의사 지시 시간(자정)부터 <b>물 포함</b> 경구섭취 금지(최소 ' + NPO_HOURS + '시간) · 장준비</div>';
+    h += '<div class="preop-chip preop-vchip">' + (n.signOn ? '안내판 ✓' : '안내판 ✗') + ' · ' + ((n.cupOut && n.mealOut) ? '식기 ✓' : '식기 ✗') + ' · ' + (n.asked ? '섭취 ✓' : '섭취 ✗') + (n.allergy ? ' · 알레르기 ✓' : '') + '</div>';
+    if (S.npoBreak && n.brokenShown && !n.brokenDone) h += npoEventHTML();
     return h;
   }
-  function removeCardHTML() {
-    var r = S.remove, rm = r.rm;
-    var h = '<div class="preop-card preop-stepcard preop-linecard preop-rmcard" id="preop-rmcard">' +
-      '<div class="t">💍 수술 전 제거 물품 점검</div>' +
-      '<div class="preop-vitsub">하나라도 방치하면 화상·기도폐쇄·SpO₂ 측정 오차 위험 −2!</div>';
+  function overlayVitals() {
+    var vt = S.vit, h = '';
+    if (!vt.bp) h += dzone(POS.cuffT.x, POS.cuffT.y, POS.cuffT.rx, POS.cuffT.ry, '커프', 'preop-zone-arm');
+    if (!vt.temp) h += dzone(POS.tempT.x, POS.tempT.y, POS.tempT.rx, POS.tempT.ry, '체온계', 'preop-zone-arm2');
+    var rows = labRows();
+    h += '<div class="preop-card preop-labcard" id="preop-labcard"><div class="t">🩺 수술 전 검사표 — 주의·이상 항목을 눌러 확인</div><div class="preop-labgrid">';
+    rows.forEach(function (r) {
+      var caught = !!vt.caught[r.k];
+      var cls = caught ? ' on' : (r.abn ? ' abn' : ' norm');
+      h += '<button type="button" class="preop-labrow' + cls + '" data-act="preop-lab-row" data-k="' + r.k + '"><small>' + esc(LAB_NAMES[r.k] || r.k) + (r.abn && !caught ? ' ⚠' : caught ? ' ✓' : '') + '</small><b>' + esc(r.v) + '</b></button>';
+    });
+    h += '</div><div class="preop-labnote">우측 트레이의 <b>혈압 커프</b>·<b>전자 체온계</b>를 환자에게 끌어다 놓아 측정하세요 — 결과는 수술 전 기준값입니다.</div></div>';
+    h += '<div class="preop-chip preop-vchip preop-vchip-left">' + (vt.bp ? 'BP ' + S.vitals.sys + '/' + S.vitals.dia + ' ✓' : 'BP ✗') + ' · ' + (vt.temp ? 'BT ' + fmt1(S.vitals.bt) + '℃ ✓' : 'BT ✗') + (S.febrile ? ' · ⚠ 발열' : '') + '</div>';
+    if (S.febrile && vt.febShown && !vt.febDone) h += febEventHTML();
+    return h;
+  }
+  function overlayRemove() {
+    var r = S.remove, h = '';
+    var left = REMOVE_ITEMS.filter(function (it) { return !r.rm[it.k]; });
+    h += '<div class="preop-card preop-rmcard" id="preop-rmcard"><div class="t">💍 제거 물품 — 몸에 붙은 것을 눌러/보관함으로 끌어다 벗기기</div>' +
+      '<div class="v"><span>' + left.length + '</span><small>/ ' + REMOVE_ITEMS.length + ' 남음</small></div>' +
+      '<div class="note">' + (left.length ? '남음: ' + esc(left.map(function (x) { return x.n; }).join(' · ')) : '모두 제거 ✓') + '</div>' +
+      '<div class="note preop-rmnote2">방치 시 −2 · 매니큐어는 아세톤 리무버(SpO₂·피부색 관찰) · 의치통 보관</div></div>';
     REMOVE_ITEMS.forEach(function (it) {
-      h += '<button type="button" class="preop-lrow' + (rm[it.k] ? ' on' : '') + '" data-act="preop-rm" data-k="' + it.k + '"><span>' + (rm[it.k] ? '✓ ' : '') + esc(it.n) + ' <em style="font-style:normal;font-weight:600;opacity:.78;">— ' + esc(it.s) + '</em></span></button>';
+      if (r.rm[it.k]) return;
+      h += ditem('data-rmk', it.k, it.x, it.y, ic(it.icon), null, 'preop-ritem');
     });
-    h += '<button type="button" class="preop-cta alt preop-cardbtn preop-dangerbtn" data-act="preop-rm-nomani" style="margin-top:3px;">매니큐어는 아세톤 없이 그대로 둔다</button>' +
-      '<button type="button" class="preop-lrow' + (r.teeth ? ' on' : '') + '" data-act="preop-rm-teeth" style="margin-top:3px;"><span>' + (r.teeth ? '✓ ' : '') + '흔들리는 치아 확인 — 기도 삽관 시 치아 손상·흡인 예방</span></button>' +
-      '<button type="button" class="preop-lrow' + (r.valuables ? ' on' : '') + '" data-act="preop-rm-valuables"><span>' + (r.valuables ? '✓ ' : '') + '귀중품 — 병원 보관함에 잠그거나 가족이 보관하도록 안내</span></button>' +
-      '<div class="preop-note">의치·보청기·안경·콘택트렌즈·장신구·매니큐어·가발·속옷·화장을 모두 제거하고, 흔들리는 치아와 귀중품 보관을 확인하세요.</div></div>';
+    h += dhot('preop-rm-teeth', '', POS.teeth.x, POS.teeth.y, bubInner('🦷', '흔들리는 치아', r.teeth ? '확인 ✓' : '눌러서 확인'), 'preop-bub preop-mini lbl-top' + (r.teeth ? ' on' : ''), '흔들리는 치아 확인');
+    h += dhot('preop-rm-valuables', '', POS.valuables.x, POS.valuables.y, bubInner('💰', '귀중품 보관', r.valuables ? '안내 ✓' : '눌러서 안내'), 'preop-bub preop-mini' + (r.valuables ? ' on' : ''), '귀중품 보관 안내');
     return h;
   }
-  function skinCardHTML() {
+  function skinPhaseLabel() {
     var sk = S.skin;
-    var h = '<div class="preop-card preop-stepcard preop-linecard" id="preop-skincard">' +
-      '<div class="t">🧴 수술 부위 피부 준비 · 제모·청결</div>' +
-      '<div class="preop-vitsub">① 제모 방법 — 수술 부위만 필요 시 제모 · 피부 손상·염증 확인</div><div class="preop-optrow preop-row3">';
-    SP_PREP.forEach(function (o) {
-      var cls = sk.method === o[0] ? (o[0] === 'razor' ? ' bad' : ' on') : '';
-      h += '<button type="button" class="preop-optbtn' + cls + '" data-act="preop-skin-method" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>';
-    });
-    h += '</div>';
-    if (sk.method === 'cream') {
-      h += '<button type="button" class="preop-lrow' + (sk.patch ? ' on' : '') + '" data-act="preop-skin-patch" style="margin-top:4px;"><span>' + (sk.patch ? '✓ ' : '') + '② 손목 안쪽 제모제 민감성 반응검사 — 제품 설명서 시간 후 발진 없음 확인</span></button>';
+    if (sk.phase === 'patch') return '① 손목 안쪽 패치 테스트 — 제모크림을 손목 안쪽(패치) 위로 끌어다 놓기';
+    if (sk.phase === 'apply') return '② 복부(유두선~서혜부 위)에 제모크림을 고르게 펴 바르기 — 드래그로 문지르기 ' + Math.round(skinCovPct() * 100) + '%';
+    if (sk.phase === 'wait') return '③ 제품 설명서 제시 시간 대기 — ' + Math.ceil(sk.waitT) + '초';
+    if (sk.phase === 'wipe') return '④ 거즈로 복부를 문질러 닦아내기 — ' + Math.round(skinWipePct() * 100) + '% (주름·배꼽 포함)';
+    if (!sk.check) return '⑤ 복부 피부 상태(발적·상처 없음) 확인';
+    return '피부 준비 완료 ✓ — 항균 세정·손위생 완료';
+  }
+  function skinPhaseChip() {
+    var sk = S.skin;
+    if (sk.phase === 'patch') return '패치 테스트 전';
+    if (sk.phase === 'apply') return '도포 ' + Math.round(skinCovPct() * 100) + '%';
+    if (sk.phase === 'wait') return '대기 ' + Math.ceil(sk.waitT) + '초';
+    if (sk.phase === 'wipe') return '닦기 ' + Math.round(skinWipePct() * 100) + '%';
+    if (!sk.check) return '피부 확인 전';
+    return '발적·상처 없음 ✓';
+  }
+  function overlaySkin() {
+    var sk = S.skin, h = '';
+    if (sk.phase === 'patch') h += dzone(POS.wristPatch.x, POS.wristPatch.y, POS.wristPatch.rx, POS.wristPatch.ry, '손목 안쪽 — 제모크림 패치 테스트', 'preop-zone-wrist');
+    if (sk.phase === 'apply' || sk.phase === 'wait' || sk.phase === 'wipe' || sk.phase === 'check') {
+      h += '<div class="preop-skinmask" id="preop-skinmask">';
+      for (var i = 0; i < SKIN_CELLS.length; i++) {
+        var c = SKIN_CELLS[i];
+        var onA = sk.cov[i] && !sk.wcov[i];
+        h += '<i class="' + (onA ? 'on' : '') + '" data-ci="' + i + '" style="left:' + (c.u * 100).toFixed(2) + '%;top:' + (c.v * 100).toFixed(2) + '%;"></i>';
+      }
+      h += '</div>';
     }
-    h += '<button type="button" class="preop-lrow' + (sk.exposed ? ' on' : '') + '" data-act="preop-skin-expose"><span>' + (sk.exposed ? '✓ ' : '') + '③ 누운 자세에서 복부 노출(커튼으로 프라이버시 유지)</span></button>' +
-      '<button type="button" class="preop-lrow' + (sk.applied ? ' on' : '') + '" data-act="preop-skin-apply"><span>' + (sk.applied ? '✓ ' : '') + (sk.method === 'clipper' ? '④ 전기 클리퍼로 수술 부위만 필요 시 제모 — 피부 손상·염증 확인' : '④ 제모제를 수술 부위 전체(복부: 유두선~서혜부 위)에 문지르지 말고 바르기') + '</span></button>' +
-      '<button type="button" class="preop-cta alt preop-cardbtn preop-dangerbtn" data-act="preop-skin-rub" style="margin-top:3px;">제모제를 문질러 바른다</button>' +
-      '<button type="button" class="preop-lrow' + (sk.wiped ? ' on' : '') + '" data-act="preop-skin-wipe" style="margin-top:3px;"><span>' + (sk.wiped ? '✓ ' : '') + '⑤ 제품 설명서 제시 시간 경과 후 닦아내기(시간 엄수)</span></button>' +
-      '<button type="button" class="preop-cta alt preop-cardbtn preop-dangerbtn" data-act="preop-skin-early" style="margin-top:3px;">바르자마자 바로 닦아낸다</button>' +
-      '<button type="button" class="preop-lrow' + (sk.cleansed ? ' on' : '') + '" data-act="preop-skin-cleanse" style="margin-top:3px;"><span>' + (sk.cleansed ? '✓ ' : '') + '⑥ 항균 비누·소독액으로 수술 부위 세정 — 주름·배꼽 포함</span></button>' +
-      '<button type="button" class="preop-lrow' + (sk.hygiene ? ' on' : '') + '" data-act="preop-skin-hyg"><span>' + (sk.hygiene ? '✓ ' : '') + '⑦ 장갑 벗고 손소독제로 손위생</span></button>' +
-      '<button type="button" class="preop-lrow' + (sk.shower ? ' on' : '') + '" data-act="preop-skin-shower"><span>' + (sk.shower ? '✓ ' : '') + '필요 시 샤워하도록 설명(선택)</span></button>' +
-      '<div class="preop-note">일반 면도날 −2 · 제모제 문지르기 −2 · 반응검사(손목 안쪽) 누락 −2 · 시간 미준수 −2 · 항균 세정 시 주름·배꼽 포함!</div></div>';
+    if (sk.phase === 'check' && !sk.check) h += dhot('preop-skin-check', '', POS.abdomen.x, POS.abdomen.y, bubInner('👁', '피부 상태 확인', '발적·상처 없음'), 'preop-bub', '피부 상태 확인');
+    if (sk.phase === 'check' && sk.check) h += '<div class="preop-badge on" style="left:' + (POS.abdomen.x * 100) + '%;top:' + (POS.abdomen.y * 100) + '%;">👁 발적·상처 없음 ✓</div>';
+    h += '<div class="preop-card preop-skincard" id="preop-skincard"><div class="t">🧴 수술 부위 피부 준비 — 제모·청결</div>' +
+      '<div class="preop-brph" id="preop-skinph">' + skinPhaseLabel() + '</div>' +
+      '<div class="preop-skinbar"><i id="preop-skinbar" style="width:' + Math.round((sk.phase === 'wipe' || sk.phase === 'check' ? skinWipePct() : skinCovPct()) * 100) + '%;"></i></div>' +
+      '<div class="note">제모는 면도날 대신 제모크림(손목 안쪽 패치 테스트) · 문지르지 말고 덮어 바르기 · 설명서 시간 엄수 · 항균 세정(주름·배꼽 포함)</div></div>';
+    h += '<div class="preop-chip preop-vchip">' + skinPhaseChip() + '</div>';
     return h;
   }
-  function breathingCardHTML() {
-    var br = S.breath;
-    var rows = [
-      ['deep', '① 복식호흡(심호흡) — 코로 깊게 들이마시고 입으로 천천히 내쉬기'],
-      ['cough', '② 효과적인 기침 — 입으로 “하” 소리내어 깊게 기침'],
-      ['splint', '③ 수술 부위 지지(Splinting) — 베개·손으로 수술 부위를 누르며 기침'],
-      ['position', '④ 체위변경·조기이상 — 2시간마다 체위 변경, 수술 후 조기 이상'],
-      ['leg', '⑤ 다리운동 — 발목 펌핑(굽혔다 펴기)·다리 굽혔다 펴기'],
-      ['teachBack', '⑥ 대상자 시범·이해도 확인(되묻기)']
-    ];
-    var h = '<div class="preop-card preop-stepcard preop-linecard" id="preop-brcard">' +
-      '<div class="t">🫁 심호흡·기침·체위변경·다리운동 교육</div>' +
-      '<div class="preop-vitsub">수술 후 무기폐·폐렴·혈전 예방을 위해 수술 전에 미리 교육하고 연습합니다.</div>';
-    rows.forEach(function (r) {
-      h += '<button type="button" class="preop-lrow' + (br[r[0]] ? ' on' : '') + '" data-act="preop-br" data-k="' + r[0] + '"><span>' + (br[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-    });
-    h += '<button type="button" class="preop-cta alt preop-cardbtn preop-dangerbtn" data-act="preop-br-nocough" style="margin-top:3px;">“기침은 참으세요”라고만 교육한다</button>' +
-      '<div class="preop-note">수술 부위를 지지하며 기침하는 법을 꼭 교육하세요 — 기침을 참게 하면 무기폐·폐렴 위험 −2!</div></div>';
+  function overlayBreath() {
+    var br = S.breath, h = '';
+    var holdKey = !br.inDone ? 'brin' : !br.outDone ? 'brout' : '';
+    if (holdKey) {
+      var pct = !br.inDone ? br.hin / BR_HOLD : br.hout / BR_HOLD;
+      h += '<div class="preop-card preop-brguide" id="preop-brguide"><div class="t">🫁 심호흡 가이드</div>' +
+        '<div class="preop-brph" id="preop-brph">' + (!br.inDone ? '① 코로 깊게 들이마시기' : '② 입으로 천천히 내쉬기') + '</div>' +
+        holdBtnHTML(holdKey, !br.inDone ? '코로 들이마시기' : '입으로 천천히 내쉬기', '3초 동안 꾹 누르기', pct) +
+        '<div class="note">들이마시고 <b>잠시 멈춤</b> → 입으로 천천히 내쉬기 · 복식호흡</div></div>';
+    } else {
+      h += '<div class="preop-card preop-brguide" id="preop-brguide"><div class="t">🫁 심호흡 가이드</div><div class="preop-brph ok">복식호흡 완료 ✓</div><div class="note">베개로 절개 부위를 지지하며 기침 → 2시간마다 체위 변경 · 발목 펌핑</div></div>';
+    }
+    if (!br.splint) h += dzone(POS.pillow.x, POS.pillow.y, POS.pillow.rx, POS.pillow.ry, '절개 부위 — 베개 지지', 'preop-zone-pillow');
+    else h += '<div class="preop-badge on" style="left:' + (POS.pillow.x * 100) + '%;top:' + (POS.pillow.y * 100) + '%;">🛏 절개 부위 지지 ✓</div>';
+    h += dhot('preop-br-hot', 'cough', POS.cough.x, POS.cough.y, bubInner(br.cough ? '✓' : '💨', '효과적인 기침', br.cough ? '완료 ✓' : (br.splint ? '지지한 채 “하”' : '먼저 베개 지지')), 'preop-bub' + (br.cough ? ' on' : ''), '효과적인 기침');
+    h += dhot('preop-br-hot', 'position', POS.position.x, POS.position.y, bubInner(br.position ? '✓' : '🛏', '체위 변경', br.position ? '완료 ✓' : '2시간마다·조기이상'), 'preop-bub preop-mini' + (br.position ? ' on' : ''), '체위 변경');
+    h += dhot('preop-br-hot', 'leg', POS.leg.x, POS.leg.y, bubInner(br.leg ? '✓' : '🦶', '발목 펌핑', br.leg ? '완료 ✓' : br.legTaps + '/2회'), 'preop-bub' + (br.leg ? ' on' : ''), '발목 펌핑');
+    h += dhot('preop-br-hot', 'teach', POS.teach.x, POS.teach.y, bubInner(br.teachBack ? '✓' : '💬', '시범·이해도', br.teachBack ? '완료 ✓' : '되묻기'), 'preop-bub' + (br.teachBack ? ' on' : ''), '시범·이해도 확인');
+    h += dhot('preop-br-nocough', '', 0.88, 0.78, bubInner('🚫', '기침 참으라 교육', '함정 −2'), 'preop-bub preop-bub-bad', '기침을 참으라고만 교육');
+    h += '<div class="preop-chip preop-vchip">호흡 ' + (br.deep ? '✓' : '…') + ' · 지지 ' + (br.splint ? '✓' : '…') + ' · 기침 ' + (br.cough ? '✓' : '…') + ' · 체위 ' + (br.position ? '✓' : '…') + ' · 다리 ' + (br.leg ? '✓' : '…') + '</div>';
     return h;
   }
-  function spiroCardHTML() {
-    var sp = S.spiro;
-    var h = '<div class="preop-card preop-stepcard preop-linecard" id="preop-spcard">' +
-      '<div class="t">🌬️ 인센티브 스파이로미터(강화폐활량계)</div>' +
-      '<button type="button" class="preop-lrow' + (sp.exhaleFirst ? ' on' : '') + '" data-act="preop-sp" data-k="exhaleFirst"><span>' + (sp.exhaleFirst ? '✓ ' : '') + '① 먼저 최대한 숨을 내쉰다</span></button>' +
-      '<div class="preop-vitsub" style="margin-top:4px;">② 사용 방식 — 들숨으로 지표 올리기</div><div class="preop-optrow">';
-    SP_MODE.forEach(function (o) {
-      var cls = sp.mode === o[0] ? (o[0] === 'blow' ? ' bad' : ' on') : '';
-      h += '<button type="button" class="preop-optbtn' + cls + '" data-act="preop-sp-mode" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>';
-    });
-    h += '</div>' +
-      '<button type="button" class="preop-lrow' + (sp.deepIn ? ' on' : '') + '" data-act="preop-sp" data-k="deepIn" style="margin-top:4px;"><span>' + (sp.deepIn ? '✓ ' : '') + '③ 호스를 입에 물고 천천히 깊게 숨을 들이마신다</span></button>' +
-      '<div class="preop-vitsub" style="margin-top:4px;">④ 지표가 기준선에 유지하는 시간</div><div class="preop-optrow preop-row3">';
-    SP_HOLD.forEach(function (o) {
-      var cls = sp.hold === o[0] ? (o[0] === '35' ? ' on' : ' bad') : '';
-      h += '<button type="button" class="preop-optbtn' + cls + '" data-act="preop-sp-hold" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>';
-    });
-    h += '</div>' +
-      '<button type="button" class="preop-lrow' + (sp.exhaleSlow ? ' on' : '') + '" data-act="preop-sp" data-k="exhaleSlow" style="margin-top:4px;"><span>' + (sp.exhaleSlow ? '✓ ' : '') + '⑤ 숨을 참은 뒤 천천히 내쉰다</span></button>' +
-      '<button type="button" class="preop-lrow' + (sp.freq ? ' on' : '') + '" data-act="preop-sp" data-k="freq"><span>' + (sp.freq ? '✓ ' : '') + '⑥ 5~10회 반복 · 매회 휴지기 · 1시간에 10분 사용 교육</span></button>' +
-      '<button type="button" class="preop-lrow' + (sp.practice ? ' on' : '') + '" data-act="preop-sp" data-k="practice"><span>' + (sp.practice ? '✓ ' : '') + '⑦ 대상자가 직접 사용해 보도록 함</span></button>' +
-      '<button type="button" class="preop-lrow' + (sp.mark ? ' on' : '') + '" data-act="preop-sp" data-k="mark"><span>' + (sp.mark ? '✓ ' : '') + '⑧ 최대 흡식량 확인 후 indicator로 지정</span></button>' +
-      '<div class="preop-note">최대한 내쉬기 → 호스를 물고 깊게 들이마시기(들숨!) → 기준선에 3~5초 유지 → 천천히 내쉬기 · 5~10회 반복·휴지기 · 1시간에 10분. 불기(날숨) 선택은 −2!</div></div>';
+  function overlaySpiro() {
+    var sp = S.spiro, h = '';
+    var pct = Math.max(0, Math.min(1, sp.vol || 0));
+    var tube = '<div class="preop-spitube" id="preop-spitube">' +
+      '<div class="preop-spizone" style="bottom:' + Math.round(SP_ZONE * 100) + '%;"><span>기준선<br>3~5초</span></div>' +
+      '<div class="preop-spiball" id="preop-spiball" style="bottom:' + Math.round(6 + pct * 76) + '%;"></div>' +
+      '<div class="preop-spitick">0</div></div>';
+    var phase, btn = '', barPct = 0;
+    if (!sp.mp) { phase = '① 마우스피스를 입에 물리세요 (환자 입 표시를 누르기) · 앉아서 어깨를 편하게'; }
+    else if (!sp.exhaleFirst) { phase = '② 먼저 최대한 숨을 내쉬세요'; btn = holdBtnHTML('sphex', '숨 내쉬기', '꾹 누르기', sp.hex / SP_EXH); barPct = sp.hex / SP_EXH; }
+    else if (sp.hold !== '35') { phase = '③ [들이마시기]를 꾹 눌러 공을 기준선에 올리고 3~5초 유지'; btn = holdBtnHTML('spinh', '들이마시기', '꾹 누르기 · 기준선 3~5초 유지', sp.holdT / SP_HOLD); barPct = sp.holdT / SP_HOLD; }
+    else if (!sp.exhaleSlow) { phase = '④ 숨을 참은 뒤 천천히 내쉬세요'; btn = holdBtnHTML('sphex', '천천히 내쉬기', '꾹 누르기', sp.hex / SP_EXH); barPct = sp.hex / SP_EXH; }
+    else { phase = '실습 완료 ✓ — 5~10회 반복 · 매회 휴지기 · 1시간에 10분'; }
+    h += '<div class="preop-card preop-spiwidget" id="preop-spiwidget"><div class="t">🌬️ 인센티브 스파이로미터 실습</div>' +
+      '<div class="preop-spiwrap">' + tube +
+      '<div class="preop-spiside"><div class="preop-brph" id="preop-spiph">' + phase + '</div>' +
+      '<div class="preop-spiholdbar"><i id="preop-spi-holdbar" style="width:' + Math.round(Math.max(0, Math.min(1, barPct || 0)) * 100) + '%;"></i></div>' +
+      '<div class="note">' + (sp.hold === '35' ? '기준선 유지 ✓ · 최대 흡식량 indicator 표시' : '최대한 내쉬기 → 호스를 물고 천천히 깊게 들이마시기(들숨!) → 기준선 3~5초 유지 → 천천히 내쉬기 · 최대 흡식량을 indicator로 지정') + '</div></div></div>' +
+      (btn || '') + '</div>';
+    h += dhot('preop-sp-mp', '', POS.mouthpiece.x, POS.mouthpiece.y, bubInner(sp.mp ? '✓' : '👄', '마우스피스', sp.mp ? '물림 ✓' : '눌러서 물리기'), 'preop-bub' + (sp.mp ? ' on' : ''), '마우스피스 물기');
+    h += dhot('preop-sp-blow', '', 0.88, 0.78, bubInner('🚫', '불어서 올리기', '날숨 · 함정 −2'), 'preop-bub preop-bub-bad', '불어서(날숨) 올리기');
+    h += '<div class="preop-chip preop-vchip">' + (sp.mode === 'inhale' ? '들숨 ✓' : sp.mode === 'blow' ? '불기(함정)' : '들숨 사용') + ' · ' + (sp.hold === '35' ? '3~5초 유지 ✓' : '유지 ' + (sp.holdT || 0).toFixed(1) + '초') + '</div>';
     return h;
   }
-  function voidivCardHTML() {
-    var vd = S.voidiv;
-    var rows = [
-      ['voided', '① 수술 전 화장실 다녀오기(자연배뇨) 안내 — 수술 후 소변 정체 예방'],
-      ['iv', '② 정맥로(IV line) 확보·개방성 확인'],
-      ['abx', '③ 예방적 항생제·전투약 처방 확인 — 약명·용량·투약 시간 확인'],
-      ['gown', '④ 수술복(환의) 착용 — 속옷·장신구 제거 후 갈아입기']
-    ];
-    var h = '<div class="preop-card preop-stepcard preop-linecard" id="preop-vdcard">' +
-      '<div class="t">🚻 배뇨·정맥로·항생제·수술복</div>';
-    rows.forEach(function (r) {
-      h += '<button type="button" class="preop-lrow' + (vd[r[0]] ? ' on' : '') + '" data-act="preop-vd" data-k="' + r[0] + '"><span>' + (vd[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-    });
-    h += '<div class="preop-note">수술 전 자연배뇨를 안내하지 않으면 수술 후 소변 정체·불편이 생겨요 — 배뇨 안내 누락 −2!</div></div>';
+  function overlayVoidiv() {
+    var vd = S.voidiv, h = '';
+    if (!vd.gown) h += dzone(POS.gownZ.x, POS.gownZ.y, POS.gownZ.rx, POS.gownZ.ry, '수술복(환의) — 여기로', 'preop-zone-gown');
+    else h += '<div class="preop-badge on" style="left:' + (POS.gownZ.x * 100) + '%;top:' + (POS.gownZ.y * 100) + '%;">👕 수술복 착용 ✓</div>';
+    if (!vd.blanket) h += dzone(POS.blanketZ.x, POS.blanketZ.y, POS.blanketZ.rx, POS.blanketZ.ry, '담요 — 다리 위로', 'preop-zone-blanket');
+    else h += '<div class="preop-badge on" style="left:' + (POS.blanketZ.x * 100) + '%;top:' + (POS.blanketZ.y * 100) + '%;">🛌 담요 정돈 ✓</div>';
+    h += dhot('preop-vd-hot', 'iv', POS.ivHot.x, POS.ivHot.y, bubInner(vd.iv ? '✓' : '💉', 'IV 라인', vd.iv ? '개방성 ✓' : '정맥로 확인'), 'preop-bub' + (vd.iv ? ' on' : ''), 'IV 라인 확인');
+    h += dhot('preop-vd-hot', 'drain', POS.drainHot.x, POS.drainHot.y, bubInner(vd.drain ? '✓' : '🔍', '배액관 여부', vd.drain ? '배액관 없음 ✓' : '복부 확인'), 'preop-bub preop-mini' + (vd.drain ? ' on' : ''), '배액관 여부 확인');
+    h += dhot('preop-vd-hot', 'abx', POS.abxHot.x, POS.abxHot.y, bubInner(vd.abx ? '✓' : '💊', '항생제·전투약', vd.abx ? '확인 ✓' : '라벨 확인'), 'preop-bub' + (vd.abx ? ' on' : ''), '예방적 항생제·전투약 확인');
+    h += dhot('preop-vd-hot', 'voided', POS.voidHot.x, POS.voidHot.y, bubInner(vd.voided ? '✓' : '💬', '화장실 다녀오기', vd.voided ? '자연배뇨 ✓' : '배뇨 안내'), 'preop-bub' + (vd.voided ? ' on' : ''), '수술 전 자연배뇨 안내');
+    h += '<div class="preop-chip preop-vchip">' + (vd.gown ? '수술복 ✓' : '수술복 ✗') + ' · ' + (vd.blanket ? '담요 ✓' : '담요 ✗') + ' · ' + (vd.iv ? 'IV ✓' : 'IV ✗') + ' · ' + (vd.drain ? '배액관 ✓' : '배액 ✗') + ' · ' + (vd.abx ? '항생제 ✓' : '항생제 ✗') + '</div>';
+    return h;
+  }
+  function overlayFinal() {
+    var fn = S.fin, w = fn.waste, h = '';
+    var top = POS.rail.top, bot = POS.rail.bot;
+    var kv = fn.railV == null ? bot : Math.max(top, Math.min(bot, fn.railV));
+    if (!fn.rails && S.drag && S.drag.mode === 'rail') kv = S.drag.v;
+    h += '<div class="preop-railtrack" id="preop-railtrack" style="left:' + (POS.rail.x * 100) + '%;top:' + (top * 100) + '%;height:' + ((bot - top) * 100) + '%;">' +
+      '<div class="preop-railzone" style="top:0;height:' + Math.round((0.34 - top) / (bot - top) * 100) + '%;"><span>올림 ✓</span></div>' +
+      '<div class="preop-railbar' + (fn.rails ? ' up' : '') + '"></div>' +
+      '<button type="button" class="preop-railknob" id="preop-railknob" data-rail="1" style="top:' + ((kv - top) / (bot - top) * 100).toFixed(1) + '%;" aria-label="침대 난간 손잡이 — 위로 끌어 올리기"><span>' + (fn.rails ? '난간 올림 ✓' : '끌어 올리기') + '</span></button>' +
+      '<div class="preop-railcap">' + (fn.rails ? '난간 올림 ✓ · 바퀴 고정' : '침대 난간') + '</div></div>';
+    if (w.sorted.pack) h += '<div class="preop-binitem" style="left:20%;top:34%;"><span class="preop-bin-ic">' + ic('pack') + '</span></div>';
+    if (w.sorted.gloves) h += '<div class="preop-binitem" style="left:74%;top:30%;"><span class="preop-bin-ic">' + ic('gloves') + '</span></div>';
+    h += finalCardHTML();
     return h;
   }
   function finalCardHTML() {
@@ -937,16 +1038,16 @@
       return '<div class="preop-rrow' + (ok ? ' on' : '') + '"><span><small>' + esc(tx) + '</small></span></div>';
     }
     return '<div class="preop-card preop-aftercard preop-endcard" id="preop-endcard">' +
-      '<div class="t">🏁 최종 체크리스트 · 낙상 예방 · 손위생 · 정리</div>' +
-      '<button type="button" class="preop-lrow' + (fn.checklist ? ' on' : '') + '" data-act="preop-fin-check"><span>' + (fn.checklist ? '✓ ' : '') + '① 수술 전 체크리스트 최종 확인 — 동의서·부위 마킹·NPO·제거 물품·V/S·검사</span></button>' +
-      '<button type="button" class="preop-lrow' + (fn.rails ? ' on' : '') + '" data-act="preop-fin-rails" style="margin-top:3px;"><span>' + (fn.rails ? '✓ ' : '') + '② 침대 난간 올리기·바퀴 고정 — 낙상 예방</span></button>' +
-      '<button type="button" class="preop-lrow' + (fn.restored ? ' on' : '') + '" data-act="preop-fin-restore" style="margin-top:3px;"><span>' + (fn.restored ? '✓ ' : '') + '③ 이불 정리·호출벨 제공·수술실 이동 안내</span></button>' +
-      '<div class="preop-vitsub" style="margin-top:4px;">④ 폐기물 분리배출 (트레이에서 끌어다 놓기)</div>' +
-      rrow('gloves', w.sorted.gloves, '사용한 장갑·제모제 묻은 종이수건 → 의료폐기물 전용 용기') +
+      '<div class="t">🏁 최종 체크리스트 · 낙상 예방 · 정리</div>' +
+      '<button type="button" class="preop-lrow' + (fn.checklist ? ' on' : '') + '" data-act="preop-fin-check"><span>' + (fn.checklist ? '✓ ' : '') + '① 체크리스트 최종 확인</span></button>' +
+      '<div class="preop-rrow' + (fn.rails ? ' on' : '') + '"><span><small>② 난간 올리기 (손잡이를 위로 드래그)</small></span></div>' +
+      '<button type="button" class="preop-lrow' + (fn.restored ? ' on' : '') + '" data-act="preop-fin-restore"><span>' + (fn.restored ? '✓ ' : '') + '③ 이불 정리·호출벨·이동 안내</span></button>' +
+      '<div class="preop-vitsub">④ 폐기물 분리배출 (트레이에서 끌어다 놓기)</div>' +
+      rrow('gloves', w.sorted.gloves, '장갑·종이수건 → 의료폐기물 용기') +
       rrow('pack', w.sorted.pack, '겉포장·포장재 → 일반 폐기물함') +
       rrow('hyg3', S.hyg3.done, '⑤ 마무리 손위생') +
       '<button type="button" class="preop-cta preop-cardbtn" data-act="preop-fin-hyg" style="margin-top:4px;width:100%;justify-content:center;">' + (S.hyg3.done ? '마무리 손위생 완료 ✓' : '마무리 손위생 →') + '</button>' +
-      '<div class="preop-note">' + (fn.checklist && fn.rails && w.done && S.hyg3.done ? '최종 확인·난간·폐기물·손위생 ✓ — [이동 준비 완료 →]' : '체크리스트·난간·폐기물·마무리 손위생을 모두 마쳐야 해요 — 누락 −2!') + '</div></div>';
+      '<div class="preop-note">' + (fn.checklist && fn.rails && w.done && S.hyg3.done ? '최종 확인·난간·폐기물·손위생 ✓ — [이동 준비 완료 →]' : '체크리스트·난간·폐기물·손위생 누락 −2!') + '</div></div>';
   }
   function recordStepCardHTML() {
     return '<div class="preop-card preop-stepcard preop-recstep" id="preop-recstep">' +
@@ -954,23 +1055,13 @@
       '<div class="preop-vitsub">교육 내용·이해도, 피부 준비 수행 내용, 수술 부위 상태, NPO 시작 시각, 제거 물품, V/S를 기록하세요.</div>' +
       '<button type="button" class="preop-cta preop-cardbtn" data-act="preop-open-record">간호기록지 작성 →</button></div>';
   }
-  function hotHTML(x, y, r, label, data, cls) {
-    var wPct = (r * 2) / FW * 100, hPct = (r * 2) / FH * 100;
-    return '<button type="button" class="preop-hot ' + (cls || '') + '" style="left:' + (x / FW * 100).toFixed(2) + '%;top:' + (y / FH * 100).toFixed(2) + '%;width:' + wPct.toFixed(2) + '%;height:' + hPct.toFixed(2) + '%;" ' + data + '><span>' + esc(label) + '</span></button>';
-  }
-  function tgtHTML(x, y, r, title, sub, data, cls) {
-    var wPct = (r * 2) / FW * 100, hPct = (r * 2) / FH * 100;
-    return '<button type="button" class="preop-tgt ' + (cls || '') + '" style="left:' + (x / FW * 100).toFixed(2) + '%;top:' + (y / FH * 100).toFixed(2) + '%;width:' + wPct.toFixed(2) + '%;height:' + hPct.toFixed(2) + '%;" ' + data + '><span class="preop-tgt-ring"></span><span class="preop-tgt-lb"><b>' + esc(title) + '</b><em>' + esc(sub) + '</em></span></button>';
-  }
   function sceneForStep() {
     var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'prep') return cartScene();
-    if (id === 'check' || id === 'remove' || id === 'recordstep') return checklistScene();
-    if (id === 'npo' || id === 'vitals' || id === 'voidiv') return suppliesScene();
     if (id === 'skin') return skinScene();
     if (id === 'breathing' || id === 'spirometer') return spiroScene();
     if (id === 'final') return wasteScene();
-    return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>';
+    return checklistScene();
   }
   function paintScene() {
     if (!M) return;
@@ -993,51 +1084,47 @@
         h += '<div class="preop-slot sm" style="left:' + (sl[0] * 100) + '%;top:' + (sl[1] * 100) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b></div>';
       });
     } else if (id === 'check') {
-      h += checkPanelHTML();
-      h += '<div class="preop-chip preop-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hyg.count > 0 ? '손위생 완료 ✓' : '손위생 필요 — 상단 버튼') + (S.check.consent ? ' · 동의서 ✓' : '') + (S.check.marking ? ' · 마킹 ✓' : '') + '</div>';
+      h += overlayCheck();
     } else if (id === 'npo') {
-      h += npoCardHTML();
-      var nchip = !S.npo.asked ? '마지막 섭취 확인 필요' : (S.npoBreak && !S.npo.brokenDone ? '⚠ 금식 위반 — 즉시 보고·재확인!' : '금식(물 포함) 확인 ✓') + (S.npo.allergy ? ' · 알레르기·과거력 ✓' : '') + (S.npo.edu ? ' · NPO 교육 ✓' : '');
-      h += '<div class="preop-chip preop-bpchip" style="left:auto;right:2%;top:2%;">' + nchip + '</div>';
+      h += overlayNpo();
     } else if (id === 'vitals') {
-      h += vitalsCardHTML();
-      h += '<div class="preop-chip preop-bpchip" style="left:auto;right:2%;top:2%;">' + (S.vit.measured ? 'V/S BT ' + fmt1(S.vitals.bt) + '℃ ✓' : 'V/S 측정 전') + (S.febrile ? (S.vit.febDone ? ' · 발열 보고 ✓' : ' · ⚠ 발열') : ' · 정상 범위') + (S.vit.lab ? ' · 검사 ✓' : '') + '</div>';
+      h += overlayVitals();
     } else if (id === 'remove') {
-      h += removeCardHTML();
-      var rleft = REMOVE_ITEMS.filter(function (it) { return !S.remove.rm[it.k]; }).length;
-      h += '<div class="preop-chip preop-bpchip" style="left:auto;right:2%;top:2%;">' + (rleft ? '제거 필요 ' + rleft + '개' : '제거 물품 9/9 ✓') + (S.remove.teeth ? ' · 치아 ✓' : '') + (S.remove.valuables ? ' · 귀중품 ✓' : '') + '</div>';
+      h += overlayRemove();
     } else if (id === 'skin') {
-      h += skinCardHTML();
-      var schip = S.skin.method === 'cream' ? '제모제' + (S.skin.patch ? ' · 패치 ✓' : ' · 패치 필요') : S.skin.method === 'clipper' ? '전기 클리퍼 ✓' : S.skin.method === 'razor' ? '일반 면도날(함정)' : '제모 방법 선택 필요';
-      schip += S.skin.applied ? ' · 도포 ✓' : ''; schip += S.skin.cleansed ? ' · 세정 ✓' : '';
-      h += '<div class="preop-chip preop-bpchip" style="left:auto;right:2%;top:2%;">' + schip + '</div>';
+      h += overlaySkin();
     } else if (id === 'breathing') {
-      h += breathingCardHTML();
-      var bn = ['deep', 'cough', 'splint', 'position', 'leg', 'teachBack'].filter(function (k) { return S.breath[k]; }).length;
-      h += '<div class="preop-chip preop-bpchip" style="left:auto;right:2%;top:2%;">교육 ' + bn + '/6' + (S.breath.splint ? ' · 지지 ✓' : '') + (S.breath.leg ? ' · 다리운동 ✓' : '') + '</div>';
+      h += overlayBreath();
     } else if (id === 'spirometer') {
-      h += spiroCardHTML();
-      var spc = S.spiro.mode === 'inhale' ? '들숨 ✓' : S.spiro.mode === 'blow' ? '불기(함정)' : '방식 선택 필요';
-      spc += S.spiro.hold === '35' ? ' · 3~5초 ✓' : S.spiro.hold ? ' · ' + S.spiro.hold + '초' : ' · 유지 시간 필요';
-      h += '<div class="preop-chip preop-bpchip" style="left:auto;right:2%;top:2%;">' + spc + '</div>';
+      h += overlaySpiro();
     } else if (id === 'voidiv') {
-      h += voidivCardHTML();
-      var vn = ['voided', 'iv', 'abx', 'gown'].filter(function (k) { return S.voidiv[k]; }).length;
-      h += '<div class="preop-chip preop-bpchip" style="left:auto;right:2%;top:2%;">' + (S.voidiv.voided ? '배뇨 안내 ✓' : '배뇨 안내 필요') + ' · ' + vn + '/4</div>';
+      h += overlayVoidiv();
     } else if (id === 'final') {
-      var w = S.fin.waste;
-      if (w.sorted.pack) h += '<div class="preop-binitem" style="left:20%;top:34%;"><span class="preop-bin-ic">' + ic('pack') + '</span></div>';
-      if (w.sorted.gloves) h += '<div class="preop-binitem" style="left:74%;top:30%;"><span class="preop-bin-ic">' + ic('gloves') + '</span></div>';
-      h += finalCardHTML();
+      h += overlayFinal();
     } else if (id === 'recordstep') {
       h += recordStepCardHTML();
-      h += '<div class="preop-chip preop-bpchip" style="left:auto;right:2%;top:2%;">수술 전 간호 완료 · ' + esc(S.patient.name) + ' (' + esc(S.patient.dx) + ')</div>';
+      h += '<div class="preop-chip preop-vchip">수술 전 간호 완료 · ' + esc(S.patient.name) + ' (' + esc(S.patient.dx) + ')</div>';
     }
-    var __scV = null; try { var __pv = M.refs.ov.querySelector('#preop-verifypanel'); if (__pv) __scV = __pv.scrollTop; } catch (ePv) {}
     M.refs.ov.innerHTML = h;
-    if (__scV != null) { try { var __pv2 = M.refs.ov.querySelector('#preop-verifypanel'); if (__pv2) __pv2.scrollTop = __scV; } catch (ePv2) {} }
   }
   function toolsOf(id) {
+    if (id === 'npo') return [{ key: 'nposign', name: '금식(NPO) 안내판', sub: '헤드보드로 끌기', kind: 'sign' }];
+    if (id === 'vitals') return [
+      { key: 'cuff', name: '혈압 커프', sub: '상완으로 끌기', kind: 'cuff' },
+      { key: 'thermo', name: '전자 체온계', sub: '겨드랑이로 끌기', kind: 'thermo' }
+    ];
+    if (id === 'skin') {
+      var sk = S.skin, tl = [];
+      if (sk.phase === 'patch' || sk.phase === 'apply') tl.push({ key: 'cream', name: '제모크림', sub: sk.phase === 'patch' ? '손목 안쪽으로' : '복부에 도포', kind: 'cream' });
+      if (sk.phase === 'wipe') tl.push({ key: 'gauze', name: '거즈(닦기)', sub: '복부를 문지르기', kind: 'gauze' });
+      tl.push({ key: 'razor', name: '일반 면도날', sub: '함정 −2', kind: 'razor' });
+      return tl;
+    }
+    if (id === 'breathing') return [{ key: 'pillow', name: '베개', sub: '절개 부위로 끌기', kind: 'pillow' }];
+    if (id === 'voidiv') return [
+      { key: 'gown', name: '수술복(환의)', sub: '환자 위로 끌기', kind: 'gown' },
+      { key: 'blanket', name: '담요', sub: '다리 위로 끌기', kind: 'blanket' }
+    ];
     if (id === 'final') return [
       { key: 'gloves', name: '사용한 장갑·오염 종이수건', sub: '의료폐기물 전용 용기', kind: 'gloves' },
       { key: 'pack', name: '겉포장·포장재', sub: '일반 폐기물함', kind: 'pack' }
@@ -1047,6 +1134,15 @@
   function toolDone(key) {
     var id = STEPS[curStepIdx()].id;
     if (id === 'final') return !!S.fin.waste.sorted[key];
+    if (id === 'vitals') return key === 'cuff' ? !!S.vit.bp : key === 'thermo' ? !!S.vit.temp : false;
+    if (id === 'breathing') return key === 'pillow' && !!S.breath.splint;
+    if (id === 'voidiv') return key === 'gown' ? !!S.voidiv.gown : key === 'blanket' ? !!S.voidiv.blanket : false;
+    if (id === 'npo') return key === 'nposign' && !!S.npo.signOn;
+    if (id === 'skin') {
+      if (key === 'cream') return S.skin.phase === 'wait' || S.skin.phase === 'wipe' || S.skin.phase === 'check';
+      if (key === 'gauze') return S.skin.phase === 'check';
+      return false;
+    }
     return false;
   }
   function paintTray() {
@@ -1061,12 +1157,22 @@
         var badTxt = bad ? '불필요' : (on ? '담음' : '');
         list.insertAdjacentHTML('beforeend', '<button type="button" class="preop-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b><small>' + badTxt + '</small></button>');
       });
+    } else if (id === 'remove') {
+      M.refs.tray.classList.remove('hidden'); list.classList.add('single');
+      var left = REMOVE_ITEMS.filter(function (it) { return !S.remove.rm[it.k]; });
+      M.refs.trayTitle.textContent = '제거 물품 보관함'; M.refs.traySub.textContent = '벗긴 물품이 여기 모입니다 — 남은 ' + left.length + ' / ' + REMOVE_ITEMS.length;
+      var any = false;
+      REMOVE_ITEMS.forEach(function (it) {
+        if (!S.remove.rm[it.k]) return; any = true;
+        list.insertAdjacentHTML('beforeend', '<div class="preop-tray-item sel preop-storeitem"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.n) + '</b><small>보관 ✓</small></div>');
+      });
+      if (!any) list.insertAdjacentHTML('beforeend', '<div class="preop-storeempty">아직 비었어요<br><small>몸에 붙은 물품을 눌러 벗기거나<br>이 보관함으로 끌어다 놓으세요</small></div>');
     } else if (toolsOf(id) && toolsOf(id).length) {
       M.refs.tray.classList.remove('hidden'); list.classList.add('single');
-      M.refs.trayTitle.textContent = '이번 단계 도구'; M.refs.traySub.textContent = '눌러서 고른 뒤 무대를 누르거나, 그대로 끌어다 놓으세요';
+      M.refs.trayTitle.textContent = '이번 단계 도구'; M.refs.traySub.textContent = '도구를 무대로 끌어다 놓으세요 (누르기 아님)';
       toolsOf(id).forEach(function (tl) {
-        var done = toolDone(tl.key), armed = S.armed === tl.key;
-        list.insertAdjacentHTML('beforeend', '<button type="button" class="preop-tray-item' + (armed ? ' armed' : '') + (done ? ' sel' : '') + '" data-tool="' + tl.key + '"><span class="tic">' + ic(tl.kind) + '</span><b>' + esc(tl.name) + '</b><small>' + (done ? '완료 ✓' : armed ? '무대를 누르세요' : esc(tl.sub)) + '</small></button>');
+        var done = toolDone(tl.key);
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="preop-tray-item' + (done ? ' sel' : '') + '" data-tool="' + tl.key + '"' + (done ? ' disabled' : '') + '><span class="tic">' + ic(tl.kind) + '</span><b>' + esc(tl.name) + '</b><small>' + (done ? '완료 ✓' : esc(tl.sub)) + '</small></button>');
       });
     } else {
       M.refs.tray.classList.add('hidden');
@@ -1074,13 +1180,13 @@
     updateTrayInd();
   }
   function checkReady() { var c = S.check; return S.hyg.count > 0 && c.openQ === 'open' && c.matched.name && c.matched.reg && c.consent && c.marking && c.explained; }
-  function npoReady() { var n = S.npo; return n.asked && (S.npoBreak ? n.brokenDone : n.intakeOk) && n.allergy && n.edu; }
+  function npoReady() { var n = S.npo; return n.signOn && n.cupOut && n.mealOut && n.asked && (S.npoBreak ? n.brokenDone : n.intakeOk) && n.allergy && n.edu; }
   function vitReady() { var v = S.vit; return v.measured && v.lab && (!S.febrile || v.febDone); }
   function removeReady() { var r = S.remove; return REMOVE_ITEMS.every(function (it) { return !!r.rm[it.k]; }) && r.teeth && r.valuables; }
-  function skinReady() { var k = S.skin; return !!k.method && k.method !== 'razor' && (k.method !== 'cream' || k.patch) && k.exposed && k.applied && k.wiped && k.cleansed && k.hygiene; }
+  function skinReady() { var k = S.skin; return k.method === 'cream' && k.patch && k.applied && k.wiped && k.cleansed && k.hygiene && k.check; }
   function breathReady() { var b = S.breath; return b.deep && b.cough && b.splint && b.position && b.leg && b.teachBack; }
-  function spiroReady() { var p = S.spiro; return p.exhaleFirst && p.mode === 'inhale' && p.deepIn && p.hold === '35' && p.exhaleSlow && p.freq && p.practice && p.mark; }
-  function voidReady() { var v = S.voidiv; return v.voided && v.iv && v.abx && v.gown; }
+  function spiroReady() { var p = S.spiro; return p.mp && p.exhaleFirst && p.mode === 'inhale' && p.deepIn && p.hold === '35' && p.exhaleSlow && p.freq && p.practice && p.mark; }
+  function voidReady() { var v = S.voidiv; return v.voided && v.iv && v.abx && v.gown && v.blanket && v.drain; }
   function finalBase() { var f = S.fin; return f.checklist && f.rails && f.waste.done; }
   function finalReady() { return finalBase() && S.hyg3.done; }
   function paintCta() {
@@ -1103,11 +1209,12 @@
     } else if (id === 'remove') {
       h = '<button type="button" class="preop-cta" data-act="preop-remove-done">제거 완료 →</button>';
     } else if (id === 'skin') {
-      h = '<button type="button" class="preop-cta" data-act="preop-skin-done"' + ((S.skin.method && S.skin.method !== 'razor') ? '' : ' disabled') + '>피부 준비 완료 →</button>';
+      if (S.skin.phase === 'wait') h = '<button type="button" class="preop-cta sub" data-act="preop-skin-skip">시간 스킵 →</button>';
+      h += '<button type="button" class="preop-cta" data-act="preop-skin-done"' + ((S.skin.applied && S.skin.phase !== 'wait') ? '' : ' disabled') + '>피부 준비 완료 →</button>';
     } else if (id === 'breathing') {
       h = '<button type="button" class="preop-cta" data-act="preop-br-done">교육 완료 →</button>';
     } else if (id === 'spirometer') {
-      h = '<button type="button" class="preop-cta" data-act="preop-sp-done"' + ((S.spiro.mode && S.spiro.mode !== 'blow') ? '' : ' disabled') + '>교육 완료 →</button>';
+      h = '<button type="button" class="preop-cta" data-act="preop-sp-done"' + (S.spiro.exhaleFirst ? '' : ' disabled') + '>교육 완료 →</button>';
     } else if (id === 'voidiv') {
       h = '<button type="button" class="preop-cta" data-act="preop-vd-done">확인 완료 →</button>';
     } else if (id === 'final') {
@@ -1117,11 +1224,91 @@
     }
     M.refs.cta.innerHTML = h;
   }
-
-  /* ═══════════════════════════════════════════════════════════════
-     실시간 렌더(updateLive) · 루프 · 틱
-     ═══════════════════════════════════════════════════════════════ */
-  function updateLive() {}
+  function holdRelease(silent) {
+    if (!S || !S.hold) return;
+    var hk = S.hold.k; S.hold = null;
+    if (hk === 'brin' && !S.breath.inDone) {
+      S.breath.hin = 0;
+      if (!silent) toast('끝까지 3초 동안 꾹 누르고 있어야 해요 — 코로 들이마시기', 'info');
+    } else if (hk === 'brout' && !S.breath.outDone) {
+      S.breath.hout = 0;
+      if (!silent) toast('끝까지 3초 동안 꾹 누르고 있어야 해요 — 입으로 천천히 내쉬기', 'info');
+    } else if (hk === 'sphex') {
+      S.spiro.hex = 0;
+    } else if (hk === 'spinh') {
+      S.spiro.holding = false;
+      if (S.spiro.hold !== '35') {
+        if (S.spiro.holdT >= 0.5) toast('너무 짧아요 — 흡기구를 꾹 누르고 기준선(3~5초)에서 3초 이상 유지하세요', 'warn');
+        S.spiro.holdT = 0;
+      }
+    }
+    var hb = document.getElementById('preop-hold-btn'); if (hb) hb.classList.remove('holding');
+  }
+  function updateLive(dt) {
+    if (!S || !M) return;
+    dt = dt || 0;
+    var i = curStepIdx(), id = STEPS[i].id;
+    if (S.hold) {
+      var hk = S.hold.k;
+      if (hk === 'brin') {
+        S.breath.hin = Math.min(BR_HOLD, S.breath.hin + dt);
+        var b1 = document.getElementById('preop-hold-bar'); if (b1) b1.style.width = Math.round(S.breath.hin / BR_HOLD * 100) + '%';
+        if (S.breath.hin >= BR_HOLD) {
+          S.hold = null; S.breath.inDone = true; fx('ok');
+          toast('코로 깊게 들이마시기 ✓ — 잠시 멈췄다가 입으로 천천히 내쉬세요', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        }
+      } else if (hk === 'brout') {
+        S.breath.hout = Math.min(BR_HOLD, S.breath.hout + dt);
+        var b2 = document.getElementById('preop-hold-bar'); if (b2) b2.style.width = Math.round(S.breath.hout / BR_HOLD * 100) + '%';
+        if (S.breath.hout >= BR_HOLD) {
+          S.hold = null; S.breath.outDone = true; S.breath.deep = true; fx('ok');
+          toast('입으로 천천히 내쉬기 ✓ — 복식호흡 완료! 이제 베개로 절개 부위를 지지하세요', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        }
+      } else if (hk === 'sphex') {
+        S.spiro.hex = Math.min(SP_EXH, S.spiro.hex + dt);
+        var b3 = document.getElementById('preop-hold-bar'); if (b3) b3.style.width = Math.round(S.spiro.hex / SP_EXH * 100) + '%';
+        if (S.spiro.hex >= SP_EXH) {
+          S.hold = null; S.spiro.hex = 0;
+          if (!S.spiro.exhaleFirst) {
+            S.spiro.exhaleFirst = true; fx('ok');
+            toast('최대한 숨을 내쉬기 ✓ — 이제 [들이마시기]로 공을 기준선까지 올리세요', 'ok');
+          } else if (S.spiro.hold === '35' && !S.spiro.exhaleSlow) {
+            S.spiro.exhaleSlow = true; S.spiro.freq = true; S.spiro.practice = true; S.spiro.mark = true;
+            fx('ok');
+            toast('천천히 내쉬기 ✓ — 5~10회 반복·매회 휴지기·1시간에 10분 · 최대 흡식량 indicator 지정 ✓', 'ok');
+          }
+          paintOverlay(); paintCta(); instRefresh();
+        }
+      } else if (hk === 'spinh') {
+        var sp = S.spiro;
+        sp.holding = true; sp.mode = 'inhale'; sp.deepIn = true;
+        sp.vol = Math.min(1, sp.vol + dt / SP_RISE);
+        if (sp.vol >= SP_ZONE) sp.holdT = Math.min(SP_HOLD, sp.holdT + dt);
+        var sb = document.getElementById('preop-spiball'); if (sb) sb.style.bottom = Math.round(6 + sp.vol * 76) + '%';
+        var hb2 = document.getElementById('preop-hold-bar'); if (hb2) hb2.style.width = Math.round(sp.holdT / SP_HOLD * 100) + '%';
+        var hb3 = document.getElementById('preop-spi-holdbar'); if (hb3) hb3.style.width = Math.round(sp.holdT / SP_HOLD * 100) + '%';
+        if (sp.holdT >= SP_HOLD) {
+          S.hold = null; sp.holding = false; sp.hold = '35'; sp.deepIn = true; sp.vol = 0.92; fx('ok');
+          toast('기준선 3~5초 유지 ✓ — 이제 천천히 내쉬기 · 최대 흡식량 indicator 표시', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        }
+      }
+    } else if (id === 'spirometer' && S.spiro.vol > 0 && S.spiro.hold !== '35') {
+      S.spiro.vol = Math.max(0, S.spiro.vol - dt * 1.6);
+      var sb2 = document.getElementById('preop-spiball'); if (sb2) sb2.style.bottom = Math.round(6 + S.spiro.vol * 76) + '%';
+    } else if (id === 'skin' && S.skin.phase === 'wait') {
+      S.skin.waitT = Math.max(0, S.skin.waitT - dt);
+      var lp = document.getElementById('preop-skinph'); if (lp) lp.textContent = skinPhaseLabel();
+      var ch = document.querySelector('#preop-ov .preop-vchip'); if (ch) ch.textContent = skinPhaseChip();
+      if (S.skin.waitT <= 0) {
+        S.skin.phase = 'wipe'; fx('ok');
+        toast('제품 설명서 제시 시간 경과 ✓ — 이제 거즈로 복부를 문질러 닦아내세요', 'ok');
+        paintOverlay(); paintTray(); paintCta();
+      }
+    }
+  }
 
   function loop(ts) {
     if (!M || M.dead) return;
@@ -1132,13 +1319,9 @@
       var c = S.complete; c.t -= dt;
       if (c.t <= 0) finishCountdown(); else updateCountdownUI();
     }
-    updateLive();
+    updateLive(dt);
     M.raf = requestAnimationFrame(loop);
   }
-
-  /* ═══════════════════════════════════════════════════════════════
-     모달: 손위생 · EMR · 간호기록지 · 성적표 · 나가기 확인
-     ═══════════════════════════════════════════════════════════════ */
   function hygState() {
     if (!S) return null;
     if (S._hygMode === 'final') return S.hyg3;
@@ -1361,7 +1544,7 @@
      ═══════════════════════════════════════════════════════════════ */
   function enterStep(i) {
     i = clamp(Number(i) || 0, 0, 10);
-    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null;
+    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.hold = null; S.emrOpen = false; S.complete = null;
     var id = STEPS[i].id;
     if (id === 'npo') S.npo = newNpo();
     if (id === 'vitals') S.vit = newVit();
@@ -1481,6 +1664,101 @@
   function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
   function toolKind(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].kind; return 'box'; }
   function toolName(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].name; return key; }
+  function removeIcon(k) { for (var i = 0; i < REMOVE_ITEMS.length; i++) if (REMOVE_ITEMS[i].k === k) return REMOVE_ITEMS[i].icon; return 'box'; }
+  function dragIcon(k) { return k === 'band' ? 'band' : k === 'consent' ? 'consent' : k === 'cup' ? 'cup' : k === 'meal' ? 'meal' : 'box'; }
+  function overTray(cx, cy) {
+    try {
+      if (!M || !M.refs.tray || M.refs.tray.classList.contains('hidden')) return false;
+      var r = M.refs.tray.getBoundingClientRect();
+      return cx >= r.left - 6 && cx <= r.right + 6 && cy >= r.top - 6 && cy <= r.bottom + 6;
+    } catch (e) { return false; }
+  }
+  function rmRemove(k) {
+    if (!S || STEPS[curStepIdx()].id !== 'remove') return;
+    var it = null; for (var i = 0; i < REMOVE_ITEMS.length; i++) if (REMOVE_ITEMS[i].k === k) it = REMOVE_ITEMS[i];
+    if (!it || S.remove.rm[k]) return;
+    S.remove.rm[k] = true; fx('pick');
+    toast(it.n + ' 제거 ✓ — ' + it.s, 'ok');
+    paintTray(); paintOverlay(); paintCta(); instRefresh();
+  }
+  function dropDitem(uv, k) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'check') {
+      if (k === 'band') {
+        if (inZone(uv.u, uv.v, POS.chart)) {
+          S.check.matched.name = true; S.check.matched.reg = true; fx('drop');
+          toast('입원팔찌 ↔ 처방지 대조 ✓ — 성명 ' + S.patient.name + ' · 등록번호 ' + S.patient.regNo + ' 일치', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        } else toast('입원팔찌는 처방지·차트(간호사 손) 위로 끌어다 놓으세요', 'info');
+      } else if (k === 'consent') {
+        if (inZone(uv.u, uv.v, POS.chart)) {
+          S.check.consent = true; fx('drop');
+          toast('수술 동의서 작성 확인 ✓ — 수술 전 필수 확인', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        } else toast('수술 동의서는 차트 위로 끌어다 놓으세요', 'info');
+      }
+      return;
+    }
+    if (id === 'npo') {
+      if (k === 'cup' || k === 'meal') {
+        if (inZone(uv.u, uv.v, POS.outbin)) {
+          if (k === 'cup') S.npo.cupOut = true; else S.npo.mealOut = true;
+          fx('waste');
+          toast((k === 'cup' ? '물컵 치움 ✓' : '식판 치움 ✓') + ' — 금식(NPO) 중 물 포함 경구섭취 금지', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        } else toast('식기 반납함(아래쪽 점선 구역)으로 끌어다 놓으세요', 'info');
+      }
+      return;
+    }
+  }
+  function skinRubAt(u, v) {
+    var sk = S.skin; if (sk.phase !== 'apply') return;
+    var cells = SKIN_CELLS, hit = 0, els = document.querySelectorAll('#preop-skinmask i');
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      var dx = (c.u - u) / 0.055, dy = (c.v - v) / 0.075;
+      if (dx * dx + dy * dy > 1.0) continue;
+      if (sk.cov[i]) continue;
+      sk.cov[i] = true; sk.covN++; hit++;
+      if (els[i]) els[i].classList.add('on');
+    }
+    if (hit) {
+      fx('swab');
+      var bar = document.getElementById('preop-skinbar'); if (bar) bar.style.width = Math.round(skinCovPct() * 100) + '%';
+      var ph = document.getElementById('preop-skinph'); if (ph) ph.textContent = skinPhaseLabel();
+      var ch = document.querySelector('#preop-ov .preop-vchip'); if (ch) ch.textContent = skinPhaseChip();
+      if (sk.covN / sk.total >= SKIN_NEED) skinApplyDone();
+    }
+  }
+  function skinApplyDone() {
+    var sk = S.skin; sk.applied = true; sk.method = 'cream'; sk.phase = 'wait'; sk.waitT = SKIN_T;
+    fx('ok'); toast('제모크림 도포 ✓ — 제품 설명서 제시 시간(3초)을 기다리세요 (조기 제거 −2)', 'ok');
+    paintOverlay(); paintTray(); paintCta(); instRefresh();
+  }
+  function skinWipeAt(u, v) {
+    var sk = S.skin; if (sk.phase !== 'wipe') return;
+    var cells = SKIN_CELLS, hit = 0, els = document.querySelectorAll('#preop-skinmask i');
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      var dx = (c.u - u) / 0.055, dy = (c.v - v) / 0.075;
+      if (dx * dx + dy * dy > 1.0) continue;
+      if (sk.wcov[i]) continue;
+      sk.wcov[i] = true; sk.wcovN++; hit++;
+      if (els[i]) els[i].classList.remove('on');
+    }
+    if (hit) {
+      fx('swab');
+      var bar = document.getElementById('preop-skinbar'); if (bar) bar.style.width = Math.round(skinWipePct() * 100) + '%';
+      var ph = document.getElementById('preop-skinph'); if (ph) ph.textContent = skinPhaseLabel();
+      var ch = document.querySelector('#preop-ov .preop-vchip'); if (ch) ch.textContent = skinPhaseChip();
+      if (sk.wcovN / sk.total >= SKIN_NEED) skinWipeDone();
+    }
+  }
+  function skinWipeDone() {
+    var sk = S.skin; sk.wiped = true; sk.cleansed = true; sk.hygiene = true; sk.phase = 'check';
+    fx('ok'); toast('제모크림 닦아냄 ✓ · 항균 세정(주름·배꼽 포함) ✓ · 장갑 벗고 손위생 ✓ — 복부 피부 상태를 확인하세요', 'ok');
+    paintOverlay(); paintTray(); paintCta(); instRefresh();
+  }
   function onPointerDownRoot(e) {
     if (!M || !S) return;
     var t = e.target;
@@ -1504,18 +1782,72 @@
     }
     if (t.closest && t.closest('#preop-fx')) return;
     if (S.complete && t.closest && t.closest('#preop-frame')) return;
+    if (S.done) return;
+    /* ── 홀드 버튼 (심호흡 · 스파이로미터) ── */
+    var hb = t.closest && t.closest('.preop-holdbtn');
+    if (hb) {
+      var hk = hb.getAttribute('data-hold');
+      if (hk === 'sphex' && !S.spiro.mp) { toast('먼저 마우스피스를 입에 물리세요 (환자 입 표시를 누르기)', 'info'); return; }
+      if (hk === 'brout' && !S.breath.inDone) return;
+      if (hk === 'brin' && S.breath.inDone) return;
+      if (hk === 'brin' && S.breath.outDone) return;
+      if (hk === 'brout' && S.breath.outDone) return;
+      try { e.preventDefault(); } catch (erH) {}
+      S.hold = { k: hk, id: e.pointerId == null ? 1 : e.pointerId };
+      hb.classList.add('holding');
+      fx(hk === 'spinh' ? 'syringe_pull' : 'tap');
+      return;
+    }
     var i = curStepIdx(), id = STEPS[i].id;
-    /* ── 트레이 항목 ── */
+    /* ── 무대 드래그 아이템 (제거 물품 · 팔찌 · 동의서 · 물컵 · 식판) ── */
+    var di = t.closest && t.closest('.preop-ditem');
+    if (di) {
+      if (S.complete) return;
+      var rk = di.getAttribute('data-rmk'), dk = di.getAttribute('data-drag');
+      if (rk) {
+        S.drag = { mode: 'ritem', k: rk, x0: e.clientX, y0: e.clientY, moved: false, icon: removeIcon(rk) };
+        try { e.preventDefault(); } catch (erI) {}
+        return;
+      }
+      if (dk) {
+        S.drag = { mode: 'ditem', k: dk, x0: e.clientX, y0: e.clientY, moved: false, icon: dragIcon(dk) };
+        try { e.preventDefault(); } catch (erJ) {}
+        return;
+      }
+    }
+    /* ── 난간 손잡이 드래그 ── */
+    var rl = t.closest && t.closest('.preop-railknob');
+    if (rl) {
+      if (id !== 'final' || S.fin.rails) return;
+      S.drag = { mode: 'rail', v: S.fin.railV == null ? POS.rail.bot : S.fin.railV, lastY: e.clientY };
+      try { e.preventDefault(); } catch (erR) {}
+      return;
+    }
+    /* ── 피부 준비: 복부 문지르기 시작 ── */
+    if (id === 'skin' && (S.skin.phase === 'apply' || S.skin.phase === 'wipe' || S.skin.phase === 'wait')) {
+      var uvS = uvFromClient(e.clientX, e.clientY);
+      if (uvS && inZone(uvS.u, uvS.v, POS.abdomen)) {
+        if (S.skin.phase === 'wait') {
+          addErr('skin-early', '제모제는 제품 설명서에 제시된 시간(3초)을 지켜야 해요 — 일찍 닦으면 제모가 안 되고 피부 손상 위험 (−2)', 'skin-early', 2);
+          return;
+        }
+        S.drag = { mode: 'rub', lastX: e.clientX, lastY: e.clientY };
+        try { e.preventDefault(); } catch (erS) {}
+        if (S.skin.phase === 'apply') skinRubAt(uvS.u, uvS.v); else skinWipeAt(uvS.u, uvS.v);
+        return;
+      }
+    }
+    /* ── 트레이 도구 ── */
     var trIt = t.closest && t.closest('.preop-tray-item');
     if (trIt) {
       if (S.complete) return;
       var key0 = trIt.getAttribute('data-tool');
       if (key0 === 'item' || !key0) return;
-      if (toolDone(key0)) return;
+      if (trIt.disabled || toolDone(key0)) return;
       S.drag = { mode: 'tray', key: key0, x0: e.clientX, y0: e.clientY, moved: false, kind: toolKind(key0) };
       return;
     }
-    /* ── 슬라이더 ── */
+    /* ── 일반 탭 [data-act] ── */
     if (t.closest && t.closest('[data-act]')) {
       var tapEl = t.closest('[data-act]');
       if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
@@ -1525,12 +1857,31 @@
   function onPointerMoveWin(e) {
     if (!M || !S) return;
     if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
+    if (S.drag && S.drag.mode === 'rub') {
+      var uvR = uvFromClient(e.clientX, e.clientY);
+      if (uvR && inZone(uvR.u, uvR.v, POS.abdomen)) {
+        if (S.skin.phase === 'apply') skinRubAt(uvR.u, uvR.v); else if (S.skin.phase === 'wipe') skinWipeAt(uvR.u, uvR.v);
+      }
+      return;
+    }
+    if (S.drag && S.drag.mode === 'rail') {
+      var dR = S.drag; var dy = e.clientY - dR.lastY; dR.lastY = e.clientY;
+      var fR = frameBox();
+      if (fR && fR.h) dR.v = Math.max(POS.rail.top, Math.min(POS.rail.bot, dR.v + dy / fR.h));
+      var kn = document.getElementById('preop-railknob');
+      if (kn) kn.style.top = ((dR.v - POS.rail.top) / (POS.rail.bot - POS.rail.top) * 100).toFixed(1) + '%';
+      return;
+    }
     if (!S.drag) return;
     var d = S.drag;
-    var id = STEPS[curStepIdx()].id;
     if (d.mode === 'tray') {
-      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; S.armed = d.key; ghostShow(d.kind, e.clientX, e.clientY); paintTray(); paintOverlay(); }
+      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.kind, e.clientX, e.clientY); }
       if (d.moved) ghostShow(d.kind, e.clientX, e.clientY);
+      return;
+    }
+    if (d.mode === 'ritem' || d.mode === 'ditem') {
+      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+      if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
       return;
     }
   }
@@ -1545,20 +1896,47 @@
         M._supClickUntil = performance.now() + 450;
         (function () { var elRef = ta.el; setTimeout(function () { if (M && M._lastAct && M._lastAct.el === elRef) M._lastAct = null; }, 450); })();
         handleAct(ta.el.getAttribute('data-act'), ta.el);
-      } else if (ta.el) {
-        S._tapAct = null;
       }
+    }
+    if (S.hold) {
+      if (e.type === 'pointercancel' || S.hold.id == null || e.pointerId === S.hold.id) holdRelease(false);
     }
     var d = S.drag; if (!d) return;
     var uv = uvFromClient(e.clientX, e.clientY);
-    var id = STEPS[curStepIdx()].id;
-    S.drag = null;
+    if (d.mode === 'rail') {
+      S.drag = null;
+      if (d.v <= 0.34) {
+        S.fin.railV = d.v; S.fin.rails = true; fx('snap');
+        toast('침대 난간 올림 ✓ — 바퀴 고정 · 낙상 예방', 'ok');
+        paintOverlay(); instRefresh();
+      } else {
+        S.fin.railV = POS.rail.bot; fx('tap');
+        toast('난간 손잡이를 맨 위 구간까지 끌어 올려야 해요', 'info');
+        paintOverlay();
+      }
+      return;
+    }
+    if (d.mode === 'rub') { S.drag = null; return; }
     if (d.mode === 'tray') {
-      ghostHide();
+      S.drag = null; ghostHide();
       if (d.moved) {
         M._supUntil = performance.now() + 240;
         if (uv && inFrame(uv, 0.03)) dropAt(uv, d.key);
       }
+      return;
+    }
+    if (d.mode === 'ritem') {
+      S.drag = null; ghostHide();
+      M._supUntil = performance.now() + 240;
+      if (!d.moved) { rmRemove(d.k); return; }
+      if (overTray(e.clientX, e.clientY)) { rmRemove(d.k); return; }
+      if (e.type !== 'pointercancel') toast('제거 물품 보관함(오른쪽)으로 끌어다 놓거나, 물품을 눌러 벗기세요', 'info');
+      return;
+    }
+    if (d.mode === 'ditem') {
+      S.drag = null; ghostHide();
+      M._supUntil = performance.now() + 240;
+      if (d.moved && uv) dropDitem(uv, d.k);
       return;
     }
   }
@@ -1608,17 +1986,10 @@
         paintTray(); paintOverlay(); paintCta(); return;
       }
       if (key) {
-        if (toolDone(key)) return;
-        S.armed = (S.armed === key) ? null : key;
-        fx('tap');
-        paintTray(); instRefresh(); paintOverlay();
+        if (trIt.disabled || toolDone(key)) return;
+        toast('도구는 누르기가 아니라 무대로 끌어다 놓아 사용합니다', 'info');
         return;
       }
-    }
-    /* ── 무대 클릭: 고른 도구를 무대에 놓기 ── */
-    if (S.armed && e.target.closest && e.target.closest('#preop-frame')) {
-      var uv = uvFromClient(e.clientX, e.clientY);
-      if (uv) { dropAt(uv, S.armed); return; }
     }
   }
   function handleAct(act, el) {
@@ -1653,23 +2024,21 @@
       var qk = el.getAttribute('data-k');
       if (qk === 'closed') {
         S.check.openQ = 'closed';
-        addErr('closed-q', '폐쇄형 질문은 잘못된 확인을 막지 못해요 — “성함이 어떻게 되세요?”라고 개방형으로 질문하세요', 'closed-q', 2);
-        paintOverlay(); return;
+        addErr('closed-q', '폐쇄형 질문은 잘못된 확인을 막지 못해요 — “성함이 어떻게 되세요?”라고 개방형으로 질문하세요 (−2)', 'closed-q', 2);
+        paintOverlay(); instRefresh(); return;
       }
+      if (S.hyg.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [손소독제]·[물과 비누]', 'info'); return; }
       S.check.openQ = 'open'; fx('tap');
       toast('개방형 질문 ✓ — 대상자가 스스로 이름을 말하게 했어요', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'preop-cmatch') {
-      if (id !== 'check') return;
-      var mk = el.getAttribute('data-k'); S.check.matched[mk] = !S.check.matched[mk]; fx('tap');
-      if (S.check.matched[mk]) toast('입원팔찌 ↔ 처방지 ↔ EMR 대조 일치 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'preop-ccheck') {
       if (id !== 'check') return;
-      var ck = el.getAttribute('data-k'); S.check[ck] = !S.check[ck]; fx('tap');
-      if (S.check[ck]) toast(ck === 'consent' ? '수술 동의서 작성 확인 ✓' : ck === 'marking' ? '수술 부위 마킹 확인 ✓' : '수술 이해 확인·불안 사정·설명 ✓', 'ok');
+      var ck = el.getAttribute('data-k');
+      if (ck === 'explained' && S.check.openQ !== 'open') { toast('먼저 개방형 질문으로 대상자를 확인하세요', 'info'); return; }
+      if (ck === 'marking' && S.check.openQ !== 'open') { toast('먼저 개방형 질문으로 대상자를 확인하세요', 'info'); return; }
+      S.check[ck] = !S.check[ck]; fx('tap');
+      if (S.check[ck]) toast(ck === 'consent' ? '수술 동의서 작성 확인 ✓' : ck === 'marking' ? '수술 부위 마킹(표시) 확인 ✓ — 수술 부위 오류 예방' : '수술 이해 확인·불안 사정·설명 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'preop-check-done') {
@@ -1683,6 +2052,7 @@
     /* ── 3/11 금식(NPO)·알레르기·과거력 ── */
     if (act === 'preop-npo-ask') {
       if (id !== 'npo' || S.npo.asked) return;
+      if (!S.npo.signOn) { toast('먼저 금식(NPO) 안내판을 헤드보드에 붙이고 물컵·식판을 치우세요', 'info'); return; }
       S.npo.asked = true; fx('tap');
       if (S.npoBreak) {
         S.npo.brokenShown = true; fx('warn');
@@ -1703,35 +2073,34 @@
     }
     if (act === 'preop-npo-allergy') {
       if (id !== 'npo') return;
+      if (!S.npo.signOn) { toast('먼저 금식 안내판 부착과 식기 치우기를 완료하세요', 'info'); return; }
       S.npo.allergy = !S.npo.allergy; fx('tap');
       if (S.npo.allergy) toast('알레르기·과거력·복용 약 확인 ✓ — 항응고제·당뇨약은 수술 전 복용 지시를 의사에게 확인', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'preop-npo-edu') {
-      if (id !== 'npo') return;
-      S.npo.edu = !S.npo.edu; fx('tap');
-      if (S.npo.edu) toast('전일 금식(NPO)·장준비 교육 ✓ — 의사 지시 시간부터 물 포함 경구섭취 금지', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'preop-npo-done') {
       if (id !== 'npo' || !S.npo.asked) return;
+      if (!S.npo.signOn) { addErr('npo-sign', '금식(NPO) 안내판 부착 누락 — 침상 헤드보드에 붙여야 해요 (−2)', 'npo-sign-miss', 2); return; }
+      if (!S.npo.cupOut || !S.npo.mealOut) { addErr('npo-food', '침상 옆 물컵·식판이 남아 있어요 — 물 포함 경구섭취 금지(NPO)를 위해 치워야 합니다 (−2)', 'npo-food-miss', 2); return; }
       if (S.npoBreak && !S.npo.brokenDone) { addErr('npo-noreport', '금식 위반(물 섭취)을 확인하고도 그대로 두었어요 — 즉시 수술실·담당 의사에게 보고하고 수술 일정·금식을 재확인하세요 (미보고 −2)', 'npo-noreport', 2); return; }
       if (!S.npo.allergy) { addErr('npo-allergy', '알레르기·과거력·복용 약 확인이 누락됐어요 (−2)', 'npo-allergy-miss', 2); return; }
-      if (!S.npo.edu) { addErr('npo-edu', '전일 금식(NPO)·장준비 교육이 누락됐어요 — 물 포함 경구섭취 금지 안내 (−2)', 'npo-edu-miss', 2); return; }
+      if (!S.npo.edu) { S.npo.edu = true; }
       completeStep(S.npoBreak ? '금식 위반 → 즉시 보고·일정 재확인 완료' : '금식(NPO)·알레르기·과거력 확인 완료'); return;
     }
     /* ── 4/11 기저 V/S·임상 검사 ── */
-    if (act === 'preop-vs-measure') {
-      if (id !== 'vitals' || S.vit.measured) return;
-      S.vit.measured = true; fx('tap');
-      toast('기저 활력징후 측정·확인 ✓ — BT ' + fmt1(S.vitals.bt) + '℃ · PR ' + S.vitals.hr + ' · BP ' + S.vitals.sys + '/' + S.vitals.dia + ' · SpO₂ ' + S.vitals.spo2 + '%', 'ok');
-      if (S.febrile) { S.vit.febShown = true; fx('warn'); toast('⚠ 발열 BT ' + fmt1(S.vitals.bt) + '℃ — 담당 의사에게 보고하고 수술 일정·검사를 재확인하세요', 'warn'); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'preop-vs-lab') {
+    if (act === 'preop-lab-row') {
       if (id !== 'vitals') return;
-      S.vit.lab = !S.vit.lab; fx('tap');
-      if (S.vit.lab) toast('임상 검사 확인 ✓ — CBC·혈당·응고검사(PT/aPTT)·흉부 X선', 'ok');
+      var lk = el.getAttribute('data-k');
+      if (lk === 'bt' && !S.vit.temp) { toast('먼저 전자 체온계를 환자 겨드랑이 위로 끌어다 측정하세요', 'info'); return; }
+      if (lk === 'bp' && !S.vit.bp) { toast('먼저 혈압 커프를 환자 상완 위로 끌어다 측정하세요', 'info'); return; }
+      var abn = labAbnKeys().indexOf(lk) >= 0;
+      if (!abn) { fx('tap'); toast(LAB_NAMES[lk] + ' — 정상 범위 ✓ (눌러서 확인)', 'info'); return; }
+      S.vit.caught[lk] = true; fx('tap');
+      if (lk === 'bt') { S.vit.febShown = true; fx('warn'); toast('⚠ 발열 BT ' + fmt1(S.vitals.bt) + '℃ — 담당 의사에게 보고하고 수술 일정·검사를 재확인하세요', 'warn'); }
+      else if (lk === 'bp') toast('혈압 상승 소견 ✓ — 담당 의사에게 보고·재확인', 'ok');
+      else if (lk === 'spo2') toast('SpO₂ 저하 소견 ✓ — 담당 의사에게 보고·재확인', 'ok');
+      else toast('복용약: 아스피린(항혈소판제) ✓ — 중단·유지 여부 담당 의사에게 확인', 'ok');
+      if (labAbnKeys().every(function (k) { return !!S.vit.caught[k]; })) { S.vit.lab = true; toast('임상 검사 확인 ✓ — CBC·혈당·응고검사(PT/aPTT)·흉부 X선', 'ok'); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'preop-vs-feb') {
@@ -1745,15 +2114,10 @@
     if (act === 'preop-vs-done') {
       if (id !== 'vitals' || !S.vit.measured) return;
       if (S.febrile && !S.vit.febDone) { addErr('feb-noreport', '발열(BT ' + fmt1(S.vitals.bt) + '℃)을 확인하고도 보고하지 않았어요 — 담당 의사에게 보고·일정 재확인 (−2)', 'feb-noreport', 2); return; }
-      if (!S.vit.lab) { addErr('lab-miss', '임상 검사(CBC·혈당·응고검사·흉부 X선) 확인 누락 (−2)', 'lab-miss', 2); return; }
+      if (!S.vit.lab) { addErr('lab-miss', '임상 검사(CBC·혈당·응고검사·흉부 X선)와 주의 항목 확인 누락 (−2)', 'lab-miss', 2); return; }
       completeStep('기저 V/S·임상 검사 확인 완료'); return;
     }
-    /* ── 5/11 수술 전 제거 물품 점검 ── */
-    if (act === 'preop-rm') {
-      if (id !== 'remove') return;
-      var rmk = el.getAttribute('data-k'); S.remove.rm[rmk] = !S.remove.rm[rmk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
+    /* ── 5/11 수술 전 제거 물품 ── */
     if (act === 'preop-rm-teeth') {
       if (id !== 'remove') return;
       S.remove.teeth = !S.remove.teeth; fx('tap');
@@ -1766,100 +2130,63 @@
       if (S.remove.valuables) toast('귀중품 안내 ✓ — 병원 보관함에 잠그거나 가족이 보관하도록 안내', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'preop-rm-nomani') {
-      if (id !== 'remove') return;
-      addErr('rm-nomani', '매니큐어(네일아트)를 아세톤 없이 그대로 두면 SpO₂ 측정 오차·마취 중 화상·감염 위험 — 리무버로 제거하세요 (−2)', 'rm-nomani', 2);
-      return;
-    }
     if (act === 'preop-remove-done') {
       if (id !== 'remove') return;
       var rmiss = REMOVE_ITEMS.filter(function (it) { return !S.remove.rm[it.k]; });
-      if (rmiss.length) { addErr('remove-miss', rmiss.slice(0, 3).map(function (x) { return x.n.replace(' 제거', ''); }).join('·') + (rmiss.length > 3 ? ' 등' : '') + ' 제거가 남아 있어요 — 하나라도 방치 시 화상·기도폐쇄·SpO₂ 오차 위험 (−2)', 'remove-miss', 2); return; }
+      if (rmiss.length) {
+        var rmTxt = rmiss.slice(0, 3).map(function (x) { return x.n; }).join('·') + (rmiss.length > 3 ? ' 등' : '');
+        addErr('remove-miss', rmTxt + ' 제거가 남아 있어요 — 하나라도 방치 시 화상·기도폐쇄·SpO₂ 오차 위험 (−2)', 'remove-miss', 2); return;
+      }
       if (!S.remove.teeth) { addErr('loose-teeth', '흔들리는 치아 확인 누락 — 기도 삽관 시 치아 손상·흡인 위험 (−2)', 'loose-teeth', 2); return; }
       if (!S.remove.valuables) { addErr('valuables', '귀중품 보관 안내 누락 — 병원 보관함에 잠그거나 가족에게 보관하도록 안내하세요 (−2)', 'valuables', 2); return; }
       completeStep('수술 전 제거 물품·흔들리는 치아·귀중품 확인 완료'); return;
     }
     /* ── 6/11 수술 부위 피부 준비 ── */
-    if (act === 'preop-skin-method') {
-      if (id !== 'skin') return;
-      var smk = el.getAttribute('data-k');
-      if (smk === 'razor') { S.skin.method = 'razor'; addErr('skin-razor', '일반 면도날(면도기)은 피부에 미세손상을 내 수술 부위 감염(SSI) 위험을 높여요 — 전기 클리퍼/제모제를 쓰세요 (−2)', 'skin-razor', 2); paintOverlay(); paintCta(); instRefresh(); return; }
-      S.skin.method = smk; fx('tap');
-      toast(smk === 'cream' ? '제모제(제모크림) 선택 ✓ — 먼저 손목 안쪽 패치 테스트!' : '전기 클리퍼 선택 ✓ — 수술 부위만 필요 시 제모', 'ok');
+    if (act === 'preop-skin-check') {
+      if (id !== 'skin' || S.skin.phase !== 'check') return;
+      S.skin.check = true; fx('tap');
+      toast('피부 상태 확인 ✓ — 발적·상처 없음 · 건조한 피부', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'preop-skin-patch') {
-      if (id !== 'skin' || S.skin.method !== 'cream') return;
-      S.skin.patch = !S.skin.patch; fx('tap');
-      if (S.skin.patch) toast('손목 안쪽 제모제 민감성 반응검사 ✓ — 제품 설명서 시간 후 발진 없음 확인', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'preop-skin-expose') {
-      if (id !== 'skin') return;
-      S.skin.exposed = !S.skin.exposed; fx('tap');
-      if (S.skin.exposed) toast('누운 자세에서 복부 노출 ✓ — 커튼으로 프라이버시 유지', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'preop-skin-apply') {
-      if (id !== 'skin') return;
-      if (!S.skin.method) { toast('먼저 제모 방법을 선택하세요', 'info'); return; }
-      if (!S.skin.exposed) { toast('먼저 누운 자세에서 복부를 노출하세요', 'info'); return; }
-      S.skin.applied = !S.skin.applied; fx('tap');
-      if (S.skin.applied) toast(S.skin.method === 'clipper' ? '전기 클리퍼로 수술 부위만 제모 ✓ — 피부 손상·염증 확인' : '제모제를 수술 부위 전체(유두선~서혜부 위)에 문지르지 않고 발랐어요 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'preop-skin-rub') {
-      if (id !== 'skin') return;
-      S.skin.rubbed = true;
-      addErr('skin-rub', '제모제를 문지르면 피부 자극·미세손상으로 감염 위험이 높아져요 — 문지르지 말고 그대로 발라야 합니다 (−2)', 'skin-rub', 2);
-      return;
-    }
-    if (act === 'preop-skin-wipe') {
-      if (id !== 'skin') return;
-      if (!S.skin.applied) { toast('먼저 제모제를 발라 주세요', 'info'); return; }
-      S.skin.wiped = !S.skin.wiped; fx('tap');
-      if (S.skin.wiped) toast('제품 설명서 제시 시간 경과 후 닦아냈어요 ✓ (시간 엄수)', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'preop-skin-early') {
-      if (id !== 'skin') return;
-      addErr('skin-early', '제모제는 제품 설명서에 제시된 시간을 지켜야 해요 — 일찍 닦으면 제모가 안 되고 시간 초과는 피부 손상 위험 (−2)', 'skin-early', 2);
-      return;
-    }
-    if (act === 'preop-skin-cleanse') {
-      if (id !== 'skin') return;
-      S.skin.cleansed = !S.skin.cleansed; fx('tap');
-      if (S.skin.cleansed) toast('항균 비누·소독액으로 수술 부위 세정 ✓ — 주름·배꼽 포함', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'preop-skin-hyg') {
-      if (id !== 'skin') return;
-      S.skin.hygiene = !S.skin.hygiene; fx('tap');
-      if (S.skin.hygiene) toast('장갑 벗고 손소독제로 손위생 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'preop-skin-shower') {
-      if (id !== 'skin') return;
-      S.skin.shower = !S.skin.shower; fx('tap');
-      if (S.skin.shower) toast('필요 시 샤워하도록 설명 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
+    if (act === 'preop-skin-skip') {
+      if (id !== 'skin' || S.skin.phase !== 'wait') return;
+      S.skin.waitT = 0; S.skin.phase = 'wipe'; fx('ok');
+      toast('제품 설명서 제시 시간 경과 ✓ — 이제 거즈로 복부를 문질러 닦아내세요', 'ok');
+      paintOverlay(); paintTray(); paintCta(); instRefresh(); return;
     }
     if (act === 'preop-skin-done') {
       if (id !== 'skin') return;
       var sk0 = S.skin;
-      if (!sk0.method || sk0.method === 'razor') return;
-      if (sk0.method === 'cream' && !sk0.patch) { addErr('skin-patch', '제모제 피부 민감성 반응검사(손목 안쪽) 누락 — 발진 확인 후 도포 (−2)', 'skin-patch-miss', 2); return; }
-      if (!sk0.exposed) { toast('누운 자세에서 복부를 노출하세요', 'info'); return; }
+      if (!sk0.patch) return;
       if (!sk0.applied) { addErr('skin-apply', '수술 부위 제모·피부 확인 누락 (−2)', 'skin-apply-miss', 2); return; }
-      if (!sk0.wiped) { addErr('skin-wipe', '제품 설명서 시간 경과 후 제모제 제거 누락 — 시간 엄수 (−2)', 'skin-wipe-miss', 2); return; }
-      if (!sk0.cleansed) { addErr('skin-cleanse', '항균 비누·소독액으로 수술 부위 세정 누락 — 주름·배꼽 포함 (−2)', 'skin-cleanse-miss', 2); return; }
-      if (!sk0.hygiene) { addErr('skin-hyg', '장갑을 벗고 손소독제로 손위생 누락 (−2)', 'skin-hyg-miss', 2); return; }
-      completeStep('수술 부위 피부 준비 완료 — ' + skinMethodName()); return;
+      if (!sk0.wiped) { addErr('skin-wipe', '제품 설명서 시간 경과 후 제모크림 제거 누락 — 시간 엄수 (−2)', 'skin-wipe-miss', 2); return; }
+      if (!sk0.check) { addErr('skin-check', '수술 부위 피부 상태(발적·상처 없음) 확인 누락 (−2)', 'skin-check-miss', 2); return; }
+      completeStep('수술 부위 피부 준비 완료 — 제모제(제모크림)'); return;
     }
     /* ── 7/11 심호흡·기침·체위변경·다리운동 교육 ── */
-    if (act === 'preop-br') {
+    if (act === 'preop-br-hot') {
       if (id !== 'breathing') return;
-      var bk = el.getAttribute('data-k'); S.breath[bk] = !S.breath[bk]; fx('tap');
+      var bk = el.getAttribute('data-k');
+      if (bk === 'cough') {
+        if (!S.breath.splint) { toast('먼저 베개로 절개 부위를 지지(Splinting)하세요', 'info'); return; }
+        if (S.breath.cough) return;
+        S.breath.cough = true; fx('ok');
+        toast('효과적인 기침 ✓ — 베개로 절개 부위를 지지한 채 입으로 “하” 소리내어 기침', 'ok');
+      } else if (bk === 'position') {
+        if (S.breath.position) return;
+        S.breath.position = true; fx('tap');
+        toast('체위 변경·조기이상 ✓ — 2시간마다 체위 변경, 수술 후 조기 이상', 'ok');
+      } else if (bk === 'leg') {
+        if (S.breath.leg) return;
+        S.breath.legTaps = Math.min(2, (S.breath.legTaps || 0) + 1); fx('tap');
+        if (S.breath.legTaps >= 2) { S.breath.leg = true; toast('발목 펌핑 2회 ✓ — 굽혔다 펴기 다리운동으로 혈전 예방', 'ok'); }
+        else toast('발목 펌핑 ' + S.breath.legTaps + '/2 — 한 번 더 굽혔다 펴세요', 'info');
+      } else if (bk === 'teach') {
+        if (S.breath.teachBack) return;
+        if (!(S.breath.deep && S.breath.splint && S.breath.cough)) { toast('먼저 심호흡·지지·기침을 마친 뒤 대상자 시범을 확인하세요', 'info'); return; }
+        S.breath.teachBack = true; fx('ok');
+        toast('대상자 시범·이해도 확인(되묻기) ✓ — 수술 후에도 같은 방법으로 반복하도록 교육', 'ok');
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'preop-br-nocough') {
@@ -1875,37 +2202,35 @@
       completeStep('심호흡·기침·체위변경·다리운동 교육 완료'); return;
     }
     /* ── 8/11 인센티브 스파이로미터 교육 ── */
-    if (act === 'preop-sp-mode') {
-      if (id !== 'spirometer') return;
-      var sm = el.getAttribute('data-k');
-      if (sm === 'blow') { S.spiro.mode = 'blow'; addErr('spiro-blow', '인센티브 스파이로미터는 불어서(날숨)가 아니라 최대한 내쉰 뒤 깊게 들이마시며(들숨) 사용해요 — 불기 선택은 −2', 'spiro-blow', 2); paintOverlay(); paintCta(); instRefresh(); return; }
-      S.spiro.mode = 'inhale'; fx('tap'); toast('들이마시기(들숨) 방식 선택 ✓ — 천천히 깊게 들이마시기', 'ok');
+    if (act === 'preop-sp-mp') {
+      if (id !== 'spirometer' || S.spiro.mp) return;
+      S.spiro.mp = true; fx('tap');
+      toast('마우스피스 물림 ✓ — 입술로 꽉 물고 앉아서 어깨를 편하게', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'preop-sp-hold') {
-      if (id !== 'spirometer') return;
-      var sh = el.getAttribute('data-k');
-      if (sh === '35') { S.spiro.hold = '35'; fx('tap'); toast('지표 기준선 3~5초 유지 ✓', 'ok'); }
-      else if (sh === '1') { S.spiro.hold = '1'; addErr('spiro-hold1', '1초는 너무 짧아요 — 지표가 기준선에 3~5초 유지되도록 해야 합니다 (−2)', 'spiro-hold1', 2); }
-      else { S.spiro.hold = '10'; addErr('spiro-hold10', '10초 이상 숨을 참으면 과대환기로 두통·어지럼이 생겨요 — 3~5초 유지 (−2)', 'spiro-hold10', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'preop-sp') {
-      if (id !== 'spirometer') return;
-      var spk2 = el.getAttribute('data-k'); S.spiro[spk2] = !S.spiro[spk2]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
+    if (act === 'preop-sp-blow') {
+      if (id !== 'spirometer' || S.spiro.hold === '35') return;
+      S.spiro.mode = 'blow';
+      addErr('spiro-blow', '인센티브 스파이로미터는 불어서(날숨)가 아니라 최대한 내쉰 뒤 깊게 들이마시며(들숨) 사용해요 — 불기 선택은 −2', 'spiro-blow', 2);
+      paintOverlay(); return;
     }
     if (act === 'preop-sp-done') {
       if (id !== 'spirometer') return;
       var p0 = S.spiro;
-      if (!p0.mode || p0.mode === 'blow') return;
-      if (!p0.exhaleFirst || !p0.deepIn || p0.hold !== '35' || !p0.exhaleSlow || !p0.freq || !p0.practice || !p0.mark) { addErr('spiro-miss', '스파이로미터 사용법 교육이 일부 빠졌어요 — 최대 내쉬기→깊게 들이마시기→3~5초 유지→천천히 내쉬기·5~10회 반복·휴지기·1시간에 10분·시범·최대 흡식량 indicator (−2)', 'spiro-miss', 2); return; }
+      if (!p0.exhaleFirst) return;
+      if (p0.mode !== 'inhale' || !p0.deepIn || p0.hold !== '35' || !p0.exhaleSlow || !p0.freq || !p0.practice || !p0.mark) { addErr('spiro-miss', '스파이로미터 사용법 실습이 일부 빠졌어요 — 최대 내쉬기→깊게 들이마시기→3~5초 유지→천천히 내쉬기·5~10회 반복·휴지기·1시간에 10분·최대 흡식량 indicator (−2)', 'spiro-miss', 2); return; }
       completeStep('인센티브 스파이로미터 사용법 교육 완료'); return;
     }
     /* ── 9/11 배뇨·정맥로·항생제·수술복 ── */
-    if (act === 'preop-vd') {
+    if (act === 'preop-vd-hot') {
       if (id !== 'voidiv') return;
-      var vk = el.getAttribute('data-k'); S.voidiv[vk] = !S.voidiv[vk]; fx('tap');
+      var vk = el.getAttribute('data-k');
+      if (S.voidiv[vk]) return;
+      S.voidiv[vk] = true; fx('tap');
+      if (vk === 'iv') toast('정맥로(IV line) 확보·개방성 확인 ✓', 'ok');
+      else if (vk === 'drain') toast('복부 확인 ✓ — 수술 전 배액관·배액 없음 (수술 후 배액관은 수술 전 준비 물품 아님)', 'ok');
+      else if (vk === 'abx') toast('예방적 항생제·전투약 처방 확인 ✓ — 약명·용량·투약 시간 확인', 'ok');
+      else if (vk === 'voided') toast('수술 전 화장실 다녀오기(자연배뇨) 안내 ✓ — 수술 후 소변 정체 예방', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'preop-vd-done') {
@@ -1914,6 +2239,8 @@
       if (!S.voidiv.iv) { addErr('iv-miss', '정맥로(IV line) 확보·개방성 확인 누락 (−2)', 'iv-miss', 2); return; }
       if (!S.voidiv.abx) { addErr('abx-miss', '예방적 항생제·전투약 처방 확인 누락 — 약명·용량·투약 시간 확인 (−2)', 'abx-miss', 2); return; }
       if (!S.voidiv.gown) { addErr('gown-miss', '수술복 착용 확인 누락 (−2)', 'gown-miss', 2); return; }
+      if (!S.voidiv.blanket) { addErr('blanket-miss', '담요 정돈 누락 — 다리 위로 담요를 정돈 (−2)', 'blanket-miss', 2); return; }
+      if (!S.voidiv.drain) { addErr('drain-miss', '배액관·배액 여부 확인 누락 (−2)', 'drain-miss', 2); return; }
       completeStep('배뇨·정맥로·항생제·전투약·수술복 확인 완료'); return;
     }
     /* ── 10/11 최종 체크리스트·난간·손위생·정리 ── */
@@ -1921,12 +2248,6 @@
       if (id !== 'final') return;
       S.fin.checklist = !S.fin.checklist; fx('tap');
       if (S.fin.checklist) toast('수술 전 체크리스트 최종 확인 ✓ — 동의서·부위 마킹·NPO·제거 물품·V/S·검사', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'preop-fin-rails') {
-      if (id !== 'final') return;
-      S.fin.rails = !S.fin.rails; fx('tap');
-      if (S.fin.rails) toast('침대 난간 올리기·바퀴 고정 ✓ — 낙상 예방', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'preop-fin-restore') {
@@ -1939,11 +2260,12 @@
     if (act === 'preop-final-done') {
       if (id !== 'final') return;
       if (!S.fin.checklist) { addErr('final-check', '수술 전 체크리스트 최종 확인 누락 — 동의서·부위 마킹·NPO·제거 물품·V/S·검사 (−2)', 'final-check', 2); return; }
-      if (!S.fin.rails) { addErr('final-rails', '침대 난간을 올리지 않아 낙상 위험 — 침대 난간 올리기·바퀴 고정 (−2)', 'final-rails', 2); return; }
+      if (!S.fin.rails) { addErr('final-rails', '침대 난간을 올리지 않아 낙상 위험 — 난간 손잡이를 위로 끌어 올리고 바퀴를 고정하세요 (−2)', 'final-rails', 2); return; }
       if (!S.fin.waste.done) { addErr('final-waste', '사용한 물품 정리·폐기물 분리배출 누락 — 의료폐기물/일반 폐기물함 구분 (−2)', 'final-waste', 2); return; }
       if (!S.hyg3.done) { addErr('final-hyg', '마무리 손위생 누락 — [마무리 손위생 →] (−2)', 'final-hyg', 2); return; }
       completeStep('최종 체크리스트·난간·폐기물 정리·마무리 손위생 완료'); return;
     }
+    /* ── 11/11 간호기록지 ── */
     if (act === 'preop-open-record') { if (id !== 'final' && id !== 'recordstep') return; fx('tap'); openRecord(); return; }
     if (act === 'preop-rec-close') { S.record.open = false; syncModals(); paintCta(); return; }
     if (act === 'preop-rec-check') {
@@ -1977,7 +2299,7 @@
       if (!inLeft && !inRight) { toast('폐기물함 위로 끌어다 놓으세요', 'info'); return; }
       var expectLeft = (key === 'pack');
       if ((expectLeft && inLeft) || (!expectLeft && inRight)) {
-        w.sorted[key] = true; S.armed = null; fx('waste');
+        w.sorted[key] = true; fx('waste');
         toast(toolName(key) + ' → ' + (inLeft ? '일반 폐기물함' : '의료폐기물 전용 용기') + ' ✓', 'ok');
         if (w.sorted.gloves && w.sorted.pack) {
           w.done = true;
@@ -1986,6 +2308,98 @@
         paintOverlay(); paintTray(); paintCta(); instRefresh();
       } else {
         addErr('waste', expectLeft ? '겉포장·포장재는 일반 폐기물함에 버리세요' : '사용한 장갑·제모제 묻은 종이수건은 의료폐기물 전용 용기에 버리세요', 'waste-' + key, 2);
+      }
+      return;
+    }
+    if (id === 'npo' && key === 'nposign') {
+      if (S.npo.signOn) return;
+      if (inZone(uv.u, uv.v, POS.headboard)) {
+        S.npo.signOn = true; S.npo.edu = true; fx('drop');
+        toast('금식(NPO) 안내판 부착 ✓ — 전날 의사 지시 시간(자정)부터 물 포함 경구섭취 금지(최소 ' + NPO_HOURS + '시간) · 장준비 교육', 'ok');
+        paintOverlay(); paintTray(); paintCta(); instRefresh();
+      } else toast('침상 헤드보드(왼쪽 머리맡 점선 구역)로 끌어다 놓으세요', 'info');
+      return;
+    }
+    if (id === 'vitals') {
+      if (key === 'cuff') {
+        if (S.vit.bp) return;
+        if (inZone(uv.u, uv.v, POS.cuffT)) {
+          S.vit.bp = true; fx('drop');
+          toast('혈압 측정 ✓ — ' + S.vitals.sys + '/' + S.vitals.dia + ' mmHg (기준값)', 'ok');
+          if (S.vit.bp && S.vit.temp) {
+            S.vit.measured = true;
+            toast('기저 활력징후 측정 완료 ✓ — BT ' + fmt1(S.vitals.bt) + '℃ · PR ' + S.vitals.hr + ' · RR ' + S.vitals.rr + ' · BP ' + S.vitals.sys + '/' + S.vitals.dia + ' · SpO₂ ' + S.vitals.spo2 + '%', 'ok');
+          }
+          paintOverlay(); paintTray(); paintCta(); instRefresh();
+        } else toast('혈압 커프는 환자 상완(팔 윗부분 점선 구역) 위로 끌어다 놓으세요', 'info');
+        return;
+      }
+      if (key === 'thermo') {
+        if (S.vit.temp) return;
+        if (inZone(uv.u, uv.v, POS.tempT)) {
+          S.vit.temp = true; fx('drop');
+          toast('체온 측정 ✓ — BT ' + fmt1(S.vitals.bt) + '℃' + (S.febrile ? ' ⚠ 발열' : ''), S.febrile ? 'warn' : 'ok');
+          if (S.vit.bp && S.vit.temp) {
+            S.vit.measured = true;
+            toast('기저 활력징후 측정 완료 ✓ — BT ' + fmt1(S.vitals.bt) + '℃ · PR ' + S.vitals.hr + ' · RR ' + S.vitals.rr + ' · BP ' + S.vitals.sys + '/' + S.vitals.dia + ' · SpO₂ ' + S.vitals.spo2 + '%', 'ok');
+          }
+          paintOverlay(); paintTray(); paintCta(); instRefresh();
+        } else toast('전자 체온계는 환자 겨드랑이(점선 구역) 위로 끌어다 놓으세요', 'info');
+        return;
+      }
+      return;
+    }
+    if (id === 'skin') {
+      if (key === 'razor') {
+        addErr('skin-razor', '일반 면도날(면도기)은 피부에 미세손상을 내 수술 부위 감염(SSI) 위험을 높여요 — 전기 클리퍼/제모크림을 쓰세요 (−2)', 'skin-razor', 2);
+        return;
+      }
+      if (key === 'cream') {
+        if (S.skin.phase === 'patch') {
+          if (inZone(uv.u, uv.v, POS.wristPatch)) {
+            S.skin.method = 'cream'; S.skin.patch = true; S.skin.phase = 'apply'; fx('drop');
+            toast('손목 안쪽 패치 테스트 ✓ — 민감성 반응(발진) 없음 · 이제 복부에 제모크림을 펴 바르세요', 'ok');
+            paintOverlay(); paintTray(); paintCta(); instRefresh();
+          } else toast('제모크림은 먼저 손목 안쪽(오른쪽 위 패치 테스트 그림) 위로 끌어다 놓으세요', 'info');
+          return;
+        }
+        if (S.skin.phase === 'apply') { toast('복부 위에서 직접 드래그해 문질러 펴 바르세요 — 커버리지 85% 이상', 'info'); return; }
+        return;
+      }
+      if (key === 'gauze') {
+        if (S.skin.phase === 'wipe') toast('복부 위에서 직접 드래그해 문질러 닦아내세요 — 닦기 85% 이상 (주름·배꼽 포함)', 'info');
+        return;
+      }
+      return;
+    }
+    if (id === 'breathing' && key === 'pillow') {
+      if (S.breath.splint) return;
+      if (!S.breath.deep) { toast('먼저 심호흡 가이드(들이마시기 → 내쉬기 홀드)를 완료하세요', 'info'); return; }
+      if (inZone(uv.u, uv.v, POS.pillow)) {
+        S.breath.splint = true; fx('drop');
+        toast('베개로 절개 부위 지지(Splinting) ✓ — 기침할 때 절개 부위를 눌러 지지합니다', 'ok');
+        paintOverlay(); paintTray(); paintCta(); instRefresh();
+      } else toast('베개를 절개 부위(복부 점선 구역) 위로 끌어다 놓으세요', 'info');
+      return;
+    }
+    if (id === 'voidiv') {
+      if (key === 'gown') {
+        if (S.voidiv.gown) return;
+        if (inZone(uv.u, uv.v, POS.gownZ)) {
+          S.voidiv.gown = true; fx('drop');
+          toast('수술복(환의) 착용 ✓ — 속옷·장신구 제거 후 갈아입기', 'ok');
+          paintOverlay(); paintTray(); paintCta(); instRefresh();
+        } else toast('수술복을 환자 몸통 위로 끌어다 놓으세요', 'info');
+        return;
+      }
+      if (key === 'blanket') {
+        if (S.voidiv.blanket) return;
+        if (inZone(uv.u, uv.v, POS.blanketZ)) {
+          S.voidiv.blanket = true; fx('drop');
+          toast('담요 정돈 ✓ — 다리 위로 담요를 정돈', 'ok');
+          paintOverlay(); paintTray(); paintCta(); instRefresh();
+        } else toast('담요를 환자 다리 위로 끌어다 놓으세요', 'info');
+        return;
       }
       return;
     }
@@ -2011,24 +2425,24 @@
       hyg3: { done: !!S.hyg3.done },
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
       check: { openQ: c.openQ, matched: Object.assign({}, c.matched), consent: !!c.consent, marking: !!c.marking, explained: !!c.explained, ready: checkReady() },
-      npo: { asked: !!n.asked, intakeOk: !!n.intakeOk, brokenShown: !!n.brokenShown, brokenDone: !!n.brokenDone, brokenAct: n.brokenAct || '', allergy: !!n.allergy, edu: !!n.edu, ready: npoReady() },
-      vit: { measured: !!vt.measured, lab: !!vt.lab, febShown: !!vt.febShown, febDone: !!vt.febDone, febAct: vt.febAct || '', ready: vitReady() },
-      remove: { rm: Object.assign({}, r.rm), teeth: !!r.teeth, valuables: !!r.valuables, ready: removeReady() },
-      skin: { method: sk.method || '', patch: !!sk.patch, exposed: !!sk.exposed, applied: !!sk.applied, wiped: !!sk.wiped, cleansed: !!sk.cleansed, hygiene: !!sk.hygiene, shower: !!sk.shower, rubbed: !!sk.rubbed, ready: skinReady() },
-      breath: { deep: !!br.deep, cough: !!br.cough, splint: !!br.splint, position: !!br.position, leg: !!br.leg, teachBack: !!br.teachBack, ready: breathReady() },
-      spiro: { exhaleFirst: !!sp.exhaleFirst, mode: sp.mode || '', deepIn: !!sp.deepIn, hold: sp.hold || '', exhaleSlow: !!sp.exhaleSlow, freq: !!sp.freq, practice: !!sp.practice, mark: !!sp.mark, ready: spiroReady() },
-      voidiv: { voided: !!vd.voided, iv: !!vd.iv, abx: !!vd.abx, gown: !!vd.gown, ready: voidReady() },
-      fin: { checklist: !!fn.checklist, rails: !!fn.rails, restored: !!fn.restored, waste: { sorted: Object.assign({}, fn.waste.sorted), done: !!fn.waste.done }, ready: finalReady() },
+      npo: { asked: !!n.asked, intakeOk: !!n.intakeOk, brokenShown: !!n.brokenShown, brokenDone: !!n.brokenDone, brokenAct: n.brokenAct || '', allergy: !!n.allergy, edu: !!n.edu, signOn: !!n.signOn, cupOut: !!n.cupOut, mealOut: !!n.mealOut, ready: npoReady() },
+      vit: { measured: !!vt.measured, bp: !!vt.bp, temp: !!vt.temp, lab: !!vt.lab, febShown: !!vt.febShown, febDone: !!vt.febDone, febAct: vt.febAct || '', caught: Object.assign({}, vt.caught), abn: labAbnKeys(), ready: vitReady() },
+      remove: { rm: Object.assign({}, r.rm), teeth: !!r.teeth, valuables: !!r.valuables, left: REMOVE_ITEMS.filter(function (it) { return !r.rm[it.k]; }).length, ready: removeReady() },
+      skin: { method: sk.method || '', patch: !!sk.patch, exposed: !!sk.exposed, applied: !!sk.applied, wiped: !!sk.wiped, cleansed: !!sk.cleansed, hygiene: !!sk.hygiene, shower: !!sk.shower, rubbed: !!sk.rubbed, phase: sk.phase, waitT: Math.round(sk.waitT * 100) / 100, cov: Math.round(skinCovPct() * 100) / 100, covN: sk.covN, wcov: Math.round(skinWipePct() * 100) / 100, wcovN: sk.wcovN, total: sk.total, check: !!sk.check, ready: skinReady() },
+      breath: { deep: !!br.deep, cough: !!br.cough, splint: !!br.splint, position: !!br.position, leg: !!br.leg, legTaps: br.legTaps || 0, teachBack: !!br.teachBack, inDone: !!br.inDone, outDone: !!br.outDone, hin: Math.round(br.hin * 100) / 100, hout: Math.round(br.hout * 100) / 100, ready: breathReady() },
+      spiro: { mp: !!sp.mp, exhaleFirst: !!sp.exhaleFirst, mode: sp.mode || '', deepIn: !!sp.deepIn, hold: sp.hold || '', exhaleSlow: !!sp.exhaleSlow, freq: !!sp.freq, practice: !!sp.practice, mark: !!sp.mark, vol: Math.round(sp.vol * 100) / 100, holdT: Math.round(sp.holdT * 100) / 100, holding: !!sp.holding, ready: spiroReady() },
+      voidiv: { voided: !!vd.voided, iv: !!vd.iv, abx: !!vd.abx, gown: !!vd.gown, blanket: !!vd.blanket, drain: !!vd.drain, ready: voidReady() },
+      fin: { checklist: !!fn.checklist, rails: !!fn.rails, railV: fn.railV == null ? null : Math.round(fn.railV * 100) / 100, restored: !!fn.restored, waste: { sorted: Object.assign({}, fn.waste.sorted), done: !!fn.waste.done }, ready: finalReady() },
       record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
       complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
-      armed: S.armed,
+      armed: S.armed, holding: S.hold ? S.hold.k : null,
       html: S.record.open ? 'record' : S._hygMode ? 'hyg' : S.done ? 'result' : null
     };
   }
   function jump(i) {
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null;
+    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null; S.hold = null;
     S.hyg = newHyg(); S.hyg3 = newHygDone();
     S.check = newCheck(); S.npo = newNpo(); S.vit = newVit(); S.remove = newRemove(); S.skin = newSkin(); S.breath = newBreath(); S.spiro = newSpiro(); S.voidiv = newVoid(); S.fin = newFinal(); S.record = newRecord();
     S.held = false; S.holdReason = '';
@@ -2040,14 +2454,14 @@
     enterStep(i);
     if (i >= 1) { S.hyg.count = 1; }
     if (i >= 2) { S.hyg.count = 1; S.check = { openQ: 'open', matched: { name: true, reg: true }, consent: true, marking: true, explained: true }; }
-    if (i >= 3) { S.npo = { asked: true, intakeOk: !S.npoBreak, brokenShown: !!S.npoBreak, brokenDone: !!S.npoBreak, brokenAct: S.npoBreak ? 'report' : '', allergy: true, edu: true }; }
-    if (i >= 4) { S.vit = { measured: true, lab: true, febShown: !!S.febrile, febDone: !!S.febrile, febAct: S.febrile ? 'report' : '' }; }
-    if (i >= 5) { S.remove = { rm: { denture: true, hearing: true, glasses: true, contact: true, jewelry: true, manicure: true, wig: true, underwear: true, makeup: true }, teeth: true, valuables: true }; }
-    if (i >= 6) { S.skin = { method: 'cream', patch: true, exposed: true, applied: true, wiped: true, cleansed: true, hygiene: true, shower: false, rubbed: false }; }
-    if (i >= 7) { S.breath = { deep: true, cough: true, splint: true, position: true, leg: true, teachBack: true }; }
-    if (i >= 8) { S.spiro = { exhaleFirst: true, mode: 'inhale', deepIn: true, hold: '35', exhaleSlow: true, freq: true, practice: true, mark: true }; }
-    if (i >= 9) { S.voidiv = { voided: true, iv: true, abx: true, gown: true }; }
-    if (i >= 10) { S.fin = { checklist: true, rails: true, waste: { sorted: { gloves: true, pack: true }, done: true }, restored: true }; S.hyg3.done = true; }
+    if (i >= 3) { S.npo.asked = true; S.npo.intakeOk = !S.npoBreak; S.npo.brokenShown = !!S.npoBreak; S.npo.brokenDone = !!S.npoBreak; S.npo.brokenAct = S.npoBreak ? 'report' : ''; S.npo.allergy = true; S.npo.edu = true; S.npo.signOn = true; S.npo.cupOut = true; S.npo.mealOut = true; }
+    if (i >= 4) { S.vit.bp = true; S.vit.temp = true; S.vit.measured = true; S.vit.lab = true; S.vit.febShown = !!S.febrile; S.vit.febDone = !!S.febrile; S.vit.febAct = S.febrile ? 'report' : ''; labAbnKeys().forEach(function (k) { S.vit.caught[k] = true; }); }
+    if (i >= 5) { REMOVE_ITEMS.forEach(function (it) { S.remove.rm[it.k] = true; }); S.remove.teeth = true; S.remove.valuables = true; }
+    if (i >= 6) { S.skin.method = 'cream'; S.skin.patch = true; S.skin.exposed = true; S.skin.applied = true; S.skin.wiped = true; S.skin.cleansed = true; S.skin.hygiene = true; S.skin.check = true; S.skin.phase = 'check'; for (var sc = 0; sc < S.skin.total; sc++) { S.skin.cov[sc] = true; S.skin.wcov[sc] = true; } S.skin.covN = S.skin.total; S.skin.wcovN = S.skin.total; }
+    if (i >= 7) { S.breath = { deep: true, cough: true, splint: true, position: true, leg: true, legTaps: 2, teachBack: true, hin: BR_HOLD, hout: BR_HOLD, inDone: true, outDone: true }; }
+    if (i >= 8) { S.spiro = { exhaleFirst: true, mode: 'inhale', deepIn: true, hold: '35', exhaleSlow: true, freq: true, practice: true, mark: true, mp: true, vol: 0.92, holdT: SP_HOLD, hex: 0, holding: false }; }
+    if (i >= 9) { S.voidiv = { voided: true, iv: true, abx: true, gown: true, blanket: true, drain: true }; }
+    if (i >= 10) { S.fin = { checklist: true, rails: true, railV: POS.rail.top, waste: { sorted: { gloves: true, pack: true }, done: true }, restored: true }; S.hyg3.done = true; }
     paintAll();
   }
 
@@ -2064,21 +2478,7 @@
       open: function (mode) { openHyg(mode || 'main', 'gel'); },
       finishToRecord: function () {
         if (!S || S.done) return;
-        S.hyg.count = Math.max(1, S.hyg.count);
-        S.check = { openQ: 'open', matched: { name: true, reg: true }, consent: true, marking: true, explained: true };
-        S.npo = { asked: true, intakeOk: !S.npoBreak, brokenShown: !!S.npoBreak, brokenDone: !!S.npoBreak, brokenAct: S.npoBreak ? 'report' : '', allergy: true, edu: true };
-        S.vit = { measured: true, lab: true, febShown: !!S.febrile, febDone: !!S.febrile, febAct: S.febrile ? 'report' : '' };
-        S.remove = { rm: { denture: true, hearing: true, glasses: true, contact: true, jewelry: true, manicure: true, wig: true, underwear: true, makeup: true }, teeth: true, valuables: true };
-        S.skin = { method: 'cream', patch: true, exposed: true, applied: true, wiped: true, cleansed: true, hygiene: true, shower: false, rubbed: false };
-        S.breath = { deep: true, cough: true, splint: true, position: true, leg: true, teachBack: true };
-        S.spiro = { exhaleFirst: true, mode: 'inhale', deepIn: true, hold: '35', exhaleSlow: true, freq: true, practice: true, mark: true };
-        S.voidiv = { voided: true, iv: true, abx: true, gown: true };
-        S.fin = { checklist: true, rails: true, waste: { sorted: { gloves: true, pack: true }, done: true }, restored: true };
-        S.hyg3.done = true;
-        S.record = newRecord();
-        S.complete = null; S.armed = null; S.drag = null;
-        S.stepIdx = 10;
-        paintAll();
+        jump(10);
         openRecord();
       }
     }
