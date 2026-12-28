@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.38.0 — 13번 수술 후 간호 「2D 벡터 황금 엔진」(NS_POSTOPSIM)
+   Rnloom v2.39.0 — 13번 수술 후 간호 「2D 벡터 황금 엔진」(NS_POSTOPSIM)
    ─ 01~12번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — JP drain·Hemovac 배액통·배액 측정컵(눈금 계량컵)·소독솜(알코올 스왑)·일회용 장갑·IV PCA 펌프·IV PCA 안내서·간호기록지·손소독제·거즈·반창고·청진기·V/S 기구·곡반·쟁반·의료폐기물 용기·겸자(kelly) + 함정: 일반 일회용 면도날·Foley 유치도뇨관·인센티브 스파이로미터·제모크림)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·팔찌↔처방지 대조) + 의식 명료 확인·기저 활력징후(V/S) 측정·통증(NRS) 사정·수술 후 간호 설명
@@ -16,8 +16,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.38.0';
-  /* v2.38.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.39.0';
+  /* v2.39.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -72,6 +72,59 @@
   var VAC_POS = [['low', '수술 부위보다 낮은 위치(침상 옆·옷 안쪽)에 고정', '역류 예방 — 정답'], ['high', '수술 부위보다 높은 위치(침대 난간 위)에 걸어 고정', '역류·감염 위험 — 함정 −2']];
   var EDU_WHO = [['self', '대상자 본인이 통증이 심해지기 전에 직접 버튼을 누른다', 'PCA 원칙 — 정답'], ['family', '보호자·가족이 대신 눌러 준다', '대리 버튼 금지 — 함정 −2'], ['hold', '통증을 참다가 못 견딜 때 한 번에 여러 번 누른다', '통증 심해지기 전에 미리 — 함정 −2']];
   var EDU_LOCK = [['lock', '잠금시간(Lockout) 동안은 연속으로 눌러도 중복 주입되지 않는다', '10~15분 잠금 — 정답'], ['nolock', '버튼을 누를 때마다 계속 진통제가 주입된다', '잠금시간 무시 — 함정 −2']];
+
+  /* ── v2.39.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+     화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 장면별 일러스트 위에
+     핫스팟(.postop-dhot)·드래그 아이템(.postop-ditem)·드롭존(.postop-dzone)을 배치한다. */
+  var MAXVOL = 240;                   /* 계량컵 눈금 슬라이더 최대 mL */
+  var VOL_STEP = 5;                   /* 눈금 슬라이더 간격 mL (배액량은 모두 5의 배수) */
+  var SCRUB_NEED = 0.8;               /* 배출구 소독솜 문지름 커버리지 목표 */
+  var JP_HOLD = 1.8;                  /* JP 벌브 · Hemovac 압착 홀드(초) */
+  var POUR_T = 2.4;                   /* 배액액 배출 홀드(초) */
+  var RR_HOLD = 2.0;                  /* 호흡수(RR) 세기 홀드(초) */
+  var PORT_COLS = 3, PORT_ROWS = 2;
+  var POS = {
+    /* 2/11 대상자 확인 — jp_drain 장면 */
+    chart: { x: 0.20, y: 0.78, rx: 0.095, ry: 0.115 },
+    qOpen: { x: 0.40, y: 0.09 }, qClosed: { x: 0.55, y: 0.09 }, anes: { x: 0.70, y: 0.09 }, conscious: { x: 0.88, y: 0.09 },
+    vspain: { x: 0.49, y: 0.36 }, explain: { x: 0.88, y: 0.34 }, band: { x: 0.74, y: 0.47 },
+    /* 3/11 드레싱·배액관 — jp_drain 장면 */
+    dressing: { x: 0.58, y: 0.29 }, edge: { x: 0.70, y: 0.21 }, edgeZone: { x: 0.24, y: 0.82, rx: 0.09, ry: 0.10 },
+    fixHot: { x: 0.47, y: 0.40 }, tubeHot: { x: 0.36, y: 0.58 },
+    /* 4/11 비우기 준비 — supplies 장면 */
+    dpGloves: { x: 0.50, y: 0.66, rx: 0.07, ry: 0.095 }, dpCup: { x: 0.55, y: 0.24, rx: 0.075, ry: 0.11 },
+    dpClamp: { x: 0.31, y: 0.60, rx: 0.055, ry: 0.075 }, dpPad: { x: 0.52, y: 0.88, rx: 0.12, ry: 0.085 },
+    /* 5/11 배액물 비우기·측정 — hemovac 장면 */
+    port: { x: 0.50, y: 0.60, rx: 0.05, ry: 0.08 }, plug: { x: 0.50, y: 0.60 }, trapNoSwab: { x: 0.63, y: 0.56 }, trapFloor: { x: 0.63, y: 0.73 },
+    charS: [{ x: 0.30, y: 0.90 }, { x: 0.43, y: 0.90 }, { x: 0.56, y: 0.90 }],
+    /* 6/11 음압 재설정 — JP(jp_drain) → Hemovac(hemovac) */
+    jpPort: { x: 0.40, y: 0.58, rx: 0.05, ry: 0.065 }, jpCap: { x: 0.52, y: 0.64 }, jpClamp: { x: 0.45, y: 0.45 },
+    unclamp: { x: 0.28, y: 0.86, rx: 0.07, ry: 0.10 }, posLow: { x: 0.48, y: 0.86 }, posHigh: { x: 0.64, y: 0.86 },
+    hemoPort: { x: 0.48, y: 0.57, rx: 0.05, ry: 0.065 }, hemoCap: { x: 0.60, y: 0.62 }, blowTrap: { x: 0.74, y: 0.74 },
+    /* 7/11 PCA 장치 점검 — pca 장면 */
+    pumpZone: { x: 0.50, y: 0.43, rx: 0.06, ry: 0.085 }, label: { x: 0.59, y: 0.24 }, remain: { x: 0.44, y: 0.20 },
+    lock: { x: 0.68, y: 0.42 }, tubing: { x: 0.56, y: 0.60 }, pumpHot: { x: 0.68, y: 0.70 }, siteZone: { x: 0.40, y: 0.78, rx: 0.05, ry: 0.07 },
+    siteHot: { x: 0.28, y: 0.86 }, nolockTrap: { x: 0.80, y: 0.70 },
+    /* 8/11 PCA 대상자 교육 — pca 장면 */
+    btn: { x: 0.57, y: 0.55 }, selfHot: { x: 0.34, y: 0.64 }, familyHot: { x: 0.78, y: 0.62 }, holdHot: { x: 0.40, y: 0.83 },
+    adverseHot: { x: 0.22, y: 0.86 }, teachHot: { x: 0.60, y: 0.86 },
+    /* 9/11 PCA 부작용 모니터링 — pca 장면 */
+    sed: { x: 0.44, y: 0.56 }, spo2: { x: 0.56, y: 0.36 }, naus: { x: 0.58, y: 0.72 }, bp: { x: 0.74, y: 0.50 },
+    siteMon: { x: 0.34, y: 0.88 }, urine: { x: 0.50, y: 0.90 },
+    /* 10/11 정리·난간·손위생 — waste 장면 */
+    rail: { x: 0.50, top: 0.14, bot: 0.80 }
+  };
+  /* 배출구·마개 소독솜 문지름 커버리지 셀 (3×2) */
+  function portCellList() {
+    var out = [];
+    for (var r = 0; r < PORT_ROWS; r++) for (var c = 0; c < PORT_COLS; c++) {
+      var nx = ((c + 0.5) / PORT_COLS) * 2 - 1, ny = ((r + 0.5) / PORT_ROWS) * 2 - 1;
+      out.push({ u: POS.port.x + nx * POS.port.rx * 0.90, v: POS.port.y + ny * POS.port.ry * 0.90 });
+    }
+    return out;
+  }
+  var PORT_CELLS = portCellList();
+  function rrVal() { return S && S.respdep ? 10 : ((S && S.vitals && S.vitals.rr) || 18); }
 
   /* ── SVG 아이콘 (48×48, 통일 외곽선 · 일러스트는 assets/vs·en 재사용) ── */
   function ic(kind) {
@@ -138,6 +191,9 @@
       case 'valuables': return '<svg viewBox="0 0 48 48"><rect x="9" y="16" width="30" height="22" rx="4" ' + f('#e6eef4') + o + '/><path d="M14 16 v-4 a10 10 0 0 1 20 0 v4" fill="none" ' + o + '/><circle cx="24" cy="26" r="3.4" ' + f('#f2c27a') + o + '/><path d="M24 29 v4" ' + o + '/></svg>';
       case 'cup': return '<svg viewBox="0 0 48 48"><path d="M13 10 h22 l-3 30 a3 3 0 0 1 -3 2.6 h-10 a3 3 0 0 1 -3 -2.6 z" ' + f('#ffffff') + o + '/><path d="M15 18 h18 M15 25 h18 M15 32 h18" stroke="#7fa3c2" stroke-width="1.8" stroke-linecap="round"/><path d="M16 29 h16 l-1.6 11 h-12.8 z" ' + f('#f1c96d') + ' stroke="none"/><path d="M22 12 v-4 M26 12 v-4" ' + o + '/></svg>';
       case 'forceps': return '<svg viewBox="0 0 48 48"><path d="M16 42 L24 22 L32 42" fill="none" ' + o + '/><path d="M24 22 L20 8 M24 22 L28 8" fill="none" ' + o + '/><circle cx="24" cy="22" r="3" ' + f('#cfe5f8') + o + '/><path d="M18 36 h12" ' + o + '/></svg>';
+      case 'band': return '<svg viewBox="0 0 48 48"><rect x="5" y="17" width="38" height="14" rx="4" fill="#e6f7ee" stroke="' + OUT + '" stroke-width="2.6"/><rect x="17" y="15" width="14" height="18" rx="3" fill="#ffffff" stroke="' + OUT + '" stroke-width="2.4"/><path d="M21 22 h6 M21 26 h6" stroke="#7fa3c2" stroke-width="1.8" stroke-linecap="round"/></svg>';
+      case 'clamp': return '<svg viewBox="0 0 48 48"><path d="M12 30 l10 -12 l5 4 l-8 12 z" fill="#dceefc" stroke="' + OUT + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M22 18 l10 8 l6 -6" fill="none" stroke="' + OUT + '" stroke-width="2.6" stroke-linecap="round"/><path d="M13 24 l10 8" fill="none" stroke="#7fa3c2" stroke-width="2"/></svg>';
+      case 'cap': return '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="12" fill="#eaf6ff" stroke="' + OUT + '" stroke-width="2.6"/><circle cx="24" cy="24" r="5" fill="#9fd0f5" stroke="' + OUT + '" stroke-width="2.2"/><path d="M20 12 v-4 M28 12 v-4" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/></svg>';
       case 'box': default: return '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" ' + f('#eef5fb') + o + '/><path d="M16 20 h16 M16 26 h10" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
   }
@@ -246,15 +302,20 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygDone() { return newHyg(); }
-  function newCheck() { return { openQ: '', matched: { name: false, reg: false }, conscious: false, vs: false, pain: false, explained: false }; }
-  function newWound() { return { dressing: false, tubing: false, fix: false, bleedShown: false, bleedDone: false, bleedAct: '' }; }
-  function newDrainPrep() { return { gloves: false, clamp: false, cup: false, swab: false, noSwab: false, floor: false }; }
-  function newMeasure() { return { char: '', vol: '', charOk: false, volOk: false, bleedShown: false, bleedDone: false, bleedAct: '' }; }
-  function newVac() { return { jp: '', hemo: '', reswab: false, unclamp: false, pos: '', blown: false }; }
-  function newPcaCheck() { return { order: false, lock: false, remain: false, line: false, pump: false }; }
-  function newPcaEdu() { return { who: '', lock: '', how: false, adverse: false, teachBack: false }; }
-  function newPcaMon() { return { sed: false, rr: false, spo2: false, naus: false, bp: false, site: false, branch: '', shown: false, act: '' }; }
-  function newFinal() { return { checklist: false, rails: false, waste: { sorted: { gauze: false, pack: false }, done: false }, restored: false }; }
+  function newCheck() { return { openQ: '', matched: { name: false, reg: false }, anes: false, conscious: false, vs: false, pain: false, explained: false }; }
+  function newWound() { return { dressing: false, edge: false, tubing: false, fix: false, bleedShown: false, bleedDone: false, bleedAct: '' }; }
+  function newDrainPrep() { return { gloves: false, pad: false, clamp: false, cup: false, swab: false, noSwab: false, floor: false }; }
+  function newMeasure() {
+    var cov = []; for (var k = 0; k < PORT_CELLS.length; k++) cov.push(false);
+    return { phase: 'swab', swab: false, pcov: cov, pcovN: 0, ptot: PORT_CELLS.length, pour: 0, drained: false,
+             char: '', charOk: false, vol: '', volVal: 0, volOk: false, bleedShown: false, bleedDone: false, bleedAct: '' };
+  }
+  function newVac() { return { phase: 'jp', jp: '', hemo: '', jpPress: false, hemoPress: false, jpT: 0, hemoT: 0, reswab: false, unclamp: false, pos: '', blown: false }; }
+  function newPcaCheck() { return { order: false, lock: false, remain: false, line: false, pump: false, pressed: false, site: false }; }
+  function newPcaEdu() { return { who: '', lock: '', how: false, adverse: false, teachBack: false, taps: 0 }; }
+  function newPcaMon() { return { sed: false, rr: false, spo2: false, naus: false, bp: false, site: false, urine: false, rrT: 0, branch: '', shown: false, act: '' }; }
+  function newFinal() { return { checklist: false, rails: false, railV: POS.rail.bot, waste: { sorted: { gauze: false, pack: false }, done: false }, restored: false }; }
+
   function newRecord() { return { open: false, checks: nine(false), resp: '', note: '', submitted: false }; }
   function recordChecks() {
     return [
@@ -625,94 +686,99 @@
     }
     if (step === 'check') {
       var ch = S.check;
-      if (S.hyg.count < 1) return '먼저 손위생을 수행하세요 — 상단 [손소독제] 또는 [물과 비누]를 누르세요(파란 원 6단계).';
-      if (ch.openQ !== 'open') return '대상자에게 개방형으로 이름을 질문하세요 — “성함이 어떻게 되세요?” (폐쇄형 질문은 −2)';
-      var m = ['name', 'reg'].filter(function (k) { return ch.matched[k]; }).length;
-      if (m < 2) return '입원팔찌 ↔ 처방지 대조(' + m + '/2): 성명·등록번호를 확인하세요.';
-      if (!ch.conscious) return '대상자의 의식 상태(명료·기면 등)를 확인하세요.';
-      if (!ch.vs) return '기저 활력징후(V/S) — BT·PR·RR·BP·SpO₂를 측정·확인하세요.';
-      if (!ch.pain) return '통증을 NRS(0~10)로 사정하세요 — 수술 부위 통증 점수.';
-      if (!ch.explained) return '수술 후 간호(배액관 관리·IV PCA)의 목적과 절차를 설명하세요.';
-      return '대상자 확인·의식·V/S·통증 사정·설명 완료 — [확인 완료 →]를 누르세요.';
+      if (S.hyg.count < 1) return '① 상단 [손소독제]·[물과 비누]로 손위생 6단계(문지르기)를 수행하세요.';
+      if (ch.openQ !== 'open') return '② 대상자에게 개방형으로 질문 — 말풍선 “성함이 어떻게 되세요?”를 누르세요 (폐쇄형은 −2).';
+      if (!ch.matched.name || !ch.matched.reg) return '③ 입원팔찌를 처방지·차트 위로 끌어다 놓아 성명·등록번호를 대조하세요.';
+      if (!ch.anes) return '④ 수술·마취 정보(수술명·마취 방법·수술 시각) 표시를 눌러 확인하세요.';
+      if (!ch.conscious) return '⑤ 대상자의 의식 상태(명료·지남력)를 눌러 확인하세요.';
+      if (!ch.vs || !ch.pain) return '⑥ 기저 활력징후(V/S)와 통증(NRS)을 눌러 확인·사정하세요.';
+      if (!ch.explained) return '⑦ 간호사 말풍선을 눌러 수술 후 간호(배액관·IV PCA) 목적·절차를 설명하세요.';
+      return '대상자 확인·수술 정보·의식·V/S·통증·설명 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'wound') {
       var wd = S.wound;
-      if (!wd.dressing) return '① 수술 부위 드레싱 상태를 확인하세요 — 출혈·삼출물·부종·발적.';
+      if (!wd.dressing) return '① 수술 부위 드레싱 표시를 눌러 삼출물·발적·부종·오염을 확인하세요.';
       if (S.bleed && wd.bleedShown && !wd.bleedDone) return '⚠ 수술 부위에서 선홍색 출혈이 확인돼요 — 즉시 담당 의료진에게 보고하고 활력징후·출혈량을 확인하세요!';
-      if (!wd.tubing) return '② 배액관 개통성을 확인하세요 — 꺾임·접힘·당김·막힘 없음.';
-      if (!wd.fix) return '③ 배액관 고정 상태를 확인하세요 — 삽입부위 당김·피부 손상 없음.';
-      return '드레싱·배액관 개통성·고정 확인 완료 — [확인 완료 →]를 누르세요.';
+      if (!wd.edge) return '② 헌 드레싱 가장자리를 아래 확인함(점선 구역)으로 끌어다 놓아 삼출물·발적을 확인하고 교체를 준비하세요.';
+      if (!wd.tubing) return '③ 배액관의 꺾임·접힘·막힘 여부 표시를 눌러 확인하세요.';
+      if (!wd.fix) return '④ 배액관 고정 상태(당김·피부 손상) 표시를 눌러 확인하세요.';
+      return '드레싱·가장자리·개통성·고정 확인 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'drainprep') {
       var dp = S.drainprep;
-      if (!dp.gloves) return '① 손위생 후 일회용 장갑을 착용하세요.';
-      if (!dp.clamp) return '② 배액관 위쪽의 잠금 장치(clamp)를 잠그세요 — 역류·공기 유입 방지.';
-      if (!dp.cup) return '③ 눈금 계량컵을 배출구 아래에 배치하세요.';
-      if (!dp.swab) return '④ 배출구·마개를 알코올 소독솜으로 닦으세요 — 소독 누락 −2!';
-      return '배액관 비우기 준비 완료 — [준비 완료 →]를 누르세요.';
+      if (!dp.gloves) return '① 트레이의 일회용 장갑을 장갑함 위로 끌어다 착용하세요.';
+      if (!dp.pad) return '② 방수포를 침상(아래 점선 구역) 위로 끌어다 배치하세요.';
+      if (!dp.clamp) return '③ clamp(잠금 장치)를 배액관 위쪽 튜브로 끌어다 잠그세요 — 역류·공기 유입 방지.';
+      if (!dp.cup) return '④ 눈금 계량컵을 배출구 아래 점선 구역으로 끌어다 배치하세요.';
+      return '장갑·방수포·clamp·계량컵 준비 완료 — [준비 완료 →]를 누르세요.';
     }
     if (step === 'measure') {
       var ms = S.measure;
-      if (!ms.char) return '① 배액물의 색·투명도를 관찰해 양상을 고르세요 — 장액성 / 장액혈성 / 혈성.';
-      if (!ms.charOk) return '관찰한 양상이 배액물과 맞지 않아요 — 색·투명도를 다시 확인하세요.';
-      if (!ms.vol) return '② 눈금 계량컵으로 배액량(mL)을 정확히 읽으세요.';
-      if (!ms.volOk) return '눈금을 다시 확인하세요 — 배액면의 눈금을 읽어 주세요.';
+      if (ms.phase === 'swab') return '① 트레이의 알코올 소독솜을 배출구·마개 위(점선 구역)로 끌어다 놓으세요 — 소독 누락 −2!';
+      if (ms.phase === 'scrub') return '② 배출구·마개 위를 손가락으로 문질러 소독하세요 — 소독 ' + Math.round(ptPct() * 100) + '% (소독 전 마개 열기 −2).';
+      if (ms.phase === 'open') return '③ 배출구의 [마개 열기] 표시를 누르세요 — 마개를 침대에 내려놓으면 오염 −2.';
+      if (ms.phase === 'drain') return '④ [배액액 배출]을 꾹 누르고 있어 배액액을 눈금 계량컵에 받으세요 — ' + Math.round((ms.pour || 0) * 100) + '%.';
+      if (!ms.volOk) return '⑤ 계량컵 눈금 슬라이더를 좌우로 끌어 배액면의 눈금(mL)을 정확히 맞추세요 — 현재 ' + (ms.volVal || 0) + 'mL.';
+      if (!ms.charOk) return '⑥ 계량컵 속 배액의 색·투명도(양상) 표시를 눌러 고르세요 — 장액성 / 장액혈성 / 혈성.';
       if (S.bleed && ms.bleedShown && !ms.bleedDone) return '⚠ 선홍색 다량 배액 — 시간당 ' + S.drain.rate + 'mL(≥' + BLEED_RATE + 'mL/h) → 출혈 의심! 즉시 담당 의료진에게 보고하세요!';
       return '배액물 측정·양상 관찰 완료 — [측정 완료 →]를 누르세요.';
     }
     if (step === 'vacuum') {
       var vc = S.vac;
-      if (!vc.jp) return '① JP drain 벌브 — 완전히 압착해 공기를 뺀 상태에서 마개를 닫으세요(음압 유지).';
-      if (!vc.hemo) return '② Hemovac 배액통 — 끝까지 눌러 압착한 상태에서 마개를 닫으세요(음압 유지).';
-      if (!vc.reswab) return '③ 마개를 닫기 전 배출구·마개를 알코올 소독솜으로 다시 닦으세요.';
-      if (!vc.unclamp) return '④ 잠금 장치(clamp)를 풀어 배액이 다시 되는지 확인하세요.';
-      if (!vc.pos) return '⑤ 고정 위치를 고르세요 — 수술 부위보다 낮은 위치!';
-      return '음압 재설정·낮은 위치 고정 완료 — [완료 →]를 누르세요.';
+      if (vc.phase === 'jp') {
+        if (!vc.jpPress) return '① JP 벌브 — [JP 벌브 꾹 누르기]를 끝까지 눌러 공기를 빼고 완전히 압착하세요 (압착 전 마개 닫기 −2).';
+        if (vc.jp !== 'press') return '② 압착을 유지한 채 마개를 배출구 위(점선 구역)로 끌어다 닫으세요 — 음압 유지.';
+        if (!vc.unclamp) return '③ 배액관의 clamp를 아래 [clamp 해제] 구역으로 끌어다 잠금을 푸세요.';
+        if (vc.pos !== 'low') return '④ 배액통 고정 위치 표시를 누르세요 — 수술 부위보다 낮은 위치!';
+        return 'JP 음압 재설정·고정 완료 — [다음: Hemovac]을 누르거나 잠시 후 이어서 진행하세요.';
+      }
+      if (!vc.hemoPress) return '⑤ Hemovac 배액통 — [Hemovac 꾹 누르기]를 끝까지 눌러 완전히 압착하세요.';
+      if (!vc.reswab) return '⑥ 마개를 닫기 전에 트레이의 알코올 소독솜을 배출구·마개 위로 끌어다 다시 닦으세요.';
+      if (vc.hemo !== 'press') return '⑦ 압착을 유지한 채 마개를 배출구 위(점선 구역)로 끌어다 닫으세요 — 음압 유지.';
+      return 'JP 벌브·Hemovac 음압 재설정 완료 — [음압 재설정 완료 →]를 누르세요.';
     }
     if (step === 'pcacheck') {
-      var pc = S.pcacheck;
-      var m7 = [];
-      if (!pc.order) m7.push('처방 대조(약명·기저 용량·bolus)');
-      if (!pc.lock) m7.push('잠금시간(10~15분) 확인');
-      if (!pc.remain) m7.push('잔여량 확인');
-      if (!pc.line) m7.push('연결 라인·삽입부위 확인');
-      if (!pc.pump) m7.push('펌프 작동 확인');
-      if (m7.length) return '확인 필요: ' + m7.join(' · ') + ' — 모두 확인하세요.';
+      var pc = S.pcacheck, m7 = [];
+      if (!pc.order) m7.push('약물 라벨 → 펌프 대조');
+      if (!pc.lock) m7.push('잠금시간(' + LOCK_LO + '~' + LOCK_HI + '분)');
+      if (!pc.remain) m7.push('잔량·1회 용량');
+      if (!pc.line) m7.push('연결선 → 삽입부위');
+      if (!pc.pump) m7.push('펌프 작동·눌린 흔적');
+      if (!pc.site) m7.push('삽입부위 피부 확인');
+      if (m7.length) return '점검 필요: ' + m7.join(' · ') + ' — 끌어다 대조하거나 표시를 누르세요.';
       return 'IV PCA 장치 점검 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'pcaedu') {
       var ed = S.pcaedu;
-      if (!ed.who) return '① 버튼은 누가 어떻게 누르나요? — 통증이 심해지기 전에 대상자 본인이 직접! (보호자·가족 대리 버튼 −2)';
-      if (ed.who === 'family' || ed.who === 'hold') return '대상자 본인이 통증이 심해지기 전에 직접 버튼을 누르도록 교육하세요.';
-      if (!ed.lock) return '② 잠금시간(Lockout interval) 설명 — ' + LOCK_LO + '~' + LOCK_HI + '분 동안은 연속으로 눌러도 중복 주입되지 않음.';
-      if (ed.lock === 'nolock') return '잠금시간 동안은 버튼을 눌러도 추가 투여되지 않아요 — 연속 눌러도 중복 주입 없음을 선택하세요.';
-      if (!ed.how) return '③ 사용법 — 통증이 있을 때 버튼을 한 번 누르면 정해진 용량이 주입됩니다.';
-      if (!ed.adverse) return '④ 부작용 교육 — 과다 진정·호흡억제(RR < 12)·오심·구토·어지럼 시 즉시 알리도록 교육하세요.';
-      if (!ed.teachBack) return '⑤ 대상자 시범·이해도 확인(되묻기)을 하세요.';
+      if (ed.who !== 'self') return '① PCA 버튼은 누가 누르나요? — 환자 몸의 [본인이 미리 누름 ✓] 표시를 누르세요 (보호자 대리·몰아 누름 −2).';
+      if (!ed.how) return '② 대상자 손의 [PCA 버튼 체험]을 한 번 눌러 1회 bolus 주입을 체험하세요.';
+      if (ed.lock !== 'lock') return '③ 잠금시간 동안 같은 버튼을 한 번 더 눌러 중복 주입이 안 됨을 체험·설명하세요.';
+      if (!ed.adverse) return '④ [부작용 시 즉시 알리기] 표시를 눌러 과다 진정·호흡억제·오심·구토·어지럼 교육을 하세요.';
+      if (!ed.teachBack) return '⑤ [이해도 확인(되묻기)] 표시를 눌러 대상자 시범·이해를 확인하세요.';
       return 'IV PCA 대상자 교육 완료 — [교육 완료 →]를 누르세요.';
     }
     if (step === 'pcamon') {
-      var mn = S.pcamon;
-      var m9 = [];
-      if (!mn.sed) m9.push('진정도(각성 상태)');
-      if (!mn.rr) m9.push('호흡수(RR)');
+      var mn = S.pcamon, m9 = [];
+      if (!mn.sed) m9.push('진정도');
+      if (!mn.rr) m9.push('호흡수(RR) 홀드');
       if (!mn.spo2) m9.push('SpO₂');
       if (!mn.naus) m9.push('오심·구토');
-      if (!mn.bp) m9.push('혈압·NRS 통증');
-      if (!mn.site) m9.push('PCA 삽입부위');
-      if (m9.length) return '모니터링: ' + m9.join(' · ') + ' — 모두 확인하세요.';
+      if (!mn.bp) m9.push('혈압·NRS');
+      if (!mn.site) m9.push('삽입부위');
+      if (!mn.urine) m9.push('소변량');
+      if (m9.length) return '모니터링: ' + m9.join(' · ') + ' — 몸·모니터 표시를 누르고, 호흡수는 [RR 세기]를 꾹 눌러 세세요.';
       if (mn.shown && mn.branch && mn.act !== 'ok') {
         if (mn.branch === 'respdep') return '⚠ 호흡억제(RR 10회/분 < 12) — PCA 중단·잠금, 산소·기도 확인, V/S 측정 후 3초 이내 담당 의사에게 보고!';
         if (mn.branch === 'nausea') return '⚠ 심한 오심·구토 — PCA 잠금·중단하고 담당 의사에게 보고, 기도 흡인 예방!';
-        if (mn.branch === 'hypot') return '⚠ 저혈압·어지럼 — PCA 중단·잠금, 산소 공급·V/S 재측정 후 즉시 보고!';
-        return '⚠ 과다 진정 — PCA 중단·잠금, 산소·기도 확인, V/S 측정 후 즉시 보고!';
+        if (mn.branch === 'hypot') return '⚠ 저혈압·어지럼 — PCA 중단·잠금, 산소 공급·V/S 재측정 후 3초 이내 담당 의사에게 보고!';
+        return '⚠ 과다 진정 — PCA 중단·잠금, 산소·기도 확인, V/S 측정 후 3초 이내 담당 의사에게 보고!';
       }
       return 'PCA 부작용 모니터링 완료 — [모니터링 완료 →]를 누르세요.';
     }
     if (step === 'final') {
       var fn = S.fin;
-      if (!fn.checklist) return '① 사용한 물품을 정리하고 배액관·PCA 라인이 당기지 않게 정리하세요.';
-      if (!fn.rails) return '② 낙상 예방 — 침대 난간 올리기·호출벨을 손 닿는 곳에 두세요 (누락 −2!).';
+      if (!fn.checklist) return '① 사용한 물품 정리 — 배액관·PCA 라인이 당기지 않게 정리 확인을 누르세요.';
+      if (!fn.rails) return '② 침대 난간 손잡이를 위로 끌어 올리세요 (낙상 예방·누락 −2!).';
       if (!fn.waste.done) return '③ 사용한 장갑·소독솜·배액 묻은 거즈(의료폐기물)와 겉포장(일반)을 트레이에서 알맞은 용기로 끌어다 버리세요.';
       if (!S.hyg3.done) return '④ 마무리 손위생을 수행하세요 — [마무리 손위생 →] 버튼.';
       return '마무리 완료 — [간호 완료 →]를 누르세요.';
@@ -720,6 +786,7 @@
     if (step === 'recordstep') return '간호기록지에 드레싱·삽입부위 상태, 배액 양상(양·색·투명도), 음압 유지·고정, PCA 처방·잔여량·교육 내용, V/S·NRS 통증을 기록하세요.';
     return '';
   }
+
   function paintInst() {
     if (!M) return;
     if (S && S.complete) {
@@ -778,89 +845,129 @@
       '<div class="rx">' + esc(p.dx) + '<br><b>' + esc(rxSummary()) + '</b></div>' +
       '</div>';
   }
-  function checkPanelHTML() {
-    var c = S.check, p = S.patient, v = S.vitals;
-    function mrow(k, lb, val) {
-      return '<button type="button" class="postop-wrow' + (c.matched[k] ? ' on' : '') + '" data-act="postop-cmatch" data-k="' + k + '"><span><small>' + lb + '</small><br>' + esc(val) + '</span></button>';
-    }
-    function crow(key, lb, val) {
-      return '<button type="button" class="postop-wrow' + (c[key] ? ' on' : '') + '" data-act="postop-ccheck" data-k="' + key + '"><span><small>' + lb + '</small><br>' + esc(val) + '</span></button>';
-    }
-    return '<div class="postop-verifypanel" id="postop-verifypanel">' + drugCardHTML() +
-      '<div class="postop-card postop-wristcard" id="postop-wristcard">' +
-        '<div class="hd">🪪 대상자 확인 · 입원팔찌 ↔ 처방지</div>' +
-        '<div class="postop-qrow">' +
-          '<button type="button" class="postop-qbtn' + (c.openQ === 'open' ? ' on' : '') + '" data-act="postop-cq" data-k="open"><small>개방형 질문</small><b>“성함이 어떻게 되세요?”</b></button>' +
-          '<button type="button" class="postop-qbtn' + (c.openQ === 'closed' ? ' bad' : '') + '" data-act="postop-cq" data-k="closed"><small>폐쇄형 질문</small><b>“' + esc(p.name) + ' 님 맞으세요?”</b></button>' +
-        '</div>' +
-        mrow('name', '성명', p.name + ' ↔ 입원팔찌 ↔ 처방지') +
-        mrow('reg', '등록번호', p.regNo + ' ↔ 처방지 ↔ EMR') +
-        crow('conscious', '의식 확인', '의식 상태(명료) 확인 — 기면·혼돈 여부') +
-        crow('vs', '기저 활력징후(V/S)', 'BT ' + fmt1(v.bt) + '℃ · PR ' + v.hr + ' · RR ' + v.rr + ' · BP ' + v.sys + '/' + v.dia + ' · SpO₂ ' + v.spo2 + '% 측정·확인') +
-        crow('pain', '통증 사정(NRS)', '수술 부위 통증 NRS 5점/10 — 0~10 척도로 사정') +
-        crow('explained', '수술 후 간호 설명', '배액관 관리(JP·Hemovac)·IV PCA의 목적과 절차 설명') +
-      '</div></div>';
+  /* ── v2.39.0 직접 조작 공통 HTML/헬퍼 ── */
+  function dhot(act, k, x, y, inner, cls, aria) {
+    var c2 = (cls || '') + (y > 0.70 ? ' lbl-top' : '');
+    return '<button type="button" class="postop-dhot ' + c2 + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + ' style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + inner + '</button>';
   }
+  function dzone(x, y, rx, ry, label, cls) {
+    return '<div class="postop-dzone ' + (cls || '') + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (label ? '<span>' + label + '</span>' : '') + '</div>';
+  }
+  function ditem(attr, key, x, y, inner, lb, cls) {
+    return '<button type="button" class="postop-ditem ' + (cls || '') + '" ' + attr + '="' + esc(key) + '" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;">' +
+      '<span class="di-ic">' + inner + '</span>' + (lb ? '<span class="di-lb">' + esc(lb) + '</span>' : '') + '</button>';
+  }
+  function inZone(x, y, z) { var dx = (x - z.x) / z.rx, dy = (y - z.y) / z.ry; return dx * dx + dy * dy <= 1.0; }
+  function holdBtnHTML(key, b, small, pct) {
+    return '<button type="button" class="postop-holdbtn" data-hold="' + key + '" id="postop-hold-btn"><b>' + b + '</b><small>' + small + '</small><span class="hbar"><i id="postop-hold-bar" style="width:' + Math.round(Math.max(0, Math.min(1, pct || 0)) * 100) + '%;"></i></span></button>';
+  }
+  function bubInner(icn, title, sub) { return '<span class="postop-bic">' + icn + '</span><span class="postop-blb"><b>' + title + '</b><small>' + sub + '</small></span>'; }
+  function ptPct() { var m = S.measure; return m && m.ptot ? m.pcovN / m.ptot : 0; }
+  function chipTop(tx) { return '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">' + tx + '</div>'; }
+  function chipBot(tx) { return '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;bottom:2%;top:auto;">' + tx + '</div>'; }
+
+  /* ── 2/11 손위생·대상자 확인 ── */
+  function overlayCheck() {
+    var c = S.check, h = '';
+    h += drugCardHTML();
+    h += dzone(POS.chart.x, POS.chart.y, POS.chart.rx, POS.chart.ry, (c.matched.name && c.matched.reg) ? '처방지·차트 대조 ✓' : '처방지·차트 — 팔찌를 끌어다 대조', 'postop-zone-chart' + ((c.matched.name && c.matched.reg) ? ' done' : ''));
+    h += dhot('postop-cq', 'open', POS.qOpen.x, POS.qOpen.y, bubInner('💬', '개방형 질문', '“성함이 어떻게 되세요?”'), 'postop-bub' + (c.openQ === 'open' ? ' on' : ''), '개방형 질문');
+    h += dhot('postop-cq', 'closed', POS.qClosed.x, POS.qClosed.y, bubInner('💬', '폐쇄형 질문', '“' + esc(S.patient.name) + ' 님 맞으세요?”'), 'postop-bub postop-bub-bad' + (c.openQ === 'closed' ? ' bad' : ''), '폐쇄형 질문');
+    h += dhot('postop-ccheck', 'anes', POS.anes.x, POS.anes.y, bubInner(c.anes ? '✓' : '📋', '수술·마취 정보', c.anes ? '확인 ✓' : '수술명·마취·시각'), 'postop-bub postop-mini' + (c.anes ? ' on' : ''), '수술·마취 정보 확인');
+    h += dhot('postop-ccheck', 'conscious', POS.conscious.x, POS.conscious.y, bubInner(c.conscious ? '✓' : '👁', '의식 확인', c.conscious ? '명료 ✓' : '깨어 있음·지남력'), 'postop-bub postop-mini' + (c.conscious ? ' on' : ''), '의식 상태 확인');
+    h += dhot('postop-ccheck', 'vspain', POS.vspain.x, POS.vspain.y, bubInner((c.vs && c.pain) ? '✓' : '🩺', 'V/S · 통증(NRS)', (c.vs && c.pain) ? '확인 ✓' : 'BT·PR·RR·BP·SpO₂·NRS'), 'postop-bub' + ((c.vs && c.pain) ? ' on' : ''), '기저 활력징후·통증 사정');
+    h += dhot('postop-ccheck', 'explained', POS.explain.x, POS.explain.y, bubInner(c.explained ? '✓' : '🗣', '수술 후 간호 설명', c.explained ? '완료 ✓' : '배액관·PCA 목적·절차'), 'postop-bub' + (c.explained ? ' on' : ''), '수술 후 간호 설명');
+    if (!c.matched.name || !c.matched.reg) h += ditem('data-drag', 'band', POS.band.x, POS.band.y, ic('band'), '입원팔찌 → 차트로', 'postop-di-band');
+    var cn = [c.openQ === 'open', (c.matched.name && c.matched.reg), c.anes, c.conscious, (c.vs && c.pain), c.explained].filter(Boolean).length;
+    h += chipBot('확인 ' + cn + '/6' + (S.hyg.count > 0 ? ' · 손위생 ✓' : ''));
+    return h;
+  }
+
+  /* ── 3/11 드레싱·배액관 상태 확인 ── */
   function woundCardHTML() {
     var wd = S.wound;
-    var h = '<div class="postop-card postop-stepcard postop-linecard" id="postop-woundcard">' +
-      '<div class="t">🩹 수술 부위 드레싱 · 배액관 개통성 확인</div>' +
-      '<div class="postop-vitsub">배액관 삽입부위 드레싱의 출혈·삼출물·부종·발적을 확인하고, 관의 꺾임·접힘·당김·막힘과 고정 상태를 확인합니다.</div>' +
-      '<button type="button" class="postop-lrow' + (wd.dressing ? ' on' : '') + '" data-act="postop-wd" data-k="dressing"><span>' + (wd.dressing ? '✓ ' : '') + '① 수술 부위 드레싱 상태 확인 — 출혈·삼출물·부종·발적</span></button>';
+    function st(ok, tx) { return '<span class="' + (ok ? 'ok' : '') + '">' + tx + '</span>'; }
+    var h = '<div class="postop-card postop-stepcard postop-linecard postop-icard" id="postop-woundcard"><div class="t">🩹 수술 부위 드레싱 · 배액관 상태 확인</div>' +
+      '<div class="postop-vitsub">드레싱의 출혈·삼출물·부종·발적·오염과 헌 드레싱 가장자리, 배액관 꺾임·고정 상태를 확인합니다.</div>' +
+      st(wd.dressing, '① 드레싱(삼출물·발적·부종·오염) 확인') +
+      st(wd.edge, '② 헌 드레싱 가장자리 확인·교체 준비') +
+      st(wd.tubing, '③ 배액관 꺾임·접힘·막힘 확인') +
+      st(wd.fix, '④ 배액관 고정·당김 확인');
     if (wd.dressing && S.bleed && wd.bleedShown && !wd.bleedDone) {
-      h += '<div class="postop-tuberes bad"><span>⚠ 출혈 의심</span><b>수술 부위 드레싱에 선홍색 혈성 삼출물이 새어 나오고 배액관 안이 선홍색 혈액!</b></div>' +
+      h += '<div class="postop-tuberes bad"><span>⚠ 출혈 의심</span><b>드레싱에 선홍색 혈성 삼출물, 배액관 안이 선홍색 혈액!</b></div>' +
         '<div class="postop-optrow">' +
-          '<button type="button" class="postop-optbtn" data-act="postop-wd-bleed" data-k="report"><b>즉시 담당 의료진에게 보고하고 활력징후·출혈량을 확인한다</b><small>정답 — 출혈은 즉시 보고</small></button>' +
-          '<button type="button" class="postop-optbtn" data-act="postop-wd-bleed" data-k="observe"><b>드레싱을 그대로 두고 관찰만 한다</b><small>함정 — 보고 누락 −2</small></button>' +
-          '<button type="button" class="postop-optbtn" data-act="postop-wd-bleed" data-k="record"><b>기록만 남기고 다음 단계로 넘어간다</b><small>함정 — 보고 누락 −2</small></button>' +
+        '<button type="button" class="postop-optbtn" data-act="postop-wd-bleed" data-k="report"><b>즉시 담당 의료진에게 보고하고 활력징후·출혈량을 확인한다</b><small>정답 — 출혈은 즉시 보고</small></button>' +
+        '<button type="button" class="postop-optbtn" data-act="postop-wd-bleed" data-k="observe"><b>드레싱을 그대로 두고 관찰만 한다</b><small>함정 — 보고 누락 −2</small></button>' +
+        '<button type="button" class="postop-optbtn" data-act="postop-wd-bleed" data-k="record"><b>기록만 남기고 다음 단계로 넘어간다</b><small>함정 — 보고 누락 −2</small></button>' +
         '</div>';
     } else if (wd.dressing && S.bleed && wd.bleedDone) {
       h += '<div class="postop-tuberes ok"><span>보고 완료</span><b>선홍색 출혈 → 즉시 담당 의료진에게 보고 · 활력징후·출혈량 확인 ✓</b></div>';
-    } else if (wd.dressing && !S.bleed) {
-      h += '<div class="postop-tuberes ok"><span>확인</span><b>드레싱 상태 양호 — 소량 장액혈성 삼출물, 부종·발적 없음 ✓</b></div>';
+    } else if (wd.dressing) {
+      h += '<div class="postop-tuberes ok"><span>확인</span><b>드레싱 양호 — 소량 장액혈성 삼출물, 발적·부종·오염 없음 ✓</b></div>';
     }
-    h += '<button type="button" class="postop-lrow' + (wd.tubing ? ' on' : '') + '" data-act="postop-wd" data-k="tubing"><span>' + (wd.tubing ? '✓ ' : '') + '② 배액관 개통성 확인 — 꺾임·접힘·당김·막힘 없음</span></button>' +
-      '<button type="button" class="postop-lrow' + (wd.fix ? ' on' : '') + '" data-act="postop-wd" data-k="fix"><span>' + (wd.fix ? '✓ ' : '') + '③ 배액관 고정 상태 확인 — 삽입부위 당김·피부 손상 없음</span></button>' +
-      '<div class="postop-note">배액관이 꺾이거나 막히면 배액이 멈추고, 당기면 삽입부위가 손상돼요 — 선홍색 출혈 과다 시 즉시 보고!</div></div>';
+    h += '<div class="postop-note">선홍색 출혈 과다 시 즉시 보고 · 꺾이거나 막히면 배액이 멈추고 당기면 삽입부위가 손상돼요!</div></div>';
     return h;
   }
+  function overlayWound() {
+    var wd = S.wound, h = '';
+    h += woundCardHTML();
+    if (!wd.edge) h += dzone(POS.edgeZone.x, POS.edgeZone.y, POS.edgeZone.rx, POS.edgeZone.ry, '헌 드레싱 가장자리 → 확인·교체 준비', 'postop-zone-edge');
+    else h += dzone(POS.edgeZone.x, POS.edgeZone.y, POS.edgeZone.rx, POS.edgeZone.ry, '헌 드레싱 가장자리 확인 ✓', 'postop-zone-edge done');
+    h += dhot('postop-wd', 'dressing', POS.dressing.x, POS.dressing.y, bubInner(wd.dressing ? '✓' : '👁', '드레싱 확인', wd.dressing ? '확인 ✓' : '삼출물·발적·부종·오염'), 'postop-bub' + (wd.dressing ? ' on' : ''), '수술 부위 드레싱 확인');
+    h += dhot('postop-wd', 'tubing', POS.tubeHot.x, POS.tubeHot.y, bubInner(wd.tubing ? '✓' : '👁', '배액관 꺾임 확인', wd.tubing ? '개통 ✓' : '꺾임·접힘·막힘'), 'postop-bub' + (wd.tubing ? ' on' : ''), '배액관 개통성 확인');
+    h += dhot('postop-wd', 'fix', POS.fixHot.x, POS.fixHot.y, bubInner(wd.fix ? '✓' : '🩹', '배액관 고정 확인', wd.fix ? '고정 ✓' : '당김·피부 손상'), 'postop-bub' + (wd.fix ? ' on' : ''), '배액관 고정 상태 확인');
+    if (!wd.edge) h += ditem('data-drag', 'edge', POS.edge.x, POS.edge.y, ic('tape'), '헌 드레싱 가장자리', 'postop-di-edge');
+    var wn = [wd.dressing, wd.edge, wd.tubing, wd.fix].filter(Boolean).length;
+    h += chipTop('확인 ' + wn + '/4');
+    return h;
+  }
+
+  /* ── 4/11 배액관 비우기 준비 ── */
   function drainPrepCardHTML() {
     var dp = S.drainprep;
-    var h = '<div class="postop-card postop-stepcard postop-linecard" id="postop-dpcard">' +
-      '<div class="t">🧤 배액관 비우기 준비 — JP · Hemovac</div>' +
-      '<div class="postop-vitsub">배액관 위쪽을 먼저 잠그고(역류·공기 유입 방지) 배출구·마개를 알코올 소독솜으로 소독한 뒤 눈금 계량컵에 담습니다.</div>' +
-      '<button type="button" class="postop-lrow' + (dp.gloves ? ' on' : '') + '" data-act="postop-dp" data-k="gloves"><span>' + (dp.gloves ? '✓ ' : '') + '① 손위생 후 일회용 장갑 착용</span></button>' +
-      '<button type="button" class="postop-lrow' + (dp.clamp ? ' on' : '') + '" data-act="postop-dp" data-k="clamp"><span>' + (dp.clamp ? '✓ ' : '') + '② 배액관 위쪽 잠금 장치(clamp)로 잠금 — 역류·공기 유입 방지</span></button>' +
-      '<button type="button" class="postop-lrow' + (dp.cup ? ' on' : '') + '" data-act="postop-dp" data-k="cup"><span>' + (dp.cup ? '✓ ' : '') + '③ 눈금 계량컵을 배출구 아래에 배치</span></button>' +
-      '<button type="button" class="postop-lrow' + (dp.swab ? ' on' : '') + '" data-act="postop-dp" data-k="swab"><span>' + (dp.swab ? '✓ ' : '') + '④ 배출구·마개를 알코올 소독솜으로 닦기</span></button>' +
-      '<button type="button" class="postop-cta alt postop-cardbtn postop-dangerbtn" data-act="postop-dp-trap" data-k="noswab" style="margin-top:3px;">소독솜 없이 마개를 그대로 열어 배액한다</button>' +
-      '<button type="button" class="postop-cta alt postop-cardbtn postop-dangerbtn" data-act="postop-dp-trap" data-k="floor" style="margin-top:3px;">마개를 침대·바닥 위에 닿게 두고 둔다</button>' +
-      '<div class="postop-note">배출구·마개 소독 누락 −2 · 마개가 바닥에 닿으면 오염 −2! 잠그기 전에 마개를 열면 역류·공기 유입 위험이 있어요.</div></div>';
+    function st(ok, tx) { return '<span class="' + (ok ? 'ok' : '') + '">' + tx + '</span>'; }
+    return '<div class="postop-card postop-stepcard postop-linecard postop-icard" id="postop-dpcard"><div class="t">🧤 배액관 비우기 준비 — JP · Hemovac</div>' +
+      '<div class="postop-vitsub">장갑 착용 → 방수포 침상 배치 → 배액관 위쪽 clamp 잠금 → 눈금 계량컵을 배출구 아래에 놓습니다.</div>' +
+      st(dp.gloves, '① 일회용 장갑 착용 (장갑함 위로 끌기)') +
+      st(dp.pad, '② 방수포 침상에 배치') +
+      st(dp.clamp, '③ 배액관 위쪽 clamp 잠금 — 역류·공기 유입 방지') +
+      st(dp.cup, '④ 눈금 계량컵 배출구 아래 배치') +
+      '<div class="postop-note">잠그기 전에 마개를 열면 역류·공기 유입 위험 — 소독솜 소독은 다음 단계(배액물 측정)에서 합니다.</div></div>';
+  }
+  function overlayDrainPrep() {
+    var dp = S.drainprep, h = '';
+    h += drainPrepCardHTML();
+    h += dzone(POS.dpGloves.x, POS.dpGloves.y, POS.dpGloves.rx, POS.dpGloves.ry, dp.gloves ? '장갑 착용 ✓' : '일회용 장갑 → 착용', 'postop-zone-gloves' + (dp.gloves ? ' done' : ''));
+    h += dzone(POS.dpPad.x, POS.dpPad.y, POS.dpPad.rx, POS.dpPad.ry, dp.pad ? '방수포 배치 ✓' : '방수포 → 침상에 배치', 'postop-zone-pad' + (dp.pad ? ' done' : ''));
+    h += dzone(POS.dpClamp.x, POS.dpClamp.y, POS.dpClamp.rx, POS.dpClamp.ry, dp.clamp ? 'clamp 잠금 ✓' : 'clamp → 튜브 잠금', 'postop-zone-clamp' + (dp.clamp ? ' done' : ''));
+    h += dzone(POS.dpCup.x, POS.dpCup.y, POS.dpCup.rx, POS.dpCup.ry, dp.cup ? '계량컵 배치 ✓' : '계량컵 → 배출구 아래', 'postop-zone-cup' + (dp.cup ? ' done' : ''));
+    h += chipTop('준비 ' + [dp.gloves, dp.pad, dp.clamp, dp.cup].filter(Boolean).length + '/4');
     return h;
   }
+
+  /* ── 5/11 배액물 비우기·측정 ── */
   function measureCardHTML() {
-    var ms = S.measure, d = S.drain, chs = volChoices(d);
-    var h = '<div class="postop-card postop-stepcard postop-linecard" id="postop-mscard">' +
-      '<div class="t">🥤 배액물 측정 · 양상 관찰</div>' +
-      '<div class="postop-vitsub">' + d.hours + '시간 동안 배액통에 모인 배액 — 눈금 계량컵으로 양(mL)을 읽고 색·투명도(양상)를 관찰합니다.</div>' +
-      '<div class="postop-vitsub" style="margin-top:4px;">① 배액 양상 — 색·투명도</div><div class="postop-optrow postop-row3">';
-    CHAR_OPTS.forEach(function (o) {
-      var cls = ms.char === o[0] ? (ms.charOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="postop-optbtn' + cls + '" data-act="postop-ms-char" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>';
-    });
-    h += '</div><div class="postop-vitsub" style="margin-top:4px;">② 눈금 계량컵 읽기 — 배액량(mL)</div><div class="postop-optrow postop-row3">';
-    chs.forEach(function (v) {
-      var cls = ms.vol === String(v) ? (ms.volOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="postop-optbtn' + cls + '" data-act="postop-ms-vol" data-k="' + v + '"><b>' + v + ' mL</b><small>' + (v === d.vol ? '배액면 눈금과 일치' : '눈금을 다시 확인') + '</small></button>';
-    });
-    h += '</div>';
+    var ms = S.measure, d = S.drain;
+    var h = '<div class="postop-card postop-stepcard postop-linecard postop-icard" id="postop-mscard"><div class="t">🥤 배액물 비우기·측정 · 양상 관찰</div>' +
+      '<div class="postop-vitsub">' + d.hours + '시간 동안 모인 배액 — 소독 후 마개를 열어 계량컵에 받고, 눈금으로 mL를 읽어 양상을 관찰합니다.</div>';
+    if (ms.phase === 'swab') h += '<div class="postop-brph" id="postop-msph">① 알코올 소독솜을 배출구·마개 위로 끌어다 놓으세요.</div>';
+    else if (ms.phase === 'scrub') h += '<div class="postop-brph" id="postop-msph">② 배출구·마개를 문질러 소독하세요 — ' + Math.round(ptPct() * 100) + '%</div><div class="postop-skinbar"><i id="postop-msbar" style="width:' + Math.round(ptPct() * 100) + '%;"></i></div>';
+    else if (ms.phase === 'open') h += '<div class="postop-brph ok" id="postop-msph">소독 완료 ✓ — ③ 배출구의 [마개 열기]를 누르세요.</div>';
+    else if (ms.phase === 'drain') h += '<div class="postop-brph" id="postop-msph">④ 배액통을 꾹 눌러 배액액을 계량컵에 받으세요 — ' + Math.round((ms.pour || 0) * 100) + '%</div>' + holdBtnHTML('drain', '배액액 배출', '꾹 누르고 있기 · 계량컵에 받기', ms.pour || 0);
+    else {
+      var pct = Math.max(0, Math.min(1, (ms.volVal || 0) / MAXVOL));
+      h += '<div class="postop-brph' + (ms.volOk && ms.charOk ? ' ok' : '') + '" id="postop-msph">⑤ 눈금 <b id="postop-vval">' + (ms.volVal || 0) + ' mL</b> — 슬라이더를 끌어 맞추고 ⑥ 양상을 고르세요' + (ms.volOk ? ' ✓' : '') + '</div>' +
+        '<div class="postop-vslider" id="postop-vslider"><div class="postop-vtrack" id="postop-vtrack"><div class="postop-vfill" id="postop-vfill" style="width:' + (pct * 100).toFixed(1) + '%;"></div>' +
+        '<button type="button" class="postop-vknob" id="postop-vknob" data-slide="1" style="left:' + (pct * 100).toFixed(1) + '%;" aria-label="배액량 눈금 맞추기"></button></div>' +
+        '<div class="postop-vticks"><span>0</span><span>' + (MAXVOL / 4) + '</span><span>' + (MAXVOL / 2) + '</span><span>' + (MAXVOL * 3 / 4) + '</span><span>' + MAXVOL + '</span></div></div>';
+    }
     if (ms.charOk && ms.volOk) {
       if (S.bleed && ms.bleedShown && !ms.bleedDone) {
         h += '<div class="postop-tuberes bad"><span>⚠ 급격한 선홍색 출혈</span><b>혈성 · ' + d.vol + 'mL / ' + d.hours + '시간 = 시간당 ' + d.rate + 'mL/h (≥ ' + BLEED_RATE + 'mL/h) — 출혈 의심!</b></div>' +
           '<div class="postop-optrow">' +
-            '<button type="button" class="postop-optbtn" data-act="postop-ms-bleed" data-k="report"><b>배액량·색을 기록하고 활력징후 확인 후 담당 의료진에게 즉시 보고한다</b><small>정답 — 출혈 의심 즉시 보고</small></button>' +
-            '<button type="button" class="postop-optbtn" data-act="postop-ms-bleed" data-k="ignore"><b>배액통을 비우고 기록 없이 그대로 둔다</b><small>함정 — 보고 누락 −2</small></button>' +
-            '<button type="button" class="postop-optbtn" data-act="postop-ms-bleed" data-k="squeeze"><b>배액통을 세게 눌러 더 빼낸다</b><small>함정 — 출혈 악화 −2</small></button>' +
+          '<button type="button" class="postop-optbtn" data-act="postop-ms-bleed" data-k="report"><b>배액량·색을 기록하고 활력징후 확인 후 담당 의료진에게 즉시 보고한다</b><small>정답 — 출혈 의심 즉시 보고</small></button>' +
+          '<button type="button" class="postop-optbtn" data-act="postop-ms-bleed" data-k="ignore"><b>배액통을 비우고 기록 없이 그대로 둔다</b><small>함정 — 보고 누락 −2</small></button>' +
+          '<button type="button" class="postop-optbtn" data-act="postop-ms-bleed" data-k="squeeze"><b>배액통을 세게 눌러 더 빼낸다</b><small>함정 — 출혈 악화 −2</small></button>' +
           '</div>';
       } else if (S.bleed && ms.bleedDone) {
         h += '<div class="postop-tuberes ok"><span>보고 완료</span><b>시간당 ' + d.rate + 'mL/h 선홍색 배액 → 담당 의료진 즉시 보고 · V/S 확인 ✓</b></div>';
@@ -868,70 +975,129 @@
         h += '<div class="postop-tuberes ok"><span>측정</span><b>' + esc(d.charName) + ' · ' + d.vol + 'mL / ' + d.hours + '시간 (시간당 ' + d.rate + 'mL/h) — 양·색·냄새 기록 ✓</b></div>';
       }
     }
-    h += '<div class="postop-note">장액성(맑은 노란색) · 장액혈성(연한 분홍빛) · 혈성(선홍색) — 선홍색 다량 배액(≥' + BLEED_RATE + 'mL/h)은 출혈 신호이므로 즉시 보고!</div></div>';
+    h += '<div class="postop-note">선홍색 다량 배액(≥' + BLEED_RATE + 'mL/h)은 출혈 의심 — 즉시 담당 의료진에게 보고!</div></div>';
     return h;
   }
+  function overlayMeasure() {
+    var ms = S.measure, h = '';
+    h += measureCardHTML();
+    if (ms.phase === 'swab') {
+      h += dzone(POS.port.x, POS.port.y, POS.port.rx, POS.port.ry, '배출구·마개 — 소독솜을 끌어다 놓기', 'postop-zone-port');
+      h += dhot('postop-ms-trap', 'noswab', POS.trapNoSwab.x, POS.trapNoSwab.y, bubInner('🚫', '소독 없이 마개 열기', '함정 −2'), 'postop-bub postop-bub-bad', '소독 없이 마개 열기');
+    } else if (ms.phase === 'scrub') {
+      h += '<div class="postop-dmask" id="postop-dmask">';
+      for (var ci = 0; ci < PORT_CELLS.length; ci++) {
+        var cc = PORT_CELLS[ci];
+        h += '<i data-ci="' + ci + '" class="' + (ms.pcov[ci] ? 'on' : '') + '" style="left:' + (cc.u * 100).toFixed(2) + '%;top:' + (cc.v * 100).toFixed(2) + '%;"></i>';
+      }
+      h += '</div>';
+      h += dhot('postop-ms-trap', 'noswab', POS.trapNoSwab.x, POS.trapNoSwab.y, bubInner('🚫', '소독 없이 마개 열기', '함정 −2'), 'postop-bub postop-bub-bad', '소독 없이 마개 열기');
+    } else if (ms.phase === 'open') {
+      h += dhot('postop-ms-open', '', POS.plug.x, POS.plug.y, bubInner('🔓', '마개 열기', '소독 완료 ✓ · 눌러서 열기'), 'postop-bub', '마개 열기');
+    } else if (ms.phase === 'drain') {
+      h += dhot('postop-ms-trap', 'floor', POS.trapFloor.x, POS.trapFloor.y, bubInner('🚫', '마개를 침대에 내려놓기', '오염 — 함정 −2'), 'postop-bub postop-bub-bad', '마개를 침대에 내려놓기');
+    } else if (ms.phase === 'read') {
+      CHAR_OPTS.forEach(function (o, k) {
+        var cls = 'postop-bub' + (ms.char === o[0] ? (ms.charOk ? ' on' : ' bad') : '');
+        h += dhot('postop-ms-char', o[0], POS.charS[k].x, POS.charS[k].y, bubInner('🩸', o[1], o[2]), cls, '배액 양상 ' + o[1]);
+      });
+    }
+    var chtx = ms.phase === 'read' ? ((ms.charOk ? S.drain.charName : '양상 ?') + ' · ' + (ms.volVal || 0) + 'mL' + (ms.volOk ? ' ✓' : '')) : ('측정 ' + (ms.swab ? 1 : 0) + '/4');
+    h += chipBot(chtx);
+    return h;
+  }
+
+  /* ── 6/11 JP 벌브 · Hemovac 음압 재설정 ── */
   function vacuumCardHTML() {
     var vc = S.vac;
-    var h = '<div class="postop-card postop-stepcard postop-linecard" id="postop-vccard">' +
-      '<div class="t">💨 JP 벌브 · Hemovac 음압 재설정</div>' +
-      '<div class="postop-vitsub">배액통을 완전히 압착해 공기를 뺀 상태에서 마개를 닫아야 음압이 유지됩니다 — 공기 가득 찬 채 닫으면 음압 소실 −2!</div>' +
-      '<div class="postop-vitsub" style="margin-top:4px;">① JP drain 벌브(음압)</div><div class="postop-optrow">';
-    VAC_JP.forEach(function (o) { var cls = vc.jp === o[0] ? (o[0] === 'press' ? ' on' : ' bad') : ''; h += '<button type="button" class="postop-optbtn' + cls + '" data-act="postop-vc-jp" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>'; });
-    h += '</div><div class="postop-vitsub" style="margin-top:4px;">② Hemovac 배액통(음압)</div><div class="postop-optrow">';
-    VAC_HEMO.forEach(function (o) { var cls = vc.hemo === o[0] ? (o[0] === 'press' ? ' on' : ' bad') : ''; h += '<button type="button" class="postop-optbtn' + cls + '" data-act="postop-vc-hemo" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>'; });
-    h += '</div>' +
-      '<button type="button" class="postop-cta alt postop-cardbtn postop-dangerbtn" data-act="postop-vc-blow" style="margin-top:3px;">마개에 입을 대고 불어 배액통을 부풀린다</button>' +
-      '<button type="button" class="postop-lrow' + (vc.reswab ? ' on' : '') + '" data-act="postop-vc" data-k="reswab" style="margin-top:3px;"><span>' + (vc.reswab ? '✓ ' : '') + '③ 마개 닫기 전 배출구·마개를 알코올 소독솜으로 다시 닦기</span></button>' +
-      '<button type="button" class="postop-lrow' + (vc.unclamp ? ' on' : '') + '" data-act="postop-vc" data-k="unclamp"><span>' + (vc.unclamp ? '✓ ' : '') + '④ 잠금 장치(clamp) 해제 후 배액 여부 확인</span></button>' +
-      '<div class="postop-vitsub" style="margin-top:4px;">⑤ 고정 위치</div><div class="postop-optrow">';
-    VAC_POS.forEach(function (o) { var cls = vc.pos === o[0] ? (o[0] === 'low' ? ' on' : ' bad') : ''; h += '<button type="button" class="postop-optbtn' + cls + '" data-act="postop-vc-pos" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>'; });
-    h += '</div><div class="postop-note">음압 유지: 완전 압착 → 마개 닫기 · 배액구 알코올 재소독 · 잠금 해제 · 수술 부위보다 낮은 위치에 고정(높으면 역류·감염 −2!).</div></div>';
+    var h = '<div class="postop-card postop-stepcard postop-linecard postop-icard" id="postop-vccard"><div class="t">💨 ' + (vc.phase === 'hemo' ? 'Hemovac' : 'JP 벌브') + ' 음압 재설정</div>';
+    if (vc.phase === 'jp') {
+      h += '<div class="postop-vitsub">배액통을 완전히 압착해 공기를 뺀 상태에서 마개를 닫아야 음압이 유지됩니다 — 공기 가득 찬 채 닫으면 음압 소실 −2!</div>' +
+        '<div class="postop-vitsub">① 압착 ' + (vc.jpPress ? '✓' : '✗') + ' · ② 마개 ' + (vc.jp === 'press' ? '✓' : '✗') + ' · ③ clamp 해제 ' + (vc.unclamp ? '✓' : '✗') + ' · ④ 낮은 위치 ' + (vc.pos === 'low' ? '✓' : '✗') + '</div>';
+      if (!vc.jpPress) h += holdBtnHTML('jp', 'JP 벌브 꾹 누르기', '공기를 빼고 완전히 압착', (vc.jpT || 0) / JP_HOLD);
+    } else {
+      h += '<div class="postop-vitsub">Hemovac 배액통을 끝까지 눌러 압착한 뒤, 배출구·마개를 재소독하고 마개를 닫아 음압을 유지합니다.</div>' +
+        '<div class="postop-vitsub">⑤ 압착 ' + (vc.hemoPress ? '✓' : '✗') + ' · ⑥ 재소독 ' + (vc.reswab ? '✓' : '✗') + ' · ⑦ 마개 ' + (vc.hemo === 'press' ? '✓' : '✗') + '</div>';
+      if (!vc.hemoPress) h += holdBtnHTML('hemo', 'Hemovac 꾹 누르기', '끝까지 눌러 완전히 압착', (vc.hemoT || 0) / JP_HOLD);
+    }
+    h += '<div class="postop-note">마개 닫기 전 배출구 알코올 재소독 · clamp 해제 후 배액 확인 · 수술 부위보다 낮은 위치에 고정(높으면 역류·감염 −2!)</div></div>';
     return h;
   }
+  function overlayVacuum() {
+    var vc = S.vac, h = '';
+    h += vacuumCardHTML();
+    if (vc.phase === 'jp') {
+      h += dzone(POS.jpPort.x, POS.jpPort.y, POS.jpPort.rx, POS.jpPort.ry, vc.jp === 'press' ? '마개 닫힘 ✓' : '마개 → 배출구에 닫기', 'postop-zone-jpport' + (vc.jp === 'press' ? ' done' : ''));
+      if (!vc.unclamp) h += dzone(POS.unclamp.x, POS.unclamp.y, POS.unclamp.rx, POS.unclamp.ry, 'clamp 해제 — 배액 확인', 'postop-zone-unclamp');
+      if (vc.jp !== 'press') h += ditem('data-drag', 'jpcap', POS.jpCap.x, POS.jpCap.y, ic('cap'), '마개 → 배출구', 'postop-di-jpcap');
+      if (!vc.unclamp) h += ditem('data-drag', 'jpclamp', POS.jpClamp.x, POS.jpClamp.y, ic('clamp'), 'clamp → 해제', 'postop-di-jpclamp');
+      if (vc.unclamp && vc.pos !== 'low') {
+        h += dhot('postop-vc-pos', 'low', POS.posLow.x, POS.posLow.y, bubInner('⬇', '낮은 위치 고정', '침대 옆·옷 안쪽'), 'postop-bub', '수술 부위보다 낮은 위치 고정');
+        h += dhot('postop-vc-pos', 'high', POS.posHigh.x, POS.posHigh.y, bubInner('⬆', '높은 위치 고정', '난간 위 — 함정 −2'), 'postop-bub postop-bub-bad', '높은 위치에 고정');
+      }
+      h += chipTop('JP ' + [vc.jpPress, vc.jp === 'press', vc.unclamp, vc.pos === 'low'].filter(Boolean).length + '/4');
+    } else {
+      h += dzone(POS.hemoPort.x, POS.hemoPort.y, POS.hemoPort.rx, POS.hemoPort.ry, vc.hemo === 'press' ? '마개 닫힘 ✓' : '마개 → 배출구에 닫기', 'postop-zone-hemoport' + (vc.hemo === 'press' ? ' done' : ''));
+      if (vc.hemo !== 'press') h += ditem('data-drag', 'hemocap', POS.hemoCap.x, POS.hemoCap.y, ic('cap'), '마개 → 배출구', 'postop-di-hemocap');
+      h += dhot('postop-vc-blow', '', POS.blowTrap.x, POS.blowTrap.y, bubInner('🚫', '입으로 불어 부풀리기', '감염 위험 — 함정 −2'), 'postop-bub postop-bub-bad', '마개에 입을 대고 불어 배액통을 부풀리기');
+      h += chipTop('Hemovac ' + [vc.hemoPress, vc.reswab, vc.hemo === 'press'].filter(Boolean).length + '/3');
+    }
+    return h;
+  }
+
+  /* ── 7/11 IV PCA 장치 점검 ── */
   function pcaCheckCardHTML() {
     var pc = S.pcacheck;
-    var rows = [
-      ['order', '① 처방 대조 — IV PCA(펜타닐) 기저 1mL/h · 필요 시 bolus'],
-      ['lock', '② 잠금시간(Lockout) ' + LOCK_LO + '~' + LOCK_HI + '분 확인 — 펌프 설정'],
-      ['remain', '③ 잔여량·주입량 확인 — 기저 1mL/h · 잔여량 표시'],
-      ['line', '④ 연결 라인 점검 — 꺾임·연결 이탈·역류 없음, 삽입부위 부종·발적·통증 확인'],
-      ['pump', '⑤ 펌프 작동·배터리·잠금 상태 확인']
-    ];
-    var h = '<div class="postop-card postop-stepcard postop-linecard" id="postop-pccard"><div class="t">🔌 IV PCA 장치 점검</div>';
-    rows.forEach(function (r) { h += '<button type="button" class="postop-lrow' + (pc[r[0]] ? ' on' : '') + '" data-act="postop-pc" data-k="' + r[0] + '"><span>' + (pc[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>'; });
-    h += '<button type="button" class="postop-cta alt postop-cardbtn postop-dangerbtn" data-act="postop-pc-nolock" style="margin-top:3px;">잠금시간 없이 버튼을 누를 때마다 계속 주입되게 설정한다</button>' +
-      '<div class="postop-note">PCA는 처방·잠금시간·잔여량·연결 라인·삽입부위를 모두 점검해야 안전해요 — 잠금시간 없는 설정은 −2!</div></div>';
+    return '<div class="postop-card postop-stepcard postop-linecard postop-icard" id="postop-pccard"><div class="t">🔌 IV PCA 장치 점검</div>' +
+      '<div class="postop-vitsub">약물 라벨과 연결선을 끌어다 대조하고, 잠금시간·잔량·펌프 작동·눌린 흔적·삽입부위를 확인합니다.</div>' +
+      '<div class="postop-vitsub">약물 ' + (pc.order ? '✓' : '✗') + ' · 잠금 ' + (pc.lock ? '✓' : '✗') + ' · 잔량 ' + (pc.remain ? '✓' : '✗') + ' · 연결 ' + (pc.line ? '✓' : '✗') + ' · 펌프·눌림 ' + (pc.pump ? '✓' : '✗') + ' · 삽입부위 ' + (pc.site ? '✓' : '✗') + '</div>' +
+      '<div class="postop-note">PCA는 처방·잠금시간(' + LOCK_LO + '~' + LOCK_HI + '분)·잔여량·연결 라인·삽입부위·펌프 작동을 모두 점검해야 안전해요!</div></div>';
+  }
+  function overlayPcaCheck() {
+    var pc = S.pcacheck, h = '';
+    h += pcaCheckCardHTML();
+    h += dzone(POS.pumpZone.x, POS.pumpZone.y, POS.pumpZone.rx, POS.pumpZone.ry, pc.order ? '약물 라벨 대조 ✓' : '약물 라벨 → 펌프에 대조', 'postop-zone-pump' + (pc.order ? ' done' : ''));
+    h += dzone(POS.siteZone.x, POS.siteZone.y, POS.siteZone.rx, POS.siteZone.ry, pc.line ? '연결·삽입부위 ✓' : '연결선 → 삽입부위', 'postop-zone-pcasite' + (pc.line ? ' done' : ''));
+    if (!pc.order) h += ditem('data-drag', 'druglabel', POS.label.x, POS.label.y, ic('pillcard'), '약물 라벨 → 펌프', 'postop-di-label');
+    if (!pc.line) h += ditem('data-drag', 'tubing', POS.tubing.x, POS.tubing.y, ic('tube'), 'PCA 연결선 → 삽입부위', 'postop-di-tubing');
+    h += dhot('postop-pc', 'lock', POS.lock.x, POS.lock.y, bubInner(pc.lock ? '✓' : '⏱', '잠금시간(Lockout)', pc.lock ? '확인 ✓' : LOCK_LO + '~' + LOCK_HI + '분'), 'postop-bub' + (pc.lock ? ' on' : ''), '잠금시간 확인');
+    h += dhot('postop-pc', 'remain', POS.remain.x, POS.remain.y, bubInner(pc.remain ? '✓' : '💧', '잔여량·1회 용량', pc.remain ? '확인 ✓' : '기저 1mL/h · bolus'), 'postop-bub postop-mini' + (pc.remain ? ' on' : ''), '잔여량·1회 용량 확인');
+    h += dhot('postop-pc', 'pump', POS.pumpHot.x, POS.pumpHot.y, bubInner(pc.pump ? '✓' : '📟', '펌프 작동·눌린 흔적', pc.pump ? '확인 ✓' : '배터리·잠금·눌린 횟수'), 'postop-bub' + (pc.pump ? ' on' : ''), '펌프 작동·눌린 흔적 확인');
+    h += dhot('postop-pc', 'site', POS.siteHot.x, POS.siteHot.y, bubInner(pc.site ? '✓' : '💉', '삽입부위 확인', pc.site ? '양호 ✓' : '부종·발적·통증'), 'postop-bub' + (pc.site ? ' on' : ''), 'PCA 삽입부위 확인');
+    h += dhot('postop-pc-nolock', '', POS.nolockTrap.x, POS.nolockTrap.y, bubInner('🚫', '잠금시간 없이 설정', '함정 −2'), 'postop-bub postop-bub-bad', '잠금시간 없이 설정');
+    h += chipTop('점검 ' + [pc.order, pc.lock, pc.remain, pc.line, pc.pump, pc.site].filter(Boolean).length + '/6');
     return h;
   }
+
+  /* ── 8/11 IV PCA 대상자 교육 ── */
   function pcaEduCardHTML() {
     var ed = S.pcaedu;
-    var h = '<div class="postop-card postop-stepcard postop-linecard" id="postop-edcard"><div class="t">🎙️ IV PCA 대상자 교육</div>' +
-      '<div class="postop-vitsub">① 버튼은 누가, 언제 누르나요? — 통증이 심해지기 전에 본인만 직접!</div><div class="postop-optrow postop-row3">';
-    EDU_WHO.forEach(function (o) { var cls = ed.who === o[0] ? (o[0] === 'self' ? ' on' : ' bad') : ''; h += '<button type="button" class="postop-optbtn' + cls + '" data-act="postop-ed-who" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>'; });
-    h += '</div><div class="postop-vitsub" style="margin-top:4px;">② 잠금시간(Lockout interval) 설명</div><div class="postop-optrow">';
-    EDU_LOCK.forEach(function (o) { var cls = ed.lock === o[0] ? (o[0] === 'lock' ? ' on' : ' bad') : ''; h += '<button type="button" class="postop-optbtn' + cls + '" data-act="postop-ed-lock" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>'; });
-    h += '</div>' +
-      '<button type="button" class="postop-lrow' + (ed.how ? ' on' : '') + '" data-act="postop-ed" data-k="how" style="margin-top:4px;"><span>' + (ed.how ? '✓ ' : '') + '③ 사용법 — 통증이 있을 때 버튼을 한 번 누르면 정해진 용량이 주입됨</span></button>' +
-      '<button type="button" class="postop-lrow' + (ed.adverse ? ' on' : '') + '" data-act="postop-ed" data-k="adverse"><span>' + (ed.adverse ? '✓ ' : '') + '④ 부작용 교육 — 과다 진정·호흡억제(RR < 12)·오심·구토·어지럼 시 즉시 알리기</span></button>' +
+    return '<div class="postop-card postop-stepcard postop-linecard postop-icard" id="postop-edcard"><div class="t">🎙️ IV PCA 대상자 교육</div>' +
+      '<div class="postop-vitsub">버튼은 통증이 심해지기 전에 대상자 본인만 직접 누릅니다(보호자·가족 대리 −2). 잠금시간 ' + LOCK_LO + '~' + LOCK_HI + '분 동안은 연속으로 눌러도 중복 주입되지 않습니다.</div>' +
+      '<div class="postop-vitsub">주체 ' + (ed.who === 'self' ? '✓' : '✗') + ' · 버튼 체험 ' + (ed.how ? '✓' : '✗') + ' · 잠금시간 체험 ' + (ed.lock === 'lock' ? '✓' : '✗') + ' · 부작용 교육 ' + (ed.adverse ? '✓' : '✗') + ' · 이해도 ' + (ed.teachBack ? '✓' : '✗') + '</div>' +
       '<button type="button" class="postop-cta alt postop-cardbtn postop-dangerbtn" data-act="postop-ed-dizzy" style="margin-top:3px;">“어지럼증은 정상이니 그냥 참으세요”라고 교육한다</button>' +
-      '<button type="button" class="postop-lrow' + (ed.teachBack ? ' on' : '') + '" data-act="postop-ed" data-k="teachBack" style="margin-top:3px;"><span>' + (ed.teachBack ? '✓ ' : '') + '⑤ 대상자 시범·이해도 확인(되묻기)</span></button>' +
-      '<div class="postop-note">잠금시간(' + LOCK_LO + '~' + LOCK_HI + '분) 동안은 연속으로 눌러도 중복 주입되지 않음 · 보호자·가족 대리 버튼 −2 · 통증이 심해지기 전에 본인이 직접!</div></div>';
+      '<div class="postop-note">과다 진정·호흡억제(RR < ' + RR_MIN + ')·오심·구토·어지럼 시 즉시 알리도록 교육!</div></div>';
+  }
+  function overlayPcaEdu() {
+    var ed = S.pcaedu, h = '';
+    h += pcaEduCardHTML();
+    h += dhot('postop-ed-btn', '', POS.btn.x, POS.btn.y, bubInner(ed.lock === 'lock' ? '✓' : '🔘', 'PCA 버튼 체험', ed.lock === 'lock' ? '잠금시간 확인 ✓' : (ed.how ? '한 번 더 눌러 잠금 체험' : '눌러서 1회 bolus 체험')), 'postop-bub' + (ed.how ? ' on' : ''), 'PCA 버튼 누르기 체험');
+    h += dhot('postop-ed-who', 'self', POS.selfHot.x, POS.selfHot.y, bubInner(ed.who === 'self' ? '✓' : '🙋', '본인이 미리 누름', ed.who === 'self' ? '선택 ✓' : '통증 심해지기 전에'), 'postop-bub' + (ed.who === 'self' ? ' on' : ''), '본인이 통증 심해지기 전에 미리 누름');
+    h += dhot('postop-ed-who', 'family', POS.familyHot.x, POS.familyHot.y, bubInner('🚫', '보호자 대리 버튼', '함정 −2'), 'postop-bub postop-bub-bad' + (ed.who === 'family' ? ' bad' : ''), '보호자가 대신 눌러 준다');
+    h += dhot('postop-ed-who', 'hold', POS.holdHot.x, POS.holdHot.y, bubInner('🚫', '참았다 몰아서 누름', '함정 −2'), 'postop-bub postop-bub-bad' + (ed.who === 'hold' ? ' bad' : ''), '참았다가 한 번에 여러 번 누른다');
+    h += dhot('postop-ed', 'adverse', POS.adverseHot.x, POS.adverseHot.y, bubInner(ed.adverse ? '✓' : '⚠', '부작용 시 즉시 알리기', ed.adverse ? '교육 ✓' : '진정·호흡억제·오심·어지럼'), 'postop-bub' + (ed.adverse ? ' on' : ''), 'PCA 부작용 교육');
+    h += dhot('postop-ed', 'teachBack', POS.teachHot.x, POS.teachHot.y, bubInner(ed.teachBack ? '✓' : '🗣', '이해도 확인', ed.teachBack ? '완료 ✓' : '대상자 시범·되묻기'), 'postop-bub' + (ed.teachBack ? ' on' : ''), '대상자 시범·이해도 확인');
+    h += chipTop('교육 ' + [ed.who === 'self', ed.how, ed.lock === 'lock', ed.adverse, ed.teachBack].filter(Boolean).length + '/5');
     return h;
   }
+
+  /* ── 9/11 PCA 부작용 모니터링 ── */
   function pcaMonCardHTML() {
     var mn = S.pcamon;
-    var rows = [
-      ['sed', '① 진정도 확인 — 각성 상태·졸림 정도(과다 진정 여부)'],
-      ['rr', '② 호흡수(RR) 세기 — 호흡억제 기준 RR < ' + RR_MIN + '회/분'],
-      ['spo2', '③ SpO₂ 측정 — 산소포화도 저하 여부'],
-      ['naus', '④ 오심·구토 확인'],
-      ['bp', '⑤ 혈압·NRS 통증 사정'],
-      ['site', '⑥ PCA 삽입부위 확인 — 부종·발적·통증']
-    ];
-    var h = '<div class="postop-card postop-stepcard postop-linecard" id="postop-mncard"><div class="t">📟 PCA 부작용·이상 반응 모니터링</div>' +
-      '<div class="postop-vitsub">PCA 사용 중에는 진정도·호흡수·SpO₂·오심·혈압·삽입부위를 주기적으로 확인합니다.</div>';
-    rows.forEach(function (r) { h += '<button type="button" class="postop-lrow' + (mn[r[0]] ? ' on' : '') + '" data-act="postop-mn" data-k="' + r[0] + '"><span>' + (mn[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>'; });
+    var h = '<div class="postop-card postop-stepcard postop-linecard postop-icard" id="postop-mncard"><div class="t">📟 PCA 부작용·이상 반응 모니터링</div>' +
+      '<div class="postop-vitsub">진정도·호흡수(RR)·SpO₂·오심·구토·혈압·삽입부위·소변량을 확인합니다.</div>';
+    if (!mn.rr) h += holdBtnHTML('rr', '호흡수(RR) 세기', '꾹 눌러 3초 동안 세기', (mn.rrT || 0) / RR_HOLD);
+    else h += '<div class="postop-vitsub">RR ' + rrVal() + '회/분 ' + (S.respdep ? '⚠ (<' + RR_MIN + ')' : '✓') + ' · ' + [mn.sed, mn.rr, mn.spo2, mn.naus, mn.bp, mn.site, mn.urine].filter(Boolean).length + '/7 확인</div>';
     if (mn.shown && mn.branch && mn.act !== 'ok') {
       var br = BRANCH_TEXT[mn.branch];
       h += '<div class="postop-tuberes bad"><span>⚠ ' + esc(br.title) + '</span><b>' + esc(br.desc) + '</b></div><div class="postop-optrow">';
@@ -939,22 +1105,36 @@
       h += '</div>';
     } else if (mn.act === 'ok') {
       h += '<div class="postop-tuberes ok"><span>조치 완료</span><b>' + esc(BRANCH_TEXT[mn.branch].ok) + '</b></div>';
-    } else if (mn.sed && mn.rr && mn.spo2 && mn.naus && mn.bp && mn.site && !mn.branch) {
-      h += '<div class="postop-tuberes ok"><span>이상 없음</span><b>진정도·호흡수(RR ' + S.vitals.rr + ')·SpO₂ ' + S.vitals.spo2 + '%)·오심·혈압 양호 — PCA 부작용 없음 ✓</b></div>';
+    } else if (mn.sed && mn.rr && mn.spo2 && mn.naus && mn.bp && mn.site && mn.urine && !mn.branch) {
+      h += '<div class="postop-tuberes ok"><span>이상 없음</span><b>진정도·호흡수(RR ' + S.vitals.rr + ')·SpO₂ ' + S.vitals.spo2 + '%)·오심·혈압·소변량 양호 — PCA 부작용 없음 ✓</b></div>';
     }
-    h += '<div class="postop-note">호흡억제(RR < ' + RR_MIN + ')·저혈압·심한 오심/구토·과다진정 → 즉시 PCA 중단·잠금, 산소·기도 확인, V/S 측정 후 3초 이내 담당 의사에게 보고! (미중단 −2)</div></div>';
+    h += '<div class="postop-note">호흡억제(RR < ' + RR_MIN + ')·저혈압·심한 오심/구토·과다진정 → 즉시 PCA 중단·잠금, 산소·기도 확인, V/S 측정 후 보고!</div></div>';
     return h;
   }
+  function overlayPcaMon() {
+    var mn = S.pcamon, h = '';
+    h += pcaMonCardHTML();
+    h += dhot('postop-mn', 'sed', POS.sed.x, POS.sed.y, bubInner(mn.sed ? '✓' : '😴', '진정도 확인', mn.sed ? '확인 ✓' : '각성 상태·졸림 정도'), 'postop-bub' + (mn.sed ? ' on' : ''), '진정도 확인');
+    h += dhot('postop-mn', 'spo2', POS.spo2.x, POS.spo2.y, bubInner(mn.spo2 ? '✓' : '🫁', 'SpO₂ 측정', mn.spo2 ? '확인 ✓' : '산소포화도'), 'postop-bub' + (mn.spo2 ? ' on' : ''), 'SpO₂ 측정');
+    h += dhot('postop-mn', 'naus', POS.naus.x, POS.naus.y, bubInner(mn.naus ? '✓' : '🤢', '오심·구토 확인', mn.naus ? '확인 ✓' : '메스꺼움·구토 여부'), 'postop-bub' + (mn.naus ? ' on' : ''), '오심·구토 확인');
+    h += dhot('postop-mn', 'bp', POS.bp.x, POS.bp.y, bubInner(mn.bp ? '✓' : '🩺', '혈압·NRS 통증', mn.bp ? '확인 ✓' : 'BP 측정·통증 사정'), 'postop-bub' + (mn.bp ? ' on' : ''), '혈압·NRS 통증 확인');
+    h += dhot('postop-mn', 'site', POS.siteMon.x, POS.siteMon.y, bubInner(mn.site ? '✓' : '💉', 'PCA 삽입부위', mn.site ? '양호 ✓' : '부종·발적·통증'), 'postop-bub' + (mn.site ? ' on' : ''), 'PCA 삽입부위 확인');
+    h += dhot('postop-mn', 'urine', POS.urine.x, POS.urine.y, bubInner(mn.urine ? '✓' : '🚽', '소변량 확인', mn.urine ? '확인 ✓' : '배뇨·소변 저류 여부'), 'postop-bub' + (mn.urine ? ' on' : ''), '소변량 확인');
+    h += chipTop('점검 ' + [mn.sed, mn.rr, mn.spo2, mn.naus, mn.bp, mn.site, mn.urine].filter(Boolean).length + '/7');
+    return h;
+  }
+
+  /* ── 10/11 정리·난간·폐기물·손위생 ── */
   function finalCardHTML() {
     var fn = S.fin, w = fn.waste;
     function rrow(ok, tx) {
       return '<div class="postop-rrow' + (ok ? ' on' : '') + '"><span><small>' + esc(tx) + '</small></span></div>';
     }
-    return '<div class="postop-card postop-aftercard postop-endcard" id="postop-endcard">' +
+    return '<div class="postop-card postop-aftercard postop-endcard postop-icard" id="postop-endcard">' +
       '<div class="t">🏁 물품 정리 · 낙상 예방 · 손위생</div>' +
-      '<button type="button" class="postop-lrow' + (fn.checklist ? ' on' : '') + '" data-act="postop-fin-check"><span>' + (fn.checklist ? '✓ ' : '') + '① 사용한 물품 정리 — 배액관·PCA 라인이 당기지 않게 정리</span></button>' +
-      '<button type="button" class="postop-lrow' + (fn.rails ? ' on' : '') + '" data-act="postop-fin-rails" style="margin-top:3px;"><span>' + (fn.rails ? '✓ ' : '') + '② 침대 난간 올리기·호출벨 손 닿는 곳에 두기 — 낙상 예방</span></button>' +
-      '<button type="button" class="postop-lrow' + (fn.restored ? ' on' : '') + '" data-act="postop-fin-restore" style="margin-top:3px;"><span>' + (fn.restored ? '✓ ' : '') + '③ 편안한 체위·호출벨 제공·수액/PCA 라인 정리 확인</span></button>' +
+      '<button type="button" class="postop-lrow' + (fn.checklist ? ' on' : '') + '" data-act="postop-fin-check"><span>' + (fn.checklist ? '✓ ' : '') + '① 사용한 물품 정리 — 배액관·PCA 라인 당김 없게</span></button>' +
+      rrow(fn.rails, '② 침대 난간 올리기 (손잡이를 위로 드래그)') +
+      '<button type="button" class="postop-lrow' + (fn.restored ? ' on' : '') + '" data-act="postop-fin-restore" style="margin-top:3px;"><span>' + (fn.restored ? '✓ ' : '') + '③ 편안한 체위·호출벨·수액/PCA 라인 정리 확인</span></button>' +
       '<div class="postop-vitsub" style="margin-top:4px;">④ 폐기물 분리배출 (트레이에서 끌어다 놓기)</div>' +
       rrow(w.sorted.gauze, '사용한 장갑·소독솜·배액 묻은 거즈 → 의료폐기물 전용 용기') +
       rrow(w.sorted.pack, '겉포장·포장재 → 일반 폐기물함') +
@@ -962,28 +1142,37 @@
       '<button type="button" class="postop-cta postop-cardbtn" data-act="postop-fin-hyg" style="margin-top:4px;width:100%;justify-content:center;">' + (S.hyg3.done ? '마무리 손위생 완료 ✓' : '마무리 손위생 →') + '</button>' +
       '<div class="postop-note">' + (fn.checklist && fn.rails && w.done && S.hyg3.done ? '물품 정리·난간·폐기물·손위생 ✓ — [간호 완료 →]' : '물품 정리·난간·폐기물·마무리 손위생을 모두 마쳐야 해요 — 누락 −2!') + '</div></div>';
   }
+  function overlayFinal() {
+    var fn = S.fin, w = fn.waste, h = '';
+    var top = POS.rail.top, bot = POS.rail.bot;
+    var kv = fn.railV == null ? bot : Math.max(top, Math.min(bot, fn.railV));
+    if (!fn.rails && S.drag && S.drag.mode === 'rail') kv = S.drag.v;
+    h += '<div class="postop-railtrack" id="postop-railtrack" style="left:' + (POS.rail.x * 100) + '%;top:' + (top * 100) + '%;height:' + ((bot - top) * 100) + '%;">' +
+      '<div class="postop-railzone" style="top:0;height:' + Math.round((0.34 - top) / (bot - top) * 100) + '%;"><span>올림 ✓</span></div>' +
+      '<div class="postop-railbar' + (fn.rails ? ' up' : '') + '"></div>' +
+      '<button type="button" class="postop-railknob" id="postop-railknob" data-rail="1" style="top:' + ((kv - top) / (bot - top) * 100).toFixed(1) + '%;" aria-label="침대 난간 손잡이 — 위로 끌어 올리기"><span>' + (fn.rails ? '난간 올림 ✓' : '끌어 올리기') + '</span></button>' +
+      '<div class="postop-railcap">' + (fn.rails ? '난간 올림 ✓ · 낙상 예방' : '침대 난간') + '</div></div>';
+    if (w.sorted.pack) h += '<div class="postop-binitem" style="left:20%;top:34%;"><span class="postop-bin-ic">' + ic('pack') + '</span></div>';
+    if (w.sorted.gauze) h += '<div class="postop-binitem" style="left:74%;top:30%;"><span class="postop-bin-ic">' + ic('gloves') + '</span></div>';
+    h += finalCardHTML();
+    h += chipBot('난간 ' + (fn.rails ? '✓' : '✗') + ' · 폐기물 ' + ((w.sorted.gauze ? 1 : 0) + (w.sorted.pack ? 1 : 0)) + '/2 · 손위생 ' + (S.hyg3.done ? '✓' : '✗'));
+    return h;
+  }
+
   function recordStepCardHTML() {
     return '<div class="postop-card postop-stepcard postop-recstep" id="postop-recstep">' +
       '<div class="t">🗒 간호기록지 작성</div>' +
       '<div class="postop-vitsub">드레싱·삽입부위 상태, 배액 양상(양·색·투명도), 음압 유지·고정, PCA 처방·잔여량·교육 내용, V/S·NRS 통증을 기록하세요.</div>' +
       '<button type="button" class="postop-cta postop-cardbtn" data-act="postop-open-record">간호기록지 작성 →</button></div>';
   }
-  function hotHTML(x, y, r, label, data, cls) {
-    var wPct = (r * 2) / FW * 100, hPct = (r * 2) / FH * 100;
-    return '<button type="button" class="postop-hot ' + (cls || '') + '" style="left:' + (x / FW * 100).toFixed(2) + '%;top:' + (y / FH * 100).toFixed(2) + '%;width:' + wPct.toFixed(2) + '%;height:' + hPct.toFixed(2) + '%;" ' + data + '><span>' + esc(label) + '</span></button>';
-  }
-  function tgtHTML(x, y, r, title, sub, data, cls) {
-    var wPct = (r * 2) / FW * 100, hPct = (r * 2) / FH * 100;
-    return '<button type="button" class="postop-tgt ' + (cls || '') + '" style="left:' + (x / FW * 100).toFixed(2) + '%;top:' + (y / FH * 100).toFixed(2) + '%;width:' + wPct.toFixed(2) + '%;height:' + hPct.toFixed(2) + '%;" ' + data + '><span class="postop-tgt-ring"></span><span class="postop-tgt-lb"><b>' + esc(title) + '</b><em>' + esc(sub) + '</em></span></button>';
-  }
   function sceneForStep() {
     var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'prep') return cartScene();
-    if (id === 'check' || id === 'recordstep') return suppliesScene();
-    if (id === 'wound') return jpScene();
+    if (id === 'recordstep') return suppliesScene();
+    if (id === 'check' || id === 'wound') return jpScene();
     if (id === 'drainprep') return suppliesScene();
     if (id === 'measure') return hemoScene();
-    if (id === 'vacuum') return jpScene();
+    if (id === 'vacuum') return (S && S.vac && S.vac.phase === 'hemo') ? hemoScene() : jpScene();
     if (id === 'pcacheck' || id === 'pcaedu' || id === 'pcamon') return pcaScene();
     if (id === 'final') return wasteScene();
     return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>';
@@ -1009,61 +1198,38 @@
         h += '<div class="postop-slot sm" style="left:' + (sl[0] * 100) + '%;top:' + (sl[1] * 100) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b></div>';
       });
     } else if (id === 'check') {
-      h += checkPanelHTML();
-      h += '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hyg.count > 0 ? '손위생 완료 ✓' : '손위생 필요 — 상단 버튼') + (S.check.conscious ? ' · 의식 ✓' : '') + (S.check.vs ? ' · V/S ✓' : '') + (S.check.pain ? ' · NRS ✓' : '') + '</div>';
+      h += overlayCheck();
     } else if (id === 'wound') {
-      h += woundCardHTML();
-      var wd = S.wound;
-      var wchip = !wd.dressing ? '드레싱 확인 전' : (S.bleed ? (wd.bleedDone ? '출혈 보고 ✓' : '⚠ 출혈 의심 — 즉시 보고!') : '드레싱 양호 ✓');
-      wchip += wd.tubing ? ' · 개통성 ✓' : ''; wchip += wd.fix ? ' · 고정 ✓' : '';
-      h += '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">' + wchip + '</div>';
+      h += overlayWound();
     } else if (id === 'drainprep') {
-      h += drainPrepCardHTML();
-      var dp = S.drainprep;
-      var dchip = dp.gloves ? '장갑 ✓' : '장갑 필요';
-      dchip += dp.clamp ? ' · 잠금 ✓' : ' · 잠금 필요';
-      dchip += dp.cup ? ' · 계량컵 ✓' : ''; dchip += dp.swab ? ' · 소독 ✓' : '';
-      h += '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">' + dchip + '</div>';
+      h += overlayDrainPrep();
     } else if (id === 'measure') {
-      h += measureCardHTML();
-      var ms = S.measure;
-      var mchip = ms.charOk ? '양상 ' + esc(S.drain.charName) + ' ✓' : (ms.char ? '양상 다시 확인' : '양상 관찰 필요');
-      mchip += ms.volOk ? ' · ' + S.drain.vol + 'mL ✓' : '';
-      h += '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">' + mchip + '</div>';
+      h += overlayMeasure();
     } else if (id === 'vacuum') {
-      h += vacuumCardHTML();
-      var vc = S.vac;
-      var vchip = vc.jp === 'press' ? 'JP 음압 ✓' : (vc.jp === 'air' ? 'JP 음압 소실!' : 'JP 압착 필요');
-      vchip += vc.hemo === 'press' ? ' · Hemovac 음압 ✓' : (vc.hemo === 'air' ? ' · Hemovac 음압 소실!' : '');
-      vchip += vc.pos === 'low' ? ' · 낮은 위치 ✓' : (vc.pos === 'high' ? ' · 높은 위치(함정)' : '');
-      h += '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">' + vchip + '</div>';
+      h += overlayVacuum();
     } else if (id === 'pcacheck') {
-      h += pcaCheckCardHTML();
-      var pcn = ['order', 'lock', 'remain', 'line', 'pump'].filter(function (k) { return S.pcacheck[k]; }).length;
-      h += '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">PCA 점검 ' + pcn + '/5' + (S.pcacheck.lock ? ' · 잠금시간 ✓' : '') + '</div>';
+      h += overlayPcaCheck();
     } else if (id === 'pcaedu') {
-      h += pcaEduCardHTML();
-      var edc = S.pcaedu.who === 'self' ? '본인 직접 ✓' : S.pcaedu.who === 'family' ? '보호자 대리(함정)' : S.pcaedu.who === 'hold' ? '참았다 누름(함정)' : '버튼 주체 선택 필요';
-      edc += S.pcaedu.lock === 'lock' ? ' · 잠금시간 ✓' : '';
-      h += '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">' + edc + '</div>';
+      h += overlayPcaEdu();
     } else if (id === 'pcamon') {
-      h += pcaMonCardHTML();
-      var mnc = ['sed', 'rr', 'spo2', 'naus', 'bp', 'site'].filter(function (k) { return S.pcamon[k]; }).length;
-      h += '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">모니터링 ' + mnc + '/6' + (S.pcamon.branch && S.pcamon.shown ? (S.pcamon.act === 'ok' ? ' · 조치 ✓' : ' · ⚠ ' + BRANCH_TEXT[S.pcamon.branch].title) : '') + '</div>';
+      h += overlayPcaMon();
     } else if (id === 'final') {
-      var w = S.fin.waste;
-      if (w.sorted.pack) h += '<div class="postop-binitem" style="left:20%;top:34%;"><span class="postop-bin-ic">' + ic('pack') + '</span></div>';
-      if (w.sorted.gauze) h += '<div class="postop-binitem" style="left:74%;top:30%;"><span class="postop-bin-ic">' + ic('gloves') + '</span></div>';
-      h += finalCardHTML();
+      h += overlayFinal();
     } else if (id === 'recordstep') {
       h += recordStepCardHTML();
-      h += '<div class="postop-chip postop-bpchip" style="left:auto;right:2%;top:2%;">수술 후 간호 완료 · ' + esc(S.patient.name) + ' (' + esc(S.patient.dx) + ')</div>';
+      h += chipTop('수술 후 간호 완료 · ' + esc(S.patient.name) + ' (' + esc(S.patient.dx) + ')');
     }
-    var __scV = null; try { var __pv = M.refs.ov.querySelector('#postop-verifypanel'); if (__pv) __scV = __pv.scrollTop; } catch (ePv) {}
     M.refs.ov.innerHTML = h;
-    if (__scV != null) { try { var __pv2 = M.refs.ov.querySelector('#postop-verifypanel'); if (__pv2) __pv2.scrollTop = __scV; } catch (ePv2) {} }
   }
   function toolsOf(id) {
+    if (id === 'drainprep') return [
+      { key: 'gloves', name: '일회용 장갑', sub: '장갑함 위로 끌기', kind: 'gloves' },
+      { key: 'pad', name: '방수포', sub: '침상에 끌어 배치', kind: 'drape' },
+      { key: 'clamp', name: 'clamp(잠금)', sub: '배액관 위쪽에 끌기', kind: 'clamp' },
+      { key: 'cup', name: '눈금 계량컵', sub: '배출구 아래로 끌기', kind: 'cup' }
+    ];
+    if (id === 'measure' && S && S.measure && S.measure.phase === 'swab') return [{ key: 'swab', name: '알코올 소독솜', sub: '배출구·마개 위로', kind: 'swab' }];
+    if (id === 'vacuum' && S && S.vac && S.vac.phase === 'hemo' && !S.vac.reswab) return [{ key: 'swab', name: '알코올 소독솜', sub: '배출구·마개 재소독', kind: 'swab' }];
     if (id === 'final') return [
       { key: 'gauze', name: '사용한 장갑·소독솜·배액 묻은 거즈', sub: '의료폐기물 전용 용기', kind: 'gloves' },
       { key: 'pack', name: '겉포장·포장재', sub: '일반 폐기물함', kind: 'pack' }
@@ -1073,6 +1239,9 @@
   function toolDone(key) {
     var id = STEPS[curStepIdx()].id;
     if (id === 'final') return !!S.fin.waste.sorted[key];
+    if (id === 'drainprep') return !!S.drainprep[key];
+    if (id === 'measure') return key === 'swab' ? !!S.measure.swab : false;
+    if (id === 'vacuum') return key === 'swab' && !!S.vac.reswab;
     return false;
   }
   function paintTray() {
@@ -1089,24 +1258,24 @@
       });
     } else if (toolsOf(id) && toolsOf(id).length) {
       M.refs.tray.classList.remove('hidden'); list.classList.add('single');
-      M.refs.trayTitle.textContent = '이번 단계 도구'; M.refs.traySub.textContent = '눌러서 고른 뒤 무대를 누르거나, 그대로 끌어다 놓으세요';
+      M.refs.trayTitle.textContent = '이번 단계 도구'; M.refs.traySub.textContent = '도구를 무대로 끌어다 놓으세요 (누르기 아님)';
       toolsOf(id).forEach(function (tl) {
-        var done = toolDone(tl.key), armed = S.armed === tl.key;
-        list.insertAdjacentHTML('beforeend', '<button type="button" class="postop-tray-item' + (armed ? ' armed' : '') + (done ? ' sel' : '') + '" data-tool="' + tl.key + '"><span class="tic">' + ic(tl.kind) + '</span><b>' + esc(tl.name) + '</b><small>' + (done ? '완료 ✓' : armed ? '무대를 누르세요' : esc(tl.sub)) + '</small></button>');
+        var done = toolDone(tl.key);
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="postop-tray-item' + (done ? ' sel' : '') + '" data-tool="' + tl.key + '"' + (done ? ' disabled' : '') + '><span class="tic">' + ic(tl.kind) + '</span><b>' + esc(tl.name) + '</b><small>' + (done ? '완료 ✓' : esc(tl.sub)) + '</small></button>');
       });
     } else {
       M.refs.tray.classList.add('hidden');
     }
     updateTrayInd();
   }
-  function checkReady() { var c = S.check; return S.hyg.count > 0 && c.openQ === 'open' && c.matched.name && c.matched.reg && c.conscious && c.vs && c.pain && c.explained; }
-  function woundReady() { var w = S.wound; return w.dressing && w.tubing && w.fix && (!S.bleed || w.bleedDone); }
-  function dpReady() { var d = S.drainprep; return d.gloves && d.clamp && d.cup && d.swab; }
-  function msReady() { var m = S.measure; return m.charOk && m.volOk && (!S.bleed || m.bleedDone); }
+  function checkReady() { var c = S.check; return S.hyg.count > 0 && c.openQ === 'open' && c.matched.name && c.matched.reg && c.anes && c.conscious && c.vs && c.pain && c.explained; }
+  function woundReady() { var w = S.wound; return w.dressing && w.edge && w.tubing && w.fix && (!S.bleed || w.bleedDone); }
+  function dpReady() { var d = S.drainprep; return d.gloves && d.pad && d.clamp && d.cup; }
+  function msReady() { var m = S.measure; return m.swab && m.drained && m.charOk && m.volOk && (!S.bleed || m.bleedDone); }
   function vacReady() { var v = S.vac; return v.jp === 'press' && v.hemo === 'press' && v.reswab && v.unclamp && v.pos === 'low'; }
-  function pcaCheckReady() { var c = S.pcacheck; return c.order && c.lock && c.remain && c.line && c.pump; }
+  function pcaCheckReady() { var c = S.pcacheck; return c.order && c.lock && c.remain && c.line && c.pump && c.site; }
   function pcaEduReady() { var e = S.pcaedu; return e.who === 'self' && e.lock === 'lock' && e.how && e.adverse && e.teachBack; }
-  function pcaMonReady() { var m = S.pcamon; return m.sed && m.rr && m.spo2 && m.naus && m.bp && m.site && (!m.branch || m.act === 'ok'); }
+  function pcaMonReady() { var m = S.pcamon; return m.sed && m.rr && m.spo2 && m.naus && m.bp && m.site && m.urine && (!m.branch || m.act === 'ok'); }
   function finalBase() { var f = S.fin; return f.checklist && f.rails && f.waste.done; }
   function finalReady() { return finalBase() && S.hyg3.done; }
   function paintCta() {
@@ -1143,11 +1312,108 @@
     }
     M.refs.cta.innerHTML = h;
   }
-
-  /* ═══════════════════════════════════════════════════════════════
-     실시간 렌더(updateLive) · 루프 · 틱
-     ═══════════════════════════════════════════════════════════════ */
-  function updateLive() {}
+  function holdRelease(silent) {
+    if (!S || !S.hold) return;
+    var hk = S.hold.k; S.hold = null;
+    var reset = false;
+    if (hk === 'jp' && !S.vac.jpPress) { S.vac.jpT = 0; reset = true; if (!silent) toast('끝까지 꾹 누르고 있어야 공기가 빠지고 완전히 압착돼요 — JP 벌브', 'info'); }
+    else if (hk === 'hemo' && !S.vac.hemoPress) { S.vac.hemoT = 0; reset = true; if (!silent) toast('끝까지 꾹 누르고 있어야 Hemovac이 완전히 압착돼요', 'info'); }
+    else if (hk === 'drain' && S.measure.phase === 'drain') { S.measure.pour = 0; reset = true; if (!silent) toast('끝까지 꾹 누르고 있어야 배액액이 계량컵에 다 받아져요', 'info'); }
+    else if (hk === 'rr' && !S.pcamon.rr) { S.pcamon.rrT = 0; reset = true; if (!silent) toast('3초 동안 꾹 누르고 있어야 호흡수를 셀 수 있어요', 'info'); }
+    var hb = document.getElementById('postop-hold-btn'); if (hb) hb.classList.remove('holding');
+    if (reset) { paintOverlay(); instRefresh(); }
+  }
+  function updateLive(dt) {
+    if (!S || !M) return;
+    dt = dt || 0;
+    if (!S.hold) return;
+    var hk = S.hold.k;
+    if (hk === 'jp') {
+      S.vac.jpT = Math.min(JP_HOLD, (S.vac.jpT || 0) + dt);
+      var b1 = document.getElementById('postop-hold-bar'); if (b1) b1.style.width = Math.round(S.vac.jpT / JP_HOLD * 100) + '%';
+      if (S.vac.jpT >= JP_HOLD) {
+        S.hold = null; S.vac.jpPress = true; fx('ok');
+        toast('JP 벌브 완전 압착 ✓ — 압착을 유지한 채 마개를 배출구 위로 끌어다 닫으세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    } else if (hk === 'hemo') {
+      S.vac.hemoT = Math.min(JP_HOLD, (S.vac.hemoT || 0) + dt);
+      var b2 = document.getElementById('postop-hold-bar'); if (b2) b2.style.width = Math.round(S.vac.hemoT / JP_HOLD * 100) + '%';
+      if (S.vac.hemoT >= JP_HOLD) {
+        S.hold = null; S.vac.hemoPress = true; fx('ok');
+        toast('Hemovac 완전 압착 ✓ — 압착을 유지한 채 배출구·마개를 재소독하고 마개를 닫으세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    } else if (hk === 'drain') {
+      S.measure.pour = Math.min(1, (S.measure.pour || 0) + dt / POUR_T);
+      var b3 = document.getElementById('postop-hold-bar'); if (b3) b3.style.width = Math.round(S.measure.pour * 100) + '%';
+      if (S.measure.pour >= 1) {
+        S.hold = null; S.measure.drained = true; S.measure.phase = 'read'; fx('ok');
+        toast('배액액을 모두 받았어요 — 눈금 슬라이더로 mL를 맞추고 양상을 고르세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    } else if (hk === 'rr') {
+      S.pcamon.rrT = Math.min(RR_HOLD, (S.pcamon.rrT || 0) + dt);
+      var b4 = document.getElementById('postop-hold-bar'); if (b4) b4.style.width = Math.round(S.pcamon.rrT / RR_HOLD * 100) + '%';
+      if (S.pcamon.rrT >= RR_HOLD) {
+        S.hold = null; S.pcamon.rr = true;
+        if (S.respdep) { S.pcamon.branch = 'respdep'; S.pcamon.shown = true; fx('warn'); toast('⚠ 대상자가 몹시 졸려 하고 호흡수(RR) 10회/분(<12) — 호흡억제! PCA 중단·산소·기도 확인 후 즉시 보고하세요', 'warn'); }
+        else { fx('ok'); toast('호흡수(RR) ' + rrVal() + '회/분 ✓ — 정상 범위 (12~20회/분)', 'ok'); }
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    }
+  }
+  function vslideFromClient(cx) {
+    if (!S || !S.measure) return;
+    var tr = document.getElementById('postop-vtrack'); if (!tr) return;
+    var r = tr.getBoundingClientRect(); if (r.width < 10) return;
+    var f = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    var val = Math.round(f * MAXVOL / VOL_STEP) * VOL_STEP;
+    S.measure.volVal = val; S.measure.vol = String(val);
+    var pct = val / MAXVOL * 100;
+    var kn = document.getElementById('postop-vknob'); if (kn) kn.style.left = pct.toFixed(1) + '%';
+    var fl = document.getElementById('postop-vfill'); if (fl) fl.style.width = pct.toFixed(1) + '%';
+    var vv = document.getElementById('postop-vval'); if (vv) vv.textContent = val + ' mL';
+  }
+  function volCheck() {
+    if (!S || !S.measure) return;
+    var m = S.measure; if (m.phase !== 'read') return;
+    var val = Number(m.volVal || 0);
+    var ok = Math.abs(val - S.drain.vol) <= 2;
+    m.volOk = ok;
+    if (ok) {
+      fx('tap');
+      toast('배액량 측정 ✓ — ' + S.drain.vol + 'mL / ' + S.drain.hours + '시간 (시간당 ' + S.drain.rate + 'mL/h)', 'ok');
+      if (S.bleed && !m.bleedShown) { m.bleedShown = true; fx('warn'); toast('⚠ 선홍색 다량 배액 — 시간당 ' + S.drain.rate + 'mL/h (≥ ' + BLEED_RATE + 'mL/h) 출혈 의심! 즉시 담당 의료진에게 보고하세요', 'warn'); }
+    } else if (val > 0) {
+      fx('warn'); toast('눈금을 다시 확인하세요 — 배액면의 눈금을 읽어 주세요', 'info');
+    }
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function portRubAt(u, v) {
+    var m = S.measure; if (m.phase !== 'scrub') return;
+    var cells = PORT_CELLS, hit = 0, els = document.querySelectorAll('#postop-dmask i');
+    for (var k = 0; k < cells.length; k++) {
+      var c = cells[k];
+      var dx = (c.u - u) / 0.022, dy = (c.v - v) / 0.030;
+      if (dx * dx + dy * dy > 1.0) continue;
+      if (m.pcov[k]) continue;
+      m.pcov[k] = true; m.pcovN++; hit++;
+      if (els[k]) els[k].classList.add('on');
+    }
+    if (hit) {
+      fx('swab');
+      var bar = document.getElementById('postop-msbar'); if (bar) bar.style.width = Math.round(ptPct() * 100) + '%';
+      var ph = document.getElementById('postop-msph'); if (ph) ph.textContent = '② 배출구·마개를 문질러 소독하세요 — ' + Math.round(ptPct() * 100) + '%';
+      if (m.pcovN / m.ptot >= SCRUB_NEED) swabDone();
+    }
+  }
+  function swabDone() {
+    var m = S.measure; if (m.swab) return;
+    m.swab = true; m.phase = 'open'; if (S.drainprep) S.drainprep.swab = true;
+    fx('ok'); toast('배출구·마개 알코올 소독 ✓ — 이제 [마개 열기] 표시를 누르세요', 'ok');
+    paintOverlay(); paintTray(); paintCta(); instRefresh();
+  }
 
   function loop(ts) {
     if (!M || M.dead) return;
@@ -1158,7 +1424,7 @@
       var c = S.complete; c.t -= dt;
       if (c.t <= 0) finishCountdown(); else updateCountdownUI();
     }
-    updateLive();
+    updateLive(dt);
     M.raf = requestAnimationFrame(loop);
   }
 
@@ -1515,6 +1781,7 @@
   function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
   function toolKind(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].kind; return 'box'; }
   function toolName(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].name; return key; }
+  function dragIcon(k) { return k === 'band' ? 'band' : k === 'edge' ? 'tape' : (k === 'jpcap' || k === 'hemocap') ? 'cap' : k === 'jpclamp' ? 'clamp' : k === 'druglabel' ? 'pillcard' : k === 'tubing' ? 'tube' : 'box'; }
   function onPointerDownRoot(e) {
     if (!M || !S) return;
     var t = e.target;
@@ -1538,18 +1805,62 @@
     }
     if (t.closest && t.closest('#postop-fx')) return;
     if (S.complete && t.closest && t.closest('#postop-frame')) return;
+    if (S.done) return;
+    /* ── 홀드 버튼 (JP/Hemovac 압착 · 배액액 배출 · 호흡수 세기) ── */
+    var hb = t.closest && t.closest('.postop-holdbtn');
+    if (hb) {
+      try { e.preventDefault(); } catch (erH) {}
+      S.hold = { k: hb.getAttribute('data-hold'), id: e.pointerId == null ? 1 : e.pointerId };
+      hb.classList.add('holding');
+      fx('tap');
+      return;
+    }
     var i = curStepIdx(), id = STEPS[i].id;
-    /* ── 트레이 항목 ── */
+    /* ── 무대 드래그 아이템 (팔찌 · 드레싱 가장자리 · 마개 · clamp · 라벨 · 연결선) ── */
+    var di = t.closest && t.closest('.postop-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      if (dk) { S.drag = { mode: 'ditem', k: dk, x0: e.clientX, y0: e.clientY, moved: false, icon: dragIcon(dk) }; try { e.preventDefault(); } catch (erJ) {} return; }
+    }
+    /* ── 난간 손잡이 드래그 ── */
+    var rl = t.closest && t.closest('.postop-railknob');
+    if (rl) {
+      if (id !== 'final' || S.fin.rails) return;
+      S.drag = { mode: 'rail', v: S.fin.railV == null ? POS.rail.bot : S.fin.railV, lastY: e.clientY };
+      try { e.preventDefault(); } catch (erR) {}
+      return;
+    }
+    /* ── 배액량 눈금 슬라이더 ── */
+    var vs = t.closest && t.closest('.postop-vknob, .postop-vtrack');
+    if (vs) {
+      if (id !== 'measure' || S.measure.phase !== 'read') return;
+      S.drag = { mode: 'vslide', id: e.pointerId == null ? 1 : e.pointerId };
+      vslideFromClient(e.clientX);
+      try { e.preventDefault(); } catch (erV) {}
+      return;
+    }
+    /* ── 배출구·마개 소독솜 문지름 ── */
+    if (id === 'measure' && S.measure.phase === 'scrub') {
+      var uvS = uvFromClient(e.clientX, e.clientY);
+      if (uvS && inZone(uvS.u, uvS.v, POS.port)) {
+        S.drag = { mode: 'rub', lastX: e.clientX, lastY: e.clientY };
+        try { e.preventDefault(); } catch (erS) {}
+        portRubAt(uvS.u, uvS.v);
+        return;
+      }
+    }
+    /* ── 트레이 도구 (끌어다 놓기 전용) ── */
     var trIt = t.closest && t.closest('.postop-tray-item');
     if (trIt) {
       if (S.complete) return;
       var key0 = trIt.getAttribute('data-tool');
       if (key0 === 'item' || !key0) return;
-      if (toolDone(key0)) return;
+      if (trIt.disabled || toolDone(key0)) return;
       S.drag = { mode: 'tray', key: key0, x0: e.clientX, y0: e.clientY, moved: false, kind: toolKind(key0) };
       return;
     }
-    /* ── 슬라이더 ── */
+    /* ── 일반 탭 [data-act] ── */
     if (t.closest && t.closest('[data-act]')) {
       var tapEl = t.closest('[data-act]');
       if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
@@ -1559,12 +1870,30 @@
   function onPointerMoveWin(e) {
     if (!M || !S) return;
     if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
+    if (S.drag && S.drag.mode === 'rub') {
+      var uvR = uvFromClient(e.clientX, e.clientY);
+      if (uvR && inZone(uvR.u, uvR.v, POS.port)) portRubAt(uvR.u, uvR.v);
+      return;
+    }
+    if (S.drag && S.drag.mode === 'vslide') { vslideFromClient(e.clientX); return; }
+    if (S.drag && S.drag.mode === 'rail') {
+      var dR = S.drag; var dy = e.clientY - dR.lastY; dR.lastY = e.clientY;
+      var fR = frameBox();
+      if (fR && fR.h) dR.v = Math.max(POS.rail.top, Math.min(POS.rail.bot, dR.v + dy / fR.h));
+      var kn = document.getElementById('postop-railknob');
+      if (kn) kn.style.top = ((dR.v - POS.rail.top) / (POS.rail.bot - POS.rail.top) * 100).toFixed(1) + '%';
+      return;
+    }
     if (!S.drag) return;
     var d = S.drag;
-    var id = STEPS[curStepIdx()].id;
     if (d.mode === 'tray') {
-      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; S.armed = d.key; ghostShow(d.kind, e.clientX, e.clientY); paintTray(); paintOverlay(); }
+      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.kind, e.clientX, e.clientY); }
       if (d.moved) ghostShow(d.kind, e.clientX, e.clientY);
+      return;
+    }
+    if (d.mode === 'ditem') {
+      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+      if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
       return;
     }
   }
@@ -1583,16 +1912,38 @@
         S._tapAct = null;
       }
     }
+    if (S.hold) {
+      if (e.type === 'pointercancel' || S.hold.id == null || e.pointerId === S.hold.id) holdRelease(false);
+    }
     var d = S.drag; if (!d) return;
     var uv = uvFromClient(e.clientX, e.clientY);
-    var id = STEPS[curStepIdx()].id;
-    S.drag = null;
+    if (d.mode === 'rail') {
+      S.drag = null;
+      if (d.v <= 0.34) {
+        S.fin.railV = d.v; S.fin.rails = true; fx('snap');
+        toast('침대 난간 올림 ✓ — 낙상 예방', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      } else {
+        S.fin.railV = POS.rail.bot; fx('tap');
+        toast('난간 손잡이를 맨 위 구간까지 끌어 올려야 해요', 'info');
+        paintOverlay();
+      }
+      return;
+    }
+    if (d.mode === 'rub') { S.drag = null; return; }
+    if (d.mode === 'vslide') { S.drag = null; volCheck(); return; }
     if (d.mode === 'tray') {
-      ghostHide();
+      S.drag = null; ghostHide();
       if (d.moved) {
         M._supUntil = performance.now() + 240;
         if (uv && inFrame(uv, 0.03)) dropAt(uv, d.key);
       }
+      return;
+    }
+    if (d.mode === 'ditem') {
+      S.drag = null; ghostHide();
+      M._supUntil = performance.now() + 240;
+      if (d.moved && uv) dropDitem(uv, d.k);
       return;
     }
   }
@@ -1633,7 +1984,7 @@
         if (!it.ok) {
           if (S.prep.wrong.indexOf(idx) < 0) {
             S.prep.wrong.push(idx);
-            addErr('wrong-item', it.err || ('불필요한 물품: ' + it.name + ' — 수술 전 간호에 필요하지 않아요'), 'prep-' + idx);
+            addErr('wrong-item', it.err || ('불필요한 물품: ' + it.name + ' — 수술 후 간호에 필요하지 않아요'), 'prep-' + idx);
           }
           paintTray(); paintOverlay(); paintCta(); return;
         }
@@ -1642,19 +1993,13 @@
         paintTray(); paintOverlay(); paintCta(); return;
       }
       if (key) {
-        if (toolDone(key)) return;
-        S.armed = (S.armed === key) ? null : key;
-        fx('tap');
-        paintTray(); instRefresh(); paintOverlay();
+        if (trIt.disabled || toolDone(key)) return;
+        toast('도구는 무대로 끌어다 놓아 사용합니다', 'info');
         return;
       }
     }
-    /* ── 무대 클릭: 고른 도구를 무대에 놓기 ── */
-    if (S.armed && e.target.closest && e.target.closest('#postop-frame')) {
-      var uv = uvFromClient(e.clientX, e.clientY);
-      if (uv) { dropAt(uv, S.armed); return; }
-    }
   }
+
   function handleAct(act, el) {
     var i = curStepIdx(), id = STEPS[i].id;
     if (!act) return;
@@ -1681,51 +2026,62 @@
       if (S.prep.sel.length < okN) return;
       completeStep('물품 준비 완료'); return;
     }
-    /* ── 2/11 손위생·대상자 확인·의식·V/S·통증 사정 ── */
+    /* ── 2/11 손위생·대상자 확인·수술 정보·의식·V/S·통증 사정 ── */
     if (act === 'postop-cq') {
       if (id !== 'check') return;
       var qk = el.getAttribute('data-k');
       if (qk === 'closed') {
         S.check.openQ = 'closed';
-        addErr('closed-q', '폐쇄형 질문은 잘못된 확인을 막지 못해요 — “성함이 어떻게 되세요?”라고 개방형으로 질문하세요', 'closed-q', 2);
-        paintOverlay(); return;
+        addErr('closed-q', '폐쇄형 질문은 잘못된 확인을 막지 못해요 — “성함이 어떻게 되세요?”라고 개방형으로 질문하세요 (−2)', 'closed-q', 2);
+        paintOverlay(); instRefresh(); return;
       }
+      if (S.hyg.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [손소독제]·[물과 비누]', 'info'); return; }
       S.check.openQ = 'open'; fx('tap');
       toast('개방형 질문 ✓ — 대상자가 스스로 이름을 말하게 했어요', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'postop-cmatch') {
-      if (id !== 'check') return;
-      var mk = el.getAttribute('data-k'); S.check.matched[mk] = !S.check.matched[mk]; fx('tap');
-      if (S.check.matched[mk]) toast('입원팔찌 ↔ 처방지 ↔ EMR 대조 일치 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'postop-ccheck') {
       if (id !== 'check') return;
-      var ck = el.getAttribute('data-k'); S.check[ck] = !S.check[ck]; fx('tap');
-      if (S.check[ck]) toast(ck === 'conscious' ? '의식 명료 확인 ✓' : ck === 'vs' ? '기저 활력징후 측정·확인 ✓' : ck === 'pain' ? '통증 사정(NRS 5점/10) ✓' : '수술 후 간호(배액관·IV PCA) 목적·절차 설명 ✓', 'ok');
+      var ck = el.getAttribute('data-k');
+      if (S.check.openQ !== 'open') { toast('먼저 개방형 질문으로 대상자를 확인하세요', 'info'); return; }
+      if (ck === 'vspain') {
+        if (S.check.vs && S.check.pain) return;
+        S.check.vs = true; S.check.pain = true; fx('tap');
+        toast('기저 V/S(BT ' + fmt1(S.vitals.bt) + '℃ · PR ' + S.vitals.hr + ' · RR ' + S.vitals.rr + ' · BP ' + S.vitals.sys + '/' + S.vitals.dia + ' · SpO₂ ' + S.vitals.spo2 + '%) · 통증 NRS 5점/10 ✓', 'ok');
+      } else {
+        if (S.check[ck]) return;
+        S.check[ck] = true; fx('tap');
+        toast(ck === 'anes' ? '수술·마취 정보 확인 ✓ — 수술명·마취 방법·수술 시각' : ck === 'conscious' ? '의식 명료 확인 ✓ — 지남력·기면 없음' : '수술 후 간호(배액관 관리·IV PCA) 목적·절차 설명 ✓', 'ok');
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'postop-check-done') {
       if (id !== 'check') return;
       if (S.hyg.count < 1) { addErr('hygiene', '환자 접촉 전 손위생을 먼저 수행하세요', 'check-hyg', 2); return; }
       if (S.check.openQ !== 'open' || !S.check.matched.name || !S.check.matched.reg) { toast('대상자 확인을 완료하세요', 'info'); return; }
+      if (!S.check.anes) { addErr('anes', '수술·마취 정보(수술명·마취 방법·수술 시각) 확인 누락 (−2)', 'anes-miss', 2); return; }
       if (!S.check.conscious) { addErr('conscious', '대상자 의식 상태 확인 누락 — 수술 후 의식 사정 (−2)', 'conscious-miss', 2); return; }
       if (!S.check.vs) { addErr('vs', '기저 활력징후(V/S) 측정·확인 누락 — 수술 후 기준값 (−2)', 'vs-miss', 2); return; }
       if (!S.check.pain) { addErr('pain', '통증(NRS) 사정 누락 — 수술 후 통증 사정 (−2)', 'pain-miss', 2); return; }
       if (!S.check.explained) { addErr('explain', '수술 후 간호(배액관·IV PCA) 목적·절차 설명 누락 (−2)', 'explain-miss', 2); return; }
-      completeStep('손위생·대상자 확인·의식·V/S·통증 사정 완료'); return;
+      completeStep('손위생·대상자 확인·수술 정보·의식·V/S·통증 사정 완료'); return;
     }
-    /* ── 3/11 수술 부위 드레싱·배액관 개통성 확인 ── */
+    /* ── 3/11 수술 부위 드레싱·배액관 상태 확인 ── */
     if (act === 'postop-wd') {
       if (id !== 'wound') return;
       var wdk = el.getAttribute('data-k');
-      if (wdk === 'dressing' && !S.wound.dressing && S.bleed) {
-        S.wound.dressing = true; S.wound.bleedShown = true; fx('warn');
-        toast('⚠ 수술 부위 드레싱에 선홍색 혈성 삼출물 — 출혈 의심! 즉시 담당 의료진에게 보고하세요', 'warn');
-        paintOverlay(); paintCta(); instRefresh(); return;
+      if (S.wound[wdk]) return;
+      if (wdk === 'dressing') {
+        S.wound.dressing = true;
+        if (S.bleed) { S.wound.bleedShown = true; fx('warn'); toast('⚠ 수술 부위 드레싱에 선홍색 혈성 삼출물 — 출혈 의심! 즉시 담당 의료진에게 보고하세요', 'warn'); }
+        else { fx('tap'); toast('드레싱 상태 양호 ✓ — 소량 장액혈성 삼출물 · 발적·부종·오염 없음', 'ok'); }
+      } else if (wdk === 'tubing') {
+        S.wound.tubing = true; fx('tap');
+        toast('배액관 개통성 확인 ✓ — 꺾임·접힘·막힘 없음', 'ok');
+      } else if (wdk === 'fix') {
+        S.wound.fix = true; fx('tap');
+        toast('배액관 고정 상태 확인 ✓ — 삽입부위 당김·피부 손상 없음', 'ok');
       }
-      S.wound[wdk] = !S.wound[wdk]; fx('tap');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'postop-wd-bleed') {
@@ -1740,51 +2096,40 @@
       if (id !== 'wound') return;
       if (!S.wound.dressing) { addErr('wound-dressing', '수술 부위 드레싱 상태 확인 누락 — 출혈·삼출물·부종·발적 (−2)', 'wound-dressing-miss', 2); return; }
       if (S.bleed && !S.wound.bleedDone) { addErr('wound-bleed', '선홍색 출혈을 확인하고도 보고하지 않았어요 — 즉시 담당 의료진에게 보고 (−2)', 'wound-bleed-miss', 2); return; }
-      if (!S.wound.tubing) { addErr('wound-tubing', '배액관 개통성 확인 누락 — 꺾임·접힘·당김·막힘 (−2)', 'wound-tubing-miss', 2); return; }
+      if (!S.wound.edge) { addErr('wound-edge', '헌 드레싱 가장자리(삼출물·발적) 확인 누락 — 교체 준비 (−2)', 'wound-edge-miss', 2); return; }
+      if (!S.wound.tubing) { addErr('wound-tubing', '배액관 개통성 확인 누락 — 꺾임·접힘·막힘 (−2)', 'wound-tubing-miss', 2); return; }
       if (!S.wound.fix) { addErr('wound-fix', '배액관 고정 상태 확인 누락 — 삽입부위 당김·피부 손상 (−2)', 'wound-fix-miss', 2); return; }
-      completeStep('수술 부위 드레싱·배액관 개통성·고정 확인 완료'); return;
+      completeStep('수술 부위 드레싱·가장자리·배액관 개통성·고정 확인 완료'); return;
     }
     /* ── 4/11 배액관 비우기 준비 ── */
-    if (act === 'postop-dp') {
-      if (id !== 'drainprep') return;
-      var dpk = el.getAttribute('data-k');
-      if (dpk === 'swab' && !S.drainprep.clamp) { toast('먼저 배액관 위쪽을 잠그세요(clamp) — 역류·공기 유입 방지', 'info'); return; }
-      S.drainprep[dpk] = !S.drainprep[dpk]; fx('tap');
-      if (S.drainprep[dpk]) toast(dpk === 'gloves' ? '일회용 장갑 착용 ✓' : dpk === 'clamp' ? '배액관 위쪽 잠금(clamp) ✓ — 역류·공기 유입 방지' : dpk === 'cup' ? '눈금 계량컵을 배출구 아래에 배치 ✓' : '배출구·마개를 알코올 소독솜으로 소독 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'postop-dp-trap') {
-      if (id !== 'drainprep') return;
-      var dpt = el.getAttribute('data-k');
-      if (dpt === 'noswab') addErr('dp-noswab', '배출구·마개 소독 없이 열면 감염 위험이 커져요 — 알코올 소독솜으로 닦은 뒤 열어야 합니다 (−2)', 'dp-noswab', 2);
-      else addErr('dp-floor', '마개를 침대·바닥에 닿게 두면 오염돼요 — 소독한 뒤 공중에 들고 있으세요 (−2)', 'dp-floor', 2);
-      return;
-    }
     if (act === 'postop-dp-done') {
       if (id !== 'drainprep') return;
       if (!S.drainprep.gloves) { addErr('dp-gloves', '일회용 장갑 착용 누락 (−2)', 'dp-gloves-miss', 2); return; }
+      if (!S.drainprep.pad) { addErr('dp-pad', '방수포 침상 배치 누락 (−2)', 'dp-pad-miss', 2); return; }
       if (!S.drainprep.clamp) { addErr('dp-clamp', '배액관 위쪽 잠금(clamp) 누락 — 역류·공기 유입 방지 (−2)', 'dp-clamp-miss', 2); return; }
       if (!S.drainprep.cup) { addErr('dp-cup', '눈금 계량컵 배치 누락 — 배액량 측정 준비 (−2)', 'dp-cup-miss', 2); return; }
-      if (!S.drainprep.swab) { addErr('dp-swab', '배출구·마개 알코올 소독 누락 — 소독 없이 열면 감염 위험 (−2)', 'dp-swab-miss', 2); return; }
       completeStep('배액관 비우기 준비 완료'); return;
     }
-    /* ── 5/11 배액물 측정·양상 관찰 ── */
-    if (act === 'postop-ms-char') {
-      if (id !== 'measure') return;
-      var mck = el.getAttribute('data-k');
-      S.measure.char = mck; S.measure.charOk = (mck === S.drain.char); S.measure.bleedShown = false; S.measure.bleedDone = false; S.measure.bleedAct = '';
-      if (S.measure.charOk) { fx('tap'); toast('배액 양상 확인 ✓ — ' + S.drain.charName + ' (' + S.drain.desc + ')', 'ok'); }
-      else { fx('warn'); toast('배액물의 색·투명도를 다시 확인하세요 — ' + (mck === 'serous' ? '장액성은 맑은 노란색이에요' : mck === 'blood' ? '혈성은 선홍색이에요' : '장액혈성은 연한 분홍빛이에요'), 'info'); }
+    /* ── 5/11 배액물 비우기·측정 ── */
+    if (act === 'postop-ms-open') {
+      if (id !== 'measure' || S.measure.phase !== 'open') return;
+      S.measure.phase = 'drain'; fx('tap');
+      toast('마개 열림 ✓ — 배액통을 꾹 눌러 배액액을 계량컵에 받으세요', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'postop-ms-vol') {
+    if (act === 'postop-ms-trap') {
       if (id !== 'measure') return;
-      var mvk = el.getAttribute('data-k');
-      S.measure.vol = mvk; S.measure.volOk = (Number(mvk) === S.drain.vol);
-      if (S.measure.volOk) {
-        fx('tap'); toast('배액량 측정 ✓ — ' + S.drain.vol + 'mL / ' + S.drain.hours + '시간 (시간당 ' + S.drain.rate + 'mL/h)', 'ok');
-        if (S.bleed) { S.measure.bleedShown = true; fx('warn'); toast('⚠ 선홍색 다량 배액 — 시간당 ' + S.drain.rate + 'mL/h (≥ ' + BLEED_RATE + 'mL/h) 출혈 의심! 즉시 담당 의료진에게 보고하세요', 'warn'); }
-      } else { fx('warn'); toast('눈금을 다시 확인하세요 — 배액면의 눈금을 읽어 주세요', 'info'); }
+      var mtr = el.getAttribute('data-k');
+      if (mtr === 'noswab') addErr('dp-noswab', '배출구·마개 소독 없이 열면 감염 위험이 커져요 — 알코올 소독솜으로 문질러 닦은 뒤 열어야 합니다 (−2)', 'dp-noswab', 2);
+      else addErr('dp-floor', '마개를 침대·바닥에 닿게 두면 오염돼요 — 소독한 뒤 공중에 들고 계세요 (−2)', 'dp-floor', 2);
+      return;
+    }
+    if (act === 'postop-ms-char') {
+      if (id !== 'measure' || S.measure.phase !== 'read') return;
+      var mck = el.getAttribute('data-k');
+      S.measure.char = mck; S.measure.charOk = (mck === S.drain.char);
+      if (S.measure.charOk) { fx('tap'); toast('배액 양상 확인 ✓ — ' + S.drain.charName + ' (' + S.drain.desc + ')', 'ok'); }
+      else { fx('warn'); toast('배액물의 색·투명도를 다시 확인하세요 — ' + (mck === 'serous' ? '장액성은 맑은 노란색이에요' : mck === 'blood' ? '혈성은 선홍색이에요' : '장액혈성은 연한 분홍빛이에요'), 'info'); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'postop-ms-bleed') {
@@ -1797,46 +2142,32 @@
     }
     if (act === 'postop-ms-done') {
       if (id !== 'measure') return;
-      if (!S.measure.charOk || !S.measure.volOk) return;
+      if (!S.measure.drained) { addErr('ms-drain', '배액액을 계량컵에 받지 않았어요 — 소독 → 마개 열기 → 꾹 눌러 배출 (−2)', 'ms-drain-miss', 2); return; }
+      if (!S.measure.volOk) { addErr('ms-vol', '계량컵 눈금으로 배액량을 정확히 읽지 않았어요 (−2)', 'ms-vol-miss', 2); return; }
+      if (!S.measure.charOk) { addErr('ms-char', '배액물 양상(색·투명도) 확인 누락 (−2)', 'ms-char-miss', 2); return; }
       if (S.bleed && !S.measure.bleedDone) { addErr('ms-bleed', '시간당 ' + S.drain.rate + 'mL의 선홍색 배액(≥ ' + BLEED_RATE + 'mL/h) — 출혈 의심 소견을 보고하지 않았어요. 즉시 담당 의료진에게 보고 (−2)', 'ms-bleed-miss', 2); return; }
       completeStep('배액물 측정·양상 관찰 완료 — ' + S.drain.charName + ' ' + S.drain.vol + 'mL'); return;
     }
-    /* ── 6/11 음압 재설정·고정 ── */
-    if (act === 'postop-vc-jp') {
-      if (id !== 'vacuum') return;
-      var vjk = el.getAttribute('data-k');
-      S.vac.jp = vjk;
-      if (vjk === 'press') { fx('tap'); toast('JP 벌브 완전 압착 후 마개 닫기 ✓ — 음압 유지', 'ok'); }
-      else { fx('warn'); addErr('vac-jp-air', 'JP 벌브를 공기 가득 찬 상태로 닫으면 음압이 사라져요 — 완전히 압착해 공기를 뺀 상태에서 마개를 닫아야 합니다 (−2)', 'vac-jp-air', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'postop-vc-hemo') {
-      if (id !== 'vacuum') return;
-      var vhk = el.getAttribute('data-k');
-      S.vac.hemo = vhk;
-      if (vhk === 'press') { fx('tap'); toast('Hemovac 아코디언 배액통 완전 압착 후 마개 닫기 ✓ — 음압 유지', 'ok'); }
-      else { fx('warn'); addErr('vac-hemo-air', 'Hemovac을 부푼 상태 그대로 닫으면 음압이 사라져요 — 끝까지 눌러 압착한 상태에서 마개를 닫아야 합니다 (−2)', 'vac-hemo-air', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
+    /* ── 6/11 JP 벌브 · Hemovac 음압 재설정 ── */
+    if (act === 'postop-vc-pos') {
+      if (id !== 'vacuum' || S.vac.phase !== 'jp') return;
+      var vpk = el.getAttribute('data-k');
+      if (vpk === 'low') {
+        S.vac.pos = 'low'; fx('tap'); S.vac.phase = 'hemo'; S.hold = null;
+        toast('수술 부위보다 낮은 위치에 고정 ✓ — 이제 Hemovac 배액통을 꾹 눌러 압착하세요', 'ok');
+        paintAll();
+      } else {
+        S.vac.pos = 'high';
+        addErr('vac-high', '배액통을 수술 부위보다 높은 위치에 걸면 역류·감염 위험이 있어요 — 수술 부위보다 낮은 위치에 고정해야 합니다 (−2)', 'vac-high', 2);
+        paintOverlay(); instRefresh();
+      }
+      return;
     }
     if (act === 'postop-vc-blow') {
       if (id !== 'vacuum') return;
       S.vac.blown = true;
       addErr('vac-blow', '배액통 마개에 입을 대고 불면 감염 위험이 커져요 — 손으로 완전히 압착해 공기를 빼세요 (−2)', 'vac-blow', 2);
       return;
-    }
-    if (act === 'postop-vc') {
-      if (id !== 'vacuum') return;
-      var vck = el.getAttribute('data-k'); S.vac[vck] = !S.vac[vck]; fx('tap');
-      if (S.vac[vck]) toast(vck === 'reswab' ? '배출구·마개 알코올 재소독 ✓ — 마개 닫기 전' : '잠금 장치(clamp) 해제 후 배액 확인 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'postop-vc-pos') {
-      if (id !== 'vacuum') return;
-      var vpk = el.getAttribute('data-k');
-      S.vac.pos = vpk;
-      if (vpk === 'low') { fx('tap'); toast('수술 부위보다 낮은 위치에 고정 ✓ — 역류 예방', 'ok'); }
-      else { fx('warn'); addErr('vac-high', '배액통을 수술 부위보다 높은 위치에 걸면 역류·감염 위험이 있어요 — 수술 부위보다 낮은 위치에 고정해야 합니다 (−2)', 'vac-high', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'postop-vc-done') {
       if (id !== 'vacuum') return;
@@ -1855,8 +2186,16 @@
     /* ── 7/11 IV PCA 장치 점검 ── */
     if (act === 'postop-pc') {
       if (id !== 'pcacheck') return;
-      var pck = el.getAttribute('data-k'); S.pcacheck[pck] = !S.pcacheck[pck]; fx('tap');
-      if (S.pcacheck[pck]) toast(pck === 'order' ? 'PCA 처방 대조 ✓ — IV PCA(펜타닐) 기저 1mL/h · 필요 시 bolus' : pck === 'lock' ? '잠금시간(Lockout) ' + LOCK_LO + '~' + LOCK_HI + '분 확인 ✓' : pck === 'remain' ? '잔여량·주입량 확인 ✓' : pck === 'line' ? '연결 라인·삽입부위 확인 ✓' : '펌프 작동·배터리·잠금 상태 확인 ✓', 'ok');
+      var pck = el.getAttribute('data-k');
+      if (pck === 'pump') {
+        if (S.pcacheck.pump) return;
+        S.pcacheck.pump = true; S.pcacheck.pressed = true; fx('tap');
+        toast('펌프 작동·배터리·잠금 상태 ✓ · 버튼 눌린 흔적(bolus 요청 ' + (2 + (S.pcaedu && S.pcaedu.taps ? S.pcaedu.taps : 0)) + '회) — 과도한 요청 없는지 확인', 'ok');
+      } else {
+        if (S.pcacheck[pck]) return;
+        S.pcacheck[pck] = true; fx('tap');
+        toast(pck === 'lock' ? '잠금시간(Lockout) ' + LOCK_LO + '~' + LOCK_HI + '분 확인 ✓' : pck === 'remain' ? '잔여량·1회 bolus 용량 확인 ✓ — 기저 1mL/h' : 'PCA 삽입부위 확인 ✓ — 부종·발적·통증 없음', 'ok');
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'postop-pc-nolock') {
@@ -1870,10 +2209,25 @@
       if (!S.pcacheck.lock) { addErr('pc-lock', '잠금시간(Lockout) 확인 누락 — ' + LOCK_LO + '~' + LOCK_HI + '분 (−2)', 'pc-lock-miss', 2); return; }
       if (!S.pcacheck.remain) { addErr('pc-remain', '잔여량 확인 누락 (−2)', 'pc-remain-miss', 2); return; }
       if (!S.pcacheck.line) { addErr('pc-line', '연결 라인·삽입부위 점검 누락 (−2)', 'pc-line-miss', 2); return; }
-      if (!S.pcacheck.pump) { addErr('pc-pump', '펌프 작동·배터리 확인 누락 (−2)', 'pc-pump-miss', 2); return; }
+      if (!S.pcacheck.pump) { addErr('pc-pump', '펌프 작동·배터리·눌린 흔적 확인 누락 (−2)', 'pc-pump-miss', 2); return; }
+      if (!S.pcacheck.site) { addErr('pc-site', 'PCA 삽입부위 피부 상태(부종·발적·통증) 확인 누락 (−2)', 'pc-site-miss', 2); return; }
       completeStep('IV PCA 장치 점검 완료'); return;
     }
     /* ── 8/11 IV PCA 대상자 교육 ── */
+    if (act === 'postop-ed-btn') {
+      if (id !== 'pcaedu') return;
+      S.pcaedu.taps = (S.pcaedu.taps || 0) + 1;
+      if (!S.pcaedu.how) {
+        S.pcaedu.how = true; fx('tap');
+        toast('PCA 버튼 1회 누름 ✓ — 정해진 용량 1회 bolus 주입 · 잠금시간 ' + LOCK_LO + '~' + LOCK_HI + '분 시작', 'ok');
+      } else if (S.pcaedu.lock !== 'lock') {
+        S.pcaedu.lock = 'lock'; fx('tap');
+        toast('잠금시간(Lockout) 중 — 다시 눌러도 중복 주입되지 않아요 ✓ (' + LOCK_LO + '~' + LOCK_HI + '분)', 'ok');
+      } else {
+        toast('잠금시간이 끝나야 다시 주입돼요 — 통증이 심해지기 전에 미리 누르세요', 'info');
+      }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
     if (act === 'postop-ed-who') {
       if (id !== 'pcaedu') return;
       var ewk = el.getAttribute('data-k');
@@ -1883,17 +2237,19 @@
       else { fx('warn'); addErr('edu-hold', '통증을 참았다가 한 번에 여러 번 눌러도 잠금시간 동안 중복 주입되지 않아요 — 통증이 심해지기 전에 본인이 미리 누르도록 교육 (−2)', 'edu-hold', 2); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'postop-ed-lock') {
-      if (id !== 'pcaedu') return;
-      var elk = el.getAttribute('data-k');
-      S.pcaedu.lock = elk;
-      if (elk === 'lock') { fx('tap'); toast('잠금시간(Lockout) ' + LOCK_LO + '~' + LOCK_HI + '분 — 연속으로 눌러도 중복 주입 없음 ✓', 'ok'); }
-      else { fx('warn'); addErr('edu-nolock', '버튼을 누를 때마다 계속 주입된다는 설명은 틀려요 — 잠금시간(' + LOCK_LO + '~' + LOCK_HI + '분) 동안은 연속으로 눌러도 중복 주입되지 않습니다 (−2)', 'edu-nolock', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'postop-ed') {
       if (id !== 'pcaedu') return;
-      var edk = el.getAttribute('data-k'); S.pcaedu[edk] = !S.pcaedu[edk]; fx('tap');
+      var edk = el.getAttribute('data-k');
+      if (edk === 'teachBack') {
+        if (S.pcaedu.teachBack) return;
+        if (!(S.pcaedu.who === 'self' && S.pcaedu.how && S.pcaedu.lock === 'lock' && S.pcaedu.adverse)) { toast('먼저 본인 직접·버튼/잠금시간 체험·부작용 교육을 마친 뒤 이해도를 확인하세요', 'info'); return; }
+        S.pcaedu.teachBack = true; fx('ok');
+        toast('대상자 시범·이해도 확인(되묻기) ✓ — “통증 심해지기 전에 본인이 직접 누르세요”', 'ok');
+      } else {
+        if (S.pcaedu[edk]) return;
+        S.pcaedu[edk] = true; fx('tap');
+        toast('PCA 부작용 교육 ✓ — 과다 진정·호흡억제(RR < ' + RR_MIN + ')·오심·구토·어지럼 시 즉시 알리기', 'ok');
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'postop-ed-dizzy') {
@@ -1913,14 +2269,18 @@
     /* ── 9/11 PCA 부작용 모니터링·대처 ── */
     if (act === 'postop-mn') {
       if (id !== 'pcamon') return;
-      var mnk = el.getAttribute('data-k'); S.pcamon[mnk] = !S.pcamon[mnk]; fx('tap');
-      if (S.pcamon[mnk]) {
-        if (mnk === 'rr' && S.respdep) { S.pcamon.branch = 'respdep'; S.pcamon.shown = true; fx('warn'); toast('⚠ 대상자가 몹시 졸려 하고 호흡수(RR) 10회/분(<12) — 호흡억제! PCA 중단·산소·기도 확인 후 즉시 보고하세요', 'warn'); }
-        else if (mnk === 'naus' && S.nausea) { S.pcamon.branch = 'nausea'; S.pcamon.shown = true; fx('warn'); toast('⚠ 심한 오심·구토를 호소 — PCA 잠금·중단하고 담당 의사에게 보고하세요', 'warn'); }
-        else if (mnk === 'bp' && S.hypot) { S.pcamon.branch = 'hypot'; S.pcamon.shown = true; fx('warn'); toast('⚠ BP 88/52 mmHg 저혈압·어지럼 — PCA 중단·산소 공급 후 즉시 보고하세요', 'warn'); }
-        else if (mnk === 'sed' && S.sedation) { S.pcamon.branch = 'sedation'; S.pcamon.shown = true; fx('warn'); toast('⚠ 깨워도 반응이 느린 과다 진정 — PCA 중단·산소·기도 확인 후 즉시 보고하세요', 'warn'); }
-        else toast('PCA 부작용 모니터링 ✓', 'ok');
-      }
+      var mnk = el.getAttribute('data-k');
+      if (S.pcamon[mnk]) return;
+      S.pcamon[mnk] = true; fx('tap');
+      if (mnk === 'naus' && S.nausea) { S.pcamon.branch = 'nausea'; S.pcamon.shown = true; fx('warn'); toast('⚠ 심한 오심·구토를 호소 — PCA 잠금·중단하고 담당 의사에게 보고하세요', 'warn'); }
+      else if (mnk === 'bp' && S.hypot) { S.pcamon.branch = 'hypot'; S.pcamon.shown = true; fx('warn'); toast('⚠ BP 88/52 mmHg 저혈압·어지럼 — PCA 중단·산소 공급 후 즉시 보고하세요', 'warn'); }
+      else if (mnk === 'sed' && S.sedation) { S.pcamon.branch = 'sedation'; S.pcamon.shown = true; fx('warn'); toast('⚠ 깨워도 반응이 느린 과다 진정 — PCA 중단·산소·기도 확인 후 즉시 보고하세요', 'warn'); }
+      else if (mnk === 'sed') toast('진정도 확인 ✓ — 각성 상태 양호(졸림 없음)', 'ok');
+      else if (mnk === 'spo2') toast('SpO₂ ' + S.vitals.spo2 + '% ✓ — ' + (S.vitals.spo2 < 95 ? '저하 주의' : '정상 범위'), 'ok');
+      else if (mnk === 'naus') toast('오심·구토 없음 ✓', 'ok');
+      else if (mnk === 'bp') toast('혈압 ' + S.vitals.sys + '/' + S.vitals.dia + ' mmHg · NRS 5점 — 안정 ✓', 'ok');
+      else if (mnk === 'site') toast('PCA 삽입부위 확인 ✓ — 부종·발적·통증 없음', 'ok');
+      else if (mnk === 'urine') toast('소변량 확인 ✓ — 최근 6시간 480mL (≥0.5mL/kg/h) · 소변 저류 없음', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'postop-mn-act') {
@@ -1932,7 +2292,7 @@
     }
     if (act === 'postop-mn-done') {
       if (id !== 'pcamon') return;
-      if (!S.pcamon.sed || !S.pcamon.rr || !S.pcamon.spo2 || !S.pcamon.naus || !S.pcamon.bp || !S.pcamon.site) { addErr('mn-miss', 'PCA 부작용 모니터링 항목(진정도·호흡수·SpO₂·오심·혈압·삽입부위)이 빠졌어요 (−2)', 'mn-miss', 2); return; }
+      if (!S.pcamon.sed || !S.pcamon.rr || !S.pcamon.spo2 || !S.pcamon.naus || !S.pcamon.bp || !S.pcamon.site || !S.pcamon.urine) { addErr('mn-miss', 'PCA 부작용 모니터링 항목(진정도·호흡수·SpO₂·오심·혈압·삽입부위·소변량)이 빠졌어요 (−2)', 'mn-miss', 2); return; }
       if (S.pcamon.branch && S.pcamon.act !== 'ok') {
         var bnames = { respdep: '호흡억제(RR 10회/분)', nausea: '심한 오심·구토', hypot: '저혈압·어지럼', sedation: '과다 진정' };
         addErr('mn-noreport', bnames[S.pcamon.branch] + ' 이상 반응을 확인하고도 조치하지 않았어요 — 즉시 PCA 중단·잠금, 산소·기도 확인, V/S 측정 후 담당 의사에게 보고 (−2)', 'mn-noreport', 2); return;
@@ -1944,12 +2304,6 @@
       if (id !== 'final') return;
       S.fin.checklist = !S.fin.checklist; fx('tap');
       if (S.fin.checklist) toast('사용한 물품 정리 ✓ — 배액관·PCA 라인 당김 없게 정리', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'postop-fin-rails') {
-      if (id !== 'final') return;
-      S.fin.rails = !S.fin.rails; fx('tap');
-      if (S.fin.rails) toast('침대 난간 올리기·호출벨 손 닿는 곳에 두기 ✓ — 낙상 예방', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'postop-fin-restore') {
@@ -1993,6 +2347,32 @@
 
   function dropAt(uv, key) {
     var id = STEPS[curStepIdx()].id;
+    if (id === 'drainprep') {
+      var dp = S.drainprep;
+      var zone = key === 'gloves' ? POS.dpGloves : key === 'pad' ? POS.dpPad : key === 'clamp' ? POS.dpClamp : key === 'cup' ? POS.dpCup : null;
+      if (!zone || dp[key]) return;
+      if (!inZone(uv.u, uv.v, zone)) {
+        toast(key === 'gloves' ? '장갑함(손) 위로 끌어다 놓으세요' : key === 'pad' ? '침상(방수포 점선 구역) 위로 끌어다 놓으세요' : key === 'clamp' ? '배액관 위쪽 튜브(clamp 점선 구역)로 끌어다 놓으세요' : '배출구 아래 계량컵 점선 구역으로 끌어다 놓으세요', 'info');
+        return;
+      }
+      dp[key] = true; fx('drop');
+      toast(key === 'gloves' ? '일회용 장갑 착용 ✓' : key === 'pad' ? '방수포 침상에 배치 ✓' : key === 'clamp' ? '배액관 위쪽 잠금(clamp) ✓ — 역류·공기 유입 방지' : '눈금 계량컵을 배출구 아래에 배치 ✓', 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (id === 'measure') {
+      if (key !== 'swab' || S.measure.phase !== 'swab') return;
+      if (!inZone(uv.u, uv.v, POS.port)) { toast('배출구·마개(점선 구역)로 소독솜을 끌어다 놓으세요', 'info'); return; }
+      S.measure.phase = 'scrub'; fx('pick');
+      toast('소독솜을 배출구·마개 위에 올렸어요 — 손가락으로 문질러 닦아 소독하세요', 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (id === 'vacuum') {
+      if (key !== 'swab' || S.vac.phase !== 'hemo') return;
+      if (!inZone(uv.u, uv.v, POS.hemoPort)) { toast('배출구·마개(점선 구역) 위로 소독솜을 끌어다 놓으세요', 'info'); return; }
+      S.vac.reswab = true; fx('swab');
+      toast('배출구·마개 알코올 재소독 ✓ — 이제 마개를 닫으세요', 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
     if (id === 'final') {
       var w = S.fin.waste; if (w.sorted[key]) return;
       var inLeft = uv.u < 0.50 && uv.v > 0.12;
@@ -2000,7 +2380,7 @@
       if (!inLeft && !inRight) { toast('폐기물함 위로 끌어다 놓으세요', 'info'); return; }
       var expectLeft = (key === 'pack');
       if ((expectLeft && inLeft) || (!expectLeft && inRight)) {
-        w.sorted[key] = true; S.armed = null; fx('waste');
+        w.sorted[key] = true; fx('waste');
         toast(toolName(key) + ' → ' + (inLeft ? '일반 폐기물함' : '의료폐기물 전용 용기') + ' ✓', 'ok');
         if (w.sorted.gauze && w.sorted.pack) {
           w.done = true;
@@ -2009,6 +2389,75 @@
         paintOverlay(); paintTray(); paintCta(); instRefresh();
       } else {
         addErr('waste', expectLeft ? '겉포장·포장재는 일반 폐기물함에 버리세요' : '사용한 장갑·소독솜·배액 묻은 거즈는 의료폐기물 전용 용기에 버리세요', 'waste-' + key, 2);
+      }
+      return;
+    }
+  }
+  function dropDitem(uv, k) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'check') {
+      if (k === 'band') {
+        if (inZone(uv.u, uv.v, POS.chart)) {
+          S.check.matched.name = true; S.check.matched.reg = true; fx('drop');
+          toast('입원팔찌 ↔ 처방지 대조 ✓ — 성명 ' + S.patient.name + ' · 등록번호 ' + S.patient.regNo + ' 일치', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        } else toast('입원팔찌는 처방지·차트(왼쪽 아래 점선 구역)로 끌어다 놓으세요', 'info');
+      }
+      return;
+    }
+    if (id === 'wound') {
+      if (k === 'edge') {
+        if (inZone(uv.u, uv.v, POS.edgeZone)) {
+          S.wound.edge = true; fx('drop');
+          toast('헌 드레싱 가장자리 확인 ✓ — 삼출물·발적 없음 · 교체 준비(거즈·테이프)', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        } else toast('헌 드레싱 가장자리는 아래 확인함(점선 구역)으로 끌어다 놓으세요', 'info');
+      }
+      return;
+    }
+    if (id === 'vacuum') {
+      var vc = S.vac;
+      if (k === 'jpcap') {
+        if (vc.phase !== 'jp' || vc.jp === 'press') return;
+        if (!vc.jpPress) { addErr('vac-jp-air', 'JP 벌브를 압착하지 않은 채 마개를 닫으면 음압이 사라져요 — 벌브를 꾹 눌러 완전히 압착한 상태에서 마개를 닫아야 합니다 (−2)', 'vac-jp-air', 2); return; }
+        if (!inZone(uv.u, uv.v, POS.jpPort)) { toast('마개는 JP 벌브 배출구 위(점선 구역)로 끌어다 닫으세요', 'info'); return; }
+        vc.jp = 'press'; fx('drop');
+        toast('JP 벌브 압착 상태에서 마개 닫기 ✓ — 음압 유지', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'jpclamp') {
+        if (vc.phase !== 'jp' || vc.unclamp) return;
+        if (!inZone(uv.u, uv.v, POS.unclamp)) { toast('clamp는 아래 [clamp 해제] 구역으로 끌어다 놓으세요', 'info'); return; }
+        vc.unclamp = true; fx('drop');
+        toast('잠금 장치(clamp) 해제 ✓ — 배액이 다시 되는지 확인하세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'hemocap') {
+        if (vc.phase !== 'hemo' || vc.hemo === 'press') return;
+        if (!vc.hemoPress) { addErr('vac-hemo-air', 'Hemovac을 부푼 상태 그대로 닫으면 음압이 사라져요 — 끝까지 눌러 압착한 상태에서 마개를 닫아야 합니다 (−2)', 'vac-hemo-air', 2); return; }
+        if (!vc.reswab) { toast('마개를 닫기 전에 배출구·마개를 알코올 소독솜으로 다시 닦으세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.hemoPort)) { toast('마개는 Hemovac 배출구 위(점선 구역)로 끌어다 닫으세요', 'info'); return; }
+        vc.hemo = 'press'; fx('drop');
+        toast('Hemovac 압착 상태에서 마개 닫기 ✓ — 음압 유지', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'pcacheck') {
+      if (k === 'druglabel') {
+        if (S.pcacheck.order) return;
+        if (inZone(uv.u, uv.v, POS.pumpZone)) {
+          S.pcacheck.order = true; fx('drop');
+          toast('PCA 약물 라벨 대조 ✓ — IV PCA(펜타닐) 기저 1mL/h · 필요 시 bolus', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        } else toast('약물 라벨은 PCA 펌프 위(점선 구역)로 끌어다 대조하세요', 'info');
+      } else if (k === 'tubing') {
+        if (S.pcacheck.line) return;
+        if (inZone(uv.u, uv.v, POS.siteZone)) {
+          S.pcacheck.line = true; fx('drop');
+          toast('PCA 연결선 ↔ 삽입부위 대조 ✓ — 꺾임·연결 이탈 없음', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        } else toast('PCA 연결선은 환자 팔의 삽입부위(점선 구역)로 끌어다 대조하세요', 'info');
       }
       return;
     }
@@ -2033,25 +2482,34 @@
       hyg: { done: S.hyg.count > 0, count: S.hyg.count, open: hyAct.open, phase: hyAct.phase, step: hyAct.step, prog: hyAct.prog, moved: hyAct.moved || 0, need: hyAct.need || 0, method: hyAct.method || S.hyg.method || null, mode: S._hygMode || null },
       hyg3: { done: !!S.hyg3.done },
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
-      check: { openQ: c.openQ, matched: Object.assign({}, c.matched), conscious: !!c.conscious, vs: !!c.vs, pain: !!c.pain, explained: !!c.explained, ready: checkReady() },
-      wound: { dressing: !!w.dressing, tubing: !!w.tubing, fix: !!w.fix, bleedShown: !!w.bleedShown, bleedDone: !!w.bleedDone, bleedAct: w.bleedAct || '', ready: woundReady() },
-      drainprep: { gloves: !!d.gloves, clamp: !!d.clamp, cup: !!d.cup, swab: !!d.swab, noSwab: !!d.noSwab, floor: !!d.floor, ready: dpReady() },
-      measure: { char: m.char || '', charOk: !!m.charOk, vol: m.vol || '', volOk: !!m.volOk, bleedShown: !!m.bleedShown, bleedDone: !!m.bleedDone, bleedAct: m.bleedAct || '', ready: msReady() },
-      vacuum: { jp: v.jp || '', hemo: v.hemo || '', reswab: !!v.reswab, unclamp: !!v.unclamp, pos: v.pos || '', blown: !!v.blown, ready: vacReady() },
-      pcacheck: { order: !!pc.order, lock: !!pc.lock, remain: !!pc.remain, line: !!pc.line, pump: !!pc.pump, ready: pcaCheckReady() },
-      pcaedu: { who: ed.who || '', lock: ed.lock || '', how: !!ed.how, adverse: !!ed.adverse, teachBack: !!ed.teachBack, ready: pcaEduReady() },
-      pcamon: { sed: !!mn.sed, rr: !!mn.rr, spo2: !!mn.spo2, naus: !!mn.naus, bp: !!mn.bp, site: !!mn.site, branch: mn.branch || '', shown: !!mn.shown, act: mn.act || '', ready: pcaMonReady() },
-      fin: { checklist: !!fn.checklist, rails: !!fn.rails, restored: !!fn.restored, waste: { sorted: Object.assign({}, fn.waste.sorted), done: !!fn.waste.done }, ready: finalReady() },
+      check: { openQ: c.openQ, matched: Object.assign({}, c.matched), anes: !!c.anes, conscious: !!c.conscious, vs: !!c.vs, pain: !!c.pain, explained: !!c.explained, ready: checkReady() },
+      wound: { dressing: !!w.dressing, edge: !!w.edge, tubing: !!w.tubing, fix: !!w.fix, bleedShown: !!w.bleedShown, bleedDone: !!w.bleedDone, bleedAct: w.bleedAct || '', ready: woundReady() },
+      drainprep: { gloves: !!d.gloves, pad: !!d.pad, clamp: !!d.clamp, cup: !!d.cup, swab: !!d.swab, noSwab: !!d.noSwab, floor: !!d.floor, ready: dpReady() },
+      measure: { phase: m.phase || '', swab: !!m.swab, pcov: Math.round(ptPct() * 100) / 100, pour: Math.round((m.pour || 0) * 100) / 100, drained: !!m.drained, char: m.char || '', charOk: !!m.charOk, vol: m.vol || '', volVal: Number(m.volVal || 0), volOk: !!m.volOk, bleedShown: !!m.bleedShown, bleedDone: !!m.bleedDone, bleedAct: m.bleedAct || '', ready: msReady() },
+      vacuum: { phase: v.phase || '', jp: v.jp || '', hemo: v.hemo || '', jpPress: !!v.jpPress, hemoPress: !!v.hemoPress, reswab: !!v.reswab, unclamp: !!v.unclamp, pos: v.pos || '', blown: !!v.blown, ready: vacReady() },
+      pcacheck: { order: !!pc.order, lock: !!pc.lock, remain: !!pc.remain, line: !!pc.line, pump: !!pc.pump, pressed: !!pc.pressed, site: !!pc.site, ready: pcaCheckReady() },
+      pcaedu: { who: ed.who || '', lock: ed.lock || '', how: !!ed.how, adverse: !!ed.adverse, teachBack: !!ed.teachBack, taps: ed.taps || 0, ready: pcaEduReady() },
+      pcamon: { sed: !!mn.sed, rr: !!mn.rr, spo2: !!mn.spo2, naus: !!mn.naus, bp: !!mn.bp, site: !!mn.site, urine: !!mn.urine, branch: mn.branch || '', shown: !!mn.shown, act: mn.act || '', ready: pcaMonReady() },
+      fin: { checklist: !!fn.checklist, rails: !!fn.rails, railV: fn.railV == null ? POS.rail.bot : Math.round(fn.railV * 1000) / 1000, restored: !!fn.restored, waste: { sorted: Object.assign({}, fn.waste.sorted), done: !!fn.waste.done }, ready: finalReady() },
       record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
       complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
       armed: S.armed,
+      hold: S.hold ? S.hold.k : '',
       html: S.record.open ? 'record' : S._hygMode ? 'hyg' : S.done ? 'result' : null
     };
   }
+  function fullMeasure() {
+    var cov = []; for (var k = 0; k < PORT_CELLS.length; k++) cov.push(true);
+    return { phase: 'read', swab: true, pcov: cov, pcovN: PORT_CELLS.length, ptot: PORT_CELLS.length, pour: 1, drained: true,
+             char: S.drain.char, charOk: true, vol: String(S.drain.vol), volVal: S.drain.vol, volOk: true,
+             bleedShown: !!S.bleed, bleedDone: !!S.bleed, bleedAct: S.bleed ? 'report' : '' };
+  }
+  function fullVac() { return { phase: 'done', jp: 'press', hemo: 'press', jpPress: true, hemoPress: true, jpT: JP_HOLD, hemoT: JP_HOLD, reswab: true, unclamp: true, pos: 'low', blown: false }; }
+  function tryBranch() { return S.respdep ? 'respdep' : S.nausea ? 'nausea' : S.hypot ? 'hypot' : S.sedation ? 'sedation' : ''; }
   function jump(i) {
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null;
+    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.hold = null; S.complete = null;
     S.hyg = newHyg(); S.hyg3 = newHygDone();
     S.check = newCheck(); S.wound = newWound(); S.drainprep = newDrainPrep(); S.measure = newMeasure(); S.vac = newVac();
     S.pcacheck = newPcaCheck(); S.pcaedu = newPcaEdu(); S.pcamon = newPcaMon(); S.fin = newFinal(); S.record = newRecord();
@@ -2063,15 +2521,15 @@
     }
     enterStep(i);
     if (i >= 1) { S.hyg.count = 1; }
-    if (i >= 2) { S.check = { openQ: 'open', matched: { name: true, reg: true }, conscious: true, vs: true, pain: true, explained: true }; }
-    if (i >= 3) { S.wound = { dressing: true, tubing: true, fix: true, bleedShown: !!S.bleed, bleedDone: !!S.bleed, bleedAct: S.bleed ? 'report' : '' }; }
-    if (i >= 4) { S.drainprep = { gloves: true, clamp: true, cup: true, swab: true, noSwab: false, floor: false }; }
-    if (i >= 5) { S.measure = { char: S.drain.char, charOk: true, vol: String(S.drain.vol), volOk: true, bleedShown: !!S.bleed, bleedDone: !!S.bleed, bleedAct: S.bleed ? 'report' : '' }; }
-    if (i >= 6) { S.vac = { jp: 'press', hemo: 'press', reswab: true, unclamp: true, pos: 'low', blown: false }; }
-    if (i >= 7) { S.pcacheck = { order: true, lock: true, remain: true, line: true, pump: true }; }
-    if (i >= 8) { S.pcaedu = { who: 'self', lock: 'lock', how: true, adverse: true, teachBack: true }; }
-    if (i >= 9) { S.pcamon = { sed: true, rr: true, spo2: true, naus: true, bp: true, site: true, branch: (S.respdep ? 'respdep' : S.nausea ? 'nausea' : S.hypot ? 'hypot' : S.sedation ? 'sedation' : ''), shown: true, act: 'ok' }; }
-    if (i >= 10) { S.fin = { checklist: true, rails: true, waste: { sorted: { gauze: true, pack: true }, done: true }, restored: true }; S.hyg3.done = true; }
+    if (i >= 2) { S.check = { openQ: 'open', matched: { name: true, reg: true }, anes: true, conscious: true, vs: true, pain: true, explained: true }; }
+    if (i >= 3) { S.wound = { dressing: true, edge: true, tubing: true, fix: true, bleedShown: !!S.bleed, bleedDone: !!S.bleed, bleedAct: S.bleed ? 'report' : '' }; }
+    if (i >= 4) { S.drainprep = { gloves: true, pad: true, clamp: true, cup: true, swab: true, noSwab: false, floor: false }; }
+    if (i >= 5) { S.measure = fullMeasure(); }
+    if (i >= 6) { S.vac = fullVac(); }
+    if (i >= 7) { S.pcacheck = { order: true, lock: true, remain: true, line: true, pump: true, pressed: true, site: true }; }
+    if (i >= 8) { S.pcaedu = { who: 'self', lock: 'lock', how: true, adverse: true, teachBack: true, taps: 2 }; }
+    if (i >= 9) { S.pcamon = { sed: true, rr: true, spo2: true, naus: true, bp: true, site: true, urine: true, rrT: RR_HOLD, branch: tryBranch(), shown: true, act: 'ok' }; }
+    if (i >= 10) { S.fin = { checklist: true, rails: true, railV: 0.12, waste: { sorted: { gauze: true, pack: true }, done: true }, restored: true }; S.hyg3.done = true; }
     paintAll();
   }
 
@@ -2089,18 +2547,18 @@
       finishToRecord: function () {
         if (!S || S.done) return;
         S.hyg.count = Math.max(1, S.hyg.count);
-        S.check = { openQ: 'open', matched: { name: true, reg: true }, conscious: true, vs: true, pain: true, explained: true };
-        S.wound = { dressing: true, tubing: true, fix: true, bleedShown: !!S.bleed, bleedDone: !!S.bleed, bleedAct: S.bleed ? 'report' : '' };
-        S.drainprep = { gloves: true, clamp: true, cup: true, swab: true, noSwab: false, floor: false };
-        S.measure = { char: S.drain.char, charOk: true, vol: String(S.drain.vol), volOk: true, bleedShown: !!S.bleed, bleedDone: !!S.bleed, bleedAct: S.bleed ? 'report' : '' };
-        S.vac = { jp: 'press', hemo: 'press', reswab: true, unclamp: true, pos: 'low', blown: false };
-        S.pcacheck = { order: true, lock: true, remain: true, line: true, pump: true };
-        S.pcaedu = { who: 'self', lock: 'lock', how: true, adverse: true, teachBack: true };
-        S.pcamon = { sed: true, rr: true, spo2: true, naus: true, bp: true, site: true, branch: (S.respdep ? 'respdep' : S.nausea ? 'nausea' : S.hypot ? 'hypot' : S.sedation ? 'sedation' : ''), shown: true, act: 'ok' };
-        S.fin = { checklist: true, rails: true, waste: { sorted: { gauze: true, pack: true }, done: true }, restored: true };
+        S.check = { openQ: 'open', matched: { name: true, reg: true }, anes: true, conscious: true, vs: true, pain: true, explained: true };
+        S.wound = { dressing: true, edge: true, tubing: true, fix: true, bleedShown: !!S.bleed, bleedDone: !!S.bleed, bleedAct: S.bleed ? 'report' : '' };
+        S.drainprep = { gloves: true, pad: true, clamp: true, cup: true, swab: true, noSwab: false, floor: false };
+        S.measure = fullMeasure();
+        S.vac = fullVac();
+        S.pcacheck = { order: true, lock: true, remain: true, line: true, pump: true, pressed: true, site: true };
+        S.pcaedu = { who: 'self', lock: 'lock', how: true, adverse: true, teachBack: true, taps: 2 };
+        S.pcamon = { sed: true, rr: true, spo2: true, naus: true, bp: true, site: true, urine: true, rrT: RR_HOLD, branch: tryBranch(), shown: true, act: 'ok' };
+        S.fin = { checklist: true, rails: true, railV: 0.12, waste: { sorted: { gauze: true, pack: true }, done: true }, restored: true };
         S.hyg3.done = true;
         S.record = newRecord();
-        S.complete = null; S.armed = null; S.drag = null;
+        S.complete = null; S.armed = null; S.drag = null; S.hold = null;
         S.stepIdx = 10;
         paintAll();
         openRecord();
