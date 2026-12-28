@@ -1,27 +1,33 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 29번 BLS·제세동기 심화(팀 CPR) 「2D 벡터 황금 엔진」(NS_TCPRSIM)
+   Rnloom v2.49.0 — 29번 BLS·제세동기 심화(팀 CPR) 「2D 벡터 황금 엔진」(NS_TCPRSIM) — 직접 조작형 전면 개편
    ─ 01~28번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
-   ─ 1) 물품 준비·현장 안전 확인(카트 — 수동 제세동기·모니터·제세동 패드·BVM·산소 공급 라인·백보드·응급카트·OPA·흡인기·스톱워치·청결 장갑·손소독제·간호기록지 + 함정: 방전된 제세동기·백보드 누락·산소 미연결, −2)
-      → 2) 손위생 6단계·청결 장갑 · 반응 확인 · 경동맥 맥박/호흡 동시 10초 이내 확인 · 코드블루(응급팀) 호출·수동 제세동기 요청 · 백보드 앙와위 (10초 초과/맥박 미확인 −2 · DNR·가족 요청 분기: 문서·의료진 확인 전 CPR 시작)
-      → 3) 팀 역할 배분(압박자·기도/환기·제세동기/리듬 분석·기록자·약물/IV 담당) · 지명·복창(폐쇄루프 Closed-loop) 의사소통 (보호자 동반 소아 분기: 부드럽게 멈추고 역할 지정·CPR 중단 금지)
-      → 4) 고품질 가슴압박(2인 구조자) — 흉골 하반부·성인 5~6cm·100~120회/분·완전 이완·중단 <10초·2분(5주기)마다 교대 (임신 후기 자궁좌측이동 · 소아 약 5cm·15:2 · 저체온 · 익수 분기)
-      → 5) 기도 확보·BVM 환기 — OPA·머리 젖히기·턱 들기·E-C 클램프·산소 연결·30:2(소아 2인 15:2)·1회 호흡 1초 이상·과환기 금지·전문기도기 후 6초마다 1회(분당 10회) (약물 과다복용 분기: 머리 옆으로·분비물 배출·기도 확인)
-      → 6) 수동 제세동기 패드 부착 — 우측 쇄골하·좌측 전겨드랑이선·가슴 물기 제거·니트로글리세린 패치 제거·페이스메이커 2.5cm 회피·케이블 연결 (페이스메이커 · 젖은 가슴 · 니트로 패치 분기)
-      → 7) 리듬 분석(압박 10초 이내 일시 중단) — 충격 가능 리듬(VF/무맥성 VT) vs 충격 불가 리듬(Asystole/PEA) 판독
-      → 8) 안전 확인(「모두 물러나세요!」·산소 공급원 분리·육안 확인) 및 충격 전달(이상성 120~200J / 단상성 360J) · 충격 불가 리듬은 즉시 압박 재개·에피네프린 (안전 미확인 −2)
-      → 9) 충격 직후 즉시 가슴압박 재개(맥박 확인 위해 지체 금지 −2) · 2분 주기 재평가 · 에피네프린 3~5분마다 · EtCO₂ 질 평가 · ROSC 판정 / DNR 확인 시 소생 중단 (EtCO₂ 8mmHg · 아나필락시스 분기)
-      → 10) ROSC 판정·소생 후 간호(기도·산소 SpO₂ 92~98%·저혈압·12유도 ECG·체온관리 32~36℃·보고) / 소생 중단 시 기록·보호자 지지·장비 정리·마무리 손위생 6단계(누락 −2)
-      → 11) CPR 간호기록지(발견·호출·압박 시작 시각·리듬 변화·제세동 에너지/시각/횟수·투여 약물·ROSC 시각/경과·팀 구성·본명 0건·scrollTop 보존) → 성적표(다시 연습하기·확인·나가기)
+   ─ 1) 물품 준비(카트 — 수동 제세동기·모니터·제세동 패드·BVM·산소 공급 라인·백보드·응급카트·OPA·흡인기·스톱워치·청결 장갑·손소독제·간호기록지 + 함정: 방전된 제세동기·백보드 누락·산소 미연결, −2)
+      → 2) 손위생 6단계 문지름 · [반응 확인] 핫스팟 · [경동맥 맥박·호흡 동시 확인] 1초 홀드(10초 이내) · [코드블루 호출]·[제세동기 요청] 핫스팟 · [백보드]→환자 구역 드래그 · 함정(맥박 30초 관찰 −2) · DNR 분기(문서·의료진 확인 전 CPR 시작, 오답 −2)
+      → 3) 팀 역할 5개(압박자·기도/환기·제세동기·기록자·약물/IV) 핫스팟 지명 · [지명·복창 확인(폐쇄루프)] 1초 홀드 · 함정(“누군가”에게 맡김·혼자 전부 −2) · 보호자 동반 소아 분기
+      → 4) 고품질 가슴압박 — [흉골 하반부] 핫스팟 → 깊이 슬라이더(2.0~8.0cm·성인 5~6cm/소아 약 5cm) → 속도 슬라이더(60~160·100~120회/분) → [가슴압박 리듬 유지] 1초 홀드 → [완전 이완]·[2분 교대] 핫스팟 · 함정(얕게 압박 −2) · 임신/소아/저체온/익수 분기
+      → 5) 기도 확보·BVM 환기 — [OPA]→입 구역 드래그 · [머리 젖힘·턱 들기]·[BVM E-C 클램프] 핫스팟 · [30:2]/[15:2] 비율 핫스팟 · 함정(과환기·전문기도기 전 6초마다 −2) · [1초 이상 호흡 유지] 1초 홀드 · 약물 과다복용 분기
+      → 6) 수동 제세동기 패드 부착 — [우측 쇄골하 패드]→우상흉부 드래그 · [좌측 전겨드랑이 패드]→좌하흉부 드래그 · [물기·땀 닦기]·[약물 패치 제거]·[페이스메이커 확인]·[케이블·전원] 핫스팟 · 함정(압박 30초 중단 −2) · 페이스메이커/젖은 가슴/니트로 패치 분기
+      → 7) 리듬 분석 — [압박 일시 중단·리듬 분석] 1초 홀드(≤10초) · 파형 핫스팟 4종(VF·무맥성 VT·Asystole·PEA) 판독 · [충격 가능]/[충격 불가] 분류 · 함정(접촉한 채 압박 −2)
+      → 8) 안전 확인(Clear!)·제세동 — [산소 공급원 분리] 핫스팟 → 에너지 슬라이더(100~360J·200J 목표) → [충전 유지] 1초 홀드 → [모두 물러나세요] 핫스팟 → [충격 버튼] 핫스팟 · 함정(안전확인 없이 방전 −2) / 충격 불가 리듬은 충격 시도 함정 −2 + 즉시 압박 재개·에피 분기
+      → 9) 즉시 압박 재개·2분 주기 재평가·에피네프린 — [즉시 압박 재개]·[2분 교대·재평가]·[EtCO₂·질 평가]·[5H·5T 원인] 핫스팟 · [에피네프린 1mg]→환자 구역 드래그 · 함정(에피 위해 15초 중단 −2) · EtCO₂/아나필락시스 분기
+      → 10) ROSC 소생 후 간호 — [기도·산소]·[혈압·맥박]·[12유도 ECG]·[체온관리]·[보고·인수인계] 핫스팟 · SpO₂ 슬라이더(80~100·92~98% 목표) · 함정(과산소 100% −2) · 마무리 손위생 6단계 문지름 / 소생 중단(DNR) — [DNR 문서·확인]·[보호자 지지]·[장비 정리]·[사망 확인·보고]·[기록] 핫스팟 · 마무리 원칙 분기 · 함정(손위생 없이 마무리 −2)
+      → 11) CPR 간호기록지(발견·호출·압박 시작 시각·리듬 변화·제세동 에너지/시각/횟수·투여 약물·ROSC 시각/경과·팀 구성·9체크) → 성적표(다시 연습하기·확인·나가기)
    ─ 모든 선택자 .tcpr-root 하위 스코프 격리 · html[data-tcprsim]은 마운트 중에만 존재
    ═══════════════════════════════════════════════════════════════════════════ */
 
 (function () {
   'use strict';
-  var VERSION = '2.48.0';
+
+  var VERSION = '2.49.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
+  var HOLD_DUR = 1.0;                                                  /* 반응·맥박 10초 확인 유지 · 가슴압박 리듬 · 1초 이상 호흡 · 충전 · 리듬 분석 일시 중단 · 복창 확인 */
+  var DEP_MIN = 20, DEP_MAX = 80;                                      /* 가슴압박 깊이 ×10 (2.0~8.0cm) */
+  var RATE_MIN = 60, RATE_MAX = 160;                                   /* 가슴압박 속도(회/분) */
+  var EN_MIN = 100, EN_MAX = 360, EN_TGT = 200, EN_TOL = 5;            /* 제세동 에너지(J) — 이상성 120~200J(200J 목표), 단상성 360J */
+  var SPO_MIN = 80, SPO_MAX = 100;                                     /* ROSC 후 SpO₂(%) — 목표 92~98% */
   var OUT = '#3d5666', OUT2 = '#2c4658';
 
   var STEPS = [
@@ -77,242 +83,119 @@
     [0.23, 0.468], [0.38, 0.468], [0.53, 0.468], [0.68, 0.468],
     [0.23, 0.680], [0.38, 0.680], [0.53, 0.680], [0.68, 0.680]
   ];
-  /* 2/11 반응·호흡·경동맥 맥박 동시 확인(10초 이내) */
-  var CHECK_OPTS = [
-    ['fast', '어깨를 두드려 반응을 확인하고 경동맥 맥박과 호흡을 동시에 10초 이내로 확인한다', '정답 — 반응 확인·경동맥 맥박/호흡 동시 10초 이내'],
-    ['slow', '맥박을 30초 동안 천천히 확인한 뒤 판단한다', '함정 −2 (10초 초과)'],
-    ['nopulse', '맥박은 확인하지 않고 바로 가슴압박을 시작한다', '함정 −2 (맥박 미확인)'],
-    ['nodefib', '반응이 없으면 호흡·맥박 확인 없이 바로 제세동기를 붙인다', '함정 −2 (호흡·맥박 확인 먼저)']
+  /* ── STEP 3 팀 역할 5개 ── */
+  var TEAM_ROLES = [
+    ['comp', '압박자', '압박자(1번 구조자) — 가슴압박 담당 지명·2분마다 교대 예고', '🫀'],
+    ['air', '기도·환기', '기도·환기 담당(2번 구조자) — 기도 확보·BVM 환기', '🫁'],
+    ['defib', '제세동기', '제세동기·리듬 분석 담당 — 패드 부착·리듬 분석·충격', '⚡'],
+    ['rec', '기록자', '기록자 — 발견·호출·압박 시작·충격·약물·ROSC 시각 실시간 기록', '🗒'],
+    ['drug', '약물·IV', '약물/IV 담당 — 정맥로 확보·에피네프린 준비·투여 시각 확인', '💉']
   ];
-  var CHECK_ROWS = [
-    ['response', '① 어깨를 두드리고 “괜찮으세요?”라고 불러 반응을 확인한 뒤 주변에 도움을 요청한다'],
-    ['pulse', '② 경동맥 맥박과 호흡을 동시에 10초 이내로 확인한다(맥박 없음·호흡 없음 — 심정지)'],
-    ['codeblue', '③ 코드블루(응급팀)를 호출한다 — “코드블루! ○○병실 심정지!”'],
-    ['defib', '④ 수동 제세동기와 응급카트를 즉시 요청한다'],
-    ['position', '⑤ 환자를 단단한 바닥(백보드)에 앙와위로 눕히고 가슴을 노출해 주변을 정리한다']
+  /* ── STEP 7 리듬 4파형 ── */
+  var RHYTHM_OPTS = [
+    ['vf', 'VF', '심실세동(VF) — 충격 가능 리듬: 즉시 제세동'],
+    ['pvt', '무맥성 VT', '무맥성 심실빈맥(pVT) — 충격 가능 리듬: 즉시 제세동'],
+    ['as', 'Asystole', '무수축(Asystole) — 충격 불가 리듬: 즉시 압박 재개·에피네프린'],
+    ['pea', 'PEA', '무맥성 전기활동(PEA) — 충격 불가 리듬: 즉시 압박 재개·원인 교정·에피네프린']
   ];
+  /* ══ 분기 선택지 4개 (오답 −2 → 재도전 정답) ══ */
   /* DNR·가족 요청 — STEP 2 분기 (bls-dnr-family) */
   var DNR_OPTS = [
-    ['dnrok', 'DNR 문서·의료진 확인을 즉시 확인하고, 확인 전까지는 CPR을 시작하며 담당 의료진을 호출한다', '정답 — 문서·의료진 확인 전 CPR 시작·담당 호출'],
-    ['family', '가족 말만 듣고 아무 조치 없이 기다린다', '함정 −2 (확인 전에는 CPR 시작)'],
-    ['stop', 'DNR 문서를 확인하지 않고 CPR을 영구 중단한다', '함정 −2 (확인 절차 필요)'],
-    ['move', '환자를 다른 병실로 옮긴다', '함정 −2 (응급 평가가 우선)']
-  ];
-  /* 3/11 팀 역할 배분·폐쇄루프 의사소통 */
-  var TEAM_OPTS = [
-    ['loop', '리더가 역할을 지명하고 담당자가 “확인했습니다”라고 복창하는 폐쇄루프(Closed-loop) 의사소통으로 역할을 확인한다', '정답 — 지명·복창(폐쇄루프)'],
-    ['vague', '“누군가”에게 기도와 약을 맡기고 담당자를 확인하지 않는다', '함정 −2 (역할 불명확)'],
-    ['oneperson', '혼자서 압박·환기·제세동을 모두 하겠다고 한다', '함정 −2 (팀 역할 분담 필요)'],
-    ['silent', '역할은 정했지만 구령·복창 없이 각자 진행한다', '함정 −2 (폐쇄루프 의사소통 필요)']
-  ];
-  var TEAM_ROWS = [
-    ['comp', '① 압박자(1번 구조자) — 가슴압박 담당을 지명하고 2분마다 교대를 예고한다'],
-    ['air', '② 기도·환기 담당(2번 구조자) — 기도 확보·BVM 환기를 맡긴다'],
-    ['defib', '③ 제세동기·리듬 분석 담당 — 패드 부착·리듬 분석·충격을 맡긴다'],
-    ['rec', '④ 기록자 — 발견·호출·압박 시작·충격·약물·ROSC 시각을 실시간 기록한다'],
-    ['drug', '⑤ 약물/IV 담당 — 정맥로 확보·에피네프린 준비·투여 시각을 확인한다']
+    ['dnrok', '확인 전 CPR 시작', 'DNR 문서·의료진 확인을 즉시 요청하고, 확인 전까지는 CPR을 시작하며 담당 의료진을 호출한다'],
+    ['family', '가족 말만 듣고 대기', '가족 말만 듣고 아무 조치 없이 기다린다 — 문서·의료진 확인 전에는 CPR을 시작해야 합니다 (−2)'],
+    ['stop', '확인 없이 중단', 'DNR 문서를 확인하지 않고 CPR을 영구 중단한다 — 확인 절차가 필요합니다 (−2)'],
+    ['move', '다른 병실로 이동', '환자를 다른 병실로 옮긴다 — 응급 평가가 우선입니다 (−2)']
   ];
   /* 보호자 동반 소아 — STEP 3 분기 (bls-child-arrest) */
   var BYSTANDER_OPTS = [
-    ['bystandok', '보호자를 부드럽게 멈추고 도움을 요청할 사람을 지정하며 CPR을 중단하지 않는다', '정답 — 보호자 배려·역할 지정·CPR 중단 금지'],
-    ['hug', '아이를 안기고 CPR을 멈춘다', '함정 −2 (중단은 관류를 크게 떨어뜨림)'],
-    ['push', '보호자를 밀어내고 설명하지 않는다', '함정 −2 (설명·배려 필요)'],
-    ['noaed', '보호자가 있으니 AED를 붙이지 않는다', '함정 −2 (즉시 AED 적용)']
-  ];
-  /* 4/11 고품질 가슴압박 */
-  var COMP_OPTS = [
-    ['good', '흉골 하반부(양유두 사이)를 5~6cm 깊이, 100~120회/분 속도로 강하고 빠르게 압박하고 매번 완전히 이완한다', '정답 — 5~6cm · 100~120회/분 · 완전 이완'],
-    ['shallow', '2~3cm 깊이로 빠르게만 압박한다', '함정 −2 (깊이 부족 — 관류 감소)'],
-    ['norecoil', '압박 후 흉벽을 다시 올리지 않고 계속 누른다', '함정 −2 (완전 이완 없음)'],
-    ['slow', '60회/분 속도로 천천히 압박한다', '함정 −2 (100~120회/분 미달)']
-  ];
-  var COMP_ROWS = [
-    ['pos', '① 압박 위치 — 흉골 하반부(양유두 사이, 흉골 중앙 아래쪽)에 손바닥 뒤꿈치를 댄다'],
-    ['depth', '② 깊이 — 성인 5~6cm로 강하고 빠르게 압박한다(소아는 약 5cm·흉곽 전후지름의 1/3)'],
-    ['rate', '③ 속도 — 100~120회/분으로 일정하게 압박한다'],
-    ['recoil', '④ 완전 이완 — 매 압박 후 흉벽이 완전히 돌아오게 하고 압박 중 손을 떼지 않는다'],
-    ['rotate', '⑤ 압박 중단 <10초를 지키고 2분(5주기)마다 압박자를 교대한다(교대는 5초 이내)']
+    ['bystandok', '부드럽게 멈춤·역할', '보호자를 부드럽게 멈추고 도움을 요청할 사람을 지정하며 CPR을 중단하지 않는다'],
+    ['hug', '안기고 CPR 중단', '아이를 안기고 CPR을 멈춘다 — 중단은 관류를 크게 떨어뜨립니다 (−2)'],
+    ['push', '밀어내고 설명 없음', '보호자를 밀어내고 설명하지 않는다 — 설명·배려가 필요합니다 (−2)'],
+    ['noaed', 'AED 붙이지 않음', '보호자가 있으니 AED를 붙이지 않는다 — 즉시 AED 적용이 필요합니다 (−2)']
   ];
   /* 임신 후기 심정지 — STEP 4 분기 (bls-pregnant) */
   var PREGNANT_OPTS = [
-    ['pregok', '가슴압박을 유지하면서 자궁좌측이동을 하고 즉시 응급팀·산부인과를 호출한다', '정답 — 압박 유지·자궁좌측이동·응급팀/산부인과 호출'],
-    ['side', '옆으로 눕혀 압박한다', '함정 −2 (가슴압박은 앙와위에서)'],
-    ['stop', '임신이라며 CPR을 멈춘다', '함정 −2 (CPR을 계속해야 함)'],
-    ['nodefib', '임신부에게는 제세동기를 쓰지 않는다', '함정 −2 (임신부도 동일하게 제세동)']
+    ['pregok', '압박 유지·좌측이동', '가슴압박을 유지하면서 자궁좌측이동을 하고 즉시 응급팀·산부인과를 호출한다'],
+    ['side', '옆으로 눕혀 압박', '옆으로 눕혀 압박한다 — 가슴압박은 앙와위에서 합니다 (−2)'],
+    ['stop', '임신이라 CPR 중단', '임신이라며 CPR을 멈춘다 — CPR을 계속해야 합니다 (−2)'],
+    ['nodefib', '제세동 안 함', '임신부에게는 제세동기를 쓰지 않는다 — 임신부도 동일하게 제세동합니다 (−2)']
   ];
   /* 소아 심정지 — STEP 4 분기 (bls-child-arrest) */
   var PEDS_OPTS = [
-    ['pedsok', '소아는 가슴압박 약 5cm(흉곽 전후지름의 1/3)로 압박하고 2인 구조자 환기는 15:2로 시행한다', '정답 — 소아 약 5cm·2인 구조자 15:2'],
-    ['adult', '성인과 똑같이 5~6cm 깊이·30:2로 환기한다', '함정 −2 (소아 2인 구조자는 15:2)'],
-    ['shallow', '2~3cm로 얕게 압박한다', '함정 −2 (소아 깊이는 약 5cm)'],
-    ['rate', '60회/분으로 천천히 압박한다', '함정 −2 (100~120회/분)']
+    ['pedsok', '약 5cm·15:2', '소아는 가슴압박 약 5cm(흉곽 전후지름의 1/3)로 압박하고 2인 구조자 환기는 15:2로 시행한다'],
+    ['adult', '성인처럼 5~6cm·30:2', '성인과 똑같이 5~6cm 깊이·30:2로 환기한다 — 소아 2인 구조자는 15:2입니다 (−2)'],
+    ['shallow', '2~3cm 얕게', '2~3cm로 얕게 압박한다 — 소아 깊이는 약 5cm입니다 (−2)'],
+    ['rate', '60회/분 천천히', '60회/분으로 천천히 압박한다 — 100~120회/분입니다 (−2)']
   ];
   /* 저체온 심정지 — STEP 4 분기 (bls-hypothermia) */
   var HYPO_OPTS = [
-    ['hypook', '가슴압박·제세동을 계속하면서 젖은 옷을 제거하고 보온·재가온 준비를 하며 보고한다', '정답 — 압박·제세동 유지·젖은 옷 제거·보온/재가온 준비·보고'],
-    ['notarrest', '체온이 낮으면 심정지가 아니라고 본다', '함정 −2 (저체온도 심정지 대상)'],
-    ['dryfirst', 'CPR을 멈추고 말리기만 한다', '함정 −2 (CPR을 계속해야 함)'],
-    ['hotwater', '뜨거운 물에 담근다', '함정 −2 (급성 재가온은 부정맥·화상 위험)']
+    ['hypook', 'CPR 유지·보온·보고', '가슴압박·제세동을 계속하면서 젖은 옷을 제거하고 보온·재가온 준비를 하며 보고한다'],
+    ['notarrest', '저체온은 심정지 아님', '체온이 낮으면 심정지가 아니라고 본다 — 저체온도 심정지 대상입니다 (−2)'],
+    ['dryfirst', 'CPR 멈추고 말리기', 'CPR을 멈추고 말리기만 한다 — CPR을 계속해야 합니다 (−2)'],
+    ['hotwater', '뜨거운 물에 담금', '뜨거운 물에 담근다 — 급성 재가온은 부정맥·화상 위험이 있습니다 (−2)']
   ];
   /* 익수 후 심정지 — STEP 4 분기 (bls-drowning) */
   var DROWN_OPTS = [
-    ['drownok', '젖은 옷을 제거하고 보온하면서 가슴압박·인공호흡·제세동을 계속한다', '정답 — 젖은 옷 제거·보온·CPR/제세동 계속'],
-    ['spit', '물을 뱉어내게 하느라 2분간 기다린다', '함정 −2 (CPR 중단을 늘리면 안 됨)'],
-    ['stopcold', '체온이 낮으니 CPR을 멈춘다', '함정 −2 (CPR을 유지해야 함)'],
-    ['noaed', '익수 환자에게는 제세동기를 사용하지 않는다', '함정 −2 (AED 적용·리듬 확인 필요)']
-  ];
-  /* 5/11 기도 확보·BVM 환기 */
-  var VENT_OPTS = [
-    ['a302', '전문기도기 삽입 전에는 압박 30회 : 환기 2회(30:2)로 시행하고, 1회 호흡은 1초 이상 나누어 가슴이 적당히 올라올 정도만 환기한다', '정답 — 30:2 · 1초 이상 · 과환기 금지'],
-    ['peds152', '소아(2인 구조자)는 압박 15회 : 환기 2회(15:2)로 시행하고, 1회 호흡은 1초 이상 나누어 과환기하지 않는다', '정답 — 소아 15:2 · 1초 이상 · 과환기 금지'],
-    ['hyper', '가슴이 크게 들릴 때까지 빠르고 크게 여러 번 환기한다', '함정 −2 (과환기 — 정맥귀환 감소)'],
-    ['a106', '전문기도기 삽입 전부터 6초마다 1회(분당 10회) 환기만 한다', '함정 −2 (10회/분은 전문기도기 삽입 후)'],
-    ['notvent', '환기는 하지 않고 가슴압박만 계속한다', '함정 −2 (30:2 또는 15:2 환기 필요)']
-  ];
-  var VENT_ROWS = [
-    ['opa', '① 구강인두 기도유지기(OPA)를 크기 측정 후 삽입하고 머리 젖히기·턱 들기로 기도를 개방한다'],
-    ['bvm', '② BVM(백밸브마스크)을 코·입에 밀착하고 E-C 클램프로 고정한다(산소 라인 연결·고농도 산소)'],
-    ['ratio', '③ 전문기도기 삽입 전에는 압박:환기 30:2(소아 2인 15:2)로 시행한다'],
-    ['breath', '④ 1회 호흡은 1초 이상 나누어 가슴이 적당히 올라올 정도만 환기한다(과환기 금지)'],
-    ['adv', '⑤ 전문기도기 삽입 후에는 압박을 멈추지 않고 6초마다 1회(분당 10회) 환기한다']
+    ['drownok', '젖은 옷 제거·CPR 계속', '젖은 옷을 제거하고 보온하면서 가슴압박·인공호흡·제세동을 계속한다'],
+    ['spit', '물 뱉게 2분 대기', '물을 뱉어내게 하느라 2분간 기다린다 — CPR 중단을 늘리면 안 됩니다 (−2)'],
+    ['stopcold', '체온 낮아 CPR 중단', '체온이 낮으니 CPR을 멈춘다 — CPR을 유지해야 합니다 (−2)'],
+    ['noaed', '제세동기 사용 안 함', '익수 환자에게는 제세동기를 사용하지 않는다 — AED 적용·리듬 확인이 필요합니다 (−2)']
   ];
   /* 약물 과다복용 — STEP 5 분기 (bls-drug-overdose) */
   var OVERDOSE_OPTS = [
-    ['overdoseok', '머리를 옆으로 돌려 분비물을 배출시키고 기도를 확인하며 CPR을 계속한다', '정답 — 머리 옆으로·분비물 배출·기도 확인·CPR 유지'],
-    ['swallow', '약을 억지로 삼키게 한다', '함정 −2 (흡인·폐색 위험)'],
-    ['fingers', '입에 손을 깊숙이 넣는다', '함정 −2 (손상·흡인 위험)'],
-    ['stop', '약 때문이라며 CPR을 멈춘다', '함정 −2 (CPR을 유지해야 함)']
-  ];
-  /* 6/11 수동 제세동기 패드 부착 */
-  var PADS_OPTS = [
-    ['padsok', '우측 쇄골하(우상흉부)와 좌측 전겨드랑이선(좌하흉부)에 패드를 부착하고 케이블을 제세동기에 연결한다', '정답 — 우측 쇄골하·좌측 전겨드랑이선'],
-    ['apex', '우측 쇄골하와 좌측 쇄골하에 나란히 부착한다', '함정 −2 (좌측은 전겨드랑이선)'],
-    ['abdo', '우측 쇄골하와 복부(배꼽 아래)에 부착한다', '함정 −2 (좌하흉부·전겨드랑이선)'],
-    ['back', '양쪽 어깨 뒤(등)에 부착한다', '함정 −2 (전-측면 부착)']
+    ['overdoseok', '머리 옆으로·기도 확인', '머리를 옆으로 돌려 분비물을 배출시키고 기도를 확인하며 CPR을 계속한다'],
+    ['swallow', '약 억지로 삼키게', '약을 억지로 삼키게 한다 — 흡인·폐색 위험이 있습니다 (−2)'],
+    ['fingers', '입에 손 깊숙이', '입에 손을 깊숙이 넣는다 — 손상·흡인 위험이 큽니다 (−2)'],
+    ['stop', '약 때문이라 CPR 중단', '약 때문이라며 CPR을 멈춘다 — CPR을 유지해야 합니다 (−2)']
   ];
   /* 영구 페이스메이커 — STEP 6 분기 (bls-dnr-family) */
   var PACE_OPTS = [
-    ['pacemakerok', '페이스메이커 삽입 부위(흉벽 흉터)에서 2.5cm 이상 떨어뜨려 패드를 부착한다', '정답 — 페이스메이커에서 2.5cm 이상 회피'],
-    ['overpace', '페이스메이커 위에 그대로 패드를 붙인다', '함정 −2 (기기 손상·충격 에너지 분산)'],
-    ['nopad', '페이스메이커가 있으면 제세동을 시행하지 않는다', '함정 −2 (위치를 옮겨 동일하게 제세동)'],
-    ['abd', '페이스메이커 위와 복부에 부착한다', '함정 −2 (페이스메이커 회피·좌측 전겨드랑이선)']
+    ['pacemakerok', '2.5cm 이상 회피', '페이스메이커 삽입 부위(흉벽 흉터)에서 2.5cm 이상 떨어뜨려 패드를 부착한다'],
+    ['overpace', '기기 위에 그대로', '페이스메이커 위에 그대로 패드를 붙인다 — 기기 손상·충격 에너지 분산 (−2)'],
+    ['nopad', '페이스메이커면 제세동 안 함', '페이스메이커가 있으면 제세동을 시행하지 않는다 — 위치를 옮겨 동일하게 제세동합니다 (−2)'],
+    ['abd', '기기 위+복부 부착', '페이스메이커 위와 복부에 부착한다 — 페이스메이커 회피·좌측 전겨드랑이선 (−2)']
   ];
   /* 젖은 가슴(익수) — STEP 6 분기 (bls-drowning) */
   var WET_OPTS = [
-    ['wetok', '가슴의 물기를 수건으로 닦아 건조시킨 뒤 패드를 부착한다', '정답 — 물기 제거 후 패드 부착'],
-    ['wetpad', '젖은 가슴에 그대로 패드를 부착한다', '함정 −2 (전류 분산·화상 위험)'],
-    ['nowipe', '물기를 닦지 않고 충전·방전한다', '함정 −2 (화상·접촉 위험)'],
-    ['nopad', '젖었으니 제세동을 하지 않는다', '함정 −2 (닦은 뒤 제세동)']
+    ['wetok', '물기 닦고 패드 부착', '가슴의 물기를 수건으로 닦아 건조시킨 뒤 패드를 부착한다'],
+    ['wetpad', '젖은 가슴에 그대로', '젖은 가슴에 그대로 패드를 부착한다 — 전류 분산·화상 위험 (−2)'],
+    ['nowipe', '닦지 않고 충전·방전', '물기를 닦지 않고 충전·방전한다 — 화상·접촉 위험 (−2)'],
+    ['nopad', '젖었으니 제세동 안 함', '젖었으니 제세동을 하지 않는다 — 닦은 뒤 제세동합니다 (−2)']
   ];
   /* 니트로글리세린 패치 — STEP 6 분기 (bls-adult-ward-vf) */
   var NITRO_OPTS = [
-    ['nitrook', '우측 쇄골하의 니트로글리세린 패치를 제거하고 피부를 닦아낸 뒤 패드를 부착한다', '정답 — 니트로 패치 제거·피부 닦기·부착'],
-    ['overnitro', '니트로 패치 위에 그대로 패드를 붙인다', '함정 −2 (화상·전류 차단)'],
-    ['other', '패치는 그대로 두고 좌측에만 패드를 붙인다', '함정 −2 (패치 제거 필요)'],
-    ['nopad', '패치 때문에 제세동을 하지 않는다', '함정 −2 (패치 제거 후 제세동)']
-  ];
-  var PADS_ROWS = [
-    ['position', '① 우측 쇄골하(우상흉부)·좌측 전겨드랑이선(좌하흉부)에 패드를 부착한다'],
-    ['dry', '② 가슴의 물기·땀을 수건으로 닦아 건조시킨다(젖은 가슴 — 전류 분산·화상 위험)'],
-    ['patch', '③ 니트로글리세린 패치·약물 패치를 제거하고 피부를 닦는다'],
-    ['pacemaker', '④ 페이스메이커 등 삽입 기기가 있으면 2.5cm 이상 떨어뜨려 부착한다'],
-    ['connect', '⑤ 케이블을 수동 제세동기에 연결하고 전원·패드 유효기간을 확인한다']
-  ];
-  /* 7/11 리듬 분석 */
-  var RHYTHM_OPTS = [
-    ['vf', '심실세동(VF) — 충격 가능 리듬: 즉시 제세동', 'VF · 충격 가능'],
-    ['pvt', '무맥성 심실빈맥(pVT) — 충격 가능 리듬: 즉시 제세동', '무맥성 VT · 충격 가능'],
-    ['as', '무수축(Asystole) — 충격 불가 리듬: 즉시 압박 재개·에피네프린', 'Asystole · 충격 불가'],
-    ['pea', '무맥성 전기활동(PEA) — 충격 불가 리듬: 즉시 압박 재개·원인 교정·에피네프린', 'PEA · 충격 불가']
-  ];
-  var RHYTHM_ROWS = [
-    ['pause', '① 리듬 분석 전 가슴압박을 10초 이내로 일시 중단한다'],
-    ['clear', '② 「모두 떨어지세요!」를 구령해 아무도 환자와 접촉하지 않게 한다'],
-    ['wave', '③ 모니터 파형을 확인해 리듬을 판독한다'],
-    ['branch', '④ 충격 가능 리듬(VF/무맥성 VT)과 충격 불가 리듬(Asystole/PEA)을 구분해 다음 행동을 결정한다']
-  ];
-  /* 8/11 안전 확인·제세동 (충격 가능 리듬) */
-  var SHOCK_OPTS = [
-    ['biphasic', '이상성(양방향파) 제세동기 — 120~200J(제조사 권장 에너지)로 설정한다', '정답 — 이상성 120~200J (단상성은 360J)'],
-    ['mono360', '기기와 상관없이 단상성 기준 360J로 설정한다', '함정 −2 (360J는 단상성 기기에서만)'],
-    ['low', '50J로 낮춰서 충격한다', '함정 −2 (에너지 부족)'],
-    ['nocharge', '충전 없이 바로 방전한다', '함정 −2 (에너지 설정·충전 필요)']
-  ];
-  var SHOCK_ROWS = [
-    ['clear', '① 「모두 물러나세요(Clear)!」를 구령하고 모든 사람이 환자·침대에서 떨어졌는지 육안으로 확인한다'],
-    ['oxy', '② 산소 공급원(산소 마스크·산소관)을 환자 몸에서 떼어내거나 멀리한다'],
-    ['energy', '③ 에너지를 설정(이상성 120~200J / 단상성 360J)하고 충전한다'],
-    ['button', '④ 육안 확인 후 “모두 떨어졌습니다, 충격!” 구령과 함께 제세동 버튼을 누른다'],
-    ['confirm', '⑤ 충격 전달을 확인하고 즉시 가슴압박을 재개한다']
+    ['nitrook', '패치 제거·닦고 부착', '우측 쇄골하의 니트로글리세린 패치를 제거하고 피부를 닦아낸 뒤 패드를 부착한다'],
+    ['overnitro', '패치 위에 그대로', '니트로 패치 위에 그대로 패드를 붙인다 — 화상·전류 차단 (−2)'],
+    ['other', '패치 두고 좌측에만', '패치는 그대로 두고 좌측에만 패드를 붙인다 — 패치 제거가 필요합니다 (−2)'],
+    ['nopad', '패치 때문에 제세동 안 함', '패치 때문에 제세동을 하지 않는다 — 패치 제거 후 제세동합니다 (−2)']
   ];
   /* 충격 불가 리듬 — STEP 8 분기 */
   var NOSHOCK_OPTS = [
-    ['noshockok', '충격하지 않고 즉시 가슴압박을 재개하며 2분마다 리듬을 재분석하고 에피네프린을 3~5분마다 투여한다', '정답 — 충격 없이 즉시 압박 재개·2분 주기 재분석·에피네프린 3~5분'],
-    ['shockas', '무수축에서도 충전·방전을 시도한다', '함정 −2 (충격 불가 리듬)'],
-    ['wait', '모니터를 보며 1분간 리듬을 관찰한다', '함정 −2 (즉시 압박 재개)'],
-    ['stop', '리듬이 안 좋으니 소생을 중단한다', '함정 −2 (소생술 지속·가역 원인 교정)']
-  ];
-  var NOSHOCK_ROWS = [
-    ['immediate', '① 충격하지 않고 즉시 가슴압박을 재개한다'],
-    ['recheck', '② 2분(5주기)마다 리듬을 재분석한다(압박 중단 10초 이내)'],
-    ['epi', '③ 에피네프린 1mg IV를 3~5분마다 투여하고 시각을 기록한다'],
-    ['cause', '④ 가역적 원인(5H·5T — 저산소·저혈량·저체온·전해질·약물 등)을 확인·교정한다']
-  ];
-  /* 9/11 즉시 압박 재개·2분 주기 재평가 */
-  var OUTCOME_OPTS = [
-    ['rosc', '생리적 징후(움직임·호흡·헛기침)가 보이면 맥박·호흡을 10초 이내 확인해 ROSC를 판정한다', 'ROSC 판정 — 맥박·호흡 10초 이내 확인'],
-    ['stop', 'DNR 문서·의료진 확인이 완료되어 소생술을 중단하고 기록·보호자 지지로 넘어간다', '소생 중단 — 문서·의료진 확인 후'],
-    ['pause', '충격 직후 리듬 확인을 기다리며 30초간 압박을 멈춘다', '함정 −2 (충격 직후 즉시 압박 재개)'],
-    ['pulse30', '충격 직후 맥박이 돌아왔는지 1분간 확인한다', '함정 −2 (즉시 압박 재개·2분 주기 확인)']
+    ['noshockok', '즉시 압박 재개·에피', '충격하지 않고 즉시 가슴압박을 재개하며 2분마다 리듬을 재분석하고 에피네프린을 3~5분마다 투여한다'],
+    ['shockas', '무수축에 충전·방전', '무수축에서도 충전·방전을 시도한다 — 충격 불가 리듬입니다 (−2)'],
+    ['wait', '모니터 보며 1분 관찰', '모니터를 보며 1분간 리듬을 관찰한다 — 즉시 압박 재개 (−2)'],
+    ['stop', '리듬 안 좋아 소생 중단', '리듬이 안 좋으니 소생을 중단한다 — 소생술 지속·가역 원인 교정 (−2)']
   ];
   /* EtCO₂ 질 평가 — STEP 9 분기 (bls-etco2-quality) */
   var ETCO2_OPTS = [
-    ['etco2ok', '압박 질·깊이·속도와 환기·기도 위치를 점검하고 2분 교대를 확인한다', '정답 — 압박 질·환기·기도 위치 점검·2분 교대 확인'],
-    ['ignore', 'EtCO₂는 무시해도 된다', '함정 −2 (CPR 질 지표)'],
-    ['hyper', '과다 환기를 한다', '함정 −2 (정맥귀환 감소)'],
-    ['stop', '압박을 멈추고 기다린다', '함정 −2 (CPR 유지)']
+    ['etco2ok', '압박 질·환기·기도 점검', '압박 질·깊이·속도와 환기·기도 위치를 점검하고 2분 교대를 확인한다'],
+    ['ignore', 'EtCO₂ 무시', 'EtCO₂는 무시해도 된다 — EtCO₂는 CPR 질 지표입니다 (−2)'],
+    ['hyper', '과다 환기', '과다 환기를 한다 — 정맥귀환을 감소시킵니다 (−2)'],
+    ['stop', '압박 멈추고 대기', '압박을 멈추고 기다린다 — CPR을 유지해야 합니다 (−2)']
   ];
   /* 아나필락시스 심정지 — STEP 9 분기 (bls-anaphylaxis) */
   var ANAPH_OPTS = [
-    ['anaphok', '즉시 CPR을 시작하고 에피네프린 IM·산소·수액 등 아나필락시스 처방을 준비해 보고한다', '정답 — 즉시 CPR + 에피네프린 IM·산소·수액 준비·보고'],
-    ['antihist', '항히스타민제만 먹이고 관찰한다', '함정 −2 (에피네프린·CPR이 우선)'],
-    ['wait', '알레르기 약을 기다리며 CPR을 늦춘다', '함정 −2 (즉시 CPR 필요)'],
-    ['cause', '원인 약을 계속 투여한다', '함정 −2 (즉시 중단해야 함)']
+    ['anaphok', 'CPR+에피 IM·산소·수액', '즉시 CPR을 시작하고 에피네프린 IM·산소·수액 등 아나필락시스 처방을 준비해 보고한다'],
+    ['antihist', '항히스타민만 먹이고 관찰', '항히스타민제만 먹이고 관찰한다 — 에피네프린·CPR이 우선입니다 (−2)'],
+    ['wait', '알레르기 약 기다리며 지연', '알레르기 약을 기다리며 CPR을 늦춘다 — 즉시 CPR이 필요합니다 (−2)'],
+    ['cause', '원인 약 계속 투여', '원인 약을 계속 투여한다 — 즉시 중단해야 합니다 (−2)']
   ];
-  var AFTER_ROWS = [
-    ['immediate', '① 충격 직후 리듬 확인을 기다리지 말고 즉시 가슴압박을 재개한다(맥박 확인 위해 지체 금지)'],
-    ['cycle', '② 2분(5주기)마다 압박자 교대·리듬 재분석·맥박 확인(10초 이내)을 한다'],
-    ['epi', '③ 충격 불가 리듬·소생술 지속 시 에피네프린 1mg IV를 3~5분마다 투여하고 시각을 기록한다'],
-    ['quality', '④ EtCO₂(정상 35~45mmHg, CPR 질 <10mmHg 주의)·파형으로 압박 질을 점검하고 압박 중단을 최소화한다'],
-    ['signs', '⑤ 생리적 징후(움직임·호흡·헛기침)나 ROSC가 보이면 10초 이내 맥박·호흡을 확인해 판정한다']
-  ];
-  /* 10/11 ROSC 판정·소생 후 간호 */
-  var POST_OPTS_ROSC = [
-    ['spo2ok', '산소를 공급해 SpO₂ 92~98%를 목표로 유지한다', '정답 — SpO₂ 92~98% 목표'],
-    ['spo2100', 'SpO₂ 100%로 최대한 높게 유지한다', '함정 −2 (과산소증 — 92~98% 목표)'],
-    ['roomair', '산소를 끄고 실내공기로 둔다', '함정 −2 (산소 공급 필요)'],
-    ['noecg', '12유도 심전도는 시행하지 않는다', '함정 −2 (12유도 ECG 시행)']
-  ];
-  var ROSC_ROWS = [
-    ['airway', '① 기도를 확보하고 산소를 공급해 SpO₂ 92~98%를 목표로 한다(과산소증 주의)'],
-    ['vitals', '② 활력징후(혈압·맥박·호흡)를 사정하고 저혈압(수축기 <90mmHg)·저관류 징후를 확인한다'],
-    ['ecg', '③ 12유도 심전도를 시행하고 ST분절·부정맥을 확인해 보고한다'],
-    ['temp', '④ 체온관리(치료적 저체온 32~36℃ 유도)와 혈당·신경학적 상태를 확인한다'],
-    ['report', '⑤ 담당 의료진에게 ROSC 시각·경과·시행 내용을 보고하고 인수인계한다']
-  ];
-  /* 10/11 소생 중단·마무리 */
+  /* 소생 중단·마무리 — STEP 10 분기 (bls-dnr-family) */
   var POST_OPTS_TERM = [
-    ['termok', 'DNR 문서·의료진 확인 후 소생술을 중단하고 기록·보호자 지지·장비 정리를 한다', '정답 — 문서·의료진 확인 후 중단·기록·보호자 지지'],
-    ['never', '가족이 요청하면 문서·의료진 확인 없이 바로 중단한다', '함정 −2 (문서·의료진 확인 필요)'],
-    ['alone', '보호자에게 설명하지 않고 장비만 정리한다', '함정 −2 (보호자 지지·설명 필요)'],
-    ['norecord', '기록 없이 장비를 정리한다', '함정 −2 (기록 필요)']
-  ];
-  var TERM_ROWS = [
-    ['doc', '① DNR 문서·의료진 확인과 소생 중단 결정 시각을 기록에 남긴다'],
-    ['family', '② 보호자에게 사정·경과를 설명하고 지지·애도 간호를 제공한다'],
-    ['care', '③ 환자를 존엄하게 돌보며 장비(패드·제세동기·산소)를 제거·정리한다'],
-    ['report', '④ 담당 의료진에게 사망 확인·기록·보고를 인계한다'],
-    ['record', '⑤ 모든 시행 내용과 중단 시각을 간호기록지에 기록한다']
+    ['termok', '문서·확인 후 중단·지지', 'DNR 문서·의료진 확인 후 소생술을 중단하고 기록·보호자 지지·장비 정리를 한다'],
+    ['never', '가족 요청만으로 중단', '가족이 요청하면 문서·의료진 확인 없이 바로 중단한다 — 문서·의료진 확인 필요 (−2)'],
+    ['alone', '설명 없이 장비만 정리', '보호자에게 설명하지 않고 장비만 정리한다 — 보호자 지지·설명 필요 (−2)'],
+    ['norecord', '기록 없이 장비 정리', '기록 없이 장비를 정리한다 — 기록이 필요합니다 (−2)']
   ];
   var RECORD_RESPS_ROSC = [
     '의식·호흡·맥박 회복(ROSC) 확인 — 담당 의료진에게 보고·인수인계함',
@@ -326,7 +209,50 @@
     '마무리 손위생(6단계)을 시행하고 기록을 마침',
     '담당 의료진에게 사망 확인·기록·보고를 인계함'
   ];
-  /* ── SVG 아이콘 (48×48, 통일 외곽선) ── */
+
+  /* ── v2.49.0 직접 조작형 좌표(POS) ──────────────────────────────────────
+     화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.tcpr-icard)가 왼쪽 30%를 차지하므로
+     모든 부유 요소(핫스팟·드래그 아이템)는 x ≥ 0.42에 둔다.
+     핫스팟 박스는 가로 0.10·세로 0.164 비율이므로 중심 간격 ≥ 0.14(가로)·0.20(세로).
+     분기 선택지 evA~evD 는 2×2 (0.42/0.64 × 0.56/0.89). */
+  var POS = {
+    /* 2/11 check — tcpr_team */
+    ckResp: { x: 0.44, y: 0.10 }, ckCode: { x: 0.58, y: 0.10 }, ckDefib: { x: 0.72, y: 0.10 }, ckTrap: { x: 0.86, y: 0.10 },
+    bkItem: { x: 0.90, y: 0.28 }, bkZone: { x: 0.46, y: 0.36, rx: 0.08, ry: 0.085 },
+    /* 3/11 team — tcpr_team */
+    tComp: { x: 0.44, y: 0.10 }, tAir: { x: 0.58, y: 0.10 }, tDefib: { x: 0.72, y: 0.10 }, tRec: { x: 0.86, y: 0.10 },
+    tDrug: { x: 0.44, y: 0.36 }, tTrap: { x: 0.58, y: 0.36 }, tTrap2: { x: 0.72, y: 0.36 },
+    /* 4/11 compress — tcpr_team */
+    cPos: { x: 0.44, y: 0.10 }, cTrap: { x: 0.86, y: 0.30 },
+    cRecoil: { x: 0.58, y: 0.30 }, cRotate: { x: 0.72, y: 0.30 },
+    /* 5/11 vent — tcpr_team */
+    vTilt: { x: 0.42, y: 0.10 }, vBvm: { x: 0.60, y: 0.10 },
+    v302: { x: 0.44, y: 0.10 }, v152: { x: 0.58, y: 0.10 }, vHyper: { x: 0.72, y: 0.10 }, vAdv: { x: 0.86, y: 0.10 },
+    opaItem: { x: 0.90, y: 0.30 }, mouthZone: { x: 0.55, y: 0.60, rx: 0.065, ry: 0.07 },
+    /* 6/11 pads — tcpr_shock */
+    padAItem: { x: 0.90, y: 0.22 }, padAZone: { x: 0.43, y: 0.50, rx: 0.055, ry: 0.06 },
+    padBItem: { x: 0.90, y: 0.32 }, padBZone: { x: 0.50, y: 0.65, rx: 0.055, ry: 0.06 },
+    pDry: { x: 0.44, y: 0.10 }, pPatch: { x: 0.58, y: 0.10 }, pPace: { x: 0.72, y: 0.10 }, pConn: { x: 0.86, y: 0.10 },
+    pTrap: { x: 0.86, y: 0.86 }, dryZone: { x: 0.45, y: 0.56, rx: 0.08, ry: 0.075 },
+    /* 7/11 rhythm — tcpr_rhythm */
+    rTrap: { x: 0.44, y: 0.30 },
+    rVf: { x: 0.44, y: 0.10 }, rPvt: { x: 0.58, y: 0.10 }, rAs: { x: 0.72, y: 0.10 }, rPea: { x: 0.86, y: 0.10 },
+    rShock: { x: 0.44, y: 0.10 }, rNoShock: { x: 0.58, y: 0.10 },
+    /* 8/11 shock — tcpr_shock */
+    sOxy: { x: 0.44, y: 0.10 }, sClear: { x: 0.44, y: 0.10 }, sFire: { x: 0.44, y: 0.10 }, sTrap: { x: 0.72, y: 0.30 },
+    /* 9/11 after — tcpr_team */
+    aImmediate: { x: 0.44, y: 0.10 }, aCycle: { x: 0.58, y: 0.10 }, aQuality: { x: 0.72, y: 0.10 }, aCause: { x: 0.86, y: 0.10 },
+    epiItem: { x: 0.90, y: 0.30 }, epiZone: { x: 0.62, y: 0.36, rx: 0.08, ry: 0.09 }, aTrap: { x: 0.44, y: 0.36 },
+    opaMark: { x: 0.44, y: 0.36 }, padAMark: { x: 0.42, y: 0.36 }, padBMark: { x: 0.58, y: 0.36 },
+    /* 10/11 post — tcpr_shock */
+    poAirway: { x: 0.44, y: 0.10 }, poVitals: { x: 0.58, y: 0.10 }, poEcg: { x: 0.72, y: 0.10 }, poTemp: { x: 0.86, y: 0.10 },
+    poReport: { x: 0.44, y: 0.36 }, poTrap: { x: 0.58, y: 0.36 },
+    ptDoc: { x: 0.44, y: 0.10 }, ptFamily: { x: 0.58, y: 0.10 }, ptCare: { x: 0.72, y: 0.10 }, ptReport: { x: 0.86, y: 0.10 },
+    ptRecord: { x: 0.44, y: 0.36 }, ptTrap: { x: 0.58, y: 0.36 },
+    /* 분기 선택지 2×2 */
+    evA: { x: 0.42, y: 0.56 }, evB: { x: 0.64, y: 0.56 }, evC: { x: 0.42, y: 0.89 }, evD: { x: 0.64, y: 0.89 }
+  };
+
   function ic(kind) {
     var o = 'stroke="' + OUT + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
     var f = function (fill) { return 'fill="' + fill + '" '; };
@@ -347,6 +273,9 @@
       case 'deadmonitor': return '<svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="24" rx="5" ' + f('#e7e2e2') + o + '/><rect x="11" y="16" width="16" height="11" rx="2" ' + f('#c9c4c4') + o + '/><path d="M31 22 l6 0 M31 26 l6 0" stroke="#9a9494" stroke-width="2" stroke-linecap="round"/><path d="M8 8 L40 40" stroke="#d8435f" stroke-width="3.2" stroke-linecap="round"/></svg>';
       case 'nobackboard': return '<svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="20" rx="4" ' + f('#f1e4c4') + o + '/><path d="M14 20 c2 4 6 4 8 0 M26 24 c2 4 6 4 8 0" fill="none" stroke="#c9a85a" stroke-width="2" stroke-linecap="round"/><path d="M8 8 L40 40" stroke="#d8435f" stroke-width="3.2" stroke-linecap="round"/></svg>';
       case 'noo2': return '<svg viewBox="0 0 48 48"><rect x="14" y="8" width="20" height="32" rx="7" ' + f('#e6f6fb') + o + '/><path d="M24 14 v18" stroke="#7fb4e8" stroke-width="2.6" stroke-linecap="round"/><path d="M29 24 c5 2 7 5 6 10" fill="none" ' + o + '/><path d="M8 8 L40 40" stroke="#d8435f" stroke-width="3.2" stroke-linecap="round"/></svg>';
+      case 'epi': return '<svg viewBox="0 0 48 48"><rect x="16" y="6" width="16" height="10" rx="3" ' + f('#ffffff') + o + '/><rect x="13" y="16" width="22" height="22" rx="4" ' + f('#eaf6ff') + o + '/><rect x="18" y="21" width="12" height="7" rx="2" ' + f('#ffd7dd') + o + '/><path d="M24 31 v5 M21.5 33.5 h5" stroke="#2f7f5f" stroke-width="2.4" stroke-linecap="round"/><path d="M24 16 v-6" stroke="' + OUT + '" stroke-width="2.6" stroke-linecap="round"/></svg>';
+      case 'spark': return '<svg viewBox="0 0 48 48"><path d="M27 6 L13 27 H22 L19 42 L36 20 H26 Z" ' + f('#ffe58a') + o + '/></svg>';
+      case 'cardiac': return '<svg viewBox="0 0 48 48"><path d="M24 40 C10 30 5 22 5 16 C5 10 10 7 15 7 C19 7 22 9 24 12 C26 9 29 7 33 7 C38 7 43 10 43 16 C43 22 38 30 24 40 Z" ' + f('#ffd7dd') + o + '/><path d="M10 21 H17 L20 15 L24 27 L27 21 H38" fill="none" stroke="#c43c57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       case 'box': default: return '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" ' + f('#eef5fb') + o + '/><path d="M16 20 h16 M16 26 h10" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
   }
@@ -369,6 +298,14 @@
     if (/기록지/.test(n)) return 'record';
     return 'box';
   }
+  
+  function dragIcon(k) {
+    if (k === 'backboard') return 'backboard';
+    if (k === 'opa') return 'opa';
+    if (k === 'padA' || k === 'padB') return 'pads';
+    if (k === 'epi') return 'epi';
+    return 'box';
+  }
   /* ── 유틸 ── */
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
@@ -378,13 +315,13 @@
   function stampText() { var d = new Date(); return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
 
   /* ═══════════════════════════════════════════════════════════════
-     상태 · 세션
+     상태 · 세션 · 분기 판정
      ═══════════════════════════════════════════════════════════════ */
   var S = null, M = null;
 
   function parsePatient(rxText, boot) {
     var t = String(rxText || '');
-    var p = { name: '김OO', sex: '남', age: 67, regNo: '20261225', birth: '1959-03-14', room: '내과 병동', dx: '심정지 — BLS·제세동기 심화(팀 CPR)', cc: '……(의식 없음, 호흡 없음, 맥박 없음)' };
+    var p = { name: '김OO', sex: '남', age: 67, regNo: '20261225', birth: '1959-04-12', room: '내과 병동', dx: '심정지 — BLS·제세동기 적용', cc: '……(의식 없음, 호흡 없음, 맥박 없음)' };
     var m = /([가-힣A-Za-z]{1,5})\s*\(([남여])\s*\/\s*(\d+)\)/.exec(t);
     if (m) { p.name = m[1]; p.sex = m[2]; p.age = Number(m[3]); }
     var mr = /등록\s*(\d{5,})/.exec(t); if (mr) p.regNo = mr[1];
@@ -399,7 +336,7 @@
     if (boot && boot.osceCase && boot.osceCase.complaint) p.cc = boot.osceCase.complaint;
     if (boot && boot.osceCase && boot.osceCase.emr && boot.osceCase.emr.dx) p.dx = boot.osceCase.emr.dx;
     if (boot && boot.osceCase && boot.osceCase.ward) p.room = boot.osceCase.ward;
-    p.age = Number(p.age) || 67;
+    p.age = Number(p.age) || 0;
     return p;
   }
   function rxSummary() {
@@ -437,32 +374,46 @@
   }
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
-  function newCheck() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { response: false, pulse: false, codeblue: false, defib: false, position: false } }; }
-  function newTeam() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { comp: false, air: false, defib: false, rec: false, drug: false } }; }
-  function newComp() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { pos: false, depth: false, rate: false, recoil: false, rotate: false }, trap: false }; }
-  function newVent() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { opa: false, bvm: false, ratio: false, breath: false, adv: false }, trap: false }; }
-  function newPads() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { position: false, dry: false, patch: false, pacemaker: false, connect: false }, trap: false }; }
-  function newRhythm() { return { opt: '', optOk: false, rows: { pause: false, clear: false, wave: false, branch: false }, trap: false }; }
-  function newShock() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { clear: false, oxy: false, energy: false, button: false, confirm: false, immediate: false, recheck: false, epi: false, cause: false }, trap: false }; }
-  function newAfter() { return { opt: '', optOk: false, ev: '', evOk: false, rows: { immediate: false, cycle: false, epi: false, quality: false, signs: false }, trap: false }; }
-  function newPost() { return { opt: '', optOk: false, rows: { airway: false, vitals: false, ecg: false, temp: false, report: false }, trap: false }; }
+  function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
+  /* v2.49.0 — 직접 조작형 단계 상태 */
+  function newCheck() { return { response: false, pulseHold: 0, pulse: false, codeblue: false, defib: false, board: false, trap: false, ev: '', evOk: false }; }
+  function newTeam() { return { roles: { comp: false, air: false, defib: false, rec: false, drug: false }, loopHold: 0, loop: false, trap: false, trap2: false, ev: '', evOk: false }; }
+  function newCompress() { return { sub: 'pos', pos: false, depthVal: 35, depthSet: false, depthOk: false, rateVal: 80, rateSet: false, rateOk: false, hold: 0, holdDone: false, recoil: false, rotate: false, trap: false, ev: '', evOk: false }; }
+  function newVent() { return { sub: 'opa', opa: false, tilt: false, bvm: false, ratio: '', ratioOk: false, hold: 0, breath: false, trapHyper: false, trapAdv: false, ev: '', evOk: false }; }
+  function newPads() { return { sub: 'padA', padA: false, padB: false, dry: false, scrub: 0, patch: false, pace: false, conn: false, trap: false, ev: '', evOk: false }; }
+  function newRhythm() { return { sub: 'pause', pauseHold: 0, pause: false, wave: '', waveOk: false, cls: '', clsOk: false, trap: false }; }
+  function newShock() { return { sub: 'oxy', oxy: false, energyVal: 150, energySet: false, energyOk: false, chargeHold: 0, charged: false, clear: false, fired: false, trap: false, ev: '', evOk: false }; }
+  function newAfter() { return { immediate: false, cycle: false, quality: false, cause: false, epi: false, trap: false, ev: '', evOk: false }; }
+  function newPost() { return { airway: false, vitals: false, ecg: false, temp: false, report: false, spo2Val: 90, spo2Set: false, spo2Ok: false, doc: false, fam: false, gear: false, rep: false, rec: false, trap: false, ev: '', evOk: false }; }
   function newRecord() { return { open: false, checks: nine(false), resp: '', note: '', submitted: false }; }
 
-  /* ── 분기 판정 ── */
+  /* ── 목표값 판정 ── */
+  function depthRange() { return S && S.peds ? [45, 55] : [50, 60]; }
+  function depthOkOf(v) { var r = depthRange(); return v >= r[0] && v <= r[1]; }
+  function rateOkOf(v) { return v >= 100 && v <= 120; }
+  function energyOkOf(v) { return Math.abs(Number(v) - EN_TGT) <= EN_TOL; }
+  function spo2OkOf(v) { return v >= 92 && v <= 98; }
+
+  /* ── STEP 2 분기: DNR·가족 요청 ── */
   function checkEvType() { if (!S) return ''; if (S.dnr) return 'dnr'; return ''; }
   function checkEvOpts() { return checkEvType() === 'dnr' ? DNR_OPTS : []; }
   function checkEvGood() { return 'dnrok'; }
+  function checkEvRevealed() { return !!(S && checkEvType() && S.check.response && S.check.pulse && S.check.codeblue && S.check.defib && S.check.board); }
   function checkEvTitle() {
     if (checkEvType() === 'dnr') return '가족: “연명치료 안 하기로 했어요” — 사전연명의료의향서(DNR) 문서·의료진 확인이 필요합니다!';
     return '';
   }
+  /* ── STEP 3 분기: 보호자 동반 소아 ── */
   function teamEvType() { if (!S) return ''; if (S.bystander) return 'bystander'; return ''; }
   function teamEvOpts() { return teamEvType() === 'bystander' ? BYSTANDER_OPTS : []; }
   function teamEvGood() { return 'bystandok'; }
+  function teamRolesAll() { var r = S && S.team && S.team.roles; return !!(r && r.comp && r.air && r.defib && r.rec && r.drug); }
+  function teamEvRevealed() { return !!(S && teamEvType() && teamRolesAll() && S.team.loop); }
   function teamEvTitle() {
     if (teamEvType() === 'bystander') return '보호자: “우리 아이 살려 주세요!” — 보호자가 아이를 안으려 합니다!';
     return '';
   }
+  /* ── STEP 4 분기: 임신 후기 / 소아 / 저체온 / 익수 ── */
   function compEvType() {
     if (!S) return '';
     if (S.pregnant) return 'pregnant';
@@ -486,6 +437,8 @@
     if (k === 'hypothermia') return 'hypook';
     return 'drownok';
   }
+  function compCoreDone() { var c = S && S.compress; return !!(c && c.pos && c.depthOk && c.rateOk && c.holdDone && c.recoil && c.rotate); }
+  function compEvRevealed() { return !!(S && compEvType() && compCoreDone()); }
   function compEvTitle() {
     var k = compEvType();
     if (k === 'pregnant') return '임신 34주 산모입니다 — 가슴압박을 유지하며 자궁좌측이동·응급팀/산부인과 호출이 필요합니다!';
@@ -494,13 +447,18 @@
     if (k === 'drowning') return '물에서 구조된 환자로 옷이 젖어 있고 체온 ' + Number(S.temp).toFixed(1) + '℃입니다 — 익수 후 심정지입니다!';
     return '';
   }
+  /* ── STEP 5 분기: 약물 과다복용 ── */
   function ventEvType() { if (!S) return ''; if (S.overdose) return 'overdose'; return ''; }
   function ventEvOpts() { return ventEvType() === 'overdose' ? OVERDOSE_OPTS : []; }
   function ventEvGood() { return 'overdoseok'; }
+  function ventCoreDone() { var v = S && S.vent; return !!(v && v.opa && v.tilt && v.bvm && v.ratioOk && v.breath); }
+  function ventEvRevealed() { return !!(S && ventEvType() && ventCoreDone()); }
   function ventEvTitle() {
     if (ventEvType() === 'overdose') return '입가에 약 조각과 거품이 보입니다 — 약물 과다복용 의심, 기도 폐색·흡인을 예방해야 합니다!';
     return '';
   }
+  function ventRatioGood() { return S && S.peds ? '152' : '302'; }
+  /* ── STEP 6 분기: 영구 페이스메이커 / 젖은 가슴 / 니트로 패치 ── */
   function padsEvType() {
     if (!S) return '';
     if (S.pacemaker) return 'pacemaker';
@@ -521,6 +479,8 @@
     if (k === 'wet') return 'wetok';
     return 'nitrook';
   }
+  function padsCoreDone() { var p = S && S.pads; return !!(p && p.padA && p.padB && p.dry && p.patch && p.pace && p.conn); }
+  function padsEvRevealed() { return !!(S && padsEvType() && padsCoreDone()); }
   function padsEvTitle() {
     var k = padsEvType();
     if (k === 'pacemaker') return '좌상흉부 흉벽에 영구 페이스메이커 삽입 흉터가 있습니다 — 패드 위치를 조정해야 합니다!';
@@ -528,8 +488,9 @@
     if (k === 'nitro') return '우측 쇄골하에 니트로글리세린 패치가 붙어 있습니다 — 패치를 제거해야 합니다!';
     return '';
   }
-  function ventGoodKey() { return (S && S.peds) ? 'peds152' : 'a302'; }
+  /* ── STEP 7 리듬 ── */
   function rhythmGoodKey() { return (S && S.rhythm) || 'vf'; }
+  /* ── STEP 8 분기: 충격 불가 리듬 ── */
   function shockEvType() { if (!S) return ''; return S.shockable ? '' : 'noshock'; }
   function shockEvOpts() { return shockEvType() === 'noshock' ? NOSHOCK_OPTS : []; }
   function shockEvGood() { return 'noshockok'; }
@@ -537,6 +498,7 @@
     if (shockEvType() === 'noshock') return rhythmName() + ' — 충격 불가 리듬입니다! 충격하지 말고 즉시 가슴압박을 재개하세요!';
     return '';
   }
+  /* ── STEP 9 분기: EtCO₂ 질 평가 / 아나필락시스 ── */
   function afterEvType() {
     if (!S) return '';
     if (S.etco2) return 'etco2';
@@ -549,92 +511,77 @@
     if (k === 'anaphylaxis') return ANAPH_OPTS;
     return [];
   }
-  function afterEvGood() {
-    return afterEvType() === 'etco2' ? 'etco2ok' : 'anaphok';
-  }
+  function afterEvGood() { return afterEvType() === 'etco2' ? 'etco2ok' : 'anaphok'; }
+  function afterCoreDone() { var a = S && S.after; return !!(a && a.immediate && a.cycle && a.quality && a.cause && a.epi); }
+  function afterEvRevealed() { return !!(S && afterEvType() && afterCoreDone()); }
   function afterEvTitle() {
     var k = afterEvType();
     if (k === 'etco2') return 'EtCO₂가 ' + S.etco2v + 'mmHg로 낮게 지속됩니다 — 압박 질·깊이·속도·환기·기도 위치를 점검하세요!';
     if (k === 'anaphylaxis') return '주사 후 두드러기·호흡곤란 뒤 의식 소실 — 아나필락시스 심정지입니다! 에피네프린 IM·산소·수액 처방 준비가 필요합니다!';
     return '';
   }
-  function outcomeGoodKey() { return (S && S.rosc) ? 'rosc' : 'stop'; }
+  /* ── STEP 10 분기: 소생 중단·마무리 ── */
   function postEvType() { if (!S) return ''; return S.rosc ? 'rosc' : 'term'; }
-  function postEvOpts() { return postEvType() === 'rosc' ? POST_OPTS_ROSC : POST_OPTS_TERM; }
-  function postEvGood() { return postEvType() === 'rosc' ? 'spo2ok' : 'termok'; }
+  function postEvOpts() { return postEvType() === 'term' ? POST_OPTS_TERM : []; }
+  function postEvGood() { return 'termok'; }
+  function termCoreDone() { var p = S && S.post; return !!(p && p.doc && p.fam && p.gear && p.rep && p.rec); }
+  function postEvRevealed() { return !!(S && postEvType() === 'term' && termCoreDone()); }
   function postEvTitle() {
-    if (postEvType() === 'rosc') return '생리적 징후와 맥박·호흡이 회복되었습니다 — ROSC(자발순환회복)입니다! 소생 후 간호가 필요합니다.';
-    return 'DNR 문서·의료진 확인이 완료되었습니다 — 소생술을 중단하고 기록·보호자 지지·장비 정리가 필요합니다.';
+    if (postEvType() === 'term') return 'DNR 문서·의료진 확인이 완료되었습니다 — 소생술을 중단하고 기록·보호자 지지·장비 정리가 필요합니다.';
+    return '';
   }
-  function postRows() { return postEvType() === 'rosc' ? ROSC_ROWS : TERM_ROWS; }
 
+  /* ── 단계 준비 완료 판정 ── */
   function checkReady() {
-    if (!S) return false;
     var c = S.check;
-    if (checkEvType()) { if (!c.evOk) return false; }
-    else if (!c.optOk) return false;
-    return c.rows.response && c.rows.pulse && c.rows.codeblue && c.rows.defib && c.rows.position;
-  }
-  function teamReady() {
-    if (!S) return false;
-    var t = S.team;
-    if (teamEvType()) { if (!t.evOk) return false; }
-    else if (!t.optOk) return false;
-    return t.rows.comp && t.rows.air && t.rows.defib && t.rows.rec && t.rows.drug;
-  }
-  function compressReady() {
-    if (!S) return false;
-    var c = S.compress;
-    if (compEvType()) { if (!c.evOk) return false; }
-    else if (!c.optOk) return false;
-    return c.rows.pos && c.rows.depth && c.rows.rate && c.rows.recoil && c.rows.rotate;
-  }
-  function ventReady() {
-    if (!S) return false;
-    var v = S.vent;
-    if (ventEvType()) { if (!v.evOk) return false; }
-    else if (!v.optOk) return false;
-    return v.rows.opa && v.rows.bvm && v.rows.ratio && v.rows.breath && v.rows.adv;
-  }
-  function padsReady() {
-    if (!S) return false;
-    var p = S.pads;
-    if (padsEvType()) { if (!p.evOk) return false; }
-    else if (!p.optOk) return false;
-    return p.rows.position && p.rows.dry && p.rows.patch && p.rows.pacemaker && p.rows.connect;
-  }
-  function rhythmReady() {
-    if (!S) return false;
-    var r = S.rhythmSt;
-    return r.optOk && r.rows.pause && r.rows.clear && r.rows.wave && r.rows.branch;
-  }
-  function shockReady() {
-    if (!S) return false;
-    var s = S.shock;
-    if (shockEvType()) {
-      if (!s.evOk) return false;
-      return s.rows.immediate && s.rows.recheck && s.rows.epi && s.rows.cause;
-    }
-    if (!s.optOk) return false;
-    return s.rows.clear && s.rows.oxy && s.rows.energy && s.rows.button && s.rows.confirm;
-  }
-  function afterReady() {
-    if (!S) return false;
-    var a = S.after;
-    if (afterEvType()) { if (!a.evOk) return false; }
-    else if (!a.optOk) return false;
-    return a.rows.immediate && a.rows.cycle && a.rows.epi && a.rows.quality && a.rows.signs;
-  }
-  function postReady() {
-    if (!S) return false;
-    var p = S.post;
-    if (!p.optOk) return false;
-    var rr = postRows(); var okr = true;
-    rr.forEach(function (r) { if (!p.rows[r[0]]) okr = false; });
-    if (!okr) return false;
-    if (S.hygList.fin.count < 1) return false;
+    if (S.hygList.main.count < 1) return false;
+    if (!(c.response && c.pulse && c.codeblue && c.defib && c.board)) return false;
+    if (checkEvType() && !c.evOk) return false;
     return true;
   }
+  function teamReady() {
+    var t = S.team;
+    if (!teamRolesAll() || !t.loop) return false;
+    if (teamEvType() && !t.evOk) return false;
+    return true;
+  }
+  function compressReady() {
+    var c = S.compress;
+    if (!compCoreDone()) return false;
+    if (compEvType() && !c.evOk) return false;
+    return true;
+  }
+  function ventReady() {
+    var v = S.vent;
+    if (!ventCoreDone()) return false;
+    if (ventEvType() && !v.evOk) return false;
+    return true;
+  }
+  function padsReady() {
+    var p = S.pads;
+    if (!padsCoreDone()) return false;
+    if (padsEvType() && !p.evOk) return false;
+    return true;
+  }
+  function rhythmReady() { var r = S.rhythmSt; return !!(r.pause && r.waveOk && r.clsOk); }
+  function shockReady() {
+    var s = S.shock;
+    if (!S.shockable) return !!s.evOk;
+    return !!(s.oxy && s.energyOk && s.charged && s.clear && s.fired);
+  }
+  function afterReady() {
+    var a = S.after;
+    if (!afterCoreDone()) return false;
+    if (afterEvType() && !a.evOk) return false;
+    return true;
+  }
+  function postReady() {
+    var p = S.post;
+    if (S.hygList.fin.count < 1) return false;
+    if (S.rosc) return !!(p.airway && p.vitals && p.ecg && p.temp && p.report && p.spo2Ok);
+    return !!(termCoreDone() && p.evOk);
+  }
+
   function recordChecks() {
     var c1 = '발견 시각·호출 시각·압박 시작 시각을 기록했다';
     var c2 = '어깨를 두드려 반응을 확인하고 경동맥 맥박과 호흡을 동시에 10초 이내로 확인한 뒤 코드블루(응급팀)를 호출하고 수동 제세동기·응급카트를 요청했다';
@@ -668,9 +615,10 @@
       times: { start: hhmmNow(), call: '', comp: '', shock: '', epi: '', rosc: '' },
       items: buildItems(), prep: { sel: [], selMap: {}, wrong: [] },
       emrOpen: false, aborted: '',
-      hygList: { main: newHyg(), mid: newHyg(), fin: newHyg() },
-      check: newCheck(), team: newTeam(), compress: newComp(), vent: newVent(), pads: newPads(), rhythmSt: newRhythm(), shock: newShock(), after: newAfter(), post: newPost(), record: newRecord(),
-      armed: null, drag: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
+      hygList: newHygList(),
+      check: newCheck(), team: newTeam(), compress: newCompress(), vent: newVent(), pads: newPads(), rhythmSt: newRhythm(),
+      shock: newShock(), after: newAfter(), post: newPost(), record: newRecord(),
+      armed: null, drag: null, hold: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
     };
     return st;
   }
@@ -698,7 +646,50 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     씬 빌더 (일러스트 — tcpr_*.webp + 카트)
+     v2.49.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
+     ═══════════════════════════════════════════════════════════════ */
+  function dhot(act, k, x, y, inner, cls, aria, hold) {
+    var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
+    return '<button type="button" class="tcpr-dhot ' + c2 + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + (hold ? ' data-hold="' + hold + '"' : '') + ' style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + inner + '</button>';
+  }
+  function dzone(x, y, rx, ry, label, cls) {
+    return '<div class="tcpr-dzone ' + (cls || '') + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (label ? '<span>' + label + '</span>' : '') + '</div>';
+  }
+  function ditem(attr, key, x, y, inner, lb, cls) {
+    return '<button type="button" class="tcpr-ditem ' + (cls || '') + '" ' + attr + '="' + esc(key) + '" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;">' +
+      '<span class="di-ic">' + inner + '</span>' + (lb ? '<span class="di-lb">' + esc(lb) + '</span>' : '') + '</button>';
+  }
+  function dscrub(id, x, y, rx, ry, inner, cls) {
+    return '<div class="tcpr-scrubzone ' + (cls || '') + '" id="tcpr-scrub-' + id + '" data-scrub="' + id + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (inner || '') + '</div>';
+  }
+  function inZone(x, y, z) { var dx = (x - z.x) / z.rx, dy = (y - z.y) / z.ry; return dx * dx + dy * dy <= 1.0; }
+  function bubInner(icn, title, sub) { return '<span class="tcpr-bic">' + icn + '</span><span class="tcpr-blb"><b>' + title + '</b><small>' + sub + '</small></span>'; }
+  function placedMark(x, y, kind) { return '<div class="tcpr-signmark" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"><span class="tcpr-sign-ic">' + ic(kind) + '</span></div>'; }
+  function pctBar(prog, need) { return Math.round(clamp((prog || 0) / (need || 1), 0, 1) * 100) + '%'; }
+  /* 카드 슬라이더 (가슴압박 깊이·속도 · 제세동 에너지 · SpO₂) */
+  function sliderHTML(id, min, max, val, aria) {
+    var pct = clamp((val - min) / (max - min), 0, 1) * 100;
+    return '<div class="tcpr-vslider"><div class="tcpr-vtrack" id="tcpr-' + id + 'track"><div class="tcpr-vfill" id="tcpr-' + id + 'fill" style="width:' + pct.toFixed(1) + '%;"></div>' +
+      '<button type="button" class="tcpr-vknob" id="tcpr-' + id + 'knob" data-sl="' + id + '" style="left:' + pct.toFixed(1) + '%;" aria-label="' + esc(aria || id) + '"></button></div></div>';
+  }
+  /* 홀드 버튼 (반응·맥박 확인 유지 · 복창 확인 · 가슴압박 리듬 · 1초 이상 호흡 · 충전 · 리듬 분석 일시 중단) */
+  function holdBtnHTML(key, b, small, pct, idSuffix) {
+    var suf = idSuffix || key;
+    return '<button type="button" class="tcpr-holdbtn" data-hold="' + key + '" id="tcpr-hold-' + suf + '"><b>' + b + '</b><small>' + small + '</small><span class="hbar"><i id="tcpr-hold-' + suf + '-bar" style="width:' + Math.round(Math.max(0, Math.min(1, pct || 0)) * 100) + '%;"></i></span></button>';
+  }
+  /* 분기 선택지 핫스팟 4개 (evA~evD) */
+  function evHotHTML(act, opts, good, cur, ok, posArr) {
+    var h = '';
+    opts.forEach(function (o, k) {
+      var goodOne = o[0] === good, chosen = cur === o[0];
+      var cls = 'tcpr-bub' + (goodOne ? '' : ' tcpr-bub-bad') + (chosen && ok ? ' on' : '') + (chosen && !ok ? ' bad' : '');
+      h += dhot(act, o[0], posArr[k].x, posArr[k].y, bubInner(goodOne ? (ok ? '✓' : '💡') : '🚫', o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+    });
+    return h;
+  }
+  function evPos() { return [POS.evA, POS.evB, POS.evC, POS.evD]; }
+  /* ═══════════════════════════════════════════════════════════════
+     씬 빌더 (일러스트 — assets/tcpr/*.webp + assets/iv/cart_scene.webp)
      ═══════════════════════════════════════════════════════════════ */
   function tcprimg(href, x, y, w, h, fit) {
     return '<image href="assets/tcpr/' + href + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"' + (fit ? ' preserveAspectRatio="xMidYMid meet"' : ' preserveAspectRatio="none"') + '/>';
@@ -709,12 +700,48 @@
   function tcprSceneImg(file) {
     return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + tcprimg(file, 0, 0, 990, 605);
   }
+  /* 리듬 분석 씬 — 모니터 왼쪽 화면에 현재 케이스 파형을 덧그림(충격 가능/불가 판독용) */
+  function wavePoints(kind) {
+    var pts = [], x0 = 100, x1 = 452, cy = 284, N = 184, k, x, y;
+    for (k = 0; k <= N; k++) {
+      x = x0 + (x1 - x0) * k / N;
+      var ph = k / N;
+      if (kind === 'vf') {
+        y = cy + 58 * Math.sin(ph * Math.PI * 2 * 15) * (0.45 + 0.55 * Math.abs(Math.sin(ph * Math.PI * 2 * 3.3 + 0.6))) + 16 * Math.sin(ph * Math.PI * 2 * 31 + 1.1);
+      } else if (kind === 'pvt') {
+        y = cy + 78 * Math.sin(ph * Math.PI * 2 * 9.5);
+      } else if (kind === 'as') {
+        y = cy + 2.2 * Math.sin(ph * Math.PI * 2 * 11) + (k % 23 === 0 ? 3 : 0);
+      } else {
+        var beat = (ph * 3.2) % 1;
+        if (beat < 0.06) y = cy - 10 * Math.sin(beat / 0.06 * Math.PI);
+        else if (beat < 0.10) y = cy + 28 * Math.sin((beat - 0.06) / 0.04 * Math.PI);
+        else if (beat < 0.16) y = cy - 70 * Math.sin((beat - 0.10) / 0.06 * Math.PI);
+        else if (beat < 0.22) y = cy + 34 * Math.sin((beat - 0.16) / 0.06 * Math.PI);
+        else if (beat < 0.36) y = cy - 18 * Math.sin((beat - 0.22) / 0.14 * Math.PI);
+        else y = cy + 1.2 * Math.sin(ph * Math.PI * 2 * 40);
+      }
+      pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+    }
+    return pts.join(' ');
+  }
+  function rhythmWaveSVG() {
+    if (!S) return '';
+    var col = S.rhythm === 'as' ? '#8fe3b4' : '#7dffb2';
+    return '<g id="tcpr-rhythm-wave" pointer-events="none">' +
+      '<rect x="82" y="140" width="386" height="278" rx="10" fill="#1c3546"/>' +
+      '<rect x="82" y="140" width="386" height="278" rx="10" fill="none" stroke="#3f6a86" stroke-width="2"/>' +
+      '<polyline fill="none" stroke="' + col + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" points="' + wavePoints(S.rhythm) + '"/>' +
+      '<text x="92" y="404" font-size="17" font-weight="800" fill="#ffd77a">' + esc(rhythmShort()) + '</text>' +
+      '</g>';
+  }
   function svgDefs() { return ''; }
   function cartScene() { return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + ivimg('cart_scene.webp', 0, 0, 990, 605); }
   function suppliesScene() { return tcprSceneImg('tcpr_supplies.webp'); }
   function teamScene() { return tcprSceneImg('tcpr_team.webp'); }
-  function rhythmScene() { return tcprSceneImg('tcpr_rhythm.webp'); }
+  function rhythmScene() { return tcprSceneImg('tcpr_rhythm.webp') + rhythmWaveSVG(); }
   function shockScene() { return tcprSceneImg('tcpr_shock.webp'); }
+
   /* ═══════════════════════════════════════════════════════════════
      루트 HTML · 마운트 · 레이아웃
      ═══════════════════════════════════════════════════════════════ */
@@ -728,7 +755,7 @@
         '<div class="tcpr-hudsp"></div>' +
         '<div class="tcpr-hudright">' +
           '<button type="button" class="tcpr-pill" id="tcpr-hyg-soap" data-act="tcpr-hyg" data-m="soap"><span class="ic"><svg viewBox="0 0 48 48"><path d="M12 20 h24 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 v-10 a4 4 0 0 1 4 -4 z" fill="#fff" stroke="#3d5666" stroke-width="2.6"/><path d="M16 20 c0 -8 6 -12 16 -10 c2 4 0 8 -4 10" fill="#bfe6f6" stroke="#3d5666" stroke-width="2.4" stroke-linecap="round"/><path d="M22 10 c-2 4 -1 7 2 10" stroke="#5ea8e8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span><span><b>물과 비누</b><small>손위생</small></span></button>' +
-          '<button type="button" class="tcpr-pill" id="tcpr-hyg-gel" data-act="tcpr-hyg" data-m="gel"><span class="ic">' + ic('gelbottle') + '</span><span><b>손소독제</b><small>펌프</small></span></button>' +
+          '<button type="button" class="tcpr-pill" id="tcpr-hyg-gel" data-act="tcpr-hyg" data-m="gel"><span class="ic">' + ic('sanitizer') + '</span><span><b>손소독제</b><small>펌프</small></span></button>' +
           '<div class="tcpr-clock">⏱ <span id="tcpr-elapsed">00:00</span><em>/ 15:00</em></div>' +
           '<div class="tcpr-score" id="tcpr-score">100<small>점</small><em id="tcpr-delta"></em></div>' +
           sfxBtn() +
@@ -746,7 +773,7 @@
           '<div class="tcpr-toasts" id="tcpr-toasts"></div>' +
         '</main>' +
         '<aside class="tcpr-tray" id="tcpr-tray">' +
-          '<div class="tcpr-tray-hd"><b><svg viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 h9 l3 -5 h12"/><path d="M2 15 h24"/></svg><span id="tcpr-traytitle">필요한 물품</span></b><small id="tcpr-traysub">눌러서 선택하세요 (함정 주의)</small></div>' +
+          '<div class="tcpr-tray-hd"><b><svg viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 h9 l3 -5 h12"/><path d="M2 15 h24"/></svg><span id="tcpr-traytitle">필요한 물품</span></b><small id="tcpr-traysub">눌러서 선택하거나 무대로 끌어다 놓으세요</small></div>' +
           '<div class="tcpr-tray-list" id="tcpr-tray-list"></div>' +
           '<div class="tcpr-tray-ind" id="tcpr-tray-ind"></div>' +
         '</aside>' +
@@ -926,10 +953,10 @@
   function inFrame(uv, pad) { pad = pad == null ? 0.03 : pad; return !!uv && uv.u >= -pad && uv.u <= 1 + pad && uv.v >= -pad && uv.v <= 1 + pad; }
 
   /* ═══════════════════════════════════════════════════════════════
-     페인트 (HUD · 단계바 · 안내 · 무대 · 오버레이 · 트레이 · CTA)
+     페인트 (HUD · 단계바 · 안내 · 씬 · 오버레이 · CTA)
      ═══════════════════════════════════════════════════════════════ */
   function paintAll() {
-    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); updateLive(); syncModals();
+    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); syncModals();
   }
   function hygNeedAt() {
     var id = curStep().id;
@@ -977,93 +1004,103 @@
     var i = curStepIdx(), step = STEPS[i].id;
     if (step === 'prep') {
       var okN = S.items.filter(function (x) { return x.ok; }).length;
-      return '처방을 확인하고 필요 물품 ' + okN + '개를 카트에 담으세요 — 방전된 제세동기·백보드 누락·산소 미연결은 함정 −2!';
+      return '처방을 확인하고 필요 물품 ' + okN + '개를 눌러 카트에 담으세요 — 방전된 제세동기·백보드 누락·산소 미연결은 함정 −2!';
     }
     if (step === 'check') {
       var c = S.check;
-      if (checkEvType() && !c.evOk) return '⚠ ' + checkEvTitle() + ' 알맞게 대응하세요.';
-      if (S.hygList.main.count < 1) return '① 물과 비누로 손위생(6단계) 후 청결 장갑을 착용하세요 — 상단 [물과 비누] 버튼 (누락 −2!).';
-      if (!checkEvType() && !c.optOk) return c.opt ? '반응·호흡·맥박 확인이 올바르지 않습니다 — 10초 이내 동시 확인, 맥박 미확인 금지 (−2).' : '① 반응·호흡·경동맥 맥박 확인 방법을 고르세요 — 10초 이내 동시 확인!';
-      var cr = [['response', '반응 확인·도움 요청'], ['pulse', '경동맥 맥박·호흡 동시 확인(≤10초)'], ['codeblue', '코드블루(응급팀) 호출'], ['defib', '제세동기·응급카트 요청'], ['position', '단단한 바닥·앙와위 자세']];
-      var missC = cr.filter(function (r) { return !c.rows[r[0]]; });
-      if (missC.length) return '반응·호흡·맥박 확인·호출 ' + (cr.length - missC.length) + '/' + cr.length + ' — ' + missC[0][1];
-      return '반응·호흡·맥박 확인·코드블루·제세동기 요청 완료 — [확인 완료 →]를 누르세요.';
+      if (S.hygList.main.count < 1) return '먼저 손위생을 수행하세요 — 상단 [물과 비누] 또는 [손소독제]를 누르고 파란 원 안을 6단계 문지르기.';
+      if (!c.response) return '[반응 확인] 핫스팟을 눌러 어깨를 두드리고 “괜찮으세요?”라고 불러 반응을 확인하세요.';
+      if (!c.pulse) return '카드의 [경동맥 맥박·호흡 동시 확인] 버튼을 1초 이상 꾹 눌러 10초 이내로 확인하세요 — 30초 넘기면 함정 −2!';
+      if (!c.codeblue) return '[코드블루 호출] 핫스팟을 눌러 응급팀을 부르세요 — “코드블루! ○○병실 심정지!”.';
+      if (!c.defib) return '[제세동기 요청] 핫스팟을 눌러 수동 제세동기와 응급카트를 즉시 요청하세요.';
+      if (!c.board) return '[백보드] 아이템을 환자 구역(점선)으로 끌어다 단단한 바닥에 앙와위로 눕히고 가슴을 노출하세요.';
+      if (checkEvType() && checkEvRevealed() && !c.evOk) return '⚠ ' + esc(checkEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '반응·호흡·맥박 확인 · 코드블루 · 제세동기 요청 · 백보드 자세 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'team') {
-      var tm = S.team;
-      if (teamEvType() && !tm.evOk) return '⚠ ' + teamEvTitle() + ' 알맞게 대응하세요.';
-      if (!teamEvType() && !tm.optOk) return tm.opt ? '의사소통 방식이 올바르지 않습니다 — 지명과 복창(폐쇄루프)으로 역할을 확인합니다 (−2).' : '① 팀 의사소통 방식을 고르세요 — 지명·복창(폐쇄루프)!';
-      var tr = [['comp', '압박자'], ['air', '기도·환기 담당'], ['defib', '제세동기·리듬 분석 담당'], ['rec', '기록자'], ['drug', '약물/IV 담당']];
-      var missT = tr.filter(function (r) { return !tm.rows[r[0]]; });
-      if (missT.length) return '팀 역할 배분 ' + (tr.length - missT.length) + '/' + tr.length + ' — ' + missT[0][1] + ' 담당을 지명하세요.';
-      return '팀 역할 배분·폐쇄루프 확인 완료 — [확인 완료 →]를 누르세요.';
+      var t = S.team;
+      var left = TEAM_ROLES.filter(function (r) { return !t.roles[r[0]]; });
+      if (left.length) return '무대의 역할 핫스팟을 눌러 5개 역할을 지명하세요 — 남은 역할: ' + left.map(function (r) { return r[1]; }).join(' · ') + ' (' + (5 - left.length) + '/5).';
+      if (!t.loop) return '카드의 [지명·복창 확인(폐쇄루프)] 버튼을 1초 이상 꾹 눌러 역할을 확인하세요.';
+      if (teamEvType() && teamEvRevealed() && !t.evOk) return '⚠ ' + esc(teamEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '팀 역할 배분·폐쇄루프 의사소통 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'compress') {
       var cp = S.compress;
-      if (compEvType() && !cp.evOk) return '⚠ ' + compEvTitle() + ' 알맞게 대응하세요.';
-      if (!compEvType() && !cp.optOk) return cp.opt ? '가슴압박 질이 올바르지 않습니다 — 5~6cm·100~120회/분·완전 이완 (−2).' : '① 고품질 가슴압박(깊이·속도·이완)을 고르세요!';
-      var cpr = [['pos', '압박 위치(흉골 하반부)'], ['depth', '깊이 5~6cm'], ['rate', '속도 100~120회/분'], ['recoil', '완전 이완'], ['rotate', '2분(5주기)마다 교대·중단 <10초']];
-      var missCp = cpr.filter(function (r) { return !cp.rows[r[0]]; });
-      if (missCp.length) return '고품질 가슴압박 ' + (cpr.length - missCp.length) + '/' + cpr.length + ' — ' + missCp[0][1];
-      return '고품질 가슴압박 완료 — [확인 완료 →]를 누르세요.';
+      if (cp.sub === 'pos') return '[흉골 하반부] 핫스팟을 눌러 압박 위치(양유두 사이 흉골 하반부)에 손바닥 뒤꿈치를 대세요.';
+      if (cp.sub === 'depth') return '슬라이더를 움직여 가슴압박 깊이를 맞추세요 — 성인 5~6cm · 소아 약 5cm(현재 ' + (cp.depthVal / 10).toFixed(1) + 'cm).';
+      if (cp.sub === 'rate') return '슬라이더를 움직여 가슴압박 속도를 맞추세요 — 100~120회/분(현재 ' + cp.rateVal + '회/분).';
+      if (cp.sub === 'hold') return '카드의 [가슴압박 리듬 유지] 버튼을 1초 이상 꾹 눌러 일정한 리듬을 유지하세요.';
+      if (cp.sub === 'recoil') return '[완전 이완] 핫스팟과 [2분 교대] 핫스팟을 눌러 매 압박 후 흉벽을 완전히 돌려놓고 2분(5주기)마다 교대하세요.';
+      if (compEvType() && !cp.evOk) return '⚠ ' + esc(compEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '고품질 가슴압박(위치·깊이·속도·리듬·완전 이완·2분 교대) 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'vent') {
-      var vt = S.vent;
-      if (ventEvType() && !vt.evOk) return '⚠ ' + ventEvTitle() + ' 알맞게 대응하세요.';
-      if (!ventEvType() && !vt.optOk) return vt.opt ? '환기 방법이 올바르지 않습니다 — 30:2(소아 2인 15:2)·1초 이상·과환기 금지 (−2).' : '① 압박:환기 비율·환기 방법을 고르세요 — 30:2 · 1초 이상 · 과환기 금지!';
-      var vr = [['opa', 'OPA·머리 젖히기·턱 들기'], ['bvm', 'BVM 밀착·E-C 클램프·산소'], ['ratio', '30:2(소아 15:2)'], ['breath', '1초 이상·과환기 금지'], ['adv', '전문기도기 후 6초마다 1회']];
-      var missV = vr.filter(function (r) { return !vt.rows[r[0]]; });
-      if (missV.length) return '기도 확보·BVM 환기 ' + (vr.length - missV.length) + '/' + vr.length + ' — ' + missV[0][1];
-      return '기도 확보·BVM 환기 완료 — [확인 완료 →]를 누르세요.';
+      var v = S.vent;
+      if (v.sub === 'opa') return '[OPA(구강인두 기도유지기)] 아이템을 입(기도) 구역(점선)으로 끌어다 삽입하세요.';
+      if (v.sub === 'open') { if (!v.tilt) return '[머리 젖히기·턱 들기] 핫스팟을 눌러 기도를 개방하세요.'; if (!v.bvm) return '[BVM E-C 클램프] 핫스팟을 눌러 코·입에 밀착하고 산소를 연결하세요.'; }
+      if (v.sub === 'ratio') return '[30:2 환기](소아 2인 15:2) 핫스팟을 고르세요 — 과다 환기·전문기도기 전 6초마다 환기는 함정 −2!';
+      if (v.sub === 'hold') return '카드의 [1초 이상 호흡 유지] 버튼을 1초 이상 꾹 눌러 가슴이 적당히 올라오게 환기하세요.';
+      if (ventEvType() && ventEvRevealed() && !v.evOk) return '⚠ ' + esc(ventEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '기도 확보·BVM 환기(OPA·머리 젖힘·E-C 클램프·비율·1초 이상 호흡) 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'pads') {
       var pd = S.pads;
-      if (padsEvType() && !pd.evOk) return '⚠ ' + padsEvTitle() + ' 알맞게 대응하세요.';
-      if (!padsEvType() && !pd.optOk) return pd.opt ? '패드 부착 위치가 올바르지 않습니다 — 우측 쇄골하·좌측 전겨드랑이선 (−2).' : '① 패드 부착 위치를 고르세요 — 우측 쇄골하·좌측 전겨드랑이선!';
-      var pr = [['position', '우측 쇄골하·좌측 전겨드랑이선'], ['dry', '가슴 물기 제거'], ['patch', '니트로 패치 제거'], ['pacemaker', '페이스메이커 2.5cm 회피'], ['connect', '케이블 연결·전원 확인']];
-      var missP = pr.filter(function (r) { return !pd.rows[r[0]]; });
-      if (missP.length) return '수동 제세동기 패드 부착 ' + (pr.length - missP.length) + '/' + pr.length + ' — ' + missP[0][1];
-      return '패드 부착 완료 — [확인 완료 →]를 누르세요.';
+      if (pd.sub === 'padA') return '[우측 쇄골하 패드] 아이템을 오른쪽 빗장뼈 아래(우상흉부) 구역(점선)으로 끌어다 부착하세요.';
+      if (pd.sub === 'padB') return '[좌측 전겨드랑이 패드] 아이템을 왼쪽 전겨드랑이선(좌하흉부) 구역(점선)으로 끌어다 부착하세요.';
+      if (pd.sub === 'clean') {
+        if (!pd.dry) { var pcd2 = Math.round(clamp((pd.scrub || 0) / 0.25, 0, 1) * 100); return '무대의 가슴 구역(초록 점선) 안을 손가락으로 문질러 물기·땀을 닦아 건조하세요 — 문지르기 ' + pcd2 + '%.'; }
+        var pm = [];
+        if (!pd.patch) pm.push('약물 패치 제거'); if (!pd.pace) pm.push('페이스메이커 확인'); if (!pd.conn) pm.push('케이블·전원 확인');
+        return '무대의 핫스팟을 눌러 확인하세요 — ' + pm.join(' · ') + '.';
+      }
+      if (padsEvType() && padsEvRevealed() && !pd.evOk) return '⚠ ' + esc(padsEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '수동 제세동기 패드 부착(위치·물기·패치·페이스메이커·케이블) 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'rhythm') {
       var rh = S.rhythmSt;
-      if (!rh.optOk) return rh.opt ? '리듬 판독이 올바르지 않습니다 — 모니터 파형을 보고 충격 가능/불가를 판독하세요 (−2).' : '① 모니터 파형을 판독해 리듬을 고르세요 — VF/무맥성 VT(충격 가능) vs Asystole/PEA(충격 불가)!';
-      var rr = [['pause', '압박 10초 이내 일시 중단'], ['clear', '「모두 떨어지세요!」 구령'], ['wave', '파형 확인'], ['branch', '충격 가능/불가 구분']];
-      var missR = rr.filter(function (r) { return !rh.rows[r[0]]; });
-      if (missR.length) return '리듬 분석 ' + (rr.length - missR.length) + '/' + rr.length + ' — ' + missR[0][1];
-      return '리듬 분석 완료 — [확인 완료 →]를 누르세요.';
+      if (rh.sub === 'pause') return '카드의 [압박 일시 중단·리듬 분석] 버튼을 1초 이상 꾹 눌러 10초 이내로 압박을 멈추세요.';
+      if (rh.sub === 'wave') return '모니터 파형을 보고 [VF]·[무맥성 VT]·[Asystole]·[PEA] 중 맞는 리듬을 고르세요.';
+      if (rh.sub === 'cls') return '판독한 리듬이 [충격 가능]인지 [충격 불가]인지 고르세요.';
+      return '리듬 분석(' + rhythmShort() + ') 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'shock') {
       var sh = S.shock;
-      if (shockEvType() === 'noshock') {
-        if (!sh.evOk) return '⚠ ' + shockEvTitle() + ' 알맞게 대응하세요.';
-      } else if (!sh.optOk) {
-        return sh.opt ? '에너지 설정이 올바르지 않습니다 — 이상성 120~200J(단상성 360J) (−2).' : '① 수동 제세동기 에너지를 설정하세요 — 이상성 120~200J(단상성 360J)!';
+      if (!S.shockable) {
+        if (!sh.evOk) return '⚠ ' + esc(shockEvTitle()) + ' — 충격하지 말고 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (충격 시도는 함정 −2!).';
+        return '충격 불가 리듬(' + rhythmShort() + ') 대응 완료 — [확인 완료 →]를 누르세요.';
       }
-      var sr = shockEvType() === 'noshock'
-        ? [['immediate', '충격 없이 즉시 압박 재개'], ['recheck', '2분마다 리듬 재분석'], ['epi', '에피네프린 3~5분마다'], ['cause', '가역 원인(5H·5T) 교정']]
-        : [['clear', '「모두 물러나세요!」·육안 확인'], ['oxy', '산소 공급원 분리'], ['energy', '에너지 설정·충전'], ['button', '제세동 버튼'], ['confirm', '충격 확인·즉시 압박 재개']];
-      var missS = sr.filter(function (r) { return !sh.rows[r[0]]; });
-      if (missS.length) return (shockEvType() === 'noshock' ? '충격 불가 리듬 대응 ' : '안전 확인·제세동 ') + (sr.length - missS.length) + '/' + sr.length + ' — ' + missS[0][1];
-      return shockEvType() === 'noshock' ? '충격 불가 리듬 대응 완료 — [확인 완료 →]를 누르세요.' : '안전 확인·제세동 완료 — [확인 완료 →]를 누르세요.';
+      if (sh.sub === 'oxy') return '[산소 공급원 분리] 핫스팟을 눌러 산소 마스크·산소관을 환자 몸에서 떼어내거나 멀리하세요.';
+      if (sh.sub === 'energy') return '슬라이더를 움직여 제세동 에너지를 설정하세요 — 이상성 120~200J(200J 목표) · 단상성 360J (현재 ' + sh.energyVal + 'J).';
+      if (sh.sub === 'charge') return '카드의 [충전 유지] 버튼을 1초 이상 꾹 눌러 충전하세요.';
+      if (sh.sub === 'clear') return '[모두 물러나세요 (Clear)!] 핫스팟을 눌러 모든 사람이 환자·침대에서 떨어진 것을 육안으로 확인하세요.';
+      if (sh.sub === 'fire') return '[충격 버튼] 핫스팟을 눌러 “모두 떨어졌습니다, 충격!” 구령과 함께 방전하세요.';
+      return '안전 확인(Clear!)·제세동(' + sh.energyVal + 'J) 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'after') {
-      var af = S.after;
-      if (afterEvType() && !af.evOk) return '⚠ ' + afterEvTitle() + ' 알맞게 대응하세요.';
-      if (!afterEvType() && !af.optOk) return af.opt ? '다음 행동이 올바르지 않습니다 — 충격 직후 즉시 압박 재개·2분 주기 재평가·에피네프린 (−2).' : '① 충격 직후·2분 주기 재평가에서 다음 행동을 고르세요 — 즉시 압박 재개!';
-      var ar = [['immediate', '즉시 압박 재개'], ['cycle', '2분 주기 교대·재분석'], ['epi', '에피네프린 3~5분마다'], ['quality', 'EtCO₂로 질 점검'], ['signs', '생리적 징후·ROSC 확인']];
-      var missA = ar.filter(function (r) { return !af.rows[r[0]]; });
-      if (missA.length) return '재평가·질 관리 ' + (ar.length - missA.length) + '/' + ar.length + ' — ' + missA[0][1];
-      return '재평가·질 관리 완료 — [확인 완료 →]를 누르세요.';
+      var af = S.after, am = [];
+      if (!af.immediate) am.push('즉시 압박 재개'); if (!af.cycle) am.push('2분 교대·재평가'); if (!af.quality) am.push('EtCO₂·질 평가'); if (!af.cause) am.push('5H·5T 원인');
+      if (am.length) return '무대의 핫스팟을 눌러 확인하세요 — ' + am.join(' · ') + '.';
+      if (!af.epi) return '[에피네프린 1mg] 아이템을 환자 구역(점선)으로 끌어다 투여하세요 — 3~5분마다 반복·시각 기록!';
+      if (afterEvType() && afterEvRevealed() && !af.evOk) return '⚠ ' + esc(afterEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      return '즉시 압박 재개·2분 주기 재평가·에피네프린 연계 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'post') {
-      var ps = S.post;
-      if (!ps.optOk) return ps.opt ? '소생 후 처치가 올바르지 않습니다 — SpO₂ 92~98%·저혈압 확인·12유도 ECG·체온관리·보고 (−2).' : (postEvType() === 'rosc' ? '① ROSC — 소생 후 간호 원칙을 고르세요!' : '① 소생 중단 후 마무리 원칙을 고르세요!');
-      var pl = postRows();
-      var missPo = pl.filter(function (r) { return !ps.rows[r[0]]; });
-      if (missPo.length) return (postEvType() === 'rosc' ? '소생 후 간호 ' : '소생 중단·마무리 ') + (pl.length - missPo.length) + '/' + pl.length + ' — ' + missPo[0][1].replace(/^[①②③④⑤]\s*/, '');
-      if (S.hygList.fin.count < 1) return '마무리 손위생 — [물과 비누로 손위생(6단계)]을 시행하세요 (누락 −2!).';
-      return (postEvType() === 'rosc' ? 'ROSC 소생 후 간호' : '소생 중단·마무리') + ' 완료 — [간호 완료 →]를 누르세요.';
+      var po = S.post;
+      if (S.rosc) {
+        var rm = [];
+        if (!po.airway) rm.push('기도·산소'); if (!po.vitals) rm.push('혈압·맥박'); if (!po.ecg) rm.push('12유도 ECG'); if (!po.temp) rm.push('체온관리'); if (!po.report) rm.push('보고·인수인계');
+        if (rm.length) return '소생 후 간호 핫스팟을 누르세요 — ' + rm.join(' · ') + '.';
+        if (!po.spo2Ok) return '슬라이더를 움직여 SpO₂ 목표(92~98%)를 맞추세요 — 현재 ' + po.spo2Val + '%.';
+        if (S.hygList.fin.count < 1) return '마무리 손위생을 수행하세요 — 카드의 [마무리 손위생 →] (물과 비누 6단계 문지름).';
+        return 'ROSC 소생 후 간호·마무리 손위생 완료 — [간호 완료 →]를 누르세요.';
+      }
+      var tm = [];
+      if (!po.doc) tm.push('DNR 문서·확인'); if (!po.fam) tm.push('보호자 지지'); if (!po.gear) tm.push('장비 정리'); if (!po.rep) tm.push('사망 확인·보고'); if (!po.rec) tm.push('기록');
+      if (tm.length) return '소생 중단 후 마무리 핫스팟을 누르세요 — ' + tm.join(' · ') + '.';
+      if (postEvRevealed() && !po.evOk) return '⚠ ' + esc(postEvTitle()) + ' — 무대의 대응 핫스팟 중 올바른 대응을 누르세요 (함정 −2!).';
+      if (S.hygList.fin.count < 1) return '마무리 손위생을 수행하세요 — 카드의 [마무리 손위생 →] (물과 비누 6단계 문지름).';
+      return '소생 중단·기록·보호자 지지·장비 정리·마무리 손위생 완료 — [간호 완료 →]를 누르세요.';
     }
     if (step === 'recordstep') return 'CPR 간호기록지에 발견·호출·압박 시작 시각·리듬 변화·제세동 에너지/시각/횟수·투여 약물·ROSC 시각/경과·팀 구성을 기록하세요.';
     return '';
@@ -1084,253 +1121,16 @@
     var e = document.getElementById('tcpr-cd-n'); if (e && e.textContent !== String(n)) e.textContent = String(n);
     var b = document.getElementById('tcpr-cd-bar'); if (b) b.style.width = Math.round((1 - c.t / c.dur) * 100) + '%';
   }
-  function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
-  /* ═══════════════════════════════════════════════════════════════
-     단계별 카드 · 오버레이
-     ═══════════════════════════════════════════════════════════════ */
-  function lrow(act, k, on, text) {
-    return '<button type="button" class="tcpr-lrow' + (on ? ' on' : '') + '" data-act="' + act + '" data-k="' + k + '"><span>' + (on ? '✓ ' : '') + esc(text) + '</span></button>';
-  }
-  function srow(act, k, on, text) {
-    return '<div class="tcpr-lrow' + (on ? ' on' : '') + '" data-k="' + k + '"><span>' + (on ? '✓ ' : '○ ') + esc(text) + '</span></div>';
-  }
-  function optbtn(act, k, cls, b, small) {
-    return '<button type="button" class="tcpr-optbtn' + (cls || '') + '" data-act="' + act + '" data-k="' + k + '"><b>' + b + '</b><small>' + small + '</small></button>';
-  }
-  function rxCardHTML() {
-    var p = S.patient;
-    return '<div class="tcpr-card tcpr-rxcard" id="tcpr-rxcard">' +
-      '<div class="t">📋 처방 · <span class="tcpr-rxtp">응급</span></div>' +
-      '<div class="rxline">' + esc(rxSummary()) + '</div>' +
-      '<div class="rxsub">' + esc(p.name) + ' (' + esc(p.sex) + '/' + esc(p.age) + ') · ' + esc(p.room) + ' · ' + esc(p.dx) + '</div>' +
-      '</div>';
-  }
-  function checkCardHTML() {
-    var c = S.check, ev = checkEvType(), hygDone = S.hygList.main.count > 0;
-    var h = '<div class="tcpr-card tcpr-stepcard tcpr-linecard" id="tcpr-ckcard"><div class="t">🫀 반응·호흡·경동맥 맥박 확인(≤10초) · 코드블루 · 제세동기 요청</div>' +
-      '<div class="tcpr-wdisp"><small>사정</small><b id="tcpr-ck-val">무의식 · 무호흡 · 무맥박</b><span>10초 이내 동시 확인 · 코드블루 호출 · 제세동기 요청</span></div>' +
-      '<div class="tcpr-vitsub">① 물과 비누로 <b>손위생 6단계</b> 후 청결 장갑을 착용합니다 (상단 [물과 비누] 버튼) ' + (hygDone ? '<b class="tcpr-okmark">✓ 완료</b>' : '<b class="tcpr-needmark">미시행 — 누락 −2!</b>') + '</div>';
-    if (ev) {
-      h += '<div class="tcpr-tuberes bad"><span>DNR·가족 요청</span><b>' + esc(checkEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="tcpr-optrow">' +
-        checkEvOpts().map(function (o) {
-          var cls = c.ev === o[0] ? (c.evOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-check-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="tcpr-vitsub" style="margin-top:3px;">② 어깨를 두드려 반응을 확인하고 <b>경동맥 맥박과 호흡을 동시에 10초 이내</b>로 확인합니다.</div>' +
-        '<div class="tcpr-optrow">' +
-        CHECK_OPTS.map(function (o) {
-          var cls = c.opt === o[0] ? (c.optOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-check-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += CHECK_ROWS.map(function (r) { return lrow('tcpr-check-row', r[0], c.rows[r[0]], r[1]); }).join('') +
-      '<div class="tcpr-tuberes"><span>대상자</span><b>' + esc(S.patient.name) + ' (' + sexTxt() + ') · ' + S.patient.age + '세 · ' + esc(S.patient.room) + ' · ' + esc(S.patient.dx) + '</b></div>' +
-      '<div class="tcpr-tuberes"><span>주호소</span><b>' + esc(ccLine()) + '</b></div>' +
-      '<div class="tcpr-note">10초 초과 확인 −2! · 맥박 미확인 −2! · 개방형으로 성함을 묻고(있다면) 신원을 확인하며 반응·호흡·경동맥 맥박을 동시에 10초 이내로 확인 → 코드블루(응급팀) 호출 → 수동 제세동기·응급카트 요청 → 단단한 바닥(백보드)에 앙와위로 눕히고 가슴 노출.</div></div>';
-    return h;
-  }
-  function teamCardHTML() {
-    var tm = S.team, ev = teamEvType();
-    var h = '<div class="tcpr-card tcpr-stepcard tcpr-linecard" id="tcpr-tmcard"><div class="t">👥 팀 역할 배분 · 폐쇄루프(Closed-loop) 의사소통</div>' +
-      '<div class="tcpr-wdisp"><small>팀</small><b id="tcpr-tm-val">2인 이상 구조자</b><span>압박 · 기도/환기 · 제세동기/리듬 분석 · 기록 · 약물/IV</span></div>';
-    if (ev) {
-      h += '<div class="tcpr-tuberes bad"><span>보호자 동반</span><b>' + esc(teamEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="tcpr-optrow">' +
-        teamEvOpts().map(function (o) {
-          var cls = tm.ev === o[0] ? (tm.evOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-team-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="tcpr-vitsub">① 팀 의사소통 방식을 고르세요 — <b>지명·복창(폐쇄루프, Closed-loop)</b>!</div>' +
-        '<div class="tcpr-optrow">' +
-        TEAM_OPTS.map(function (o) {
-          var cls = tm.opt === o[0] ? (tm.optOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-team-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += TEAM_ROWS.map(function (r) { return lrow('tcpr-team-row', r[0], tm.rows[r[0]], r[1]); }).join('') +
-      '<div class="tcpr-note">리더가 구령(“○○님 압박 시작!”)하고 담당자가 “확인했습니다”라고 복창하는 폐쇄루프 의사소통이 필요합니다 · 압박자·기도/환기·제세동기/리듬 분석·기록자·약물/IV 담당을 명확히 분담합니다 · 2분마다 압박자 교대를 미리 예고합니다.</div></div>';
-    return h;
-  }
-  function compressCardHTML() {
-    var cp = S.compress, ev = compEvType();
-    var h = '<div class="tcpr-card tcpr-stepcard tcpr-linecard" id="tcpr-cpcard"><div class="t">🫀 고품질 가슴압박(2인 구조자) — 5~6cm · 100~120회/분 · 2분 교대</div>' +
-      '<div class="tcpr-wdisp"><small>압박</small><b id="tcpr-cp-val">5~6<em>cm</em> · 110<em>회/분</em></b><span>흉골 하반부 · 완전 이완 · 중단 &lt;10초 · 2분(5주기)마다 교대</span></div>';
-    if (ev) {
-      var lb = ev === 'pregnant' ? '임신 후기 심정지' : (ev === 'peds' ? '소아 심정지' : (ev === 'hypothermia' ? '저체온 심정지' : '익수 후 심정지'));
-      h += '<div class="tcpr-tuberes bad"><span>' + lb + '</span><b>' + esc(compEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="tcpr-optrow">' +
-        compEvOpts().map(function (o) {
-          var cls = cp.ev === o[0] ? (cp.evOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-compress-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="tcpr-vitsub">① 고품질 가슴압박(위치·깊이·속도·이완)을 고르세요 — <b>5~6cm · 100~120회/분 · 완전 이완</b>!</div>' +
-        '<div class="tcpr-optrow">' +
-        COMP_OPTS.map(function (o) {
-          var cls = cp.opt === o[0] ? (cp.optOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-compress-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += COMP_ROWS.map(function (r) { return lrow('tcpr-compress-row', r[0], cp.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="tcpr-cta tcpr-cardbtn tcpr-dangerbtn" data-act="tcpr-comp-trap1">압박 중단 20초간 맥박을 다시 확인한다</button>' +
-      '<button type="button" class="tcpr-cta tcpr-cardbtn tcpr-dangerbtn" data-act="tcpr-comp-trap2">피로해질 때까지 교대 없이 계속 압박한다</button>' +
-      '<div class="tcpr-note">흉골 하반부(양유두 사이) · 성인 5~6cm · 100~120회/분 · 매 압박 후 완전 이완 · 압박 중단 10초 미만 · <b>2분(5주기)마다 교대</b>(교대는 5초 이내) · 피로로 압박 깊이·속도가 떨어지는 것을 막습니다 · 소아는 약 5cm(흉곽 전후지름 1/3)·2인 15:2 · 임신부는 자궁좌측이동 · 저체온/익수는 CPR을 계속하며 보온·재가온 준비.</div></div>';
-    return h;
-  }
-  function ventCardHTML() {
-    var vt = S.vent, ev = ventEvType();
-    var h = '<div class="tcpr-card tcpr-stepcard tcpr-linecard" id="tcpr-vtcard"><div class="t">🫁 기도 확보 · BVM 환기 — 30:2(소아 15:2) · 전문기도기 후 10회/분</div>' +
-      '<div class="tcpr-wdisp"><small>환기</small><b id="tcpr-vt-val">' + (S.peds ? '15:2' : '30:2') + '</b><span>OPA · BVM(산소 연결) · 1회 호흡 1초 이상 · 과환기 금지 · 전문기도기 후 6초마다 1회</span></div>';
-    if (ev) {
-      h += '<div class="tcpr-tuberes bad"><span>약물 과다복용</span><b>' + esc(ventEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="tcpr-optrow">' +
-        ventEvOpts().map(function (o) {
-          var cls = vt.ev === o[0] ? (vt.evOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-vent-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="tcpr-vitsub">① 압박:환기 비율·환기 방법을 고르세요 — <b>' + (S.peds ? '소아(2인) 15:2' : '성인 30:2') + ' · 1회 호흡 1초 이상 · 과환기 금지</b>!</div>' +
-        '<div class="tcpr-optrow">' +
-        VENT_OPTS.map(function (o) {
-          var cls = vt.opt === o[0] ? (vt.optOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-vent-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += VENT_ROWS.map(function (r) { return lrow('tcpr-vent-row', r[0], vt.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="tcpr-cta tcpr-cardbtn tcpr-dangerbtn" data-act="tcpr-vent-trap">빠르고 크게 반복 환기(과환기)를 시킨다</button>' +
-      '<div class="tcpr-note">과환기 금지 −2! · 과환기는 흉강내압을 올려 정맥귀환·심박출량을 떨어뜨립니다 · OPA는 입꼬리~귀 뿌리 크기로 측정해 삽입하고 머리 젖히기·턱 들기로 기도를 개방합니다 · BVM을 코·입에 밀착(E-C 클램프)하고 산소 라인을 연결합니다 · 전문기도기 삽입 전에는 30:2(소아 2인 15:2), 1회 호흡 1초 이상 · 전문기도기 삽입 후에는 압박을 멈추지 않고 6초마다 1회(분당 10회) 환기합니다.</div></div>';
-    return h;
-  }
-  function padsCardHTML() {
-    var pd = S.pads, ev = padsEvType();
-    var h = '<div class="tcpr-card tcpr-stepcard tcpr-linecard" id="tcpr-pdcard"><div class="t">⚡ 수동 제세동기 패드 부착 — 우측 쇄골하 · 좌측 전겨드랑이선</div>' +
-      '<div class="tcpr-wdisp"><small>패드</small><b id="tcpr-pd-val">우측 쇄골하 · 좌측 겨드랑이선</b><span>물기 제거 · 니트로 패치 제거 · 페이스메이커 2.5cm 회피 · 케이블 연결</span></div>';
-    if (ev) {
-      var lb = ev === 'pacemaker' ? '영구 페이스메이커' : (ev === 'wet' ? '젖은 가슴(익수)' : '니트로글리세린 패치');
-      h += '<div class="tcpr-tuberes bad"><span>' + lb + '</span><b>' + esc(padsEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="tcpr-optrow">' +
-        padsEvOpts().map(function (o) {
-          var cls = pd.ev === o[0] ? (pd.evOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-pads-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="tcpr-vitsub">① 패드 부착 위치를 고르세요 — <b>우측 쇄골하(우상흉부)·좌측 전겨드랑이선(좌하흉부)</b>!</div>' +
-        '<div class="tcpr-optrow">' +
-        PADS_OPTS.map(function (o) {
-          var cls = pd.opt === o[0] ? (pd.optOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-pads-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += PADS_ROWS.map(function (r) { return lrow('tcpr-pads-row', r[0], pd.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="tcpr-cta tcpr-cardbtn tcpr-dangerbtn" data-act="tcpr-pads-trap">패드를 붙이는 동안 30초간 압박을 중단한다</button>' +
-      '<div class="tcpr-note">패드 위치: 우측 쇄골하(우상흉부)와 좌측 전겨드랑이선(좌하흉부) · 젖은 가슴은 수건으로 닦아 건조(전류 분산·화상 위험) · 니트로글리세린 패치 등 약물 패치는 제거 후 피부를 닦습니다 · 페이스메이커 등 삽입 기기가 있으면 2.5cm 이상 떨어뜨려 부착합니다 · 케이블을 제세동기에 연결하고 전원·패드 유효기간을 확인합니다 · 패드 부착 중에도 압박 중단은 최소화(10초 미만)합니다.</div></div>';
-    return h;
-  }
-  function rhythmCardHTML() {
-    var rh = S.rhythmSt;
-    var h = '<div class="tcpr-card tcpr-stepcard tcpr-linecard" id="tcpr-rmcard"><div class="t">📈 리듬 분석 — 압박 10초 이내 일시 중단 · 충격 가능/불가 판독</div>' +
-      '<div class="tcpr-wdisp"><small>리듬</small><b id="tcpr-rm-val">' + (rh.optOk ? esc(rhythmShort()) : '판독 전') + '</b><span>' + (rh.optOk ? (S.shockable ? '충격 가능 리듬 — 즉시 제세동' : '충격 불가 리듬 — 즉시 압박 재개·에피네프린') : 'VF/무맥성 VT vs Asystole/PEA') + '</span></div>' +
-      '<div class="tcpr-vitsub">① 모니터 파형을 판독해 리듬을 고르세요 — <b>충격 가능(VF/무맥성 VT) vs 충격 불가(Asystole/PEA)</b>!</div>' +
-      '<div class="tcpr-optrow">' +
-      RHYTHM_OPTS.map(function (o) {
-        var cls = rh.opt === o[0] ? (rh.optOk ? ' on' : ' bad') : '';
-        return optbtn('tcpr-rhythm-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') + '</div>' +
-      RHYTHM_ROWS.map(function (r) { return lrow('tcpr-rhythm-row', r[0], rh.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="tcpr-cta tcpr-cardbtn tcpr-dangerbtn" data-act="tcpr-rhythm-trap">리듬 분석 중 환자 몸에 손을 대고 압박을 계속한다</button>' +
-      '<div class="tcpr-note">리듬 분석 전 가슴압박을 10초 이내로 일시 중단하고 「모두 떨어지세요!」를 구령해 아무도 환자와 접촉하지 않게 합니다 · <b>충격 가능 리듬</b>: 심실세동(VF)·무맥성 심실빈맥(pVT) — 즉시 제세동 · <b>충격 불가 리듬</b>: 무수축(Asystole)·무맥성 전기활동(PEA) — 즉시 가슴압박 재개·가역 원인 교정·에피네프린 3~5분마다.</div></div>';
-    return h;
-  }
-  function shockCardHTML() {
-    var sh = S.shock, ev = shockEvType();
-    var h = '<div class="tcpr-card tcpr-stepcard tcpr-linecard" id="tcpr-shcard"><div class="t">⚡ 안전 확인(Clear!) · 제세동 — 이상성 120~200J / 단상성 360J</div>' +
-      '<div class="tcpr-wdisp"><small>' + (ev ? '충격 불가' : '충격') + '</small><b id="tcpr-sh-val">' + (ev ? esc(rhythmShort()) : '200<em>J</em>') + '</b><span>' + (ev ? '충격하지 않고 즉시 압박 재개 · 에피네프린 3~5분마다' : '「모두 물러나세요!」 · 산소 분리 · 육안 확인 · 충전·방전') + '</span></div>';
-    if (ev) {
-      h += '<div class="tcpr-tuberes bad"><span>충격 불가 리듬</span><b>' + esc(shockEvTitle()) + '</b></div>' +
-        '<div class="tcpr-optrow">' +
-        shockEvOpts().map(function (o) {
-          var cls = sh.ev === o[0] ? (sh.evOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-shock-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>' +
-        NOSHOCK_ROWS.map(function (r) { return lrow('tcpr-shock-row', r[0], sh.rows[r[0]], r[1]); }).join('') +
-        '<div class="tcpr-note">충격 불가 리듬(Asystole/PEA)에서는 충격하지 않고 즉시 가슴압박을 재개합니다 · 2분(5주기)마다 리듬을 재분석하고 압박 중단은 10초 이내 · 에피네프린 1mg IV를 3~5분마다 투여하고 시각을 기록합니다 · 5H·5T(저산소·저혈량·저체온·전해질·약물 등) 가역 원인을 확인·교정합니다.</div></div>';
-    } else {
-      h += '<div class="tcpr-vitsub">① 수동 제세동기 에너지를 설정하세요 — <b>이상성 120~200J(제조사 권장) / 단상성 360J</b>!</div>' +
-        '<div class="tcpr-optrow">' +
-        SHOCK_OPTS.map(function (o) {
-          var cls = sh.opt === o[0] ? (sh.optOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-shock-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>' +
-        SHOCK_ROWS.map(function (r) { return lrow('tcpr-shock-row', r[0], sh.rows[r[0]], r[1]); }).join('') +
-        '<button type="button" class="tcpr-cta tcpr-cardbtn tcpr-dangerbtn" data-act="tcpr-shock-trap">안전 확인 없이 충전 즉시 방전한다</button>' +
-        '<div class="tcpr-note">안전 미확인 −2! · 「모두 물러나세요(Clear)!」 구령 후 모든 사람이 환자·침대에서 떨어진 것을 육안으로 확인합니다 · 산소 공급원(마스크·산소관)은 환자 몸에서 떼어내거나 멀리합니다 · 충격 직후 리듬 확인을 기다리지 말고 즉시 가슴압박을 재개합니다 · 이상성 제세동기 120~200J(보통 150~200J), 단상성 제세동기는 360J.</div></div>';
-    }
-    return h;
-  }
-  function afterCardHTML() {
-    var af = S.after, ev = afterEvType();
-    var h = '<div class="tcpr-card tcpr-stepcard tcpr-linecard" id="tcpr-afcard"><div class="t">🔄 즉시 압박 재개 · 2분 주기 재평가 · 에피네프린 연계</div>' +
-      '<div class="tcpr-wdisp"><small>EtCO₂</small><b id="tcpr-af-val">' + S.etco2v + '<em> mmHg</em></b><span>' + (S.etco2 ? 'CPR 질 <10mmHg 주의' : '정상 35~45mmHg · CPR 질 지표') + ' · 2분(5주기) 주기</span></div>';
-    if (ev) {
-      h += '<div class="tcpr-tuberes bad"><span>' + (ev === 'etco2' ? 'EtCO₂ 질 평가' : '아나필락시스 심정지') + '</span><b>' + esc(afterEvTitle()) + ' — 알맞게 대응하세요!</b></div>' +
-        '<div class="tcpr-optrow">' +
-        afterEvOpts().map(function (o) {
-          var cls = af.ev === o[0] ? (af.evOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-after-ev-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    } else {
-      h += '<div class="tcpr-vitsub">① 충격 직후·2분 주기 재평가에서 다음 행동을 고르세요 — <b>' + (S.rosc ? '생리적 징후 → ROSC 판정' : 'DNR 문서·의료진 확인 → 소생 중단') + '</b>!</div>' +
-        '<div class="tcpr-optrow">' +
-        OUTCOME_OPTS.map(function (o) {
-          var cls = af.opt === o[0] ? (af.optOk ? ' on' : ' bad') : '';
-          return optbtn('tcpr-after-opt', o[0], cls, esc(o[1]), esc(o[2]));
-        }).join('') + '</div>';
-    }
-    h += AFTER_ROWS.map(function (r) { return lrow('tcpr-after-row', r[0], af.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="tcpr-cta tcpr-cardbtn tcpr-dangerbtn" data-act="tcpr-after-trap">에피네프린 투여를 위해 압박을 15초 멈춘다</button>' +
-      '<div class="tcpr-note">충격 직후 리듬 확인을 기다리지 말고 즉시 가슴압박을 재개합니다(맥박 확인 위해 지체 금지 −2!) · 2분(5주기)마다 교대·리듬 재분석·맥박 확인(10초 이내) · 충격 불가 리듬이거나 소생술이 이어지면 에피네프린 1mg IV를 3~5분마다 투여하고 시각을 기록 · EtCO₂는 정상 35~45mmHg, CPR 중 10mmHg 미만이면 압박 질·환기·기도 위치를 점검합니다 · 생리적 징후(움직임·호흡·헛기침)가 보이면 10초 이내 맥박·호흡을 확인해 ROSC를 판정합니다.</div></div>';
-    return h;
-  }
-  function postCardHTML() {
-    var ps = S.post, ev = postEvType(), pl = postRows();
-    var hyDone = S.hygList.fin.count > 0;
-    var rosc = ev === 'rosc';
-    var h = '<div class="tcpr-card tcpr-stepcard tcpr-linecard" id="tcpr-pocard"><div class="t">' + (rosc ? '🫀 ROSC 판정 · 소생 후 간호 — 기도·산소·저혈압·12유도 ECG·체온관리' : '🕯 소생 중단 · 기록 · 보호자 지지 · 장비 정리 · 마무리 손위생') + '</div>' +
-      '<div class="tcpr-wdisp"><small>' + (rosc ? 'ROSC' : '중단') + '</small><b id="tcpr-po-val">' + (rosc ? '자발순환회복' : 'DNR 확인') + '</b><span>' + (rosc ? 'BP ' + esc(S.bp) + ' mmHg · SpO₂ 92~98% · 12유도 ECG · 32~36℃' : '문서·의료진 확인 · 기록 · 보호자 지지 · 장비 정리') + '</span></div>' +
-      '<div class="tcpr-tuberes ' + (rosc ? 'ok' : '') + '"><span>' + (rosc ? 'ROSC' : '소생 중단') + '</span><b>' + esc(postEvTitle()) + '</b></div>' +
-      '<div class="tcpr-vitsub">① ' + (rosc ? '소생 후 간호 원칙을 고르세요!' : '소생 중단 후 마무리 원칙을 고르세요!') + '</div>' +
-      '<div class="tcpr-optrow">' +
-      postEvOpts().map(function (o) {
-        var cls = ps.opt === o[0] ? (ps.optOk ? ' on' : ' bad') : '';
-        return optbtn('tcpr-post-opt', o[0], cls, esc(o[1]), esc(o[2]));
-      }).join('') + '</div>' +
-      pl.map(function (r) { return lrow('tcpr-post-row', r[0], !!ps.rows[r[0]], r[1]); }).join('') +
-      '<button type="button" class="tcpr-cta tcpr-cardbtn tcpr-dangerbtn" data-act="tcpr-fin-trap">장갑만 벗고 손위생 없이 마무리한다</button>' +
-      '<button type="button" class="tcpr-cta tcpr-cardbtn' + (hyDone ? ' done' : '') + '" data-act="tcpr-hyg-fin">' + (hyDone ? '물과 비누로 손위생 완료 ✓' : '물과 비누로 손위생 → (6단계)') + '</button>' +
-      '<div class="tcpr-note">마무리 손위생 누락 −2! · ' + (rosc ? 'ROSC 후: 기도 확보·산소 공급(SpO₂ 92~98% 목표, 과산소증 주의) · 활력징후 사정·저혈압(수축기 <90mmHg) 확인·수액·승압제 준비 · 12유도 심전도 · 체온관리(치료적 저체온 32~36℃)·혈당·신경학적 상태 확인 · 담당 의료진에게 보고·인수인계.' : 'DNR 문서·의료진 확인 후 소생 중단: 중단 결정 시각 기록 · 보호자에게 사정·경과를 설명하고 지지·애도 간호 · 장비(패드·제세동기·산소) 제거·정리 · 담당 의료진에게 사망 확인·기록·보고 인계.') + ' 장갑을 벗고 물과 비누로 손위생 6단계를 시행합니다.</div></div>';
-    return h;
-  }
-  function recordStepCardHTML() {
-    return '<div class="tcpr-card tcpr-stepcard tcpr-recstep" id="tcpr-recstep">' +
-      '<div class="t">🗒 CPR 간호기록지 작성</div>' +
-      '<div class="tcpr-vitsub">발견 시각·호출 시각·압박 시작·리듬 변화(' + esc(rhythmShort()) + ')·제세동 에너지/시각/횟수·투여 약물·ROSC 시각/경과·팀 구성을 기록하세요.</div>' +
-      '<button type="button" class="tcpr-cta tcpr-cardbtn" data-act="tcpr-open-record">간호기록지 작성 →</button></div>';
+  function instRefresh() {
+    if (!M || !S || S.complete) return;
+    M.refs.instTx.innerHTML = curInstruction();
   }
   function sceneForStep() {
-    var id = curStep().id;
+    var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'prep') return cartScene();
-    if (id === 'check') return suppliesScene();
-    if (id === 'team') return teamScene();
-    if (id === 'compress') return teamScene();
-    if (id === 'vent') return teamScene();
-    if (id === 'pads') return shockScene();
+    if (id === 'check' || id === 'team' || id === 'compress' || id === 'vent' || id === 'after') return teamScene();
+    if (id === 'pads' || id === 'shock' || id === 'post') return shockScene();
     if (id === 'rhythm') return rhythmScene();
-    if (id === 'shock') return shockScene();
-    if (id === 'after') return teamScene();
-    if (id === 'post') return teamScene();
     if (id === 'recordstep') return suppliesScene();
     return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>';
   }
@@ -1340,73 +1140,35 @@
   }
   function paintOverlay() {
     if (!M) return;
-    var id = curStep().id, h = '';
+    var i = curStepIdx(), id = STEPS[i].id, h = '';
     if (id === 'prep') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
       h += '<div class="tcpr-card tcpr-rxcard" id="tcpr-rxcard">' +
-        '<div class="t">📋 처방 · <span class="tcpr-rxtp">응급</span></div>' +
+        '<div class="t">📋 처방 · <span class="tcpr-rxtp">BLS·제세동기(팀 CPR)</span></div>' +
         '<div class="rxline">' + esc(rxSummary()) + '</div>' +
-        '<div class="rxsub">' + esc(S.patient.name) + ' (' + sexTxt() + ') · ' + S.patient.age + '세 · ' + esc(S.patient.room) + ' · ' + esc(S.patient.dx) + '</div>' +
-        '<div class="rxsub rxneed">수동 제세동기·모니터·제세동 패드·BVM·산소 라인·백보드·응급카트·OPA·흡인기·스톱워치·청결 장갑·손소독제·간호기록지 — 필요 물품 ' + okN + '개</div>' +
+        '<div class="rxsub">' + esc(S.patient.name) + ' (' + esc(sexTxt()) + ' · ' + S.patient.age + '세) · ' + esc(S.patient.room) + ' · ' + esc(rhythmShort()) + '</div>' +
+        '<div class="rxsub rxneed">수동 제세동기·모니터·제세동 패드·BVM·산소 공급 라인·백보드·응급카트·OPA·흡인기·스톱워치·청결 장갑·손소독제·간호기록지 — 필요 물품 ' + okN + '개</div>' +
         '</div>';
       h += '<div class="tcpr-chip tcpr-countchip">🧺 담은 물품 <b id="tcpr-cnt">' + S.prep.sel.length + '</b> / ' + okN + '</div>';
       S.prep.sel.forEach(function (idx, k) {
         var it = S.items[idx]; var sl = PREP_SLOTS[k] || PREP_SLOTS[PREP_SLOTS.length - 1];
-        h += '<div class="tcpr-slot sm" style="left:' + (sl[0] * 100).toFixed(1) + '%;top:' + (sl[1] * 100).toFixed(1) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.short || it.name) + '</b></div>';
+        h += '<div class="tcpr-slot sm" style="left:' + (sl[0] * 100) + '%;top:' + (sl[1] * 100) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.short || it.name) + '</b></div>';
       });
-    } else if (id === 'check') {
-      h += checkCardHTML();
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hygList.main.count > 0 ? '손위생 ✓' : '손위생 필요') + ' · ' + (S.check.optOk || S.check.evOk ? '확인 ✓' : '반응·맥박 확인') + ' · ' + (S.check.rows.codeblue ? '코드블루 ✓' : '호출 전') + '</div>';
-    } else if (id === 'team') {
-      h += teamCardHTML();
-      var tmd = TEAM_ROWS.filter(function (r) { return S.team.rows[r[0]]; }).length;
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + (S.team.optOk || S.team.evOk ? '폐쇄루프 ✓' : '역할 배분') + ' · ' + tmd + '/5</div>';
-    } else if (id === 'compress') {
-      h += compressCardHTML();
-      var cpd = COMP_ROWS.filter(function (r) { return S.compress.rows[r[0]]; }).length;
-      var cpLb = compEvType() ? (S.compress.evOk ? '분기 대응 ✓' : ({ pregnant: '임신!', peds: '소아 15:2!', hypothermia: '저체온!', drowning: '익수!' })[compEvType()]) : (S.compress.optOk ? '5~6cm·100~120 ✓' : '가슴압박');
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + cpLb + ' · ' + cpd + '/5</div>';
-    } else if (id === 'vent') {
-      h += ventCardHTML();
-      var vtd = VENT_ROWS.filter(function (r) { return S.vent.rows[r[0]]; }).length;
-      var vtLb = ventEvType() ? (S.vent.evOk ? '분기 대응 ✓' : '약물 과다복용!') : (S.vent.optOk ? (S.peds ? '소아 15:2 ✓' : '30:2 ✓') : 'BVM 환기');
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + vtLb + ' · ' + vtd + '/5</div>';
-    } else if (id === 'pads') {
-      h += padsCardHTML();
-      var pdd = PADS_ROWS.filter(function (r) { return S.pads.rows[r[0]]; }).length;
-      var pdLb = padsEvType() ? (S.pads.evOk ? '분기 대응 ✓' : ({ pacemaker: '페이스메이커!', wet: '젖은 가슴!', nitro: '니트로 패치!' })[padsEvType()]) : (S.pads.optOk ? '패드 위치 ✓' : '패드 부착');
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + pdLb + ' · ' + pdd + '/5</div>';
-    } else if (id === 'rhythm') {
-      h += rhythmCardHTML();
-      var rhd = RHYTHM_ROWS.filter(function (r) { return S.rhythmSt.rows[r[0]]; }).length;
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + (S.rhythmSt.optOk ? esc(rhythmShort()) + (S.shockable ? ' · 충격 가능 ✓' : ' · 충격 불가 ✓') : '리듬 분석') + ' · ' + rhd + '/4</div>';
-    } else if (id === 'shock') {
-      h += shockCardHTML();
-      var shd = shockEvType() ? NOSHOCK_ROWS.filter(function (r) { return S.shock.rows[r[0]]; }).length : SHOCK_ROWS.filter(function (r) { return S.shock.rows[r[0]]; }).length;
-      var shLb = shockEvType() ? (S.shock.evOk ? '충격 불가 대응 ✓' : '충격 불가!') : (S.shock.optOk ? '에너지 ✓' : '안전 확인·제세동');
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + shLb + ' · ' + shd + '/' + (shockEvType() ? 4 : 5) + '</div>';
-    } else if (id === 'after') {
-      h += afterCardHTML();
-      var afd = AFTER_ROWS.filter(function (r) { return S.after.rows[r[0]]; }).length;
-      var afLb = afterEvType() ? (S.after.evOk ? '분기 대응 ✓' : ({ etco2: 'EtCO₂ 8!', anaphylaxis: '아나필락시스!' })[afterEvType()]) : (S.after.optOk ? (S.rosc ? 'ROSC ✓' : '소생 중단 ✓') : '재평가');
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + afLb + ' · ' + afd + '/5</div>';
-    } else if (id === 'post') {
-      h += postCardHTML();
-      var pl = postRows();
-      var pod = pl.filter(function (r) { return !!S.post.rows[r[0]]; }).length;
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + (postEvType() === 'rosc' ? (S.post.optOk ? 'ROSC 후 간호' : 'ROSC') : (S.post.optOk ? '소생 중단' : 'DNR')) + ' · ' + pod + '/' + pl.length + (S.hygList.fin.count ? ' · 손위생 ✓' : ' · 손위생 필요') + '</div>';
-    } else if (id === 'recordstep') {
-      h += recordStepCardHTML();
-      h += '<div class="tcpr-chip tcpr-bpchip" style="left:auto;right:2%;top:2%;">' + esc(cprLabel()) + ' · ' + (S.rosc ? 'ROSC' : '소생 중단') + '</div>';
-    }
-    var __scV = null; try { if (M._lastOvStep === id) { var __pv = M.refs.ov.querySelector('.tcpr-linecard'); if (__pv) __scV = __pv.scrollTop; } } catch (ePv) {}
+    } else if (id === 'check') h += overlayCheck();
+    else if (id === 'team') h += overlayTeam();
+    else if (id === 'compress') h += overlayCompress();
+    else if (id === 'vent') h += overlayVent();
+    else if (id === 'pads') h += overlayPads();
+    else if (id === 'rhythm') h += overlayRhythm();
+    else if (id === 'shock') h += overlayShock();
+    else if (id === 'after') h += overlayAfter();
+    else if (id === 'post') h += overlayPost();
+    else if (id === 'recordstep') h += recordStepCardHTML();
     M.refs.ov.innerHTML = h;
-    M._lastOvStep = id;
-    if (__scV != null) { try { var __pv2 = M.refs.ov.querySelector('.tcpr-linecard'); if (__pv2) __pv2.scrollTop = __scV; } catch (ePv2) {} }
   }
   function paintTray() {
     if (!M) return;
-    var id = curStep().id;
+    var id = STEPS[curStepIdx()].id;
     var list = M.refs.trayList; list.innerHTML = '';
     if (id === 'prep') {
       M.refs.tray.classList.remove('hidden'); list.classList.remove('single');
@@ -1414,7 +1176,7 @@
       S.items.forEach(function (it) {
         var on = !!S.prep.selMap[it.i], bad = S.prep.wrong.indexOf(it.i) >= 0;
         var badTxt = bad ? '불필요' : (on ? '담음' : '');
-        list.insertAdjacentHTML('beforeend', '<button type="button" class="tcpr-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.short || it.name) + '</b><small>' + badTxt + '</small></button>');
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="tcpr-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b><small>' + badTxt + '</small></button>');
       });
     } else {
       M.refs.tray.classList.add('hidden');
@@ -1423,14 +1185,17 @@
   }
   function paintCta() {
     if (!M) return;
-    var id = curStep().id, h = '';
+    var i = curStepIdx(), id = STEPS[i].id, h = '';
     if (S.complete) {
       h = '<button type="button" class="tcpr-cta sub" data-act="tcpr-count-skip">바로 다음 →</button>';
       M.refs.cta.innerHTML = h; return;
     }
-    if (id === 'prep') h = '<button type="button" class="tcpr-cta" data-act="tcpr-prep-done">준비 완료 →</button>';
-    else if (id === 'check') h = '<button type="button" class="tcpr-cta' + (checkReady() ? '' : ' alt') + '" data-act="tcpr-check-done">확인 완료 →</button>';
-    else if (id === 'team') h = '<button type="button" class="tcpr-cta' + (teamReady() ? '' : ' alt') + '" data-act="tcpr-team-done">확인 완료 →</button>';
+    if (id === 'prep') {
+      var okN = S.items.filter(function (it) { return it.ok; }).length;
+      h = '<button type="button" class="tcpr-cta" data-act="tcpr-prep-done"' + (S.prep.sel.length >= okN ? '' : ' disabled') + '>준비 완료 →</button>';
+    } else if (id === 'check') {
+      h = '<button type="button" class="tcpr-cta' + (checkReady() ? '' : ' alt') + '" data-act="tcpr-check-done"' + (S.hygList.main.count > 0 ? '' : ' disabled') + '>확인 완료 →</button>';
+    } else if (id === 'team') h = '<button type="button" class="tcpr-cta' + (teamReady() ? '' : ' alt') + '" data-act="tcpr-team-done">확인 완료 →</button>';
     else if (id === 'compress') h = '<button type="button" class="tcpr-cta' + (compressReady() ? '' : ' alt') + '" data-act="tcpr-compress-done">확인 완료 →</button>';
     else if (id === 'vent') h = '<button type="button" class="tcpr-cta' + (ventReady() ? '' : ' alt') + '" data-act="tcpr-vent-done">확인 완료 →</button>';
     else if (id === 'pads') h = '<button type="button" class="tcpr-cta' + (padsReady() ? '' : ' alt') + '" data-act="tcpr-pads-done">확인 완료 →</button>';
@@ -1441,7 +1206,557 @@
     else if (id === 'recordstep') h = '<button type="button" class="tcpr-cta" data-act="tcpr-open-record">간호기록지 작성 →</button>';
     M.refs.cta.innerHTML = h;
   }
-  function updateLive() {}
+
+  /* ── 2/11 반응·호흡·맥박 확인(≤10초) · 코드블루 · 제세동기 요청 ── */
+  function overlayCheck() {
+    var c = S.check, p = S.patient, h = '';
+    var hy = S.hygList.main.count > 0;
+    var st = (hy ? '✓' : '○') + '손위생 ' + (c.response ? '✓' : '○') + '반응 ' + (c.pulse ? '✓' : '○') + '맥박·호흡 ' + (c.codeblue ? '✓' : '○') + '코드블루 ' + (c.defib ? '✓' : '○') + '제세동기 ' + (c.board ? '✓' : '○') + '백보드' + (checkEvType() ? ' ' + (c.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="tcpr-card tcpr-icard" id="tcpr-ckcard">' +
+      '<div class="t">🩺 반응·호흡·맥박 확인(≤10초) · 코드블루 · 제세동기 요청</div>' +
+      '<div class="tcpr-vitsub"><b>' + esc(p.name) + '</b> (' + esc(sexTxt()) + ' · ' + p.age + '세) · ' + esc(p.regNo) + ' · ' + esc(p.room) + ' · ' + esc(p.dx) + '</div>' +
+      '<div class="tcpr-vitsub">환자: <b>' + esc(p.cc) + '</b></div>' +
+      '<div class="tcpr-vitsub">처방: <b>' + esc(rxSummary()) + '</b></div>' +
+      '<div class="tcpr-vitsub">손위생(6단계) → <b>어깨 두드려 반응 확인</b> → <b>경동맥 맥박·호흡 동시 10초 이내</b> → 코드블루 → 제세동기·응급카트 요청 → 백보드 앙와위.</div>';
+    if (hy && c.response && !c.pulse) {
+      h += holdBtnHTML('pulse', '경동맥 맥박·호흡 동시 확인', '10초 이내 — 꾹 누르고 있기', c.pulseHold / HOLD_DUR, 'pulse');
+    }
+    if (checkEvType() && checkEvRevealed()) {
+      h += '<div class="tcpr-vitsub tcpr-warnline"><b>⚠ ' + esc(checkEvTitle()) + '</b></div>';
+    }
+    h += '<div class="tcpr-brph' + (checkReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="tcpr-note">어깨를 두드리고 “괜찮으세요?”로 반응 확인 → 경동맥 맥박과 호흡을 동시에 <b>10초 이내</b>(30초 초과 −2) → “코드블루!” 응급팀 호출 → 수동 제세동기·응급카트 요청 → 단단한 바닥(백보드) 앙와위·가슴 노출.</div></div>';
+    if (checkEvType() && checkEvRevealed()) {
+      h += placedMark(POS.ckResp.x, POS.ckResp.y, 'cardiac');
+      h += placedMark(POS.ckCode.x, POS.ckCode.y, 'phone');
+      h += placedMark(POS.ckDefib.x, POS.ckDefib.y, 'defib');
+      h += placedMark(POS.bkZone.x, POS.bkZone.y, 'backboard');
+      if (!c.evOk) h += evHotHTML('tcpr-ck-ev', checkEvOpts(), checkEvGood(), c.ev, c.evOk, evPos());
+      return h;
+    }
+    if (!hy) return h;
+    if (!c.response) h += dhot('tcpr-ck', 'response', POS.ckResp.x, POS.ckResp.y, bubInner('👋', '반응 확인', '어깨 두드림 · “괜찮으세요?”'), 'tcpr-bub', '어깨를 두드려 반응 확인');
+    else h += placedMark(POS.ckResp.x, POS.ckResp.y, 'cardiac');
+    if (!c.codeblue) h += dhot('tcpr-ck', 'codeblue', POS.ckCode.x, POS.ckCode.y, bubInner('📞', '코드블루', '응급팀 호출 — “코드블루! ○○병실 심정지!”'), 'tcpr-bub', '코드블루 응급팀 호출');
+    else h += placedMark(POS.ckCode.x, POS.ckCode.y, 'phone');
+    if (!c.defib) h += dhot('tcpr-ck', 'defib', POS.ckDefib.x, POS.ckDefib.y, bubInner('⚡', '제세동기 요청', '수동 제세동기·응급카트 즉시 요청'), 'tcpr-bub', '수동 제세동기와 응급카트 요청');
+    else h += placedMark(POS.ckDefib.x, POS.ckDefib.y, 'defib');
+    h += dhot('tcpr-ck-trap', 'slow', POS.ckTrap.x, POS.ckTrap.y, bubInner('🚫', '맥박 30초 관찰', '맥박을 30초간 천천히 확인 — 함정 −2 (10초 초과)'), 'tcpr-bub tcpr-bub-bad' + (c.trap ? ' bad' : ''), '맥박을 30초간 확인 — 함정');
+    if (!c.board) {
+      h += dzone(POS.bkZone.x, POS.bkZone.y, POS.bkZone.rx, POS.bkZone.ry, '환자·백보드', 'tcpr-zone-bk');
+      h += ditem('data-drag', 'backboard', POS.bkItem.x, POS.bkItem.y, ic('backboard'), '백보드', 'tcpr-di-bk');
+    } else {
+      h += placedMark(POS.bkZone.x, POS.bkZone.y, 'backboard');
+    }
+    return h;
+  }
+
+  /* ── 3/11 팀 역할 배분 · 폐쇄루프(Closed-loop) 의사소통 ── */
+  function overlayTeam() {
+    var t = S.team, h = '';
+    var doneN = TEAM_ROLES.filter(function (r) { return t.roles[r[0]]; }).length;
+    var st = '역할 ' + doneN + '/5 ' + (t.loop ? '✓' : '○') + '복창' + (teamEvType() ? ' ' + (t.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="tcpr-card tcpr-icard" id="tcpr-tmcard">' +
+      '<div class="t">👥 팀 역할 배분 · 폐쇄루프(Closed-loop) 의사소통</div>' +
+      '<div class="tcpr-vitsub">무대의 <b>역할 핫스팟 5개</b>를 눌러 압박자·기도/환기·제세동기·기록자·약물/IV 담당을 지명하고, 카드의 <b>[지명·복창 확인]</b>을 꾹 누르세요.</div>' +
+      '<div class="tcpr-vitsub">리더가 역할을 지명하면 담당자가 “<b>확인했습니다</b>”라고 복창하는 <b>폐쇄루프 의사소통</b>으로 누락·중복을 막습니다.</div>';
+    if (teamRolesAll() && !t.loop) {
+      h += holdBtnHTML('loop', '지명·복창 확인(폐쇄루프)', '꾹 눌러 역할·복창을 확인', t.loopHold / HOLD_DUR, 'loop');
+    }
+    if (teamEvType() && teamEvRevealed()) {
+      h += '<div class="tcpr-vitsub tcpr-warnline"><b>⚠ ' + esc(teamEvTitle()) + '</b></div>';
+    }
+    h += '<div class="tcpr-brph' + (teamReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="tcpr-note">역할: <b>압박자(1번 구조자)·기도/환기(2번 구조자)·제세동기/리듬 분석·기록자·약물/IV 담당</b>. “누군가”에게 맡기거나(함정 −2) 혼자 모두 하려 하면(함정 −2) 역할이 불명확해집니다 — 반드시 지명·복창(Closed-loop)으로 확인합니다.</div></div>';
+    if (teamEvType() && teamEvRevealed()) {
+      TEAM_ROLES.forEach(function (r) {
+        var pz = POS[{ comp: 'tComp', air: 'tAir', defib: 'tDefib', rec: 'tRec', drug: 'tDrug' }[r[0]]];
+        h += placedMark(pz.x, pz.y, 'draftchk');
+      });
+      if (!t.evOk) h += evHotHTML('tcpr-tm-ev', teamEvOpts(), teamEvGood(), t.ev, t.evOk, evPos());
+      return h;
+    }
+    TEAM_ROLES.forEach(function (r) {
+      var pz = POS[{ comp: 'tComp', air: 'tAir', defib: 'tDefib', rec: 'tRec', drug: 'tDrug' }[r[0]]];
+      if (t.roles[r[0]]) h += placedMark(pz.x, pz.y, 'draftchk');
+      else h += dhot('tcpr-tm', r[0], pz.x, pz.y, bubInner(r[3], r[1], r[2]), 'tcpr-bub', r[1] + ' — ' + r[2]);
+    });
+    h += dhot('tcpr-tm-trap', 'vague', POS.tTrap.x, POS.tTrap.y, bubInner('🚫', '“누군가”에게', '담당자를 정하지 않고 “누군가”에게 맡김 — 함정 −2'), 'tcpr-bub tcpr-bub-bad' + (t.trap ? ' bad' : ''), '누군가에게 맡기기 — 함정');
+    h += dhot('tcpr-tm-trap', 'one', POS.tTrap2.x, POS.tTrap2.y, bubInner('🚫', '혼자 전부', '혼자서 압박·환기·제세동을 모두 하겠다고 함 — 함정 −2'), 'tcpr-bub tcpr-bub-bad' + (t.trap2 ? ' bad' : ''), '혼자 모두 시행 — 함정');
+    return h;
+  }
+
+  /* ── 4/11 고품질 가슴압박 ── */
+  function overlayCompress() {
+    var cp = S.compress, h = '';
+    var st = (cp.pos ? '✓' : '○') + '위치 ' + (cp.depthOk ? '✓' : '○') + '깊이 ' + (cp.rateOk ? '✓' : '○') + '속도 ' + (cp.holdDone ? '✓' : '○') + '리듬 ' + (cp.recoil ? '✓' : '○') + '완전이완 ' + (cp.rotate ? '✓' : '○') + '2분교대' + (compEvType() ? ' ' + (cp.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="tcpr-card tcpr-icard" id="tcpr-cpcard">' +
+      '<div class="t">🫀 고품질 가슴압박 — 5~6cm · 100~120회/분 · 완전 이완 · 2분 교대</div>' +
+      '<div class="tcpr-wdisp"><small>압박</small><b id="tcpr-cpval">' + (cp.depthOk ? (cp.depthVal / 10).toFixed(1) + 'cm' : '—') + ' · ' + (cp.rateOk ? cp.rateVal + '' : '—') + '</b><span>깊이 · 회/분' + (S.peds ? ' · 소아 약 5cm' : '') + '</span></div>';
+    if (cp.sub === 'pos') {
+      h += '<div class="tcpr-vitsub">무대의 <b>[흉골 하반부]</b> 핫스팟을 눌러 압박 위치에 손바닥 뒤꿈치를 대세요.</div>';
+    } else if (cp.sub === 'depth') {
+      h += sliderHTML('depth', DEP_MIN, DEP_MAX, cp.depthVal, '가슴압박 깊이 슬라이더') +
+        '<div class="tcpr-vticks"><span>2.0</span><span>5</span><span>6</span><span>8.0cm</span></div>' +
+        '<div class="tcpr-vitsub">슬라이더로 <b>가슴압박 깊이</b>(성인 5~6cm·소아 약 5cm)를 맞추세요 — 현재 <b id="tcpr-depthcur">' + (cp.depthVal / 10).toFixed(1) + 'cm</b>.</div>';
+    } else if (cp.sub === 'rate') {
+      h += sliderHTML('rate', RATE_MIN, RATE_MAX, cp.rateVal, '가슴압박 속도 슬라이더') +
+        '<div class="tcpr-vticks"><span>60</span><span>100</span><span>120</span><span>160회/분</span></div>' +
+        '<div class="tcpr-vitsub">슬라이더로 <b>가슴압박 속도</b>(100~120회/분)를 맞추세요 — 현재 <b id="tcpr-ratecur">' + cp.rateVal + '회/분</b>.</div>';
+    } else if (cp.sub === 'hold') {
+      h += holdBtnHTML('comp', '가슴압박 리듬 유지', '강하고 빠르게 · 꾹 누르고 있기', cp.hold / HOLD_DUR, 'comp');
+    } else if (cp.sub === 'recoil') {
+      h += '<div class="tcpr-vitsub">깊이·속도 <b>' + (cp.depthVal / 10).toFixed(1) + 'cm · ' + cp.rateVal + '회/분</b> ✓ — 무대의 [완전 이완]과 [2분 교대] 핫스팟을 누르세요.</div>';
+    } else {
+      h += '<div class="tcpr-vitsub">고품질 가슴압박(위치·깊이·속도·리듬·완전 이완·2분 교대) 완료.</div>';
+    }
+    if (compEvType() && compEvRevealed()) {
+      h += '<div class="tcpr-vitsub tcpr-warnline"><b>⚠ ' + esc(compEvTitle()) + '</b></div>';
+    }
+    h += '<div class="tcpr-brph' + (compressReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="tcpr-note">흉골 하반부(양유두 사이)에 손바닥 뒤꿈치 · 성인 5~6cm(소아 약 5cm·흉곽 1/3) · 100~120회/분 · 매 압박 후 완전 이완(손을 떼지 않음) · 압박 중단 &lt;10초 · 2분(5주기)마다 교대(교대 5초 이내) · 팔꿈치를 펴고 수직으로.</div></div>';
+    if (compEvType() && compEvRevealed()) {
+      h += placedMark(POS.cPos.x, POS.cPos.y, 'cardiac');
+      if (!cp.evOk) h += evHotHTML('tcpr-cp-ev', compEvOpts(), compEvGood(), cp.ev, cp.evOk, evPos());
+      return h;
+    }
+    if (cp.sub === 'pos') h += dhot('tcpr-cp', 'pos', POS.cPos.x, POS.cPos.y, bubInner('🫀', '흉골 하반부', '양유두 사이 흉골 하반부 · 손바닥 뒤꿈치'), 'tcpr-bub', '흉골 하반부에 손바닥 뒤꿈치 대기');
+    else h += placedMark(POS.cPos.x, POS.cPos.y, 'cardiac');
+    if (cp.sub === 'recoil') {
+      if (!cp.recoil) h += dhot('tcpr-cp', 'recoil', POS.cRecoil.x, POS.cRecoil.y, bubInner('↕', '완전 이완', '매 압박 후 흉벽이 완전히 돌아오게 — 손을 떼지 않음'), 'tcpr-bub', '완전 이완 확인');
+      else h += placedMark(POS.cRecoil.x, POS.cRecoil.y, 'draftchk');
+      if (!cp.rotate) h += dhot('tcpr-cp', 'rotate', POS.cRotate.x, POS.cRotate.y, bubInner('🔄', '2분 교대', '2분(5주기)마다 압박자 교대(5초 이내)'), 'tcpr-bub', '2분마다 압박자 교대');
+      else h += placedMark(POS.cRotate.x, POS.cRotate.y, 'draftchk');
+    }
+    h += dhot('tcpr-cp-trap', 'shallow', POS.cTrap.x, POS.cTrap.y, bubInner('🚫', '얕게·빠르게만', '팔꿈치 굽혀 2~3cm 얕게 압박 — 함정 −2 (관류 감소)'), 'tcpr-bub tcpr-bub-bad' + (cp.trap ? ' bad' : ''), '얕게 압박 — 함정');
+    return h;
+  }
+
+  /* ── 5/11 기도 확보 · BVM 환기 ── */
+  function overlayVent() {
+    var v = S.vent, h = '';
+    var st = (v.opa ? '✓' : '○') + 'OPA ' + (v.tilt ? '✓' : '○') + '기도개방 ' + (v.bvm ? '✓' : '○') + 'BVM ' + (v.ratioOk ? '✓' : '○') + '비율 ' + (v.breath ? '✓' : '○') + '호흡' + (ventEvType() ? ' ' + (v.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="tcpr-card tcpr-icard" id="tcpr-vtcard">' +
+      '<div class="t">🫁 기도 확보 · BVM 환기 — 30:2(소아 15:2) · 1초 이상 · 과환기 금지</div>' +
+      '<div class="tcpr-wdisp"><small>환기</small><b id="tcpr-ventval">' + (S.peds ? '15:2' : '30:2') + '</b><span>' + (v.ratioOk ? '1초 이상 · 가슴이 적당히' : '전문기도기 전 압박:환기') + '</span></div>';
+    if (v.sub === 'opa') h += '<div class="tcpr-vitsub">[OPA(구강인두 기도유지기)] 아이템을 <b>입(기도)</b> 구역(점선)으로 끌어다 삽입하세요.</div>';
+    else if (v.sub === 'open') h += '<div class="tcpr-vitsub">OPA 삽입 ✓ — 무대의 <b>[머리 젖히기·턱 들기]</b>와 <b>[BVM E-C 클램프]</b> 핫스팟을 누르세요.</div>';
+    else if (v.sub === 'ratio') h += '<div class="tcpr-vitsub">무대에서 <b>[30:2 환기]</b>(소아 2인 15:2)를 고르세요 — <b>과다 환기·전문기도기 전 6초마다 환기는 함정 −2!</b></div>';
+    else if (v.sub === 'hold') h += holdBtnHTML('breath', '1초 이상 호흡 유지', '가슴이 적당히 올라오게 — 꾹 누르기', v.hold / HOLD_DUR, 'breath');
+    else h += '<div class="tcpr-vitsub">기도 확보·BVM 환기 완료 — ' + (S.peds ? '소아 15:2' : '30:2') + ' · 1회 호흡 1초 이상.</div>';
+    if (ventEvType() && ventEvRevealed()) {
+      h += '<div class="tcpr-vitsub tcpr-warnline"><b>⚠ ' + esc(ventEvTitle()) + '</b></div>';
+    }
+    h += '<div class="tcpr-brph' + (ventReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="tcpr-note">OPA 크기 측정 후 삽입 · 머리 젖히기·턱 들기 · BVM을 코·입에 밀착하고 E-C 클램프·산소 라인 연결(고농도 산소) · 전문기도기 삽입 전 <b>30:2</b>(소아 2인 구조자 <b>15:2</b>) · 1회 호흡 1초 이상 나누어 가슴이 적당히 올라올 정도만(과환기 금지) · 전문기도기 삽입 후에는 압박을 멈추지 않고 6초마다 1회(분당 10회).</div></div>';
+    if (ventEvType() && ventEvRevealed()) {
+      h += placedMark(POS.opaMark.x, POS.opaMark.y, 'opa');
+      h += placedMark(POS.vTilt.x, POS.vTilt.y, 'draftchk');
+      h += placedMark(POS.vBvm.x, POS.vBvm.y, 'bvm');
+      if (!v.evOk) h += evHotHTML('tcpr-vent-ev', ventEvOpts(), ventEvGood(), v.ev, v.evOk, evPos());
+      return h;
+    }
+    if (v.sub === 'opa') {
+      h += dzone(POS.mouthZone.x, POS.mouthZone.y, POS.mouthZone.rx, POS.mouthZone.ry, '입(기도)', 'tcpr-zone-mouth');
+      h += ditem('data-drag', 'opa', POS.opaItem.x, POS.opaItem.y, ic('opa'), 'OPA', 'tcpr-di-opa');
+    } else {
+      h += placedMark(POS.mouthZone.x, POS.mouthZone.y, 'opa');
+    }
+    if (v.sub === 'open') {
+      if (!v.tilt) h += dhot('tcpr-vent', 'tilt', POS.vTilt.x, POS.vTilt.y, bubInner('🙆', '머리 젖힘·턱', '머리 젖히기·턱 들기로 기도 개방'), 'tcpr-bub', '머리 젖히기·턱 들기');
+      else h += placedMark(POS.vTilt.x, POS.vTilt.y, 'draftchk');
+      if (!v.bvm) h += dhot('tcpr-vent', 'bvm', POS.vBvm.x, POS.vBvm.y, bubInner('🫁', 'BVM E-C 클램프', '코·입 밀착 · E-C 클램프 · 산소 연결'), 'tcpr-bub', 'BVM E-C 클램프·산소 연결');
+      else h += placedMark(POS.vBvm.x, POS.vBvm.y, 'bvm');
+    } else if (v.sub !== 'opa') {
+      h += placedMark(POS.vTilt.x, POS.vTilt.y, 'draftchk');
+      h += placedMark(POS.vBvm.x, POS.vBvm.y, 'bvm');
+    }
+    if (v.sub === 'ratio') {
+      h += dhot('tcpr-vent-ratio', '302', POS.v302.x, POS.v302.y, bubInner('30', '30:2 환기', '전문기도기 전 — 압박 30회 : 환기 2회'), 'tcpr-bub' + (v.ratio === '302' && v.ratioOk ? ' on' : '') + (v.ratio === '302' && !v.ratioOk ? ' bad' : ''), '30:2 환기');
+      h += dhot('tcpr-vent-ratio', '152', POS.v152.x, POS.v152.y, bubInner('15', '15:2 환기', '소아 2인 구조자 — 압박 15회 : 환기 2회'), 'tcpr-bub' + (v.ratio === '152' && v.ratioOk ? ' on' : '') + (v.ratio === '152' && !v.ratioOk ? ' bad' : ''), '15:2 환기 (소아 2인 구조자)');
+      h += dhot('tcpr-vent-trap', 'hyper', POS.vHyper.x, POS.vHyper.y, bubInner('🚫', '과다 환기', '빠르고 크게 여러 번 환기 — 함정 −2 (정맥귀환 감소)'), 'tcpr-bub tcpr-bub-bad' + (v.trapHyper ? ' bad' : ''), '과다 환기 — 함정');
+      h += dhot('tcpr-vent-trap', 'adv', POS.vAdv.x, POS.vAdv.y, bubInner('🚫', '전 6초마다 1회', '전문기도기 전부터 6초마다 환기 — 함정 −2 (삽입 후 10회/분)'), 'tcpr-bub tcpr-bub-bad' + (v.trapAdv ? ' bad' : ''), '전문기도기 삽입 전 6초마다 환기 — 함정');
+    }
+    return h;
+  }
+
+  /* ── 6/11 수동 제세동기 패드 부착 ── */
+  function overlayPads() {
+    var p = S.pads, h = '';
+    var st = (p.padA ? '✓' : '○') + '우측패드 ' + (p.padB ? '✓' : '○') + '좌측패드 ' + (p.dry ? '✓' : '○') + '물기닦기 ' + (p.patch ? '✓' : '○') + '패치제거 ' + (p.pace ? '✓' : '○') + '기기확인 ' + (p.conn ? '✓' : '○') + '케이블' + (padsEvType() ? ' ' + (p.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="tcpr-card tcpr-icard" id="tcpr-pdcard">' +
+      '<div class="t">⚡ 수동 제세동기 패드 부착 — 우측 쇄골하 · 좌측 전겨드랑이선</div>' +
+      '<div class="tcpr-vitsub">[우측 쇄골하 패드]→우상흉부 → [좌측 전겨드랑이 패드]→좌하흉부 → 무대의 가슴 구역을 <b>문질러 물기·땀 닦기</b> → [약물 패치 제거] · [페이스메이커 확인] · [케이블·전원 확인].</div>';
+    if (padsEvType() && padsEvRevealed()) {
+      h += '<div class="tcpr-vitsub tcpr-warnline"><b>⚠ ' + esc(padsEvTitle()) + '</b></div>';
+    }
+    h += '<div class="tcpr-brph' + (padsReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="tcpr-note">패드 위치: 우측 쇄골하(우상흉부)·좌측 전겨드랑이선(좌하흉부) · 가슴 물기·땀을 수건으로 닦아 건조 · 니트로글리세린 패치 등 약물 패치 제거 후 닦기 · 영구 페이스메이커는 <b>2.5cm 이상</b> 떨어뜨려 부착 · 케이블을 제세동기에 연결하고 전원·패드 유효기간 확인 · 패드 부착 중 압박 중단은 10초 미만(30초 중단 −2).</div></div>';
+    if (padsEvType() && padsEvRevealed()) {
+      h += placedMark(POS.padAMark.x, POS.padAMark.y, 'pads');
+      h += placedMark(POS.padBMark.x, POS.padBMark.y, 'pads');
+      h += placedMark(POS.pDry.x, POS.pDry.y, 'draftchk');
+      h += placedMark(POS.pPatch.x, POS.pPatch.y, 'draftchk');
+      h += placedMark(POS.pPace.x, POS.pPace.y, 'draftchk');
+      h += placedMark(POS.pConn.x, POS.pConn.y, 'defib');
+      if (!p.evOk) h += evHotHTML('tcpr-pads-ev', padsEvOpts(), padsEvGood(), p.ev, p.evOk, evPos());
+      return h;
+    }
+    if (p.sub === 'padA') {
+      h += dzone(POS.padAZone.x, POS.padAZone.y, POS.padAZone.rx, POS.padAZone.ry, '우측 쇄골하', 'tcpr-zone-padA');
+      h += ditem('data-drag', 'padA', POS.padAItem.x, POS.padAItem.y, ic('pads'), '우측 패드', 'tcpr-di-padA');
+      return h;
+    }
+    if (p.sub === 'padB') {
+      h += placedMark(POS.padAZone.x, POS.padAZone.y, 'pads');
+      h += dzone(POS.padBZone.x, POS.padBZone.y, POS.padBZone.rx, POS.padBZone.ry, '좌측 전겨드랑이', 'tcpr-zone-padB');
+      h += ditem('data-drag', 'padB', POS.padBItem.x, POS.padBItem.y, ic('pads'), '좌측 패드', 'tcpr-di-padB');
+      return h;
+    }
+    if (p.sub === 'clean') {
+      if (!p.dry) {
+        var pcd = Math.round(clamp((p.scrub || 0) / 0.25, 0, 1) * 100);
+        h += dscrub('padsdry', POS.dryZone.x, POS.dryZone.y, POS.dryZone.rx, POS.dryZone.ry, '<span id="tcpr-rubspan-padsdry">수건으로 가슴 물기·땀 닦기 — 문지르기 ' + pcd + '%</span>', 'tcpr-zone-pdry');
+      } else {
+        h += placedMark(POS.dryZone.x, POS.dryZone.y, 'draftchk');
+      }
+      if (!p.patch) h += dhot('tcpr-pads', 'patch', POS.pPatch.x, POS.pPatch.y, bubInner('🩹', '약물 패치 제거', '니트로글리세린 패치 제거 후 피부 닦기'), 'tcpr-bub', '니트로글리세린 패치 등 약물 패치 제거');
+      else h += placedMark(POS.pPatch.x, POS.pPatch.y, 'draftchk');
+      if (!p.pace) h += dhot('tcpr-pads', 'pace', POS.pPace.x, POS.pPace.y, bubInner('🔍', '페이스메이커 확인', '삽입 기기 있으면 2.5cm 이상 떨어뜨리기'), 'tcpr-bub', '영구 페이스메이커 등 삽입 기기 확인');
+      else h += placedMark(POS.pPace.x, POS.pPace.y, 'draftchk');
+      if (!p.conn) h += dhot('tcpr-pads', 'conn', POS.pConn.x, POS.pConn.y, bubInner('🔌', '케이블·전원', '제세동기 연결 · 전원·패드 유효기간 확인'), 'tcpr-bub', '케이블 연결·전원 및 패드 유효기간 확인');
+      else h += placedMark(POS.pConn.x, POS.pConn.y, 'defib');
+      h += dhot('tcpr-pads-trap', 'pause', POS.pTrap.x, POS.pTrap.y, bubInner('🚫', '압박 30초 중단', '패드를 붙이는 동안 30초간 압박 중단 — 함정 −2'), 'tcpr-bub tcpr-bub-bad' + (p.trap ? ' bad' : ''), '패드 부착 중 30초간 압박 중단 — 함정');
+    }
+    return h;
+  }
+
+  /* ── 7/11 리듬 분석 ── */
+  function miniWave(kind) {
+    var pts = [], k, x, y;
+    for (k = 0; k <= 24; k++) {
+      x = 4 + 32 * k / 24; var ph = k / 24;
+      if (kind === 'vf') y = 12 + 7 * Math.sin(ph * Math.PI * 2 * 5.5) * (0.5 + 0.5 * Math.abs(Math.sin(ph * Math.PI * 2 * 2 + 0.4)));
+      else if (kind === 'pvt') y = 12 + 8.5 * Math.sin(ph * Math.PI * 2 * 3.2);
+      else if (kind === 'as') y = 12 + 0.6 * Math.sin(ph * Math.PI * 2 * 3);
+      else { var b = (ph * 1.05) % 1; y = b < 0.10 ? 12 - 8 * Math.sin(b / 0.10 * Math.PI) : b < 0.16 ? 12 + 4 * Math.sin((b - 0.10) / 0.06 * Math.PI) : b < 0.26 ? 12 + 4 * Math.sin((b - 0.16) / 0.10 * Math.PI) : 12; }
+      pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+    }
+    return '<svg viewBox="0 0 40 24" aria-hidden="true"><polyline fill="none" stroke="#7dffb2" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="' + pts.join(' ') + '"/></svg>';
+  }
+  function overlayRhythm() {
+    var r = S.rhythmSt, h = '';
+    var st = (r.pause ? '✓' : '○') + '압박중단 ' + (r.waveOk ? '✓' : '○') + '파형판독 ' + (r.clsOk ? '✓' : '○') + '충격가능/불가';
+    h += '<div class="tcpr-card tcpr-icard" id="tcpr-rcard">' +
+      '<div class="t">📈 리듬 분석 — 압박 10초 이내 일시 중단 · 파형 판독</div>' +
+      '<div class="tcpr-wdisp"><small>리듬</small><b id="tcpr-rhval">' + (r.waveOk ? esc(rhythmShort()) : '—') + '</b><span>' + (r.clsOk ? (S.shockable ? '충격 가능 리듬' : '충격 불가 리듬') : '모니터 파형을 판독') + '</span></div>';
+    if (r.sub === 'pause') h += holdBtnHTML('pause', '압박 일시 중단·리듬 분석', '10초 이내로 꾹 누르고 있기', r.pauseHold / HOLD_DUR, 'pause');
+    else if (r.sub === 'wave') h += '<div class="tcpr-vitsub">모니터 파형을 보고 무대의 <b>[VF]·[무맥성 VT]·[Asystole]·[PEA]</b> 중 맞는 리듬을 고르세요.</div>';
+    else if (r.sub === 'cls') h += '<div class="tcpr-vitsub">판독한 리듬이 <b>[충격 가능]</b>인지 <b>[충격 불가]</b>인지 무대에서 고르세요.</div>';
+    else h += '<div class="tcpr-vitsub">리듬 분석 완료 — <b>' + esc(rhythmName()) + '</b> · ' + (S.shockable ? '충격 가능 리듬: 즉시 제세동' : '충격 불가 리듬: 즉시 압박 재개·에피네프린') + '.</div>';
+    h += '<div class="tcpr-brph' + (rhythmReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="tcpr-note">리듬 분석 전 가슴압박을 <b>10초 이내</b>로 일시 중단하고 아무도 환자와 접촉하지 않게 합니다 · 충격 가능 리듬: <b>심실세동(VF)·무맥성 심실빈맥(pVT)</b> → 즉시 제세동 · 충격 불가 리듬: <b>무수축(Asystole)·무맥성 전기활동(PEA)</b> → 즉시 압박 재개·에피네프린 3~5분마다·가역 원인 교정.</div></div>';
+    if (r.sub === 'pause') {
+      h += dhot('tcpr-rhythm-trap', 'touch', POS.rTrap.x, POS.rTrap.y, bubInner('🚫', '접촉한 채 압박', '환자 몸에 손을 대고 압박을 계속하며 리듬 분석 — 함정 −2'), 'tcpr-bub tcpr-bub-bad' + (r.trap ? ' bad' : ''), '접촉한 채 압박 계속 — 함정');
+    } else if (r.sub === 'wave') {
+      var wpos = [POS.rVf, POS.rPvt, POS.rAs, POS.rPea];
+      RHYTHM_OPTS.forEach(function (o, k) {
+        var cls = 'tcpr-bub' + (r.wave === o[0] ? (r.waveOk ? ' on' : ' bad') : '');
+        h += dhot('tcpr-rhythm-wave', o[0], wpos[k].x, wpos[k].y, bubInner(miniWave(o[0]), o[1], o[2]), cls, o[1] + ' — ' + o[2]);
+      });
+    } else if (r.sub === 'cls') {
+      h += dhot('tcpr-rhythm-cls', 'shock', POS.rShock.x, POS.rShock.y, bubInner('⚡', '충격 가능', 'VF · 무맥성 VT — 즉시 제세동'), 'tcpr-bub' + (r.cls === 'shock' ? (r.clsOk ? ' on' : ' bad') : ''), '충격 가능 리듬');
+      h += dhot('tcpr-rhythm-cls', 'noshock', POS.rNoShock.x, POS.rNoShock.y, bubInner('🚫', '충격 불가', 'Asystole · PEA — 즉시 압박 재개·에피'), 'tcpr-bub' + (r.cls === 'noshock' ? (r.clsOk ? ' on' : ' bad') : ''), '충격 불가 리듬');
+    } else {
+      h += placedMark(POS.rVf.x, POS.rVf.y, 'record');
+    }
+    return h;
+  }
+
+  /* ── 8/11 안전 확인(Clear!) · 제세동 충격 ── */
+  function overlayShock() {
+    var sh = S.shock, h = '';
+    if (!S.shockable) {
+      h += '<div class="tcpr-card tcpr-icard" id="tcpr-shcard">' +
+        '<div class="t">⚡ ' + esc(rhythmShort()) + ' — 충격 불가 리듬 대응</div>' +
+        '<div class="tcpr-wdisp"><small>충격 불가</small><b id="tcpr-shval">' + esc(rhythmShort()) + '</b><span>충격하지 않고 즉시 압박 재개 · 에피네프린 3~5분마다</span></div>' +
+        '<div class="tcpr-vitsub tcpr-warnline"><b>⚠ ' + esc(shockEvTitle()) + '</b></div>' +
+        '<div class="tcpr-brph' + (shockReady() ? ' ok' : '') + '">충격 불가 리듬 ' + (sh.evOk ? '✓' : '○') + '대응</div>' +
+        '<div class="tcpr-note">충격 불가 리듬(Asystole/PEA)에서는 충격하지 않고 즉시 가슴압박을 재개합니다 · 2분(5주기)마다 리듬 재분석(압박 중단 10초 이내) · 에피네프린 1mg IV 3~5분마다 투여·시각 기록 · 5H·5T 가역 원인 교정.</div></div>';
+      if (!sh.evOk) {
+        h += evHotHTML('tcpr-shock-ev', shockEvOpts(), shockEvGood(), sh.ev, sh.evOk, evPos());
+        h += dhot('tcpr-shock-trap', 'shockas', POS.sTrap.x, POS.sTrap.y, bubInner('🚫', '무수축에 충격', '무수축에서도 충전·방전을 시도 — 함정 −2'), 'tcpr-bub tcpr-bub-bad' + (sh.trap ? ' bad' : ''), '무수축에서 충격 시도 — 함정');
+      } else {
+        h += placedMark(POS.evA.x, POS.evA.y, 'draftchk');
+      }
+      return h;
+    }
+    var st = (sh.oxy ? '✓' : '○') + '산소분리 ' + (sh.energyOk ? '✓' : '○') + '에너지 ' + (sh.charged ? '✓' : '○') + '충전 ' + (sh.clear ? '✓' : '○') + 'Clear! ' + (sh.fired ? '✓' : '○') + '충격';
+    h += '<div class="tcpr-card tcpr-icard" id="tcpr-shcard">' +
+      '<div class="t">⚡ 안전 확인(Clear!) · 제세동 — 이상성 120~200J / 단상성 360J</div>' +
+      '<div class="tcpr-wdisp"><small>충격</small><b id="tcpr-shval">' + (sh.energyOk ? sh.energyVal + 'J' : '—') + '</b><span>' + (sh.fired ? '충격 전달 ✓ — 즉시 가슴압박 재개' : '「모두 물러나세요!」 · 산소 분리 · 육안 확인 · 충전·방전') + '</span></div>';
+    if (sh.sub === 'oxy') h += '<div class="tcpr-vitsub">무대의 <b>[산소 공급원 분리]</b> 핫스팟을 눌러 산소 마스크·산소관을 환자 몸에서 떼어내거나 멀리하세요.</div>';
+    else if (sh.sub === 'energy') h += sliderHTML('energy', EN_MIN, EN_MAX, sh.energyVal, '제세동 에너지 슬라이더') +
+      '<div class="tcpr-vticks"><span>100</span><span>150</span><span>200</span><span>360J</span></div>' +
+      '<div class="tcpr-vitsub">슬라이더로 <b>제세동 에너지</b>를 설정하세요 — 이상성 120~200J(200J 목표)·단상성 360J — 현재 <b id="tcpr-energycur">' + sh.energyVal + 'J</b>.</div>';
+    else if (sh.sub === 'charge') h += holdBtnHTML('charge', '충전 유지', '꾹 누르고 있어야 충전됩니다', sh.chargeHold / HOLD_DUR, 'charge');
+    else if (sh.sub === 'clear') h += '<div class="tcpr-vitsub">충전 ✓ — 무대의 <b>[모두 물러나세요 (Clear)!]</b> 핫스팟을 눌러 모든 사람이 환자·침대에서 떨어진 것을 육안으로 확인하세요.</div>';
+    else if (sh.sub === 'fire') h += '<div class="tcpr-vitsub">Clear 확인 ✓ — 무대의 <b>[충격 버튼]</b> 핫스팟을 눌러 “모두 떨어졌습니다, 충격!” 구령과 함께 방전하세요.</div>';
+    else h += '<div class="tcpr-vitsub">안전 확인·제세동(' + sh.energyVal + 'J) 완료 — 충격 직후 리듬 확인을 기다리지 말고 즉시 가슴압박을 재개합니다.</div>';
+    h += '<div class="tcpr-brph' + (shockReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="tcpr-note">「모두 물러나세요(Clear)!」 구령 후 모든 사람이 <b>환자·침대에서 떨어진 것을 육안 확인</b> · 산소 공급원 분리 · 이상성 120~200J(보통 150~200J) / 단상성 360J 설정·충전 · 육안 확인 후 “모두 떨어졌습니다, 충격!”과 함께 방전 · 충격 직후 리듬 확인을 기다리지 말고 <b>즉시 가슴압박 재개</b>(안전 미확인 −2).</div></div>';
+    if (sh.sub === 'oxy') {
+      if (!sh.oxy) h += dhot('tcpr-shock', 'oxy', POS.sOxy.x, POS.sOxy.y, bubInner('🫧', '산소 분리', '산소 마스크·산소관을 환자 몸에서 떼어내기'), 'tcpr-bub', '산소 공급원을 환자 몸에서 분리');
+      else h += placedMark(POS.sOxy.x, POS.sOxy.y, 'draftchk');
+    } else if (sh.oxy) h += placedMark(POS.sOxy.x, POS.sOxy.y, 'draftchk');
+    if (sh.sub === 'clear') {
+      if (!sh.clear) h += dhot('tcpr-shock', 'clear', POS.sClear.x, POS.sClear.y, bubInner('✋', '모두 물러나세요', '“모두 떨어지세요!” 구령·육안 확인'), 'tcpr-bub', '모두 물러나세요(Clear!) 구령과 육안 확인');
+      else h += placedMark(POS.sClear.x, POS.sClear.y, 'draftchk');
+    } else if (sh.clear && sh.sub !== 'fire') h += placedMark(POS.sClear.x, POS.sClear.y, 'draftchk');
+    if (sh.sub === 'fire') {
+      if (!sh.fired) h += dhot('tcpr-shock', 'fire', POS.sFire.x, POS.sFire.y, bubInner('⚡', '충격 버튼', '“모두 떨어졌습니다, 충격!” — 방전'), 'tcpr-bub', '제세동 충격 버튼 누르기');
+      else h += placedMark(POS.sFire.x, POS.sFire.y, 'spark');
+    } else if (sh.fired) h += placedMark(POS.sFire.x, POS.sFire.y, 'spark');
+    if (sh.sub !== 'done') {
+      h += dhot('tcpr-shock-trap', 'live', POS.sTrap.x, POS.sTrap.y, bubInner('🚫', '안전확인 없이 방전', 'Clear 확인·산소 분리 없이 충전 즉시 방전 — 함정 −2'), 'tcpr-bub tcpr-bub-bad' + (sh.trap ? ' bad' : ''), '안전 확인 없이 방전 — 함정');
+    }
+    return h;
+  }
+
+  /* ── 9/11 즉시 압박 재개 · 2분 주기 재평가 · 에피네프린 ── */
+  function overlayAfter() {
+    var a = S.after, h = '';
+    var st = (a.immediate ? '✓' : '○') + '즉시압박 ' + (a.cycle ? '✓' : '○') + '2분주기 ' + (a.quality ? '✓' : '○') + 'EtCO₂ ' + (a.cause ? '✓' : '○') + '5H·5T ' + (a.epi ? '✓' : '○') + '에피' + (afterEvType() ? ' ' + (a.evOk ? '✓' : '○') + '대응' : '');
+    h += '<div class="tcpr-card tcpr-icard" id="tcpr-afcard">' +
+      '<div class="t">🔄 즉시 압박 재개 · 2분 주기 재평가 · 에피네프린 연계</div>' +
+      '<div class="tcpr-wdisp"><small>EtCO₂</small><b id="tcpr-afval">' + S.etco2v + '<em> mmHg</em></b><span>' + (S.etco2 ? 'CPR 질 <10mmHg 주의' : '정상 35~45mmHg · CPR 질 지표') + ' · 2분(5주기) 주기</span></div>';
+    if (a.immediate && !a.cycle) h += '<div class="tcpr-vitsub">압박 재개 ✓ — 무대의 <b>[2분 교대·재평가]</b> 핫스팟을 누르세요.</div>';
+    else if (a.cycle && !a.quality) h += '<div class="tcpr-vitsub">2분 주기 ✓ — 무대의 <b>[EtCO₂·질 평가]</b> 핫스팟을 누르세요.</div>';
+    else if (a.quality && !a.cause) h += '<div class="tcpr-vitsub">질 평가 ✓ — 무대의 <b>[5H·5T 원인]</b> 핫스팟을 눌러 가역 원인을 확인하세요.</div>';
+    else if (a.cause && !a.epi) h += '<div class="tcpr-vitsub">가역 원인 ✓ — <b>[에피네프린 1mg]</b> 아이템을 환자 구역(점선)으로 끌어다 투여하세요(3~5분마다·시각 기록).</div>';
+    else h += '<div class="tcpr-vitsub">즉시 압박 재개·2분 주기 재평가·에피네프린 1mg IV 연계를 완료하세요.</div>';
+    if (afterEvType() && afterEvRevealed()) {
+      h += '<div class="tcpr-vitsub tcpr-warnline"><b>⚠ ' + esc(afterEvTitle()) + '</b></div>';
+    }
+    h += '<div class="tcpr-brph' + (afterReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="tcpr-note">충격 직후 리듬 확인을 기다리지 말고 <b>즉시 가슴압박 재개</b>(맥박 확인 위해 지체 금지 −2!) · 2분(5주기)마다 교대·리듬 재분석·맥박 확인(10초 이내) · 에피네프린 1mg IV를 3~5분마다 투여·시각 기록(압박 15초 중단 −2!) · EtCO₂ 정상 35~45mmHg, CPR 중 10mmHg 미만이면 압박 질·환기·기도 위치 점검 · 5H·5T(저산소·저혈량·저체온·전해질·약물 등) 가역 원인 확인.</div></div>';
+    if (afterEvType() && afterEvRevealed()) {
+      h += placedMark(POS.aImmediate.x, POS.aImmediate.y, 'cardiac');
+      h += placedMark(POS.aCycle.x, POS.aCycle.y, 'draftchk');
+      h += placedMark(POS.aQuality.x, POS.aQuality.y, 'draftchk');
+      h += placedMark(POS.aCause.x, POS.aCause.y, 'record');
+      h += placedMark(POS.epiZone.x, POS.epiZone.y, 'epi');
+      if (!a.evOk) h += evHotHTML('tcpr-after-ev', afterEvOpts(), afterEvGood(), a.ev, a.evOk, evPos());
+      return h;
+    }
+    if (!a.immediate) h += dhot('tcpr-after', 'immediate', POS.aImmediate.x, POS.aImmediate.y, bubInner('🫀', '즉시 압박 재개', '충격 직후 리듬 확인 없이 즉시 가슴압박 재개'), 'tcpr-bub', '즉시 가슴압박 재개');
+    else h += placedMark(POS.aImmediate.x, POS.aImmediate.y, 'cardiac');
+    if (a.immediate && !a.cycle) h += dhot('tcpr-after', 'cycle', POS.aCycle.x, POS.aCycle.y, bubInner('🔄', '2분 교대·재평가', '2분(5주기)마다 교대·리듬 재분석·맥박 확인(≤10초)'), 'tcpr-bub', '2분 주기 교대·재평가');
+    else if (a.cycle) h += placedMark(POS.aCycle.x, POS.aCycle.y, 'draftchk');
+    if (a.cycle && !a.quality) h += dhot('tcpr-after', 'quality', POS.aQuality.x, POS.aQuality.y, bubInner('📈', 'EtCO₂·질 평가', 'EtCO₂(정상 35~45)·파형으로 압박 질 점검·중단 최소화'), 'tcpr-bub', 'EtCO₂·파형으로 압박 질 점검');
+    else if (a.quality) h += placedMark(POS.aQuality.x, POS.aQuality.y, 'draftchk');
+    if (a.quality && !a.cause) h += dhot('tcpr-after', 'cause', POS.aCause.x, POS.aCause.y, bubInner('🔍', '5H·5T 원인', '저산소·저혈량·저체온·전해질·약물 등 가역 원인 확인'), 'tcpr-bub', '5H·5T 가역 원인 확인');
+    else if (a.cause) h += placedMark(POS.aCause.x, POS.aCause.y, 'record');
+    if (a.cause && !a.epi) {
+      h += dzone(POS.epiZone.x, POS.epiZone.y, POS.epiZone.rx, POS.epiZone.ry, '에피 투여', 'tcpr-zone-epi');
+      h += ditem('data-drag', 'epi', POS.epiItem.x, POS.epiItem.y, ic('epi'), '에피네프린 1mg', 'tcpr-di-epi');
+    } else if (a.epi) h += placedMark(POS.epiZone.x, POS.epiZone.y, 'epi');
+    h += dhot('tcpr-after-trap', 'pause15', POS.aTrap.x, POS.aTrap.y, bubInner('🚫', '에피 위해 15초 중단', '약물 투여를 위해 압박을 15초 멈춤 — 함정 −2'), 'tcpr-bub tcpr-bub-bad' + (a.trap ? ' bad' : ''), '에피네프린 투여를 위해 15초 압박 중단 — 함정');
+    return h;
+  }
+
+  /* ── 10/11 ROSC 판정·소생 후 간호 / 소생 중단·마무리 손위생 ── */
+  function overlayPost() {
+    var p = S.post, h = '', hyDone = S.hygList.fin.count > 0;
+    if (S.rosc) {
+      var st = (p.airway ? '✓' : '○') + '기도·산소 ' + (p.vitals ? '✓' : '○') + '혈압·맥박 ' + (p.ecg ? '✓' : '○') + '12유도 ' + (p.temp ? '✓' : '○') + '체온 ' + (p.report ? '✓' : '○') + '보고 ' + (p.spo2Ok ? '✓' : '○') + 'SpO₂ ' + (hyDone ? '✓' : '○') + '마무리 손위생';
+      h += '<div class="tcpr-card tcpr-icard" id="tcpr-pocard">' +
+        '<div class="t">🫀 ROSC 판정 · 소생 후 간호 — 기도·산소·저혈압·12유도 ECG·체온관리</div>' +
+        '<div class="tcpr-wdisp"><small>ROSC</small><b id="tcpr-poval">' + (p.spo2Ok ? 'SpO₂ ' + p.spo2Val + '%' : '자발순환회복') + '</b><span>BP ' + esc(S.bp) + ' mmHg · SpO₂ 92~98% · 12유도 ECG · 32~36℃</span></div>' +
+        '<div class="tcpr-vitsub">생리적 징후와 맥박·호흡이 회복되었습니다 — 소생 후 간호 핫스팟 5개와 SpO₂ 슬라이더(92~98%), 마무리 손위생을 완료하세요.</div>';
+      if (p.airway && !p.spo2Ok) {
+        h += sliderHTML('spo2', SPO_MIN, SPO_MAX, p.spo2Val, 'SpO₂ 슬라이더') +
+          '<div class="tcpr-vticks"><span>80</span><span>92</span><span>98</span><span>100%</span></div>' +
+          '<div class="tcpr-vitsub">슬라이더로 <b>SpO₂ 목표(92~98%)</b>를 맞추세요 — 현재 <b id="tcpr-spo2cur">' + p.spo2Val + '%</b>.</div>';
+      }
+      h += '<button type="button" class="tcpr-cta tcpr-cardbtn' + (hyDone ? ' done' : '') + '" data-act="tcpr-hyg-fin" style="margin-top:4px;width:100%;justify-content:center;">' + (hyDone ? '마무리 손위생 완료 ✓' : '마무리 손위생 → (물과 비누 6단계)') + '</button>' +
+        '<div class="tcpr-brph' + (postReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+        '<div class="tcpr-note">ROSC 후: 기도 확보·산소 공급(<b>SpO₂ 92~98%</b> 목표, 과산소증 주의) · 활력징후 사정·저혈압(수축기 &lt;90mmHg) 확인·수액·승압제 준비 · <b>12유도 ECG</b> · 체온관리(32~36℃)·혈당·신경학적 상태 확인 · 담당 의료진에게 ROSC 시각·경과 보고·인수인계 · 장갑을 벗고 물과 비누로 마무리 손위생 6단계.</div></div>';
+      if (!p.airway) h += dhot('tcpr-post', 'airway', POS.poAirway.x, POS.poAirway.y, bubInner('🫁', '기도·산소', '기도 확보·산소 공급(SpO₂ 92~98% 목표)'), 'tcpr-bub', '기도 확보·산소 공급');
+      else h += placedMark(POS.poAirway.x, POS.poAirway.y, 'bvm');
+      if (p.airway && !p.vitals) h += dhot('tcpr-post', 'vitals', POS.poVitals.x, POS.poVitals.y, bubInner('🩺', '혈압·맥박', '활력징후 사정 · 저혈압(수축기 <90)·저관류 확인'), 'tcpr-bub', '활력징후 사정·저혈압 확인');
+      else if (p.vitals) h += placedMark(POS.poVitals.x, POS.poVitals.y, 'cardiac');
+      if (p.vitals && !p.ecg) h += dhot('tcpr-post', 'ecg', POS.poEcg.x, POS.poEcg.y, bubInner('📈', '12유도 ECG', '12유도 심전도 시행·ST분절·부정맥 확인·보고'), 'tcpr-bub', '12유도 심전도 시행');
+      else if (p.ecg) h += placedMark(POS.poEcg.x, POS.poEcg.y, 'record');
+      if (p.ecg && !p.temp) h += dhot('tcpr-post', 'temp', POS.poTemp.x, POS.poTemp.y, bubInner('🌡', '체온관리', '치료적 저체온 32~36℃ · 혈당·신경학적 상태 확인'), 'tcpr-bub', '체온관리 32~36℃·혈당·신경학적 상태');
+      else if (p.temp) h += placedMark(POS.poTemp.x, POS.poTemp.y, 'thermo');
+      if (p.temp && !p.report) h += dhot('tcpr-post', 'report', POS.poReport.x, POS.poReport.y, bubInner('📞', '보고·인수인계', '담당 의료진에게 ROSC 시각·경과·시행 내용 보고'), 'tcpr-bub', '담당 의료진에게 ROSC 보고·인수인계');
+      else if (p.report) h += placedMark(POS.poReport.x, POS.poReport.y, 'phone');
+      if (!p.spo2Ok) h += dhot('tcpr-post-trap', 'hyperoxia', POS.poTrap.x, POS.poTrap.y, bubInner('🚫', '과산소 100%', 'SpO₂ 100%로 최대한 높게 유지 — 함정 −2 (과산소증)'), 'tcpr-bub tcpr-bub-bad' + (p.trap ? ' bad' : ''), 'SpO₂ 100% 최대 유지 — 함정');
+      return h;
+    }
+    var stt = (p.doc ? '✓' : '○') + 'DNR확인 ' + (p.fam ? '✓' : '○') + '보호자지지 ' + (p.gear ? '✓' : '○') + '장비정리 ' + (p.rep ? '✓' : '○') + '사망보고 ' + (p.rec ? '✓' : '○') + '기록' + (postEvType() ? ' ' + (p.evOk ? '✓' : '○') + '대응' : '') + ' ' + (hyDone ? '✓' : '○') + '마무리 손위생';
+    h += '<div class="tcpr-card tcpr-icard" id="tcpr-pocard">' +
+      '<div class="t">🕯 소생 중단 · 기록 · 보호자 지지 · 장비 정리 · 마무리 손위생</div>' +
+      '<div class="tcpr-wdisp"><small>중단</small><b id="tcpr-poval">DNR 확인</b><span>문서·의료진 확인 · 기록 · 보호자 지지 · 장비 정리</span></div>' +
+      '<div class="tcpr-vitsub">' + esc(postEvTitle()) + '</div>';
+    if (postEvRevealed()) {
+      h += '<div class="tcpr-vitsub tcpr-warnline"><b>⚠ ' + esc(postEvTitle()) + '</b></div>';
+    }
+    h += '<button type="button" class="tcpr-cta tcpr-cardbtn' + (hyDone ? ' done' : '') + '" data-act="tcpr-hyg-fin" style="margin-top:4px;width:100%;justify-content:center;">' + (hyDone ? '마무리 손위생 완료 ✓' : '마무리 손위생 → (물과 비누 6단계)') + '</button>' +
+      '<div class="tcpr-brph' + (postReady() ? ' ok' : '') + '">' + esc(stt) + '</div>' +
+      '<div class="tcpr-note">DNR 문서·의료진 확인 후 소생 중단: 중단 결정 시각 기록 · 보호자에게 사정·경과를 설명하고 지지·애도 간호 · 장비(패드·제세동기·산소) 제거·정리 · 담당 의료진에게 사망 확인·기록·보고 인계 · 장갑을 벗고 물과 비누로 마무리 손위생 6단계 · 모든 시행 내용과 중단 시각을 기록.</div></div>';
+    if (postEvRevealed()) {
+      h += placedMark(POS.ptDoc.x, POS.ptDoc.y, 'record');
+      h += placedMark(POS.ptFamily.x, POS.ptFamily.y, 'phone');
+      h += placedMark(POS.ptCare.x, POS.ptCare.y, 'draftchk');
+      h += placedMark(POS.ptReport.x, POS.ptReport.y, 'phone');
+      h += placedMark(POS.ptRecord.x, POS.ptRecord.y, 'record');
+      if (!p.evOk) h += evHotHTML('tcpr-post-ev', postEvOpts(), postEvGood(), p.ev, p.evOk, evPos());
+      return h;
+    }
+    if (!p.doc) h += dhot('tcpr-post-t', 'doc', POS.ptDoc.x, POS.ptDoc.y, bubInner('📄', 'DNR 문서·확인', '사전연명의료의향서·의료진 확인·중단 시각 기록'), 'tcpr-bub', 'DNR 문서·의료진 확인');
+    else h += placedMark(POS.ptDoc.x, POS.ptDoc.y, 'record');
+    if (p.doc && !p.fam) h += dhot('tcpr-post-t', 'fam', POS.ptFamily.x, POS.ptFamily.y, bubInner('🤝', '보호자 지지', '사정·경과 설명 · 지지·애도 간호'), 'tcpr-bub', '보호자에게 설명·지지·애도 간호');
+    else if (p.fam) h += placedMark(POS.ptFamily.x, POS.ptFamily.y, 'phone');
+    if (p.fam && !p.gear) h += dhot('tcpr-post-t', 'gear', POS.ptCare.x, POS.ptCare.y, bubInner('🧰', '장비 정리', '패드·제세동기·산소 제거·정리 · 존엄한 돌봄'), 'tcpr-bub', '장비 제거·정리');
+    else if (p.gear) h += placedMark(POS.ptCare.x, POS.ptCare.y, 'draftchk');
+    if (p.gear && !p.rep) h += dhot('tcpr-post-t', 'rep', POS.ptReport.x, POS.ptReport.y, bubInner('📞', '사망 확인·보고', '담당 의료진에게 사망 확인·기록·보고 인계'), 'tcpr-bub', '담당 의료진에게 사망 확인·보고');
+    else if (p.rep) h += placedMark(POS.ptReport.x, POS.ptReport.y, 'phone');
+    if (p.rep && !p.rec) h += dhot('tcpr-post-t', 'rec', POS.ptRecord.x, POS.ptRecord.y, bubInner('🗒', '기록', '모든 시행 내용과 중단 시각을 간호기록지에 기록'), 'tcpr-bub', '시행 내용·중단 시각 기록');
+    else if (p.rec) h += placedMark(POS.ptRecord.x, POS.ptRecord.y, 'record');
+    h += dhot('tcpr-post-ttrap', 'glove', POS.ptTrap.x, POS.ptTrap.y, bubInner('🚫', '손위생 없이 마무리', '장갑만 벗고 손위생 없이 마무리 — 함정 −2'), 'tcpr-bub tcpr-bub-bad' + (p.trap ? ' bad' : ''), '장갑만 벗고 손위생 없이 마무리 — 함정');
+    return h;
+  }
+
+  function recordStepCardHTML() {
+    return '<div class="tcpr-card tcpr-icard tcpr-recstep" id="tcpr-recstep">' +
+      '<div class="t">🗒 CPR 간호기록지 작성</div>' +
+      '<div class="tcpr-vitsub">발견 시각·호출 시각·압박 시작·리듬 변화(' + esc(rhythmShort()) + ')·제세동 에너지/시각/횟수·투여 약물·ROSC 시각/경과·팀 구성을 기록하세요.</div>' +
+      '<button type="button" class="tcpr-cta tcpr-cardbtn" data-act="tcpr-open-record">간호기록지 작성 →</button></div>';
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     v2.49.0 — 슬라이더(가슴압박 깊이·속도 · 제세동 에너지 · SpO₂) · 홀드(맥박 확인·복창·압박 리듬·호흡·리듬 분석·충전) · 루프
+     ═══════════════════════════════════════════════════════════════ */
+  function sliderFromClient(kind, cx) {
+    if (!S) return;
+    var tr = document.getElementById('tcpr-' + kind + 'track'); if (!tr) return;
+    var r = tr.getBoundingClientRect(); if (r.width < 10) return;
+    var f = clamp((cx - r.left) / r.width, 0, 1);
+    var kn = document.getElementById('tcpr-' + kind + 'knob'); if (kn) kn.style.left = (f * 100).toFixed(1) + '%';
+    var fl = document.getElementById('tcpr-' + kind + 'fill'); if (fl) fl.style.width = (f * 100).toFixed(1) + '%';
+    if (kind === 'depth') {
+      var v1 = Math.round(DEP_MIN + f * (DEP_MAX - DEP_MIN));
+      S.compress.depthVal = v1; S.compress.depthSet = true;
+      var e1 = document.getElementById('tcpr-depthcur'); if (e1) e1.textContent = (v1 / 10).toFixed(1) + 'cm';
+    } else if (kind === 'rate') {
+      var v2 = Math.round(RATE_MIN + f * (RATE_MAX - RATE_MIN));
+      S.compress.rateVal = v2; S.compress.rateSet = true;
+      var e2 = document.getElementById('tcpr-ratecur'); if (e2) e2.textContent = v2 + '회/분';
+    } else if (kind === 'energy') {
+      var v3 = Math.round(EN_MIN + f * (EN_MAX - EN_MIN));
+      S.shock.energyVal = v3; S.shock.energySet = true;
+      var e3 = document.getElementById('tcpr-energycur'); if (e3) e3.textContent = v3 + 'J';
+    } else if (kind === 'spo2') {
+      var v4 = Math.round(SPO_MIN + f * (SPO_MAX - SPO_MIN));
+      S.post.spo2Val = v4; S.post.spo2Set = true;
+      var e4 = document.getElementById('tcpr-spo2cur'); if (e4) e4.textContent = v4 + '%';
+    }
+  }
+  function sliderCheck(kind) {
+    if (!S) return;
+    if (kind === 'depth') {
+      var c = S.compress; if (!c.depthSet) return;
+      var ok1 = depthOkOf(Number(c.depthVal)); c.depthOk = ok1;
+      if (ok1) { fx('tap'); toast('가슴압박 깊이 ' + (c.depthVal / 10).toFixed(1) + 'cm ✓ — 이제 속도를 맞추세요', 'ok'); c.sub = 'rate'; }
+      else { fx('warn'); toast('깊이가 맞지 않습니다 — ' + (S.peds ? '소아 약 5cm' : '성인 5~6cm') + '로 맞추세요 (현재 ' + (c.depthVal / 10).toFixed(1) + 'cm)', 'info'); }
+    } else if (kind === 'rate') {
+      var c2 = S.compress; if (!c2.rateSet) return;
+      var ok2 = rateOkOf(Number(c2.rateVal)); c2.rateOk = ok2;
+      if (ok2) { fx('tap'); toast('가슴압박 속도 ' + c2.rateVal + '회/분 ✓ — 이제 리듬을 유지하세요', 'ok'); c2.sub = 'hold'; }
+      else { fx('warn'); toast('속도가 맞지 않습니다 — 100~120회/분으로 맞추세요 (현재 ' + c2.rateVal + '회/분)', 'info'); }
+    } else if (kind === 'energy') {
+      var sh = S.shock; if (!sh.energySet) return;
+      var ok3 = energyOkOf(Number(sh.energyVal)); sh.energyOk = ok3;
+      if (ok3) { fx('tap'); toast('제세동 에너지 ' + sh.energyVal + 'J 설정 ✓ — 이제 충전하세요', 'ok'); sh.sub = 'charge'; }
+      else { fx('warn'); toast('에너지가 맞지 않습니다 — 이상성 120~200J(200J 목표)·단상성 360J (현재 ' + sh.energyVal + 'J)', 'info'); }
+    } else if (kind === 'spo2') {
+      var p = S.post; if (!p.spo2Set) return;
+      var ok4 = spo2OkOf(Number(p.spo2Val)); p.spo2Ok = ok4;
+      if (ok4) { fx('tap'); toast('SpO₂ ' + p.spo2Val + '% ✓ — 목표 92~98% 유지', 'ok'); }
+      else { fx('warn'); toast('SpO₂ 목표는 92~98%입니다 — 과산소증(100%)도 주의 (현재 ' + p.spo2Val + '%)', 'info'); }
+    }
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function holdRelease(silent) {
+    if (!S || !S.hold) return;
+    var hk = S.hold.k; S.hold = null;
+    var reset = false, msg = '';
+    if (hk === 'pulse' && S.check && !S.check.pulse) { S.check.pulseHold = 0; reset = true; msg = '꾹 누르고 있어야 경동맥 맥박·호흡을 확인합니다 — 1초 이상 유지(10초 이내)'; }
+    if (hk === 'loop' && S.team && !S.team.loop) { S.team.loopHold = 0; reset = true; msg = '꾹 누르고 있어야 지명·복창(폐쇄루프) 확인이 완료됩니다 — 1초 이상 유지'; }
+    if (hk === 'comp' && S.compress && !S.compress.holdDone) { S.compress.hold = 0; reset = true; msg = '꾹 누르고 있어야 가슴압박 리듬이 유지됩니다 — 1초 이상 유지'; }
+    if (hk === 'breath' && S.vent && !S.vent.breath) { S.vent.hold = 0; reset = true; msg = '꾹 누르고 있어야 1초 이상 호흡이 유지됩니다 — 1초 이상 유지'; }
+    if (hk === 'pause' && S.rhythmSt && !S.rhythmSt.pause) { S.rhythmSt.pauseHold = 0; reset = true; msg = '꾹 누르고 있어야 압박이 일시 중단되고 리듬 분석이 시작됩니다 — 1초 이상 유지'; }
+    if (hk === 'charge' && S.shock && !S.shock.charged) { S.shock.chargeHold = 0; reset = true; msg = '꾹 누르고 있어야 충전됩니다 — 1초 이상 유지'; }
+    var hb = document.querySelector('.tcpr-holdbtn.holding'); if (hb) hb.classList.remove('holding');
+    if (reset) { if (!silent) toast(msg, 'info'); paintOverlay(); instRefresh(); }
+  }
+  function holdDoneFx(k) {
+    if (k === 'pulse') {
+      S.check.pulse = true; fx('tap');
+      toast('경동맥 맥박·호흡 10초 이내 확인 ✓ — 맥박 없음·호흡 없음: 심정지! 코드블루를 호출하세요', 'warn');
+    } else if (k === 'loop') {
+      S.team.loop = true; fx('tap');
+      toast('지명·복창(폐쇄루프) 확인 ✓ — 담당자 “확인했습니다”', 'ok');
+    } else if (k === 'comp') {
+      S.compress.holdDone = true; S.compress.sub = 'recoil'; fx('tap');
+      toast('가슴압박 리듬 유지 ✓ — 이제 [완전 이완]·[2분 교대] 핫스팟을 누르세요', 'ok');
+    } else if (k === 'breath') {
+      S.vent.breath = true; S.vent.sub = 'done'; fx('tap');
+      toast('1초 이상 호흡 유지 ✓ — 가슴이 적당히 올라오게 환기', 'ok');
+    } else if (k === 'pause') {
+      S.rhythmSt.pause = true; S.rhythmSt.sub = 'wave'; fx('tap');
+      toast('압박 일시 중단 ✓ (10초 이내) — 이제 모니터 파형을 판독하세요', 'ok');
+    } else if (k === 'charge') {
+      S.shock.charged = true; S.shock.sub = 'clear'; fx('tap');
+      toast('충전 완료 ✓ — 「모두 물러나세요(Clear)!」 확인 후 방전하세요', 'ok');
+    }
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function updateLive(dt) {
+    if (!S || !M) return;
+    dt = dt || 0;
+    if (!S.hold) return;
+    var hk = S.hold.k, sid = STEPS[curStepIdx()].id;
+    var cur = 0, fin = false, bar = null;
+    if (hk === 'pulse') {
+      if (sid !== 'check' || S.check.pulse) { S.hold = null; return; }
+      S.check.pulseHold = Math.min(HOLD_DUR, (S.check.pulseHold || 0) + dt); cur = S.check.pulseHold; fin = cur >= HOLD_DUR;
+      bar = document.getElementById('tcpr-hold-pulse-bar'); if (bar) bar.style.width = Math.round(cur / HOLD_DUR * 100) + '%';
+    } else if (hk === 'loop') {
+      if (sid !== 'team' || S.team.loop) { S.hold = null; return; }
+      S.team.loopHold = Math.min(HOLD_DUR, (S.team.loopHold || 0) + dt); cur = S.team.loopHold; fin = cur >= HOLD_DUR;
+      bar = document.getElementById('tcpr-hold-loop-bar'); if (bar) bar.style.width = Math.round(cur / HOLD_DUR * 100) + '%';
+    } else if (hk === 'comp') {
+      if (sid !== 'compress' || S.compress.holdDone) { S.hold = null; return; }
+      S.compress.hold = Math.min(HOLD_DUR, (S.compress.hold || 0) + dt); cur = S.compress.hold; fin = cur >= HOLD_DUR;
+      bar = document.getElementById('tcpr-hold-comp-bar'); if (bar) bar.style.width = Math.round(cur / HOLD_DUR * 100) + '%';
+    } else if (hk === 'breath') {
+      if (sid !== 'vent' || S.vent.breath) { S.hold = null; return; }
+      S.vent.hold = Math.min(HOLD_DUR, (S.vent.hold || 0) + dt); cur = S.vent.hold; fin = cur >= HOLD_DUR;
+      bar = document.getElementById('tcpr-hold-breath-bar'); if (bar) bar.style.width = Math.round(cur / HOLD_DUR * 100) + '%';
+    } else if (hk === 'pause') {
+      if (sid !== 'rhythm' || S.rhythmSt.pause) { S.hold = null; return; }
+      S.rhythmSt.pauseHold = Math.min(HOLD_DUR, (S.rhythmSt.pauseHold || 0) + dt); cur = S.rhythmSt.pauseHold; fin = cur >= HOLD_DUR;
+      bar = document.getElementById('tcpr-hold-pause-bar'); if (bar) bar.style.width = Math.round(cur / HOLD_DUR * 100) + '%';
+    } else if (hk === 'charge') {
+      if (sid !== 'shock' || S.shock.charged) { S.hold = null; return; }
+      S.shock.chargeHold = Math.min(HOLD_DUR, (S.shock.chargeHold || 0) + dt); cur = S.shock.chargeHold; fin = cur >= HOLD_DUR;
+      bar = document.getElementById('tcpr-hold-charge-bar'); if (bar) bar.style.width = Math.round(cur / HOLD_DUR * 100) + '%';
+    } else { S.hold = null; return; }
+    if (fin) { S.hold = null; holdDoneFx(hk); }
+  }
   function loop(ts) {
     if (!M || M.dead) return;
     var dt = Math.min(0.08, Math.max(0, (ts - M.last) / 1000)); M.last = ts;
@@ -1451,9 +1766,10 @@
       var c = S.complete; c.t -= dt;
       if (c.t <= 0) finishCountdown(); else updateCountdownUI();
     }
-    updateLive();
+    updateLive(dt);
     M.raf = requestAnimationFrame(loop);
   }
+
   /* ═══════════════════════════════════════════════════════════════
      모달: 손위생 · EMR · 간호기록지 · 성적표 · 나가기 확인
      ═══════════════════════════════════════════════════════════════ */
@@ -1464,8 +1780,8 @@
   }
   function openHyg(key, method) {
     if (!S || !S.hygList[key]) return;
-    S._hygKey = key; S._hygMethod = method || 'gel';
-    var hy = S.hygList[key]; hy.open = true; hy.phase = 'idle'; hy.method = method || 'gel'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = [];
+    S._hygKey = key; S._hygMethod = method || 'soap';
+    var hy = S.hygList[key]; hy.open = true; hy.phase = 'idle'; hy.method = method || 'soap'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = [];
     if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals();
   }
   function closeHyg() {
@@ -1553,7 +1869,7 @@
     var h = '<div class="tcpr-cover" id="tcpr-hyg-cover"><div class="tcpr-hygcard">' +
       '<div class="tcpr-hyg-hd"><b>🧼 손위생</b><span class="stp">' + (hy.phase === 'idle' ? methodName : (hy.step + 1) + ' / 6 · ' + cur.n) + '</span><button type="button" class="x" data-act="tcpr-hyg-close" aria-label="닫기">×</button></div>' +
       '<div class="tcpr-hyg-body">' +
-        '<div class="tcpr-hyg-frame" id="tcpr-hyg-frame" data-method="' + esc(hy.method || 'gel') + '">' +
+        '<div class="tcpr-hyg-frame" id="tcpr-hyg-frame" data-method="' + esc(hy.method || 'soap') + '">' +
           '<svg class="tcpr-hyg-svg" viewBox="0 0 990 605" aria-hidden="true">' + handsHygSVG() + '</svg>' +
           '<img class="tcpr-hyg-img" id="tcpr-hyg-img" src="assets/iv/hyg_scene.webp" alt="손위생 일러스트" draggable="false">' +
           (cur ? '<div class="tcpr-hyg-ring" id="tcpr-hyg-ring" style="left:' + (cur.cx * 100) + '%;top:' + (cur.cy * 100) + '%;width:30%;height:48%;"><span>' + esc(cur.n) + ' · ' + esc(cur.s) + '</span></div>' : '') +
@@ -1741,13 +2057,16 @@
     }
   }
 
+  /* ═══════════════════════════════════════════════════════════════
+     단계 전환 · 완료 · 결과
+     ═══════════════════════════════════════════════════════════════ */
   function enterStep(i) {
     i = clamp(Number(i) || 0, 0, 10);
-    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null;
+    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.hold = null; S.emrOpen = false; S.complete = null;
     var id = STEPS[i].id;
     if (id === 'check') S.check = newCheck();
     if (id === 'team') S.team = newTeam();
-    if (id === 'compress') S.compress = newComp();
+    if (id === 'compress') S.compress = newCompress();
     if (id === 'vent') S.vent = newVent();
     if (id === 'pads') S.pads = newPads();
     if (id === 'rhythm') S.rhythmSt = newRhythm();
@@ -1769,7 +2088,7 @@
     if (i === 8 && !S.times.epi) S.times.epi = hhmmNow();
     if (i === 9 && S.rosc && !S.times.rosc) S.times.rosc = hhmmNow();
     if (msg) toast(msg + ' ✓', 'ok');
-    S.drag = null; S.armed = null;
+    S.drag = null; S.armed = null; S.hold = null;
     if (i >= 10) { return; }
     S.complete = { t: COUNTDOWN_DUR, dur: COUNTDOWN_DUR, next: i + 1, msg: msg || (STEPS[i].tag + ' 완료') };
     paintInst(); paintCta(); paintOverlay();
@@ -1797,33 +2116,20 @@
     };
     paintCta(); syncModals();
   }
-  function finishAborted() {
-    if (!S || S.done) return;
-    if (S.aborted !== 'air') return;
-    fx('fanfare');
-    S.record.open = false; S.emrOpen = false; S._hygKey = null;
-    var elapsed = Math.max(1, Math.floor((Date.now() - S.startAt) / 1000));
-    var pass = S.score >= 80;
-    var saved = null;
-    try { if (M.bridge && M.bridge.finishPractice) saved = M.bridge.finishPractice(29, { pct: S.score, pass: pass, elapsed: elapsed }); } catch (e) {}
-    S.done = true; S.phase = 'done'; S._guardArmed = false; if (M) M.guardArmed = false;
-    S.result = {
-      pct: S.score, pass: pass, elapsed: elapsed, deductions: S.deductions.slice(), aborted: S.aborted,
-      steps: S.stepLog.map(function (x, k) { return { no: k + 1, tag: stepTag(k), ok: x.ok, pts: x.pts }; }),
-      best: saved && saved.best != null ? saved.best : S.score
-    };
-    paintCta(); syncModals();
-  }
   function retry() {
     var boot = M.bridge.boot(29, true);
     S = buildState(boot, M.bridge); S._once = {};
     window.__TCPRSIM_SESSION = { key: (window.__TCPRSIM_SESSION && window.__TCPRSIM_SESSION.key) || '29tcpr|practice', S: S };
     try { M.refs.toasts.innerHTML = ''; } catch (eT) {}
     ghostHide();
-    S.emrOpen = false; S._hygKey = null; S.drag = null; S.armed = null;
+    S.emrOpen = false; S._hygKey = null; S.drag = null; S.hold = null; S.armed = null;
     M.guardArmed = true; S._guardArmed = true; pushHistoryGuard();
     paintAll();
   }
+
+  /* ═══════════════════════════════════════════════════════════════
+     이벤트 · 인터랙션
+     ═══════════════════════════════════════════════════════════════ */
   function bindEvents() {
     M._onResize = function () { syncViewport(); layoutFrame(); };
     window.addEventListener('resize', M._onResize); window.addEventListener('orientationchange', M._onResize);
@@ -1904,16 +2210,92 @@
     }
     if (t.closest && t.closest('#tcpr-fx')) return;
     if (S.complete && t.closest && t.closest('#tcpr-frame')) return;
+    if (S.done) return;
     if (t.closest && t.closest('.tcpr-tray-item')) return;
+    /* ── 무대 드래그 아이템 ── */
+    var di = t.closest && t.closest('.tcpr-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      if (dk) { S.drag = { mode: 'ditem', k: dk, x0: e.clientX, y0: e.clientY, moved: false, icon: dragIcon(dk) }; try { e.preventDefault(); } catch (erJ) {} return; }
+    }
+    /* ── 문지름 구역 (패드 부착 전 가슴 물기·땀 닦기) ── */
+    var scz = t.closest && t.closest('.tcpr-scrubzone');
+    if (scz) {
+      var sk = scz.getAttribute('data-scrub');
+      var okScrub = (sk === 'padsdry' && id0() === 'pads' && S.pads.sub === 'clean' && !S.pads.dry);
+      if (okScrub) {
+        var uvS0 = uvFromClient(e.clientX, e.clientY);
+        S.drag = { mode: 'scrub', kind: sk, lu: uvS0 ? uvS0.u : null, lv: uvS0 ? uvS0.v : null };
+        try { e.preventDefault(); } catch (erS) {}
+      }
+      return;
+    }
+    /* ── 홀드 버튼 (맥박 확인·복창·압박 리듬·호흡·리듬 분석·충전) ── */
+    var hb = t.closest && t.closest('.tcpr-holdbtn, .tcpr-dhot[data-hold]');
+    if (hb) {
+      if (S.complete) return;
+      var hk = hb.getAttribute('data-hold');
+      if (hk === 'pulse' && (S.hygList.main.count < 1 || !S.check.response)) return;
+      S.hold = { k: hk, id: e.pointerId == null ? 1 : e.pointerId };
+      hb.classList.add('holding');
+      try { e.preventDefault(); } catch (erH) {}
+      return;
+    }
+    /* ── 슬라이더 (가슴압박 깊이·속도 · 제세동 에너지 · SpO₂) ── */
+    var slEl = t.closest && t.closest('.tcpr-vknob, .tcpr-vtrack');
+    if (slEl) {
+      var m0 = /^tcpr-([a-z0-9]+)track$/.exec(slEl.id || '');
+      var kind = slEl.getAttribute('data-sl') || (m0 ? m0[1] : '');
+      var allow = false;
+      if (kind === 'depth') allow = id0() === 'compress' && S.compress.sub === 'depth' && !S.compress.depthOk;
+      else if (kind === 'rate') allow = id0() === 'compress' && S.compress.sub === 'rate' && !S.compress.rateOk;
+      else if (kind === 'energy') allow = id0() === 'shock' && S.shockable && S.shock.sub === 'energy' && !S.shock.energyOk;
+      else if (kind === 'spo2') allow = id0() === 'post' && S.rosc && S.post.airway && !S.post.spo2Ok;
+      if (allow) {
+        S.drag = { mode: 'sl', kind: kind };
+        sliderFromClient(kind, e.clientX);
+        try { e.preventDefault(); } catch (erN) {}
+      }
+      return;
+    }
+    /* ── 일반 탭 [data-act] ── */
     if (t.closest && t.closest('[data-act]')) {
       var tapEl = t.closest('[data-act]');
       if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
       return;
     }
   }
+  function id0() { return STEPS[curStepIdx()].id; }
+  function scrubMove(uv) {
+    var d = S && S.drag; if (!d || d.kind !== 'padsdry') return;
+    if (S.pads.dry) return;
+    var need = 0.25, z = POS.dryZone, cur = S.pads.scrub || 0;
+    if (!inZone(uv.u, uv.v, z)) { d.lu = null; return; }
+    if (d.lu == null) { d.lu = uv.u; d.lv = uv.v; return; }
+    var dist = Math.hypot(uv.u - d.lu, uv.v - d.lv);
+    d.lu = uv.u; d.lv = uv.v;
+    if (dist < 0.002) return;
+    cur = Math.min(need, cur + dist);
+    var pc = Math.round(clamp(cur / need, 0, 1) * 100);
+    var bar = document.getElementById('tcpr-rubspan-padsdry');
+    S.pads.scrub = cur;
+    if (bar) bar.textContent = '수건으로 가슴 물기·땀 닦기 — 문지르기 ' + pc + '%';
+    if (cur >= need - 1e-6) {
+      S.pads.dry = true; S.pads.scrub = 0; fx('hyg_scrub');
+      toast('가슴 물기·땀 닦기 ✓ — 건조한 피부에 패드가 밀착됩니다', 'ok');
+      paintOverlay(); paintCta(); instRefresh();
+    }
+  }
   function onPointerMoveWin(e) {
     if (!M || !S) return;
     if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
+    if (S.drag && S.drag.mode === 'scrub') { var uvS = uvFromClient(e.clientX, e.clientY); if (uvS) scrubMove(uvS); return; }
+    if (S.drag && S.drag.mode === 'sl') { sliderFromClient(S.drag.kind, e.clientX); return; }
+    if (!S.drag || S.drag.mode !== 'ditem') return;
+    var d = S.drag;
+    if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+    if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
   }
   function onPointerUpWin(e) {
     if (!M || !S) return;
@@ -1930,7 +2312,19 @@
         S._tapAct = null;
       }
     }
-    if (S.drag) S.drag = null;
+    if (S.hold) {
+      if (e.type === 'pointercancel' || S.hold.id == null || e.pointerId === S.hold.id) holdRelease(false);
+    }
+    var d = S.drag; if (!d) return;
+    if (d.mode === 'sl') { S.drag = null; sliderCheck(d.kind); return; }
+    if (d.mode === 'scrub') { S.drag = null; return; }
+    if (d.mode === 'ditem') {
+      var uv = uvFromClient(e.clientX, e.clientY);
+      S.drag = null; ghostHide();
+      M._supUntil = performance.now() + 240;
+      if (d.moved && uv) dropDitem(uv, d.k);
+      return;
+    }
   }
   function onInputRoot(e) {
     var t = e.target; if (!t) return;
@@ -1974,59 +2368,16 @@
           paintTray(); paintOverlay(); paintCta(); return;
         }
         if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); fx('tap'); }
-        else { if (S.prep.sel.length >= S.items.filter(function (it) { return it.ok; }).length) { toast('카트 선반이 가득 찼어요', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
+        else {
+          var okN0 = S.items.filter(function (x) { return x.ok; }).length;
+          if (S.prep.sel.length >= okN0) { toast('카트 선반이 가득 찼어요', 'info'); return; }
+          S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick');
+        }
         paintTray(); paintOverlay(); paintCta(); return;
       }
     }
   }
 
-  function compEvWrongMsg(k) {
-    var t = compEvType();
-    if (t === 'pregnant') {
-      if (k === 'side') return '옆으로 눕혀 압박함 — 가슴압박은 앙와위에서 유지하고 자궁좌측이동을 합니다 (−2)';
-      if (k === 'stop') return '임신이라며 CPR을 멈춤 — 임신부도 동일하게 CPR·제세동을 시행합니다 (−2)';
-      return '임신부에게 제세동기를 쓰지 않으려 함 — 임신부도 동일하게 제세동합니다 (−2)';
-    }
-    if (t === 'peds') {
-      if (k === 'adult') return '성인과 똑같이 5~6cm·30:2로 하려 함 — 소아는 약 5cm(흉곽 1/3)·2인 구조자 15:2입니다 (−2)';
-      if (k === 'shallow') return '2~3cm로 얕게 압박함 — 소아 깊이는 약 5cm(흉곽 전후지름 1/3)입니다 (−2)';
-      return '60회/분으로 천천히 압박함 — 100~120회/분을 유지합니다 (−2)';
-    }
-    if (t === 'hypothermia') {
-      if (k === 'notarrest') return '체온이 낮으면 심정지가 아니라고 봄 — 저체온도 심정지 대상으로 CPR·제세동을 계속합니다 (−2)';
-      if (k === 'dryfirst') return 'CPR을 멈추고 말리기만 함 — CPR을 계속하며 젖은 옷 제거·보온·재가온 준비를 합니다 (−2)';
-      return '뜨거운 물에 담금 — 급성 재가온은 부정맥·화상 위험이 있습니다. 보온·재가온 준비·보고 (−2)';
-    }
-    if (k === 'spit') return '물을 뱉어내게 하느라 2분간 기다림 — CPR 중단을 늘리면 안 됩니다. 젖은 옷 제거·보온하며 CPR을 계속합니다 (−2)';
-    if (k === 'stopcold') return '체온이 낮으니 CPR을 멈춤 — 저체온에서도 CPR·제세동을 유지합니다 (−2)';
-    return '익수 환자에게 제세동기를 쓰지 않으려 함 — AED 적용·리듬 확인이 필요합니다 (−2)';
-  }
-  function padsEvWrongMsg(k) {
-    var t = padsEvType();
-    if (t === 'pacemaker') {
-      if (k === 'overpace') return '페이스메이커 위에 그대로 패드를 붙임 — 기기 손상·충격 에너지 분산 위험이 있습니다. 2.5cm 이상 떨어뜨려 부착합니다 (−2)';
-      if (k === 'nopad') return '페이스메이커가 있으면 제세동을 시행하지 않으려 함 — 위치를 옮겨 동일하게 제세동합니다 (−2)';
-      return '페이스메이커 위와 복부에 부착함 — 2.5cm 이상 회피하고 좌측 전겨드랑이선에 부착합니다 (−2)';
-    }
-    if (t === 'wet') {
-      if (k === 'wetpad') return '젖은 가슴에 그대로 패드를 부착함 — 전류 분산·화상 위험이 있습니다. 수건으로 닦아 건조시킨 뒤 부착합니다 (−2)';
-      if (k === 'nowipe') return '물기를 닦지 않고 충전·방전함 — 화상·접촉 위험이 있습니다. 물기를 닦은 뒤 부착·제세동합니다 (−2)';
-      return '젖었으니 제세동을 하지 않으려 함 — 물기를 닦은 뒤 제세동을 시행합니다 (−2)';
-    }
-    if (k === 'overnitro') return '니트로 패치 위에 그대로 패드를 붙임 — 화상·전류 차단 위험이 있습니다. 패치 제거·피부 닦기 후 부착합니다 (−2)';
-    if (k === 'other') return '패치를 그대로 두고 좌측에만 패드를 붙임 — 우측 쇄골하의 니트로 패치를 제거해야 합니다 (−2)';
-    return '패치 때문에 제세동을 하지 않으려 함 — 패치 제거 후 제세동합니다 (−2)';
-  }
-  function postOptWrongMsg(k) {
-    if (postEvType() === 'rosc') {
-      if (k === 'spo2100') return 'SpO₂ 100%로 최대한 높게 유지하려 함 — 과산소증 위험이 있어 SpO₂ 92~98%를 목표로 합니다 (−2)';
-      if (k === 'roomair') return '산소를 끄고 실내공기로 두려 함 — ROSC 후 산소를 공급해 SpO₂ 92~98%를 유지합니다 (−2)';
-      return '12유도 심전도를 시행하지 않으려 함 — 12유도 ECG로 ST분절·부정맥을 확인해 보고합니다 (−2)';
-    }
-    if (k === 'never') return '가족이 요청하면 문서·의료진 확인 없이 바로 중단하려 함 — DNR은 문서·의료진 확인 후 적용합니다 (−2)';
-    if (k === 'alone') return '보호자에게 설명하지 않고 장비만 정리하려 함 — 보호자에게 사정·경과를 설명하고 지지·애도 간호를 제공합니다 (−2)';
-    return '기록 없이 장비만 정리하려 함 — 중단 시각·시행 내용을 간호기록지에 기록합니다 (−2)';
-  }
   function handleAct(act, el) {
     var i = curStepIdx(), id = curStep().id;
     if (!act) return;
@@ -2036,13 +2387,14 @@
     if (act === 'tcpr-count-skip') { skipCountdown(); return; }
     if (act === 'tcpr-retry') { retry(); return; }
     if (act === 'tcpr-exit') { exitToHome(); return; }
-    if (act === 'tcpr-abort-done') { finishAborted(); return; }
     if (act === 'tcpr-hyg') {
       var mth = el ? el.getAttribute('data-m') : 'soap';
-      if (id === 'post') openHyg('fin', mth);
-      else openHyg('main', mth);
+      if (id === 'check') openHyg('main', mth);
+      else if (id === 'post') openHyg('fin', mth);
+      else toast('이 단계에서는 상단 손위생 버튼이 필요하지 않아요', 'info');
       return;
     }
+    if (act === 'tcpr-hyg-fin') { if (id !== 'post') return; openHyg('fin', 'soap'); return; }
     if (act === 'tcpr-emr') { S.emrOpen = !S.emrOpen; syncModals(); return; }
     if (act === 'tcpr-emr-close') { S.emrOpen = false; syncModals(); return; }
     if (act === 'tcpr-hyg-close') { closeHyg(); return; }
@@ -2057,246 +2409,218 @@
       if (S.prep.sel.length < okN) { addErr('prep-miss', '물품 준비 누락 — ' + (missP[0] ? missP[0].name : '필수 물품') + ' 등 ' + missP.length + '개가 빠졌어요 (−2)', 'prep-miss', 2); return; }
       completeStep('물품 준비 완료'); return;
     }
-    /* ── 2/11 반응·호흡·맥박 확인(≤10초)·코드블루·제세동기 요청 ── */
-    if (act === 'tcpr-check-opt') {
-      if (id !== 'check' || checkEvType()) return;
-      var ck = el.getAttribute('data-k'); S.check.opt = ck;
-      if (ck === 'fast') { S.check.optOk = true; fx('tap'); toast('반응 확인 · 경동맥 맥박/호흡 동시 10초 이내 확인 ✓', 'ok'); }
-      else {
-        S.check.optOk = false;
-        var ckm;
-        if (ck === 'slow') ckm = '맥박을 30초 동안 천천히 확인함 — 반응·호흡·경동맥 맥박은 동시에 10초 이내로 확인합니다 (10초 초과 −2)';
-        else if (ck === 'nopulse') ckm = '맥박을 확인하지 않고 바로 압박을 시작함 — 경동맥 맥박·호흡을 10초 이내로 확인해야 합니다 (맥박 미확인 −2)';
-        else ckm = '호흡·맥박 확인 없이 바로 제세동기를 붙임 — 반응·호흡·맥박 확인 후 즉시 압박·제세동을 시작합니다 (−2)';
-        addErr('check-wrong', ckm, 'check-wrong', 2);
-      }
+    /* ── 2/11 반응·호흡·맥박 확인·코드블루·제세동기 요청 ── */
+    if (act === 'tcpr-ck') {
+      if (id !== 'check') return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
+      var ck = el.getAttribute('data-k');
+      if (S.check[ck]) return;
+      S.check[ck] = true; fx('tap');
+      if (ck === 'response') toast('어깨를 두드려 반응 확인 ✓ — 반응 없음!', 'warn');
+      else if (ck === 'codeblue') toast('코드블루 호출 ✓ — “코드블루! ○○병실 심정지!”', 'ok');
+      else if (ck === 'defib') toast('수동 제세동기·응급카트 즉시 요청 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-check-ev-opt') {
+    if (act === 'tcpr-ck-trap') {
       if (id !== 'check') return;
-      var cek = el.getAttribute('data-k'); S.check.ev = cek;
-      if (cek === checkEvGood()) { S.check.evOk = true; S.times.call = hhmmNow(); fx('ok'); toast('DNR 문서·의료진 확인 전까지 CPR 시작·담당 의료진 호출 ✓', 'ok'); }
+      S.check.trap = true;
+      addErr('check-trap', '맥박을 30초간 천천히 확인함 — 경동맥 맥박과 호흡은 동시에 10초 이내로 확인합니다. 10초 초과는 함정입니다 (−2)', 'check-trap', 2);
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'tcpr-ck-ev') {
+      if (id !== 'check' || !checkEvType() || !checkEvRevealed()) return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
+      var ek = el.getAttribute('data-k'); S.check.ev = ek;
+      if (ek === checkEvGood()) { S.check.evOk = true; S.times.call = S.times.call || hhmmNow(); fx('ok'); toast('DNR 문서·의료진 확인 요청 + 확인 전 CPR 시작·담당 의료진 호출 ✓', 'ok'); }
       else {
         S.check.evOk = false;
-        var cem;
-        if (cek === 'family') cem = '가족 말만 듣고 아무 조치 없이 기다림 — DNR은 문서·의료진 확인 후 적용하며 확인 전에는 CPR을 시작합니다 (−2)';
-        else if (cek === 'stop') cem = 'DNR 문서를 확인하지 않고 CPR을 영구 중단함 — 문서·의료진 확인 절차가 필요합니다 (−2)';
-        else cem = '환자를 다른 병실로 옮김 — 응급 평가·CPR이 우선입니다 (−2)';
-        addErr('check-ev-wrong', cem, 'check-ev-wrong', 2);
+        var emsg;
+        if (ek === 'family') emsg = '가족 말만 듣고 아무 조치 없이 기다림 — 문서·의료진 확인 전에는 CPR을 시작해야 합니다 (−2)';
+        else if (ek === 'stop') emsg = 'DNR 문서를 확인하지 않고 CPR을 영구 중단함 — 확인 절차가 필요합니다 (−2)';
+        else emsg = '환자를 다른 병실로 옮김 — 응급 평가가 우선입니다 (−2)';
+        addErr('check-ev-wrong', emsg, 'check-ev-wrong', 2);
       }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-check-row') {
-      if (id !== 'check') return;
-      var ck0 = el.getAttribute('data-k'); S.check.rows[ck0] = !S.check.rows[ck0]; fx('tap');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'tcpr-check-done') {
       if (id !== 'check') return;
-      if (checkEvType() && !S.check.evOk) { addErr('check-ev-miss', 'DNR·가족 요청 대응 누락 — DNR 문서·의료진 확인을 즉시 확인하고 확인 전까지는 CPR을 시작하며 담당 의료진을 호출해야 합니다 (−2)', 'check-ev-miss', 2); return; }
-      if (S.hygList.main.count < 1) { addErr('check-hyg', '손위생 누락 — 환자 접촉 전 물과 비누로 손위생(6단계)을 시행해야 합니다 (−2)', 'check-hyg', 2); return; }
-      if (!checkEvType() && !S.check.optOk) {
-        if (S.check.opt) addErr('check-miss', '반응·호흡·맥박 확인 오류 — 반응을 확인하고 경동맥 맥박과 호흡을 동시에 10초 이내로 확인합니다 (−2)', 'check-miss', 2);
-        else addErr('check-none', '반응·호흡·맥박 확인 선택 누락 — 10초 이내 동시 확인 (−2)', 'check-none', 2);
-        return;
-      }
-      var missC = CHECK_ROWS.filter(function (r) { return !S.check.rows[r[0]]; });
-      if (missC.length) { addErr('check-rows', '반응·호흡·맥박 확인·호출 누락 — ' + missC[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'check-rows-' + missC[0][0], 2); return; }
+      if (S.hygList.main.count < 1) { addErr('check-hyg', '손위생 누락 — 반응 확인 전 물과 비누로 손위생(6단계)을 시행해야 합니다 (−2)', 'check-hyg', 2); return; }
+      if (!S.check.response) { addErr('check-resp', '반응 확인 누락 — 어깨를 두드리고 “괜찮으세요?”로 반응을 확인해야 합니다 (−2)', 'check-resp', 2); return; }
+      if (!S.check.pulse) { addErr('check-pulse', '맥박·호흡 확인 누락 — 경동맥 맥박과 호흡을 동시에 10초 이내로 확인해야 합니다 (−2)', 'check-pulse', 2); return; }
+      if (!S.check.codeblue) { addErr('check-cb', '코드블루 호출 누락 — 응급팀을 호출해야 합니다 (−2)', 'check-cb', 2); return; }
+      if (!S.check.defib) { addErr('check-defib', '제세동기 요청 누락 — 수동 제세동기와 응급카트를 즉시 요청해야 합니다 (−2)', 'check-defib', 2); return; }
+      if (!S.check.board) { addErr('check-board', '백보드 자세 누락 — 단단한 바닥(백보드)에 앙와위로 눕히고 가슴을 노출해야 합니다 (−2)', 'check-board', 2); return; }
+      if (checkEvType() && !S.check.evOk) { addErr('check-ev', 'DNR 대응 누락 — 문서·의료진 확인 요청, 확인 전 CPR 시작·담당 의료진 호출이 필요합니다 (−2)', 'check-ev', 2); return; }
       completeStep('반응·호흡·맥박 확인·코드블루·제세동기 요청 완료'); return;
     }
-    /* ── 3/11 팀 역할 배분·폐쇄루프 의사소통 ── */
-    if (act === 'tcpr-team-opt') {
-      if (id !== 'team' || teamEvType()) return;
-      var tmk = el.getAttribute('data-k'); S.team.opt = tmk;
-      if (tmk === 'loop') { S.team.optOk = true; fx('tap'); toast('지명·복창(폐쇄루프) 의사소통 ✓ — 역할 배분 확인', 'ok'); }
-      else {
-        S.team.optOk = false;
-        var tmm;
-        if (tmk === 'vague') tmm = '“누군가”에게 맡기고 담당자를 확인하지 않음 — 역할을 지명하고 담당자가 복창하게 합니다 (−2)';
-        else if (tmk === 'oneperson') tmm = '혼자서 압박·환기·제세동을 모두 하려 함 — 팀 역할 분담이 필요합니다 (−2)';
-        else tmm = '구령·복창 없이 각자 진행함 — 폐쇄루프(Closed-loop) 의사소통이 필요합니다 (−2)';
-        addErr('team-wrong', tmm, 'team-wrong', 2);
-      }
+    /* ── 3/11 팀 역할 배분 ── */
+    if (act === 'tcpr-tm') {
+      if (id !== 'team') return;
+      var tk = el.getAttribute('data-k'); var trole = null;
+      TEAM_ROLES.forEach(function (r) { if (r[0] === tk) trole = r; });
+      if (!trole || S.team.roles[tk]) return;
+      S.team.roles[tk] = true; fx('tap');
+      toast(trole[1] + ' 지명 ✓ — ' + trole[2], 'ok');
+      if (teamRolesAll()) toast('5개 역할 지명 완료 ✓ — 카드의 [지명·복창 확인(폐쇄루프)]을 꾹 누르세요', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-team-ev-opt') {
+    if (act === 'tcpr-tm-trap') {
       if (id !== 'team') return;
+      var tt = el.getAttribute('data-k');
+      if (tt === 'vague') { S.team.trap = true; addErr('team-trap', '“누군가”에게 맡기고 담당자를 확인하지 않음 — 역할이 불명확해집니다. 지명·복창(폐쇄루프)으로 확인합니다 (−2)', 'team-trap', 2); }
+      else { S.team.trap2 = true; addErr('team-trap2', '혼자서 압박·환기·제세동을 모두 하려 함 — 팀 역할 분담이 필요합니다 (−2)', 'team-trap2', 2); }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'tcpr-tm-ev') {
+      if (id !== 'team' || !teamEvType() || !teamEvRevealed()) return;
       var tek = el.getAttribute('data-k'); S.team.ev = tek;
-      if (tek === teamEvGood()) { S.team.evOk = true; fx('ok'); toast('보호자 부드럽게 멈춤·역할 지정·CPR 중단 금지 ✓', 'ok'); }
+      if (tek === teamEvGood()) { S.team.evOk = true; fx('ok'); toast('보호자 배려·역할 지정·CPR 중단 금지 ✓', 'ok'); }
       else {
         S.team.evOk = false;
-        var tem;
-        if (tek === 'hug') tem = '아이를 안기고 CPR을 멈춤 — 중단은 관류를 크게 떨어뜨립니다. 보호자를 부드럽게 멈추고 역할을 지정하며 CPR을 계속합니다 (−2)';
-        else if (tek === 'push') tem = '보호자를 밀어내고 설명하지 않음 — 부드럽게 설명하고 도움을 요청할 사람을 지정합니다 (−2)';
-        else tem = '보호자가 있으니 AED를 붙이지 않음 — 즉시 AED를 적용합니다 (−2)';
-        addErr('team-ev-wrong', tem, 'team-ev-wrong', 2);
+        var tmsg;
+        if (tek === 'hug') tmsg = '아이를 안기고 CPR을 멈춤 — 중단은 관류를 크게 떨어뜨립니다. 보호자를 부드럽게 멈추고 역할을 지정하며 CPR을 계속합니다 (−2)';
+        else if (tek === 'push') tmsg = '보호자를 밀어내고 설명하지 않음 — 설명·배려가 필요합니다. 부드럽게 멈추고 도움을 요청할 사람을 지정합니다 (−2)';
+        else tmsg = '보호자가 있으니 AED를 붙이지 않음 — 즉시 AED 적용·리듬 확인이 필요합니다 (−2)';
+        addErr('team-ev-wrong', tmsg, 'team-ev-wrong', 2);
       }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-team-row') {
-      if (id !== 'team') return;
-      var tmrk = el.getAttribute('data-k'); S.team.rows[tmrk] = !S.team.rows[tmrk]; fx('tap');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'tcpr-team-done') {
       if (id !== 'team') return;
-      if (teamEvType() && !S.team.evOk) { addErr('team-ev-miss', '보호자 동반 대응 누락 — 보호자를 부드럽게 멈추고 도움을 요청할 사람을 지정하며 CPR을 중단하지 않아야 합니다 (−2)', 'team-ev-miss', 2); return; }
-      if (!teamEvType() && !S.team.optOk) {
-        if (S.team.opt) addErr('team-miss', '팀 의사소통 오류 — 역할을 지명하고 담당자가 복창하는 폐쇄루프 의사소통을 사용합니다 (−2)', 'team-miss', 2);
-        else addErr('team-none', '팀 의사소통 방식 선택 누락 — 지명·복창(폐쇄루프) (−2)', 'team-none', 2);
-        return;
-      }
-      var missT = TEAM_ROWS.filter(function (r) { return !S.team.rows[r[0]]; });
-      if (missT.length) { addErr('team-rows', '팀 역할 배분 누락 — ' + missT[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'team-rows-' + missT[0][0], 2); return; }
-      completeStep('팀 역할 배분·폐쇄루프 확인 완료'); return;
+      var tmiss = TEAM_ROLES.filter(function (r) { return !S.team.roles[r[0]]; });
+      if (tmiss.length) { addErr('team-role', '팀 역할 배분 누락 — ' + tmiss.map(function (r) { return r[1]; }).join(' · ') + ' (−2)', 'team-role', 2); return; }
+      if (!S.team.loop) { addErr('team-loop', '폐쇄루프(지명·복창) 확인 누락 — 지명·복창을 꾹 눌러 확인해야 합니다 (−2)', 'team-loop', 2); return; }
+      if (teamEvType() && !S.team.evOk) { addErr('team-ev', '보호자 대응 누락 — 보호자를 부드럽게 멈추고 역할 지정, CPR 중단 금지가 필요합니다 (−2)', 'team-ev', 2); return; }
+      completeStep('팀 역할 배분·폐쇄루프 의사소통 완료'); return;
     }
     /* ── 4/11 고품질 가슴압박 ── */
-    if (act === 'tcpr-compress-opt') {
-      if (id !== 'compress' || compEvType()) return;
-      var cok = el.getAttribute('data-k'); S.compress.opt = cok;
-      if (cok === 'good') { S.compress.optOk = true; fx('tap'); toast('고품질 가슴압박 — 5~6cm·100~120회/분·완전 이완 ✓', 'ok'); }
-      else {
-        S.compress.optOk = false;
-        var com;
-        if (cok === 'shallow') com = '2~3cm 깊이로만 압박함 — 깊이가 부족하면 관류가 생기지 않습니다. 5~6cm로 강하고 빠르게 압박합니다 (−2)';
-        else if (cok === 'norecoil') com = '압박 후 흉벽을 다시 올리지 않음 — 완전 이완이 없으면 심장으로 혈액이 돌아오지 못합니다 (−2)';
-        else com = '60회/분으로 천천히 압박함 — 100~120회/분 속도를 유지합니다 (−2)';
-        addErr('compress-wrong', com, 'compress-wrong', 2);
+    if (act === 'tcpr-cp') {
+      if (id !== 'compress') return;
+      var cpk = el.getAttribute('data-k'); var cpo = S.compress;
+      if (cpk === 'pos') {
+        if (cpo.pos) return;
+        cpo.pos = true; cpo.sub = 'depth'; fx('tap'); toast('흉골 하반부(양유두 사이) ✓ — 이제 깊이를 맞추세요', 'ok');
+      } else if (cpk === 'recoil') {
+        if (cpo.recoil) return;
+        cpo.recoil = true; fx('tap'); toast('완전 이완 ✓ — 매 압박 후 흉벽이 완전히 돌아오게', 'ok');
+        if (cpo.recoil && cpo.rotate) cpo.sub = 'done';
+      } else if (cpk === 'rotate') {
+        if (cpo.rotate) return;
+        cpo.rotate = true; fx('tap'); toast('2분(5주기)마다 압박자 교대 ✓ — 교대 5초 이내', 'ok');
+        if (cpo.recoil && cpo.rotate) cpo.sub = 'done';
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-compress-ev-opt') {
+    if (act === 'tcpr-cp-trap') {
       if (id !== 'compress') return;
-      var cek2 = el.getAttribute('data-k'); S.compress.ev = cek2;
-      if (cek2 === compEvGood()) {
+      S.compress.trap = true;
+      addErr('comp-trap', '팔꿈치를 굽혀 2~3cm 얕게 압박함 — 깊이가 부족하면 관류가 감소합니다. 팔꿈치를 펴고 수직으로 5~6cm 압박(소아 약 5cm)합니다 (−2)', 'comp-trap', 2);
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'tcpr-cp-ev') {
+      if (id !== 'compress' || !compEvType() || !compEvRevealed()) return;
+      var cek = el.getAttribute('data-k'); S.compress.ev = cek;
+      var cvt = compEvType();
+      if (cek === compEvGood()) {
         S.compress.evOk = true; fx('ok');
-        var cet = compEvType();
-        if (cet === 'pregnant') toast('임신부 — 가슴압박 유지·자궁좌측이동·응급팀/산부인과 호출 ✓', 'ok');
-        else if (cet === 'peds') toast('소아 — 약 5cm·2인 구조자 15:2 ✓', 'ok');
-        else if (cet === 'hypothermia') toast('저체온 심정지 — CPR·제세동 유지·젖은 옷 제거·보온/재가온 준비·보고 ✓', 'ok');
-        else toast('익수 — 젖은 옷 제거·보온·가슴압박/인공호흡/제세동 계속 ✓', 'ok');
+        if (cvt === 'pregnant') toast('임신 후기 — 압박 유지·자궁좌측이동·응급팀/산부인과 호출 ✓', 'ok');
+        else if (cvt === 'peds') toast('소아 — 약 5cm(흉곽 1/3)·2인 구조자 15:2 ✓', 'ok');
+        else if (cvt === 'hypothermia') toast('저체온 — CPR·제세동 유지·젖은 옷 제거·보온/재가온 준비·보고 ✓', 'ok');
+        else toast('익수 — 젖은 옷 제거·보온·CPR/제세동 계속 ✓', 'ok');
       } else {
         S.compress.evOk = false;
-        addErr('compress-ev-wrong', compEvWrongMsg(cek2), 'compress-ev-wrong', 2);
+        var cmsg;
+        if (cvt === 'pregnant') {
+          if (cek === 'side') cmsg = '옆으로 눕혀 압박함 — 가슴압박은 바로 누운 자세(앙와위)에서 합니다. 압박을 유지하며 자궁좌측이동·응급팀/산부인과 호출 (−2)';
+          else if (cek === 'stop') cmsg = '임신이라며 CPR을 멈춤 — 임신부도 CPR을 계속해야 합니다 (−2)';
+          else cmsg = '임신부에게 제세동기를 쓰지 않음 — 임신부도 동일하게 제세동합니다 (−2)';
+        } else if (cvt === 'peds') {
+          if (cek === 'adult') cmsg = '성인과 똑같이 5~6cm·30:2로 시행함 — 소아는 약 5cm(흉곽 전후지름 1/3), 2인 구조자 15:2입니다 (−2)';
+          else if (cek === 'shallow') cmsg = '2~3cm로 얕게 압박함 — 소아 깊이는 약 5cm입니다 (−2)';
+          else cmsg = '60회/분으로 천천히 압박함 — 100~120회/분으로 시행합니다 (−2)';
+        } else if (cvt === 'hypothermia') {
+          if (cek === 'notarrest') cmsg = '체온이 낮으면 심정지가 아니라고 봄 — 저체온도 심정지 대상입니다. CPR·제세동을 계속하며 보온·재가온 준비 (−2)';
+          else if (cek === 'dryfirst') cmsg = 'CPR을 멈추고 말리기만 함 — CPR을 계속하면서 젖은 옷 제거·보온·재가온 준비를 합니다 (−2)';
+          else cmsg = '뜨거운 물에 담금 — 급성 재가온은 부정맥·화상 위험이 있습니다. 보온·재가온 준비·보고 (−2)';
+        } else {
+          if (cek === 'spit') cmsg = '물을 뱉어내게 하느라 2분간 기다림 — CPR 중단을 늘리면 안 됩니다. 젖은 옷 제거·보온하며 CPR·제세동 계속 (−2)';
+          else if (cek === 'stopcold') cmsg = '체온이 낮으니 CPR을 멈춤 — CPR을 유지해야 합니다 (−2)';
+          else cmsg = '익수 환자에게 제세동기를 사용하지 않음 — AED 적용·리듬 확인이 필요합니다 (−2)';
+        }
+        addErr('comp-ev-wrong', cmsg, 'comp-ev-wrong', 2);
       }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-compress-row') {
-      if (id !== 'compress') return;
-      var crk = el.getAttribute('data-k'); S.compress.rows[crk] = !S.compress.rows[crk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-comp-trap1') {
-      if (id !== 'compress') return;
-      S.compress.trap = true;
-      addErr('comp-trap1', '압박 중단 20초간 맥박을 다시 확인함 — 압박 중단은 10초 미만으로 최소화합니다. 맥박 확인은 2분 주기로 10초 이내에 합니다 (−2)', 'comp-trap1', 2);
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-comp-trap2') {
-      if (id !== 'compress') return;
-      S.compress.trap = true;
-      addErr('comp-trap2', '피로해질 때까지 교대 없이 계속 압박함 — 2분(5주기)마다 압박자를 교대해야 압박 깊이·속도를 유지합니다 (−2)', 'comp-trap2', 2);
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'tcpr-compress-done') {
       if (id !== 'compress') return;
-      if (compEvType() && !S.compress.evOk) { addErr('compress-ev-miss', '심정지 분기 대응 누락 — ' + compEvTitle() + ' 알맞게 대응해야 합니다 (−2)', 'compress-ev-miss', 2); return; }
-      if (!compEvType() && !S.compress.optOk) {
-        if (S.compress.opt) addErr('compress-miss', '가슴압박 질 오류 — 5~6cm·100~120회/분·완전 이완으로 압박합니다 (−2)', 'compress-miss', 2);
-        else addErr('compress-none', '고품질 가슴압박 선택 누락 — 5~6cm·100~120회/분·완전 이완 (−2)', 'compress-none', 2);
-        return;
-      }
-      var missCp = COMP_ROWS.filter(function (r) { return !S.compress.rows[r[0]]; });
-      if (missCp.length) { addErr('compress-rows', '고품질 가슴압박 요소 누락 — ' + missCp[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'compress-rows-' + missCp[0][0], 2); return; }
+      var c2 = S.compress, cm = [];
+      if (!c2.pos) cm.push('흉골 하반부 위치'); if (!c2.depthOk) cm.push('깊이'); if (!c2.rateOk) cm.push('속도(100~120회/분)'); if (!c2.holdDone) cm.push('가슴압박 리듬 유지'); if (!c2.recoil) cm.push('완전 이완'); if (!c2.rotate) cm.push('2분 교대');
+      if (cm.length) { addErr('comp-miss', '고품질 가슴압박 누락 — ' + cm.join(' · ') + ' (−2)', 'comp-miss', 2); return; }
+      if (compEvType() && !c2.evOk) { addErr('comp-ev-miss', '분기 대응 누락 — ' + compEvTitle() + ' 알맞게 대응해야 합니다 (−2)', 'comp-ev-miss', 2); return; }
       completeStep('고품질 가슴압박 완료'); return;
     }
     /* ── 5/11 기도 확보·BVM 환기 ── */
-    if (act === 'tcpr-vent-opt') {
-      if (id !== 'vent' || ventEvType()) return;
-      var vok = el.getAttribute('data-k'); S.vent.opt = vok;
-      if (vok === ventGoodKey()) { S.vent.optOk = true; fx('tap'); toast((S.peds ? '소아 2인 15:2' : '성인 30:2') + ' · 1초 이상 · 과환기 금지 ✓', 'ok'); }
-      else {
-        S.vent.optOptOk = false; S.vent.optOk = false;
-        var vom;
-        if (vok === 'hyper') vom = '빠르고 크게 반복 환기(과환기)함 — 과환기는 정맥귀환·심박출량을 떨어뜨립니다. 1회 호흡은 1초 이상 나누어 가슴이 적당히 올라올 정도로 환기합니다 (−2)';
-        else if (vok === 'a106') vom = '전문기도기 삽입 전부터 6초마다 1회(10회/분) 환기만 함 — 10회/분은 전문기도기 삽입 후이며, 삽입 전에는 30:2(소아 2인 15:2)로 시행합니다 (−2)';
-        else if (vok === 'notvent') vom = '환기 없이 압박만 계속함 — 30:2(소아 2인 15:2)로 환기를 시행합니다 (−2)';
-        else if (vok === 'peds152') vom = '성인에게 소아 15:2를 적용함 — 성인(2인 구조자, 전문기도기 삽입 전)은 30:2입니다 (−2)';
-        else vom = '소아에게 30:2를 적용함 — 소아 2인 구조자는 15:2입니다 (−2)';
-        addErr('vent-wrong', vom, 'vent-wrong', 2);
-      }
+    if (act === 'tcpr-vent') {
+      if (id !== 'vent' || S.vent.sub !== 'open') return;
+      var vk = el.getAttribute('data-k'); var vo = S.vent;
+      if (vo[vk]) return;
+      vo[vk] = true; fx('tap');
+      if (vk === 'tilt') toast('머리 젖히기·턱 들기 ✓ — 기도 개방', 'ok');
+      else toast('BVM을 코·입에 밀착·E-C 클램프·산소 연결 ✓', 'ok');
+      if (vo.tilt && vo.bvm) { vo.sub = 'ratio'; toast('기도 확보 ✓ — 이제 압박:환기 비율을 고르세요', 'ok'); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-vent-ev-opt') {
-      if (id !== 'vent') return;
-      var vek = el.getAttribute('data-k'); S.vent.ev = vek;
-      if (vek === ventEvGood()) { S.vent.evOk = true; fx('ok'); toast('약물 과다복용 — 머리 옆으로·분비물 배출·기도 확인·CPR 유지 ✓', 'ok'); }
-      else {
-        S.vent.evOk = false;
-        var vem;
-        if (vek === 'swallow') vem = '약을 억지로 삼키게 함 — 흡인·폐색 위험이 있습니다. 머리를 옆으로 돌려 분비물을 배출시키고 기도를 확인하며 CPR을 계속합니다 (−2)';
-        else if (vek === 'fingers') vem = '입에 손을 깊숙이 넣음 — 손상·흡인 위험이 있습니다. 머리를 옆으로 돌려 분비물 배출·기도 확인 (−2)';
-        else vem = '약 때문이라며 CPR을 멈춤 — CPR을 유지해야 합니다 (−2)';
-        addErr('vent-ev-wrong', vem, 'vent-ev-wrong', 2);
+    if (act === 'tcpr-vent-ratio') {
+      if (id !== 'vent' || S.vent.sub !== 'ratio') return;
+      var vrk = el.getAttribute('data-k'); S.vent.ratio = vrk;
+      if (vrk === ventRatioGood()) {
+        S.vent.ratioOk = true; S.vent.sub = 'hold'; fx('tap');
+        toast((S.peds ? '소아 2인 구조자 15:2' : '30:2') + ' 환기 ✓ — 이제 1초 이상 호흡을 유지하세요', 'ok');
+      } else {
+        S.vent.ratioOk = false;
+        addErr('vent-ratio-wrong', S.peds ? '소아 2인 구조자는 15:2입니다 — 성인 30:2로 환기하면 환기가 부족합니다 (−2)' : '전문기도기 삽입 전에는 30:2로 환기합니다 — 15:2는 소아 2인 구조자에서 사용합니다 (−2)', 'vent-ratio-wrong', 2);
       }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-vent-row') {
-      if (id !== 'vent') return;
-      var vrk = el.getAttribute('data-k'); S.vent.rows[vrk] = !S.vent.rows[vrk]; fx('tap');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'tcpr-vent-trap') {
       if (id !== 'vent') return;
-      S.vent.trap = true;
-      addErr('vent-trap', '빠르고 크게 반복 환기(과환기)를 시킴 — 과환기는 흉강내압을 올려 정맥귀환·심박출량을 떨어뜨립니다. 1회 호흡을 1초 이상 나누어 가슴이 적당히 올라올 정도로 환기합니다 (−2)', 'vent-trap', 2);
+      var vtk = el.getAttribute('data-k');
+      if (vtk === 'hyper') { S.vent.trapHyper = true; addErr('vent-trap-hyper', '가슴이 크게 들릴 때까지 빠르고 크게 여러 번 환기함 — 과환기는 정맥귀환을 감소시킵니다. 1회 호흡 1초 이상, 가슴이 적당히 올라올 정도만 (−2)', 'vent-trap-hyper', 2); }
+      else { S.vent.trapAdv = true; addErr('vent-trap-adv', '전문기도기 삽입 전부터 6초마다 1회 환기함 — 분당 10회(6초마다 1회)는 전문기도기 삽입 후에만 시행합니다. 삽입 전에는 30:2(소아 15:2) (−2)', 'vent-trap-adv', 2); }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'tcpr-vent-ev') {
+      if (id !== 'vent' || !ventEvType() || !ventEvRevealed()) return;
+      var vek = el.getAttribute('data-k'); S.vent.ev = vek;
+      if (vek === ventEvGood()) { S.vent.evOk = true; fx('ok'); toast('머리를 옆으로 돌려 분비물 배출·기도 확인·CPR 유지 ✓', 'ok'); }
+      else {
+        S.vent.evOk = false;
+        var vmsg;
+        if (vek === 'swallow') vmsg = '약을 억지로 삼키게 함 — 흡인·폐색 위험이 있습니다. 머리를 옆으로 돌려 분비물을 배출시키고 기도를 확인하며 CPR 유지 (−2)';
+        else if (vek === 'fingers') vmsg = '입에 손을 깊숙이 넣음 — 손상·흡인 위험이 큽니다. 머리를 옆으로 돌려 분비물 배출·기도 확인·CPR 유지 (−2)';
+        else vmsg = '약 때문이라며 CPR을 멈춤 — CPR을 유지해야 합니다. 머리를 옆으로 돌려 분비물 배출·기도 확인 (−2)';
+        addErr('vent-ev-wrong', vmsg, 'vent-ev-wrong', 2);
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'tcpr-vent-done') {
       if (id !== 'vent') return;
-      if (ventEvType() && !S.vent.evOk) { addErr('vent-ev-miss', '약물 과다복용 대응 누락 — 머리를 옆으로 돌려 분비물을 배출시키고 기도를 확인하며 CPR을 계속해야 합니다 (−2)', 'vent-ev-miss', 2); return; }
-      if (!ventEvType() && !S.vent.optOk) {
-        if (S.vent.opt) addErr('vent-miss', '환기 방법 오류 — ' + (S.peds ? '소아 2인 15:2' : '성인 30:2') + '·1초 이상·과환기 금지 (−2)', 'vent-miss', 2);
-        else addErr('vent-none', '환기 방법 선택 누락 — ' + (S.peds ? '소아 2인 15:2' : '성인 30:2') + '·1초 이상 (−2)', 'vent-none', 2);
-        return;
-      }
-      var missV = VENT_ROWS.filter(function (r) { return !S.vent.rows[r[0]]; });
-      if (missV.length) { addErr('vent-rows', '기도 확보·BVM 환기 누락 — ' + missV[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'vent-rows-' + missV[0][0], 2); return; }
+      var vm = [];
+      if (!S.vent.opa) vm.push('OPA 삽입'); if (!S.vent.tilt) vm.push('머리 젖힘·턱 들기'); if (!S.vent.bvm) vm.push('BVM E-C 클램프'); if (!S.vent.ratioOk) vm.push(S.peds ? '15:2 환기' : '30:2 환기'); if (!S.vent.breath) vm.push('1초 이상 호흡');
+      if (vm.length) { addErr('vent-miss', '기도 확보·BVM 환기 누락 — ' + vm.join(' · ') + ' (−2)', 'vent-miss', 2); return; }
+      if (ventEvType() && !S.vent.evOk) { addErr('vent-ev-miss', '분기 대응 누락 — ' + ventEvTitle() + ' 알맞게 대응해야 합니다 (−2)', 'vent-ev-miss', 2); return; }
       completeStep('기도 확보·BVM 환기 완료'); return;
     }
     /* ── 6/11 수동 제세동기 패드 부착 ── */
-    if (act === 'tcpr-pads-opt') {
-      if (id !== 'pads' || padsEvType()) return;
-      var pok = el.getAttribute('data-k'); S.pads.opt = pok;
-      if (pok === 'padsok') { S.pads.optOk = true; fx('tap'); toast('우측 쇄골하·좌측 전겨드랑이선 패드 부착 ✓', 'ok'); }
-      else {
-        S.pads.optOk = false;
-        var pom;
-        if (pok === 'apex') pom = '우측 쇄골하와 좌측 쇄골하에 나란히 붙임 — 좌측 패드는 좌측 전겨드랑이선(좌하흉부)에 부착합니다 (−2)';
-        else if (pok === 'abdo') pom = '우측 쇄골하와 복부에 부착함 — 좌측 전겨드랑이선(좌하흉부)에 부착합니다 (−2)';
-        else pom = '양쪽 어깨 뒤(등)에 부착함 — 전-측면(우측 쇄골하·좌측 전겨드랑이선)에 부착합니다 (−2)';
-        addErr('pads-wrong', pom, 'pads-wrong', 2);
-      }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-pads-ev-opt') {
-      if (id !== 'pads') return;
-      var pek = el.getAttribute('data-k'); S.pads.ev = pek;
-      if (pek === padsEvGood()) {
-        S.pads.evOk = true; fx('ok');
-        var pet = padsEvType();
-        if (pet === 'pacemaker') toast('페이스메이커에서 2.5cm 이상 떨어뜨려 패드 부착 ✓', 'ok');
-        else if (pet === 'wet') toast('가슴 물기를 닦아 건조 후 패드 부착 ✓', 'ok');
-        else toast('니트로글리세린 패치 제거·피부 닦기 후 패드 부착 ✓', 'ok');
-      } else {
-        S.pads.evOk = false;
-        addErr('pads-ev-wrong', padsEvWrongMsg(pek), 'pads-ev-wrong', 2);
-      }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-pads-row') {
-      if (id !== 'pads') return;
-      var prk = el.getAttribute('data-k'); S.pads.rows[prk] = !S.pads.rows[prk]; fx('tap');
+    if (act === 'tcpr-pads') {
+      if (id !== 'pads' || S.pads.sub !== 'clean') return;
+      var pk = el.getAttribute('data-k'); var po = S.pads;
+      if (po[pk]) return;
+      po[pk] = true; fx('tap');
+      if (pk === 'dry') toast('가슴 물기·땀 닦기 ✓ — 건조한 피부에 패드가 밀착됩니다', 'ok');
+      else if (pk === 'patch') toast('니트로글리세린 패치 제거·피부 닦기 ✓', 'ok');
+      else if (pk === 'pace') toast('삽입 기기 확인 ✓ — 페이스메이커는 2.5cm 이상 떨어뜨려 부착', 'ok');
+      else { toast('케이블 연결·전원·패드 유효기간 확인 ✓', 'ok'); po.sub = 'done'; }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'tcpr-pads-trap') {
@@ -2305,34 +2629,67 @@
       addErr('pads-trap', '패드를 붙이는 동안 30초간 압박을 중단함 — 패드 부착 중 압박 중단은 10초 미만으로 최소화합니다 (−2)', 'pads-trap', 2);
       paintOverlay(); paintCta(); instRefresh(); return;
     }
+    if (act === 'tcpr-pads-ev') {
+      if (id !== 'pads' || !padsEvType() || !padsEvRevealed()) return;
+      var pdk = el.getAttribute('data-k'); S.pads.ev = pdk;
+      var pvt = padsEvType();
+      if (pdk === padsEvGood()) {
+        S.pads.evOk = true; fx('ok');
+        if (pvt === 'pacemaker') toast('페이스메이커 2.5cm 이상 회피해 패드 부착 ✓', 'ok');
+        else if (pvt === 'wet') toast('가슴 물기를 닦아 건조 후 패드 부착 ✓', 'ok');
+        else toast('니트로글리세린 패치 제거·피부 닦기 후 패드 부착 ✓', 'ok');
+      } else {
+        S.pads.evOk = false;
+        var pmsg;
+        if (pvt === 'pacemaker') {
+          if (pdk === 'overpace') pmsg = '페이스메이커 위에 그대로 패드를 붙임 — 기기 손상·충격 에너지 분산 위험이 있습니다. 2.5cm 이상 떨어뜨려 부착 (−2)';
+          else if (pdk === 'nopad') pmsg = '페이스메이커가 있으면 제세동을 시행하지 않음 — 위치를 옮겨 동일하게 제세동합니다 (−2)';
+          else pmsg = '페이스메이커 위와 복부에 부착함 — 페이스메이커를 회피하고 좌측 전겨드랑이선에 부착합니다 (−2)';
+        } else if (pvt === 'wet') {
+          if (pdk === 'wetpad') pmsg = '젖은 가슴에 그대로 패드를 부착함 — 전류 분산·화상 위험이 있습니다. 물기를 닦아 건조 후 부착 (−2)';
+          else if (pdk === 'nowipe') pmsg = '물기를 닦지 않고 충전·방전함 — 화상·접촉 위험이 있습니다. 먼저 닦아 건조 (−2)';
+          else pmsg = '젖었으니 제세동을 하지 않음 — 물기를 닦은 뒤 패드를 붙여 제세동합니다 (−2)';
+        } else {
+          if (pdk === 'overnitro') pmsg = '니트로 패치 위에 그대로 패드를 붙임 — 화상·전류 차단 위험이 있습니다. 패치 제거·피부 닦기 후 부착 (−2)';
+          else if (pdk === 'other') pmsg = '패치는 그대로 두고 좌측에만 패드를 붙임 — 패치를 제거하고 피부를 닦아야 합니다 (−2)';
+          else pmsg = '패치 때문에 제세동을 하지 않음 — 패치 제거 후 제세동합니다 (−2)';
+        }
+        addErr('pads-ev-wrong', pmsg, 'pads-ev-wrong', 2);
+      }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
     if (act === 'tcpr-pads-done') {
       if (id !== 'pads') return;
-      if (padsEvType() && !S.pads.evOk) { addErr('pads-ev-miss', '패드 부착 분기 대응 누락 — ' + padsEvTitle() + ' 알맞게 대응해야 합니다 (−2)', 'pads-ev-miss', 2); return; }
-      if (!padsEvType() && !S.pads.optOk) {
-        if (S.pads.opt) addErr('pads-miss', '패드 부착 위치 오류 — 우측 쇄골하·좌측 전겨드랑이선에 부착합니다 (−2)', 'pads-miss', 2);
-        else addErr('pads-none', '패드 부착 위치 선택 누락 — 우측 쇄골하·좌측 전겨드랑이선 (−2)', 'pads-none', 2);
-        return;
-      }
-      var missP = PADS_ROWS.filter(function (r) { return !S.pads.rows[r[0]]; });
-      if (missP.length) { addErr('pads-rows', '패드 부착 확인 누락 — ' + missP[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'pads-rows-' + missP[0][0], 2); return; }
+      var pm2 = [];
+      if (!S.pads.padA) pm2.push('우측 쇄골하 패드'); if (!S.pads.padB) pm2.push('좌측 전겨드랑이 패드'); if (!S.pads.dry) pm2.push('물기·땀 닦기'); if (!S.pads.patch) pm2.push('약물 패치 제거'); if (!S.pads.pace) pm2.push('페이스메이커 확인'); if (!S.pads.conn) pm2.push('케이블·전원 확인');
+      if (pm2.length) { addErr('pads-miss', '패드 부착 누락 — ' + pm2.join(' · ') + ' (−2)', 'pads-miss', 2); return; }
+      if (padsEvType() && !S.pads.evOk) { addErr('pads-ev-miss', '분기 대응 누락 — ' + padsEvTitle() + ' 알맞게 대응해야 합니다 (−2)', 'pads-ev-miss', 2); return; }
       completeStep('수동 제세동기 패드 부착 완료'); return;
     }
     /* ── 7/11 리듬 분석 ── */
-    if (act === 'tcpr-rhythm-opt') {
-      if (id !== 'rhythm') return;
-      var rok = el.getAttribute('data-k'); S.rhythmSt.opt = rok;
-      if (rok === rhythmGoodKey()) {
-        S.rhythmSt.optOk = true; fx('ok');
-        toast(rhythmShort() + ' 판독 ✓ — ' + (S.shockable ? '충격 가능 리듬: 즉시 제세동' : '충격 불가 리듬: 즉시 압박 재개·에피네프린'), 'ok');
+    if (act === 'tcpr-rhythm-wave') {
+      if (id !== 'rhythm' || S.rhythmSt.sub !== 'wave') return;
+      var rwk = el.getAttribute('data-k'); S.rhythmSt.wave = rwk;
+      if (rwk === rhythmGoodKey()) {
+        S.rhythmSt.waveOk = true; S.rhythmSt.sub = 'cls'; fx('tap');
+        toast('리듬 판독 ✓ — ' + rhythmName() + '. 이제 충격 가능/불가를 분류하세요', 'ok');
       } else {
-        S.rhythmSt.optOk = false;
+        S.rhythmSt.waveOk = false;
         addErr('rhythm-wrong', '리듬 판독 오류 — 모니터 파형은 ' + rhythmName() + '입니다. ' + (S.shockable ? '충격 가능 리듬(VF/무맥성 VT)으로 즉시 제세동합니다' : '충격 불가 리듬(Asystole/PEA)으로 즉시 압박 재개·에피네프린을 시행합니다') + ' (−2)', 'rhythm-wrong', 2);
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-rhythm-row') {
-      if (id !== 'rhythm') return;
-      var rrk = el.getAttribute('data-k'); S.rhythmSt.rows[rrk] = !S.rhythmSt.rows[rrk]; fx('tap');
+    if (act === 'tcpr-rhythm-cls') {
+      if (id !== 'rhythm' || S.rhythmSt.sub !== 'cls') return;
+      var rck = el.getAttribute('data-k'); S.rhythmSt.cls = rck;
+      var rgood = S.shockable ? 'shock' : 'noshock';
+      if (rck === rgood) {
+        S.rhythmSt.clsOk = true; S.rhythmSt.sub = 'done'; fx('tap');
+        toast(S.shockable ? '충격 가능 리듬 ✓ — 즉시 제세동 준비' : '충격 불가 리듬 ✓ — 즉시 압박 재개·에피네프린', S.shockable ? 'ok' : 'warn');
+      } else {
+        S.rhythmSt.clsOk = false;
+        addErr('rhythm-cls-wrong', '분류 오류 — ' + rhythmName() + '은(는) ' + (S.shockable ? '충격 가능 리듬(VF/무맥성 VT)입니다: 즉시 제세동' : '충격 불가 리듬(Asystole/PEA)입니다: 즉시 압박 재개·에피네프린') + ' (−2)', 'rhythm-cls-wrong', 2);
+      }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'tcpr-rhythm-trap') {
@@ -2343,32 +2700,36 @@
     }
     if (act === 'tcpr-rhythm-done') {
       if (id !== 'rhythm') return;
-      if (!S.rhythmSt.optOk) {
-        if (S.rhythmSt.opt) addErr('rhythm-miss', '리듬 판독 오류 — ' + rhythmName() + '을(를) 정확히 판독합니다 (−2)', 'rhythm-miss', 2);
-        else addErr('rhythm-none', '리듬 판독 선택 누락 — 모니터 파형을 보고 충격 가능/불가를 판독합니다 (−2)', 'rhythm-none', 2);
-        return;
-      }
-      var missR = RHYTHM_ROWS.filter(function (r) { return !S.rhythmSt.rows[r[0]]; });
-      if (missR.length) { addErr('rhythm-rows', '리듬 분석 절차 누락 — ' + missR[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'rhythm-rows-' + missR[0][0], 2); return; }
+      if (!S.rhythmSt.pause) { addErr('rhythm-pause', '압박 일시 중단·리듬 분석 누락 — 10초 이내로 압박을 멈추고 리듬을 분석해야 합니다 (−2)', 'rhythm-pause', 2); return; }
+      if (!S.rhythmSt.waveOk) { addErr('rhythm-wrong2', '리듬 판독 누락 — 모니터 파형을 판독해야 합니다 (' + rhythmName() + ') (−2)', 'rhythm-wrong2', 2); return; }
+      if (!S.rhythmSt.clsOk) { addErr('rhythm-cls', '충격 가능/불가 분류 누락 — ' + (S.shockable ? '충격 가능 리듬' : '충격 불가 리듬') + '으로 분류해야 합니다 (−2)', 'rhythm-cls', 2); return; }
       completeStep('리듬 분석 완료 — ' + rhythmShort()); return;
     }
     /* ── 8/11 안전 확인·제세동 ── */
-    if (act === 'tcpr-shock-opt') {
-      if (id !== 'shock' || shockEvType()) return;
-      var sok = el.getAttribute('data-k'); S.shock.opt = sok;
-      if (sok === 'biphasic') { S.shock.optOk = true; fx('tap'); toast('이상성 120~200J 설정 ✓ (단상성은 360J)', 'ok'); }
-      else {
-        S.shock.optOk = false;
-        var som;
-        if (sok === 'mono360') som = '기기와 상관없이 단상성 기준 360J로 설정함 — 이상성 제세동기는 120~200J, 360J는 단상성 기기에서 사용합니다 (−2)';
-        else if (sok === 'low') som = '50J로 낮춰 충격하려 함 — 에너지가 부족합니다. 이상성 120~200J로 설정합니다 (−2)';
-        else som = '충전 없이 바로 방전하려 함 — 에너지 설정·충전 후 육안 확인·방전 순서로 시행합니다 (−2)';
-        addErr('shock-wrong', som, 'shock-wrong', 2);
+    if (act === 'tcpr-shock') {
+      if (id !== 'shock' || !S.shockable) return;
+      var sk = el.getAttribute('data-k'); var sho = S.shock;
+      if (sk === 'oxy') {
+        if (sho.oxy) return;
+        sho.oxy = true; sho.sub = 'energy'; fx('tap'); toast('산소 공급원 분리 ✓ — 이제 에너지를 설정하세요', 'ok');
+      } else if (sk === 'clear') {
+        if (sho.clear) return;
+        sho.clear = true; sho.sub = 'fire'; fx('tap'); toast('「모두 물러나세요(Clear)!」 육안 확인 ✓ — 이제 충격 버튼!', 'ok');
+      } else if (sk === 'fire') {
+        if (sho.fired) return;
+        sho.fired = true; sho.sub = 'done'; fx('ok'); toast('“모두 떨어졌습니다, 충격!” — 제세동 전달 ✓ (' + sho.energyVal + 'J) · 즉시 가슴압박 재개', 'ok');
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-shock-ev-opt') {
+    if (act === 'tcpr-shock-trap') {
       if (id !== 'shock') return;
+      var stk = el.getAttribute('data-k');
+      if (stk === 'shockas') { S.shock.trap = true; addErr('shock-as', '무수축에서도 충전·방전을 시도함 — 충격 불가 리듬입니다. 즉시 가슴압박을 재개하고 에피네프린을 3~5분마다 투여합니다 (−2)', 'shock-as', 2); }
+      else { S.shock.trap = true; addErr('shock-trap', '안전 확인 없이 충전 즉시 방전함 — 「모두 물러나세요(Clear)!」 구령·육안 확인·산소 분리 없이 방전하면 감전·화재 위험이 있습니다 (−2)', 'shock-trap', 2); }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'tcpr-shock-ev') {
+      if (id !== 'shock' || !shockEvType()) return;
       var sek = el.getAttribute('data-k'); S.shock.ev = sek;
       if (sek === shockEvGood()) { S.shock.evOk = true; fx('ok'); toast('충격 불가 리듬 — 즉시 압박 재개·2분 주기 재분석·에피네프린 3~5분마다 ✓', 'ok'); }
       else {
@@ -2381,61 +2742,37 @@
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-shock-row') {
-      if (id !== 'shock') return;
-      var srk = el.getAttribute('data-k'); S.shock.rows[srk] = !S.shock.rows[srk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-shock-trap') {
-      if (id !== 'shock') return;
-      S.shock.trap = true;
-      addErr('shock-trap', '안전 확인 없이 충전 즉시 방전함 — 「모두 물러나세요(Clear)!」 구령·육안 확인·산소 분리 없이 방전하면 감전·화재 위험이 있습니다 (−2)', 'shock-trap', 2);
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'tcpr-shock-done') {
       if (id !== 'shock') return;
-      if (shockEvType() === 'noshock') {
-        if (!S.shock.evOk) {
-          if (S.shock.ev) addErr('shock-ev-miss', '충격 불가 리듬 대응 오류 — 충격하지 않고 즉시 가슴압박을 재개하며 2분마다 리듬 재분석·에피네프린 3~5분마다 투여 (−2)', 'shock-ev-miss', 2);
-          else addErr('shock-ev-none', '충격 불가 리듬 대응 선택 누락 — 즉시 압박 재개·에피네프린 3~5분마다 (−2)', 'shock-ev-none', 2);
-          return;
-        }
-        var missN = NOSHOCK_ROWS.filter(function (r) { return !S.shock.rows[r[0]]; });
-        if (missN.length) { addErr('shock-rows', '충격 불가 리듬 대응 누락 — ' + missN[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'shock-rows-' + missN[0][0], 2); return; }
-        completeStep('충격 불가 리듬 대응 완료');
-        return;
+      if (!S.shockable) {
+        if (!S.shock.evOk) { addErr('shock-ev-miss', '충격 불가 리듬 대응 누락 — ' + (S.shock.ev ? '대응 오류: ' : '') + '충격하지 않고 즉시 가슴압박을 재개하며 2분마다 리듬 재분석·에피네프린 3~5분마다 투여 (−2)', 'shock-ev-miss', 2); return; }
+        completeStep('충격 불가 리듬 대응 완료'); return;
       }
-      if (!S.shock.optOk) {
-        if (S.shock.opt) addErr('shock-miss', '에너지 설정 오류 — 이상성 120~200J(단상성 360J)로 설정합니다 (−2)', 'shock-miss', 2);
-        else addErr('shock-none', '에너지 설정 선택 누락 — 이상성 120~200J(단상성 360J) (−2)', 'shock-none', 2);
-        return;
-      }
-      var missS = SHOCK_ROWS.filter(function (r) { return !S.shock.rows[r[0]]; });
-      if (missS.length) { addErr('shock-rows', '안전 확인·제세동 절차 누락 — ' + missS[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'shock-rows-' + missS[0][0], 2); return; }
-      completeStep('안전 확인·제세동 완료');
-      return;
+      var sm = [];
+      if (!S.shock.oxy) sm.push('산소 공급원 분리'); if (!S.shock.energyOk) sm.push('에너지 설정(이상성 120~200J)'); if (!S.shock.charged) sm.push('충전'); if (!S.shock.clear) sm.push('모두 물러나세요(Clear!)'); if (!S.shock.fired) sm.push('충격 버튼');
+      if (sm.length) { addErr('shock-miss', '안전 확인·제세동 절차 누락 — ' + sm.join(' · ') + ' (−2)', 'shock-miss', 2); return; }
+      completeStep('안전 확인·제세동 완료'); return;
     }
-    /* ── 9/11 즉시 압박 재개·2분 주기 재평가 ── */
-    if (act === 'tcpr-after-opt') {
-      if (id !== 'after' || afterEvType()) return;
-      var aok = el.getAttribute('data-k'); S.after.opt = aok;
-      if (aok === outcomeGoodKey()) {
-        S.after.optOk = true; fx('ok');
-        if (S.rosc) { S.times.rosc = hhmmNow(); toast('생리적 징후 — 맥박·호흡 10초 이내 확인, ROSC 판정 ✓', 'ok'); }
-        else toast('DNR 문서·의료진 확인 완료 — 소생 중단·기록·보호자 지지 ✓', 'ok');
-      } else {
-        S.after.optOk = false;
-        var aom;
-        if (aok === 'pause') aom = '충격 직후 리듬 확인을 기다리며 30초간 압박을 멈춤 — 충격 직후 리듬 확인을 기다리지 말고 즉시 가슴압박을 재개합니다 (−2)';
-        else if (aok === 'pulse30') aom = '충격 직후 맥박이 돌아왔는지 1분간 확인함 — 즉시 압박을 재개하고 2분 주기로 확인합니다 (−2)';
-        else if (aok === 'stop' && S.rosc) aom = '생리적 징후가 보이는데 소생을 중단하려 함 — 맥박·호흡을 10초 이내 확인해 ROSC를 판정합니다 (−2)';
-        else aom = 'DNR 문서·의료진 확인이 완료된 상황에서 ROSC로 판정함 — 문서·의료진 확인 후 소생술을 중단하고 기록·보호자 지지로 넘어갑니다 (−2)';
-        addErr('after-wrong', aom, 'after-wrong', 2);
-      }
+    /* ── 9/11 즉시 압박 재개·2분 주기 재평가·에피네프린 ── */
+    if (act === 'tcpr-after') {
+      if (id !== 'after') return;
+      var afk = el.getAttribute('data-k'); var afo = S.after;
+      if (afo[afk]) return;
+      afo[afk] = true; fx('tap');
+      if (afk === 'immediate') toast('즉시 가슴압박 재개 ✓ — 리듬 확인·맥박 확인 위해 지체 금지', 'ok');
+      else if (afk === 'cycle') toast('2분(5주기)마다 교대·리듬 재분석·맥박 확인(10초 이내) ✓', 'ok');
+      else if (afk === 'quality') { if (S.etco2) toast('⚠ EtCO₂ ' + S.etco2v + 'mmHg — 낮음! 압박 질·깊이·속도·환기·기도 위치를 점검하세요', 'warn'); else toast('EtCO₂·파형으로 압박 질 점검 ✓ — 중단 최소화', 'ok'); }
+      else toast('5H·5T 가역 원인 확인 ✓ — 저산소·저혈량·저체온·전해질·약물 등', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-after-ev-opt') {
+    if (act === 'tcpr-after-trap') {
       if (id !== 'after') return;
+      S.after.trap = true;
+      addErr('after-trap', '에피네프린 투여를 위해 압박을 15초 멈춤 — 약물 투여는 압박 중단을 최소화하며 진행하고, 압박 중단은 10초 미만으로 합니다 (−2)', 'after-trap', 2);
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'tcpr-after-ev') {
+      if (id !== 'after' || !afterEvType() || !afterEvRevealed()) return;
       var aek = el.getAttribute('data-k'); S.after.ev = aek;
       if (aek === afterEvGood()) {
         S.after.evOk = true; fx('ok');
@@ -2457,68 +2794,81 @@
       }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-after-row') {
-      if (id !== 'after') return;
-      var ark = el.getAttribute('data-k'); S.after.rows[ark] = !S.after.rows[ark]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'tcpr-after-trap') {
-      if (id !== 'after') return;
-      S.after.trap = true;
-      addErr('after-trap', '에피네프린 투여를 위해 압박을 15초 멈춤 — 약물 투여는 압박 중단을 최소화하며 진행하고, 압박 중단은 10초 미만으로 합니다 (−2)', 'after-trap', 2);
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'tcpr-after-done') {
       if (id !== 'after') return;
+      var am2 = [];
+      if (!S.after.immediate) am2.push('즉시 압박 재개'); if (!S.after.cycle) am2.push('2분 교대·재평가'); if (!S.after.quality) am2.push('EtCO₂·질 평가'); if (!S.after.cause) am2.push('5H·5T 원인'); if (!S.after.epi) am2.push('에피네프린 1mg IV');
+      if (am2.length) { addErr('after-miss', '재평가·질 관리 누락 — ' + am2.join(' · ') + ' (−2)', 'after-miss', 2); return; }
       if (afterEvType() && !S.after.evOk) { addErr('after-ev-miss', '분기 대응 누락 — ' + afterEvTitle() + ' 알맞게 대응해야 합니다 (−2)', 'after-ev-miss', 2); return; }
-      if (!afterEvType() && !S.after.optOk) {
-        if (S.after.opt) addErr('after-miss', '다음 행동 오류 — ' + (S.rosc ? '생리적 징후 시 맥박·호흡 10초 이내 확인해 ROSC 판정' : 'DNR 문서·의료진 확인 후 소생 중단·기록·보호자 지지') + ' (−2)', 'after-miss', 2);
-        else addErr('after-none', '다음 행동 선택 누락 — 즉시 압박 재개·2분 주기 재평가 (−2)', 'after-none', 2);
-        return;
-      }
-      var missA = AFTER_ROWS.filter(function (r) { return !S.after.rows[r[0]]; });
-      if (missA.length) { addErr('after-rows', '재평가·질 관리 누락 — ' + missA[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'after-rows-' + missA[0][0], 2); return; }
-      completeStep('재평가·질 관리 완료'); return;
+      completeStep('즉시 압박 재개·2분 주기 재평가·에피네프린 연계 완료'); return;
     }
     /* ── 10/11 ROSC·소생 후 간호 / 소생 중단·마무리 ── */
-    if (act === 'tcpr-post-opt') {
-      if (id !== 'post') return;
-      var psk = el.getAttribute('data-k'); S.post.opt = psk;
-      if (psk === postEvGood()) {
-        S.post.optOk = true; fx('ok');
-        if (postEvType() === 'rosc') toast('ROSC 후 간호 — SpO₂ 92~98% 목표·저혈압 확인·12유도 ECG·체온관리 ✓', 'ok');
-        else toast('DNR 문서·의료진 확인 후 소생 중단·기록·보호자 지지·장비 정리 ✓', 'ok');
-      } else {
-        S.post.optOk = false;
-        addErr('post-wrong', postOptWrongMsg(psk), 'post-wrong', 2);
-      }
+    if (act === 'tcpr-post') {
+      if (id !== 'post' || !S.rosc) return;
+      var pok = el.getAttribute('data-k'); var poo = S.post;
+      if (poo[pok]) return;
+      poo[pok] = true; fx('tap');
+      if (pok === 'airway') toast('기도 확보·산소 공급 ✓ — SpO₂ 92~98% 목표(과산소증 주의)', 'ok');
+      else if (pok === 'vitals') toast('활력징후 사정 ✓ — BP ' + S.bp + 'mmHg · 저혈압(수축기 <90)·저관류 확인', 'ok');
+      else if (pok === 'ecg') toast('12유도 ECG ✓ — ST분절·부정맥 확인·보고', 'ok');
+      else if (pok === 'temp') toast('체온관리 32~36℃ ✓ — 혈당·신경학적 상태 확인', 'ok');
+      else toast('담당 의료진에게 ROSC 시각·경과·시행 내용 보고·인수인계 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-post-row') {
-      if (id !== 'post') return;
-      var psrk = el.getAttribute('data-k'); S.post.rows[psrk] = !S.post.rows[psrk]; fx('tap');
+    if (act === 'tcpr-post-t') {
+      if (id !== 'post' || S.rosc) return;
+      var ptk = el.getAttribute('data-k'); var pto = S.post;
+      if (pto[ptk]) return;
+      pto[ptk] = true; fx('tap');
+      if (ptk === 'doc') toast('DNR 문서·의료진 확인 ✓ — 중단 결정 시각 기록', 'ok');
+      else if (ptk === 'fam') toast('보호자에게 사정·경과 설명·지지·애도 간호 ✓', 'ok');
+      else if (ptk === 'gear') toast('패드·제세동기·산소 제거·정리 ✓ — 존엄한 돌봄', 'ok');
+      else if (ptk === 'rep') toast('담당 의료진에게 사망 확인·기록·보고 인계 ✓', 'ok');
+      else toast('모든 시행 내용과 중단 시각 기록 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-fin-trap') {
+    if (act === 'tcpr-post-trap') {
+      if (id !== 'post') return;
+      S.post.trap = true;
+      addErr('post-trap', 'SpO₂ 100%로 최대한 높게 유지함 — 과산소증 위험이 있습니다. 산소를 공급해 SpO₂ 92~98%를 목표로 유지합니다 (−2)', 'post-trap', 2);
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'tcpr-post-ttrap') {
       if (id !== 'post') return;
       S.post.trap = true;
       addErr('fin-trap', '장갑만 벗고 손위생 없이 마무리함 — 장갑을 벗고 물과 비누로 손위생 6단계를 시행해야 합니다 (−2)', 'fin-trap', 2);
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'tcpr-hyg-fin') { if (id !== 'post') return; openHyg('fin', 'soap'); return; }
+    if (act === 'tcpr-post-ev') {
+      if (id !== 'post' || !postEvType() || !postEvRevealed()) return;
+      var psk = el.getAttribute('data-k'); S.post.ev = psk;
+      if (psk === postEvGood()) { S.post.evOk = true; fx('ok'); toast('DNR 문서·의료진 확인 후 소생 중단·기록·보호자 지지·장비 정리 ✓', 'ok'); }
+      else {
+        S.post.evOk = false;
+        var ptm;
+        if (psk === 'never') ptm = '가족이 요청하면 문서·의료진 확인 없이 바로 중단함 — DNR은 문서·의료진 확인 후 적용합니다 (−2)';
+        else if (psk === 'alone') ptm = '보호자에게 설명하지 않고 장비만 정리함 — 보호자 지지·설명이 필요합니다 (−2)';
+        else ptm = '기록 없이 장비를 정리함 — 시행 내용·중단 시각을 기록해야 합니다 (−2)';
+        addErr('post-ev-wrong', ptm, 'post-ev-wrong', 2);
+      }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
     if (act === 'tcpr-post-done') {
       if (id !== 'post') return;
-      if (!S.post.optOk) {
-        if (S.post.opt) addErr('post-miss', '소생 후 처치 오류 — ' + postOptWrongMsg(S.post.opt), 'post-miss', 2);
-        else addErr('post-none', '원칙 선택 누락 — ' + (postEvType() === 'rosc' ? 'SpO₂ 92~98%·저혈압 확인·12유도 ECG·체온관리·보고' : '문서·의료진 확인 후 중단·기록·보호자 지지·장비 정리') + ' (−2)', 'post-none', 2);
-        return;
+      if (S.rosc) {
+        var pm3 = [];
+        if (!S.post.airway) pm3.push('기도·산소'); if (!S.post.vitals) pm3.push('활력징후·저혈압 확인'); if (!S.post.ecg) pm3.push('12유도 ECG'); if (!S.post.temp) pm3.push('체온관리'); if (!S.post.report) pm3.push('보고·인수인계'); if (!S.post.spo2Ok) pm3.push('SpO₂ 92~98%');
+        if (pm3.length) { addErr('post-miss', '소생 후 처치 누락 — ' + pm3.join(' · ') + ' (−2)', 'post-miss', 2); return; }
+      } else {
+        var pm4 = [];
+        if (!S.post.doc) pm4.push('DNR 문서·의료진 확인'); if (!S.post.fam) pm4.push('보호자 지지'); if (!S.post.gear) pm4.push('장비 정리'); if (!S.post.rep) pm4.push('사망 확인·보고'); if (!S.post.rec) pm4.push('기록');
+        if (pm4.length) { addErr('post-miss2', '소생 중단 후 마무리 누락 — ' + pm4.join(' · ') + ' (−2)', 'post-miss2', 2); return; }
+        if (postEvType() && !S.post.evOk) { addErr('post-ev-miss', '분기 대응 누락 — ' + postEvTitle() + ' 알맞게 대응해야 합니다 (−2)', 'post-ev-miss', 2); return; }
       }
-      var missPo = postRows().filter(function (r) { return !S.post.rows[r[0]]; });
-      if (missPo.length) { addErr('post-rows', '소생 후 처치 누락 — ' + missPo[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'post-rows-' + missPo[0][0], 2); return; }
       if (S.hygList.fin.count < 1) { addErr('fin-hyg', '마무리 손위생 누락 — 물과 비누로 손위생(6단계)을 시행해야 합니다 (−2)', 'fin-hyg', 2); return; }
-      completeStep(postEvType() === 'rosc' ? 'ROSC 소생 후 간호·마무리 손위생 완료' : '소생 중단·마무리 손위생 완료'); return;
+      completeStep(S.rosc ? 'ROSC 소생 후 간호·마무리 손위생 완료' : '소생 중단·마무리 손위생 완료'); return;
     }
-    /* ── 11/11 CPR 간호기록지 ── */
+    /* ── 11/11 간호기록지 ── */
     if (act === 'tcpr-open-record') { if (id !== 'post' && id !== 'recordstep') return; fx('tap'); openRecord(); return; }
     if (act === 'tcpr-rec-close') { S.record.open = false; syncModals(); paintCta(); return; }
     if (act === 'tcpr-rec-check') {
@@ -2542,6 +2892,49 @@
       finish(); return;
     }
   }
+
+  function dropDitem(uv, k) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'check') {
+      if (k !== 'backboard' || S.check.board) return;
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [물과 비누]·[손소독제]', 'info'); return; }
+      if (inZone(uv.u, uv.v, POS.bkZone)) { S.check.board = true; fx('drop'); toast('백보드 앙와위·가슴 노출 ✓ — 단단한 바닥에서 고품질 압박이 가능합니다', 'ok'); paintOverlay(); paintCta(); instRefresh(); }
+      else toast('환자·백보드 구역(점선)으로 백보드를 끌어다 놓으세요', 'info');
+      return;
+    }
+    if (id === 'vent') {
+      var v = S.vent;
+      if (k !== 'opa' || v.opa || v.sub !== 'opa') return;
+      if (inZone(uv.u, uv.v, POS.mouthZone)) { v.opa = true; v.sub = 'open'; fx('drop'); toast('OPA 삽입 ✓ — 이제 머리 젖히기·턱 들기, BVM E-C 클램프', 'ok'); paintOverlay(); paintCta(); instRefresh(); }
+      else toast('입(기도) 구역(점선)으로 OPA를 끌어다 삽입하세요', 'info');
+      return;
+    }
+    if (id === 'pads') {
+      var p = S.pads;
+      if (k === 'padA') {
+        if (p.padA || p.sub !== 'padA') return;
+        if (!inZone(uv.u, uv.v, POS.padAZone)) { toast('우측 쇄골하(우상흉부) 구역(점선)으로 패드를 끌어다 부착하세요', 'info'); return; }
+        p.padA = true; p.sub = 'padB'; fx('drop'); toast('우측 쇄골하(우상흉부) 패드 부착 ✓ — 이제 좌측 전겨드랑이선 패드', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'padB') {
+        if (p.padB || p.sub !== 'padB') return;
+        if (!inZone(uv.u, uv.v, POS.padBZone)) { toast('좌측 전겨드랑이선(좌하흉부) 구역(점선)으로 패드를 끌어다 부착하세요', 'info'); return; }
+        p.padB = true; p.sub = 'clean'; fx('drop'); toast('좌측 전겨드랑이선(좌하흉부) 패드 부착 ✓ — 이제 물기·패치·기기·케이블을 확인하세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'after') {
+      var a = S.after;
+      if (k !== 'epi' || a.epi) return;
+      if (!a.cause) { toast('먼저 즉시 압박 재개·2분 주기·EtCO₂ 질 평가·5H·5T 원인 확인을 완료하세요', 'info'); return; }
+      if (inZone(uv.u, uv.v, POS.epiZone)) { a.epi = true; fx('drop'); toast('에피네프린 1mg IV 투여 ✓ — 3~5분마다 반복·시각 기록', 'ok'); paintOverlay(); paintCta(); instRefresh(); }
+      else toast('환자(에피 투여) 구역(점선)으로 에피네프린을 끌어다 놓으세요', 'info');
+      return;
+    }
+  }
+
   /* ═══════════════════════════════════════════════════════════════
      디버그 · 외부 API
      ═══════════════════════════════════════════════════════════════ */
@@ -2553,91 +2946,60 @@
     if (!S) return null;
     var i = curStepIdx();
     var hyAct = hygState();
-    var c = S.check, tm = S.team, cp = S.compress, vt = S.vent, pd = S.pads, rm = S.rhythmSt, sh = S.shock, af = S.after, ps = S.post;
+    var c = S.check, tm = S.team, cp = S.compress, v = S.vent, pd = S.pads, rh = S.rhythmSt, sh = S.shock, af = S.after, po = S.post;
     return {
       engine: 'tcprsim2', version: VERSION, id: 29, isOsce: !!S.isOsce, total: 11, phase: S.phase, stepIdx: i, stepNo: i + 1, stepId: STEPS[i].id, stepLabel: stepTag(i),
       score: S.score, deductions: S.deductions.slice(), done: S.done, result: S.result,
       patient: S.patient, caseId: S.caseId, caseNote: S.caseNote, emr: S.emr, rxText: S.rxText, records: S.record.note,
-      rhythm: S.rhythm, rhythmName: rhythmName(), rhythmShort: rhythmShort(), shockable: !!S.shockable, temp: S.temp, bp: S.bp, rosc: !!S.rosc, etco2v: S.etco2v,
-      nitroPatch: !!S.nitroPatch, pacemaker: !!S.pacemaker, wetChest: !!S.wetChest, peds: !!S.peds, bystander: !!S.bystander, pregnant: !!S.pregnant,
-      overdose: !!S.overdose, hypothermia: !!S.hypothermia, drowning: !!S.drowning, anaphylaxis: !!S.anaphylaxis, dnr: !!S.dnr, etco2: !!S.etco2,
+      rhythm: S.rhythm, rhythmShort: rhythmShort(), rhythmName: rhythmName(), shockable: !!S.shockable, temp: S.temp, bp: S.bp, rosc: !!S.rosc,
+      nitroPatch: !!S.nitroPatch, pacemaker: !!S.pacemaker, wetChest: !!S.wetChest, peds: !!S.peds, bystander: !!S.bystander,
+      pregnant: !!S.pregnant, overdose: !!S.overdose, hypothermia: !!S.hypothermia, drowning: !!S.drowning,
+      anaphylaxis: !!S.anaphylaxis, dnr: !!S.dnr, etco2: !!S.etco2, etco2v: S.etco2v,
+      evType: checkEvType(), checkEvType: checkEvType(), teamEvType: teamEvType(), compEvType: compEvType(), ventEvType: ventEvType(),
+      padsEvType: padsEvType(), shockEvType: shockEvType(), afterEvType: afterEvType(), postEvType: postEvType(),
       times: Object.assign({}, S.times),
-      items: S.items.map(function (x) { return { name: x.name, short: x.short, ok: x.ok, grp: x.grp || '' }; }),
+      items: S.items.map(function (x) { return { name: x.name, ok: x.ok, grp: x.grp || '' }; }),
       prep: { sel: S.prep.sel.slice(), wrong: S.prep.wrong.slice() },
       hyg: { done: S.hygList.main.count > 0, count: S.hygList.main.count, open: hyAct ? hyAct.open : false, phase: hyAct ? hyAct.phase : 'idle', step: hyAct ? hyAct.step : 0, prog: hyAct ? hyAct.prog : 0, moved: hyAct ? (hyAct.moved || 0) : 0, need: hyAct ? (hyAct.need || 0) : 0, method: (hyAct && hyAct.method) || S._hygMethod || null, mode: S._hygKey || null },
       hygList: hygSum(),
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
-      check: { opt: c.opt, optOk: !!c.optOk, ev: c.ev, evOk: !!c.evOk, evType: checkEvType(), rows: Object.assign({}, c.rows), ready: checkReady() },
-      team: { opt: tm.opt, optOk: !!tm.optOk, ev: tm.ev, evOk: !!tm.evOk, evType: teamEvType(), rows: Object.assign({}, tm.rows), ready: teamReady() },
-      compress: { opt: cp.opt, optOk: !!cp.optOk, ev: cp.ev, evOk: !!cp.evOk, evType: compEvType(), rows: Object.assign({}, cp.rows), trap: !!cp.trap, ready: compressReady() },
-      vent: { opt: vt.opt, optOk: !!vt.optOk, ev: vt.ev, evOk: !!vt.evOk, evType: ventEvType(), rows: Object.assign({}, vt.rows), trap: !!vt.trap, ready: ventReady() },
-      pads: { opt: pd.opt, optOk: !!pd.optOk, ev: pd.ev, evOk: !!pd.evOk, evType: padsEvType(), rows: Object.assign({}, pd.rows), trap: !!pd.trap, ready: padsReady() },
-      rhythmSt: { opt: rm.opt, optOk: !!rm.optOk, rows: Object.assign({}, rm.rows), trap: !!rm.trap, ready: rhythmReady() },
-      shock: { opt: sh.opt, optOk: !!sh.optOk, ev: sh.ev, evOk: !!sh.evOk, evType: shockEvType(), rows: Object.assign({}, sh.rows), trap: !!sh.trap, ready: shockReady() },
-      after: { opt: af.opt, optOk: !!af.optOk, ev: af.ev, evOk: !!af.evOk, evType: afterEvType(), rows: Object.assign({}, af.rows), trap: !!af.trap, ready: afterReady() },
-      post: { opt: ps.opt, optOk: !!ps.optOk, evType: postEvType(), rowKeys: postRows().map(function (r) { return r[0]; }), rows: Object.assign({}, ps.rows), trap: !!ps.trap, ready: postReady() },
+      check: { response: !!c.response, pulseHold: Math.round((c.pulseHold || 0) * 100) / 100, pulse: !!c.pulse, codeblue: !!c.codeblue, defib: !!c.defib, board: !!c.board, trap: !!c.trap, ev: c.ev, evOk: !!c.evOk, evType: checkEvType(), evRevealed: checkEvRevealed(), ready: checkReady() },
+      team: { roles: Object.assign({}, tm.roles), loopHold: Math.round((tm.loopHold || 0) * 100) / 100, loop: !!tm.loop, trap: !!tm.trap, trap2: !!tm.trap2, ev: tm.ev, evOk: !!tm.evOk, evType: teamEvType(), evRevealed: teamEvRevealed(), ready: teamReady() },
+      compress: { sub: cp.sub, pos: !!cp.pos, depthVal: Number(cp.depthVal), depthSet: !!cp.depthSet, depthOk: !!cp.depthOk, rateVal: Number(cp.rateVal), rateSet: !!cp.rateSet, rateOk: !!cp.rateOk, hold: Math.round((cp.hold || 0) * 100) / 100, holdDone: !!cp.holdDone, recoil: !!cp.recoil, rotate: !!cp.rotate, trap: !!cp.trap, ev: cp.ev, evOk: !!cp.evOk, evType: compEvType(), evRevealed: compEvRevealed(), ready: compressReady(), depthRange: depthRange() },
+      vent: { sub: v.sub, opa: !!v.opa, tilt: !!v.tilt, bvm: !!v.bvm, ratio: v.ratio, ratioOk: !!v.ratioOk, ratioGood: ventRatioGood(), hold: Math.round((v.hold || 0) * 100) / 100, breath: !!v.breath, trapHyper: !!v.trapHyper, trapAdv: !!v.trapAdv, ev: v.ev, evOk: !!v.evOk, evType: ventEvType(), evRevealed: ventEvRevealed(), ready: ventReady() },
+      pads: { sub: pd.sub, padA: !!pd.padA, padB: !!pd.padB, dry: !!pd.dry, scrub: Math.round((pd.scrub || 0) * 1000) / 1000, patch: !!pd.patch, pace: !!pd.pace, conn: !!pd.conn, trap: !!pd.trap, ev: pd.ev, evOk: !!pd.evOk, evType: padsEvType(), evRevealed: padsEvRevealed(), ready: padsReady() },
+      rhythmSt: { sub: rh.sub, pauseHold: Math.round((rh.pauseHold || 0) * 100) / 100, pause: !!rh.pause, wave: rh.wave, waveOk: !!rh.waveOk, cls: rh.cls, clsOk: !!rh.clsOk, trap: !!rh.trap, good: rhythmGoodKey(), ready: rhythmReady() },
+      shock: { sub: sh.sub, oxy: !!sh.oxy, energyVal: Number(sh.energyVal), energySet: !!sh.energySet, energyOk: !!sh.energyOk, chargeHold: Math.round((sh.chargeHold || 0) * 100) / 100, charged: !!sh.charged, clear: !!sh.clear, fired: !!sh.fired, trap: !!sh.trap, ev: sh.ev, evOk: !!sh.evOk, evType: shockEvType(), evRevealed: shockEvType() !== '', ready: shockReady() },
+      after: { immediate: !!af.immediate, cycle: !!af.cycle, quality: !!af.quality, cause: !!af.cause, epi: !!af.epi, trap: !!af.trap, ev: af.ev, evOk: !!af.evOk, evType: afterEvType(), evRevealed: afterEvRevealed(), ready: afterReady() },
+      post: { airway: !!po.airway, vitals: !!po.vitals, ecg: !!po.ecg, temp: !!po.temp, report: !!po.report, spo2Val: Number(po.spo2Val), spo2Set: !!po.spo2Set, spo2Ok: !!po.spo2Ok, doc: !!po.doc, fam: !!po.fam, gear: !!po.gear, rep: !!po.rep, rec: !!po.rec, trap: !!po.trap, ev: po.ev, evOk: !!po.evOk, evType: postEvType(), evRevealed: postEvRevealed(), ready: postReady(), fin: S.hygList.fin.count > 0 },
       record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, totalChecks: recordChecks().length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
       complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
-      armed: S.armed,
+      armed: S.armed, hold: S.hold ? S.hold.k : '',
       html: S.record.open ? 'record' : S._hygKey ? 'hyg' : S.done ? 'result' : null
     };
   }
-  function prefillThrough(n) {
-    if (n >= 1) {
-      var cev = checkEvType();
-      S.check = { opt: cev ? '' : 'fast', optOk: !cev, ev: cev ? checkEvGood() : '', evOk: !!cev, rows: { response: true, pulse: true, codeblue: true, defib: true, position: true } };
-      S.hygList.main.count = Math.max(1, S.hygList.main.count);
-      if (!S.times.call) S.times.call = hhmmNow();
-    }
-    if (n >= 2) {
-      var tev = teamEvType();
-      S.team = { opt: tev ? '' : 'loop', optOk: !tev, ev: tev ? teamEvGood() : '', evOk: !!tev, rows: { comp: true, air: true, defib: true, rec: true, drug: true } };
-    }
-    if (n >= 3) {
-      var cpev = compEvType();
-      S.compress = { opt: cpev ? '' : 'good', optOk: !cpev, ev: cpev ? compEvGood() : '', evOk: !!cpev, rows: { pos: true, depth: true, rate: true, recoil: true, rotate: true }, trap: false };
-      if (!S.times.comp) S.times.comp = hhmmNow();
-    }
-    if (n >= 4) {
-      var vtev = ventEvType();
-      S.vent = { opt: vtev ? '' : ventGoodKey(), optOk: !vtev, ev: vtev ? ventEvGood() : '', evOk: !!vtev, rows: { opa: true, bvm: true, ratio: true, breath: true, adv: true }, trap: false };
-    }
-    if (n >= 5) {
-      var pdev = padsEvType();
-      S.pads = { opt: pdev ? '' : 'padsok', optOk: !pdev, ev: pdev ? padsEvGood() : '', evOk: !!pdev, rows: { position: true, dry: true, patch: true, pacemaker: true, connect: true }, trap: false };
-    }
-    if (n >= 6) {
-      S.rhythmSt = { opt: rhythmGoodKey(), optOk: true, rows: { pause: true, clear: true, wave: true, branch: true }, trap: false };
-    }
-    if (n >= 7) {
-      var shEv = shockEvType();
-      if (shEv) S.shock = { opt: '', optOk: false, ev: shockEvGood(), evOk: true, rows: { immediate: true, recheck: true, epi: true, cause: true }, trap: false };
-      else { S.shock = { opt: 'biphasic', optOk: true, ev: '', evOk: false, rows: { clear: true, oxy: true, energy: true, button: true, confirm: true }, trap: false }; if (!S.times.shock) S.times.shock = hhmmNow(); }
-    }
-    if (n >= 8) {
-      var aev2 = afterEvType();
-      if (aev2) S.after = { opt: '', optOk: false, ev: afterEvGood(), evOk: true, rows: { immediate: true, cycle: true, epi: true, quality: true, signs: true }, trap: false };
-      else {
-        S.after = { opt: outcomeGoodKey(), optOk: true, ev: '', evOk: false, rows: { immediate: true, cycle: true, epi: true, quality: true, signs: true }, trap: false };
-        if (!S.rosc) { /* 소생 중단 */ } else if (!S.times.rosc) S.times.rosc = hhmmNow();
-      }
-      if (!S.times.epi) S.times.epi = hhmmNow();
-    }
-    if (n >= 9) {
-      var prow = {};
-      postRows().forEach(function (r) { prow[r[0]] = true; });
-      S.post = { opt: postEvGood(), optOk: true, rows: prow, trap: false };
-      S.hygList.fin.count = Math.max(1, S.hygList.fin.count);
-      if (S.rosc && !S.times.rosc) S.times.rosc = hhmmNow();
-    }
+  function checkFull() { return { response: true, pulseHold: HOLD_DUR, pulse: true, codeblue: true, defib: true, board: true, trap: false, ev: checkEvType() ? checkEvGood() : '', evOk: !!checkEvType() }; }
+  function teamFull() { return { roles: { comp: true, air: true, defib: true, rec: true, drug: true }, loopHold: HOLD_DUR, loop: true, trap: false, trap2: false, ev: teamEvType() ? teamEvGood() : '', evOk: !!teamEvType() }; }
+  function compressFull() { return { sub: 'done', pos: true, depthVal: S.peds ? 50 : 55, depthSet: true, depthOk: true, rateVal: 110, rateSet: true, rateOk: true, hold: HOLD_DUR, holdDone: true, recoil: true, rotate: true, trap: false, ev: compEvType() ? compEvGood() : '', evOk: !!compEvType() }; }
+  function ventFull() { return { sub: 'done', opa: true, tilt: true, bvm: true, ratio: ventRatioGood(), ratioOk: true, hold: HOLD_DUR, breath: true, trapHyper: false, trapAdv: false, ev: ventEvType() ? ventEvGood() : '', evOk: !!ventEvType() }; }
+  function padsFull() { return { sub: 'done', padA: true, padB: true, dry: true, patch: true, pace: true, conn: true, trap: false, ev: padsEvType() ? padsEvGood() : '', evOk: !!padsEvType() }; }
+  function rhythmFull() { return { sub: 'done', pauseHold: HOLD_DUR, pause: true, wave: rhythmGoodKey(), waveOk: true, cls: S.shockable ? 'shock' : 'noshock', clsOk: true, trap: false }; }
+  function shockFull() {
+    if (!S.shockable) return { sub: 'noshock', oxy: false, energyVal: 150, energySet: false, energyOk: false, chargeHold: 0, charged: false, clear: false, fired: false, trap: false, ev: shockEvGood(), evOk: true };
+    return { sub: 'done', oxy: true, energyVal: EN_TGT, energySet: true, energyOk: true, chargeHold: HOLD_DUR, charged: true, clear: true, fired: true, trap: false, ev: '', evOk: false };
+  }
+  function afterFull() { return { immediate: true, cycle: true, quality: true, cause: true, epi: true, trap: false, ev: afterEvType() ? afterEvGood() : '', evOk: !!afterEvType() }; }
+  function postFull() {
+    if (S.rosc) return { airway: true, vitals: true, ecg: true, temp: true, report: true, spo2Val: 95, spo2Set: true, spo2Ok: true, doc: false, fam: false, gear: false, rep: false, rec: false, trap: false, ev: '', evOk: false };
+    return { airway: false, vitals: false, ecg: false, temp: false, report: false, spo2Val: 90, spo2Set: false, spo2Ok: false, doc: true, fam: true, gear: true, rep: true, rec: true, trap: false, ev: postEvGood(), evOk: true };
   }
   function jump(i) {
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null; S.aborted = '';
-    S._once = {};
-    S.hygList = { main: newHyg(), mid: newHyg(), fin: newHyg() };
-    S.check = newCheck(); S.team = newTeam(); S.compress = newComp(); S.vent = newVent(); S.pads = newPads(); S.rhythmSt = newRhythm(); S.shock = newShock(); S.after = newAfter(); S.post = newPost(); S.record = newRecord();
+    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.hold = null; S.complete = null; S.aborted = ''; S._once = {};
+    S.hygList = newHygList();
+    S.check = newCheck(); S.team = newTeam(); S.compress = newCompress(); S.vent = newVent(); S.pads = newPads(); S.rhythmSt = newRhythm();
+    S.shock = newShock(); S.after = newAfter(); S.post = newPost(); S.record = newRecord();
     S.times = { start: hhmmNow(), call: '', comp: '', shock: '', epi: '', rosc: '' };
     if (M && !M.guardArmed) { M.guardArmed = true; S._guardArmed = true; pushHistoryGuard(); }
     if (i === 0) { S.stepIdx = 0; S.phase = 'prep'; S.prep = { sel: [], selMap: {}, wrong: [] }; paintAll(); return; }
@@ -2646,22 +3008,22 @@
       S.items.forEach(function (it) { if (it.ok && S.prep.sel.length < cap) { S.prep.sel.push(it.i); S.prep.selMap[it.i] = true; } });
     }
     enterStep(i);
-    prefillThrough(i);
+    if (i >= 2) { S.check = checkFull(); S.hygList.main.count = Math.max(1, S.hygList.main.count); if (checkEvType() && !S.times.call) S.times.call = hhmmNow(); }
+    if (i >= 3) S.team = teamFull();
+    if (i >= 4) { S.compress = compressFull(); if (!S.times.comp) S.times.comp = hhmmNow(); }
+    if (i >= 5) { S.vent = ventFull(); if (!S.times.comp) S.times.comp = hhmmNow(); }
+    if (i >= 6) { S.pads = padsFull(); if (!S.times.comp) S.times.comp = hhmmNow(); }
+    if (i >= 7) S.rhythmSt = rhythmFull();
+    if (i >= 8) { S.shock = shockFull(); if (S.shockable && !S.times.shock) S.times.shock = hhmmNow(); }
+    if (i >= 9) { S.after = afterFull(); if (!S.times.epi) S.times.epi = hhmmNow(); }
+    if (i >= 10) { S.post = postFull(); S.hygList.fin.count = Math.max(1, S.hygList.fin.count); if (S.rosc && !S.times.rosc) S.times.rosc = hhmmNow(); }
     paintAll();
-  }
-  function prefillAll() {
-    S.hygList.main.count = Math.max(1, S.hygList.main.count); S.hygList.fin.count = Math.max(1, S.hygList.fin.count);
-    prefillThrough(9);
-    if (!S.times.comp) S.times.comp = hhmmNow();
   }
 
   window.NS_TCPRSIM = {
     version: VERSION,
-    handles: function (id) {
-      try {
-        var sid = (id != null) ? id : (window.NS_APP_SIM && window.NS_APP_SIM.skillId ? window.NS_APP_SIM.skillId() : NaN);
-        return Number(sid) === 29;
-      } catch (eS) { return false; }
+    handles: function () {
+      try { return !window.NS_APP_SIM || !window.NS_APP_SIM.skillId || Number(window.NS_APP_SIM.skillId()) === 29; } catch (e) { return false; }
     },
     active: function () { return !!M && !M.dead; },
     mount: mount, unmount: unmount,
@@ -2672,9 +3034,16 @@
       open: function (key, method) { openHyg(key || 'fin', method || 'soap'); },
       finishToRecord: function () {
         if (!S || S.done) return;
-        prefillAll();
+        S.hygList.main.count = Math.max(1, S.hygList.main.count); S.hygList.fin.count = Math.max(1, S.hygList.fin.count);
+        S.check = checkFull(); S.team = teamFull(); S.compress = compressFull(); S.vent = ventFull(); S.pads = padsFull();
+        S.rhythmSt = rhythmFull(); S.shock = shockFull(); S.after = afterFull(); S.post = postFull();
+        if (!S.times.call) S.times.call = hhmmNow();
+        if (!S.times.comp) S.times.comp = hhmmNow();
+        if (S.shockable && !S.times.shock) S.times.shock = hhmmNow();
+        if (!S.times.epi) S.times.epi = hhmmNow();
+        if (S.rosc && !S.times.rosc) S.times.rosc = hhmmNow();
         S.record = newRecord();
-        S.complete = null; S.armed = null; S.drag = null; S._hygKey = null;
+        S.complete = null; S.armed = null; S.drag = null; S.hold = null; S._hygKey = null;
         S.stepIdx = 10;
         paintAll();
         openRecord();

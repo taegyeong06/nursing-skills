@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 29번 BLS·제세동기 심화(팀 CPR) 「2D 벡터 황금 엔진」(NS_TCPRSIM) 스타일
+   Rnloom v2.49.0 — 29번 BLS·제세동기 심화(팀 CPR) 「2D 벡터 황금 엔진」(NS_TCPRSIM) 스타일 — 직접 조작형 전면 개편
    ─ 01~28번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
-   ─ 모든 선택자는 .tcpr-root 또는 html[data-tcprsim] 하위로 스코프 격리(전역 충돌 0) · keyframe tcpr* 접두.
+   ─ 모든 선택자는 .tcpr-root 또는 html[data-tcprsim] 하위로 스코프 격리(전역 충돌 0) · keyframe lt* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
    ══════════════════════════════════════════════════════════════════════════ */
 
@@ -138,7 +138,7 @@ html[data-theme="dark"] .tcpr-root .tcpr-inset { background: rgba(23, 44, 58, .9
 .tcpr-root .tcpr-cta.done { background: var(--tcpr-ok); box-shadow: none; cursor: default; }
 .tcpr-root .tcpr-cta.sub { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
 .tcpr-root .tcpr-toasts { position: absolute; left: calc((100% - var(--tcpr-tray-w) - 20px) / 2); top: 122px; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; width: min(78%, 560px); }
-.tcpr-root .tcpr-toast { padding: 8px 12px; border-radius: 13px; line-height: 1.35; font-size: 12.5px; font-weight: 800; background: rgba(23, 54, 77, .92); color: #fff; box-shadow: 0 6px 18px rgba(10, 40, 60, .3); animation: tcprToastIn .24s cubic-bezier(.2, 1.3, .4, 1); max-width: 100%; text-align: center; }
+.tcpr-root .tcpr-toast { padding: 8px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: rgba(23, 54, 77, .92); color: #fff; box-shadow: 0 6px 18px rgba(10, 40, 60, .3); animation: tcprToastIn .24s cubic-bezier(.2, 1.3, .4, 1); max-width: 100%; text-align: center; }
 .tcpr-root .tcpr-toast.ok { background: #0e8f74; }
 .tcpr-root .tcpr-toast.warn { background: #c43c57; }
 .tcpr-root .tcpr-toast.out { animation: tcprToastOut .28s ease-in forwards; }
@@ -314,7 +314,7 @@ html[data-theme="dark"] .tcpr-root .tcpr-steps2 span { background: rgba(23, 44, 
   .tcpr-root .tcpr-cta.sub { padding: 4px 7px; font-size: 9px; border-radius: 7px; }
   .tcpr-root .tcpr-body { padding: 4px 6px 5px; gap: 5px; }
   .tcpr-root .tcpr-toasts { top: 86px; }
-  .tcpr-root .tcpr-toast { font-size: 10px; padding: 6px 10px; border-radius: 12px; line-height: 1.35; }
+  .tcpr-root .tcpr-toast { font-size: 10px; padding: 5px 11px; }
   .tcpr-root .tcpr-card { padding: 5px 7px; border-radius: 10px; }
   .tcpr-root .tcpr-card .t { font-size: 8.5px; }
   .tcpr-root .tcpr-card .v { font-size: 15px; }
@@ -590,9 +590,9 @@ html[data-theme="dark"] .tcpr-root .tcpr-inset .bev { color: #cfe5f8; background
 .tcpr-root .tcpr-mouthtgt span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #0b6b52; color: #fff; border-radius: 7px; padding: 2px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; }
 .tcpr-root .tcpr-mouthtgt.tcpr-noptr { pointer-events: none !important; border-color: #2f79bf; background: rgba(47, 121, 191, .12); animation: none; }
 .tcpr-root .tcpr-mouthtgt.tcpr-noptr span { background: #17364d; }
-.tcpr-root .tcpr-incup { position: absolute; transform: translate(-50%, -50%); background: none; border: 2px dashed rgba(47, 121, 191, 0); border-radius: 16px; padding: 0; cursor: grab; touch-action: none; z-index: 12; display: block; }
-.tcpr-root .tcpr-incup:hover { border-color: rgba(47, 121, 191, .55); background: rgba(47, 121, 191, .06); }
-.tcpr-root .tcpr-incup span { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); background: #1f5f9e; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; opacity: .95; }
+.tcpr-root .tcpr-ltincup { position: absolute; transform: translate(-50%, -50%); background: none; border: 2px dashed rgba(47, 121, 191, 0); border-radius: 16px; padding: 0; cursor: grab; touch-action: none; z-index: 12; display: block; }
+.tcpr-root .tcpr-ltincup:hover { border-color: rgba(47, 121, 191, .55); background: rgba(47, 121, 191, .06); }
+.tcpr-root .tcpr-ltincup span { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); background: #1f5f9e; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; opacity: .95; }
 .tcpr-root .tcpr-steps2.bottom-left { bottom: 2.5%; top: auto; left: 1.6%; }
 .tcpr-root .tcpr-steps2.top-right2 { top: 2%; right: 1.8%; left: auto; align-items: flex-end; }
 /* 9/11 구강 확인 인셋 */
@@ -642,7 +642,7 @@ html[data-theme="dark"] .tcpr-root .tcpr-inset .bev { color: #cfe5f8; background
   .tcpr-root .tcpr-bedknob .lbl { font-size: 8px; padding: 2px 5px; bottom: auto; top: 100%; transform: translate(-50%, 5px); }
   .tcpr-root .tcpr-mouthtgt { min-width: 40px; }
   .tcpr-root .tcpr-mouthtgt span { font-size: 7.8px; padding: 1px 4px; }
-  .tcpr-root .tcpr-incup span { display: none; }
+  .tcpr-root .tcpr-ltincup span { display: none; }
   .tcpr-root .tcpr-obsbtn { font-size: 8.6px; padding: 4px 6px; }
   .tcpr-root .tcpr-rec-cc { font-size: 8.6px; padding: 2px 6px; }
   .tcpr-root .tcpr-mouthinset { width: 30%; min-width: 140px; bottom: 2%; }
@@ -716,11 +716,11 @@ html[data-theme="dark"] .tcpr-root .tcpr-rxmodes button.on { background: #3b8fe0
 .tcpr-root[data-step="prep"] .tcpr-countchip { left: auto; right: 1.6%; top: 2.2%; }
 
 /* 6) 토스트가 환자 얼굴을 가리지 않도록 배치 + 최대 2줄 제한 */
-.tcpr-root .tcpr-toast { display: block; -webkit-line-clamp: unset; -webkit-box-orient: initial; max-height: none; overflow: visible; white-space: normal; }
+.tcpr-root .tcpr-toast { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tcpr-root[data-step="position"] .tcpr-toasts,
 .tcpr-root[data-step="approach"] .tcpr-toasts,
 .tcpr-root[data-step="observe"] .tcpr-toasts { top: 8px; }
-.tcpr-root[data-step="manage"] .tcpr-toasts { left: auto; right: 8px; top: 8px; transform: none; align-items: flex-end; width: auto; max-width: 42%; }
+.tcpr-root[data-step="ltinister"] .tcpr-toasts { left: auto; right: 8px; top: 8px; transform: none; align-items: flex-end; width: auto; max-width: 42%; }
 .tcpr-root[data-step="aftercare"] .tcpr-toasts { left: 8px; top: 8px; transform: none; align-items: flex-start; width: auto; max-width: 36%; }
 
 /* 7) 침상 씬 교체 페이드 */
@@ -734,7 +734,7 @@ html[data-theme="dark"] .tcpr-root .tcpr-rxmodes button.on { background: #3b8fe0
   .tcpr-root .tcpr-rxchip .tx { display: none; }
   .tcpr-root .tcpr-rxchip > i.tp { font-size: 8.6px; padding: 1px 6px; }
   .tcpr-root[data-step="prep"] .tcpr-countchip { right: 1.2%; top: 1.6%; font-size: 8.5px; padding: 2px 6px; }
-  .tcpr-root[data-step="manage"] .tcpr-toasts { top: 4px; right: 4px; max-width: 40%; }
+  .tcpr-root[data-step="ltinister"] .tcpr-toasts { top: 4px; right: 4px; max-width: 40%; }
   .tcpr-root[data-step="aftercare"] .tcpr-toasts { top: 4px; left: 4px; max-width: 36%; }
   .tcpr-root[data-step="position"] .tcpr-toasts,
   .tcpr-root[data-step="approach"] .tcpr-toasts,
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .tcpr-root .tcpr-optbtn.bad small { color: #ffc2cf; }
   .tcpr-root .tcpr-toasts { top: calc(var(--tcpr-ft, 0px) + var(--tcpr-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.48.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.49.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .tcpr-root .tcpr-srow { border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .tcpr-root .tcpr-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--tcpr-ink); line-height: 1.2; }
 .tcpr-root .tcpr-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--tcpr-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,68 +1285,183 @@ html[data-theme="dark"] .tcpr-root .tcpr-scorebar { background: #1b3a54; border-
   .tcpr-root .tcpr-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.48.0 — 14번 3/11 카드 하단 힌트(.tcpr-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.49.0 — 14번 3/11 카드 하단 힌트(.tcpr-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .tcpr-root .tcpr-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--tcpr-ink2); margin-top: 4px; }
 html[data-theme="dark"] .tcpr-root .tcpr-note { color: #cfe0ec; }
 @media (max-height: 480px) {
   .tcpr-root .tcpr-stepcard .tcpr-note { font-size: 7.4px; line-height: 1.3; }
 }
 
-/* ══ v2.48.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
-.tcpr-root .tcpr-linecard, .tcpr-root .tcpr-wastecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
-.tcpr-root .tcpr-lrow.now { border-color: var(--tcpr-blue); background: var(--tcpr-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.18); }
-.tcpr-root .tcpr-lrow.now::after { content: '선택'; font-size: 8px; font-weight: 800; color: #fff; background: var(--tcpr-blue); border-radius: 6px; padding: 1px 5px; }
-.tcpr-root .tcpr-lrow small { font-weight: 600; font-size: 8.6px; color: var(--tcpr-ink2); }
-html[data-theme="dark"] .tcpr-root .tcpr-lrow small { color: #b9d2e6; }
-.tcpr-root .tcpr-subbox { border: 1.5px dashed #b9d4e8; border-radius: 10px; padding: 5px 6px; margin-top: 4px; background: rgba(232,244,253,.55); }
-html[data-theme="dark"] .tcpr-root .tcpr-subbox { background: rgba(27,58,84,.55); border-color: #2f587c; }
-.tcpr-root .tcpr-optrow.tcpr-row2 { flex-direction: row; gap: 4px; align-items: stretch; margin-top: 4px; }
-.tcpr-root .tcpr-optrow.tcpr-row2 .tcpr-optbtn { flex: 1 1 0; min-width: 0; }
-.tcpr-root .tcpr-optrow.tcpr-row4 .tcpr-optbtn { flex: 1 1 0; min-width: 0; padding: 4px 4px; text-align: center; }
-.tcpr-root .tcpr-optrow.tcpr-row4 .tcpr-optbtn small { display: none; }
 
-/* 9/11 의료폐기물 분류 */
-.tcpr-root .tcpr-wastecard { width: 33%; min-width: 224px; left: 1.2%; top: 1.6%; z-index: 8; }
-.tcpr-root .tcpr-wlist { display: flex; flex-direction: column; gap: 2px; margin-top: 3px; }
-.tcpr-root .tcpr-witem { display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); color: var(--tcpr-ink); border-radius: 8px; padding: 4px 7px; font-size: 9.4px; font-weight: 800; text-align: left; line-height: 1.15; }
-.tcpr-root .tcpr-witem small { font-size: 7.6px; font-weight: 700; color: var(--tcpr-ink2); white-space: nowrap; }
-.tcpr-root .tcpr-witem.now { border-color: var(--tcpr-blue); background: var(--tcpr-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.2); }
-.tcpr-root .tcpr-witem.on { border-color: var(--tcpr-ok); background: var(--tcpr-ok-soft); color: var(--tcpr-ok); }
-.tcpr-root .tcpr-witem.on small { color: var(--tcpr-ok); }
-html[data-theme="dark"] .tcpr-root .tcpr-witem { background: var(--tcpr-panel); color: #e6f1fa; border-color: #2b4f6e; }
-html[data-theme="dark"] .tcpr-root .tcpr-witem small { color: #b9d2e6; }
-html[data-theme="dark"] .tcpr-root .tcpr-witem.now { background: #1b3a54; border-color: #4f9be0; }
-html[data-theme="dark"] .tcpr-root .tcpr-witem.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-witem.on small { color: #a9f5da; }
-.tcpr-root .tcpr-wastebins { position: absolute; left: 35.6%; right: 2.2%; bottom: 2.4%; z-index: 8; background: rgba(255,255,255,.95); border: 1.5px solid #c5dcee; border-radius: 13px; box-shadow: var(--tcpr-shadow); padding: 6px 8px; pointer-events: auto; }
-html[data-theme="dark"] .tcpr-root .tcpr-wastebins { background: rgba(23,44,58,.95); border-color: #2b4f6e; }
-.tcpr-root .tcpr-wastebins-hd { font-size: 10px; font-weight: 800; color: var(--tcpr-blue-dk); margin-bottom: 4px; text-align: center; }
-html[data-theme="dark"] .tcpr-root .tcpr-wastebins-hd { color: #cfe5f8; }
-.tcpr-root .tcpr-wbinrow { display: flex; gap: 5px; align-items: stretch; }
-.tcpr-root .tcpr-wbin { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; border: 2px solid var(--tcpr-line); border-radius: 10px; background: #fbfdff; color: #17364d; padding: 4px 3px 5px; text-align: center; }
-.tcpr-root .tcpr-wbin .ic, .tcpr-root .tcpr-wbin .ic svg { width: 24px; height: 24px; display: block; }
-.tcpr-root .tcpr-wbin b { font-size: 8.6px; font-weight: 800; line-height: 1.1; word-break: keep-all; }
-.tcpr-root .tcpr-wbin small { font-size: 6.9px; font-weight: 600; color: #436078; line-height: 1.15; word-break: keep-all; }
-.tcpr-root .tcpr-wbin.wb-sharp { border-color: #d9584d; background: #fff5f3; }
-.tcpr-root .tcpr-wbin.wb-iso { border-color: #d9a520; background: #fffbe6; }
-.tcpr-root .tcpr-wbin.wb-med { border-color: #b7a85a; background: #fdf9e9; }
-.tcpr-root .tcpr-wbin.wb-trash { border-color: #8fa3b2; background: #f2f6f9; }
-.tcpr-root .tcpr-wbin:disabled { opacity: .55; }
-.tcpr-root .tcpr-wbin:not(:disabled):hover { box-shadow: 0 0 0 2px rgba(47,121,191,.25); }
-html[data-theme="dark"] .tcpr-root .tcpr-wbin { color: #e6f1fa; }
-html[data-theme="dark"] .tcpr-root .tcpr-wbin small { color: #c2d6e6; }
-html[data-theme="dark"] .tcpr-root .tcpr-wbin.wb-sharp { background: #3e1f22; border-color: #b7534c; }
-html[data-theme="dark"] .tcpr-root .tcpr-wbin.wb-iso { background: #3c3418; border-color: #c79a2e; }
-html[data-theme="dark"] .tcpr-root .tcpr-wbin.wb-med { background: #383420; border-color: #a49650; }
-html[data-theme="dark"] .tcpr-root .tcpr-wbin.wb-trash { background: #26333e; border-color: #6f8796; }
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.49.0 — 다크 모드 타이틀 캡션(.tcpr-ttl small) 대비 보정
+   GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"] .tcpr-root .tcpr-ttl small { color: #8ec8f5; }
 
-/* 8/11 단계별 손위생 */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.49.0 — 14번 입원관리하기 직접 조작형 스타일
+   핫스팟(.tcpr-dhot) · 드래그 아이템(.tcpr-ditem) · 드롭존(.tcpr-dzone) · 홀드(.tcpr-holdbtn)
+   · 슬라이더(.tcpr-vslider/.tcpr-htrack) · 난간 트랙(.tcpr-railtrack) · 다이얼(.tcpr-dialrow)
+   ══════════════════════════════════════════════════════════════════════════ */
+.tcpr-root .tcpr-icard { left: 1.2%; top: 1.6%; width: 30%; min-width: 184px; z-index: 8; max-height: 94%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; padding: 7px 9px; }
+.tcpr-root .tcpr-icard .t { font-size: 10px; color: var(--tcpr-blue-dk); }
+html[data-theme="dark"] .tcpr-root .tcpr-icard .t { color: #8ec8f5; }
+.tcpr-root .tcpr-icard .tcpr-note { font-size: 8.6px; line-height: 1.3; margin-top: 3px; }
+.tcpr-root .tcpr-dialhead { font-size: 9.4px; font-weight: 800; color: var(--tcpr-blue-dk); margin-top: 4px; }
+html[data-theme="dark"] .tcpr-root .tcpr-dialhead { color: #8ec8f5; }
+.tcpr-root .tcpr-dialhead b { font-size: 10.5px; color: var(--tcpr-ink); }
+html[data-theme="dark"] .tcpr-root .tcpr-dialhead b { color: #e9f3fa; }
+.tcpr-root .tcpr-dialrow { margin-top: 3px; padding: 4px 6px; border: 1.5px solid var(--tcpr-line); border-radius: 9px; background: var(--tcpr-panel); }
+.tcpr-root .tcpr-dialrow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--tcpr-ink); line-height: 1.2; }
+.tcpr-root .tcpr-dialrow small { display: block; font-size: 8.4px; font-weight: 600; color: var(--tcpr-ink2); line-height: 1.25; margin-top: 1px; }
+html[data-theme="dark"] .tcpr-root .tcpr-dialrow small { color: #b9d2e4; }
+.tcpr-root .tcpr-dialval { font-size: 9.2px; font-weight: 700; color: var(--tcpr-ink2); margin-top: 2px; line-height: 1.3; }
+.tcpr-root .tcpr-dialval b { color: var(--tcpr-blue-dk); font-weight: 800; }
+html[data-theme="dark"] .tcpr-root .tcpr-dialval b { color: #8ec8f5; }
+.tcpr-root .tcpr-brph { font-size: 10px; font-weight: 800; color: var(--tcpr-blue-dk); line-height: 1.3; margin-top: 3px; }
+html[data-theme="dark"] .tcpr-root .tcpr-brph { color: #8ec8f5; }
+.tcpr-root .tcpr-brph.ok { color: #0b6b52; }
+html[data-theme="dark"] .tcpr-root .tcpr-brph.ok { color: #5fe3b8; }
+
+/* 핫스팟 말풍선 (0~1 무대 좌표 · 46px 이상 터치) */
+.tcpr-root .tcpr-dhot { position: absolute; transform: translate(-50%, -50%); width: 10%; min-width: 46px; aspect-ratio: 1; min-height: 46px; padding: 0; border: 0; background: none; z-index: 12; display: grid; place-items: center; touch-action: manipulation; cursor: pointer; }
+.tcpr-root .tcpr-dhot .tcpr-bic { width: 100%; height: 100%; border-radius: 50%; border: 3px dashed #1f5f9e; background: rgba(47, 121, 191, .18); box-shadow: 0 0 0 3px rgba(255, 255, 255, .88), 0 0 0 6px rgba(47, 121, 191, .18); display: grid; place-items: center; font-size: 18px; line-height: 1; animation: tcprPulse 1.5s ease-in-out infinite; pointer-events: none; }
+.tcpr-root .tcpr-dhot .tcpr-blb { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #17364d; color: #fff; border-radius: 9px; padding: 3px 8px; font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap; display: flex; flex-direction: column; align-items: center; pointer-events: none; box-shadow: 0 4px 10px rgba(10, 40, 60, .25); z-index: 2; }
+.tcpr-root .tcpr-dhot .tcpr-blb b { font-size: 10px; color: #fff; }
+.tcpr-root .tcpr-dhot .tcpr-blb small { font-style: normal; font-size: 9px; font-weight: 700; color: #b9e0ff; }
+.tcpr-root .tcpr-dhot.lbl-top .tcpr-blb { top: auto; bottom: 100%; transform: translate(-50%, -4px); }
+.tcpr-root .tcpr-dhot.on .tcpr-bic { border-style: solid; border-color: #12906c; background: rgba(18, 144, 108, .26); animation: none; }
+.tcpr-root .tcpr-dhot.on .tcpr-blb { background: #0b6b52; }
+.tcpr-root .tcpr-dhot.tcpr-bub-bad .tcpr-bic { border-color: #c43c57; background: rgba(196, 60, 87, .14); }
+.tcpr-root .tcpr-dhot.tcpr-bub-bad.bad .tcpr-bic { background: rgba(196, 60, 87, .34); animation: none; }
+.tcpr-root .tcpr-dhot.tcpr-bub-alert .tcpr-bic { border-color: #c43c57; background: rgba(196, 60, 87, .24); animation: none; }
+.tcpr-root .tcpr-dhot.tcpr-bub-alert .tcpr-blb { background: #8f2438; }
+.tcpr-root .tcpr-dhot.tcpr-bub-sel .tcpr-bic { box-shadow: 0 0 0 3px rgba(255, 255, 255, .92), 0 0 0 6px rgba(18, 144, 108, .5); }
+html[data-theme="dark"] .tcpr-root .tcpr-dhot .tcpr-bic { border-color: #8ec8f5; background: rgba(47, 121, 191, .3); box-shadow: 0 0 0 3px rgba(15, 32, 41, .9), 0 0 0 6px rgba(142, 200, 245, .3); }
+html[data-theme="dark"] .tcpr-root .tcpr-dhot.on .tcpr-bic { border-color: #5fe3b8; background: rgba(18, 144, 108, .4); }
+html[data-theme="dark"] .tcpr-root .tcpr-dhot.on .tcpr-blb { background: #0e7d60; }
+.tcpr-root .tcpr-dhot .tcpr-hmini { position: absolute; left: 18%; bottom: 14%; width: 64%; height: 5px; border-radius: 3px; background: rgba(23, 54, 77, .3); overflow: hidden; pointer-events: none; z-index: 3; }
+.tcpr-root .tcpr-dhot .tcpr-hmini i { display: block; height: 100%; width: 0%; background: #2f79bf; border-radius: 3px; }
+.tcpr-root .tcpr-dhot.holding .tcpr-bic { border-color: #12906c; background: rgba(18, 144, 108, .34); animation: none; }
+
+/* 드래그 아이템 · 드롭존 */
+.tcpr-root .tcpr-ditem { position: absolute; transform: translate(-50%, -50%); width: 10%; min-width: 46px; aspect-ratio: 1; min-height: 46px; padding: 0; border: 0; background: none; z-index: 13; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.tcpr-root .tcpr-ditem .di-ic { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; background: #ffffff; border: 3px solid #1f5f9e; box-shadow: 0 3px 10px rgba(10, 40, 60, .3), 0 0 0 3px rgba(255, 255, 255, .8); pointer-events: none; overflow: hidden; }
+.tcpr-root .tcpr-ditem .di-ic svg { width: 78%; height: 78%; display: block; }
+.tcpr-root .tcpr-ditem .di-lb { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 3px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 6px; font-size: 9px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.tcpr-root .tcpr-ditem:active { transform: translate(-50%, -50%) scale(.94); }
+html[data-theme="dark"] .tcpr-root .tcpr-ditem .di-ic { background: #f4f9ff; }
+.tcpr-root .tcpr-dzone { position: absolute; border: 3px dashed #1f5f9e; border-radius: 16px; background: rgba(47, 121, 191, .13); display: grid; place-items: center; pointer-events: none !important; z-index: 6; animation: tcprPulse 1.5s ease-in-out infinite; }
+.tcpr-root .tcpr-dzone span { background: rgba(23, 54, 77, .92); color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10px; font-weight: 800; text-align: center; line-height: 1.2; max-width: 96%; white-space: normal; word-break: keep-all; }
+.tcpr-root .tcpr-dzone.done { border-color: #12906c; background: rgba(18, 144, 108, .16); animation: none; }
+html[data-theme="dark"] .tcpr-root .tcpr-dzone { border-color: #8ec8f5; background: rgba(47, 121, 191, .2); }
+html[data-theme="dark"] .tcpr-root .tcpr-dzone.done { border-color: #5fe3b8; background: rgba(18, 144, 108, .26); }
+
+/* 홀드 버튼 (혈압 커프 팽창) */
+.tcpr-root .tcpr-holdbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-height: 48px; margin-top: 5px; border: 0; border-radius: 11px; padding: 6px 8px; background: #1f5f9e; color: #fff; font-size: 11.5px; font-weight: 800; touch-action: none; -webkit-user-select: none; user-select: none; }
+.tcpr-root .tcpr-holdbtn b { font-size: 12px; font-weight: 900; color: #fff; }
+.tcpr-root .tcpr-holdbtn small { font-size: 9px; font-weight: 800; color: #ffffff; }
+.tcpr-root .tcpr-holdbtn .hbar { display: block; width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .34); overflow: hidden; }
+.tcpr-root .tcpr-holdbtn .hbar i { display: block; height: 100%; width: 0%; background: #ffffff; border-radius: 4px; }
+.tcpr-root .tcpr-holdbtn.holding { background: #0b6f5a; }
+
+/* 가로 슬라이더 (체중계 눈금 · NRS · Braden/Morse 점수) */
+.tcpr-root .tcpr-vslider { margin: 16px 8px 8px; }
+.tcpr-root .tcpr-vtrack { position: relative; height: 12px; border-radius: 8px; background: #dde9f3; touch-action: none; }
+html[data-theme="dark"] .tcpr-root .tcpr-vtrack { background: #24405a; }
+.tcpr-root .tcpr-vfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, #4f9be0, #2f79bf); pointer-events: none; }
+.tcpr-root .tcpr-vknob { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); padding: 0; cursor: grab; touch-action: none; z-index: 2; }
+.tcpr-root .tcpr-vticks { display: flex; justify-content: space-between; font-size: 7.8px; font-weight: 800; color: var(--tcpr-ink2); margin-top: 4px; }
+html[data-theme="dark"] .tcpr-root .tcpr-vticks { color: #b9d2e4; }
+
+/* 세로 신장계 막대 */
+.tcpr-root .tcpr-htrack { position: absolute; width: 46px; transform: translateX(-50%); z-index: 10; touch-action: none; }
+.tcpr-root .tcpr-htrack .trk { position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; transform: translateX(-50%); border-radius: 8px; background: #d9e6f2; border: 1.5px solid #b9d0e4; }
+html[data-theme="dark"] .tcpr-root .tcpr-htrack .trk { background: #24405a; border-color: #2b4f6e; }
+.tcpr-root .tcpr-htrack .tick { position: absolute; right: 100%; margin-right: 3px; transform: translateY(-50%); font-size: 8.5px; font-weight: 800; color: #17364d; background: rgba(255, 255, 255, .92); border-radius: 5px; padding: 0 4px; white-space: nowrap; pointer-events: none; }
+html[data-theme="dark"] .tcpr-root .tcpr-htrack .tick { background: rgba(23, 44, 58, .92); color: #cfe0f0; }
+.tcpr-root .tcpr-htknob { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); cursor: grab; touch-action: none; padding: 0; z-index: 2; }
+.tcpr-root .tcpr-htknob span { position: absolute; right: 100%; top: 50%; transform: translate(-5px, -50%); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.tcpr-root .tcpr-htcap { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); font-size: 9px; font-weight: 800; color: #17364d; white-space: nowrap; background: rgba(255, 255, 255, .92); border-radius: 6px; padding: 0 5px; pointer-events: none; }
+html[data-theme="dark"] .tcpr-root .tcpr-htcap { background: rgba(23, 44, 58, .92); color: #cfe0f0; }
+
+/* 침대 난간 세로 트랙 */
+.tcpr-root .tcpr-railtrack { position: absolute; width: 44px; transform: translateX(-50%); z-index: 10; }
+.tcpr-root .tcpr-railzone { position: absolute; left: 50%; width: 14px; transform: translateX(-50%); border-radius: 8px; background: rgba(18, 144, 108, .35); border: 1.5px dashed #12906c; }
+.tcpr-root .tcpr-railzone span { position: absolute; left: 100%; top: 4px; margin-left: 4px; font-size: 8.5px; font-weight: 800; color: #0b6b52; white-space: nowrap; }
+.tcpr-root .tcpr-railbar { position: absolute; left: 50%; top: 0; bottom: 0; width: 8px; transform: translateX(-50%); border-radius: 5px; background: #b7cbd9; transition: background .2s; }
+.tcpr-root .tcpr-railbar.up { background: #12906c; }
+.tcpr-root .tcpr-railknob { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); cursor: grab; touch-action: none; padding: 0; z-index: 2; }
+.tcpr-root .tcpr-railknob span { position: absolute; left: 100%; top: 50%; transform: translate(4px, -50%); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.tcpr-root .tcpr-railcap { position: absolute; left: 50%; top: -16px; transform: translateX(-50%); font-size: 9px; font-weight: 800; color: #17364d; white-space: nowrap; background: rgba(255, 255, 255, .92); border-radius: 6px; padding: 0 5px; pointer-events: none; }
+html[data-theme="dark"] .tcpr-root .tcpr-railcap { background: rgba(23, 44, 58, .92); color: #cfe0f0; }
+
+/* 부착 마커 (낙상 주의 표지판 · 바퀴 잠금) */
+.tcpr-root .tcpr-signmark { position: absolute; transform: translate(-50%, -50%); width: 8.4%; min-width: 44px; aspect-ratio: 1; pointer-events: none !important; z-index: 9; filter: drop-shadow(0 3px 5px rgba(10, 40, 60, .25)); animation: tcprPop .2s ease-out; }
+.tcpr-root .tcpr-signmark .tcpr-sign-ic { display: block; width: 100%; height: 100%; }
+.tcpr-root .tcpr-signmark svg { width: 100%; height: 100%; display: block; }
+
+/* 지시문 바 CTA 44px 터치 히트 영역 확장 */
+.tcpr-root #tcpr-cta [data-act] { position: relative; z-index: 4; }
+.tcpr-root #tcpr-cta [data-act]::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); pointer-events: auto; }
+
+@media (max-height: 480px) {
+  .tcpr-root .tcpr-icard { width: 27%; min-width: 116px; padding: 4px 5px; max-height: 62%; }
+  .tcpr-root .tcpr-drugcard { width: 28%; min-width: 122px; padding: 4px 6px; }
+  .tcpr-root .tcpr-drugcard .lb { font-size: 7.4px; }
+  .tcpr-root .tcpr-drugcard .nm { font-size: 9.2px; }
+  .tcpr-root .tcpr-drugcard .nm small { font-size: 7px; }
+  .tcpr-root .tcpr-drugcard .rx { font-size: 7.6px; line-height: 1.25; margin-top: 2px; padding-top: 2px; }
+  .tcpr-root .tcpr-icard .t { font-size: 7.8px; }
+  .tcpr-root .tcpr-icard .tcpr-vitsub { font-size: 6.6px; line-height: 1.22; margin-top: 1px; }
+  .tcpr-root .tcpr-icard .tcpr-note { display: none; }
+  .tcpr-root .tcpr-dhot .tcpr-bic { font-size: 13px; }
+  .tcpr-root .tcpr-dhot .tcpr-blb { padding: 2px 5px; font-size: 8px; border-radius: 7px; }
+  .tcpr-root .tcpr-dhot .tcpr-blb b { font-size: 8px; }
+  .tcpr-root .tcpr-dhot .tcpr-blb small { display: none; }
+  .tcpr-root .tcpr-ditem .di-lb { font-size: 7.4px; padding: 1px 4px; }
+  .tcpr-root .tcpr-dzone span { font-size: 8px; padding: 2px 5px; }
+  .tcpr-root .tcpr-brph { font-size: 7.6px; margin-top: 2px; }
+  .tcpr-root .tcpr-dialhead { font-size: 7.4px; margin-top: 2px; }
+  .tcpr-root .tcpr-dialhead b { font-size: 8.2px; }
+  .tcpr-root .tcpr-dialrow { padding: 2px 4px; border-radius: 6px; margin-top: 2px; }
+  .tcpr-root .tcpr-dialrow b { font-size: 7.6px; }
+  .tcpr-root .tcpr-dialrow small { font-size: 6.6px; }
+  .tcpr-root .tcpr-dialval { font-size: 7px; margin-top: 1px; }
+  .tcpr-root .tcpr-holdbtn { min-height: 44px; padding: 3px 5px; font-size: 9px; border-radius: 9px; margin-top: 3px; }
+  .tcpr-root .tcpr-holdbtn b { font-size: 9.6px; }
+  .tcpr-root .tcpr-holdbtn small { font-size: 7px; }
+  .tcpr-root .tcpr-vslider { margin: 11px 6px 5px; }
+  .tcpr-root .tcpr-vticks { font-size: 6.2px; margin-top: 2px; }
+  .tcpr-root .tcpr-htrack .tick { font-size: 7.4px; padding: 0 3px; }
+  .tcpr-root .tcpr-htknob span { font-size: 7.8px; padding: 1px 5px; }
+  .tcpr-root .tcpr-htcap { font-size: 7.6px; bottom: -13px; }
+  .tcpr-root .tcpr-railknob { width: 44px; height: 44px; }
+  .tcpr-root .tcpr-railknob span { font-size: 8px; padding: 2px 5px; }
+  .tcpr-root .tcpr-railcap { font-size: 8px; top: -14px; }
+  .tcpr-root .tcpr-railzone span { font-size: 7.2px; }
+  .tcpr-root .tcpr-signmark { min-width: 36px; }
+}
+
+/* v2.49.0 — 완료(ok/on) 텍스트 라이트 모드 대비 보정 (#12906c 저대비 → #0b6b52) */
+.tcpr-root .tcpr-stepcard > span.ok, .tcpr-root .tcpr-lrow.on, .tcpr-root .tcpr-tuberes.ok b, .tcpr-root .tcpr-wrow.on, .tcpr-root .tcpr-rrow.on small { color: #0b6b52; }
+html[data-theme="dark"] .tcpr-root .tcpr-stepcard > span.ok, html[data-theme="dark"] .tcpr-root .tcpr-lrow.on, html[data-theme="dark"] .tcpr-root .tcpr-tuberes.ok b { color: #5fe3b8; }
+/* 난간 존 라벨은 밝은 일러스트 위에 놓이므로 다크에서도 진한 초록 사용 */
+html[data-theme="dark"] .tcpr-root .tcpr-railzone span { color: #0b6b52; }
+html[data-theme="dark"] .tcpr-root .tcpr-htrack .tick { color: #cfe0f0; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.49.0 — 15번 보호 장구 착용 및 폐기물관리 직접 조작형 추가 규칙
+   (중간·단계별 손위생 행 · 44px 홀드 버튼은 위 공통 규칙 재사용)
+   ══════════════════════════════════════════════════════════════════════════ */
 .tcpr-root .tcpr-hygrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); border-radius: 10px; padding: 5px 7px; margin-top: 4px; }
 .tcpr-root .tcpr-hygrow.on { border-color: var(--tcpr-ok); background: var(--tcpr-ok-soft); }
 .tcpr-root .tcpr-hygrow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--tcpr-ink); line-height: 1.2; }
 .tcpr-root .tcpr-hygrow small { display: block; font-size: 8px; font-weight: 600; color: var(--tcpr-ink2); line-height: 1.2; }
-.tcpr-root .tcpr-hygrow .done { font-size: 9px; font-weight: 800; color: var(--tcpr-ok); white-space: nowrap; }
-.tcpr-root .tcpr-mini { flex: none; border: 0; border-radius: 8px; padding: 5px 8px; background: var(--tcpr-blue); color: #fff; font-size: 8.8px; font-weight: 800; white-space: nowrap; }
+.tcpr-root .tcpr-hygrow .done { font-size: 9px; font-weight: 800; color: #0b6b52; white-space: nowrap; }
+.tcpr-root .tcpr-hbtn { flex: none; border: 0; border-radius: 8px; padding: 5px 8px; min-height: 30px; background: var(--tcpr-blue); color: #ffffff; font-size: 8.8px; font-weight: 800; white-space: nowrap; }
 html[data-theme="dark"] .tcpr-root .tcpr-hygrow { background: var(--tcpr-panel); border-color: #2b4f6e; }
 html[data-theme="dark"] .tcpr-root .tcpr-hygrow b { color: #e6f1fa; }
 html[data-theme="dark"] .tcpr-root .tcpr-hygrow small { color: #b9d2e6; }
@@ -1354,823 +1469,245 @@ html[data-theme="dark"] .tcpr-root .tcpr-hygrow.on { background: #123a30; border
 html[data-theme="dark"] .tcpr-root .tcpr-hygrow.on b { color: #a9f5da; }
 html[data-theme="dark"] .tcpr-root .tcpr-hygrow.on small { color: #b8ecd9; }
 html[data-theme="dark"] .tcpr-root .tcpr-hygrow .done { color: #a9f5da; }
-
 @media (max-height: 480px) {
-  .tcpr-root .tcpr-linecard, .tcpr-root .tcpr-wastecard { padding: 4px 6px; }
-  .tcpr-root .tcpr-wastecard { width: 39%; min-width: 148px; }
-  .tcpr-root .tcpr-wastebins { left: 41.4%; right: 2%; }
-  .tcpr-root .tcpr-witem { font-size: 7.6px; padding: 2px 5px; border-radius: 6px; }
-  .tcpr-root .tcpr-witem small { font-size: 6.2px; }
-  .tcpr-root .tcpr-wastebins { padding: 3px 5px; border-radius: 9px; }
-  .tcpr-root .tcpr-wastebins-hd { font-size: 7.6px; margin-bottom: 2px; }
-  .tcpr-root .tcpr-wbin { padding: 2px 2px 3px; border-radius: 7px; border-width: 1.5px; }
-  .tcpr-root .tcpr-wbin .ic, .tcpr-root .tcpr-wbin .ic svg { width: 16px; height: 16px; }
-  .tcpr-root .tcpr-wbin b { font-size: 6.4px; }
-  .tcpr-root .tcpr-wbin small { display: none; }
   .tcpr-root .tcpr-hygrow { padding: 3px 5px; margin-top: 2px; border-radius: 7px; }
   .tcpr-root .tcpr-hygrow b { font-size: 7.6px; }
   .tcpr-root .tcpr-hygrow small { font-size: 6.4px; }
-  .tcpr-root .tcpr-mini { font-size: 7px; padding: 3px 5px; border-radius: 6px; }
-  .tcpr-root .tcpr-subbox { padding: 3px 4px; margin-top: 2px; border-radius: 7px; }
-  .tcpr-root .tcpr-cardbtn { padding: 3px 6px; font-size: 8px; margin-top: 3px; }
+  .tcpr-root .tcpr-hbtn { font-size: 7px; padding: 3px 5px; border-radius: 6px; min-height: 24px; }
+}
+/* v2.49.0 — 손상성 용기 채움 눈금 슬라이더: 노브(46px)가 카드 밖으로 나가지 않게 좌우 여백 확보 */
+.tcpr-root .tcpr-icard .tcpr-vslider { margin-left: 22px; margin-right: 22px; }
+@media (max-height: 480px) {
+  .tcpr-root .tcpr-icard .tcpr-vslider { margin-left: 20px; margin-right: 20px; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 20번 기관절개관 관리(NS_NBSIM) 전용 파츠 (모두 .tcpr-root 하위)
+   v2.49.0 — 23번 무균 상처·욕창 드레싱 직접 조작형 추가 규칙
+   · 문지름 구역(.tcpr-scrubzone: 상처 안→밖 세척·소독) · 카드 안 진행 바
    ══════════════════════════════════════════════════════════════════════════ */
-/* 3열 선택 행 (센서 부위 · HR · 리듬 6종) */
-.tcpr-root .tcpr-optrow.tcpr-row3 { flex-direction: row; flex-wrap: wrap; gap: 4px; align-items: stretch; margin-top: 4px; }
-.tcpr-root .tcpr-optrow.tcpr-row3 .tcpr-optbtn { flex: 1 1 30%; min-width: 0; text-align: center; padding: 5px 4px; }
-.tcpr-root .tcpr-optrow.tcpr-row3 .tcpr-optbtn b { display: block; line-height: 1.15; }
-.tcpr-root .tcpr-optrow.tcpr-row3 .tcpr-optbtn small { margin-top: 1px; }
-
-/* SpO₂ 수치·Pleth · Lead II 파형 박스 */
-.tcpr-root .tcpr-wavebox { margin-top: 5px; padding: 5px 7px 6px; border-radius: 10px; border: 1.5px solid #bcd4e6; background: var(--tcpr-blue-soft); }
-.tcpr-root .tcpr-wavebox.low { border-color: rgba(216, 67, 95, .6); background: var(--tcpr-warn-soft); }
-.tcpr-root .tcpr-readrow { display: flex; align-items: baseline; gap: 5px; font-size: 10px; font-weight: 800; line-height: 1.2; }
-.tcpr-root .tcpr-readrow b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--tcpr-ink); font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-readrow b small { font-size: 9px; font-weight: 700; color: var(--tcpr-ink2); margin-left: 2px; }
-.tcpr-root .tcpr-readrow .lb { font-size: 9px; font-weight: 800; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-readrow em { margin-left: auto; font-style: normal; font-size: 8.4px; font-weight: 800; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
-.tcpr-root .tcpr-readrow em.ok { background: var(--tcpr-ok-soft); color: var(--tcpr-ok); }
-.tcpr-root .tcpr-readrow em.bad { background: var(--tcpr-warn-soft); color: #b22c46; }
-html[data-theme="dark"] .tcpr-root .tcpr-readrow em.ok { background: #123a30; color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-readrow em.bad { background: #4a1f2b; color: #ffc2cf; }
-.tcpr-root .tcpr-pleth, .tcpr-root .tcpr-lt { position: relative; margin-top: 3px; }
-.tcpr-root .tcpr-pleth svg { display: block; width: 100%; height: 40px; border-radius: 7px; }
-.tcpr-root .tcpr-lt svg { display: block; width: 100%; height: 66px; border-radius: 8px; }
-.tcpr-root .tcpr-pleth span { position: absolute; right: 7px; top: 4px; font-size: 7.6px; font-weight: 800; color: #ffb98f; pointer-events: none; }
-
-/* 6/11 전극 부착 지점(핫스팟) · 부착 완료 패드 */
-.tcpr-root .tcpr-tgt.tcpr-elecspot { width: 5.4%; min-width: 34px; aspect-ratio: 1; min-height: 34px; }
-.tcpr-root .tcpr-tgt.tcpr-elecspot .tcpr-tgt-lb b { font-size: 10.5px; }
-.tcpr-root .tcpr-tgt.tcpr-elecspot .tcpr-tgt-lb em { font-size: 9px; }
-.tcpr-root .tcpr-tgt.tcpr-elecspot.lbl-left .tcpr-tgt-lb { left: auto; right: 100%; transform: translate(-10px, -50%); align-items: flex-end; text-align: right; }
-.tcpr-root .tcpr-tgt.tcpr-elecspot.lbl-left .tcpr-tgt-lb::after { right: auto; left: 100%; border-right-color: transparent; border-left-color: #17364d; }
-.tcpr-root .tcpr-tgt.warnspot .tcpr-tgt-ring { border-color: #cf3d43; background: rgba(207, 61, 67, .16); box-shadow: 0 0 0 4px rgba(255, 255, 255, .92), 0 0 0 8px rgba(207, 61, 67, .20); }
-.tcpr-root .tcpr-tgt.warnspot .tcpr-tgt-ring::after { border-color: rgba(207, 61, 67, .6); }
-.tcpr-root .tcpr-tgt.warnspot .tcpr-tgt-lb { background: #6e1f2c; }
-.tcpr-root .tcpr-tgt.warnspot .tcpr-tgt-lb em { color: #ffc2cf; }
-.tcpr-root .tcpr-tgt.warnspot .tcpr-tgt-lb::after { border-right-color: #6e1f2c; }
-.tcpr-root .tcpr-padon { position: absolute; transform: translate(-50%, -50%); width: 5.2%; min-width: 30px; aspect-ratio: 1; z-index: 8; pointer-events: none; display: grid; place-items: center; animation: tcprPop .22s ease-out; }
-.tcpr-root .tcpr-padon .disc { position: absolute; inset: 0; border-radius: 50%; background: #f7fbff; border: 2.5px solid #3d5666; box-shadow: 0 3px 8px rgba(10, 40, 60, .28); }
-.tcpr-root .tcpr-padon .clip { position: absolute; left: 50%; top: 78%; width: 46%; height: 34%; transform: translateX(-50%); border-radius: 4px; border: 2px solid #24383c; }
-.tcpr-root .tcpr-padon b { position: relative; z-index: 1; font-size: 9px; font-weight: 900; color: #17364d; letter-spacing: -.02em; }
-
+.tcpr-root .tcpr-scrubzone { position: absolute; border: 3px dashed #1b7f6b; border-radius: 16px; background: rgba(18, 144, 108, .14); display: grid; place-items: center; z-index: 7; touch-action: none; cursor: grab; }
+.tcpr-root .tcpr-scrubzone span { font-size: 10px; font-weight: 800; color: #0b6b52; background: rgba(255, 255, 255, .92); padding: 2px 8px; border-radius: 999px; border: 1px solid #9fd8c6; pointer-events: none; text-align: center; line-height: 1.2; }
+html[data-theme="dark"] .tcpr-root .tcpr-scrubzone { border-color: #5fe3b8; background: rgba(18, 144, 108, .24); }
+html[data-theme="dark"] .tcpr-root .tcpr-scrubzone span { background: rgba(12, 40, 34, .92); color: #a9f5da; border-color: #2f7a63; }
+.tcpr-root .tcpr-icard .tcpr-hyg-bar { margin: 3px 0 2px; }
+.tcpr-root .tcpr-icard .tcpr-dialhead { margin-top: 3px; }
 @media (max-height: 480px) {
-  .tcpr-root .tcpr-optrow.tcpr-row3 { gap: 3px; margin-top: 3px; }
-  .tcpr-root .tcpr-optrow.tcpr-row3 .tcpr-optbtn { padding: 3px 3px; font-size: 8px; }
-  .tcpr-root .tcpr-optrow.tcpr-row3 .tcpr-optbtn small { display: none; }
-  .tcpr-root .tcpr-wavebox { padding: 3px 5px 4px; margin-top: 3px; border-radius: 8px; }
-  .tcpr-root .tcpr-readrow b { font-size: 13px; }
-  .tcpr-root .tcpr-readrow em { font-size: 6.8px; padding: 1px 5px; }
-  .tcpr-root .tcpr-pleth svg { height: 30px; }
-  .tcpr-root .tcpr-lt svg { height: 46px; }
-  .tcpr-root .tcpr-tgt.tcpr-elecspot { min-width: 26px; min-height: 26px; aspect-ratio: 1; }
-  .tcpr-root .tcpr-tgt.tcpr-elecspot .tcpr-tgt-lb b { font-size: 8px; }
-  .tcpr-root .tcpr-tgt.tcpr-elecspot .tcpr-tgt-lb em { font-size: 7px; }
-  .tcpr-root .tcpr-padon { min-width: 24px; }
-  .tcpr-root .tcpr-padon b { font-size: 7px; }
+  .tcpr-root .tcpr-scrubzone span { font-size: 7.4px; padding: 1px 5px; }
 }
-
-/* 6/11 전극 핫스팟 라벨 폭 자연 확장 + GSA에서 부제 숨김 */
-.tcpr-root .tcpr-tgt.tcpr-elecspot .tcpr-tgt-lb { width: max-content; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-tgt.tcpr-elecspot .tcpr-tgt-lb em { display: none; }
-  .tcpr-root .tcpr-tgt.tcpr-elecspot .tcpr-tgt-lb { padding: 2px 6px; }
-}
-
-/* 6/11 전극 부착 GSA 844×390 — 좌측 카드를 좁혀 RA 부착 지점(35~40%)을 가리지 않게 */
-@media (max-height: 480px) {
-  .tcpr-root[data-step="electrodes"] .tcpr-stepcard { width: 28%; min-width: 0; padding: 3px 4px; }
-  .tcpr-root[data-step="electrodes"] .tcpr-stepcard .t { font-size: 7.2px; line-height: 1.15; }
-  .tcpr-root[data-step="electrodes"] .tcpr-stepcard .tcpr-vitsub { font-size: 6.8px; line-height: 1.22; margin-top: 2px; }
-  .tcpr-root[data-step="electrodes"] .tcpr-stepcard .tcpr-lrow { font-size: 6.8px; padding: 2px 4px; line-height: 1.15; }
-  .tcpr-root[data-step="electrodes"] .tcpr-stepcard .tcpr-lrow small { display: none; }
-  .tcpr-root[data-step="electrodes"] .tcpr-stepcard .tcpr-note { font-size: 6.2px; line-height: 1.2; }
-  .tcpr-root[data-step="electrodes"] .tcpr-elecspot .tcpr-tgt-lb b { font-size: 7.6px; }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 20번 기관절개관 관리(ECG care, NS_NBSIM) 전용 파츠 (모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-/* 5/11 처방 유량 조절 — 유량계 구슬 눈금 · 슬라이더 패널 */
-.tcpr-root .tcpr-presspanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--tcpr-shadow); padding: 7px 9px 8px; z-index: 8; }
-html[data-theme="dark"] .tcpr-root .tcpr-presspanel { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
-.tcpr-root .tcpr-presspanel .hd { font-size: 10px; font-weight: 800; color: var(--tcpr-blue-dk); display: flex; align-items: center; gap: 5px; }
-html[data-theme="dark"] .tcpr-root .tcpr-presspanel .hd { color: #9fd0f5; }
-.tcpr-root .tcpr-pressread { display: flex; align-items: baseline; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
-.tcpr-root .tcpr-pressread b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--tcpr-ink); font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-pressread b small { font-size: 10px; font-weight: 700; color: var(--tcpr-ink2); margin-left: 2px; }
-.tcpr-root .tcpr-pressread em { margin-left: auto; font-style: normal; font-size: 8.6px; font-weight: 800; border-radius: 999px; padding: 2px 6px; background: var(--tcpr-blue-soft); color: var(--tcpr-blue-dk); white-space: nowrap; }
-html[data-theme="dark"] .tcpr-root .tcpr-pressread em { background: #1b3a54; color: #cfe5f8; }
-.tcpr-root .tcpr-gaugewrap { display: flex; align-items: stretch; gap: 6px; margin-top: 4px; }
-.tcpr-root .tcpr-gauge { position: relative; width: 30px; height: 96px; flex: none; border: 2px solid #7fa3c2; border-radius: 8px; background: linear-gradient(180deg, #f4fbff 0%, #dcefff 100%); overflow: hidden; }
-html[data-theme="dark"] .tcpr-root .tcpr-gauge { background: linear-gradient(180deg, #1b3a54 0%, #12304a 100%); border-color: #4f7ea0; }
-.tcpr-root .tcpr-gauge .tcpr-ball { position: absolute; left: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, 50%); background: radial-gradient(circle at 35% 30%, #ffffff, #ffb14d 55%, #c56a13); border: 1.5px solid #8a4a0a; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: bottom .12s ease-out; }
-.tcpr-root .tcpr-gauge .tcpr-tmark { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #12906c; }
-.tcpr-root .tcpr-gauge .tcpr-tmark::after { content: ''; position: absolute; right: -1px; top: -5px; border: 4px solid transparent; border-right-color: #12906c; }
-.tcpr-root .tcpr-gaugeticks { position: relative; flex: 1 1 auto; height: 96px; }
-.tcpr-root .tcpr-gaugeticks span { position: absolute; left: 0; transform: translateY(50%); font-size: 8px; font-weight: 800; color: var(--tcpr-ink2); line-height: 1; }
-.tcpr-root .tcpr-gaugeticks .hit { color: var(--tcpr-blue-dk); }
-html[data-theme="dark"] .tcpr-root .tcpr-gaugeticks .hit { color: #9fd0f5; }
-.tcpr-root .tcpr-pressslider { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 4px 0 0; background: transparent; touch-action: pan-y; }
-.tcpr-root .tcpr-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #2f79bf 60%, #d8435f 60%, #d8435f 100%); }
-.tcpr-root .tcpr-pressslider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: #ffffff; border: 3px solid #1f5f9e; box-shadow: 0 2px 6px rgba(20,60,90,.3); }
-.tcpr-root .tcpr-pressslider::-moz-range-track { height: 8px; border-radius: 6px; background: #cfe5f8; }
-.tcpr-root .tcpr-pressslider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #1f5f9e; }
-.tcpr-root .tcpr-presssteprow { display: flex; gap: 4px; margin-top: 2px; }
-.tcpr-root .tcpr-presssteprow button { flex: 1 1 0; min-height: 26px; border-radius: 8px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); color: var(--tcpr-ink); font-size: 10px; font-weight: 800; }
-.tcpr-root .tcpr-presshint { font-size: 8.4px; font-weight: 700; color: var(--tcpr-ink2); line-height: 1.3; margin-top: 3px; }
-html[data-theme="dark"] .tcpr-root .tcpr-presshint { color: #b9d2e6; }
-.tcpr-root .tcpr-presspanel .tcpr-lrow { margin-top: 3px; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-presspanel { width: 23%; min-width: 150px; padding: 4px 6px 5px; border-radius: 10px; }
-  .tcpr-root .tcpr-presspanel .hd { font-size: 8px; }
-  .tcpr-root .tcpr-pressread b { font-size: 17px; }
-  .tcpr-root .tcpr-pressread em { font-size: 7px; padding: 1px 4px; }
-  .tcpr-root .tcpr-gauge, .tcpr-root .tcpr-gaugeticks { height: 66px; }
-  .tcpr-root .tcpr-gauge { width: 22px; }
-  .tcpr-root .tcpr-gauge .tcpr-ball { width: 12px; height: 12px; }
-  .tcpr-root .tcpr-gaugeticks span { font-size: 6.4px; }
-  .tcpr-root .tcpr-pressslider { height: 22px; margin-top: 1px; }
-  .tcpr-root .tcpr-pressslider::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -6px; }
-  .tcpr-root .tcpr-presshint { font-size: 6.8px; margin-top: 1px; }
-  .tcpr-root .tcpr-presspanel .tcpr-lrow { font-size: 7.6px; padding: 3px 5px; margin-top: 2px; }
-}
-/* 9/11 재평가 전·후 비교 박스 */
-.tcpr-root .tcpr-rechgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
-.tcpr-root .tcpr-rechbox { border: 1.5px solid var(--tcpr-line); border-radius: 9px; padding: 4px 6px; background: var(--tcpr-panel); }
-.tcpr-root .tcpr-rechbox small { display: block; font-size: 8px; font-weight: 800; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-rechbox b { font-size: 11px; font-weight: 800; color: var(--tcpr-ink); line-height: 1.25; }
-.tcpr-root .tcpr-rechbox.after { border-color: var(--tcpr-blue); background: var(--tcpr-blue-soft); }
-.tcpr-root .tcpr-rechbox.after.warn { border-color: var(--tcpr-warn); background: var(--tcpr-warn-soft); }
-html[data-theme="dark"] .tcpr-root .tcpr-rechbox.after { background: #1b3a54; border-color: #4f9be0; }
-html[data-theme="dark"] .tcpr-root .tcpr-rechbox.after.warn { background: #4a1f2b; border-color: #7a3a49; }
-/* 6/11 캐뉼라 고정 순서 강조 */
-.tcpr-root .tcpr-lrow .tcpr-num { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--tcpr-blue); color: #fff; font-size: 8px; font-weight: 800; margin-right: 3px; flex: none; }
-.tcpr-root .tcpr-lrow { display: flex; align-items: center; gap: 3px; }
-.tcpr-root .tcpr-lrow > span { flex: 1 1 auto; min-width: 0; }
-.tcpr-root .tcpr-lrow .tcpr-lb { flex: 1 1 auto; min-width: 0; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-rechbox b { font-size: 8.6px; }
-  .tcpr-root .tcpr-rechbox small { font-size: 6.8px; }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 20번 기관절개관 관리(ECG care, NS_NBSIM) 전용 파츠 (모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-/* 3/11 흡인압 게이지 슬라이더(40~220 mmHg, 정상 범위 초록 밴드) */
-.tcpr-root .tcpr-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #9fd0f5 38.5%, #35b98c 38.5%, #35b98c 61.5%, #f0a04b 61.5%, #d8435f 72%, #d8435f 100%); }
-.tcpr-root .tcpr-pressslider::-moz-range-track { height: 8px; border-radius: 6px; background: #cfe5f8; }
-.tcpr-root .tcpr-presspanel .tcpr-gauge { width: 30px; height: 108px; }
-.tcpr-root .tcpr-presspanel .tcpr-gaugeticks { height: 108px; }
-.tcpr-root .tcpr-presshint { font-size: 8.4px; font-weight: 700; color: var(--tcpr-ink2); line-height: 1.3; margin-top: 3px; }
-html[data-theme="dark"] .tcpr-root .tcpr-presshint { color: #b9d2e6; }
-/* 7/11 흡인 타이머 패널 */
-.tcpr-root .tcpr-suctpanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--tcpr-shadow); padding: 7px 9px 8px; z-index: 8; }
-html[data-theme="dark"] .tcpr-root .tcpr-suctpanel { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
-.tcpr-root .tcpr-suctpanel .hd { font-size: 10px; font-weight: 800; color: var(--tcpr-blue-dk); display: flex; align-items: center; gap: 5px; }
-html[data-theme="dark"] .tcpr-root .tcpr-suctpanel .hd { color: #9fd0f5; }
-.tcpr-root .tcpr-sucttime { display: flex; align-items: baseline; gap: 3px; margin-top: 2px; }
-.tcpr-root .tcpr-sucttime b { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--tcpr-ink); font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-sucttime small { font-size: 9.6px; font-weight: 700; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-suctbar { height: 10px; border-radius: 6px; background: #dceaf5; border: 1.5px solid #bcd4e6; overflow: hidden; margin-top: 4px; }
-html[data-theme="dark"] .tcpr-root .tcpr-suctbar { background: #12304a; border-color: #2b4f6e; }
-.tcpr-root .tcpr-suctbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #35b98c 0%, #f0a04b 66%, #d8435f 100%); transition: width .1s linear; }
-.tcpr-root .tcpr-suctbtn { width: 100%; min-height: 34px; margin-top: 6px; border-radius: 10px; border: 0; background: var(--tcpr-blue); color: #fff; font-size: 10.4px; font-weight: 800; line-height: 1.15; padding: 4px 6px; }
-.tcpr-root .tcpr-suctbtn.run { background: #d8435f; }
-.tcpr-root .tcpr-suctbtn.done { background: #1c8f6b; }
-.tcpr-root .tcpr-sucthint { font-size: 8.4px; font-weight: 700; color: var(--tcpr-ink2); line-height: 1.3; margin-top: 4px; }
-html[data-theme="dark"] .tcpr-root .tcpr-sucthint { color: #b9d2e6; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-presspanel, .tcpr-root .tcpr-suctpanel { width: 23%; min-width: 150px; padding: 4px 6px 5px; border-radius: 10px; }
-  .tcpr-root .tcpr-presspanel .hd, .tcpr-root .tcpr-suctpanel .hd { font-size: 8px; }
-  .tcpr-root .tcpr-presspanel .tcpr-gauge, .tcpr-root .tcpr-presspanel .tcpr-gaugeticks { height: 74px; }
-  .tcpr-root .tcpr-sucttime b { font-size: 20px; }
-  .tcpr-root .tcpr-sucttime small { font-size: 7.4px; }
-  .tcpr-root .tcpr-suctbar { height: 8px; margin-top: 2px; }
-  .tcpr-root .tcpr-suctbtn { min-height: 28px; font-size: 8.4px; margin-top: 4px; }
-  .tcpr-root .tcpr-sucthint { font-size: 6.8px; margin-top: 1px; }
-  .tcpr-root .tcpr-presshint { font-size: 6.8px; margin-top: 1px; }
-}
-
-/* ══ v2.48.0 — 20번 기본 심폐소생술 및 제세동기 적용(BLS/AED) 전용 컴포넌트 ══ */
-.tcpr-root .tcpr-optrow2 { gap: 3px; }
-.tcpr-root .tcpr-depthrow { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
-.tcpr-root .tcpr-depthrow input[type="range"] { flex: 1 1 auto; min-width: 0; height: 24px; accent-color: var(--tcpr-blue); }
-.tcpr-root .tcpr-depthrow b { font-size: 13px; font-weight: 800; color: var(--tcpr-blue-dk); min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
-html[data-theme="dark"] .tcpr-root .tcpr-depthrow b { color: #cfe5f8; }
-.tcpr-root .tcpr-dephttl { font-size: 8.4px; font-weight: 700; color: var(--tcpr-ink2); white-space: nowrap; }
-.tcpr-root .tcpr-tapwrap { display: flex; gap: 5px; align-items: stretch; margin-top: 5px; }
-.tcpr-root .tcpr-tapbtn { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 12px; padding: 8px 6px; background: var(--tcpr-blue); color: #fff; font-weight: 800; font-size: 10.5px; line-height: 1.1; box-shadow: 0 3px 8px rgba(30, 90, 150, .28); touch-action: manipulation; }
-.tcpr-root .tcpr-tapbtn:active { transform: scale(.97); }
-.tcpr-root .tcpr-tapbtn b { font-size: 18px; font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-tapbtn small { font-size: 8.6px; opacity: .92; }
-.tcpr-root .tcpr-tapbtn.done { background: var(--tcpr-ok); }
-.tcpr-root .tcpr-metergrid { display: flex; flex-direction: column; gap: 3px; min-width: 62px; flex: none; }
-.tcpr-root .tcpr-metergrid > div { display: flex; align-items: baseline; gap: 2px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); border-radius: 8px; padding: 2px 6px; }
-.tcpr-root .tcpr-metergrid small { font-size: 7.8px; font-weight: 700; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-metergrid b { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-metergrid em { font-style: normal; font-size: 7.6px; font-weight: 700; color: var(--tcpr-ink2); margin-left: auto; }
-.tcpr-root .tcpr-timerbox { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
-.tcpr-root .tcpr-timerring { flex: none; width: 66px; height: 66px; border-radius: 50%; border: 3px solid var(--tcpr-blue); background: var(--tcpr-blue-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.tcpr-root .tcpr-timerring b { font-size: 16px; font-weight: 800; line-height: 1; color: var(--tcpr-blue-dk); font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-timerring small { font-size: 7.2px; font-weight: 700; color: var(--tcpr-ink2); margin-top: 1px; }
-html[data-theme="dark"] .tcpr-root .tcpr-timerring { background: #1b3a54; border-color: #4f9be0; }
-html[data-theme="dark"] .tcpr-root .tcpr-timerring b { color: #d9ecfb; }
-.tcpr-root .tcpr-timerbtns { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
-.tcpr-root .tcpr-timerbtns .tcpr-cta { justify-content: center; }
-.tcpr-root .tcpr-padspot { position: absolute; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(255, 255, 255, .86); display: grid; place-items: center; z-index: 12; padding: 0; box-shadow: 0 2px 8px rgba(20, 60, 90, .2); }
-.tcpr-root .tcpr-padspot span { font-size: 17px; font-weight: 800; color: #17364d; pointer-events: none; line-height: 1; }
-.tcpr-root .tcpr-padspot:hover { background: #e3f0fb; }
-.tcpr-root .tcpr-padspot.placed { border-style: solid; border-color: #12906c; background: #e2f6ee; }
-.tcpr-root .tcpr-padspot.placed span { opacity: .35; }
-.tcpr-root .tcpr-padbadge { position: absolute; transform: translate(-50%, -50%); z-index: 13; background: #fff; border: 2px solid #1f5f9e; border-radius: 10px; padding: 2px 6px; font-size: 9.6px; font-weight: 800; color: #17364d; white-space: nowrap; box-shadow: 0 3px 8px rgba(20, 60, 90, .25); display: flex; gap: 3px; align-items: center; }
-.tcpr-root .tcpr-padbadge i { font-style: normal; color: #2f79bf; }
-.tcpr-root .tcpr-padbadge.apex { border-color: #c9811f; }
-.tcpr-root .tcpr-padbadge.apex i { color: #c9811f; }
-.tcpr-root .tcpr-padstatus { display: flex; gap: 5px; margin-top: 5px; }
-.tcpr-root .tcpr-padstatus > div { flex: 1 1 0; min-width: 0; border: 1.5px solid var(--tcpr-line); border-radius: 9px; padding: 4px 6px; font-size: 9.4px; font-weight: 800; background: var(--tcpr-panel); line-height: 1.2; }
-.tcpr-root .tcpr-padstatus > div i { font-style: normal; color: var(--tcpr-blue-dk); }
-.tcpr-root .tcpr-padstatus > div.now { border-color: var(--tcpr-blue); box-shadow: 0 0 0 2px rgba(47, 121, 191, .18); }
-.tcpr-root .tcpr-padstatus > div.on { border-color: var(--tcpr-ok); background: var(--tcpr-ok-soft); color: var(--tcpr-ok); }
-.tcpr-root .tcpr-padstatus small { display: block; font-size: 8px; font-weight: 700; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-anbox { margin-top: 5px; border: 1.5px solid var(--tcpr-line); border-radius: 10px; padding: 5px 7px; background: var(--tcpr-panel); }
-.tcpr-root .tcpr-anbar { height: 8px; border-radius: 999px; background: var(--tcpr-blue-bar); overflow: hidden; }
-.tcpr-root .tcpr-anbar i { display: block; height: 100%; background: var(--tcpr-blue); border-radius: 999px; }
-.tcpr-root .tcpr-anbar.charge i { background: var(--tcpr-amber); }
-.tcpr-root .tcpr-anbox b { display: block; margin-top: 4px; font-size: 10.4px; font-weight: 800; }
-.tcpr-root .tcpr-anbtns { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
-.tcpr-root .tcpr-anbtns .tcpr-cta { flex: 1 1 auto; justify-content: center; }
-.tcpr-root .tcpr-compcard .tcpr-lrow { margin-top: 3px; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-padspot { width: 40px; height: 40px; }
-  .tcpr-root .tcpr-padspot span { font-size: 14px; }
-  .tcpr-root .tcpr-padbadge { font-size: 8px; padding: 1px 4px; }
-  .tcpr-root .tcpr-tapbtn b { font-size: 15px; }
-  .tcpr-root .tcpr-timerring { width: 54px; height: 54px; }
-  .tcpr-root .tcpr-timerring b { font-size: 13px; }
-  .tcpr-root .tcpr-depthrow b { font-size: 11px; }
-  .tcpr-root .tcpr-dephttl { display: none; }
-  .tcpr-root .tcpr-metergrid { min-width: 52px; }
-  .tcpr-root .tcpr-metergrid b { font-size: 11px; }
-}
-.tcpr-root .tcpr-stepcard .tcpr-tapbtn span { display: inline; font-size: 10.5px; font-weight: 800; color: #fff; margin-top: 0; }
-.tcpr-root .tcpr-stepcard .tcpr-tapbtn span::before { content: none; }
-@media (max-height: 480px) { .tcpr-root .tcpr-stepcard .tcpr-tapbtn span { font-size: 8.4px; } }
-@media (max-height: 480px) {
-  .tcpr-root[data-step="pads"] .tcpr-stepcard { width: 35%; min-width: 128px; }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 21번 12유도 심전도(ECG) 부착 (NS_NBSIM) 전용 파츠 (모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-/* 단계 카드 내 상태 문구 */
-.tcpr-root .tcpr-okmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-ok); }
-.tcpr-root .tcpr-needmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-warn); }
-html[data-theme="dark"] .tcpr-root .tcpr-okmark { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-needmark { color: #ffc2cf; }
-
-/* 리듬 선택 2열 그리드 */
-.tcpr-root .tcpr-rgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 3px; }
-.tcpr-root .tcpr-rgrid .tcpr-optbtn { padding: 4px 6px; font-size: 9.6px; }
-.tcpr-root .tcpr-rgrid .tcpr-optbtn small { font-size: 8px; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-rgrid { gap: 2px; margin-top: 2px; }
-  .tcpr-root .tcpr-rgrid .tcpr-optbtn { padding: 2px 4px; font-size: 7.6px; }
-  .tcpr-root .tcpr-rgrid .tcpr-optbtn small { font-size: 6.6px; }
-}
-.tcpr-root[data-step="reading"] .tcpr-lrow { font-size: 9.6px; }
-@media (max-height: 480px) {
-  .tcpr-root[data-step="reading"] .tcpr-lrow { font-size: 7.8px; }
-}
-
-/* 사지·흉부 유도 부착 핫스팟 */
-.tcpr-root .tcpr-hotspot { position: absolute; transform: translate(-50%, -50%); width: 32px; height: 32px; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(255, 255, 255, .88); display: grid; place-items: center; z-index: 12; padding: 0; box-shadow: 0 2px 8px rgba(20, 60, 90, .2); }
-.tcpr-root .tcpr-hotspot span { font-size: 11px; font-weight: 800; color: #17364d; pointer-events: none; line-height: 1; }
-.tcpr-root .tcpr-hotspot:hover { background: #e3f0fb; }
-.tcpr-root .tcpr-hotspot.placed { border-style: solid; background: #fff; }
-.tcpr-root .tcpr-hotspot.placed span { color: inherit; font-size: 10.5px; }
-.tcpr-root .tcpr-hotspot.placed[style*="border-color:#8aa7ba"] { color: #4f6f85; }
-.tcpr-root .tcpr-hotspot.placed[style*="border-color:#1f2933"] { color: #1f2933; }
-.tcpr-root .tcpr-hotspot.placed[style*="border-color:#128f4a"] { color: #0c6e39; }
-.tcpr-root .tcpr-hotspot.placed[style*="border-color:#d8435f"] { color: #b22c46; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-chest { width: 30px; height: 30px; border-color: #8a5a36; background: rgba(255, 249, 242, .92); }
-.tcpr-root .tcpr-hotspot.tcpr-hot-chest span { font-size: 10.5px; color: #5c3a22; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-chest.placed { border-color: #8a5a36; background: #fff3e4; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-hotspot { width: 18px; height: 18px; border-width: 2px; }
-  .tcpr-root .tcpr-hotspot span { font-size: 7px; }
-  .tcpr-root .tcpr-hotspot.placed span { font-size: 6.6px; }
-  .tcpr-root .tcpr-hotspot.tcpr-hot-chest { width: 18px; height: 18px; }
-  .tcpr-root .tcpr-hotspot.tcpr-hot-chest span { font-size: 6.6px; }
-}
-
-/* 유도 상태 스트립 (사지 4 · 흉부 3) */
-.tcpr-root .tcpr-padstatus.tcpr-four > div { padding: 3px 4px; font-size: 8.8px; }
-.tcpr-root .tcpr-padstatus.tcpr-three > div { padding: 4px 6px; font-size: 9.4px; }
-.tcpr-root .tcpr-padstatus.tcpr-four small { font-size: 7.4px; }
-.tcpr-root .tcpr-padstatus.tcpr-three small { display: block; font-size: 7.6px; font-weight: 700; color: var(--tcpr-ink2); margin-top: 1px; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-padstatus.tcpr-four > div { font-size: 7px; padding: 2px 3px; }
-  .tcpr-root .tcpr-padstatus.tcpr-four small { font-size: 6.2px; }
-  .tcpr-root .tcpr-padstatus.tcpr-three > div { font-size: 7.6px; padding: 2px 4px; }
-  .tcpr-root .tcpr-padstatus.tcpr-three small { font-size: 6.4px; }
-}
-
-/* 파형 품질 — 잡음 확인 칩 */
-.tcpr-root .tcpr-noisechips { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
-.tcpr-root .tcpr-noisechip { width: 100%; text-align: left; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); color: var(--tcpr-ink); border-radius: 9px; padding: 4px 7px; line-height: 1.2; }
-.tcpr-root .tcpr-noisechip b { display: block; font-size: 9.8px; font-weight: 800; }
-.tcpr-root .tcpr-noisechip small { display: block; font-size: 8px; font-weight: 600; color: var(--tcpr-ink2); margin-top: 1px; }
-.tcpr-root .tcpr-noisechip.on { border-color: var(--tcpr-ok); background: var(--tcpr-ok-soft); color: var(--tcpr-ok); }
-.tcpr-root .tcpr-noisechip.on small { color: var(--tcpr-ink2); }
-html[data-theme="dark"] .tcpr-root .tcpr-noisechip.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-noisechips { gap: 2px; margin-top: 2px; }
-  .tcpr-root .tcpr-noisechip { padding: 2px 5px; border-radius: 7px; }
-  .tcpr-root .tcpr-noisechip b { font-size: 7.8px; }
-  .tcpr-root .tcpr-noisechip small { font-size: 6.6px; }
-}
-
-/* GSA 844×390 — 유도 부착·리듬 단계 카드 폭 축소(핫스팟 가림 0) */
-@media (max-height: 480px) {
-  .tcpr-root[data-step="limb"] .tcpr-stepcard,
-  .tcpr-root[data-step="chest13"] .tcpr-stepcard,
-  .tcpr-root[data-step="chest46"] .tcpr-stepcard { width: 35%; min-width: 128px; }
-  .tcpr-root[data-step="reading"] .tcpr-stepcard { width: 44%; min-width: 176px; }
-  .tcpr-root[data-step="measure"] .tcpr-stepcard { width: 40%; min-width: 170px; }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 22번 혈당측정(BST) & 인슐린 펜 (NS_NBSIM) 전용 파츠 (모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-.tcpr-root .tcpr-okmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-ok); }
-.tcpr-root .tcpr-needmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-warn); }
-html[data-theme="dark"] .tcpr-root .tcpr-okmark { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-needmark { color: #ffc2cf; }
-
-/* 혈당 수치 표시 */
-.tcpr-root .tcpr-bgdisp { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 8px; border-radius: 10px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); }
-.tcpr-root .tcpr-bgdisp small { font-size: 9px; font-weight: 800; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-bgdisp b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--tcpr-ink); line-height: 1.05; }
-.tcpr-root .tcpr-bgdisp b em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--tcpr-ink2); margin-left: 2px; }
-.tcpr-root .tcpr-bgdisp span { font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); }
-html[data-theme="dark"] .tcpr-root .tcpr-bgdisp span { color: #b8ddff; }
-
-/* 프라이밍 다이얼 */
-.tcpr-root .tcpr-dialbox { display: flex; align-items: center; gap: 8px; margin-top: 5px; padding: 5px 7px; border: 1.5px solid var(--tcpr-line); border-radius: 10px; background: var(--tcpr-panel); }
-.tcpr-root .tcpr-dialval { flex: none; min-width: 68px; text-align: center; font-size: 24px; font-weight: 800; line-height: 1.05; color: var(--tcpr-ink); background: var(--tcpr-blue-soft); border: 1.5px solid #bcd4e6; border-radius: 9px; padding: 4px 6px; font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-dialval small { display: block; font-size: 8px; font-weight: 800; color: var(--tcpr-ink2); }
-html[data-theme="dark"] .tcpr-root .tcpr-dialval { border-color: #2b4f6e; }
-.tcpr-root .tcpr-dialside { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.tcpr-root .tcpr-dialbtns { display: flex; gap: 4px; }
-.tcpr-root .tcpr-dialbtns button { flex: 1 1 0; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); color: var(--tcpr-ink); border-radius: 8px; padding: 5px 0; font-size: 11px; font-weight: 800; line-height: 1; }
-.tcpr-root .tcpr-dialbtns button:hover { border-color: var(--tcpr-blue); }
-.tcpr-root .tcpr-dialbtns button:active { transform: scale(.95); }
-.tcpr-root .tcpr-dialtgt { font-size: 9px; font-weight: 700; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-dialtgt b { color: var(--tcpr-blue-dk); font-weight: 800; }
-html[data-theme="dark"] .tcpr-root .tcpr-dialtgt b { color: #b8ddff; }
-
-/* 채혈 부위 · 주사 부위 핫스팟 */
-.tcpr-root .tcpr-hotspot.tcpr-hot-finger { width: 42px; height: 42px; border-color: #1f5f9e; background: rgba(255, 255, 255, .94); }
-.tcpr-root .tcpr-hotspot.tcpr-hot-finger span { font-size: 12px; color: #17364d; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-finger.placed { border-style: solid; border-color: #12906c; background: #e2f6ee; color: #0d6b53; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-finger.placed span { color: #0d6b53; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-finger.bad { border-style: solid; border-color: #d8435f; background: #ffe9ee; color: #a02a43; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-finger.bad span { color: #a02a43; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-site { width: 34px; height: 34px; border-color: #1f5f9e; background: rgba(255, 255, 255, .92); }
-.tcpr-root .tcpr-hotspot.tcpr-hot-site span { font-size: 12px; color: #17364d; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-site.placed { border-style: solid; border-color: #12906c; background: #e2f6ee; color: #0d6b53; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-site.placed span { color: #0d6b53; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-site.bad { border-style: solid; border-color: #d8435f; background: #ffe9ee; color: #a02a43; }
-.tcpr-root .tcpr-hotspot.tcpr-hot-site.bad span { color: #a02a43; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-hotspot.tcpr-hot-finger { width: 24px; height: 24px; border-width: 2px; }
-  .tcpr-root .tcpr-hotspot.tcpr-hot-finger span { font-size: 9px; }
-  .tcpr-root .tcpr-hotspot.tcpr-hot-site { width: 22px; height: 22px; border-width: 2px; }
-  .tcpr-root .tcpr-hotspot.tcpr-hot-site span { font-size: 8px; }
-}
-
-/* 단계별 카드 폭 — 핫스팟 단계는 카드가 손가락/복부를 가리지 않게 축소 */
-.tcpr-root[data-step="finger"] .tcpr-stepcard,
-.tcpr-root[data-step="site"] .tcpr-stepcard { width: 30%; min-width: 200px; }
-.tcpr-root[data-step="check"] .tcpr-stepcard,
-.tcpr-root[data-step="pen"] .tcpr-stepcard,
-.tcpr-root[data-step="prime"] .tcpr-stepcard,
-.tcpr-root[data-step="inject"] .tcpr-stepcard,
-.tcpr-root[data-step="finish"] .tcpr-stepcard { width: 33%; min-width: 218px; }
-@media (max-height: 480px) {
-  .tcpr-root[data-step="finger"] .tcpr-stepcard,
-  .tcpr-root[data-step="site"] .tcpr-stepcard { width: 34%; min-width: 128px; }
-  .tcpr-root[data-step="check"] .tcpr-stepcard,
-  .tcpr-root[data-step="pen"] .tcpr-stepcard,
-  .tcpr-root[data-step="prime"] .tcpr-stepcard,
-  .tcpr-root[data-step="inject"] .tcpr-stepcard,
-  .tcpr-root[data-step="finish"] .tcpr-stepcard,
-  .tcpr-root[data-step="interpret"] .tcpr-stepcard,
-  .tcpr-root[data-step="lancing"] .tcpr-stepcard { width: 39%; min-width: 150px; }
-  .tcpr-root .tcpr-bgdisp { padding: 2px 6px; margin-top: 2px; border-radius: 8px; }
-  .tcpr-root .tcpr-bgdisp b { font-size: 15px; }
-  .tcpr-root .tcpr-bgdisp small { font-size: 7px; }
-  .tcpr-root .tcpr-bgdisp span { font-size: 6.8px; }
-  .tcpr-root .tcpr-dialbox { padding: 3px 5px; gap: 5px; margin-top: 3px; border-radius: 8px; }
-  .tcpr-root .tcpr-dialval { min-width: 48px; font-size: 17px; padding: 2px 4px; border-radius: 7px; }
-  .tcpr-root .tcpr-dialval small { font-size: 6.4px; }
-  .tcpr-root .tcpr-dialbtns button { padding: 3px 0; font-size: 8.6px; border-radius: 6px; }
-  .tcpr-root .tcpr-dialtgt { font-size: 7px; }
-}
-
-/* 단계 카드 내 상태 행 폰트 (GSA 컴팩트) */
-.tcpr-root .tcpr-lrow { font-size: 9.8px; }
-.tcpr-root .tcpr-vitsub { font-size: 9.2px; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-lrow { font-size: 7.8px; padding: 3px 6px; margin-top: 2px; border-radius: 8px; }
-  .tcpr-root .tcpr-lrow.on { font-size: 7.8px; }
-  .tcpr-root .tcpr-vitsub { font-size: 7.4px; margin-top: 1px; }
-  .tcpr-root .tcpr-optbtn { font-size: 7.8px; padding: 3px 5px; border-radius: 7px; }
-  .tcpr-root .tcpr-optbtn small { font-size: 6.6px; }
-  .tcpr-root .tcpr-optrow { gap: 3px; margin-top: 3px; }
-  .tcpr-root .tcpr-note { font-size: 7.2px; line-height: 1.25; margin-top: 2px; }
-  .tcpr-root .tcpr-tuberes { font-size: 7.4px; padding: 2px 5px; margin-top: 2px; border-radius: 7px; }
-  .tcpr-root .tcpr-tuberes span { font-size: 6.8px; padding: 1px 4px; }
-  .tcpr-root .tcpr-cardbtn { padding: 4px 5px; font-size: 8.2px; margin-top: 3px; border-radius: 7px; }
-  .tcpr-root .tcpr-anbox b { font-size: 8.4px; }
-}
-
-/* 다크 모드 추가 대비 */
-html[data-theme="dark"] .tcpr-root .tcpr-dangerbtn { background: #4a1f2b; color: #ffc2cf; border-color: rgba(216, 67, 95, .6); }
-html[data-theme="dark"] .tcpr-root .tcpr-hotspot { background: rgba(255, 255, 255, .94); }
-html[data-theme="dark"] .tcpr-root .tcpr-dialbtns button { color: var(--tcpr-ink); }
-html[data-theme="dark"] .tcpr-root .tcpr-lrow.on { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-tuberes b { color: var(--tcpr-ink); }
-
-/* 단계 카드 내 bgdisp/anbox span — 공통 span 불릿(○) 제거 */
-.tcpr-root .tcpr-stepcard .tcpr-bgdisp > span { display: inline; font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); margin-top: 0; }
-.tcpr-root .tcpr-stepcard .tcpr-bgdisp > span::before { content: none; }
-html[data-theme="dark"] .tcpr-root .tcpr-stepcard .tcpr-bgdisp > span { color: #b8ddff; }
-.tcpr-root .tcpr-stepcard .tcpr-anbox span { display: inline; font-size: inherit; font-weight: inherit; color: inherit; margin-top: 0; }
-.tcpr-root .tcpr-stepcard .tcpr-anbox span::before { content: none; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-stepcard .tcpr-bgdisp > span { font-size: 6.8px; }
-}
-
-/* 다크 모드 카드 제목 · 단계 바 · 상단 보조 제목 대비 보강 */
-html[data-theme="dark"] .tcpr-root .tcpr-card .t,
-html[data-theme="dark"] .tcpr-root .tcpr-card .t .tcpr-rxtp { color: #9fd0f5; }
-html[data-theme="dark"] .tcpr-root .tcpr-stepbar b { color: #9fd0f5; }
-html[data-theme="dark"] .tcpr-root .tcpr-ttl small { color: #8ec8f5; }
-
-/* ══════════════════════════════════════════════════════════════════════════
-   이전 모듈 파츠 (공용 규칙, 모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-.tcpr-root .tcpr-okmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-ok); }
-.tcpr-root .tcpr-needmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-warn); }
-html[data-theme="dark"] .tcpr-root .tcpr-okmark { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-needmark { color: #ffc2cf; }
-
-/* 측정 표시 */
-.tcpr-root .tcpr-wdisp { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 8px; border-radius: 10px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); }
-.tcpr-root .tcpr-wdisp small { font-size: 9px; font-weight: 800; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-wdisp b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--tcpr-ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-wdisp b em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--tcpr-ink2); margin-left: 2px; }
-.tcpr-root .tcpr-wdisp span { font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); }
-html[data-theme="dark"] .tcpr-root .tcpr-wdisp span { color: #b8ddff; }
-.tcpr-root .tcpr-stepcard .tcpr-wdisp > span { display: inline; font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); margin-top: 0; }
-.tcpr-root .tcpr-stepcard .tcpr-wdisp > span::before { content: none; }
-html[data-theme="dark"] .tcpr-root .tcpr-stepcard .tcpr-wdisp > span { color: #b8ddff; }
-
-/* 단계별 카드 폭 */
-.tcpr-root[data-step="check"] .tcpr-stepcard,
-.tcpr-root[data-step="protect"] .tcpr-stepcard,
-.tcpr-root[data-step="remove"] .tcpr-stepcard,
-.tcpr-root[data-step="assess"] .tcpr-stepcard,
-.tcpr-root[data-step="set"] .tcpr-stepcard,
-.tcpr-root[data-step="clean"] .tcpr-stepcard,
-.tcpr-root[data-step="dress"] .tcpr-stepcard,
-.tcpr-root[data-step="apply"] .tcpr-stepcard,
-.tcpr-root[data-step="finish"] .tcpr-stepcard { width: 33%; min-width: 224px; }
-.tcpr-root[data-step="protect"] .tcpr-stepcard { width: 30%; min-width: 206px; }
-@media (max-height: 480px) {
-  .tcpr-root[data-step="check"] .tcpr-stepcard,
-  .tcpr-root[data-step="protect"] .tcpr-stepcard,
-  .tcpr-root[data-step="remove"] .tcpr-stepcard,
-  .tcpr-root[data-step="assess"] .tcpr-stepcard,
-  .tcpr-root[data-step="set"] .tcpr-stepcard,
-  .tcpr-root[data-step="clean"] .tcpr-stepcard,
-  .tcpr-root[data-step="dress"] .tcpr-stepcard,
-  .tcpr-root[data-step="apply"] .tcpr-stepcard,
-  .tcpr-root[data-step="finish"] .tcpr-stepcard { width: 38%; min-width: 150px; }
-  .tcpr-root[data-step="protect"] .tcpr-stepcard { width: 34%; min-width: 140px; }
-  .tcpr-root .tcpr-wdisp { padding: 2px 6px; margin-top: 2px; border-radius: 8px; }
-  .tcpr-root .tcpr-wdisp b { font-size: 13px; }
-  .tcpr-root .tcpr-wdisp small { font-size: 7px; }
-  .tcpr-root .tcpr-wdisp span { font-size: 6.8px; }
-}
-
-/* 단계 카드 내 상태 행 폰트 (GSA 컴팩트) */
-.tcpr-root .tcpr-lrow { font-size: 9.8px; }
-.tcpr-root .tcpr-vitsub { font-size: 9.2px; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-lrow { font-size: 7.8px; padding: 3px 6px; margin-top: 2px; border-radius: 8px; }
-  .tcpr-root .tcpr-lrow.on { font-size: 7.8px; }
-  .tcpr-root .tcpr-vitsub { font-size: 7.4px; margin-top: 1px; }
-  .tcpr-root .tcpr-optbtn { font-size: 7.8px; padding: 3px 5px; border-radius: 7px; }
-  .tcpr-root .tcpr-optbtn small { font-size: 6.6px; }
-  .tcpr-root .tcpr-optrow { gap: 3px; margin-top: 3px; }
-  .tcpr-root .tcpr-note { font-size: 7.2px; line-height: 1.25; margin-top: 2px; }
-  .tcpr-root .tcpr-tuberes { font-size: 7.4px; padding: 2px 5px; margin-top: 2px; border-radius: 7px; }
-  .tcpr-root .tcpr-tuberes span { font-size: 6.8px; padding: 1px 4px; }
-  .tcpr-root .tcpr-cardbtn { padding: 4px 5px; font-size: 8.2px; margin-top: 3px; border-radius: 7px; }
-}
-
-/* 다크 모드 추가 대비 */
-html[data-theme="dark"] .tcpr-root .tcpr-dangerbtn { background: #4a1f2b; color: #ffc2cf; border-color: rgba(216, 67, 95, .6); }
-html[data-theme="dark"] .tcpr-root .tcpr-lrow.on { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-tuberes b { color: var(--tcpr-ink); }
-html[data-theme="dark"] .tcpr-root .tcpr-card .t,
-html[data-theme="dark"] .tcpr-root .tcpr-card .t .tcpr-rxtp { color: #9fd0f5; }
-html[data-theme="dark"] .tcpr-root .tcpr-stepbar b { color: #9fd0f5; }
-html[data-theme="dark"] .tcpr-root .tcpr-ttl small { color: #8ec8f5; }
-
-/* 카트 슬롯 라벨 — 긴 이름도 타일 안에서 2줄로 제한(행 겹침 0) */
-.tcpr-root .tcpr-slot.sm b { font-size: 6.6px; line-height: 1.06; max-height: 2.15em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-slot.sm b { font-size: 5.8px; max-height: 2.15em; }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 24번 비위관(L-tube) 삽입·고정·확인 (NS_NBSIM) 전용 파츠 (모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-.tcpr-root .tcpr-okmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-ok); }
-.tcpr-root .tcpr-needmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-warn); }
-html[data-theme="dark"] .tcpr-root .tcpr-okmark { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-needmark { color: #ffc2cf; }
-
-/* 노출 길이·소독액 표시 */
-.tcpr-root .tcpr-wdisp { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 8px; border-radius: 10px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); }
-.tcpr-root .tcpr-wdisp small { font-size: 9px; font-weight: 800; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-wdisp b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--tcpr-ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-wdisp b em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--tcpr-ink2); margin-left: 2px; }
-.tcpr-root .tcpr-wdisp span { font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); }
-html[data-theme="dark"] .tcpr-root .tcpr-wdisp span { color: #b8ddff; }
-.tcpr-root .tcpr-stepcard .tcpr-wdisp > span { display: inline; font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); margin-top: 0; }
-.tcpr-root .tcpr-stepcard .tcpr-wdisp > span::before { content: none; }
-html[data-theme="dark"] .tcpr-root .tcpr-stepcard .tcpr-wdisp > span { color: #b8ddff; }
-
-/* 단계별 카드 폭 */
-.tcpr-root[data-step="check"] .tcpr-stepcard,
-.tcpr-root[data-step="protect"] .tcpr-stepcard,
-.tcpr-root[data-step="measure"] .tcpr-stepcard,
-.tcpr-root[data-step="lube"] .tcpr-stepcard,
-.tcpr-root[data-step="advance"] .tcpr-stepcard,
-.tcpr-root[data-step="insertdone"] .tcpr-stepcard,
-.tcpr-root[data-step="verify"] .tcpr-stepcard,
-.tcpr-root[data-step="fix"] .tcpr-stepcard,
-.tcpr-root[data-step="finish"] .tcpr-stepcard { width: 33%; min-width: 224px; }
-.tcpr-root[data-step="protect"] .tcpr-stepcard { width: 30%; min-width: 206px; }
-@media (max-height: 480px) {
-  .tcpr-root[data-step="check"] .tcpr-stepcard,
-  .tcpr-root[data-step="protect"] .tcpr-stepcard,
-  .tcpr-root[data-step="measure"] .tcpr-stepcard,
-  .tcpr-root[data-step="lube"] .tcpr-stepcard,
-  .tcpr-root[data-step="advance"] .tcpr-stepcard,
-  .tcpr-root[data-step="insertdone"] .tcpr-stepcard,
-  .tcpr-root[data-step="verify"] .tcpr-stepcard,
-  .tcpr-root[data-step="fix"] .tcpr-stepcard,
-  .tcpr-root[data-step="finish"] .tcpr-stepcard { width: 38%; min-width: 150px; }
-  .tcpr-root[data-step="protect"] .tcpr-stepcard { width: 34%; min-width: 140px; }
-  .tcpr-root .tcpr-wdisp { padding: 2px 6px; margin-top: 2px; border-radius: 8px; }
-  .tcpr-root .tcpr-wdisp b { font-size: 13px; }
-  .tcpr-root .tcpr-wdisp small { font-size: 7px; }
-  .tcpr-root .tcpr-wdisp span { font-size: 6.8px; }
-}
-
-/* 단계 카드 내 상태 행 폰트 (GSA 컴팩트) */
-.tcpr-root .tcpr-lrow { font-size: 9.8px; }
-.tcpr-root .tcpr-vitsub { font-size: 9.2px; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-lrow { font-size: 7.8px; padding: 3px 6px; margin-top: 2px; border-radius: 8px; }
-  .tcpr-root .tcpr-lrow.on { font-size: 7.8px; }
-  .tcpr-root .tcpr-vitsub { font-size: 7.4px; margin-top: 1px; }
-  .tcpr-root .tcpr-optbtn { font-size: 7.8px; padding: 3px 5px; border-radius: 7px; }
-  .tcpr-root .tcpr-optbtn small { font-size: 6.6px; }
-  .tcpr-root .tcpr-optrow { gap: 3px; margin-top: 3px; }
-  .tcpr-root .tcpr-note { font-size: 7.2px; line-height: 1.25; margin-top: 2px; }
-  .tcpr-root .tcpr-tuberes { font-size: 7.4px; padding: 2px 5px; margin-top: 2px; border-radius: 7px; }
-  .tcpr-root .tcpr-tuberes span { font-size: 6.8px; padding: 1px 4px; }
-  .tcpr-root .tcpr-cardbtn { padding: 4px 5px; font-size: 8.2px; margin-top: 3px; border-radius: 7px; }
-}
-
-/* 다크 모드 추가 대비 */
-html[data-theme="dark"] .tcpr-root .tcpr-dangerbtn { background: #4a1f2b; color: #ffc2cf; border-color: rgba(216, 67, 95, .6); }
-html[data-theme="dark"] .tcpr-root .tcpr-lrow.on { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-tuberes b { color: var(--tcpr-ink); }
-html[data-theme="dark"] .tcpr-root .tcpr-card .t,
-html[data-theme="dark"] .tcpr-root .tcpr-card .t .tcpr-rxtp { color: #9fd0f5; }
-html[data-theme="dark"] .tcpr-root .tcpr-stepbar b { color: #9fd0f5; }
-html[data-theme="dark"] .tcpr-root .tcpr-ttl small { color: #8ec8f5; }
-
-/* 카트 슬롯 라벨 — 긴 이름도 타일 안에서 2줄로 제한(행 겹침 0) */
-.tcpr-root .tcpr-slot.sm b { font-size: 6.6px; line-height: 1.06; max-height: 2.15em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-slot.sm b { font-size: 5.8px; max-height: 2.15em; }
-}
-
-/* 단계별 토스트 위치 (무대 안쪽 · 좌측 카드/우상단 칩 겹침 0) — 24번 전용 최종 규칙 */
-.tcpr-root .tcpr-toasts { left: auto; right: calc(var(--tcpr-fl, 0px) + 10px); top: calc(var(--tcpr-ft, 0px) + 46px); transform: none; align-items: flex-end; width: auto; max-width: min(330px, calc(var(--tcpr-fw, 600px) * 0.58)); }
-.tcpr-root[data-step="prep"] .tcpr-toasts { left: 50%; top: calc(var(--tcpr-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(70%, 480px); max-width: min(70%, 480px); }
-.tcpr-root[data-step="recordstep"] .tcpr-toasts { left: 50%; top: calc(var(--tcpr-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(60%, 440px); max-width: min(60%, 440px); }
-.tcpr-root[data-step="prep"][data-emr="1"] .tcpr-toasts,
-.tcpr-root[data-step="check"][data-emr="1"] .tcpr-toasts { right: auto; left: 12px; top: auto; bottom: 10px; transform: none; align-items: flex-start; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-toasts { left: auto; right: calc(var(--tcpr-fl, 0px) + 6px); top: calc(var(--tcpr-ft, 0px) + 26px); transform: none; align-items: flex-end; width: auto; max-width: min(226px, calc(var(--tcpr-fw, 400px) * 0.58)); }
-  .tcpr-root[data-step="prep"] .tcpr-toasts { left: 50%; top: calc(var(--tcpr-ft, 0px) + 26px); transform: translateX(-50%); align-items: center; width: min(68%, 400px); max-width: min(68%, 400px); }
-  .tcpr-root[data-step="recordstep"] .tcpr-toasts { left: 50%; top: calc(var(--tcpr-ft, 0px) + 26px); transform: translateX(-50%); align-items: center; width: min(64%, 380px); max-width: min(64%, 380px); }
-  .tcpr-root[data-step="prep"][data-emr="1"] .tcpr-toasts,
-  .tcpr-root[data-step="check"][data-emr="1"] .tcpr-toasts { right: auto; left: 6px; top: auto; bottom: 6px; transform: none; align-items: flex-start; }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 이전 모듈 호환 파츠 (NS_NBSIM) 전용 파츠 (모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-.tcpr-root .tcpr-okmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-ok); }
-.tcpr-root .tcpr-needmark { display: inline; font-size: inherit; font-weight: 800; color: var(--tcpr-warn); }
-html[data-theme="dark"] .tcpr-root .tcpr-okmark { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-needmark { color: #ffc2cf; }
-
-/* 노출 길이·소독액·드레싱 표시 */
-.tcpr-root .tcpr-wdisp { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 8px; border-radius: 10px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); }
-.tcpr-root .tcpr-wdisp small { font-size: 9px; font-weight: 800; color: var(--tcpr-ink2); }
-.tcpr-root .tcpr-wdisp b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--tcpr-ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.tcpr-root .tcpr-wdisp b em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--tcpr-ink2); margin-left: 2px; }
-.tcpr-root .tcpr-wdisp span { font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); }
-html[data-theme="dark"] .tcpr-root .tcpr-wdisp span { color: #b8ddff; }
-.tcpr-root .tcpr-stepcard .tcpr-wdisp > span { display: inline; font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); margin-top: 0; }
-.tcpr-root .tcpr-stepcard .tcpr-wdisp > span::before { content: none; }
-html[data-theme="dark"] .tcpr-root .tcpr-stepcard .tcpr-wdisp > span { color: #b8ddff; }
-
-/* 단계별 카드 폭 */
-.tcpr-root[data-step="check"] .tcpr-stepcard,
-.tcpr-root[data-step="protect"] .tcpr-stepcard,
-.tcpr-root[data-step="remove"] .tcpr-stepcard,
-.tcpr-root[data-step="assess"] .tcpr-stepcard,
-.tcpr-root[data-step="open"] .tcpr-stepcard,
-.tcpr-root[data-step="clean"] .tcpr-stepcard,
-.tcpr-root[data-step="apply"] .tcpr-stepcard,
-.tcpr-root[data-step="hub"] .tcpr-stepcard,
-.tcpr-root[data-step="finish"] .tcpr-stepcard { width: 33%; min-width: 224px; }
-.tcpr-root[data-step="protect"] .tcpr-stepcard { width: 30%; min-width: 206px; }
-@media (max-height: 480px) {
-  .tcpr-root[data-step="check"] .tcpr-stepcard,
-  .tcpr-root[data-step="protect"] .tcpr-stepcard,
-  .tcpr-root[data-step="remove"] .tcpr-stepcard,
-  .tcpr-root[data-step="assess"] .tcpr-stepcard,
-  .tcpr-root[data-step="open"] .tcpr-stepcard,
-  .tcpr-root[data-step="clean"] .tcpr-stepcard,
-  .tcpr-root[data-step="apply"] .tcpr-stepcard,
-  .tcpr-root[data-step="hub"] .tcpr-stepcard,
-  .tcpr-root[data-step="finish"] .tcpr-stepcard { width: 38%; min-width: 150px; }
-  .tcpr-root[data-step="protect"] .tcpr-stepcard { width: 34%; min-width: 140px; }
-  .tcpr-root .tcpr-wdisp { padding: 2px 6px; margin-top: 2px; border-radius: 8px; }
-  .tcpr-root .tcpr-wdisp b { font-size: 13px; }
-  .tcpr-root .tcpr-wdisp small { font-size: 7px; }
-  .tcpr-root .tcpr-wdisp span { font-size: 6.8px; }
-}
-
-/* 단계 카드 내 상태 행 폰트 (GSA 컴팩트) */
-.tcpr-root .tcpr-lrow { font-size: 9.8px; }
-.tcpr-root .tcpr-vitsub { font-size: 9.2px; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-lrow { font-size: 7.8px; padding: 3px 6px; margin-top: 2px; border-radius: 8px; }
-  .tcpr-root .tcpr-lrow.on { font-size: 7.8px; }
-  .tcpr-root .tcpr-vitsub { font-size: 7.4px; margin-top: 1px; }
-  .tcpr-root .tcpr-optbtn { font-size: 7.8px; padding: 3px 5px; border-radius: 7px; }
-  .tcpr-root .tcpr-optbtn small { font-size: 6.6px; }
-  .tcpr-root .tcpr-optrow { gap: 3px; margin-top: 3px; }
-  .tcpr-root .tcpr-note { font-size: 7.2px; line-height: 1.25; margin-top: 2px; }
-  .tcpr-root .tcpr-tuberes { font-size: 7.4px; padding: 2px 5px; margin-top: 2px; border-radius: 7px; }
-  .tcpr-root .tcpr-tuberes span { font-size: 6.8px; padding: 1px 4px; }
-  .tcpr-root .tcpr-cardbtn { padding: 4px 5px; font-size: 8.2px; margin-top: 3px; border-radius: 7px; }
-}
-
-/* 다크 모드 추가 대비 */
-html[data-theme="dark"] .tcpr-root .tcpr-dangerbtn { background: #4a1f2b; color: #ffc2cf; border-color: rgba(216, 67, 95, .6); }
-html[data-theme="dark"] .tcpr-root .tcpr-lrow.on { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-tuberes b { color: var(--tcpr-ink); }
-html[data-theme="dark"] .tcpr-root .tcpr-card .t,
-html[data-theme="dark"] .tcpr-root .tcpr-card .t .tcpr-rxtp { color: #9fd0f5; }
-html[data-theme="dark"] .tcpr-root .tcpr-stepbar b { color: #9fd0f5; }
-html[data-theme="dark"] .tcpr-root .tcpr-ttl small { color: #8ec8f5; }
-
-/* 카트 슬롯 라벨 — 긴 이름도 타일 안에서 2줄로 제한(행 겹침 0) */
-.tcpr-root .tcpr-slot.sm b { font-size: 6.6px; line-height: 1.06; max-height: 2.15em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-slot.sm b { font-size: 5.8px; max-height: 2.15em; }
-}
-
-/* 경고·성공 토스트 — 둥근 사각형(줄바꿈 클립 없음) · 무대 안쪽 · 우상단(상태칩 아래) · 좌측 카드/우상단 칩 겹침 0 */
-.tcpr-root .tcpr-toast { border-radius: 13px; line-height: 1.35; padding: 8px 12px; display: block; overflow: visible; max-height: none; white-space: normal; }
-.tcpr-root .tcpr-toasts { left: auto; right: calc(var(--tcpr-fl, 0px) + 10px); top: calc(var(--tcpr-ft, 0px) + 46px); transform: none; align-items: flex-end; width: auto; max-width: min(330px, calc(var(--tcpr-fw, 600px) * 0.58)); }
-.tcpr-root[data-step="prep"] .tcpr-toasts { left: 50%; top: calc(var(--tcpr-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(70%, 480px); max-width: min(44%, 420px); }
-.tcpr-root[data-step="recordstep"] .tcpr-toasts { left: 50%; top: calc(var(--tcpr-ft, 0px) + 46px); transform: translateX(-50%); align-items: center; width: min(60%, 440px); max-width: min(44%, 420px); }
-.tcpr-root[data-step="prep"][data-emr="1"] .tcpr-toasts,
-.tcpr-root[data-step="check"][data-emr="1"] .tcpr-toasts { right: auto; left: 12px; top: auto; bottom: 10px; transform: none; align-items: flex-start; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-toasts { left: auto; right: calc(var(--tcpr-fl, 0px) + 6px); top: calc(var(--tcpr-ft, 0px) + 26px); transform: none; align-items: flex-end; width: auto; max-width: min(226px, calc(var(--tcpr-fw, 400px) * 0.58)); }
-  .tcpr-root[data-step="prep"] .tcpr-toasts { left: 50%; top: calc(var(--tcpr-ft, 0px) + 26px); transform: translateX(-50%); align-items: center; width: min(68%, 400px); max-width: min(44%, 360px); }
-  .tcpr-root[data-step="recordstep"] .tcpr-toasts { left: 50%; top: calc(var(--tcpr-ft, 0px) + 26px); transform: translateX(-50%); align-items: center; width: min(64%, 380px); max-width: min(44%, 340px); }
-  .tcpr-root[data-step="prep"][data-emr="1"] .tcpr-toasts,
-  .tcpr-root[data-step="check"][data-emr="1"] .tcpr-toasts { right: auto; left: 6px; top: auto; bottom: 6px; transform: none; align-items: flex-start; }
-  .tcpr-root .tcpr-toast { font-size: 10px; padding: 6px 10px; border-radius: 12px; line-height: 1.35; }
-}
-
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 이전 모듈 호환 파츠 2 (NS_NBSIM) (모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-/* 단계별 카드 폭 — 이전 모듈 단계 id 호환 */
-.tcpr-root[data-step="system"] .tcpr-stepcard,
-.tcpr-root[data-step="seal"] .tcpr-stepcard,
-.tcpr-root[data-step="drain"] .tcpr-stepcard,
-.tcpr-root[data-step="suction"] .tcpr-stepcard,
-.tcpr-root[data-step="site"] .tcpr-stepcard,
-.tcpr-root[data-step="emerg"] .tcpr-stepcard { width: 33%; min-width: 224px; }
-@media (max-height: 480px) {
-  .tcpr-root[data-step="system"] .tcpr-stepcard,
-  .tcpr-root[data-step="seal"] .tcpr-stepcard,
-  .tcpr-root[data-step="drain"] .tcpr-stepcard,
-  .tcpr-root[data-step="suction"] .tcpr-stepcard,
-  .tcpr-root[data-step="site"] .tcpr-stepcard,
-  .tcpr-root[data-step="emerg"] .tcpr-stepcard { width: 38%; min-width: 150px; }
-}
-
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 28번 신생아 기본 간호 (NS_NBSIM) 전용 파츠 (모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-/* 단계별 카드 폭 — 27번 단계 id(leopold·pmi·auscultate·assess·contraction·ctg) */
-.tcpr-root[data-step="leopold"] .tcpr-stepcard,
-.tcpr-root[data-step="pmi"] .tcpr-stepcard,
-.tcpr-root[data-step="auscultate"] .tcpr-stepcard,
-.tcpr-root[data-step="assess"] .tcpr-stepcard,
-.tcpr-root[data-step="contraction"] .tcpr-stepcard,
-.tcpr-root[data-step="ctg"] .tcpr-stepcard { width: 33%; min-width: 224px; }
-@media (max-height: 480px) {
-  .tcpr-root[data-step="leopold"] .tcpr-stepcard,
-  .tcpr-root[data-step="pmi"] .tcpr-stepcard,
-  .tcpr-root[data-step="auscultate"] .tcpr-stepcard,
-  .tcpr-root[data-step="assess"] .tcpr-stepcard,
-  .tcpr-root[data-step="contraction"] .tcpr-stepcard,
-  .tcpr-root[data-step="ctg"] .tcpr-stepcard { width: 38%; min-width: 150px; }
-}
-
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.48.0 — 28번 신생아 기본 간호 (NS_NBSIM) 전용 파츠 (모두 .tcpr-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-/* 단계 카드 — 내용이 길어 프레임 안에서 스크롤 허용(겹침 0) · 폭 34% / GSA 38% */
-.tcpr-root .tcpr-linecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
-.tcpr-root[data-step="check"] .tcpr-stepcard,
-.tcpr-root[data-step="warm"] .tcpr-stepcard,
-.tcpr-root[data-step="apgar"] .tcpr-stepcard,
-.tcpr-root[data-step="vitals"] .tcpr-stepcard,
-.tcpr-root[data-step="measure"] .tcpr-stepcard,
-.tcpr-root[data-step="cord"] .tcpr-stepcard,
-.tcpr-root[data-step="prevent"] .tcpr-stepcard,
-.tcpr-root[data-step="observe"] .tcpr-stepcard,
-.tcpr-root[data-step="finish"] .tcpr-stepcard { width: 34%; min-width: 232px; }
-@media (max-height: 480px) {
-  .tcpr-root[data-step="check"] .tcpr-stepcard,
-  .tcpr-root[data-step="warm"] .tcpr-stepcard,
-  .tcpr-root[data-step="apgar"] .tcpr-stepcard,
-  .tcpr-root[data-step="vitals"] .tcpr-stepcard,
-  .tcpr-root[data-step="measure"] .tcpr-stepcard,
-  .tcpr-root[data-step="cord"] .tcpr-stepcard,
-  .tcpr-root[data-step="prevent"] .tcpr-stepcard,
-  .tcpr-root[data-step="observe"] .tcpr-stepcard,
-  .tcpr-root[data-step="finish"] .tcpr-stepcard { width: 38%; min-width: 150px; }
-}
-/* 경고·성공 토스트 — 둥근 사각형(줄바꿈 클립 없음) · 우상단(상태칩 아래) · 좌측 카드 겹침 0 · 무대 안쪽 · max-width ≤ 44% (이전 모듈 !important 보정을 덮어씀) */
-.tcpr-root .tcpr-toast { border-radius: 13px !important; line-height: 1.35; padding: 8px 12px; display: block; overflow: visible; max-height: none; white-space: normal; max-width: 100%; text-align: center; }
-.tcpr-root .tcpr-toasts { left: auto !important; right: calc(var(--tcpr-fl, 0px) + 10px) !important; top: calc(var(--tcpr-ft, 0px) + 46px) !important; transform: none !important; align-items: flex-end !important; width: auto !important; max-width: min(330px, calc(var(--tcpr-fw, 600px) * 0.44)) !important; }
+/* 소독솜 교체 대기 중(재사용 함정 감지용) 투명 문지름 구역 */
+.tcpr-root .tcpr-scrubzone.tcpr-soft { border-color: transparent; background: transparent; }
+.tcpr-root .tcpr-scrubzone.tcpr-soft span { display: none; }
+/* v2.49.0 — 완료(on) 말풍선 캡션 대비 보정(다크 3.68 → 4.5 초과) */
+.tcpr-root .tcpr-dhot.on .tcpr-blb small { color: #eaf7ff; }
+html[data-theme="dark"] .tcpr-root .tcpr-dhot.on .tcpr-blb small { color: #e6fff5; }
+/* v2.49.0 — 토스트는 무대 좌하단(빈 공간)에 쌓아 상단 핫스팟·드롭존을 가리지 않게 */
+.tcpr-root .tcpr-toasts,
+.tcpr-root[data-step] .tcpr-toasts,
+.tcpr-root[data-step][data-emr] .tcpr-toasts,
 .tcpr-root[data-step="prep"] .tcpr-toasts,
-.tcpr-root[data-step="recordstep"] .tcpr-toasts { left: 50% !important; right: auto !important; top: calc(var(--tcpr-ft, 0px) + 46px) !important; transform: translateX(-50%) !important; align-items: center !important; width: auto !important; max-width: min(330px, calc(var(--tcpr-fw, 600px) * 0.44)) !important; }
-.tcpr-root[data-emr="1"] .tcpr-toasts { right: auto !important; left: calc(var(--tcpr-fl, 0px) + 10px) !important; top: auto !important; bottom: 10px !important; transform: none !important; align-items: flex-start !important; }
-@media (max-height: 480px) {
-  .tcpr-root .tcpr-toasts { left: auto !important; right: calc(var(--tcpr-fl, 0px) + 6px) !important; top: calc(var(--tcpr-ft, 0px) + 26px) !important; transform: none !important; align-items: flex-end !important; width: auto !important; max-width: min(226px, calc(var(--tcpr-fw, 400px) * 0.44)) !important; }
-  .tcpr-root[data-step="prep"] .tcpr-toasts,
-  .tcpr-root[data-step="recordstep"] .tcpr-toasts { left: 50% !important; right: auto !important; top: calc(var(--tcpr-ft, 0px) + 26px) !important; transform: translateX(-50%) !important; align-items: center !important; width: auto !important; max-width: min(226px, calc(var(--tcpr-fw, 400px) * 0.44)) !important; }
-  .tcpr-root[data-emr="1"] .tcpr-toasts { right: auto !important; left: calc(var(--tcpr-fl, 0px) + 6px) !important; top: auto !important; bottom: 6px !important; transform: none !important; align-items: flex-start !important; }
-  .tcpr-root .tcpr-toast { font-size: 10px; padding: 6px 10px !important; border-radius: 12px !important; line-height: 1.35 !important; }
+.tcpr-root[data-step="check"] .tcpr-toasts,
+.tcpr-root[data-step="record"] .tcpr-toasts,
+.tcpr-root[data-step="recordstep"] .tcpr-toasts {
+  left: calc(var(--tcpr-fl, 0px) + 10px) !important;
+  right: auto !important;
+  top: calc(var(--tcpr-ft, 0px) + var(--tcpr-fh, 0px) - 8px) !important;
+  bottom: auto !important;
+  transform: translateY(-100%) !important;
+  align-items: flex-start !important;
+  width: auto !important;
+  max-width: min(48%, 360px) !important;
+  flex-direction: column-reverse !important;
 }
-/* 카트 슬롯 라벨 — 짧은 이름 2줄 클램프(행 겹침 0) */
-.tcpr-root .tcpr-slot.sm b { font-size: 6.6px; line-height: 1.06; max-height: 2.15em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.49.0 — 23번 무균 상처·욕창 드레싱 직접 조작형 추가 규칙
+   · 사정 선택 칩(.tcpr-grp/.tcpr-chipbtn) — 2/11·5/11 카드 안 관찰 선택
+   ══════════════════════════════════════════════════════════════════════════ */
+.tcpr-root .tcpr-grp { margin-top: 4px; }
+.tcpr-root .tcpr-grp > b { display: block; font-size: 9px; font-weight: 800; color: var(--tcpr-blue-dk); margin-bottom: 2px; }
+html[data-theme="dark"] .tcpr-root .tcpr-grp > b { color: #8ec8f5; }
+.tcpr-root .tcpr-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.tcpr-root .tcpr-chipbtn { min-height: 30px; padding: 2px 6px; border-radius: 8px; border: 1.5px solid #b9d0e4; background: #f4f9fd; color: #17364d; font-size: 9.6px; font-weight: 800; line-height: 1.15; cursor: pointer; touch-action: manipulation; }
+html[data-theme="dark"] .tcpr-root .tcpr-chipbtn { background: #1b3448; color: #dcebf7; border-color: #3d627f; }
+.tcpr-root .tcpr-chipbtn.on { background: #0b6b52; border-color: #0b6b52; color: #ffffff; }
+.tcpr-root .tcpr-chipbtn.bad { background: #ffe1e5; border-color: #d8435f; color: #8f2438; }
+html[data-theme="dark"] .tcpr-root .tcpr-chipbtn.bad { background: #5a2434; color: #ffd9e0; border-color: #d8435f; }
 @media (max-height: 480px) {
-  .tcpr-root .tcpr-slot.sm b { font-size: 5.8px; max-height: 2.15em; }
+  .tcpr-root .tcpr-chipbtn { min-height: 24px; font-size: 7.6px; padding: 1px 4px; }
+  .tcpr-root .tcpr-grp > b { font-size: 7.4px; }
+  .tcpr-root .tcpr-grp { margin-top: 2px; }
+  .tcpr-root .tcpr-chips { gap: 2px; }
 }
-/* 다크 대비 보강 */
-html[data-theme="dark"] .tcpr-root .tcpr-lrow.on { color: #a9f5da; }
-html[data-theme="dark"] .tcpr-root .tcpr-card .t { color: #9fd0f5; }
-html[data-theme="dark"] .tcpr-root .tcpr-tuberes b { color: var(--tcpr-ink); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.49.0 — 24번 비위관(L-tube) 삽입·고정·확인 직접 조작형 추가 규칙
+   · 수치 표시 밴드(.tcpr-wdisp: NEX cm · 흡인액 pH) · 문지름 구역(.tcpr-scrubzone: 인두 도달 삼키기 진행)
+   ══════════════════════════════════════════════════════════════════════════ */
+.tcpr-root .tcpr-wdisp { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 8px; border-radius: 10px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); }
+.tcpr-root .tcpr-wdisp small { font-size: 9px; font-weight: 800; color: var(--tcpr-ink2); }
+.tcpr-root .tcpr-wdisp b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--tcpr-ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tcpr-root .tcpr-wdisp b em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--tcpr-ink2); margin-left: 2px; }
+.tcpr-root .tcpr-wdisp span { font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); }
+html[data-theme="dark"] .tcpr-root .tcpr-wdisp { background: rgba(23, 44, 58, .8); border-color: #2b4f6e; }
+html[data-theme="dark"] .tcpr-root .tcpr-wdisp b { color: #eaf4fc; }
+html[data-theme="dark"] .tcpr-root .tcpr-wdisp span { color: #b8ddff; }
+/* v2.49.0 — 경고 문구 줄(.tcpr-warnline): 다크 카드 대비 보정 */
+.tcpr-root .tcpr-vitsub.tcpr-warnline { color: #a41f3d; }
+html[data-theme="dark"] .tcpr-root .tcpr-vitsub.tcpr-warnline { color: #ffb3c1; }
+@media (max-height: 480px) {
+  .tcpr-root .tcpr-wdisp { padding: 2px 6px; margin-top: 2px; border-radius: 8px; }
+  .tcpr-root .tcpr-wdisp b { font-size: 13px; }
+  .tcpr-root .tcpr-wdisp small { font-size: 7px; }
+  .tcpr-root .tcpr-wdisp span { font-size: 6.8px; }
+}
+.tcpr-root .tcpr-scrubzone { position: absolute; border: 3px dashed #1b7f6b; border-radius: 16px; background: rgba(18, 144, 108, .14); display: grid; place-items: center; z-index: 7; touch-action: none; cursor: grab; }
+.tcpr-root .tcpr-scrubzone span { font-size: 10px; font-weight: 800; color: #0b6b52; background: rgba(255, 255, 255, .92); padding: 2px 8px; border-radius: 999px; border: 1px solid #9fd8c6; pointer-events: none; text-align: center; line-height: 1.2; }
+html[data-theme="dark"] .tcpr-root .tcpr-scrubzone { border-color: #5fe3b8; background: rgba(18, 144, 108, .24); }
+html[data-theme="dark"] .tcpr-root .tcpr-scrubzone span { background: rgba(12, 40, 34, .92); color: #a9f5da; border-color: #2f7a63; }
+@media (max-height: 480px) {
+  .tcpr-root .tcpr-scrubzone span { font-size: 7.4px; padding: 1px 5px; }
+}
+/* v2.49.0 — 토스트는 무대 좌하단(빈 공간)에 쌓아 상단 핫스팟·드롭존을 가리지 않게 */
+.tcpr-root .tcpr-toasts,
+.tcpr-root[data-step] .tcpr-toasts,
+.tcpr-root[data-step][data-emr] .tcpr-toasts,
+.tcpr-root[data-step="prep"] .tcpr-toasts,
+.tcpr-root[data-step="check"] .tcpr-toasts,
+.tcpr-root[data-step="record"] .tcpr-toasts,
+.tcpr-root[data-step="recordstep"] .tcpr-toasts {
+  left: calc(var(--tcpr-fl, 0px) + 10px) !important;
+  right: auto !important;
+  top: calc(var(--tcpr-ft, 0px) + var(--tcpr-fh, 0px) - 8px) !important;
+  bottom: auto !important;
+  transform: translateY(-100%) !important;
+  align-items: flex-start !important;
+  width: auto !important;
+  max-width: min(48%, 360px) !important;
+  flex-direction: column-reverse !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.49.0 — 26번 흉관 배액(Chest tube) 관리 직접 조작형 추가 규칙
+   · 수치 표시 밴드(.tcpr-wdisp: 배액병 높이 · 수봉실 · 배액량 · 흡인압 · 드레싱)
+   · 경고 문구 줄(.tcpr-warnline) 다크 대비 보정 · 토스트 무대 좌하단 고정
+   ══════════════════════════════════════════════════════════════════════════ */
+.tcpr-root .tcpr-wdisp { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 8px; border-radius: 10px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); }
+.tcpr-root .tcpr-wdisp small { font-size: 9px; font-weight: 800; color: var(--tcpr-ink2); }
+.tcpr-root .tcpr-wdisp b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--tcpr-ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tcpr-root .tcpr-wdisp b em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--tcpr-ink2); margin-left: 2px; }
+.tcpr-root .tcpr-wdisp span { font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); }
+html[data-theme="dark"] .tcpr-root .tcpr-wdisp { background: rgba(23, 44, 58, .8); border-color: #2b4f6e; }
+html[data-theme="dark"] .tcpr-root .tcpr-wdisp b { color: #eaf4fc; }
+html[data-theme="dark"] .tcpr-root .tcpr-wdisp span { color: #b8ddff; }
+.tcpr-root .tcpr-vitsub.tcpr-warnline { color: #a41f3d; }
+html[data-theme="dark"] .tcpr-root .tcpr-vitsub.tcpr-warnline { color: #ffb3c1; }
+@media (max-height: 480px) {
+  .tcpr-root .tcpr-wdisp { padding: 2px 6px; margin-top: 2px; border-radius: 8px; }
+  .tcpr-root .tcpr-wdisp b { font-size: 13px; }
+  .tcpr-root .tcpr-wdisp small { font-size: 7px; }
+  .tcpr-root .tcpr-wdisp span { font-size: 6.8px; }
+}
+.tcpr-root .tcpr-toasts,
+.tcpr-root[data-step] .tcpr-toasts,
+.tcpr-root[data-step][data-emr] .tcpr-toasts,
+.tcpr-root[data-step="prep"] .tcpr-toasts,
+.tcpr-root[data-step="check"] .tcpr-toasts,
+.tcpr-root[data-step="record"] .tcpr-toasts,
+.tcpr-root[data-step="recordstep"] .tcpr-toasts {
+  left: calc(var(--tcpr-fl, 0px) + 10px) !important;
+  right: auto !important;
+  top: calc(var(--tcpr-ft, 0px) + var(--tcpr-fh, 0px) - 8px) !important;
+  bottom: auto !important;
+  transform: translateY(-100%) !important;
+  align-items: flex-start !important;
+  width: auto !important;
+  max-width: min(48%, 360px) !important;
+  flex-direction: column-reverse !important;
+}
+.tcpr-root .tcpr-dhot.on .tcpr-blb small { color: #eaf7ff; }
+html[data-theme="dark"] .tcpr-root .tcpr-dhot.on .tcpr-blb small { color: #e6fff5; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.49.0 — 29번 BLS·제세동기 심화(팀 CPR) 직접 조작형 추가 규칙
+   · 촉진 문지름 구역(.tcpr-scrubzone) · 1분간 청진 홀드 버튼(.tcpr-holdbtn)
+   · 후보 드롭존(.tcpr-zone-cand) · 토스트 무대 좌하단 고정 · 다크 대비 보정
+   ══════════════════════════════════════════════════════════════════════════ */
+.tcpr-root .tcpr-zone-cand { border-style: dotted; background: rgba(47, 121, 191, .10); animation: none; }
+.tcpr-root .tcpr-zone-cand::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: rgba(31, 95, 158, .55); }
+html[data-theme="dark"] .tcpr-root .tcpr-zone-cand { background: rgba(47, 121, 191, .18); }
+html[data-theme="dark"] .tcpr-root .tcpr-zone-cand::after { background: rgba(142, 200, 245, .75); }
+.tcpr-root .tcpr-holdbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-height: 48px; margin-top: 5px; border: 0; border-radius: 11px; padding: 6px 8px; background: #1f5f9e; color: #fff; font-size: 11.5px; font-weight: 800; touch-action: none; -webkit-user-select: none; user-select: none; cursor: pointer; }
+.tcpr-root .tcpr-holdbtn b { font-size: 12px; font-weight: 900; color: #fff; }
+.tcpr-root .tcpr-holdbtn small { font-size: 9px; font-weight: 800; color: #ffffff; }
+.tcpr-root .tcpr-holdbtn .hbar { display: block; width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .34); overflow: hidden; }
+.tcpr-root .tcpr-holdbtn .hbar i { display: block; height: 100%; width: 0%; background: #ffffff; border-radius: 4px; }
+.tcpr-root .tcpr-holdbtn.holding { background: #0b6f5a; }
+.tcpr-root .tcpr-scrubzone { position: absolute; border: 3px dashed #1b7f6b; border-radius: 16px; background: rgba(18, 144, 108, .14); display: grid; place-items: center; z-index: 7; touch-action: none; cursor: grab; }
+.tcpr-root .tcpr-scrubzone span { font-size: 10px; font-weight: 800; color: #0b6b52; background: rgba(255, 255, 255, .92); padding: 2px 8px; border-radius: 999px; border: 1px solid #9fd8c6; pointer-events: none; text-align: center; line-height: 1.2; }
+html[data-theme="dark"] .tcpr-root .tcpr-scrubzone { border-color: #5fe3b8; background: rgba(18, 144, 108, .24); }
+html[data-theme="dark"] .tcpr-root .tcpr-scrubzone span { background: rgba(12, 40, 34, .92); color: #a9f5da; border-color: #2f7a63; }
+@media (max-height: 480px) {
+  .tcpr-root .tcpr-scrubzone span { font-size: 7.4px; padding: 1px 5px; }
+  .tcpr-root .tcpr-holdbtn { min-height: 44px; padding: 3px 5px; font-size: 9px; border-radius: 9px; margin-top: 3px; }
+  .tcpr-root .tcpr-holdbtn b { font-size: 9.6px; }
+  .tcpr-root .tcpr-holdbtn small { font-size: 7px; }
+}
+.tcpr-root .tcpr-dhot.on .tcpr-blb small { color: #eaf7ff; }
+html[data-theme="dark"] .tcpr-root .tcpr-dhot.on .tcpr-blb small { color: #e6fff5; }
+@media (max-height: 480px) {
+  .tcpr-root .tcpr-hygrow { padding: 3px 5px; margin-top: 2px; border-radius: 7px; }
+}
+
+.tcpr-root .tcpr-dzone span { white-space: nowrap; max-width: none; overflow: visible; }
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.49.0 — 29번 BLS·제세동기 심화(팀 CPR) 직접 조작형 추가 규칙
+   · 홀드 버튼(.tcpr-holdbtn) · 수치 밴드(.tcpr-wdisp) · 경고 줄(.tcpr-warnline)
+   · 리듬 미니 파형(.tcpr-bic svg) · 다크 대비 보정 · 토스트 위치
+   ══════════════════════════════════════════════════════════════════════════ */
+.tcpr-root .tcpr-holdbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-height: 48px; margin-top: 5px; border: 0; border-radius: 11px; padding: 6px 8px; background: #1f5f9e; color: #fff; font-size: 11.5px; font-weight: 800; touch-action: none; -webkit-user-select: none; user-select: none; cursor: pointer; }
+.tcpr-root .tcpr-holdbtn b { font-size: 12px; font-weight: 900; color: #fff; }
+.tcpr-root .tcpr-holdbtn small { font-size: 9px; font-weight: 800; color: #ffffff; }
+.tcpr-root .tcpr-holdbtn .hbar { display: block; width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .34); overflow: hidden; }
+.tcpr-root .tcpr-holdbtn .hbar i { display: block; height: 100%; width: 0%; background: #ffffff; border-radius: 4px; }
+.tcpr-root .tcpr-holdbtn.holding { background: #0b6f5a; }
+.tcpr-root .tcpr-dhot .tcpr-bic svg { width: 78%; height: 58%; display: block; }
+.tcpr-root .tcpr-wdisp { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 8px; border-radius: 10px; border: 1.5px solid var(--tcpr-line); background: var(--tcpr-panel); }
+.tcpr-root .tcpr-wdisp small { font-size: 9px; font-weight: 800; color: var(--tcpr-ink2); }
+.tcpr-root .tcpr-wdisp b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--tcpr-ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tcpr-root .tcpr-wdisp b em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--tcpr-ink2); margin-left: 2px; }
+.tcpr-root .tcpr-wdisp span { font-size: 8.6px; font-weight: 700; color: var(--tcpr-blue-dk); }
+html[data-theme="dark"] .tcpr-root .tcpr-wdisp { background: rgba(23, 44, 58, .8); border-color: #2b4f6e; }
+html[data-theme="dark"] .tcpr-root .tcpr-wdisp b { color: #eaf4fc; }
+html[data-theme="dark"] .tcpr-root .tcpr-wdisp span { color: #b8ddff; }
+.tcpr-root .tcpr-vitsub.tcpr-warnline { color: #a41f3d; }
+html[data-theme="dark"] .tcpr-root .tcpr-vitsub.tcpr-warnline { color: #ffb3c1; }
+.tcpr-root .tcpr-dhot.on .tcpr-blb small { color: #eaf7ff; }
+html[data-theme="dark"] .tcpr-root .tcpr-dhot.on .tcpr-blb small { color: #e6fff5; }
+.tcpr-root .tcpr-toasts,
+.tcpr-root[data-step] .tcpr-toasts,
+.tcpr-root[data-step][data-emr] .tcpr-toasts,
+.tcpr-root[data-step="prep"] .tcpr-toasts,
+.tcpr-root[data-step="check"] .tcpr-toasts,
+.tcpr-root[data-step="recordstep"] .tcpr-toasts {
+  left: calc(var(--tcpr-fl, 0px) + 10px) !important;
+  right: auto !important;
+  top: calc(var(--tcpr-ft, 0px) + var(--tcpr-fh, 0px) - 8px) !important;
+  bottom: auto !important;
+  transform: translateY(-100%) !important;
+  align-items: flex-start !important;
+  width: auto !important;
+  max-width: min(48%, 360px) !important;
+  flex-direction: column-reverse !important;
+}
+@media (max-height: 480px) {
+  .tcpr-root .tcpr-dhot .tcpr-blb { padding: 1px 4px; line-height: 1.1; }
+  .tcpr-root .tcpr-ditem .di-lb { padding: 1px 4px; line-height: 1.1; }
+  .tcpr-root .tcpr-holdbtn { min-height: 44px; padding: 3px 5px; font-size: 9px; border-radius: 9px; margin-top: 3px; }
+  .tcpr-root .tcpr-holdbtn b { font-size: 9.6px; }
+  .tcpr-root .tcpr-holdbtn small { font-size: 7px; }
+  .tcpr-root .tcpr-wdisp { padding: 2px 6px; margin-top: 2px; border-radius: 8px; }
+  .tcpr-root .tcpr-wdisp b { font-size: 13px; }
+  .tcpr-root .tcpr-wdisp small { font-size: 7px; }
+  .tcpr-root .tcpr-wdisp span { font-size: 6.8px; }
+  .tcpr-root .tcpr-icard .tcpr-vslider { margin-left: 20px; margin-right: 20px; }
+}
