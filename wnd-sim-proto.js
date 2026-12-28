@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.46.0 — 23번 무균 상처·욕창 드레싱(Immaculate wound dressing) 「2D 벡터 황금 엔진」(NS_WNDSIM) — 직접 조작형 전면 개편
+   Rnloom v2.47.0 — 23번 무균 상처·욕창 드레싱(Immaculate wound dressing) 「2D 벡터 황금 엔진」(NS_WNDSIM) — 직접 조작형 전면 개편
    ─ 01~22번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 멸균 드레싱 세트·멸균 장갑·청결 장갑·멸균 생리식염수·소독액·멸균 거즈·면봉·하이드로콜로이드/폼·방수 테이프·측정 자·방수포·의료폐기물통·손소독제·간호기록지 + 함정: 수돗물·알코올·비멸균/개봉 방치 거즈)
       → 2) 손위생(6단계 문지름) · 개방형/폐쇄형 질문 핫스팟 · 입원팔찌→처방 대조 드래그 · 설명/알레르기/이전 드레싱 핫스팟 · 통증 NRS 슬라이더(0~10) · 테이프 알레르기/통증 거부 분기(함정 −2)
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.46.0';
+  var VERSION = '2.47.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -140,7 +140,7 @@
     ['curl', '상처 부위를 꾹 누르는 자세', '함정 −2 (통증·손상)']
   ];
 
-  /* ── v2.46.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+  /* ── v2.47.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.wnd-icard)가 왼쪽 30%를 차지하므로
      모든 부유 요소는 x ≥ 0.39에 둔다. */
   var POS = {
@@ -313,7 +313,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
-  /* v2.46.0 — 직접 조작형 단계 상태 */
+  /* v2.47.0 — 직접 조작형 단계 상태 */
   function newCheck() { return { ask: '', askOk: false, wri: false, explain: false, allergy: false, prevdress: false, nrs: 5, nrsSet: false, nrsOk: false, ev: '', evOk: false }; }
   function newProtect() { return { curtain: false, pos: '', posOk: false, pad: false, glove: false }; }
   function newRemove() { return { moisten: false, peeled: false, folded: false, discarded: false, glovesOff: false, bare: false }; }
@@ -802,7 +802,7 @@
   function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.46.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 문지름 구역 · 슬라이더)
+     v2.47.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 문지름 구역 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1240,7 +1240,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.46.0 — 슬라이더(통증 NRS · 가로/세로/깊이 cm) · 문지름(안→밖) · 루프
+     v2.47.0 — 슬라이더(통증 NRS · 가로/세로/깊이 cm) · 문지름(안→밖) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function sliderFromClient(kind, cx) {
     if (!S) return;

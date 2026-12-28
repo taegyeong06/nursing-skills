@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.46.0 — 14번 입원관리하기 「2D 벡터 황금 엔진」(NS_ADMSIM) — 직접 조작형 전면 개편
+   Rnloom v2.47.0 — 14번 입원관리하기 「2D 벡터 황금 엔진」(NS_ADMSIM) — 직접 조작형 전면 개편
    ─ 01~13번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 입원팔찌·알레르기 표시 밴드/스티커·입원생활 안내서·간호정보조사지·혈압계·체온계·청진기·SpO₂ 측정기·신장·체중계·환의·호출벨·손소독제·간호기록지·병실·침대 이름표 + 함정: Foley 유치도뇨관·일반 일회용 면도날·제모크림·JP drain 배액관)
       → 2) 손위생(파란 원 6단계 문지름) + 개방형 질문 말풍선 핫스팟 + 입원팔찌→차트 드래그 대조·부착 + 병동 안내·이름표 / 병상 안내 / 입원 절차·환의 핫스팟 (폐쇄형 질문 함정 −2)
@@ -16,8 +16,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.46.0';
-  /* v2.46.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.47.0';
+  /* v2.47.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -77,7 +77,7 @@
   var ALG_ROWS = [
     ['drug', '약물 알레르기'], ['food', '음식 알레르기'], ['contrast', '조영제 알레르기'], ['latex', '라텍스 알레르기']
   ];
-  /* v2.46.0 — 직접 조작형: 통증 부위는 환자 몸 위 핫스팟으로 직접 탭 */
+  /* v2.47.0 — 직접 조작형: 통증 부위는 환자 몸 위 핫스팟으로 직접 탭 */
   var PAIN_SITES = [
     ['머리', '머리가 지끈거림'],
     ['복부', '배 전체가 아픔'],
@@ -103,7 +103,7 @@
   var ORIENT_KEYS = ['bell', 'rail', 'toilet', 'emerg', 'locker', 'meal', 'slip', 'light', 'rights', 'book'];
   var FINAL_KEYS = ['ask', 'bell', 'lowbed', 'tidy', 'floor', 'rail', 'wheel'];
 
-  /* ── v2.46.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+  /* ── v2.47.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 장면별 일러스트 위에
      핫스팟(.adm-dhot)·드래그 아이템(.adm-ditem)·드롭존(.adm-dzone)을 배치한다. */
   var POS = {
@@ -345,7 +345,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygDone() { return newHyg(); }
-  /* v2.46.0 — 직접 조작형 단계 상태 */
+  /* v2.47.0 — 직접 조작형 단계 상태 */
   function newCheck() { return { openQ: '', matched: { name: false, reg: false }, band: false, orient: false, explained: false, ward: false }; }
   function newVitals() { return { h: HT_MAX, hSet: false, hOk: false, w: WT_MIN, wSet: false, wOk: false, cuff: false, bp: false, bpHold: 0, thermo: false, bt: false, pr: false, rr: false, spo2: false, chart: false, act: '' }; }
   function newHistory() { return { asked: { cc: false, past: false, meds: false, surg: false, social: false, family: false }, medBag: false }; }
@@ -837,7 +837,7 @@
   }
   function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
   /* ═══════════════════════════════════════════════════════════════
-     v2.46.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 홀드 · 슬라이더)
+     v2.47.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 홀드 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria, hold) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1451,7 +1451,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.46.0 — 홀드 · 슬라이더 · 실시간 렌더(updateLive) · 루프
+     v2.47.0 — 홀드 · 슬라이더 · 실시간 렌더(updateLive) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function holdRelease(silent) {
     if (!S || !S.hold) return;

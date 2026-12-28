@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.46.0 — 19번 기관절개관 관리(Tracheostomy care) 「2D 벡터 황금 엔진」(NS_TRACHSIM) — 직접 조작형 전면 개편
+   Rnloom v2.47.0 — 19번 기관절개관 관리(Tracheostomy care) 「2D 벡터 황금 엔진」(NS_TRACHSIM) — 직접 조작형 전면 개편
    ─ 01~18번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 멸균 기관절개관 관리 세트·소독된 새 내관·흡인기·흡인 카테터·Ambu bag·산소·멸균 장갑·청결 장갑·멸균 생리식염수·과산화수소수(H₂O₂)·멸균 면봉·소독솜·멸균 4×4 거즈·Y거즈(전용)·파이프클리너·브러쉬·고정끈(새 타이)·가위·보호구(마스크·보안경)·방수포·손소독제·의료폐기물통·간호기록지 + 함정: 일반 거즈를 가위로 잘라 사용·수돗물·알코올 솜)
       → 2) 손위생(6단계 문지름) + 개방형/폐쇄형 질문 핫스팟 + 입원팔찌→처방 대조 드래그 + 설명·처방 확인·호흡 사정·SpO₂·활력징후 핫스팟 + 커프 압력 슬라이더(20~30 cmH₂O)
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.46.0';
+  var VERSION = '2.47.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -127,7 +127,7 @@
     [0.240, 0.690], [0.345, 0.690], [0.450, 0.690], [0.555, 0.690], [0.660, 0.690], [0.765, 0.690]
   ];
 
-  /* ── v2.46.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+  /* ── v2.47.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 장면별 일러스트 위에
      핫스팟(.trach-dhot)·드래그 아이템(.trach-ditem)·드롭존(.trach-dzone)·문지름 구역(.trach-scrubzone)을 배치한다.
      카드(.trach-icard)가 왼쪽 30%를 차지하므로 모든 부유 요소는 x ≥ 0.39에 둔다. */
@@ -294,7 +294,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), fin: newHyg() }; }
-  /* v2.46.0 — 직접 조작형 단계 상태 */
+  /* v2.47.0 — 직접 조작형 단계 상태 */
   function newCheck() { return { ask: '', askOk: false, wri: false, explain: false, rx: false, breath: false, spo2: false, cuff: CUFF_TARGET, cuffSet: false, cuffOk: false, vitals: false }; }
   function newSetup() { return { pos: '', posOk: false, ppe: { mask: false, goggles: false }, drape: false, open: false, mixH: 0, mixNs: 0, mixOk: false }; }
   function newRemove() { return { glove: false, gauzeOff: false, observe: false, secretion: false, report: false, trap: false }; }
@@ -783,7 +783,7 @@
   function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.46.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 홀드 · 문지름 구역)
+     v2.47.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 홀드 · 문지름 구역)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria, hold) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1210,7 +1210,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.46.0 — 홀드 · 커프 슬라이더 · 문지름(솔질·절개 부위 소독) · 루프
+     v2.47.0 — 홀드 · 커프 슬라이더 · 문지름(솔질·절개 부위 소독) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function holdRelease(silent) {
     if (!S || !S.hold) return;
@@ -2227,7 +2227,7 @@
     }
   }
 
-  function dropAt(uv, key) { /* v2.46.0 — 트레이 드래그 도구 없음(모든 드래그는 무대 위 .trach-ditem) */ }
+  function dropAt(uv, key) { /* v2.47.0 — 트레이 드래그 도구 없음(모든 드래그는 무대 위 .trach-ditem) */ }
 
   function dropDitem(uv, k) {
     var id = STEPS[curStepIdx()].id;
