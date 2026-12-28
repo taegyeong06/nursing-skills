@@ -1,31 +1,34 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.40.0 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_PPESIM)
+   Rnloom v2.41.0 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_PPESIM) — 직접 조작형 전면 개편
    ─ 01~14번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 멸균 가운·멸균 장갑·수술용 마스크·N95 호흡기·보안경·페이스쉴드·모자·격리용 가운·손소독제·격리의료폐기물·손상성·일반의료폐기물·일반쓰레기통·간호기록지 + 함정: 찢어진·젖은 가운·일반 비닐봉투(바늘 폐기)·면 마스크·사용한 장갑)
-      → 2) 손위생(파란 원 6단계) + 격리 주의 유형 확인(표준·접촉·비말·공기) + 장신구/시계 점검
-      → 3) 보호 장구 착용 순서(Donning) — 손위생 → 가운 → 마스크/호흡기(밀착 검사!) → 보안경/페이스쉴드 → 장갑
-      → 4) 멸균 가운 착용 — 안쪽(목둘레 아래 5~7cm)만 잡기 · 가운 바깥쪽(멸균면) 맨손 접촉 −2 · 등/허리끈 보조 요청
-      → 5) 폐쇄식 장갑 착용(Closed gloving) — 소매 안에서 착용 · 맨손이 장갑 바깥면 접촉 −2 · 멸균 구역(허리~어깨 앞쪽) 유지
-      → 6) 오염 시 대처 · 격리실 주의 — 케이스별 가운 젖음·장갑 찢어짐·N95 밀착 해제·혈액 튐 분기 → 즉시 교체/재착용 (그대로 진행 −2)
-      → 7) 보호 장구 탈의 순서(Doffing) — 장갑(겉→안 말아 벗기) → 손위생 → 가운(안쪽으로 말아 벗기, 겉면 접촉 금지) → 보안경/고글 → 마스크(끈만 잡기!) → 손위생
-      → 8) 중간/단계별 손위생 확인 — 장갑 벗은 뒤 · 전부 벗은 뒤(방 안 손소독제) · 방 밖 물과 비누
-      → 9) 의료폐기물 분류 실습 — 손상성(주사바늘·메스·유리앰플, 리캐핑 금지!) · 격리의료폐기물(혈액·체액 거즈·장갑·격리 환자 가운·마스크) · 일반 쓰레기(겉포장·종이) (오분류·리캐핑 −2)
-      → 10) 폐기물 용기 밀봉 기준(3/4·75~80% 이하 확인!) · 마무리 손위생 (넘친 용기 방치 −2)
-      → 11) 간호기록지(주호소 c.c·~을 호소함·본명 0건·격리 유형·착용 보호장구·폐기물 분류·오염 사고 유무·scrollTop 보존) → 성적표
+      → 2) 손위생(6단계 문지름) + 접촉/비말/공기주의 확인 핫스팟 + 격리 안내 표지판을 격리실 문 위로 드래그 부착 + 장신구·손톱·상처 점검 핫스팟
+      → 3) Donning — 보호장구 4종(가운 → 마스크 → 보안경/안면보호구 → 장갑)을 올바른 순서대로 몸 부위 드롭존으로 드래그 착용 + 마스크 밀착 검사 핫스팟 (순서 위반 −2)
+      → 4) 멸균 가운 — 안쪽 목부분 잡아 펼치기 드래그 → 소매에 양팔 넣기 드래그 → 등/허리 끈 보조자 묶기 핫스팟 (겉면 만지기 함정 −2)
+      → 5) 폐쇄식 장갑 — 왼손/오른손 장갑을 소매 끝 위로 드래그 → 손가락 맞춤 조정 → 멸균 구역 확인 (맨손 겉면 접촉 함정 −2)
+      → 6) 오염 대처 — 오염 부위 직접 탭 발견 → 교체 절차(오염 장구 드래그 폐기 → 손소독제 6단계 → 새 보호 장구 드래그) → 격리실 주의 3
+      → 7) Doffing — 몸 위 착용 장구(장갑 → 보안경/고글 → 가운 → 마스크)를 격리의료폐기물 용기로 드래그 벗기기 (순서·오염면 함정 −2)
+      → 8) 중간/마무리 손위생 — 장갑 벗은 뒤·전부 벗은 뒤 손소독제 6단계 문지름 + 방 밖 물과 비누 6단계 + 30초 홀드
+      → 9) 의료폐기물 분류 — 9종 아이템을 손상성/격리/일반의료/일반쓰레기 4개 용기로 드래그 분류 (오분류 −2 + 이유 안내)
+      → 10) 용기 밀봉 — 손상성 용기 3/4(75%) 채움 눈금 슬라이더 + 뚜껑·표시 라벨 드래그 + 새 용기 비치 + 마무리 손위생 6단계
+      → 11) 간호기록지(주호소 c.c·격리 유형·착용 보호장구·탈의 순서·손위생·오염 대처·폐기물 분류·용기 밀봉) → 성적표
    ─ 모든 선택자 .ppe-root 하위 스코프 격리 · html[data-ppesim]은 마운트 중에만 존재
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.40.0';
+  var VERSION = '2.41.0';
+  /* v2.41.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
+  var SOAP_HOLD = 1.5;                /* 물과 비누 30초 손씻기 시연 홀드(초) */
+  var FILL_MIN = 50, FILL_MAX = 100, FILL_TARGET = 75, FILL_TOL = 3;  /* 손상성 용기 채움 눈금(%) — 3/4=75% */
   var OUT = '#3d5666', OUT2 = '#2c4658';
 
   var STEPS = [
     { id: 'prep', tag: '물품 준비' },
-    { id: 'check', tag: '손위생·격리 주의 유형·장신구 점검' },
+    { id: 'check', tag: '손위생·격리 주의 유형·표지판·장신구 점검' },
     { id: 'don', tag: '보호 장구 착용 순서(Donning)' },
     { id: 'gown', tag: '멸균 가운 착용' },
     { id: 'gloves', tag: '폐쇄식 장갑 착용(Closed gloving)' },
@@ -63,6 +66,7 @@
     '비말주의': '비말주의 — 수술용 마스크·보안경/페이스쉴드·가운·장갑, 이동 시 환자 마스크, 모자',
     '공기주의': '공기주의 — N95 호흡기 밀착 검사·음압병실·문 닫기, 이동 시 환자 마스크, 모자'
   };
+  var ISO_SHORT = { '접촉주의': '가운·장갑', '비말주의': '마스크·보안경', '공기주의': 'N95·음압' };
   /* 오염 사고 분기 (케이스별) */
   var CONTAM_MAP = {
     'iso-tb': 'mask',
@@ -72,34 +76,39 @@
   };
   var CONTAM_INFO = {
     gown: {
-      title: '가운 젖음', banner: '환자의 소변·체액이 가운 앞쪽에 묻어 축축하게 젖었습니다.',
+      title: '가운 젖음', spot: 'front', banner: '환자의 소변·체액이 가운 앞쪽에 묻어 축축하게 젖었습니다.',
       q: '가운이 젖었을 때 가장 적절한 대처는?',
       ok: '즉시 격리실을 나와 손위생 → 가운(과 필요 시 장갑)을 새 제품으로 교체한다',
       wrong: ['축축하지만 젖은 부위만 닦고 그대로 간호를 계속한다', '방수 앞치마를 가운 위에 덧대고 계속 진행한다'],
       note: '젖은 가운은 액체 투과 장벽이 무너져 교체해야 합니다.'
     },
     glove: {
-      title: '장갑 찢어짐', banner: '간호 중 장갑 손가락 끝이 찢어져 맨손이 드러났습니다.',
+      title: '장갑 찢어짐', spot: 'hand', banner: '간호 중 장갑 손가락 끝이 찢어져 맨손이 드러났습니다.',
       q: '장갑이 찢어졌을 때 가장 적절한 대처는?',
       ok: '즉시 격리실을 나와 손위생 → 새 멸균장갑으로 교체한다',
       wrong: ['손가락에 반창고를 감고 그대로 간호를 계속한다', '찢어진 부위만 겹장갑으로 덧대어 계속한다'],
       note: '찢어진 장갑은 교체 전 손위생이 먼저입니다.'
     },
     mask: {
-      title: 'N95 밀착 해제', banner: '고개를 숙이자 N95 마스크가 흘러내려 콧마루와 틈이 생긴 것 같습니다(공기 새는 느낌).',
+      title: 'N95 밀착 해제', spot: 'face', banner: '고개를 숙이자 N95 마스크가 흘러내려 콧마루와 틈이 생긴 것 같습니다(공기 새는 느낌).',
       q: 'N95 밀착이 풀렸을 때 가장 적절한 대처는?',
       ok: '즉시 격리실을 나와 손위생 → N95를 다시 쓰고 양손으로 밀착 검사(숨 내쉬어 공기 새는지 확인)를 다시 한다',
       wrong: ['마스크를 턱 아래로 내렸다가 다시 올리고 그대로 간호를 계속한다', '손으로 마스크 앞면을 눌러 다시 밀어 올리고 그대로 계속한다'],
       note: '오염된 마스크 앞면은 만지지 말고, 격리실을 나와 밀착 검사를 다시 합니다.'
     },
     blood: {
-      title: '혈액 튐', banner: '배액관을 다루던 중 혈액이 보안경 옆 얼굴과 가운 소매에 튀었습니다.',
+      title: '혈액 튐', spot: 'face', banner: '배액관을 다루던 중 혈액이 보안경 옆 얼굴과 가운 소매에 튀었습니다.',
       q: '혈액이 보호 장구에 튀었을 때 가장 적절한 대처는?',
       ok: '즉시 멈추고 격리실을 나와 손위생 → 오염된 보안경·가운·장갑을 순서대로 벗어 교체하고 세안한 뒤 새 보호 장구로 다시 착용한다',
       wrong: ['소매를 휴지로 닦고 보안경은 그대로 쓴 채 계속 간호한다', '가운만 벗고 장갑·보안경은 그대로 써서 계속 간호한다'],
       note: '점막·피부 노출 시 즉시 교체하고 보고합니다.'
     }
   };
+  var CONTAM_SPOTS = [
+    ['front', '가운 앞쪽', '젖음·오염 확인'],
+    ['hand', '장갑 손끝', '찢어짐 확인'],
+    ['face', '마스크·얼굴', '밀착·혈액 튐 확인']
+  ];
   var PREP_REQ = ['멸균 가운', '멸균 장갑(수술용)', '수술용 마스크', 'N95 호흡기', '보안경', '페이스쉴드', '수술용 모자', '격리용 가운(일회용)', '손소독제', '격리의료폐기물 전용용기', '손상성 폐기물 전용용기(바늘통)', '일반 의료폐기물 용기', '일반 쓰레기통', '간호기록지'];
   var PREP_TRAPS = [
     ['찢어진·젖은 멸균 가운', '찢어졌거나 젖은 가운은 멸균·차단 기능이 상실돼요 — 새 가운으로 교체해야 합니다 (−2)'],
@@ -111,96 +120,76 @@
     [0.292, 0.225], [0.365, 0.225], [0.438, 0.225], [0.511, 0.225], [0.584, 0.225], [0.657, 0.225], [0.730, 0.225],
     [0.292, 0.660], [0.365, 0.660], [0.438, 0.660], [0.511, 0.660], [0.584, 0.660], [0.657, 0.660], [0.730, 0.660]
   ];
-  var PREG_ROWS = [
-    ['ring', '① 반지·팔찌·시계·귀걸이 등 장신구 제거 (손목 시계는 이탈 방지 위해 제거)'],
-    ['nail', '② 손톱은 짧고 깨끗하게 — 매니큐어·인조네일 없음'],
-    ['wound', '③ 손·팔의 상처는 방수 드레싱으로 덮고 피부 질환·면역상태 확인']
-  ];
-  /* Donning 순서 — 손위생은 2/11에서 완료 */
+  /* 3/11 Donning 순서 — 손위생은 2/11에서 완료 */
   var DON_ORDER = ['gown', 'mask', 'eye', 'glove'];
-  var DON_ROWS = [
-    ['gown', '① 멸균 가운', '가운(또는 격리용 가운)을 안쪽만 잡고 착용'],
-    ['mask', '② 마스크 / 호흡기 + 밀착 검사', '공기주의는 N95, 그 외 수술용 마스크 — 금속선 콧마루 밀착'],
-    ['eye', '③ 보안경 / 페이스쉴드', '눈·점막 보호 — 마스크 위에 착용'],
-    ['glove', '④ 장갑', '폐쇄식 멸균장갑(다음 단계에서 자세히)']
-  ];
-  var GOWN_STEPS = [
-    ['fold', '① 가운 멸균포를 몸에서 먼 바깥쪽부터 차례대로 열어 펼친다'],
-    ['armhole', '② 가운 내부 목둘레 아래 5~7cm를 잡아 들어 올려 양손을 소매 구멍(arm hole)에 동시에 넣는다 — 손이 소매 밖으로 나오지 않게'],
-    ['backTie', '③ 보조자에게 등 뒤 가운 끈 묶기를 요청한다 (보조자 손은 앞부분 비접촉)'],
-    ['waistTie', '④ 몸을 앞으로 살짝 굽혀 허리끈을 보조자에게 건네 등 뒤에서 묶는다 (1회용 가운은 짧은 끈은 착용자가 잡음)']
-  ];
-  var GOWN_GRIPS = [
-    ['inner', '가운 안쪽 — 목둘레 아래 5~7cm 부위', '정답 — 안쪽만 잡기'],
-    ['outer', '가운 바깥쪽(멸균면)', '함정 — 맨손 접촉 −2'],
-    ['cuff', '가운 소매 끝(손목 밴드)', '함정 — 멸균 구역 밖 −2']
-  ];
-  var GLOVE_STEPS = [
-    ['innerwrap', '① 장갑 속포장을 펼쳐 왼손으로 오른쪽 장갑 손목부분을 집어 올린다 (손은 소매 안)'],
-    ['rightLoad', '② 오른쪽 장갑 손목을 가운 소매 끝에 맞추고 엄지 부분은 몸 바깥쪽을 향하게 올린다 (손가락 부분은 팔 쪽)'],
-    ['rightPull', '③ 장갑 소매부분을 잡고 가운 소매 끝을 완전히 뒤집어씌우듯 당겨 오른손 장갑을 착용한다'],
-    ['leftLoad', '④ 왼쪽 장갑도 같은 방법으로 가운 소매 위에 올린다'],
-    ['leftPull', '⑤ 왼손 장갑 소매부분을 잡고 오른손으로 장갑 끝을 잡아 당겨 왼손 장갑을 착용한다']
-  ];
-  var GLOVE_METHODS = [
-    ['closed', '폐쇄식 장갑(Closed gloving) — 양손을 가운 소매 안에 둔 채 소매 끝에 장갑을 올려 뒤집어씌우며 착용', '정답'],
-    ['bare', '맨손으로 장갑 바깥면을 잡아 펼쳐 착용', '함정 — 맨손이 장갑 바깥면 접촉 −2'],
-    ['outside', '손을 가운 소매 밖으로 빼서 일반 장갑처럼 착용', '함정 — 멸균면 오염 −2']
-  ];
-  var GLOVE_ZONES = [
-    ['front', '허리~어깨 앞쪽만 멸균 구역으로 유지', '정답'],
-    ['back', '등 뒤와 어깨 위·목까지 모두 멸균 구역으로 본다', '함정 — 멸균 구역 아님 −2'],
-    ['below', '허리 아래·소매 끝도 멸균 구역에 포함한다', '함정 — 멸균 구역 아님 −2']
-  ];
-  var CONTAM_CAUT = [
-    ['door', '① 격리실 문은 열고 나올 때 즉시 닫는다 (공기주의는 음압 유지)'],
-    ['tool', '② 격리실 전용 기구(청진기·혈압계)를 사용하고 다른 환자에게 쓰지 않는다'],
-    ['sign', '③ 격리 표지·보호 장구 비치·손위생 안내를 확인하고 환자 이동 시 마스크를 씌운다']
-  ];
-  var DOFF_ROWS = [
-    ['glove', '① 장갑 벗기 — 소매 끝을 잡고 손가락 끝 위로 뒤집으며(겉→안) 벗는다',
-      [['roll', '한 손 장갑의 소매 끝을 잡고 손가락 끝 위로 뒤집으며 벗어 반대 손 장갑 안에 모아 격리의료폐기물 용기에 버린다', true],
-       ['pull', '손목을 잡아당겨 장갑을 그대로(겉면 만지며) 벗는다', false]],
-      'doff-glove-wrong', '장갑은 겉→안 말아 벗겨 한쪽 장갑 안에 모아야 합니다 — 겉면 접촉·순서 오류 (−2)'],
-    ['hyg1', '② 장갑 벗은 뒤 손위생 — 손소독제로 6단계 손위생', null, '', ''],
-    ['gown', '③ 오염 가운 벗기 — 목·허리끈을 풀고 안쪽으로 말아 벗긴다',
-      [['inner', '목→등 순서로 끈을 풀고 어깨 안쪽(내면)을 잡아 안쪽으로 말아 벗겨 격리의료폐기물 용기에 넣는다', true],
-       ['outer', '가운 바깥쪽(오염면)을 잡아 앞으로 당겨 벗긴다', false]],
-      'doff-gown-touch', '오염 가운은 바깥쪽(겉면)을 만지면 안 돼요 — 어깨 안쪽(내면)을 잡고 안쪽으로 말아 벗기기 (−2)'],
-    ['eye', '④ 보안경·고글 벗기 — 뒤쪽 밴드를 잡고 앞쪽으로 벗긴다',
-      [['back', '뒤쪽 밴드를 잡고 앞쪽(내려가는 방향)으로 벗겨 격리의료폐기물 용기에 넣는다', true],
-       ['lens', '앞쪽 렌즈(오염면)를 손으로 잡고 벗는다', false]],
-      'doff-eye-wrong', '보안경은 뒤쪽 밴드를 잡고 벗겨 렌즈(오염면) 접촉을 피합니다 (−2)'],
-    ['mask', '⑤ 마스크 벗기 — 앞면 접촉 금지, 끈만 잡기!',
-      [['string', '고리(끈)만 잡고 앞쪽으로 당겨 벗겨 격리의료폐기물 용기에 버린다', true],
-       ['front', '마스크 앞면을 손으로 잡아 벗긴다', false]],
-      'doff-mask-front', '마스크 앞면은 오염돼 있어요 — 끈만 잡고 벗겨야 합니다 (−2)'],
-    ['hyg2', '⑥ 보호 장구 전부 벗은 뒤 손위생 — 손소독제로 6단계 손위생', null, '', '']
-  ];
+  /* 7/11 Doffing 순서 — 오염면 접촉 없이: 장갑 → 보안경/고글 → 가운 → 마스크 */
+  var DOFF_ORDER = ['glove', 'eye', 'gown', 'mask'];
+  var DOFF_NAME = { glove: '장갑', eye: '보안경/고글', gown: '가운', mask: '마스크' };
+  /* 9/11 의료폐기물 — 4개 용기 · 9개 아이템 */
   var WASTE_BINS = [
     ['sharp', '손상성 전용용기(바늘통)', '주사바늘·메스·유리앰플 — 뚫리지 않는 용기, 리캐핑 금지'],
-    ['iso', '격리의료폐기물 용기', '격리 환자에게 사용한 혈액·체액 거즈·장갑·가운·마스크'],
-    ['med', '일반 의료폐기물 용기', '비격리 환자의 혈액 오염물 — 이번 격리 간호와는 구분'],
+    ['iso', '격리의료폐기물 용기', '격리 환자에게 사용한 혈액·체액 오염물'],
+    ['med', '일반 의료폐기물 용기', '비격리 의료폐기물 — 수액백·약품 용기·조직류'],
     ['trash', '일반 쓰레기통', '겉포장지·종이 등 비오염 일반 폐기물']
   ];
   var WASTE_ITEMS = [
-    ['주사바늘(사용 후)', 'sharp', '손상성 폐기물 — 바늘은 뚜껑을 다시 씌우지(리캐핑) 말고 바로 바늘통에 버립니다'],
-    ['메스(수술용 날)', 'sharp', '손상성 폐기물 — 날카로운 기구는 손상성 전용용기(바늘통)'],
-    ['유리앰플(깨진 유리)', 'sharp', '손상성 폐기물 — 유리 조각도 뚫리지 않는 손상성 용기'],
-    ['혈액 묻은 거즈', 'iso', '격리의료폐기물 — 격리 환자에게 사용한 혈액·체액 오염 거즈'],
-    ['체액 묻은 장갑', 'iso', '격리의료폐기물 — 격리 환자에게 사용한 오염 장갑'],
-    ['격리 환자용 일회용 가운', 'iso', '격리의료폐기물 — 격리 환자에게 사용한 일회용 가운'],
-    ['격리 환자용 마스크', 'iso', '격리의료폐기물 — 격리 환자에게 사용한 마스크'],
-    ['겉포장지·종이', 'trash', '일반 쓰레기 — 오염되지 않은 겉포장·종이'],
-    ['비오염 포장 비닐', 'trash', '일반 쓰레기 — 오염되지 않은 포장재']
+    ['needle', '주사바늘(사용 후)', 'sharp', '손상성 폐기물 — 뚜껑을 다시 씌우지(리캐핑) 말고 바로 손상성 전용용기(바늘통)에 버립니다'],
+    ['scalpel', '메스(수술용 날)', 'sharp', '손상성 폐기물 — 날카로운 기구는 손상성 전용용기(바늘통)에 버립니다'],
+    ['gauze', '혈액 묻은 거즈', 'iso', '격리의료폐기물 — 격리 환자에게 사용한 혈액·체액 오염 거즈'],
+    ['wglove', '체액 묻은 장갑', 'iso', '격리의료폐기물 — 격리 환자에게 사용한 오염 장갑'],
+    ['wgown', '격리 환자용 일회용 가운', 'iso', '격리의료폐기물 — 격리 환자에게 사용한 일회용 가운'],
+    ['ivbag', '빈 수액백(비오염)', 'med', '일반 의료폐기물 — 혈액·체액에 오염되지 않은 수액백·주사기 등 의료용품'],
+    ['vial', '빈 약병(약품 용기)', 'med', '일반 의료폐기물 — 폐의약품·약품 용기는 일반 쓰레기가 아니라 의료폐기물로 분리합니다'],
+    ['tissue', '태반·조직류', 'med', '조직물류(태반·제거 조직) — 격리 여부와 무관하게 의료폐기물 전용 용기에 밀봉·표시합니다'],
+    ['wrap', '겉포장지·비오염 비닐', 'trash', '일반 쓰레기 — 오염되지 않은 겉포장·포장 비닐']
   ];
-  var SEAL_ROWS = [
-    ['level', '① 용기 적정량 확인 — 3/4(75~80%) 이하일 때 밀봉·교체 (85% 넘은 용기는 즉시 밀봉해 교체)'],
-    ['lid', '② 뚜껑을 닫고 잠금(밀봉)'],
-    ['label', '③ 격리의료폐기물 표시 라벨 부착 — 발생자·일시·폐기물 종류'],
-    ['sharps', '④ 손상성 용기의 뚜껑 닫힘·잠금 상태와 외부 오염 확인'],
-    ['newbin', '⑤ 새 용기를 비치·교체하고 손상성 용기는 3/4 찼을 때 교체']
-  ];
+
+  /* ── v2.41.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+     화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 장면별 일러스트 위에
+     핫스팟(.ppe-dhot)·드래그 아이템(.ppe-ditem)·드롭존(.ppe-dzone)을 배치한다. */
+  var POS = {
+    /* 2/11 check — ppe_supplies + 격리실 문(그림) */
+    isoContact: { x: 0.40, y: 0.09 }, isoDroplet: { x: 0.54, y: 0.09 }, isoAir: { x: 0.68, y: 0.09 },
+    signItem: { x: 0.935, y: 0.10 },
+    doorZone: { x: 0.94, y: 0.27, rx: 0.052, ry: 0.11 },
+    ckJewel: { x: 0.06, y: 0.90 }, ckNail: { x: 0.18, y: 0.90 }, ckWound: { x: 0.30, y: 0.90 },
+    /* 3/11 don — ppe_donning */
+    donEye: { x: 0.415, y: 0.152, rx: 0.055, ry: 0.05 },
+    donMask: { x: 0.42, y: 0.268, rx: 0.055, ry: 0.055 },
+    donGown: { x: 0.45, y: 0.56, rx: 0.085, ry: 0.14 },
+    donGlove: { x: 0.20, y: 0.635, rx: 0.095, ry: 0.10 },
+    donFit: { x: 0.505, y: 0.30 },
+    /* 4/11 gown — ppe_donning */
+    gFold: { x: 0.43, y: 0.43, rx: 0.06, ry: 0.05 },
+    gArm: { x: 0.20, y: 0.64, rx: 0.09, ry: 0.10 },
+    gBack: { x: 0.585, y: 0.60 },
+    gWaist: { x: 0.585, y: 0.80 },
+    gOuter: { x: 0.27, y: 0.48 },
+    /* 5/11 gloves — ppe_donning */
+    glR: { x: 0.14, y: 0.595, rx: 0.05, ry: 0.055 },
+    glL: { x: 0.26, y: 0.69, rx: 0.05, ry: 0.055 },
+    glBare: { x: 0.84, y: 0.76 },
+    glFit: { x: 0.26, y: 0.87 },
+    glField: { x: 0.45, y: 0.55 },
+    /* 6/11 contam — ppe_donning(+격리 폐기물통) */
+    cFront: { x: 0.45, y: 0.55 }, cHand: { x: 0.20, y: 0.64 }, cFace: { x: 0.42, y: 0.262 },
+    cBin: { x: 0.058, y: 0.845, rx: 0.047, ry: 0.115 },
+    cChoiceOk: { x: 0.42, y: 0.09 }, cChoiceBad: { x: 0.56, y: 0.09 },
+    cSpotItem: { x: 0.84, y: 0.76 },
+    cCaut: { door: { x: 0.42, y: 0.09 }, tool: { x: 0.56, y: 0.09 }, sign: { x: 0.70, y: 0.09 } },
+    /* 7/11 doff — ppe_doffing */
+    dfEye: { x: 0.475, y: 0.105 }, dfMask: { x: 0.475, y: 0.295 }, dfGown: { x: 0.40, y: 0.66 }, dfGlove: { x: 0.46, y: 0.475 },
+    dfBin: { x: 0.585, y: 0.68, rx: 0.075, ry: 0.13 },
+    dfTrap: { x: 0.10, y: 0.45 },
+    /* 9/11 waste — ppe_waste_bins */
+    wSharp: { x: 0.33, y: 0.72, rx: 0.075, ry: 0.16 },
+    wIso: { x: 0.50, y: 0.72, rx: 0.075, ry: 0.16 },
+    wMed: { x: 0.665, y: 0.72, rx: 0.075, ry: 0.16 },
+    wTrash: { x: 0.835, y: 0.72, rx: 0.075, ry: 0.16 },
+    /* 10/11 seal — ppe_waste_bins */
+    slLid: { x: 0.42, y: 0.08 }, slLabel: { x: 0.56, y: 0.08 }, slNew: { x: 0.70, y: 0.08 }
+  };
+  var WASTE_ZONE = { sharp: POS.wSharp, iso: POS.wIso, med: POS.wMed, trash: POS.wTrash };
 
   /* ── SVG 아이콘 (48×48, 통일 외곽선) ── */
   function ic(kind) {
@@ -209,24 +198,35 @@
     switch (kind) {
       case 'gown': return '<svg viewBox="0 0 48 48"><path d="M17 10 l7 5 l7 -5 l6 5 l-2 8 l-3 -1 v19 h-16 v-19 l-3 1 l-2 -8 z" ' + f('#dff0fb') + o + '/><path d="M24 15 v14" stroke="#7fb4e8" stroke-width="1.8" stroke-dasharray="3 3"/><path d="M14 40 h20" ' + o + '/></svg>';
       case 'isogown': return '<svg viewBox="0 0 48 48"><path d="M17 10 l7 5 l7 -5 l6 5 l-2 8 l-3 -1 v19 h-16 v-19 l-3 1 l-2 -8 z" ' + f('#fff3c4') + o + '/><path d="M24 15 v14" stroke="#c79a2e" stroke-width="1.8" stroke-dasharray="3 3"/></svg>';
-      case 'torn': return '<svg viewBox="0 0 48 48"><path d="M17 10 l7 5 l7 -5 l6 5 l-2 8 l-3 -1 v19 h-16 v-19 l-3 1 l-2 -8 z" ' + f('#e6eef4') + o + '/><path d="M27 22 l-5 7 l5 5 l-4 7" fill="none" stroke="#d8435f" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="12" r="6" fill="#bfe0f6" stroke="#4f9be0" stroke-width="2"/></svg>';
+      case 'torn': return '<svg viewBox="0 0 48 48"><path d="M17 10 l7 5 l7 -5 l6 5 l-2 8 l-3 -1 v19 h-16 v-19 l-3 1 l-2 -8 z" ' + f('#e6eef4') + o + '/><path d="M27 22 l-5 7 l5 5 l-4 7" fill="none" stroke="#b22c46" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="12" r="6" fill="#bfe0f6" stroke="#2f79bf" stroke-width="2"/></svg>';
       case 'gloves': return '<svg viewBox="0 0 48 48"><path d="M17 40 v-12 l-4 -8 a2.4 2.4 0 0 1 4.4 -1.8 l3.6 6 v-14 a2.4 2.4 0 0 1 4.8 0 v11 v-13 a2.4 2.4 0 0 1 4.8 0 v13 v-9 a2.4 2.4 0 0 1 4.8 0 v11 l2 -3 a2.2 2.2 0 0 1 4 2 l-5 9 v9 z" ' + f('#e3f1fb') + o + '/></svg>';
-      case 'usedglove': return '<svg viewBox="0 0 48 48"><path d="M17 40 v-12 l-4 -8 a2.4 2.4 0 0 1 4.4 -1.8 l3.6 6 v-14 a2.4 2.4 0 0 1 4.8 0 v11 v-13 a2.4 2.4 0 0 1 4.8 0 v13 v-9 a2.4 2.4 0 0 1 4.8 0 v11 l2 -3 a2.2 2.2 0 0 1 4 2 l-5 9 v9 z" ' + f('#d9d2c8') + o + '/><path d="M12 12 l26 26 M38 12 l-26 26" stroke="#d8435f" stroke-width="3" stroke-linecap="round"/></svg>';
-      case 'mask': return '<svg viewBox="0 0 48 48"><path d="M10 16 c9 -4 19 -4 28 0 v14 c-9 6 -19 6 -28 0 z" ' + f('#cfe8fb') + o + '/><path d="M14 21 c6 -2 14 -2 20 0 M14 25 c6 -2 14 -2 20 0" fill="none" stroke="#7fb4e8" stroke-width="1.8" stroke-linecap="round"/><path d="M10 18 l-4 -4 M38 18 l4 -4 M10 28 l-4 4 M38 28 l4 4" fill="none" ' + o + '/></svg>';
-      case 'n95': return '<svg viewBox="0 0 48 48"><path d="M12 20 c0 -8 6 -12 12 -12 s12 4 12 12 c0 8 -6 16 -12 18 c-6 -2 -12 -10 -12 -18 z" ' + f('#ffffff') + o + '/><path d="M14 22 c6 4 14 4 20 0" fill="none" stroke="#7fb4e8" stroke-width="2.4"/><path d="M10 16 l-4 -3 M38 16 l4 -3 M9 26 l-4 2 M39 26 l4 2" fill="none" ' + o + '/></svg>';
-      case 'clothmask': return '<svg viewBox="0 0 48 48"><path d="M10 16 c9 -4 19 -4 28 0 v14 c-9 6 -19 6 -28 0 z" ' + f('#d7d2a8') + o + '/><path d="M13 13 l22 22 M35 13 l-22 22" stroke="#d8435f" stroke-width="3" stroke-linecap="round"/></svg>';
+      case 'usedglove': return '<svg viewBox="0 0 48 48"><path d="M17 40 v-12 l-4 -8 a2.4 2.4 0 0 1 4.4 -1.8 l3.6 6 v-14 a2.4 2.4 0 0 1 4.8 0 v11 v-13 a2.4 2.4 0 0 1 4.8 0 v13 v-9 a2.4 2.4 0 0 1 4.8 0 v11 l2 -3 a2.2 2.2 0 0 1 4 2 l-5 9 v9 z" ' + f('#d9d2c8') + o + '/><path d="M12 12 l26 26 M38 12 l-26 26" stroke="#b22c46" stroke-width="3" stroke-linecap="round"/></svg>';
+      case 'mask': return '<svg viewBox="0 0 48 48"><path d="M10 16 c9 -4 19 -4 28 0 v14 c-9 6 -19 6 -28 0 z" ' + f('#cfe8fb') + o + '/><path d="M14 21 c6 -2 14 -2 20 0 M14 25 c6 -2 14 -2 20 0" fill="none" stroke="#5c96c9" stroke-width="1.8" stroke-linecap="round"/><path d="M10 18 l-4 -4 M38 18 l4 -4 M10 28 l-4 4 M38 28 l4 4" fill="none" ' + o + '/></svg>';
+      case 'n95': return '<svg viewBox="0 0 48 48"><path d="M12 20 c0 -8 6 -12 12 -12 s12 4 12 12 c0 8 -6 16 -12 18 c-6 -2 -12 -10 -12 -18 z" ' + f('#ffffff') + o + '/><path d="M14 22 c6 4 14 4 20 0" fill="none" stroke="#5c96c9" stroke-width="2.4"/><path d="M10 16 l-4 -3 M38 16 l4 -3 M9 26 l-4 2 M39 26 l4 2" fill="none" ' + o + '/></svg>';
+      case 'clothmask': return '<svg viewBox="0 0 48 48"><path d="M10 16 c9 -4 19 -4 28 0 v14 c-9 6 -19 6 -28 0 z" ' + f('#d7d2a8') + o + '/><path d="M13 13 l22 22 M35 13 l-22 22" stroke="#b22c46" stroke-width="3" stroke-linecap="round"/></svg>';
       case 'goggles': return '<svg viewBox="0 0 48 48"><path d="M8 20 c6 -5 24 -5 32 0 v8 c0 5 -5 7 -10 6 c-3 -1 -6 -4 -6 -6 c0 2 -3 5 -6 6 c-5 1 -10 -1 -10 -6 z" ' + f('#dff0fb') + o + '/><path d="M10 21 c6 -3 12 -3 12 0" fill="none" stroke="#ffffff" stroke-width="2.2"/></svg>';
-      case 'faceshield': return '<svg viewBox="0 0 48 48"><path d="M14 8 c10 -3 18 -2 24 2 v26 c-6 4 -16 4 -24 0 z" ' + f('#e8f6fd') + o + '/><path d="M14 12 c-4 6 -4 16 0 22" fill="none" ' + o + '/><path d="M20 14 l10 2" stroke="#9fd0f5" stroke-width="2" stroke-linecap="round"/></svg>';
-      case 'cap': return '<svg viewBox="0 0 48 48"><path d="M10 26 c0 -9 6 -15 14 -15 s14 6 14 15 v3 h-28 z" ' + f('#dff0fb') + o + '/><path d="M10 29 h28" ' + o + '/><path d="M20 14 c2 4 6 4 8 0" fill="none" stroke="#7fb4e8" stroke-width="1.8"/></svg>';
+      case 'faceshield': return '<svg viewBox="0 0 48 48"><path d="M14 8 c10 -3 18 -2 24 2 v26 c-6 4 -16 4 -24 0 z" ' + f('#e8f6fd') + o + '/><path d="M14 12 c-4 6 -4 16 0 22" fill="none" ' + o + '/><path d="M20 14 l10 2" stroke="#5c96c9" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'cap': return '<svg viewBox="0 0 48 48"><path d="M10 26 c0 -9 6 -15 14 -15 s14 6 14 15 v3 h-28 z" ' + f('#dff0fb') + o + '/><path d="M10 29 h28" ' + o + '/><path d="M20 14 c2 4 6 4 8 0" fill="none" stroke="#5c96c9" stroke-width="1.8"/></svg>';
       case 'gelbottle': return '<svg viewBox="0 0 48 48"><rect x="17" y="18" width="14" height="22" rx="4" ' + f('#ffffff') + o + '/><rect x="20" y="23" width="8" height="9" rx="1.5" ' + f('#dceefc') + o + '/><path d="M21 18 v-5 h10 v4" fill="none" ' + o + '/><circle cx="33" cy="13" r="2.6" ' + f('#9fd0f5') + o + '/></svg>';
-      case 'binsharp': return '<svg viewBox="0 0 48 48"><rect x="11" y="16" width="26" height="26" rx="4" ' + f('#fff3c4') + o + '/><rect x="8" y="10" width="32" height="8" rx="3" ' + f('#e05a4f') + o + '/><path d="M24 24 v10 M21 27 l3 -3 l3 3" fill="none" stroke="#b22c46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      case 'biniso': return '<svg viewBox="0 0 48 48"><rect x="11" y="14" width="26" height="28" rx="4" ' + f('#ffe27a') + o + '/><rect x="8" y="8" width="32" height="8" rx="3" ' + f('#f2c94c') + o + '/><circle cx="24" cy="27" r="6" fill="none" stroke="#8a5a00" stroke-width="2.2"/><circle cx="24" cy="27" r="2" fill="#8a5a00"/></svg>';
-      case 'binmed': return '<svg viewBox="0 0 48 48"><rect x="11" y="14" width="26" height="28" rx="4" ' + f('#f6edc4') + o + '/><rect x="8" y="8" width="32" height="8" rx="3" ' + f('#e8d98f') + o + '/><path d="M17 27 h14 M17 32 h10" stroke="#8a7a3a" stroke-width="2" stroke-linecap="round"/></svg>';
-      case 'bintrash': return '<svg viewBox="0 0 48 48"><path d="M13 16 h22 l-2 26 h-18 z" ' + f('#e3e8ec') + o + '/><rect x="10" y="10" width="28" height="7" rx="3" ' + f('#b9c4cc') + o + '/><path d="M20 22 v14 M28 22 v14" stroke="#7a8b96" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'binsharp': return '<svg viewBox="0 0 48 48"><rect x="11" y="16" width="26" height="26" rx="4" ' + f('#fff3c4') + o + '/><rect x="8" y="10" width="32" height="8" rx="3" ' + f('#e05a4f') + o + '/><path d="M24 24 v10 M21 27 l3 -3 l3 3" fill="none" stroke="#8a2c3c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      case 'biniso': return '<svg viewBox="0 0 48 48"><rect x="11" y="14" width="26" height="28" rx="4" ' + f('#ffe27a') + o + '/><rect x="8" y="8" width="32" height="8" rx="3" ' + f('#f2c94c') + o + '/><circle cx="24" cy="27" r="6" fill="none" stroke="#7a4f00" stroke-width="2.2"/><circle cx="24" cy="27" r="2" fill="#7a4f00"/></svg>';
+      case 'binmed': return '<svg viewBox="0 0 48 48"><rect x="11" y="14" width="26" height="28" rx="4" ' + f('#f6edc4') + o + '/><rect x="8" y="8" width="32" height="8" rx="3" ' + f('#e8d98f') + o + '/><path d="M17 27 h14 M17 32 h10" stroke="#7a6a2a" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'bintrash': return '<svg viewBox="0 0 48 48"><path d="M13 16 h22 l-2 26 h-18 z" ' + f('#e3e8ec') + o + '/><rect x="10" y="10" width="28" height="7" rx="3" ' + f('#b9c4cc') + o + '/><path d="M20 22 v14 M28 22 v14" stroke="#5d6f7a" stroke-width="2" stroke-linecap="round"/></svg>';
       case 'plastic': return '<svg viewBox="0 0 48 48"><path d="M14 14 c0 -4 4 -6 10 -6 s10 2 10 6 v22 c0 5 -4 8 -10 8 s-10 -3 -10 -8 z" ' + f('#e9f2f7') + o + '/><path d="M19 14 c0 -4 2 -6 5 -6 s5 2 5 6" fill="none" ' + o + '/></svg>';
-      case 'record': return '<svg viewBox="0 0 48 48"><rect x="11" y="7" width="26" height="34" rx="4" ' + f('#ffffff') + o + '/><path d="M16 16 h16 M16 22 h16 M16 28 h10 M16 34 h7" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
-      case 'checklist': return '<svg viewBox="0 0 48 48"><rect x="11" y="8" width="26" height="33" rx="4" ' + f('#ffffff') + o + '/><rect x="18" y="5" width="12" height="6" rx="2" ' + f('#cfe5f8') + o + '/><path d="M15 18 l2.4 2.4 l4 -4.4 M15 27 l2.4 2.4 l4 -4.4 M15 36 l2.4 2.4 l4 -4.4" fill="none" stroke="#12906c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 19 h8 M24 28 h8 M24 37 h5" stroke="#7fa3c2" stroke-width="2" stroke-linecap="round"/></svg>';
-      case 'box': default: return '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" ' + f('#eef5fb') + o + '/><path d="M16 20 h16 M16 26 h10" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      case 'record': return '<svg viewBox="0 0 48 48"><rect x="11" y="7" width="26" height="34" rx="4" ' + f('#ffffff') + o + '/><path d="M16 16 h16 M16 22 h16 M16 28 h10 M16 34 h7" stroke="#5c7f9b" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      case 'checklist': return '<svg viewBox="0 0 48 48"><rect x="11" y="8" width="26" height="33" rx="4" ' + f('#ffffff') + o + '/><rect x="18" y="5" width="12" height="6" rx="2" ' + f('#cfe5f8') + o + '/><path d="M15 18 l2.4 2.4 l4 -4.4 M15 27 l2.4 2.4 l4 -4.4 M15 36 l2.4 2.4 l4 -4.4" fill="none" stroke="#0b6b52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 19 h8 M24 28 h8 M24 37 h5" stroke="#5c7f9b" stroke-width="2" stroke-linecap="round"/></svg>';
+      /* v2.41.0 — 직접 조작 아이콘 */
+      case 'isosign': return '<svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="28" rx="4" ' + f('#ffe27a') + o + '/><path d="M5 12 a4 4 0 0 1 4 -4 h30 a4 4 0 0 1 4 4 v5 h-38 z" ' + f('#e05a4f') + o + '/><circle cx="24" cy="25" r="6.5" fill="none" stroke="#7a2a10" stroke-width="2.4"/><path d="M24 19 v12 M18 25 h12" stroke="#7a2a10" stroke-width="2.4" stroke-linecap="round"/><path d="M24 36 v7" ' + o + '/></svg>';
+      case 'arms': return '<svg viewBox="0 0 48 48"><path d="M5 24 l13 -12 l8 8 l-13 12 z" ' + f('#dff0fb') + o + '/><path d="M43 24 l-13 -12 l-8 8 l13 12 z" ' + f('#dff0fb') + o + '/><path d="M18 20 l12 12" fill="none" stroke="#5c96c9" stroke-width="2" stroke-dasharray="3 3"/></svg>';
+      case 'lid': return '<svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="8" rx="3" ' + f('#e05a4f') + o + '/><path d="M16 20 l4 -9 h8 l4 9" ' + f('#fff3c4') + o + '/><path d="M20 33 h8 M24 29 v8" stroke="#7a2a10" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      case 'label': return '<svg viewBox="0 0 48 48"><rect x="9" y="13" width="30" height="22" rx="3" ' + f('#ffffff') + o + '/><path d="M14 20 h20 M14 26 h12" stroke="#7a6a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="28" r="3.4" fill="#e05a4f"/></svg>';
+      case 'needle': return '<svg viewBox="0 0 48 48"><path d="M9 39 l7 -7" ' + o + '/><path d="M14 26 l8 8 l11 -11 l-8 -8 z" ' + f('#e6f3fb') + o + '/><path d="M25 15 l6 -6 l8 8 l-6 6" ' + f('#cfe8fb') + o + '/><path d="M36 14 l5 -5" ' + o + '/></svg>';
+      case 'scalpel': return '<svg viewBox="0 0 48 48"><path d="M7 41 l14 -14 l6 6 l-14 14 z" ' + f('#dfe8f2') + o + '/><path d="M21 27 l12 -16 l8 6 l-14 16 z" ' + f('#cfe8fb') + o + '/></svg>';
+      case 'gauze': return '<svg viewBox="0 0 48 48"><rect x="9" y="14" width="30" height="20" rx="4" ' + f('#ffffff') + o + '/><path d="M15 23 c4 -3 8 3 12 0 s6 -2 7 0" fill="none" stroke="#b22c46" stroke-width="3" stroke-linecap="round"/></svg>';
+      case 'ivbag': return '<svg viewBox="0 0 48 48"><rect x="14" y="12" width="20" height="28" rx="5" ' + f('#e6f3fb') + o + '/><path d="M20 12 v-6 h8 v6" fill="none" ' + o + '/><path d="M18 24 h12 M18 30 h8" stroke="#5c7f9b" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'vial': return '<svg viewBox="0 0 48 48"><rect x="16" y="17" width="16" height="23" rx="3" ' + f('#e6f7ee') + o + '/><rect x="19" y="8" width="10" height="9" rx="2" ' + f('#cfe5f8') + o + '/><path d="M20 27 h8" stroke="#0b6b52" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      case 'tissue': return '<svg viewBox="0 0 48 48"><path d="M8 30 c6 -11 15 -15 25 -13 c4 1 8 4 8 8 c-9 6 -21 8 -33 5 z" ' + f('#f9d5d8') + o + '/><path d="M16 30 c4 -4 10 -6 16 -5" fill="none" stroke="#b22c46" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      case 'box': default: return '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" ' + f('#eef5fb') + o + '/><path d="M16 20 h16 M16 26 h10" stroke="#5c7f9b" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
   }
   function kindOf(name) {
@@ -251,6 +251,47 @@
     if (/간호기록지/.test(n)) return 'record';
     return 'box';
   }
+  function wasteIcon(kind) {
+    if (kind === 'needle') return 'needle';
+    if (kind === 'scalpel') return 'scalpel';
+    if (kind === 'gauze') return 'gauze';
+    if (kind === 'wglove') return 'gloves';
+    if (kind === 'wgown') return 'isogown';
+    if (kind === 'ivbag') return 'ivbag';
+    if (kind === 'vial') return 'vial';
+    if (kind === 'tissue') return 'tissue';
+    if (kind === 'wrap') return 'plastic';
+    return 'box';
+  }
+  function kindOf(name) {
+    var n = String(name || '');
+    if (/알레르기/.test(n)) return 'allergy';
+    if (/낙상.*표지판|주의 표지판|표지판/.test(n)) return 'fallsign';
+    if (/바퀴|페달/.test(n)) return 'wheel';
+    if (/약 봉투|약봉투/.test(n)) return 'medbag';
+    if (/입원팔찌|이름표/.test(n) && !/병실/.test(n)) return 'band';
+    if (/병실·침대 이름표/.test(n)) return 'bedtag';
+    if (/안내서/.test(n)) return 'booklet';
+    if (/간호정보조사지/.test(n)) return 'checklist';
+    if (/혈압계/.test(n)) return 'bpm';
+    if (/청진기/.test(n)) return 'steth';
+    if (/SpO|산소포화/.test(n)) return 'spo2';
+    if (/신장·체중계|체중계|신장계/.test(n)) return 'scale';
+    if (/체온계/.test(n)) return 'thermo';
+    if (/환의/.test(n)) return 'gown';
+    if (/호출벨/.test(n)) return 'callbell';
+    if (/손소독/.test(n)) return 'gelbottle';
+    if (/간호기록지/.test(n)) return 'record';
+    if (/소독솜|스왑/.test(n)) return 'swab';
+    if (/장갑/.test(n)) return 'gloves';
+    if (/곡반|쟁반/.test(n)) return 'bowl';
+    if (/면도날|razor/i.test(n)) return 'razor';
+    if (/Foley|유치도뇨/.test(n)) return 'foley';
+    if (/JP|배액관|배액통/i.test(n)) return 'drain';
+    if (/제모크림|제모제/.test(n)) return 'cream';
+    if (/스파이로|incentive/i.test(n)) return 'spirometer';
+    return 'box';
+  }
 
   /* ── 유틸 ── */
   function $(id) { return document.getElementById(id); }
@@ -259,6 +300,7 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function mmss(sec) { sec = Math.max(0, Math.floor(sec)); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
   function stampText() { var d = new Date(); return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function fmt1(n) { return (Math.round(Number(n) * 10) / 10).toFixed(1); }
 
   /* ═══════════════════════════════════════════════════════════════
      상태 · 세션
@@ -302,26 +344,28 @@
   }
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
-  function newCheck() { return { isoPick: '', isoOk: false, preg: { ring: false, nail: false, wound: false } }; }
-  function newDon() { return { seq: [], maskActive: false, maskChosen: '', maskFit: false }; }
-  function newGown() { return { grip: '', gripOk: false, steps: { fold: false, armhole: false, backTie: false, waistTie: false } }; }
-  function newGloves() { return { method: '', methodOk: false, zone: '', zoneOk: false, steps: { innerwrap: false, rightLoad: false, rightPull: false, leftLoad: false, leftPull: false } }; }
-  function newContam() { return { act: '', resolved: false, caut: { door: false, tool: false, sign: false } }; }
-  function newDoff() { return { seq: [], cur: '', picks: {} }; }
-  function newWaste() { return { sel: '', sorted: {}, wrong: {}, recap: false }; }
-  function newSeal() { return { rows: { level: false, lid: false, label: false, sharps: false, newbin: false }, overfill: false }; }
+  function newHygList() { return { main: newHyg(), d1: newHyg(), d2: newHyg(), d3: newHyg(), fin: newHyg() }; }
+  /* v2.41.0 — 직접 조작형 단계 상태 */
+  function newCheck() { return { isoPick: '', isoOk: false, sign: false, preg: { jewel: false, nail: false, wound: false } }; }
+  function newDon() { return { seq: [], maskFit: false }; }
+  function newGown() { return { steps: { fold: false, armhole: false, back: false, waist: false } }; }
+  function newGloves() { return { placed: { gloveR: false, gloveL: false }, fit: false, field: false }; }
+  function newContam() { return { found: false, spot: '', act: '', removed: false, hyg: false, replaced: false, resolved: false, caut: { door: false, tool: false, sign: false } }; }
+  function newDoff() { return { seq: [], wrong: {} }; }
+  function newWaste() { return { sorted: {}, wrong: {} }; }
+  function newSeal() { return { lvl: FILL_MAX, lvlSet: false, lvlOk: false, lid: false, label: false, newbin: false }; }
   function newRecord() { return { open: false, checks: nine(false), resp: '', note: '', submitted: false }; }
   function recordChecks() {
     return [
-      '손위생(6단계) 후 격리 주의 유형(접촉·비말·공기)을 확인하고 장신구·시계를 제거했다',
-      '보호 장구를 올바른 순서로 착용했다 — 가운 → 마스크/호흡기(밀착 검사) → 보안경·페이스쉴드 → 장갑',
-      '멸균 가운은 안쪽(목둘레 아래 5~7cm)만 잡아 착용하고 등·허리끈은 보조자에게 부탁해 묶었다 (바깥쪽 멸균면 맨손 접촉 없음)',
-      '폐쇄식 장갑(Closed gloving)으로 소매 안에서 착용하고 멸균 구역(허리~어깨 앞쪽)을 유지했다',
-      '오염 사고(가운 젖음·장갑 찢어짐·N95 밀착 해제·혈액 튐) 시 즉시 교체·재착용하고 격리실 주의사항을 지켰다',
-      '보호 장구 탈의 순서(장갑 → 손위생 → 가운 → 보안경 → 마스크 → 손위생)를 지키고 겉면·마스크 앞면 접촉 없이 벗었다',
-      '의료폐기물을 분류했다 — 손상성(바늘·메스·유리앰플, 리캐핑 금지) · 격리의료폐기물(혈액·체액 거즈·장갑·격리 환자 가운·마스크) · 일반 쓰레기(겉포장·종이)',
-      '폐기물 용기 밀봉 기준(3/4·75~80% 이하)을 확인하고 뚜껑·라벨·새 용기 교체를 시행했다',
-      '간호기록지에 격리 유형·착용 보호장구·폐기물 분류·오염 사고 유무를 기록하고 마무리 손위생을 시행했다'
+      '손위생(6단계 문지름) 후 격리 주의 유형(접촉·비말·공기)을 확인하고 장신구·시계를 제거했다',
+      '격리 안내 표지판을 격리실 문 위에 부착하고 보호 장구를 올바른 순서로 착용했다 — 가운 → 마스크/호흡기(밀착 검사) → 보안경/페이스쉴드 → 장갑',
+      '멸균 가운은 안쪽 목둘레만 잡아 펼쳐 입고 등·허리끈은 보조자에게 부탁해 묶었다 (겉면 맨손 접촉 없음)',
+      '폐쇄식 장갑(Closed gloving)으로 소매 끝 위로 장갑을 끌어올려 착용하고 손가락을 맞춘 뒤 멸균 구역(허리~어깨 앞쪽)을 유지했다',
+      '오염 사고(가운 젖음·장갑 찢어짐·N95 밀착 해제·혈액 튐) 부위를 발견해 즉시 격리실을 나와 손위생 후 교체·재착용하고 격리실 주의사항을 지켰다',
+      '보호 장구 탈의 순서(장갑 → 보안경/고글 → 가운 → 마스크)를 지키고 오염면·마스크 앞면 접촉 없이 벗어 격리의료폐기물 용기에 버렸다',
+      '장갑 벗은 뒤·보호 장구 전부 벗은 뒤(방 안) 손소독제 6단계 손위생과 방 밖 물과 비누 6단계 손씻기(30초 헹구기)를 시행했다',
+      '의료폐기물을 손상성(주사바늘·메스) · 격리의료폐기물(혈액·체액 거즈·장갑·격리 가운) · 일반 의료폐기물(수액백·약품 용기·조직류) · 일반 쓰레기(겉포장)로 분류했다',
+      '폐기물 용기 밀봉 기준(3/4·75~80% 이하)을 확인하고 뚜껑 밀봉·표시 라벨 부착·새 용기 비치 후 마무리 손위생을 시행했다'
     ];
   }
   function buildState(boot, bridge) {
@@ -342,10 +386,10 @@
       isoType: isoType, isoKey: isoKey, maskType: maskType, contam: contam,
       items: buildItems(), prep: { sel: [], selMap: {}, wrong: [] },
       emrOpen: false,
-      hygList: { main: newHyg(), d1: newHyg(), d2: newHyg(), d3: newHyg(), fin: newHyg() },
+      hygList: newHygList(), hygT: 0, hygDone30: false,
       check: newCheck(), don: newDon(), gown: newGown(), gloves: newGloves(), contamSt: newContam(),
       doff: newDoff(), waste: newWaste(), seal: newSeal(), record: newRecord(),
-      armed: null, drag: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
+      armed: null, drag: null, hold: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
     };
     return st;
   }
@@ -393,6 +437,28 @@
   function donningScene() { return ppeSceneImg('ppe_donning.webp'); }
   function doffingScene() { return ppeSceneImg('ppe_doffing.webp'); }
   function wasteScene() { return ppeSceneImg('ppe_waste_bins.webp'); }
+  /* 2/11 — 물품 카트 오른쪽 빈 벽면에 격리실 문을 그려 표지판 부착 드롭존을 만든다 */
+  function doorSVG() {
+    return '<g>' +
+      '<rect x="868" y="24" width="120" height="352" rx="8" fill="#d7e4ec" stroke="' + OUT + '" stroke-width="4"/>' +
+      '<rect x="880" y="36" width="96" height="328" rx="4" fill="#eff5f8" stroke="#8fa9b8" stroke-width="3"/>' +
+      '<rect x="894" y="54" width="68" height="42" rx="4" fill="#cfe4f2" stroke="#8fa9b8" stroke-width="2.4"/>' +
+      '<text x="928" y="81" text-anchor="middle" font-size="17" font-weight="800" fill="#17364d">격리실</text>' +
+      '<circle cx="964" cy="212" r="6" fill="#8fa9b8"/>' +
+      '<rect x="880" y="330" width="96" height="34" rx="4" fill="#c9d8e2" stroke="#8fa9b8" stroke-width="2"/>' +
+      '</g>';
+  }
+  function checkScene() { return suppliesScene() + doorSVG(); }
+  /* 6/11 — 무대 왼쪽 아래에 격리의료폐기물 용기(노란 통)를 그려 오염 장구 폐기 드롭존을 만든다 */
+  function binSVG() {
+    return '<g>' +
+      '<rect x="14" y="450" width="88" height="138" rx="8" fill="#ffe27a" stroke="' + OUT + '" stroke-width="4"/>' +
+      '<rect x="8" y="430" width="100" height="26" rx="6" fill="#f2c94c" stroke="' + OUT + '" stroke-width="4"/>' +
+      '<circle cx="58" cy="518" r="21" fill="none" stroke="#7a4f00" stroke-width="4"/><circle cx="58" cy="518" r="6.5" fill="#7a4f00"/>' +
+      '<rect x="36" y="566" width="44" height="14" rx="4" fill="#c79a2e"/>' +
+      '</g>';
+  }
+  function contamScene() { return donningScene() + binSVG(); }
 
   /* ═══════════════════════════════════════════════════════════════
      루트 HTML · 마운트 · 레이아웃
@@ -608,19 +674,19 @@
      페인트 (HUD · 단계바 · 안내 · 무대 · 오버레이 · 트레이 · CTA)
      ═══════════════════════════════════════════════════════════════ */
   function paintAll() {
-    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); updateLive(); syncModals();
+    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); updateLive(0); syncModals();
   }
   function hygNeedAt() {
     var id = curStep().id;
     if (id === 'check') return S.hygList.main.count > 0 ? '' : 'main';
-    if (id === 'hygstep') return S.hygList.d3.count > 0 ? '' : 'd3';
+    if (id === 'hygstep') return hygStepReady() ? '' : 'd3';
     if (id === 'seal') return S.hygList.fin.count > 0 ? '' : 'fin';
     return '';
   }
   function hygDoneAt() {
     var id = curStep().id;
     if (id === 'check') return S.hygList.main.count > 0;
-    if (id === 'hygstep') return S.hygList.d3.count > 0;
+    if (id === 'hygstep') return hygStepReady();
     if (id === 'seal') return S.hygList.fin.count > 0;
     return false;
   }
@@ -662,73 +728,80 @@
     }
     if (step === 'check') {
       var c = S.check;
-      if (S.hygList.main.count < 1) return '먼저 손위생을 수행하세요 — 상단 [손소독제] 또는 [물과 비누]를 누르세요(파란 원 6단계).';
-      if (!c.isoOk) return '격리 주의 유형을 확인하세요 — 표준·접촉·비말·공기 중 이 대상자에게 맞는 주의 유형은?';
-      var missP = PREG_ROWS.filter(function (r) { return !c.preg[r[0]]; });
-      if (missP.length) return '장신구·시계·손톱·상처 점검 ' + (3 - missP.length) + '/3 — ' + missP.map(function (r) { return r[1].replace(/^[①-③]\s*/, '').split(' — ')[0].split(' (')[0]; }).join(' · ');
-      return '손위생·격리 주의 유형·장신구 점검 완료 — [확인 완료 →]를 누르세요.';
+      if (S.hygList.main.count < 1) return '먼저 손위생을 수행하세요 — 상단 [손소독제] 또는 [물과 비누]를 누르고 파란 원 안을 6단계 문지르기.';
+      if (!c.isoOk) return '이 대상자의 격리 주의 유형 핫스팟을 누르세요 — 접촉·비말·공기 중 ' + esc(S.patient.dx) + '에 맞는 주의는?';
+      if (!c.sign) return '트레이의 [격리 표지판]을 격리실 문(점선 구역) 위로 끌어다 부착하세요.';
+      var missP = [];
+      if (!c.preg.jewel) missP.push('장신구·시계');
+      if (!c.preg.nail) missP.push('손톱');
+      if (!c.preg.wound) missP.push('상처');
+      if (missP.length) return '장신구·시계·손톱·상처 점검 — 남은 핫스팟: ' + missP.join(' · ') + ' (' + (3 - missP.length) + '/3)';
+      return '손위생·격리 주의 유형(' + S.isoType + ')·격리 표지판·장신구 점검 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'don') {
       var d = S.don, exp = DON_ORDER[d.seq.length];
-      if (exp === 'mask' && d.maskActive && !d.maskFit) {
-        if (!d.maskChosen) return '마스크 종류를 고르세요 — ' + (S.maskType === 'n95' ? '공기주의는 N95 호흡기!' : '비말 차단을 위해 수술용 마스크를 착용합니다.');
-        return '마스크 밀착 검사를 시행하세요 — 코 금속선을 콧마루에 눌러 밀착!' + (S.maskType === 'n95' ? ' (N95: 양손으로 막고 숨을 내쉬어 공기 새는지 확인)' : '');
-      }
-      if (exp) return '보호 장구 착용 순서 ' + d.seq.length + '/4 — 다음 차례: ' + DON_ROWS.filter(function (r) { return r[0] === exp; })[0][1] + ' (손위생 → 가운 → 마스크/호흡기 → 보안경 → 장갑).';
+      if (exp && d.seq.length < 4) return '보호 장구 착용 순서 ' + d.seq.length + '/4 — 다음 차례: ' + donItemName(exp) + '을(를) 몸의 점선 구역으로 끌어다 착용하세요. (가운 → 마스크/호흡기 → 보안경/페이스쉴드 → 장갑)';
+      if (!d.maskFit) return '마스크 밀착 검사 핫스팟을 누르세요 — 코 금속선을 콧마루에 눌러 밀착!' + (S.maskType === 'n95' ? ' (N95: 양손으로 막고 숨을 내쉬어 공기 새는지 확인)' : '');
       return '보호 장구 착용 순서 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'gown') {
-      var g = S.gown;
-      if (!g.gripOk) return '가운을 어디를 잡고 들어 올릴까요? — 안쪽(목둘레 아래 5~7cm)만 잡아야 합니다 (바깥쪽 멸균면 맨손 접촉 −2!).';
-      var missG = GOWN_STEPS.filter(function (r) { return !g.steps[r[0]]; });
-      if (missG.length) return '멸균 가운 착용 ' + (4 - missG.length) + '/4 — ' + missG[0][1].replace(/^[①-④]\s*/, '');
+      var g = S.gown.steps;
+      if (!g.fold && !g.armhole) return '멸균 가운: [가운 안쪽] 아이템을 목둘레 안쪽(점선 구역)으로 끌어다 잡아 펼치고, [양팔 넣기]를 소매 구멍으로 끌어다 양팔을 넣으세요.';
+      if (!g.fold) return '가운 안쪽 목둘레(점선 구역)를 잡아 펼치세요 — 바깥쪽(멸균면) 맨손 접촉 −2!';
+      if (!g.armhole) return '[양팔 넣기] 아이템을 소매 구멍(점선 구역)으로 끌어다 양손을 넣으세요 — 손이 소매 밖으로 나오지 않게!';
+      if (!g.back) return '등 쪽 가운 끈을 보조자에게 묶어 달라고 핫스팟을 누르세요.';
+      if (!g.waist) return '허리끈 핫스팟 — 몸을 앞으로 살짝 굽혀 보조자에게 건네 등 뒤에서 묶습니다.';
       return '멸균 가운 착용 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'gloves') {
       var gl = S.gloves;
-      if (!gl.methodOk) return '장갑 착용 방법을 고르세요 — 가운 소매 안에서 착용하는 폐쇄식 장갑(Closed gloving)! 맨손이 장갑 바깥면 접촉 −2!';
-      var missGl = GLOVE_STEPS.filter(function (r) { return !gl.steps[r[0]]; });
-      if (missGl.length) return '폐쇄식 장갑 착용 ' + (5 - missGl.length) + '/5 — ' + missGl[0][1].replace(/^[①-⑤]\s*/, '');
-      if (!gl.zoneOk) return '멸균 구역을 확인하세요 — 허리~어깨 앞쪽만 멸균 구역입니다!';
-      return '폐쇄식 장갑 착용 완료 — [확인 완료 →]를 누르세요.';
+      if (!gl.placed.gloveR && !gl.placed.gloveL) return '폐쇄식 장갑: [오른손 장갑]·[왼손 장갑] 아이템을 각각 소매 끝(점선 구역) 위로 끌어올려 착용하세요. 맨손으로 장갑 바깥면 접촉 −2!';
+      if (!gl.placed.gloveR) return '오른손 장갑을 오른손 소매 끝(점선 구역)으로 끌어올리세요.';
+      if (!gl.placed.gloveL) return '왼손 장갑을 왼손 소매 끝(점선 구역)으로 끌어올리세요.';
+      if (!gl.fit) return '양손에 낀 장갑 — [손가락 맞춤 조정] 핫스팟을 누르세요.';
+      if (!gl.field) return '[멸균 구역 확인] 핫스팟을 누르세요 — 허리~어깨 앞쪽만 멸균 구역!';
+      return '폐쇄식 장갑 착용 완료 — 멸균 구역 유지 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'contam') {
       var ct = S.contamSt, ci = CONTAM_INFO[S.contam];
-      if (!ct.resolved) return '⚠ ' + ci.title + ': ' + ci.banner + ' — ' + ci.q;
-      var missC = CONTAM_CAUT.filter(function (r) { return !ct.caut[r[0]]; });
-      if (missC.length) return '격리실 주의 ' + (3 - missC.length) + '/3 — ' + missC[0][1].replace(/^[①-③]\s*/, '');
-      return '오염 대처·격리실 주의 완료 — [확인 완료 →]를 누르세요.';
+      if (!ct.found) return '⚠ ' + ci.banner + ' — 환자의 몸에서 오염 부위를 직접 눌러 찾으세요 (가운 앞쪽·장갑 손끝·마스크·얼굴).';
+      if (!ct.act) return ci.q + ' — 핫스팟 중 적절한 대처를 고르세요 (그대로 진행 −2).';
+      if (ct.act !== 'ok') return ci.q + ' — 교체 절차를 시작하세요: 오염된 보호 장구를 폐기 → 손위생 → 새 보호 장구.';
+      if (!ct.removed) return '오염된 보호 장구 아이템을 격리의료폐기물 용기(점선 구역)로 끌어다 버리세요.';
+      if (!ct.hyg) return '격리의료폐기물 용기 핫스팟에서 손소독제 6단계 손위생을 시행하세요.';
+      if (!ct.replaced) return '[새 보호 장구] 아이템을 오염 부위(점선 구역)로 끌어다 교체 착용하세요.';
+      var mc = [];
+      if (!ct.caut.door) mc.push('문 닫기');
+      if (!ct.caut.tool) mc.push('전용 기구');
+      if (!ct.caut.sign) mc.push('이동 시 마스크');
+      if (mc.length) return '격리실 주의 핫스팟을 확인하세요 — ' + mc.join(' · ') + ' (' + (3 - mc.length) + '/3)';
+      return '오염 대처·격리실 주의 완료 — ' + ci.title + ' · [확인 완료 →]를 누르세요.';
     }
     if (step === 'doff') {
-      var df = S.doff;
-      if (df.cur) {
-        var row = DOFF_ROWS.filter(function (r) { return r[0] === df.cur; })[0];
-        return '탈의 방법 선택 — ' + row[1].replace(/^[①-⑥]\s*/, '') + ' (아래 방법 중 올바른 것 — 겉면 접촉 금지!)';
-      }
-      if (df.seq.length < 6) {
-        var nk = DOFF_ROWS[df.seq.length];
-        if (nk[0] === 'hyg1') return '다음: ② 장갑 벗은 뒤 손위생 — [손위생 시행 →]를 누르세요 (손소독제 6단계).';
-        if (nk[0] === 'hyg2') return '다음: ⑥ 보호 장구 전부 벗은 뒤 손위생 — [손위생 시행 →]를 누르세요 (손소독제 6단계).';
-        return '보호 장구 탈의 순서 ' + df.seq.length + '/6 — 다음: ' + nk[1].replace(/^[①-⑥]\s*/, '').split(' — ')[0] + ' (장갑 → 손위생 → 가운 → 보안경 → 마스크 → 손위생).';
-      }
+      var df = S.doff, left = DOFF_ORDER.length - df.seq.length;
+      if (left > 0) return '탈의 순서 ' + df.seq.length + '/4 — 몸 위 보호 장구를 하나씩 격리의료폐기물 용기(점선 구역)로 끌어다 버리세요. 오염면·마스크 앞면 맨손 접촉 금지!';
       return '보호 장구 탈의 순서 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'hygstep') {
       var hl = S.hygList;
-      if (hl.d1.count < 1) return '① 장갑 벗은 뒤 손소독제 손위생이 필요합니다 — [손소독제 손위생 →].';
-      if (hl.d2.count < 1) return '② 보호 장구 전부 벗은 뒤(방 안) 손소독제 손위생이 필요합니다 — [손소독제 손위생 →].';
-      if (hl.d3.count < 1) return '③ 방 밖으로 나와 물과 비누로 6단계 손위생을 수행하세요 — [물과 비누 손위생 →]' + (S.isoType === '접촉주의' && S.caseId === 'iso-cdiff' ? ' (C. difficile은 알코올 소독제에 포자가 잘 죽지 않아 비누와 물이 중요!)' : '');
+      if (hl.d1.count < 1) return '① 장갑 벗은 뒤 손소독제 손위생 — [손소독제 6단계 시작 →]를 누르세요.';
+      if (hl.d2.count < 1) return '② 보호 장구 전부 벗은 뒤(방 안) 손소독제 손위생 — [손소독제 6단계 시작 →].';
+      if (hl.d3.count < 1) return '③ 방 밖으로 나와 물과 비누 6단계 손씻기 — [물과 비누 6단계 →]' + (S.caseId === 'iso-cdiff' ? ' (C. difficile 포자는 알코올이 잘 안 들어 비누와 물이 필수!)' : '');
+      if (!soapDone()) return '흐르는 물에 30초 헹구기 — 카드의 [30초 손씻기 시연]을 꾹 누르고 있으세요.';
       return '중간·단계별 손위생 확인 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'waste') {
       var ws = S.waste, sN = Object.keys(ws.sorted).length;
-      if (sN < WASTE_ITEMS.length) return (ws.sel !== '' ? '분류할 용기를 고르세요 — ' : '폐기물을 눌러 고른 뒤 용기를 누르세요 — ') + '분류 ' + sN + '/' + WASTE_ITEMS.length + '. 바늘은 리캐핑 금지! 손상성·격리의료폐기물·일반 쓰레기 구분!';
+      if (sN < WASTE_ITEMS.length) return '트레이의 폐기물을 무대의 알맞은 용기 위로 끌어다 놓으세요 — 분류 ' + sN + '/' + WASTE_ITEMS.length + '. 잘못된 용기 −2! (손상성·격리의료폐기물·일반 의료폐기물·일반 쓰레기)';
       return '의료폐기물 분류 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'seal') {
-      var sl = S.seal, missS = SEAL_ROWS.filter(function (r) { return !sl.rows[r[0]]; });
-      if (missS.length) return '용기 밀봉 기준 ' + (5 - missS.length) + '/5 — ' + missS[0][1].replace(/^[①-⑤]\s*/, '');
-      if (S.hygList.fin.count < 1) return '마무리 손위생을 수행하세요 — [마무리 손위생 →] (손소독제 6단계).';
+      var sl = S.seal;
+      if (!sl.lvlOk) return '손상성 용기 채움 눈금 슬라이더를 3/4(75%) 지점에 맞추세요 — 75~80%를 넘으면 뚜껑을 닫고 밀봉·교체!';
+      if (!sl.lid) return '트레이의 [밀봉 뚜껑]을 손상성 용기(점선 구역)로 끌어다 덮으세요.';
+      if (!sl.label) return '트레이의 [표시 라벨]을 손상성 용기(점선 구역)로 끌어다 부착하세요 — 발생자·일시·종류.';
+      if (!sl.newbin) return '새 손상성 용기 비치 핫스팟을 누르세요.';
+      if (S.hygList.fin.count < 1) return '마무리 손위생을 수행하세요 — 카드의 [마무리 손위생 →] (손소독제 6단계 문지름).';
       return '용기 밀봉·마무리 손위생 완료 — [간호 완료 →]를 누르세요.';
     }
     if (step === 'recordstep') return '간호기록지에 주호소(c.c)·격리 유형·착용 보호장구·탈의 순서·손위생·오염 사고 대처·폐기물 분류·용기 밀봉을 기록하세요.';
@@ -752,193 +825,325 @@
   }
   function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
   /* ═══════════════════════════════════════════════════════════════
-     단계별 카드 · 오버레이
+     v2.40.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 홀드 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
-  function rxCardHTML() {
+  function dhot(act, k, x, y, inner, cls, aria, hold) {
+    var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
+    return '<button type="button" class="ppe-dhot ' + c2 + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + (hold ? ' data-hold="' + hold + '"' : '') + ' style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + inner + '</button>';
+  }
+  function dzone(x, y, rx, ry, label, cls) {
+    return '<div class="ppe-dzone ' + (cls || '') + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (label ? '<span>' + label + '</span>' : '') + '</div>';
+  }
+  function ditem(attr, key, x, y, inner, lb, cls) {
+    return '<button type="button" class="ppe-ditem ' + (cls || '') + '" ' + attr + '="' + esc(key) + '" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;">' +
+      '<span class="di-ic">' + inner + '</span>' + (lb ? '<span class="di-lb">' + esc(lb) + '</span>' : '') + '</button>';
+  }
+  function inZone(x, y, z) { var dx = (x - z.x) / z.rx, dy = (y - z.y) / z.ry; return dx * dx + dy * dy <= 1.0; }
+  function holdBtnHTML(key, b, small, pct) {
+    return '<button type="button" class="ppe-holdbtn" data-hold="' + key + '" id="ppe-hold-btn"><b>' + b + '</b><small>' + small + '</small><span class="hbar"><i id="ppe-hold-bar" style="width:' + Math.round(Math.max(0, Math.min(1, pct || 0)) * 100) + '%;"></i></span></button>';
+  }
+  function bubInner(icn, title, sub) { return '<span class="ppe-bic">' + icn + '</span><span class="ppe-blb"><b>' + title + '</b><small>' + sub + '</small></span>'; }
+  function placedMark(x, y, kind) { return '<div class="ppe-signmark" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"><span class="ppe-sign-ic">' + ic(kind) + '</span></div>'; }
+
+  /* ── v2.41.0 보호 장구 공통 메타 ── */
+  function maskItemName() { return S.maskType === 'n95' ? 'N95 호흡기' : '수술용 마스크'; }
+  function donItemName(k) {
+    if (k === 'gown') return '가운';
+    if (k === 'mask') return maskItemName();
+    if (k === 'eye') return '보안경/페이스쉴드';
+    if (k === 'glove') return '장갑';
+    return k;
+  }
+  function donItemShort(k) {
+    if (k === 'gown') return '가운';
+    if (k === 'mask') return S.maskType === 'n95' ? 'N95' : '마스크';
+    if (k === 'eye') return '보안경';
+    if (k === 'glove') return '장갑';
+    return k;
+  }
+  function donItemIcon(k) {
+    if (k === 'gown') return 'gown';
+    if (k === 'mask') return S.maskType === 'n95' ? 'n95' : 'mask';
+    if (k === 'eye') return 'goggles';
+    if (k === 'glove') return 'gloves';
+    return 'box';
+  }
+  function donZoneOf(k) {
+    if (k === 'gown') return POS.donGown;
+    if (k === 'mask') return POS.donMask;
+    if (k === 'eye') return POS.donEye;
+    if (k === 'glove') return POS.donGlove;
+    return null;
+  }
+  function donZoneGuide(k) {
+    if (k === 'gown') return '가운은 몸통(가슴)으로 끌어다 입히세요';
+    if (k === 'mask') return (S.maskType === 'n95' ? 'N95 호흡기' : '수술용 마스크') + '는 얼굴(코·입)로 끌어다 착용하세요';
+    if (k === 'eye') return '보안경/페이스쉴드는 눈으로 끌어다 착용하세요';
+    if (k === 'glove') return '장갑은 양손(소매 끝)으로 끌어다 끼우세요';
+    return '';
+  }
+  function spotPos(k) {
+    if (k === 'front') return POS.cFront;
+    if (k === 'hand') return POS.cHand;
+    return POS.cFace;
+  }
+  function spotName(k) { return k === 'front' ? '가운 앞쪽' : k === 'hand' ? '장갑 손끝' : '마스크·얼굴'; }
+  function wasteItemOf(key) { for (var i = 0; i < WASTE_ITEMS.length; i++) if (WASTE_ITEMS[i][0] === key) return WASTE_ITEMS[i]; return null; }
+  function binName(id) { for (var i = 0; i < WASTE_BINS.length; i++) if (WASTE_BINS[i][0] === id) return WASTE_BINS[i][1]; return id; }
+  function soapDone() { return S.hygT >= SOAP_HOLD; }
+
+  /* ── 2/11 손위생·격리 주의 유형·격리 표지판·장신구 점검 ── */
+  function drugCardHTML() {
     var p = S.patient;
-    return '<div class="ppe-card ppe-rxcard" id="ppe-rxcard">' +
-      '<div class="t">📋 격리 간호 처방 · <span class="ppe-rxtp">ISOL</span></div>' +
-      '<div class="rxline">' + esc(rxSummary()) + '</div>' +
-      '<div class="rxsub">' + esc(p.name) + ' (' + esc(p.sex) + '/' + esc(p.age) + ') · ' + esc(p.room) + ' · ' + esc(S.isoType) + ' · ' + esc(p.dx) + '</div>' +
+    return '<div class="ppe-card ppe-drugcard ppe-noptr">' +
+      '<div class="lb">격리 간호 처방 · 대상자</div>' +
+      '<div class="nm">' + esc(p.name) + ' <small>' + esc(p.sex) + '/' + esc(p.age) + ' · ' + esc(p.regNo) + ' · ' + esc(p.room) + '</small></div>' +
+      '<div class="rx">' + esc(p.dx) + '<br><b>' + esc(rxSummary()) + '</b></div>' +
       '</div>';
   }
-  function checkCardHTML() {
-    var c = S.check;
-    var h = rxCardHTML() +
-      '<div class="ppe-card ppe-stepcard ppe-linecard" id="ppe-ckcard"><div class="t">🧼 격리 주의 유형 · 장신구 점검</div>' +
-      '<div class="ppe-vitsub">손위생(6단계) 후 이 대상자에게 적용할 <b>격리 주의 유형</b>을 고르고, 장신구·시계·손톱·상처를 점검합니다.</div>' +
-      '<div class="ppe-vitsub" style="margin-top:3px;">① 격리 주의 유형 — ' + esc(S.patient.dx) + '</div><div class="ppe-optrow ppe-row4">';
-    ISO_ROWS.forEach(function (o) {
-      var cls = c.isoPick === o[0] ? (c.isoOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="ppe-optbtn' + cls + '" data-act="ppe-iso" data-k="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><small>' + esc(o[1].split(' — ')[0]) + '</small></button>';
+  function overlayCheck() {
+    var c = S.check, h = '';
+    h += drugCardHTML();
+    var isos = [['접촉주의', POS.isoContact, '🤝'], ['비말주의', POS.isoDroplet, '💧'], ['공기주의', POS.isoAir, '🌬']];
+    isos.forEach(function (x) {
+      var on = c.isoPick === x[0] && c.isoOk, bad = c.isoPick === x[0] && !c.isoOk;
+      h += dhot('ppe-iso', x[0], x[1].x, x[1].y, bubInner(on ? '✓' : x[2], x[0], on ? '확인 ✓' : ISO_SHORT[x[0]]), 'ppe-bub' + (on ? ' on' : '') + (bad ? ' ppe-bub-bad bad' : ''), x[0] + ' 확인');
     });
-    h += '</div>';
-    if (c.isoOk) h += '<div class="ppe-tuberes ok"><span>격리 유형 ✓</span><b>' + esc(ISO_INFO[c.isoPick]) + '</b></div>';
-    h += '<div class="ppe-vitsub" style="margin-top:4px;">② 장신구·시계·손톱·상처 점검</div>';
-    PREG_ROWS.forEach(function (r) {
-      h += '<button type="button" class="ppe-lrow' + (c.preg[r[0]] ? ' on' : '') + '" data-act="ppe-preg" data-k="' + r[0] + '"><span>' + (c.preg[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
+    h += dzone(POS.doorZone.x, POS.doorZone.y, POS.doorZone.rx, POS.doorZone.ry, c.sign ? '격리 표지판 부착 ✓' : '격리실 문 — 표지판 부착', 'ppe-zone-door' + (c.sign ? ' done' : ''));
+    if (c.sign) h += placedMark(POS.doorZone.x, POS.doorZone.y - 0.02, 'isosign');
+    else h += ditem('data-drag', 'sign', POS.signItem.x, POS.signItem.y, ic('isosign'), '격리 표지판', 'ppe-di-sign');
+    var chk = [['jewel', POS.ckJewel, '💍', '장신구·시계', '제거 확인'], ['nail', POS.ckNail, '💅', '손톱', '짧고 깨끗한지'], ['wound', POS.ckWound, '🩹', '상처·피부', '방수 드레싱 확인']];
+    chk.forEach(function (x) {
+      var on = c.preg[x[0]];
+      h += dhot('ppe-ck', x[0], x[1].x, x[1].y, bubInner(on ? '✓' : x[2], x[3], on ? '확인 ✓' : x[4]), 'ppe-bub' + (on ? ' on' : ''), x[3] + ' 점검');
     });
-    h += '<div class="ppe-note">손위생 → 격리 주의 유형 확인(표준·접촉·비말·공기) → 장신구·시계·손톱·상처 점검 — 잘못된 격리 유형 선택은 −2!</div></div>';
     return h;
   }
-  function donCardHTML() {
-    var d = S.don;
-    var h = '<div class="ppe-card ppe-stepcard ppe-linecard" id="ppe-dncard"><div class="t">🧥 보호 장구 착용 순서 (Donning)</div>' +
-      '<div class="ppe-vitsub">손위생 ✓ → <b>가운 → 마스크/호흡기(밀착 검사!) → 보안경/페이스쉴드 → 장갑</b> 순서로 누르세요. 순서 위반 −2!</div>';
-    DON_ROWS.forEach(function (r) {
-      var done = d.seq.indexOf(r[0]) >= 0;
-      var active = !done && d.seq.length === DON_ORDER.indexOf(r[0]);
-      h += '<button type="button" class="ppe-lrow' + (done ? ' on' : active ? ' now' : '') + '" data-act="ppe-don" data-k="' + r[0] + '"><span>' + (done ? '✓ ' : (d.seq.length + 1) + '. ') + esc(r[1]) + ' — <small>' + esc(r[2]) + '</small></span></button>';
-      if (r[0] === 'mask' && active && !done) {
-        h += '<div class="ppe-subbox"><div class="ppe-vitsub">마스크 종류 — ' + (S.isoType === '공기주의' ? '공기주의는 N95 호흡기(밀착 검사 필수)!' : '비말 차단 — 수술용 마스크') + '</div><div class="ppe-optrow ppe-row2">' +
-          '<button type="button" class="ppe-optbtn' + (d.maskChosen === 'surgical' ? (S.maskType === 'surgical' ? ' on' : ' bad') : '') + '" data-act="ppe-mask" data-k="surgical"><b>수술용 마스크</b><small>비말 차단 · 금속선 콧마루 밀착</small></button>' +
-          '<button type="button" class="ppe-optbtn' + (d.maskChosen === 'n95' ? (S.maskType === 'n95' ? ' on' : ' bad') : '') + '" data-act="ppe-mask" data-k="n95"><b>N95 호흡기</b><small>공기주의 · 밀착 검사 필수</small></button></div>' +
-          '<button type="button" class="ppe-cta ppe-cardbtn" data-act="ppe-fit">' + (d.maskFit ? '밀착 검사 완료 ✓' : (S.maskType === 'n95' ? '코 금속선 눌러 밀착 + 양손 막고 숨 내쉬어 밀착 검사 →' : '코 금속선을 콧마루에 눌러 밀착 →')) + '</button></div>';
+
+  /* ── 3/11 보호 장구 착용 순서(Donning) ── */
+  function donZoneLabel(k) {
+    if (k === 'gown') return '가운 → 몸통(가슴)';
+    if (k === 'mask') return '마스크 → 얼굴';
+    if (k === 'eye') return '보안경 → 눈';
+    if (k === 'glove') return '장갑 → 양손';
+    return k;
+  }
+  var DON_ITEM_POS = { gown: { x: 0.82, y: 0.085 }, mask: { x: 0.935, y: 0.085 }, eye: { x: 0.935, y: 0.285 }, glove: { x: 0.84, y: 0.76 } };
+  function overlayDon() {
+    var d = S.don, h = '';
+    var st = DON_ORDER.map(function (k) { return (d.seq.indexOf(k) >= 0 ? '✓' : '○') + donItemName(k); }).join(' ') + (d.maskFit ? ' ✓밀착' : ' ○밀착검사');
+    h += '<div class="ppe-card ppe-icard" id="ppe-dncard"><div class="t">🧥 보호 장구 착용 순서 (Donning)</div>' +
+      '<div class="ppe-vitsub">손위생 ✓ → <b>가운 → 마스크/호흡기(밀착 검사!) → 보안경/페이스쉴드 → 장갑</b> 순서로 몸의 점선 구역에 끌어다 착용하세요. 순서 위반 −2!</div>' +
+      '<div class="ppe-brph' + (donReady() ? ' ok' : '') + '">' + esc(st) + ' (' + d.seq.length + '/4)</div>' +
+      '<div class="ppe-note">손위생 → 가운 → 마스크/호흡기(밀착 검사) → 보안경 → 장갑 — 순서 위반·미밀착 −2!</div></div>';
+    DON_ORDER.forEach(function (k) {
+      var z = donZoneOf(k), ip = DON_ITEM_POS[k];
+      if (d.seq.indexOf(k) >= 0) h += placedMark(z.x, z.y, donItemIcon(k));
+      else {
+        h += dzone(z.x, z.y, z.rx, z.ry, donZoneLabel(k), 'ppe-zone-' + k);
+        h += ditem('data-drag', k, ip.x, ip.y, ic(donItemIcon(k)), donItemShort(k), 'ppe-di-' + k);
       }
     });
-    h += '<div class="ppe-note">손위생 → 가운 → 마스크/호흡기(밀착 검사!) → 보안경/페이스쉴드 → 장갑 — 순서 위반·마스크 미밀착 −2!</div></div>';
+    if (d.seq.indexOf('mask') >= 0 && !d.maskFit) {
+      h += dhot('ppe-don-fit', 'fit', POS.donFit.x, POS.donFit.y, bubInner('😷', '마스크 밀착 검사', S.maskType === 'n95' ? '코 금속선 + 숨 내쉬어 확인' : '코 금속선 콧마루에 밀착'), 'ppe-bub', '마스크 밀착 검사');
+    }
     return h;
   }
-  function gownCardHTML() {
-    var g = S.gown;
-    var h = '<div class="ppe-card ppe-stepcard ppe-linecard" id="ppe-gwcard"><div class="t">🥼 멸균 가운 착용 — 안쪽만 잡기!</div>' +
-      '<div class="ppe-vitsub">① 가운을 어디를 잡고 들어 올릴까요? — 바깥쪽(멸균면)을 맨손으로 만지면 −2!</div><div class="ppe-optrow ppe-row3">';
-    GOWN_GRIPS.forEach(function (o) {
-      var cls = g.grip === o[0] ? (g.gripOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="ppe-optbtn' + cls + '" data-act="ppe-gown-grip" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>';
-    });
-    h += '</div><div class="ppe-vitsub" style="margin-top:4px;">② 멸균 가운 착용 단계</div>';
-    GOWN_STEPS.forEach(function (r) {
-      h += '<button type="button" class="ppe-lrow' + (g.steps[r[0]] ? ' on' : '') + '" data-act="ppe-gown-step" data-k="' + r[0] + '"><span>' + (g.steps[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-    });
-    h += '<div class="ppe-note">가운 바깥쪽(멸균면) 맨손 접촉 −2 · 허리끈은 몸을 앞으로 굽혀 보조자에게 건네 뒤 묶기 · 1회용 가운은 짧은 끈은 착용자가, 긴 끈은 보조자에게!</div></div>';
+
+  /* ── 4/11 멸균 가운 착용 ── */
+  function overlayGown() {
+    var g = S.gown.steps, h = '';
+    var st = [['fold', '안쪽 잡기'], ['armhole', '양팔 넣기'], ['back', '등 끈'], ['waist', '허리끈']].map(function (x) { return (g[x[0]] ? '✓' : '○') + x[1]; }).join(' ');
+    h += '<div class="ppe-card ppe-icard" id="ppe-gwcard"><div class="t">🥼 멸균 가운 착용 — 안쪽만 잡기!</div>' +
+      '<div class="ppe-vitsub"><b>가운 안쪽</b>을 목둘레(점선 구역)로 끌어다 잡아 펼치고, <b>양팔 넣기</b>를 소매 구멍으로 끌어다 양팔을 넣은 뒤, 등·허리끈을 보조자에게 부탁해 묶으세요. 겉면(멸균면) 맨손 접촉 −2!</div>' +
+      '<div class="ppe-brph' + (gownReady() ? ' ok' : '') + '">' + st + '</div>' +
+      '<div class="ppe-note">가운 바깥쪽(멸균면) 맨손 접촉 −2 · 등·허리끈은 보조자에게 · 손이 소매 밖으로 나오지 않게!</div></div>';
+    if (!g.fold) {
+      h += dzone(POS.gFold.x, POS.gFold.y, POS.gFold.rx, POS.gFold.ry, '가운 안쪽 목둘레 — 잡아 펼치기', 'ppe-zone-fold');
+      h += ditem('data-drag', 'gownfold', 0.82, 0.09, ic('gown'), '가운 안쪽', 'ppe-di-gownfold');
+    } else h += placedMark(POS.gFold.x, POS.gFold.y, 'gown');
+    if (!g.armhole) {
+      h += dzone(POS.gArm.x, POS.gArm.y, POS.gArm.rx, POS.gArm.ry, '소매 구멍 — 양팔 넣기', 'ppe-zone-arm');
+      h += ditem('data-drag', 'arms', 0.935, 0.09, ic('arms'), '양팔 넣기', 'ppe-di-arms');
+    } else h += placedMark(POS.gArm.x, POS.gArm.y, 'arms');
+    h += dhot('ppe-gown', 'back', POS.gBack.x, POS.gBack.y, bubInner(g.back ? '✓' : '🎀', '등 끈 — 보조자에게 묶기', g.back ? '완료 ✓' : '보조자에게 부탁'), 'ppe-bub' + (g.back ? ' on' : ''), '등 끈 보조자에게 묶기 부탁');
+    h += dhot('ppe-gown', 'waist', POS.gWaist.x, POS.gWaist.y, bubInner(g.waist ? '✓' : '🎗', '허리끈 — 보조자에게', g.waist ? '완료 ✓' : '앞으로 굽혀 건네기'), 'ppe-bub' + (g.waist ? ' on' : ''), '허리끈 보조자에게 건네 묶기');
+    h += dhot('ppe-gown-outer', 'outer', POS.gOuter.x, POS.gOuter.y, bubInner('🚫', '가운 겉면(멸균면) 잡기', '함정 −2'), 'ppe-bub ppe-bub-bad', '가운 바깥쪽 멸균면을 맨손으로 잡기 — 함정');
     return h;
   }
-  function glovesCardHTML() {
-    var gl = S.gloves;
-    var h = '<div class="ppe-card ppe-stepcard ppe-linecard" id="ppe-glvcard"><div class="t">🧤 폐쇄식 장갑 착용 (Closed gloving)</div>' +
-      '<div class="ppe-vitsub">① 장갑 착용 방법 — 양손을 가운 소매 안에 둔 채로 착용해야 합니다!</div><div class="ppe-optrow">';
-    GLOVE_METHODS.forEach(function (o) {
-      var cls = gl.method === o[0] ? (gl.methodOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="ppe-optbtn' + cls + '" data-act="ppe-glove-method" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>';
-    });
-    h += '</div><div class="ppe-vitsub" style="margin-top:4px;">② 폐쇄식 멸균장갑 착용 순서</div>';
-    GLOVE_STEPS.forEach(function (r) {
-      h += '<button type="button" class="ppe-lrow' + (gl.steps[r[0]] ? ' on' : '') + '" data-act="ppe-glove-step" data-k="' + r[0] + '"><span>' + (gl.steps[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-    });
-    h += '<div class="ppe-vitsub" style="margin-top:4px;">③ 멸균 구역 유지 — 어디까지가 멸균 구역일까요?</div><div class="ppe-optrow ppe-row3">';
-    GLOVE_ZONES.forEach(function (o) {
-      var cls = gl.zone === o[0] ? (gl.zoneOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="ppe-optbtn' + cls + '" data-act="ppe-glove-zone" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>';
-    });
-    h += '</div><div class="ppe-note">맨손이 장갑 바깥면 접촉 −2 · 손을 소매 밖으로 빼면 멸균면 오염 −2 · 멸균 구역은 허리~어깨 앞쪽만!</div></div>';
+
+  /* ── 5/11 폐쇄식 장갑 착용 ── */
+  function overlayGloves() {
+    var gl = S.gloves, h = '';
+    var st = [['R', '오른손'], ['L', '왼손']].map(function (x) { return ((x[0] === 'R' ? gl.placed.gloveR : gl.placed.gloveL) ? '✓' : '○') + x[1]; }).join(' ') + (gl.fit ? ' ✓손가락 맞춤' : ' ○손가락 맞춤') + (gl.field ? ' ✓멸균 구역' : ' ○멸균 구역');
+    h += '<div class="ppe-card ppe-icard" id="ppe-glvcard"><div class="t">🧤 폐쇄식 장갑 착용 (Closed gloving)</div>' +
+      '<div class="ppe-vitsub"><b>오른손·왼손 장갑</b>을 각각 소매 끝(점선 구역) 위로 끌어올려 끼우고, <b>손가락 맞춤 조정</b> → <b>멸균 구역 확인</b> 핫스팟을 누르세요. 맨손으로 장갑 바깥면 접촉 −2!</div>' +
+      '<div class="ppe-brph' + (glovesReady() ? ' ok' : '') + '">' + st + '</div>' +
+      '<div class="ppe-note">양손을 가운 소매 안에 둔 채 소매 끝 위로 장갑을 끌어올림 · 멸균 구역은 허리~어깨 앞쪽만!</div></div>';
+    if (!gl.placed.gloveR) {
+      h += dzone(POS.glR.x, POS.glR.y, POS.glR.rx, POS.glR.ry, '오른손 소매 끝 — 장갑 끌어올리기', 'ppe-zone-gloveR');
+      h += ditem('data-drag', 'gloveR', 0.82, 0.09, ic('gloves'), '오른손 장갑', 'ppe-di-gloveR');
+    } else h += placedMark(POS.glR.x, POS.glR.y, 'gloves');
+    if (!gl.placed.gloveL) {
+      h += dzone(POS.glL.x, POS.glL.y, POS.glL.rx, POS.glL.ry, '왼손 소매 끝 — 장갑 끌어올리기', 'ppe-zone-gloveL');
+      h += ditem('data-drag', 'gloveL', 0.935, 0.09, ic('gloves'), '왼손 장갑', 'ppe-di-gloveL');
+    } else h += placedMark(POS.glL.x, POS.glL.y, 'gloves');
+    if (gl.placed.gloveR && gl.placed.gloveL && !gl.fit) h += dhot('ppe-glv', 'fit', POS.glFit.x, POS.glFit.y, bubInner('🖐', '손가락 맞춤 조정', '장갑 주름 펴기'), 'ppe-bub', '손가락 맞춤 조정');
+    if (gl.placed.gloveR && gl.placed.gloveL && gl.fit && !gl.field) h += dhot('ppe-glv', 'field', POS.glField.x, POS.glField.y, bubInner('🧫', '멸균 구역 확인', '허리~어깨 앞쪽'), 'ppe-bub', '멸균 구역 확인');
+    h += dhot('ppe-glv-bare', 'bare', POS.glBare.x, POS.glBare.y, bubInner('✋', '맨손으로 장갑 바깥면 잡기', '함정 −2'), 'ppe-bub ppe-bub-bad', '맨손으로 장갑 바깥면을 잡기 — 함정');
     return h;
   }
-  function contamCardHTML() {
-    var ct = S.contamSt, ci = CONTAM_INFO[S.contam];
-    var h = '<div class="ppe-card ppe-stepcard ppe-linecard" id="ppe-ctcard"><div class="t">⚠️ 오염 시 대처 — ' + esc(ci.title) + '</div>' +
-      '<div class="ppe-vitsub">상황: ' + esc(ci.banner) + '</div>' +
-      '<div class="ppe-vitsub" style="margin-top:3px;">' + esc(ci.q) + '</div><div class="ppe-optrow">' +
-      '<button type="button" class="ppe-optbtn' + (ct.resolved && ct.act === 'ok' ? ' on' : '') + '" data-act="ppe-contam-act" data-k="ok"><b>' + esc(ci.ok) + '</b><small>정답 — 즉시 교체/재착용</small></button>' +
-      '<button type="button" class="ppe-optbtn' + (ct.act === 'bad0' ? ' bad' : '') + '" data-act="ppe-contam-act" data-k="bad0"><b>' + esc(ci.wrong[0]) + '</b><small>함정 — 그대로 진행 −2</small></button>' +
-      '<button type="button" class="ppe-optbtn' + (ct.act === 'bad1' ? ' bad' : '') + '" data-act="ppe-contam-act" data-k="bad1"><b>' + esc(ci.wrong[1]) + '</b><small>함정 — 그대로 진행 −2</small></button>' +
-      '</div>';
+
+  /* ── 6/11 오염 시 대처·격리실 주의 ── */
+  function overlayContam() {
+    var ct = S.contamSt, ci = CONTAM_INFO[S.contam], h = '';
+    var sub = !ct.found ? ci.banner
+      : (!ct.act || ct.act !== 'ok') ? ci.q
+      : ct.resolved ? ci.note
+      : '오염된 보호 장구 폐기 → 손소독제 6단계 손위생 → 새 보호 장구 교체 순서로 진행하세요.';
+    var st = (ct.found ? '✓발견' : '○발견') + ' ' + (ct.removed ? '✓폐기' : '○폐기') + ' ' + (ct.hyg ? '✓손위생' : '○손위생') + ' ' + (ct.replaced ? '✓교체' : '○교체');
+    if (ct.resolved) st += ' ' + (ct.caut.door ? '✓' : '○') + '문닫기 ' + (ct.caut.tool ? '✓' : '○') + '전용기구 ' + (ct.caut.sign ? '✓' : '○') + '이동마스크';
+    h += '<div class="ppe-card ppe-icard" id="ppe-ctcard"><div class="t">⚠️ 오염 시 대처 — ' + esc(ci.title) + '</div>' +
+      '<div class="ppe-vitsub">' + esc(sub) + '</div>' +
+      '<div class="ppe-brph' + (contamReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
+      '<div class="ppe-note">오염(가운 젖음·장갑 찢어짐·N95 밀착 해제·혈액 튐) 시 즉시 격리실을 나와 손위생 후 교체·재착용 — 그대로 진행 −2!</div></div>';
+    if (!ct.found) {
+      CONTAM_SPOTS.forEach(function (s) {
+        var p = spotPos(s[0]);
+        h += dhot('ppe-contam-spot', s[0], p.x, p.y, bubInner('🔍', s[1], s[2]), 'ppe-bub', s[1] + ' 오염 확인');
+      });
+      return h;
+    }
+    if (!ct.act || ct.act !== 'ok') {
+      h += dhot('ppe-contam-act', 'ok', POS.cChoiceOk.x, POS.cChoiceOk.y, bubInner('🚪', '즉시 격리실을 나와 손위생 → 교체', '정답 — 즉시 교체·재착용'), 'ppe-bub', '즉시 격리실을 나와 손위생 후 교체·재착용');
+      h += dhot('ppe-contam-act', 'bad', POS.cChoiceBad.x, POS.cChoiceBad.y, bubInner('🚫', '그대로 간호 계속', '함정 −2'), 'ppe-bub ppe-bub-bad' + (ct.act === 'bad' ? ' bad' : ''), '오염 상태로 그대로 간호 계속 — 함정');
+      return h;
+    }
+    if (!ct.removed) {
+      h += dzone(POS.cBin.x, POS.cBin.y, POS.cBin.rx, POS.cBin.ry, '격리의료폐기물 용기 — 오염 장구 폐기', 'ppe-zone-cbin');
+      h += ditem('data-drag', 'contamItem', POS.cSpotItem.x, POS.cSpotItem.y, ic('torn'), '오염된 보호 장구', 'ppe-di-contamitem');
+    } else if (!ct.hyg) {
+      h += dhot('ppe-contam-hyg', 'hyg', POS.cSpotItem.x, POS.cSpotItem.y, bubInner('🧴', '손소독제 6단계 손위생', '눌러서 시작'), 'ppe-bub', '손소독제 6단계 손위생');
+    } else if (!ct.replaced) {
+      var sp = spotPos(ct.spot);
+      h += dzone(sp.x, sp.y, 0.085, 0.085, '새 보호 장구 — 교체 착용 (' + spotName(ct.spot) + ')', 'ppe-zone-replace');
+      h += ditem('data-drag', 'newPPE', POS.cSpotItem.x, POS.cSpotItem.y, ic('isogown'), '새 보호 장구', 'ppe-di-newppe');
+    } else {
+      var sp2 = spotPos(ct.spot);
+      h += placedMark(sp2.x, sp2.y, 'isogown');
+    }
     if (ct.resolved) {
-      h += '<div class="ppe-tuberes ok"><span>대처 완료</span><b>' + esc(ci.note) + '</b></div><div class="ppe-vitsub" style="margin-top:3px;">격리실 주의</div>';
-      CONTAM_CAUT.forEach(function (r) {
-        h += '<button type="button" class="ppe-lrow' + (ct.caut[r[0]] ? ' on' : '') + '" data-act="ppe-contam-caut" data-k="' + r[0] + '"><span>' + (ct.caut[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
+      var cauts = [['door', '🚪', '격리실 문 닫기', '공기주의는 음압 유지'], ['tool', '🩺', '전용 기구 사용', '다른 환자에게 쓰지 않기'], ['sign', '😷', '이동 시 환자 마스크', '격리 표지 확인']];
+      cauts.forEach(function (x) {
+        var on = ct.caut[x[0]], p = POS.cCaut[x[0]];
+        h += dhot('ppe-contam-caut', x[0], p.x, p.y, bubInner(on ? '✓' : x[1], x[2], on ? '확인 ✓' : x[3]), 'ppe-bub' + (on ? ' on' : ''), x[2] + ' 안내');
       });
     }
-    h += '<div class="ppe-note">오염(가운 젖음·장갑 찢어짐·N95 밀착 해제·혈액 튐) 시 즉시 격리실을 나와 손위생 후 교체·재착용 — 그대로 진행 −2!</div></div>';
     return h;
   }
-  function doffCardHTML() {
-    var df = S.doff, expKey = DOFF_ROWS[df.seq.length] ? DOFF_ROWS[df.seq.length][0] : '';
-    var h = '<div class="ppe-card ppe-stepcard ppe-linecard" id="ppe-dfcard"><div class="t">🧤 보호 장구 탈의 순서 (Doffing)</div>' +
-      '<div class="ppe-vitsub">오염 확산 방지! <b>장갑(겉→안 말아 벗기) → 손위생 → 가운(안쪽으로 말아 벗기) → 보안경/고글 → 마스크(끈만!) → 손위생</b> 순서로 누르세요. 순서 위반 −2!</div>';
-    DOFF_ROWS.forEach(function (r, idx) {
-      var done = idx < df.seq.length;
-      var active = idx === df.seq.length;
-      var lbl = done ? '✓ ' : (idx + 1) + '. ';
-      if (r[0] === 'hyg1' || r[0] === 'hyg2') {
-        var hy = S.hygList[r[0] === 'hyg1' ? 'd1' : 'd2'];
-        h += '<button type="button" class="ppe-lrow' + (done ? ' on' : active ? ' now' : '') + '" data-act="ppe-doff-row" data-k="' + r[0] + '"><span>' + lbl + esc(r[1]) + ' — <small>' + (hy.count > 0 ? '완료 ✓' : (active ? '눌러서 손위생 시행 →' : '손소독제 6단계')) + '</small></span></button>';
-      } else {
-        h += '<button type="button" class="ppe-lrow' + (done ? ' on' : active ? ' now' : '') + '" data-act="ppe-doff-row" data-k="' + r[0] + '"><span>' + lbl + esc(r[1]) + '</span></button>';
-        if (active && df.cur === r[0]) {
-          h += '<div class="ppe-subbox"><div class="ppe-optrow">';
-          r[2].forEach(function (o) {
-            var pk = df.picks[r[0]];
-            var cls = pk === o[0] ? (o[2] ? ' on' : ' bad') : '';
-            h += '<button type="button" class="ppe-optbtn' + cls + '" data-act="ppe-doff-opt" data-k="' + r[0] + '" data-v="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + (o[2] ? '정답' : '함정') + '</small></button>';
-          });
-          h += '</div></div>';
-        }
-      }
+
+  /* ── 7/11 보호 장구 탈의 순서(Doffing) ── */
+  function doffPosOf(k) {
+    if (k === 'glove') return POS.dfGlove;
+    if (k === 'eye') return POS.dfEye;
+    if (k === 'gown') return POS.dfGown;
+    return POS.dfMask;
+  }
+  function overlayDoff() {
+    var df = S.doff, h = '';
+    var st = DOFF_ORDER.map(function (k) { return (df.seq.indexOf(k) >= 0 ? '✓' : '○') + DOFF_NAME[k]; }).join(' ');
+    h += '<div class="ppe-card ppe-icard" id="ppe-dfcard"><div class="t">🧤 보호 장구 탈의 순서 (Doffing)</div>' +
+      '<div class="ppe-vitsub">오염 확산 방지! <b>장갑 → 보안경/고글 → 가운 → 마스크</b> 순서로, 몸 위 장구를 끌어다 격리의료폐기물 용기(점선 구역)에 버리세요. 오염면·마스크 앞면은 맨손 접촉 금지! 순서 위반 −2!</div>' +
+      '<div class="ppe-brph' + (doffReady() ? ' ok' : '') + '">' + esc(st) + ' (' + df.seq.length + '/4)</div>' +
+      '<div class="ppe-note">장갑은 겉→안 말아 벗기 · 마스크는 끈만 잡기 · 가운은 안쪽으로 말아 벗기 — 바깥쪽(오염면) 접촉 −2!</div></div>';
+    DOFF_ORDER.forEach(function (k) {
+      if (df.seq.indexOf(k) >= 0) return;
+      var p = doffPosOf(k);
+      var icn = k === 'glove' ? 'gloves' : k === 'eye' ? 'goggles' : k === 'gown' ? 'isogown' : (S.maskType === 'n95' ? 'n95' : 'mask');
+      h += ditem('data-drag', k, p.x, p.y, ic(icn), DOFF_NAME[k], 'ppe-di-d-' + k);
     });
-    h += '<div class="ppe-note">겉면 접촉·마스크 앞면 접촉 −2 · 탈의 후 손위생 누락 −2! (마스크 앞면은 오염 — 끈만 잡기)</div></div>';
+    h += dzone(POS.dfBin.x, POS.dfBin.y, POS.dfBin.rx, POS.dfBin.ry, df.seq.length ? '격리의료폐기물 용기 (' + df.seq.length + '/4)' : '격리의료폐기물 용기 — 끌어다 버리기', 'ppe-zone-dfbin' + (df.seq.length ? ' done' : ''));
+    h += dhot('ppe-doff-trap', 'trap', POS.dfTrap.x, POS.dfTrap.y, bubInner('🚫', '겉면·앞면 맨손으로 잡기', '함정 −2'), 'ppe-bub ppe-bub-bad', '가운 겉면·마스크 앞면을 맨손으로 잡기 — 함정');
     return h;
   }
-  function hygStepCardHTML() {
-    var hl = S.hygList;
-    function row(key, title, desc, act, btn, done) {
-      return '<div class="ppe-hygrow' + (done ? ' on' : '') + '"><div><b>' + (done ? '✓ ' : '○ ') + esc(title) + '</b><small>' + esc(desc) + '</small></div>' +
-        (done ? '<span class="done">완료 ✓</span>' : '<button type="button" class="ppe-mini" data-act="' + act + '" data-k="' + key + '">' + esc(btn) + '</button>') + '</div>';
+
+  /* ── 8/11 중간·단계별 손위생 확인 ── */
+  function hygRowHTML(title, desc, k, btn, done) {
+    return '<div class="ppe-hygrow' + (done ? ' on' : '') + '"><div><b>' + (done ? '✓ ' : '○ ') + esc(title) + '</b><small>' + esc(desc) + '</small></div>' +
+      (done ? '<span class="done">완료 ✓</span>' : '<button type="button" class="ppe-hbtn" data-act="ppe-hyg8" data-k="' + k + '">' + esc(btn) + '</button>') + '</div>';
+  }
+  function overlayHygStep() {
+    var hl = S.hygList, h = '';
+    var st = (hl.d1.count ? '✓' : '○') + '손소독제1 ' + (hl.d2.count ? '✓' : '○') + '손소독제2 ' + (hl.d3.count ? '✓' : '○') + '물·비누 ' + (soapDone() ? '✓' : '○') + '30초헹굼';
+    h += '<div class="ppe-card ppe-icard" id="ppe-hgcard"><div class="t">🧼 중간·단계별 손위생 확인</div>' +
+      '<div class="ppe-vitsub">손위생은 보호 장구 착용·탈의의 일부입니다. 세 시점을 모두 <b>파란 원 안 6단계 문지름</b>으로 수행하세요.</div>' +
+      hygRowHTML('① 장갑 벗은 뒤 손소독제 손위생', '가운·얼굴을 만지기 전 교차오염 차단', 'd1', '손소독제 6단계 시작 →', hl.d1.count > 0) +
+      hygRowHTML('② 보호 장구 전부 벗은 뒤(방 안) 손소독제 손위생', '격리실을 나오기 전 오염 제거', 'd2', '손소독제 6단계 시작 →', hl.d2.count > 0) +
+      hygRowHTML('③ 방 밖으로 나와 물과 비누로 6단계 손씻기', S.caseId === 'iso-cdiff' ? 'C. difficile 포자는 알코올이 잘 안 들어 비누와 물이 필수!' : '흐르는 물과 비누로 마무리', 'd3', '물과 비누 6단계 →', hl.d3.count > 0);
+    if (hl.d3.count > 0 && !soapDone()) {
+      h += holdBtnHTML('soap30', '30초 손씻기 시연', '꾹 눌러 흐르는 물에 헹구기', S.hygT / SOAP_HOLD);
+    } else if (soapDone()) {
+      h += '<div class="ppe-brph ok">흐르는 물에 30초 헹구기 ✓</div>';
     }
-    var h = '<div class="ppe-card ppe-stepcard ppe-linecard" id="ppe-hgcard"><div class="t">🧼 중간·단계별 손위생 확인</div>' +
-      '<div class="ppe-vitsub">손위생은 보호 장구 착용·탈의의 일부입니다. 세 시점을 모두 수행해야 합니다.</div>' +
-      row('d1', '① 장갑 벗은 뒤 손소독제 손위생', '가운·얼굴을 만지기 전 교차오염 차단', 'ppe-hyg8', '손소독제 →', hl.d1.count > 0) +
-      row('d2', '② 보호 장구 전부 벗은 뒤(방 안) 손소독제 손위생', '격리실을 나오기 전 오염 제거', 'ppe-hyg8', '손소독제 →', hl.d2.count > 0) +
-      row('d3', '③ 방 밖으로 나와 물과 비누로 6단계 손위생', '흐르는 물과 비누로 마무리 — ' + (S.caseId === 'iso-cdiff' ? 'C. difficile 포자는 알코올이 잘 안 들어 비누와 물이 필수!' : '손소독제 후에도 방 밖 손위생'), 'ppe-hyg8', '물과 비누 →', hl.d3.count > 0) +
+    h += '<div class="ppe-brph' + (hygStepReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
       '<div class="ppe-note">장갑 벗은 뒤·전부 벗은 뒤·방 밖 손위생을 모두 수행 — 하나라도 누락하면 −2!</div></div>';
     return h;
   }
-  function wasteCardHTML() {
-    var ws = S.waste;
-    var h = '<div class="ppe-card ppe-stepcard ppe-wastecard" id="ppe-wscard"><div class="t">♻️ 의료폐기물 분류 실습</div>' +
-      '<div class="ppe-vitsub">폐기물을 누르고 담을 용기를 누르세요. 잘못 분류하면 −2!</div>' +
-      '<div class="ppe-wlist">';
-    WASTE_ITEMS.forEach(function (it, i) {
-      var done = !!ws.sorted[i];
-      var cls = done ? ' on' : ws.sel === String(i) ? ' now' : '';
-      var bin = done ? WASTE_BINS.filter(function (b) { return b[0] === ws.sorted[i]; })[0] : null;
-      h += '<button type="button" class="ppe-witem' + cls + '" data-act="ppe-waste-sel" data-k="' + i + '"><span>' + (done ? '✓ ' : '') + esc(it[0]) + '</span><small>' + (done ? esc(bin ? bin[1] : '') : '') + '</small></button>';
-    });
-    h += '</div>' +
-      '<button type="button" class="ppe-dangerbtn ppe-cardbtn" data-act="ppe-recap">주사바늘 뚜껑을 다시 씌운다 (Recapping)</button>' +
-      '<div class="ppe-note">손상성(바늘·메스·유리앰플)은 리캐핑 금지·전용용기 · 혈액·체액 거즈·장갑·격리 환자 가운·마스크는 격리의료폐기물 · 겉포장·종이는 일반 쓰레기!</div></div>';
-    var chosen = ws.sel !== '' ? WASTE_ITEMS[Number(ws.sel)] : null;
-    h += '<div class="ppe-wastebins" id="ppe-wastebins"><div class="ppe-wastebins-hd">' + (chosen ? '🗂 선택: <b>' + esc(chosen[0]) + '</b> — 담을 용기를 누르세요' : '① 폐기물을 먼저 누르세요') + '</div><div class="ppe-wbinrow">';
+
+  /* ── 9/11 의료폐기물 분류 ── */
+  function overlayWaste() {
+    var ws = S.waste, h = '';
+    var sN = Object.keys(ws.sorted).length;
+    h += '<div class="ppe-card ppe-icard" id="ppe-wscard"><div class="t">♻️ 의료폐기물 분류 — 9종 → 4개 용기</div>' +
+      '<div class="ppe-vitsub">트레이의 폐기물을 알맞은 용기 위로 <b>끌어다 놓으세요</b>. 잘못된 용기에 버리면 −2와 함께 이유를 알려줘요. 바늘은 리캐핑 금지!</div>' +
+      '<div class="ppe-brph' + (wasteReady() ? ' ok' : '') + '">분류 ' + sN + '/' + WASTE_ITEMS.length + ' — 손상성 ' + binCnt('sharp') + ' · 격리의료 ' + binCnt('iso') + ' · 일반의료 ' + binCnt('med') + ' · 일반쓰레기 ' + binCnt('trash') + '</div>' +
+      '<div class="ppe-note">손상성(바늘·메스) · 격리의료폐기물(격리 환자의 혈액·체액 오염물) · 일반 의료폐기물(수액백·약품 용기·조직류) · 일반 쓰레기(겉포장)로 구분!</div></div>';
     WASTE_BINS.forEach(function (b) {
-      h += '<button type="button" class="ppe-wbin wb-' + b[0] + '" data-act="ppe-waste-bin" data-k="' + b[0] + '"' + (chosen ? '' : ' disabled') + '><span class="ic">' + ic(kindOf(b[1])) + '</span><b>' + esc(b[1]) + '</b><small>' + esc(b[2]) + '</small></button>';
+      var z = WASTE_ZONE[b[0]], c = binCnt(b[0]);
+      h += dzone(z.x, z.y, z.rx, z.ry, b[1].replace('(바늘통)', '') + (c ? ' · ' + c : ''), 'ppe-zone-bin ppe-wb-' + b[0] + (c ? ' done' : ''));
     });
-    h += '</div></div>';
     return h;
   }
-  function sealCardHTML() {
-    var sl = S.seal;
-    var h = '<div class="ppe-card ppe-stepcard ppe-linecard" id="ppe-slcard"><div class="t">🗑️ 폐기물 용기 밀봉 기준 · 마무리 손위생</div>' +
-      '<div class="ppe-vitsub">격리의료폐기물 용기 1개가 <b>85%</b> 넘게 차 있고, 손상성 용기도 <b>3/4</b> 가까이 찼습니다. 밀봉 기준을 확인하세요.</div>';
-    SEAL_ROWS.forEach(function (r) {
-      h += '<button type="button" class="ppe-lrow' + (sl.rows[r[0]] ? ' on' : '') + '" data-act="ppe-seal" data-k="' + r[0] + '"><span>' + (sl.rows[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-    });
-    h += '<button type="button" class="ppe-dangerbtn ppe-cardbtn" data-act="ppe-seal-trap">85% 넘은 용기는 그대로 두고 다음 용기를 옆에 놓는다</button>' +
-      '<button type="button" class="ppe-cta ppe-cardbtn" data-act="ppe-fin-hyg">' + (S.hygList.fin.count > 0 ? '마무리 손위생 완료 ✓' : '마무리 손위생 → (손소독제 6단계)') + '</button>' +
+  function binCnt(id) { var n = 0; Object.keys(S.waste.sorted).forEach(function (k) { if (S.waste.sorted[k] === id) n++; }); return n; }
+
+  /* ── 10/11 폐기물 용기 밀봉 기준·마무리 손위생 ── */
+  function overlaySeal() {
+    var sl = S.seal, h = '';
+    var pct = clamp((sl.lvl - FILL_MIN) / (FILL_MAX - FILL_MIN), 0, 1) * 100;
+    var st = (sl.lvlOk ? '✓' : '○') + '눈금 ' + (sl.lid ? '✓' : '○') + '뚜껑 밀봉 ' + (sl.label ? '✓' : '○') + '라벨 ' + (sl.newbin ? '✓' : '○') + '새 용기 ' + (S.hygList.fin.count > 0 ? '✓' : '○') + '마무리 손위생';
+    h += '<div class="ppe-card ppe-icard" id="ppe-slcard"><div class="t">🗑️ 폐기물 용기 밀봉 기준 · 마무리 손위생</div>' +
+      '<div class="ppe-vitsub">손상성 용기가 3/4 가까이 찼습니다. <b>채움 눈금 슬라이더</b>를 3/4(75%) 지점에 맞춰 밀봉 시점을 확인하고, <b>뚜껑·표시 라벨</b>을 용기로 끌어다 덮고 붙이세요. 85% 넘으면 넘침 위험!</div>';
+    if (!sl.lvlOk) {
+      h += '<div class="ppe-dialhead">손상성 용기 채움 눈금 — <b id="ppe-lvlval">' + sl.lvl + ' %</b></div>' +
+        '<div class="ppe-vslider"><div class="ppe-vtrack" id="ppe-lvltrack"><div class="ppe-vfill" id="ppe-lvlfill" style="width:' + pct.toFixed(1) + '%;"></div>' +
+        '<button type="button" class="ppe-vknob" id="ppe-lvlknob" data-lvl="1" style="left:' + pct.toFixed(1) + '%;" aria-label="손상성 용기 채움 눈금 슬라이더"></button></div>' +
+        '<div class="ppe-vticks"><span>50%</span><span>3/4 · 75%</span><span>100%</span></div></div>';
+    } else {
+      h += '<div class="ppe-brph ok">채움 눈금 3/4(75%) ✓ — 밀봉·교체 시점</div>';
+    }
+    h += '<button type="button" class="ppe-cta ppe-cardbtn" data-act="ppe-fin-hyg" style="margin-top:4px;width:100%;justify-content:center;">' + (S.hygList.fin.count > 0 ? '마무리 손위생 완료 ✓' : '마무리 손위생 → (손소독제 6단계)') + '</button>' +
+      '<div class="ppe-brph' + (sealReady() ? ' ok' : '') + '">' + esc(st) + '</div>' +
       '<div class="ppe-note">용기 적정량은 3/4(75~80%) 이하 — 넘으면 뚜껑 닫고 밀봉·라벨 후 새 용기로 교체! 넘친 용기 방치 −2 · 마무리 손위생 누락 −2!</div></div>';
+    if (!sl.lid) h += ditem('data-drag', 'lid', POS.slLid.x, POS.slLid.y, ic('lid'), '밀봉 뚜껑', 'ppe-di-lid');
+    if (!sl.label) h += ditem('data-drag', 'label', POS.slLabel.x, POS.slLabel.y, ic('label'), '표시 라벨', 'ppe-di-label');
+    h += dhot('ppe-seal', 'newbin', POS.slNew.x, POS.slNew.y, bubInner(sl.newbin ? '✓' : '🆕', '새 용기 비치', sl.newbin ? '완료 ✓' : '교체 용기 준비'), 'ppe-bub' + (sl.newbin ? ' on' : ''), '새 손상성 용기 비치');
+    if (!sl.lid || !sl.label) h += dzone(POS.wSharp.x, POS.wSharp.y, POS.wSharp.rx, POS.wSharp.ry, '손상성 용기 — 뚜껑·라벨', 'ppe-zone-sharpseal');
+    else h += dzone(POS.wSharp.x, POS.wSharp.y, POS.wSharp.rx, POS.wSharp.ry, '손상성 용기 밀봉·라벨 ✓', 'ppe-zone-sharpseal done');
     return h;
   }
+
   function recordStepCardHTML() {
-    return '<div class="ppe-card ppe-stepcard ppe-recstep" id="ppe-recstep">' +
+    return '<div class="ppe-card ppe-icard ppe-recstep" id="ppe-recstep">' +
       '<div class="t">🗒 간호기록지 작성</div>' +
       '<div class="ppe-vitsub">주호소(c.c), 격리 유형, 착용 보호 장구, 탈의 순서, 손위생, 오염 사고 대처, 의료폐기물 분류, 용기 밀봉을 기록하세요.</div>' +
       '<button type="button" class="ppe-cta ppe-cardbtn" data-act="ppe-open-record">간호기록지 작성 →</button></div>';
   }
   function sceneForStep() {
-    var id = curStep().id;
+    var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'prep') return cartScene();
-    if (id === 'check') return suppliesScene();
+    if (id === 'check') return checkScene();
     if (id === 'don' || id === 'gown' || id === 'gloves') return donningScene();
-    if (id === 'contam') return suppliesScene();
+    if (id === 'contam') return contamScene();
     if (id === 'doff' || id === 'hygstep') return doffingScene();
     if (id === 'waste' || id === 'seal') return wasteScene();
     if (id === 'recordstep') return suppliesScene();
@@ -950,7 +1155,7 @@
   }
   function paintOverlay() {
     if (!M) return;
-    var id = curStep().id, h = '';
+    var i = curStepIdx(), id = STEPS[i].id, h = '';
     if (id === 'prep') {
       var okN = S.items.filter(function (it) { return it.ok; }).length;
       h += '<div class="ppe-card ppe-rxcard" id="ppe-rxcard">' +
@@ -965,46 +1170,44 @@
         h += '<div class="ppe-slot sm" style="left:' + (sl[0] * 100) + '%;top:' + (sl[1] * 100) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b></div>';
       });
     } else if (id === 'check') {
-      h += checkCardHTML();
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hygList.main.count > 0 ? '손위생 완료 ✓' : '손위생 필요 — 상단 버튼') + ' · ' + (S.check.isoOk ? esc(S.check.isoPick) + ' ✓' : '격리 유형 확인 필요') + '</div>';
+      h += overlayCheck();
     } else if (id === 'don') {
-      h += donCardHTML();
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">착용 순서 ' + S.don.seq.length + '/4' + (S.don.maskFit ? ' · 마스크 밀착 ✓' : '') + '</div>';
+      h += overlayDon();
     } else if (id === 'gown') {
-      h += gownCardHTML();
-      var gN = GOWN_STEPS.filter(function (r) { return S.gown.steps[r[0]]; }).length;
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">' + (S.gown.gripOk ? '안쪽 잡기 ✓' : '가운 잡는 부위 확인') + ' · 가운 ' + gN + '/4</div>';
+      h += overlayGown();
     } else if (id === 'gloves') {
-      h += glovesCardHTML();
-      var glN = GLOVE_STEPS.filter(function (r) { return S.gloves.steps[r[0]]; }).length;
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">' + (S.gloves.methodOk ? '폐쇄식 ✓' : '착용 방법 확인') + ' · 장갑 ' + glN + '/5' + (S.gloves.zoneOk ? ' · 멸균 구역 ✓' : '') + '</div>';
+      h += overlayGloves();
     } else if (id === 'contam') {
-      h += contamCardHTML();
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">' + (S.contamSt.resolved ? '오염 대처 ✓' : '⚠ ' + esc(CONTAM_INFO[S.contam].title)) + '</div>';
+      h += overlayContam();
     } else if (id === 'doff') {
-      h += doffCardHTML();
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">탈의 순서 ' + S.doff.seq.length + '/6</div>';
+      h += overlayDoff();
     } else if (id === 'hygstep') {
-      h += hygStepCardHTML();
-      var hyN = [S.hygList.d1.count, S.hygList.d2.count, S.hygList.d3.count].filter(function (x) { return x > 0; }).length;
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">단계별 손위생 ' + hyN + '/3</div>';
+      h += overlayHygStep();
     } else if (id === 'waste') {
-      h += wasteCardHTML();
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">폐기물 분류 ' + Object.keys(S.waste.sorted).length + '/' + WASTE_ITEMS.length + '</div>';
+      h += overlayWaste();
     } else if (id === 'seal') {
-      h += sealCardHTML();
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">밀봉 기준 ' + SEAL_ROWS.filter(function (r) { return S.seal.rows[r[0]]; }).length + '/5' + (S.hygList.fin.count > 0 ? ' · 손위생 ✓' : '') + '</div>';
+      h += overlaySeal();
     } else if (id === 'recordstep') {
       h += recordStepCardHTML();
-      h += '<div class="ppe-chip ppe-bpchip" style="left:auto;right:2%;top:2%;">보호 장구·폐기물관리 완료 · ' + esc(S.patient.name) + ' (' + esc(S.isoType) + ')</div>';
     }
-    var __scV = null; try { var __pv = M.refs.ov.querySelector('.ppe-linecard'); if (__pv) __scV = __pv.scrollTop; } catch (ePv) {}
     M.refs.ov.innerHTML = h;
-    if (__scV != null) { try { var __pv2 = M.refs.ov.querySelector('.ppe-linecard'); if (__pv2) __pv2.scrollTop = __scV; } catch (ePv2) {} }
+  }
+  function toolsOf(id) {
+    if (id === 'waste' && S && S.waste) {
+      var tl = [];
+      WASTE_ITEMS.forEach(function (w) { if (!S.waste.sorted[w[0]]) tl.push({ key: 'w:' + w[0], name: w[1], sub: '용기로 끌어 분류', kind: wasteIcon(w[0]) }); });
+      return tl;
+    }
+    return null;
+  }
+  function toolDone(key) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'waste' && key && key.indexOf('w:') === 0) return !!S.waste.sorted[key.slice(2)];
+    return false;
   }
   function paintTray() {
     if (!M) return;
-    var id = curStep().id;
+    var id = STEPS[curStepIdx()].id;
     var list = M.refs.trayList; list.innerHTML = '';
     if (id === 'prep') {
       M.refs.tray.classList.remove('hidden'); list.classList.remove('single');
@@ -1014,23 +1217,29 @@
         var badTxt = bad ? '불필요' : (on ? '담음' : '');
         list.insertAdjacentHTML('beforeend', '<button type="button" class="ppe-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b><small>' + badTxt + '</small></button>');
       });
+    } else if (id === 'waste' && toolsOf('waste') && toolsOf('waste').length) {
+      M.refs.tray.classList.remove('hidden'); list.classList.add('single');
+      M.refs.trayTitle.textContent = '분류할 폐기물'; M.refs.traySub.textContent = '무대로 끌어다 알맞은 용기에 넣으세요';
+      toolsOf('waste').forEach(function (tl) {
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="ppe-tray-item" data-tool="' + tl.key + '"><span class="tic">' + ic(tl.kind) + '</span><b>' + esc(tl.name) + '</b><small>' + esc(tl.sub) + '</small></button>');
+      });
     } else {
       M.refs.tray.classList.add('hidden');
     }
     updateTrayInd();
   }
-  function checkReady() { var c = S.check; return S.hygList.main.count > 0 && c.isoOk && c.preg.ring && c.preg.nail && c.preg.wound; }
+  function checkReady() { var c = S.check; return S.hygList.main.count > 0 && c.isoOk && c.sign && c.preg.jewel && c.preg.nail && c.preg.wound; }
   function donReady() { return S.don.seq.length === 4 && S.don.maskFit; }
-  function gownReady() { return S.gown.gripOk && GOWN_STEPS.every(function (r) { return S.gown.steps[r[0]]; }); }
-  function glovesReady() { return S.gloves.methodOk && GLOVE_STEPS.every(function (r) { return S.gloves.steps[r[0]]; }) && S.gloves.zoneOk; }
-  function contamReady() { var c = S.contamSt; return c.resolved && CONTAM_CAUT.every(function (r) { return c.caut[r[0]]; }); }
-  function doffReady() { return S.doff.seq.length === 6; }
-  function hygStepReady() { var h = S.hygList; return h.d1.count > 0 && h.d2.count > 0 && h.d3.count > 0; }
+  function gownReady() { var g = S.gown.steps; return !!(g.fold && g.armhole && g.back && g.waist); }
+  function glovesReady() { var gl = S.gloves; return !!(gl.placed.gloveR && gl.placed.gloveL && gl.fit && gl.field); }
+  function contamReady() { var c = S.contamSt; return !!(c.found && c.act === 'ok' && c.removed && c.hyg && c.replaced && c.resolved && c.caut.door && c.caut.tool && c.caut.sign); }
+  function doffReady() { return S.doff.seq.length === 4; }
+  function hygStepReady() { var h = S.hygList; return h.d1.count > 0 && h.d2.count > 0 && h.d3.count > 0 && soapDone(); }
   function wasteReady() { return Object.keys(S.waste.sorted).length === WASTE_ITEMS.length; }
-  function sealReady() { return SEAL_ROWS.every(function (r) { return S.seal.rows[r[0]]; }) && S.hygList.fin.count > 0; }
+  function sealReady() { var s = S.seal; return !!(s.lvlOk && s.lid && s.label && s.newbin && S.hygList.fin.count > 0); }
   function paintCta() {
     if (!M) return;
-    var id = curStep().id, h = '';
+    var i = curStepIdx(), id = STEPS[i].id, h = '';
     if (S.complete) {
       h = '<button type="button" class="ppe-cta sub" data-act="ppe-count-skip">바로 다음 →</button>';
       M.refs.cta.innerHTML = h; return;
@@ -1039,9 +1248,9 @@
       var okN = S.items.filter(function (it) { return it.ok; }).length;
       h = '<button type="button" class="ppe-cta" data-act="ppe-prep-done"' + (S.prep.sel.length >= okN ? '' : ' disabled') + '>준비 완료 →</button>';
     } else if (id === 'check') {
-      h = '<button type="button" class="ppe-cta" data-act="ppe-check-done">확인 완료 →</button>';
+      h = '<button type="button" class="ppe-cta" data-act="ppe-check-done"' + ((S.hygList.main.count > 0 && S.check.isoOk) ? '' : ' disabled') + '>확인 완료 →</button>';
     } else if (id === 'don') {
-      h = '<button type="button" class="ppe-cta" data-act="ppe-don-done">확인 완료 →</button>';
+      h = '<button type="button" class="ppe-cta" data-act="ppe-don-done"' + (S.don.seq.length === 4 ? '' : ' disabled') + '>확인 완료 →</button>';
     } else if (id === 'gown') {
       h = '<button type="button" class="ppe-cta" data-act="ppe-gown-done">확인 완료 →</button>';
     } else if (id === 'gloves') {
@@ -1061,7 +1270,57 @@
     }
     M.refs.cta.innerHTML = h;
   }
-  function updateLive() {}
+
+  /* ═══════════════════════════════════════════════════════════════
+     v2.40.0 — 홀드 · 슬라이더 · 실시간 렌더(updateLive) · 루프
+     ═══════════════════════════════════════════════════════════════ */
+  function holdRelease(silent) {
+    if (!S || !S.hold) return;
+    var hk = S.hold.k; S.hold = null;
+    var reset = false;
+    if (hk === 'soap30' && !soapDone()) { S.hygT = 0; reset = true; if (!silent) toast('흐르는 물에 30초 동안 헹궈야 해요 — 꾹 누르고 있어야 진행돼요', 'info'); }
+    var hb = document.getElementById('ppe-hold-btn'); if (hb) hb.classList.remove('holding');
+    var dhb = document.querySelector('.ppe-dhot.holding'); if (dhb) dhb.classList.remove('holding');
+    if (reset) { paintOverlay(); instRefresh(); }
+  }
+  function updateLive(dt) {
+    if (!S || !M) return;
+    dt = dt || 0;
+    if (!S.hold) return;
+    var hk = S.hold.k, sid = STEPS[curStepIdx()].id;
+    if (hk === 'soap30') {
+      if (sid !== 'hygstep') { S.hold = null; return; }
+      if (S.hygList.d3.count < 1) { S.hold = null; return; }
+      S.hygT = Math.min(SOAP_HOLD, (S.hygT || 0) + dt);
+      var b = document.getElementById('ppe-hold-bar'); if (b) b.style.width = Math.round(S.hygT / SOAP_HOLD * 100) + '%';
+      if (S.hygT >= SOAP_HOLD) {
+        S.hold = null; fx('tap');
+        toast('흐르는 물에 30초 헹구기 시연 ✓ — 물과 비누 손씻기 완료', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    }
+  }
+  /* 손상성 용기 채움 눈금 슬라이더 (50~100%, 적정 3/4=75%) */
+  function lvlFromClient(cx) {
+    var tr = document.getElementById('ppe-lvltrack'); if (!tr || !S || !S.seal) return;
+    var r = tr.getBoundingClientRect(); if (r.width < 10) return;
+    var f = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    var val = Math.round(FILL_MIN + f * (FILL_MAX - FILL_MIN));
+    S.seal.lvl = val; S.seal.lvlSet = true;
+    var pct = clamp((val - FILL_MIN) / (FILL_MAX - FILL_MIN), 0, 1) * 100;
+    var kn = document.getElementById('ppe-lvlknob'); if (kn) kn.style.left = pct.toFixed(1) + '%';
+    var fl = document.getElementById('ppe-lvlfill'); if (fl) fl.style.width = pct.toFixed(1) + '%';
+    var vv = document.getElementById('ppe-lvlval'); if (vv) vv.textContent = val + ' %';
+  }
+  function lvlCheck() {
+    if (!S || !S.seal) return;
+    if (!S.seal.lvlSet) return;
+    var ok = Math.abs(S.seal.lvl - FILL_TARGET) <= FILL_TOL;
+    S.seal.lvlOk = ok;
+    if (ok) { fx('tap'); toast('채움 눈금 3/4(75%) ✓ — 밀봉·교체 시점입니다', 'ok'); }
+    else { fx('warn'); toast('3/4(75%) 지점에 맞추세요 — 75~80%를 넘으면 뚜껑 닫고 밀봉·교체!', 'info'); }
+    paintOverlay(); paintCta(); instRefresh();
+  }
 
   function loop(ts) {
     if (!M || M.dead) return;
@@ -1072,9 +1331,10 @@
       var c = S.complete; c.t -= dt;
       if (c.t <= 0) finishCountdown(); else updateCountdownUI();
     }
-    updateLive();
+    updateLive(dt);
     M.raf = requestAnimationFrame(loop);
   }
+
   /* ═══════════════════════════════════════════════════════════════
      모달: 손위생 · EMR · 간호기록지 · 성적표 · 나가기 확인
      ═══════════════════════════════════════════════════════════════ */
@@ -1141,14 +1401,12 @@
     fx('ok');
     hy.count = (hy.count || 0) + 1;
     S._hygKey = null;
-    if (S.doff && (key === 'd1' || key === 'd2') && curStep().id === 'doff') {
-      var expH = key === 'd1' ? 'hyg1' : 'hyg2';
-      if (DOFF_ROWS[S.doff.seq.length] && DOFF_ROWS[S.doff.seq.length][0] === expH) { S.doff.seq.push(expH); S.doff.cur = ''; }
-    }
+    if (key === 'd1' && curStep().id === 'contam') S.contamSt.hyg = true;
     syncModals(); paintHud(); paintCta(); instRefresh(); paintOverlay();
-    var msg = key === 'main' ? '손위생 완료 ✓ (6단계)' : key === 'd3' ? '방 밖 물과 비누 손위생 완료 ✓' : key === 'fin' ? '마무리 손위생 완료 ✓' : '손소독제 손위생 완료 ✓';
+    var msg = key === 'main' ? '손위생 완료 ✓ (6단계)' : key === 'fin' ? '마무리 손위생 완료 ✓' : key === 'd3' ? '물과 비누 6단계 손씻기 완료 ✓ — 30초 헹구기' : '손소독제 6단계 손위생 완료 ✓';
     toast(msg, 'ok');
   }
+
   function handsHygSVG() {
     var h = '<rect x="0" y="0" width="990" height="605" fill="#e9f4fb"/>' +
       '<path d="M 0 470 C 240 430 520 520 760 470 C 860 448 930 460 990 456 L 990 605 L 0 605 Z" fill="#d6e9f7"/>' +
@@ -1217,11 +1475,11 @@
         '<div class="ppe-emr-row"><span>착용 순서</span><b>손위생 → 가운(안쪽만 잡기) → 마스크/호흡기(밀착 검사) → 보안경/페이스쉴드 → 폐쇄식 장갑</b></div>' +
         '<div class="ppe-emr-row"><span>멸균 가운</span><b>가운 안쪽(목둘레 아래 5~7cm)만 잡기 · 양손 소매 구멍에 동시에 · 손이 소매 밖으로 나오지 않게 · 등·허리끈은 보조자 · 바깥쪽 멸균면 맨손 접촉 금지</b></div>' +
         '<div class="ppe-emr-row"><span>폐쇄식 장갑</span><b>양손을 가운 소매 안에 둔 채 장갑 손목을 소매 끝에 올려 뒤집어씌우며 착용 · 멸균 구역은 허리~어깨 앞쪽만</b></div>' +
-        '<div class="ppe-emr-row"><span>탈의 순서</span><b>장갑(겉→안 말아 벗기) → (손위생) → 가운(안쪽으로 말아 벗기, 바깥쪽 접촉 금지) → 보안경/고글 → 마스크(끈만 잡기!) → 손위생 → 방 밖 물과 비누</b></div>' +
+        '<div class="ppe-emr-row"><span>탈의 순서</span><b>장갑(겉→안 말아 벗기) → 보안경/고글(뒤 밴드) → 가운(안쪽으로 말아 벗기) → 마스크(끈만 잡기!) → 손위생 → 방 밖 물과 비누</b></div>' +
         '<div class="ppe-emr-row"><span>오염 시 대처</span><b>' + esc(ci.title) + ' — ' + esc(ci.ok) + '</b></div>' +
-        '<div class="ppe-emr-row"><span>의료폐기물</span><b>손상성(주사바늘·메스·유리앰플) → 손상성 전용용기(리캐핑 금지!) · 혈액·체액 오염 격리 환자의 거즈·장갑·가운·마스크 → 격리의료폐기물 전용용기 · 겉포장·종이 → 일반 쓰레기</b></div>' +
-        '<div class="ppe-emr-row"><span>용기 밀봉</span><b>3/4(75~80%) 이하에서 뚜껑 닫고 밀봉 · 격리의료폐기물 라벨(발생자·일시·종류) · 넘으면 즉시 밀봉·새 용기로 교체</b></div>' +
-        '<div class="ppe-emr-row"><span>손위생</span><b>접촉 전 6단계 · 장갑 벗은 뒤 · 보호 장구 전부 벗은 뒤(방 안 손소독제) · 방 밖 물과 비누 · 폐기물 처리 후 마무리</b></div></div>' +
+        '<div class="ppe-emr-row"><span>의료폐기물</span><b>손상성(주사바늘·메스·유리앰플) → 손상성 전용용기(리캐핑 금지!) · 격리 환자의 혈액·체액 오염 거즈·장갑·가운·마스크 → 격리의료폐기물 전용용기 · 수액백·약품 용기·태반/조직류 → 일반 의료폐기물 용기 · 겉포장·종이 → 일반 쓰레기</b></div>' +
+        '<div class="ppe-emr-row"><span>용기 밀봉</span><b>3/4(75~80%) 이하에서 뚜껑 닫고 밀봉 · 표시 라벨(발생자·일시·종류) 부착 · 넘으면 즉시 밀봉·새 용기로 교체</b></div>' +
+        '<div class="ppe-emr-row"><span>손위생</span><b>접촉 전 6단계 · 장갑 벗은 뒤 · 보호 장구 전부 벗은 뒤(방 안 손소독제) · 방 밖 물과 비누 6단계 + 30초 헹구기 · 폐기물 처리 후 마무리</b></div></div>' +
       '</div>';
   }
   function ccLine() {
@@ -1258,11 +1516,11 @@
           '<div class="ppe-rec-field"><span>격리 유형 · 주의사항</span><b>' + esc(ISO_INFO[S.isoType]) + '</b></div>' +
           '<div class="ppe-rec-field"><span>착용 보호 장구</span><b>수술용 모자 · ' + esc(maskTxt) + ' · 보안경/페이스쉴드 · 멸균 가운 · 멸균 장갑(폐쇄식) · 격리용 가운</b></div>' +
           '<div class="ppe-rec-field"><span>착용 순서(Donning)</span><b>손위생(6단계) → 가운(안쪽만 잡기) → ' + esc(maskTxt) + ' → 보안경/페이스쉴드 → 폐쇄식 장갑</b></div>' +
-          '<div class="ppe-rec-field"><span>탈의 순서(Doffing)</span><b>장갑(겉→안 말아 벗기) → 손소독제 손위생 → 가운(안쪽으로 말아 벗기) → 보안경/고글 → 마스크(끈만 잡기) → 손소독제 손위생 → 방 밖 물과 비누 손위생</b></div>' +
-          '<div class="ppe-rec-field"><span>손위생</span><b>접촉 전 6단계 ✓ · 장갑 벗은 뒤 손소독제 ✓ · 보호 장구 전부 벗은 뒤 손소독제 ✓ · 방 밖 물과 비누 ✓ · 폐기물 처리 후 마무리 손소독제 ✓</b></div>' +
+          '<div class="ppe-rec-field"><span>탈의 순서(Doffing)</span><b>장갑(겉→안 말아 벗기) → 보안경/고글(뒤 밴드) → 가운(안쪽으로 말아 벗기) → 마스크(끈만 잡기) → 손소독제 손위생 → 방 밖 물과 비누 손위생</b></div>' +
+          '<div class="ppe-rec-field"><span>손위생</span><b>접촉 전 6단계 ✓ · 장갑 벗은 뒤 손소독제 ✓ · 보호 장구 전부 벗은 뒤 손소독제 ✓ · 방 밖 물과 비누 6단계 + 30초 헹구기 ✓ · 폐기물 처리 후 마무리 손소독제 ✓</b></div>' +
           '<div class="ppe-rec-field"><span>오염 사고 대처</span><b>' + esc(contamTextOf()) + '</b></div>' +
-          '<div class="ppe-rec-field"><span>의료폐기물 분류</span><b>손상성 전용용기: 주사바늘·메스·유리앰플(리캐핑 금지) · 격리의료폐기물: 혈액 묻은 거즈·체액 묻은 장갑·격리 환자용 가운·마스크 · 일반 쓰레기: 겉포장지·종이·비오염 포장 비닐</b></div>' +
-          '<div class="ppe-rec-field"><span>용기 밀봉 기준</span><b>3/4(75~80%) 이하에서 뚜껑 닫고 밀봉 · 격리의료폐기물 라벨(발생자·일시·종류) 부착 · 85% 넘은 용기는 밀봉 후 새 용기로 교체 ✓</b></div>' +
+          '<div class="ppe-rec-field"><span>의료폐기물 분류</span><b>손상성 전용용기: 주사바늘·메스(리캐핑 금지) · 격리의료폐기물: 혈액 묻은 거즈·체액 묻은 장갑·격리 환자용 가운 · 일반 의료폐기물: 빈 수액백·빈 약병·태반/조직류 · 일반 쓰레기: 겉포장지·비오염 비닐</b></div>' +
+          '<div class="ppe-rec-field"><span>용기 밀봉 기준</span><b>3/4(75~80%) 이하에서 뚜껑 닫고 밀봉 · 표시 라벨(발생자·일시·종류) 부착 · 85% 넘은 용기는 밀봉 후 새 용기로 교체 ✓</b></div>' +
           '<div class="ppe-rec-field"><span>대상자 반응</span><b>' + esc(respTextOf()) + '</b></div>' +
         '</div></div>' +
         '<div class="ppe-rec-sec"><div class="lb">수행 내용 <em>' + doneN + ' / ' + RCHECKS.length + '</em></div><div class="ppe-rec-checks">';
@@ -1311,6 +1569,7 @@
       '</div></div>';
     return h;
   }
+
   function exitAskHTML() {
     return '<div class="ppe-cover ppe-exitcover" id="ppe-exitcover"><div class="ppe-exitcard" role="dialog" aria-modal="true" aria-labelledby="ppe-exit-title">' +
       '<div class="ppe-exit-ic" aria-hidden="true">!</div>' +
@@ -1341,14 +1600,14 @@
      ═══════════════════════════════════════════════════════════════ */
   function enterStep(i) {
     i = clamp(Number(i) || 0, 0, 10);
-    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null;
+    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.hold = null; S.emrOpen = false; S.complete = null;
     var id = STEPS[i].id;
     if (id === 'check') S.check = newCheck();
     if (id === 'don') S.don = newDon();
     if (id === 'gown') S.gown = newGown();
     if (id === 'gloves') S.gloves = newGloves();
     if (id === 'contam') S.contamSt = newContam();
-    if (id === 'doff') { S.doff = newDoff(); }
+    if (id === 'doff') S.doff = newDoff();
     if (id === 'waste') S.waste = newWaste();
     if (id === 'seal') S.seal = newSeal();
     if (id === 'recordstep') S.record = newRecord();
@@ -1360,7 +1619,7 @@
     fx('ok');
     var i = curStepIdx();
     if (msg) toast(msg + ' ✓', 'ok');
-    S.drag = null; S.armed = null;
+    S.drag = null; S.armed = null; S.hold = null;
     if (i >= 10) { return; }
     S.complete = { t: COUNTDOWN_DUR, dur: COUNTDOWN_DUR, next: i + 1, msg: msg || (STEPS[i].tag + ' 완료') };
     paintInst(); paintCta(); paintOverlay();
@@ -1394,7 +1653,7 @@
     window.__PPE2_SESSION = { key: (window.__PPE2_SESSION && window.__PPE2_SESSION.key) || '15ppe|practice', S: S };
     try { M.refs.toasts.innerHTML = ''; } catch (eT) {}
     ghostHide();
-    S.emrOpen = false; S._hygKey = null; S.drag = null; S.armed = null;
+    S.emrOpen = false; S._hygKey = null; S.drag = null; S.hold = null; S.armed = null;
     M.guardArmed = true; S._guardArmed = true; pushHistoryGuard();
     paintAll();
   }
@@ -1459,7 +1718,34 @@
     M.ghost.innerHTML = ic(kind); M.ghost.style.left = x + 'px'; M.ghost.style.top = y + 'px'; M.ghost.style.display = 'block';
   }
   function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
-  function toolKind(key) { return 'box'; }
+  function toolKind(key) {
+    if (key && key.indexOf('w:') === 0) return wasteIcon(key.slice(2));
+    var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || [];
+    for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].kind;
+    return 'box';
+  }
+  function toolName(key) {
+    if (key && key.indexOf('w:') === 0) { var it = wasteItemOf(key.slice(2)); return it ? it[1] : key; }
+    var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || [];
+    for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].name;
+    return key;
+  }
+  function dragIcon(k) {
+    var sid = STEPS[curStepIdx()].id;
+    if (sid === 'doff') return k === 'glove' ? 'gloves' : k === 'eye' ? 'goggles' : k === 'gown' ? 'isogown' : (S.maskType === 'n95' ? 'n95' : 'mask');
+    if (k === 'gown') return 'gown';
+    if (k === 'mask') return S.maskType === 'n95' ? 'n95' : 'mask';
+    if (k === 'eye') return 'goggles';
+    if (k === 'glove' || k === 'gloveR' || k === 'gloveL') return 'gloves';
+    if (k === 'sign') return 'isosign';
+    if (k === 'gownfold') return 'gown';
+    if (k === 'arms') return 'arms';
+    if (k === 'contamItem') return 'torn';
+    if (k === 'newPPE') return 'isogown';
+    if (k === 'lid') return 'lid';
+    if (k === 'label') return 'label';
+    return 'box';
+  }
   function onPointerDownRoot(e) {
     if (!M || !S) return;
     var t = e.target;
@@ -1483,14 +1769,52 @@
     }
     if (t.closest && t.closest('#ppe-fx')) return;
     if (S.complete && t.closest && t.closest('#ppe-frame')) return;
+    if (S.done) return;
+    /* ── 홀드 버튼 (30초 손씻기 시연) ── */
+    var hb = t.closest && t.closest('.ppe-holdbtn');
+    if (hb) {
+      try { e.preventDefault(); } catch (erH) {}
+      S.hold = { k: hb.getAttribute('data-hold'), id: e.pointerId == null ? 1 : e.pointerId };
+      hb.classList.add('holding');
+      fx('tap');
+      return;
+    }
+    var dhb = t.closest && t.closest('.ppe-dhot[data-hold]');
+    if (dhb) {
+      try { e.preventDefault(); } catch (erD) {}
+      S.hold = { k: dhb.getAttribute('data-hold'), id: e.pointerId == null ? 1 : e.pointerId };
+      dhb.classList.add('holding');
+      fx('tap');
+      return;
+    }
+    var i = curStepIdx(), id = STEPS[i].id;
+    /* ── 무대 드래그 아이템 (보호 장구·표지판·뚜껑·라벨 등) ── */
+    var di = t.closest && t.closest('.ppe-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      if (dk) { S.drag = { mode: 'ditem', k: dk, x0: e.clientX, y0: e.clientY, moved: false, icon: dragIcon(dk) }; try { e.preventDefault(); } catch (erJ) {} return; }
+    }
+    /* ── 채움 눈금 슬라이더 (손상성 용기 밀봉) ── */
+    var lsk = t.closest && t.closest('#ppe-lvlknob, #ppe-lvltrack');
+    if (lsk) {
+      if (id !== 'seal' || S.seal.lvlOk) return;
+      S.drag = { mode: 'lvslide', id: e.pointerId == null ? 1 : e.pointerId };
+      lvlFromClient(e.clientX);
+      try { e.preventDefault(); } catch (erL) {}
+      return;
+    }
+    /* ── 트레이 폐기물 (끌어다 놓기 전용) ── */
     var trIt = t.closest && t.closest('.ppe-tray-item');
     if (trIt) {
       if (S.complete) return;
       var key0 = trIt.getAttribute('data-tool');
       if (key0 === 'item' || !key0) return;
+      if (trIt.disabled || toolDone(key0)) return;
       S.drag = { mode: 'tray', key: key0, x0: e.clientX, y0: e.clientY, moved: false, kind: toolKind(key0) };
       return;
     }
+    /* ── 일반 탭 [data-act] ── */
     if (t.closest && t.closest('[data-act]')) {
       var tapEl = t.closest('[data-act]');
       if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
@@ -1500,11 +1824,17 @@
   function onPointerMoveWin(e) {
     if (!M || !S) return;
     if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
+    if (S.drag && S.drag.mode === 'lvslide') { lvlFromClient(e.clientX); return; }
     if (!S.drag) return;
     var d = S.drag;
     if (d.mode === 'tray') {
       if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.kind, e.clientX, e.clientY); }
       if (d.moved) ghostShow(d.kind, e.clientX, e.clientY);
+      return;
+    }
+    if (d.mode === 'ditem') {
+      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+      if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
       return;
     }
   }
@@ -1523,15 +1853,24 @@
         S._tapAct = null;
       }
     }
+    if (S.hold) {
+      if (e.type === 'pointercancel' || S.hold.id == null || e.pointerId === S.hold.id) holdRelease(false);
+    }
     var d = S.drag; if (!d) return;
     var uv = uvFromClient(e.clientX, e.clientY);
-    S.drag = null;
+    if (d.mode === 'lvslide') { S.drag = null; lvlCheck(); return; }
     if (d.mode === 'tray') {
-      ghostHide();
+      S.drag = null; ghostHide();
       if (d.moved) {
         M._supUntil = performance.now() + 240;
         if (uv && inFrame(uv, 0.03)) dropAt(uv, d.key);
       }
+      return;
+    }
+    if (d.mode === 'ditem') {
+      S.drag = null; ghostHide();
+      M._supUntil = performance.now() + 240;
+      if (d.moved && uv) dropDitem(uv, d.k);
       return;
     }
   }
@@ -1580,12 +1919,21 @@
         else { if (S.prep.sel.length >= 14) { toast('카트 선반이 가득 찼어요 (최대 14개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
         paintTray(); paintOverlay(); paintCta(); return;
       }
+      if (key && key.indexOf('w:') === 0) {
+        if (trIt.disabled || toolDone(key)) return;
+        toast('폐기물은 무대의 용기 위로 끌어다 놓아 분류합니다', 'info');
+        return;
+      }
+      if (key) {
+        if (trIt.disabled || toolDone(key)) return;
+        toast('도구는 무대로 끌어다 놓아 사용합니다', 'info');
+        return;
+      }
     }
   }
-  function correctBinOf(key) { return WASTE_BINS.filter(function (b) { return b[0] === key; })[0]; }
 
   function handleAct(act, el) {
-    var i = curStepIdx(), id = curStep().id;
+    var i = curStepIdx(), id = STEPS[i].id;
     if (!act) return;
     if (act === 'ppe-home') { if (S.done && S.result) exitToHome(); else askExitConfirm(); return; }
     if (act === 'ppe-exit-stay') { stayInSim(); return; }
@@ -1596,10 +1944,18 @@
     if (act === 'ppe-hyg') {
       var mth = el ? el.getAttribute('data-m') : 'gel';
       if (id === 'check') openHyg('main', mth);
-      else if (id === 'hygstep') openHyg(S.hygList.d3.count > 0 ? 'd3' : (S.hygList.d2.count < 1 ? 'd2' : 'd3'), mth === 'soap' ? 'soap' : 'gel');
+      else if (id === 'hygstep') {
+        if (S.hygList.d1.count < 1) openHyg('d1', 'gel');
+        else if (S.hygList.d2.count < 1) openHyg('d2', 'gel');
+        else if (S.hygList.d3.count < 1) openHyg('d3', 'soap');
+        else if (!soapDone()) toast('카드의 [30초 손씻기 시연]을 꾹 눌러 주세요', 'info');
+      }
       else if (id === 'seal') openHyg('fin', mth);
-      else if (id === 'doff') { var dnext = DOFF_ROWS[S.doff.seq.length] ? DOFF_ROWS[S.doff.seq.length][0] : ''; if (dnext === 'hyg1') openHyg('d1', 'gel'); else if (dnext === 'hyg2') openHyg('d2', 'gel'); else openHyg('main', mth); }
-      else openHyg('main', mth);
+      else if (id === 'contam') {
+        if (S.contamSt.found && S.contamSt.removed && !S.contamSt.hyg) openHyg('d1', 'gel');
+        else toast('오염 부위를 찾고 오염 장구를 격리의료폐기물 용기로 버린 뒤 손위생하세요', 'info');
+      }
+      else toast('이 단계에서는 상단 손위생 버튼이 필요하지 않아요', 'info');
       return;
     }
     if (act === 'ppe-emr') { S.emrOpen = !S.emrOpen; syncModals(); return; }
@@ -1616,241 +1972,188 @@
       if (S.prep.sel.length < okN) { addErr('prep-miss', '물품 준비 누락 — ' + missP[0].name + ' 등 ' + missP.length + '개가 빠졌어요 (−2)', 'prep-miss', 2); return; }
       completeStep('물품 준비 완료'); return;
     }
-    /* ── 2/11 손위생·격리 주의 유형·장신구 점검 ── */
+    /* ── 2/11 손위생·격리 주의 유형·격리 표지판·장신구 점검 ── */
     if (act === 'ppe-iso') {
       if (id !== 'check') return;
-      var ik = el.getAttribute('data-k'); S.check.isoPick = ik;
+      var ik = el.getAttribute('data-k');
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [손소독제]·[물과 비누]', 'info'); return; }
+      S.check.isoPick = ik;
       if (ik === S.isoType) { S.check.isoOk = true; fx('tap'); toast('격리 주의 유형 확인 ✓ — ' + ISO_INFO[S.isoType], 'ok'); }
       else { S.check.isoOk = false; addErr('iso-wrong', '격리 주의 유형 오류 — 이 대상자는 ' + S.isoType + ' (' + ISO_INFO[S.isoType].split(' — ')[1] + ') (−2)', 'iso-wrong', 2); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'ppe-preg') {
+    if (act === 'ppe-ck') {
       if (id !== 'check') return;
-      var pk = el.getAttribute('data-k'); S.check.preg[pk] = !S.check.preg[pk]; fx('tap');
+      if (S.hygList.main.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [손소독제]·[물과 비누]', 'info'); return; }
+      var ck = el.getAttribute('data-k'); if (S.check.preg[ck]) return;
+      S.check.preg[ck] = true; fx('tap');
+      toast(ck === 'jewel' ? '장신구·시계·반지 제거 확인 ✓' : ck === 'nail' ? '손톱 짧고 깨끗하게 확인 ✓' : '손·팔 상처 방수 드레싱 확인 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'ppe-check-done') {
       if (id !== 'check') return;
       if (S.hygList.main.count < 1) { addErr('check-hyg', '격리실 입실 전 손위생(6단계)을 먼저 수행하세요 (−2)', 'check-hyg', 2); return; }
       if (!S.check.isoOk) { addErr('check-iso', '격리 주의 유형 확인 누락 — 이 대상자는 ' + S.isoType + ' (−2)', 'check-iso', 2); return; }
-      var missP2 = PREG_ROWS.filter(function (r) { return !S.check.preg[r[0]]; });
-      if (missP2.length) { addErr('check-preg', '장신구·시계·손톱·상처 점검 누락 — ' + missP2[0][1].replace(/^[①-③]\s*/, '').split(' (')[0] + ' (−2)', 'check-preg', 2); return; }
-      completeStep('손위생·격리 주의 유형·장신구 점검 완료 — ' + S.isoType); return;
+      if (!S.check.sign) { addErr('check-sign', '격리 안내 표지판 부착 누락 — 표지판을 격리실 문 위로 끌어다 부착하세요 (−2)', 'check-sign', 2); return; }
+      var pm = []; if (!S.check.preg.jewel) pm.push('장신구·시계'); if (!S.check.preg.nail) pm.push('손톱'); if (!S.check.preg.wound) pm.push('상처');
+      if (pm.length) { addErr('check-preg', '장신구·시계·손톱·상처 점검 누락 — ' + pm.join('·') + ' (−2)', 'check-preg', 2); return; }
+      completeStep('손위생·격리 주의 유형(' + S.isoType + ')·격리 표지판 부착·장신구 점검 완료'); return;
     }
     /* ── 3/11 보호 장구 착용 순서(Donning) ── */
-    if (act === 'ppe-mask') {
+    if (act === 'ppe-don-fit') {
       if (id !== 'don') return;
-      var mk = el.getAttribute('data-k'); S.don.maskChosen = mk;
-      if (mk === S.maskType) { fx('tap'); toast('마스크 선택 ✓ — ' + (mk === 'n95' ? 'N95 호흡기 — 밀착 검사를 시행하세요' : '수술용 마스크 — 금속선을 콧마루에 밀착'), 'ok'); }
-      else { addErr('don-mask-wrong', (mk === 'n95' ? '이 대상자는 비말 차단용 수술용 마스크가 적절합니다' : '공기주의는 N95 호흡기가 필수입니다') + ' (−2)', 'don-mask-wrong', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ppe-fit') {
-      if (id !== 'don') return;
-      if (S.don.maskChosen !== S.maskType) { addErr('don-fit', '마스크 종류를 먼저 올바르게 고른 뒤 밀착 검사를 시행하세요 (−2)', 'don-fit-nochoice', 2); return; }
+      if (S.don.seq.indexOf('mask') < 0 || S.don.maskFit) return;
       S.don.maskFit = true; fx('tap');
-      if (S.don.seq.indexOf('mask') < 0) S.don.seq.push('mask');
       toast(S.maskType === 'n95' ? 'N95 밀착 검사 ✓ — 코 금속선 밀착 + 양손으로 막고 숨을 내쉬어 공기 새는 곳 없음' : '마스크 밀착 ✓ — 코·입 완전히 덮고 금속선을 콧마루에 눌러 밀착', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ppe-don') {
-      if (id !== 'don') return;
-      var dk = el.getAttribute('data-k');
-      var exp = DON_ORDER[S.don.seq.length];
-      if (dk !== exp) {
-        var orderTxt = DON_ORDER.map(function (k) { return DON_ROWS.filter(function (r) { return r[0] === k; })[0][1].replace(/^[①-④]\s*/, ''); }).join(' → ');
-        addErr('don-order', '보호 장구 착용 순서 위반 — ' + orderTxt + ' 순서를 지켜야 합니다 (−2)', 'don-order', 2);
-        return;
-      }
-      if (dk === 'mask') { S.don.maskActive = true; fx('tap'); paintOverlay(); paintCta(); instRefresh(); return; }
-      S.don.seq.push(dk); fx('tap');
-      toast(DON_ROWS.filter(function (r) { return r[0] === dk; })[0][1].replace(/^[①-④]\s*/, '') + ' 착용 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'ppe-don-done') {
       if (id !== 'don') return;
       if (S.don.seq.length < 4) { addErr('don-miss', '보호 장구 착용 순서 누락 — 가운 → 마스크/호흡기 → 보안경/페이스쉴드 → 장갑 모두 착용해야 합니다 (−2)', 'don-miss', 2); return; }
-      if (!S.don.maskFit) { addErr('don-fit-miss', '마스크 밀착 검사 누락 — 금속선을 콧마루에 눌러 밀착' + (S.maskType === 'n95' ? '(N95는 밀착 검사 필수)' : '') + ' — 미밀착 −2!', 'don-fit-miss', 2); return; }
+      if (!S.don.maskFit) { addErr('don-fit', '마스크 밀착 검사 누락 — 금속선을 콧마루에 눌러 밀착' + (S.maskType === 'n95' ? '(N95는 밀착 검사 필수)' : '') + ' — 미밀착 −2!', 'don-fit', 2); return; }
       completeStep('보호 장구 착용 순서 완료 — ' + (S.maskType === 'n95' ? 'N95 밀착 검사 ✓' : '수술용 마스크 밀착 ✓')); return;
     }
     /* ── 4/11 멸균 가운 착용 ── */
-    if (act === 'ppe-gown-grip') {
+    if (act === 'ppe-gown') {
       if (id !== 'gown') return;
-      var gk = el.getAttribute('data-k'); S.gown.grip = gk;
-      if (gk === 'inner') { S.gown.gripOk = true; fx('tap'); toast('가운 안쪽(목둘레 아래 5~7cm) 잡기 ✓ — 멸균면 접촉 없음', 'ok'); }
-      else { S.gown.gripOk = false; addErr('gown-outer', '가운 바깥쪽(멸균면)을 맨손으로 잡으면 오염 — 안쪽 목둘레 아래 5~7cm 부위만 잡아야 합니다 (−2)', 'gown-outer', 2); }
+      var gk = el.getAttribute('data-k'); if (S.gown.steps[gk]) return;
+      S.gown.steps[gk] = true; fx('tap');
+      toast(gk === 'back' ? '등 끈 — 보조자에게 묶기 부탁 ✓ (보조자 손은 앞부분 비접촉)' : '허리끈 — 몸을 앞으로 굽혀 보조자에게 건네 묶기 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'ppe-gown-step') {
+    if (act === 'ppe-gown-outer') {
       if (id !== 'gown') return;
-      var gs = el.getAttribute('data-k'); S.gown.steps[gs] = !S.gown.steps[gs]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
+      addErr('gown-outer', '가운 바깥쪽(멸균면)을 맨손으로 잡으면 오염 — 안쪽 목둘레 아래 5~7cm 부위만 잡아야 합니다 (−2)', 'gown-outer', 2);
+      return;
     }
     if (act === 'ppe-gown-done') {
       if (id !== 'gown') return;
-      if (!S.gown.gripOk) { addErr('gown-grip-miss', '멸균 가운 안쪽 잡기 누락 — 바깥쪽(멸균면) 맨손 접촉 −2!', 'gown-grip-miss', 2); return; }
-      var missG = GOWN_STEPS.filter(function (r) { return !S.gown.steps[r[0]]; });
-      if (missG.length) { addErr('gown-miss', '멸균 가운 착용 단계 누락 — ' + missG[0][1].replace(/^[①-④]\s*/, '').split(' — ')[0] + ' 등 ' + missG.length + '항목 (−2)', 'gown-miss', 2); return; }
-      completeStep('멸균 가운 착용 완료 — 안쪽만 잡기 · 등·허리끈 보조 요청'); return;
+      var gs = S.gown.steps;
+      if (!(gs.fold && gs.armhole && gs.back && gs.waist)) {
+        var gmiss = [];
+        if (!gs.fold) gmiss.push('가운 안쪽 목둘레 잡아 펼치기'); if (!gs.armhole) gmiss.push('소매 구멍에 양팔 넣기'); if (!gs.back) gmiss.push('등 끈 묶기'); if (!gs.waist) gmiss.push('허리끈 묶기');
+        addErr('gown-miss', '멸균 가운 착용 누락 — ' + gmiss.join(' · ') + ' (−2)', 'gown-miss', 2); return;
+      }
+      completeStep('멸균 가운 착용 완료 — 안쪽만 잡기 · 등·허리끈 보조자 요청'); return;
     }
     /* ── 5/11 폐쇄식 장갑 착용 ── */
-    if (act === 'ppe-glove-method') {
-      if (id !== 'gloves') return;
-      var gm = el.getAttribute('data-k'); S.gloves.method = gm;
-      if (gm === 'closed') { S.gloves.methodOk = true; fx('tap'); toast('폐쇄식 장갑(Closed gloving) 선택 ✓ — 양손을 소매 안에 둔 채 착용', 'ok'); }
-      else { S.gloves.methodOk = false; addErr('glove-method', gm === 'bare' ? '맨손이 장갑 바깥면 접촉 — 오염! 가운 소매 안에서 폐쇄식으로 착용해야 합니다 (−2)' : '손을 가운 소매 밖으로 빼면 멸균면 오염 — 소매 안에서 폐쇄식으로 착용해야 합니다 (−2)', 'glove-method', 2); }
+    if (act === 'ppe-glv') {
+      if (id !== 'gloves' || !(S.gloves.placed.gloveR && S.gloves.placed.gloveL)) return;
+      var glk = el.getAttribute('data-k'); if (glk === 'field' && !S.gloves.fit) return;
+      if (S.gloves[glk]) return;
+      S.gloves[glk] = true; fx('tap');
+      toast(glk === 'fit' ? '손가락 맞춤 조정 ✓ — 장갑 주름 펴고 손가락 끝까지 밀어 넣음' : '멸균 구역 확인 ✓ — 허리~어깨 앞쪽만 멸균 구역', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'ppe-glove-step') {
+    if (act === 'ppe-glv-bare') {
       if (id !== 'gloves') return;
-      var gls = el.getAttribute('data-k'); S.gloves.steps[gls] = !S.gloves.steps[gls]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ppe-glove-zone') {
-      if (id !== 'gloves') return;
-      var gz = el.getAttribute('data-k'); S.gloves.zone = gz;
-      if (gz === 'front') { S.gloves.zoneOk = true; fx('tap'); toast('멸균 구역 확인 ✓ — 허리~어깨 앞쪽만 멸균 구역', 'ok'); }
-      else { S.gloves.zoneOk = false; addErr('glove-zone', '멸균 구역 오류 — 멸균 구역은 허리~어깨 앞쪽만입니다 (등 뒤·목·허리 아래는 비멸균) (−2)', 'glove-zone', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
+      addErr('glove-bare', '맨손이 장갑 바깥면에 접촉 — 오염! 가운 소매 안에서 폐쇄식 장갑(Closed gloving)으로 착용해야 합니다 (−2)', 'glove-bare', 2);
+      return;
     }
     if (act === 'ppe-glove-done') {
       if (id !== 'gloves') return;
-      if (!S.gloves.methodOk) { addErr('glove-method-miss', '폐쇄식 장갑 착용법 미선택 — 양손을 소매 안에 둔 폐쇄식 장갑(Closed gloving) (−2)', 'glove-method-miss', 2); return; }
-      var missGl = GLOVE_STEPS.filter(function (r) { return !S.gloves.steps[r[0]]; });
-      if (missGl.length) { addErr('glove-miss', '폐쇄식 장갑 착용 단계 누락 — ' + missGl[0][1].replace(/^[①-⑤]\s*/, '').split(' — ')[0] + ' 등 ' + missGl.length + '항목 (−2)', 'glove-miss', 2); return; }
-      if (!S.gloves.zoneOk) { addErr('glove-zone-miss', '멸균 구역 확인 누락 — 허리~어깨 앞쪽만 멸균 구역 (−2)', 'glove-zone-miss', 2); return; }
+      var gl2 = S.gloves, gmiss2 = [];
+      if (!gl2.placed.gloveR) gmiss2.push('오른손 장갑'); if (!gl2.placed.gloveL) gmiss2.push('왼손 장갑'); if (!gl2.fit) gmiss2.push('손가락 맞춤 조정'); if (!gl2.field) gmiss2.push('멸균 구역 확인');
+      if (gmiss2.length) { addErr('glove-miss', '폐쇄식 장갑 착용 누락 — ' + gmiss2.join(' · ') + ' (−2)', 'glove-miss', 2); return; }
       completeStep('폐쇄식 장갑 착용 완료 — 멸균 구역(허리~어깨 앞쪽) 유지'); return;
     }
     /* ── 6/11 오염 시 대처·격리실 주의 ── */
+    if (act === 'ppe-contam-spot') {
+      if (id !== 'contam') return;
+      var sk = el.getAttribute('data-k'), ci = CONTAM_INFO[S.contam];
+      if (S.contamSt.found) return;
+      if (sk === ci.spot) { S.contamSt.found = true; S.contamSt.spot = sk; fx('warn'); toast('⚠ 오염 부위 발견 — ' + ci.banner, 'warn'); paintOverlay(); instRefresh(); }
+      else { fx('tap'); toast('여기는 이상 없어요(' + spotName(sk) + ') — 오염 부위를 다시 찾아보세요', 'info'); }
+      return;
+    }
     if (act === 'ppe-contam-act') {
       if (id !== 'contam') return;
-      var ca = el.getAttribute('data-k'), ci = CONTAM_INFO[S.contam];
-      if (ca === 'ok') { S.contamSt.act = 'ok'; S.contamSt.resolved = true; fx('tap'); toast(ci.title + ' 대처 ✓ — ' + ci.ok, 'ok'); }
-      else { S.contamSt.act = ca; S.contamSt.resolved = false; addErr('contam-proceed', ci.title + ' — 그대로 진행하면 오염이 확산됩니다. ' + ci.ok + ' (−2)', 'contam-proceed', 2); }
+      if (!S.contamSt.found) { toast('먼저 환자의 몸에서 오염 부위를 찾으세요', 'info'); return; }
+      var ca = el.getAttribute('data-k'), ci2 = CONTAM_INFO[S.contam];
+      if (ca === 'ok') { S.contamSt.act = 'ok'; fx('tap'); toast('교체 절차 시작 ✓ — 오염된 보호 장구를 격리의료폐기물 용기로 버리세요', 'ok'); }
+      else { S.contamSt.act = 'bad'; addErr('contam-proceed', ci2.title + ' — 그대로 진행하면 오염이 확산됩니다. ' + ci2.ok + ' (−2)', 'contam-proceed', 2); }
       paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ppe-contam-hyg') {
+      if (id !== 'contam') return;
+      if (!S.contamSt.removed || S.contamSt.hyg) return;
+      openHyg('d1', 'gel'); return;
     }
     if (act === 'ppe-contam-caut') {
       if (id !== 'contam' || !S.contamSt.resolved) return;
-      var cc = el.getAttribute('data-k'); S.contamSt.caut[cc] = !S.contamSt.caut[cc]; fx('tap');
+      var cc = el.getAttribute('data-k'); if (S.contamSt.caut[cc]) return;
+      S.contamSt.caut[cc] = true; fx('tap');
+      toast(cc === 'door' ? '격리실 문 닫기 ✓ — 공기주의는 음압 유지' : cc === 'tool' ? '전용 기구 사용 ✓ — 다른 환자에게 쓰지 않기' : '환자 이동 시 마스크 착용 안내 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'ppe-contam-done') {
       if (id !== 'contam') return;
-      var cci = CONTAM_INFO[S.contam];
-      if (!S.contamSt.resolved) { addErr('contam-miss', '오염 사고(' + cci.title + ') 대처 누락 — 즉시 교체·재착용 (−2)', 'contam-miss', 2); return; }
-      var missC = CONTAM_CAUT.filter(function (r) { return !S.contamSt.caut[r[0]]; });
-      if (missC.length) { addErr('contam-caut', '격리실 주의 누락 — ' + missC[0][1].replace(/^[①-③]\s*/, '').split(' (')[0] + ' (−2)', 'contam-caut', 2); return; }
-      completeStep('오염 대처·격리실 주의 완료 — ' + cci.title); return;
+      var ct = S.contamSt, ci3 = CONTAM_INFO[S.contam];
+      if (!ct.found) { addErr('contam-miss', '오염 부위 발견 누락 — 몸에서 오염 부위를 직접 찾아 확인 (−2)', 'contam-miss', 2); return; }
+      if (ct.act !== 'ok' || !ct.removed || !ct.hyg || !ct.replaced) { addErr('contam-miss', '오염 사고(' + ci3.title + ') 대처 절차 누락 — 오염 장구 폐기 → 손위생 → 새 장구 교체 (−2)', 'contam-miss', 2); return; }
+      var cm = []; if (!ct.caut.door) cm.push('문 닫기'); if (!ct.caut.tool) cm.push('전용 기구'); if (!ct.caut.sign) cm.push('이동 시 마스크');
+      if (cm.length) { addErr('contam-caut', '격리실 주의 누락 — ' + cm.join('·') + ' (−2)', 'contam-caut', 2); return; }
+      completeStep('오염 대처·격리실 주의 완료 — ' + ci3.title); return;
     }
     /* ── 7/11 보호 장구 탈의 순서(Doffing) ── */
-    if (act === 'ppe-doff-row') {
+    if (act === 'ppe-doff-trap') {
       if (id !== 'doff') return;
-      var drk = el.getAttribute('data-k');
-      var didx = -1; DOFF_ROWS.forEach(function (r, k) { if (r[0] === drk) didx = k; });
-      if (didx !== S.doff.seq.length) {
-        addErr('doff-order', '보호 장구 탈의 순서 위반 — 장갑(겉→안) → 손위생 → 가운(안쪽으로) → 보안경 → 마스크(끈만) → 손위생 순서를 지켜야 합니다 (−2)', 'doff-order', 2);
-        return;
-      }
-      if (drk === 'hyg1') { openHyg('d1', 'gel'); return; }
-      if (drk === 'hyg2') { openHyg('d2', 'gel'); return; }
-      S.doff.cur = drk; fx('tap'); paintOverlay(); instRefresh(); return;
-    }
-    if (act === 'ppe-doff-opt') {
-      if (id !== 'doff') return;
-      var dok = el.getAttribute('data-k'), dv = el.getAttribute('data-v');
-      var drow = DOFF_ROWS.filter(function (r) { return r[0] === dok; })[0]; if (!drow || !drow[2] || S.doff.cur !== dok) return;
-      var chosen = null; drow[2].forEach(function (o) { if (o[0] === dv) chosen = o; });
-      if (!chosen) return;
-      S.doff.picks[dok] = dv;
-      if (chosen[2]) { S.doff.seq.push(dok); S.doff.cur = ''; fx('tap'); toast(drow[1].replace(/^[①-⑥]\s*/, '').split(' — ')[0] + ' ✓', 'ok'); }
-      else { addErr(drow[3], drow[4], drow[3], 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
+      addErr('doff-outer', '오염면(가운 겉면·마스크 앞면)을 맨손으로 잡으면 안 돼요 — 마스크는 끈만, 가운은 안쪽으로 말아 벗기기 (−2)', 'doff-outer', 2);
+      return;
     }
     if (act === 'ppe-doff-done') {
       if (id !== 'doff') return;
-      if (S.doff.seq.length < 6) {
-        var nxtD = DOFF_ROWS[S.doff.seq.length];
-        addErr('doff-miss', '보호 장구 탈의 순서 누락 — ' + nxtD[1].replace(/^[①-⑥]\s*/, '').split(' — ')[0] + ' 등 ' + (6 - S.doff.seq.length) + '단계 남음 (−2)', 'doff-miss', 2); return;
+      if (S.doff.seq.length < 4) {
+        var nxt = DOFF_ORDER[S.doff.seq.length];
+        addErr('doff-miss', '보호 장구 탈의 순서 누락 — 다음은 ' + DOFF_NAME[nxt] + ' 등 ' + (4 - S.doff.seq.length) + '개 남음 (−2)', 'doff-miss', 2); return;
       }
-      completeStep('보호 장구 탈의 순서 완료'); return;
+      completeStep('보호 장구 탈의 순서 완료 — 장갑 → 보안경/고글 → 가운 → 마스크'); return;
     }
     /* ── 8/11 중간·단계별 손위생 확인 ── */
     if (act === 'ppe-hyg8') {
       if (id !== 'hygstep') return;
       var hk = el.getAttribute('data-k');
-      if (hk === 'd3') openHyg('d3', 'soap'); else openHyg(hk, 'gel');
-      return;
+      openHyg(hk, hk === 'd3' ? 'soap' : 'gel'); return;
     }
     if (act === 'ppe-hyg8-done') {
       if (id !== 'hygstep') return;
-      var hl = S.hygList, missH = [];
-      if (hl.d1.count < 1) missH.push('장갑 벗은 뒤 손소독제');
-      if (hl.d2.count < 1) missH.push('보호 장구 전부 벗은 뒤 손소독제');
-      if (hl.d3.count < 1) missH.push('방 밖 물과 비누');
-      if (missH.length) { addErr('hyg-miss', '단계별 손위생 누락 — ' + missH.join(' · ') + ' (−2)', 'hyg-miss', 2); return; }
-      completeStep('중간·단계별 손위생 완료 — 3/3'); return;
+      var hl = S.hygList, hm = [];
+      if (hl.d1.count < 1) hm.push('장갑 벗은 뒤 손소독제'); if (hl.d2.count < 1) hm.push('보호 장구 전부 벗은 뒤 손소독제'); if (hl.d3.count < 1) hm.push('방 밖 물과 비누');
+      if (hm.length) { addErr('hyg-miss', '단계별 손위생 누락 — ' + hm.join(' · ') + ' (−2)', 'hyg-miss', 2); return; }
+      if (!soapDone()) { addErr('soap30-miss', '흐르는 물에 30초 헹구기 누락 — [30초 손씻기 시연]을 꾹 눌러 완료 (−2)', 'soap30-miss', 2); return; }
+      completeStep('중간·단계별 손위생 완료 — 3/3 + 30초 헹구기'); return;
     }
     /* ── 9/11 의료폐기물 분류 ── */
-    if (act === 'ppe-waste-sel') {
-      if (id !== 'waste') return;
-      var wk = el.getAttribute('data-k');
-      if (S.waste.sorted[wk]) return;
-      S.waste.sel = (S.waste.sel === wk) ? '' : wk; fx('tap');
-      paintOverlay(); instRefresh(); return;
-    }
-    if (act === 'ppe-waste-bin') {
-      if (id !== 'waste') return;
-      if (S.waste.sel === '') { toast('먼저 버릴 폐기물을 누르세요', 'info'); return; }
-      var wbk = el.getAttribute('data-k'), wsi = S.waste.sel, wit = WASTE_ITEMS[Number(wsi)];
-      if (S.waste.sorted[wsi]) { S.waste.sel = ''; paintOverlay(); return; }
-      if (wit[1] === wbk) {
-        S.waste.sorted[wsi] = wbk; S.waste.sel = ''; fx('tap');
-        toast('폐기물 분류 ✓ — ' + wit[0] + ' → ' + correctBinOf(wbk)[1], 'ok');
-      } else {
-        S.waste.wrong[wsi] = true;
-        addErr('waste-mis-' + wsi, '의료폐기물 오분류 — ' + wit[0] + '은(는) ' + correctBinOf(wit[1])[1] + '에 버려야 합니다 (−2)', 'waste-' + wsi, 2);
-      }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ppe-recap') {
-      if (id !== 'waste') return;
-      addErr('recap', '주사바늘 뚜껑을 다시 씌우기(Recapping) 금지 — 찔림손상·감염 위험! 뚜껑을 씌우지 말고 바로 손상성 전용용기에 버립니다 (−2)', 'recap', 2);
-      return;
-    }
     if (act === 'ppe-waste-done') {
       if (id !== 'waste') return;
       var left = WASTE_ITEMS.length - Object.keys(S.waste.sorted).length;
       if (left > 0) {
-        var firstLeft = null; WASTE_ITEMS.forEach(function (it, k) { if (firstLeft == null && !S.waste.sorted[k]) firstLeft = k; });
-        addErr('waste-miss', '의료폐기물 분류 누락 — ' + WASTE_ITEMS[firstLeft][0] + ' 등 ' + left + '개 남음 (−2)', 'waste-miss', 2); return;
+        var fl = null; for (var wi = 0; wi < WASTE_ITEMS.length; wi++) { if (!S.waste.sorted[WASTE_ITEMS[wi][0]]) { fl = WASTE_ITEMS[wi]; break; } }
+        addErr('waste-miss', '의료폐기물 분류 누락 — ' + fl[1] + ' 등 ' + left + '개 남음 (−2)', 'waste-miss', 2); return;
       }
-      completeStep('의료폐기물 분류 완료 — 손상성 ' + WASTE_ITEMS.filter(function (x) { return x[1] === 'sharp'; }).length + ' · 격리의료폐기물 ' + WASTE_ITEMS.filter(function (x) { return x[1] === 'iso'; }).length + ' · 일반 쓰레기 ' + WASTE_ITEMS.filter(function (x) { return x[1] === 'trash'; }).length); return;
+      completeStep('의료폐기물 분류 완료 — 손상성 ' + binCnt('sharp') + ' · 격리의료폐기물 ' + binCnt('iso') + ' · 일반 의료폐기물 ' + binCnt('med') + ' · 일반 쓰레기 ' + binCnt('trash')); return;
     }
     /* ── 10/11 폐기물 용기 밀봉 기준·마무리 손위생 ── */
     if (act === 'ppe-seal') {
       if (id !== 'seal') return;
-      var sk = el.getAttribute('data-k'); S.seal.rows[sk] = !S.seal.rows[sk]; fx('tap');
+      var sk2 = el.getAttribute('data-k'); if (S.seal[sk2]) return;
+      S.seal[sk2] = true; fx('tap'); toast('새 손상성 용기 비치 ✓ — 교체 용기 준비 완료', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ppe-seal-trap') {
-      if (id !== 'seal') return;
-      addErr('seal-overfill', '85% 넘게 찬 용기를 그대로 방치하면 넘침·쏟아짐 위험 — 3/4(75~80%) 넘으면 즉시 뚜껑 닫고 밀봉·라벨 후 새 용기로 교체해야 합니다 (−2)', 'seal-overfill', 2);
-      return;
     }
     if (act === 'ppe-fin-hyg') { if (id !== 'seal') return; openHyg('fin', 'gel'); return; }
     if (act === 'ppe-seal-done') {
       if (id !== 'seal') return;
-      var missS = SEAL_ROWS.filter(function (r) { return !S.seal.rows[r[0]]; });
-      if (missS.length) { addErr('seal-miss', '용기 밀봉 기준 확인 누락 — ' + missS[0][1].replace(/^[①-⑤]\s*/, '').split(' — ')[0].split(' (')[0] + ' (−2)', 'seal-miss', 2); return; }
-      if (S.hygList.fin.count < 1) { addErr('seal-hyg', '마무리 손위생 누락 — 폐기물 처리 후 손소독제 6단계 손위생 (−2)', 'seal-hyg', 2); return; }
+      var sl2 = S.seal, sm = [];
+      if (!sl2.lvlOk) sm.push('채움 눈금 3/4(75%) 확인'); if (!sl2.lid) sm.push('뚜껑 밀봉'); if (!sl2.label) sm.push('표시 라벨 부착'); if (!sl2.newbin) sm.push('새 용기 비치'); if (S.hygList.fin.count < 1) sm.push('마무리 손위생');
+      if (sm.length) { addErr('seal-miss', '용기 밀봉 기준 확인 누락 — ' + sm.join(' · ') + ' (−2)', 'seal-miss', 2); return; }
       completeStep('용기 밀봉 기준 확인·마무리 손위생 완료'); return;
     }
     if (act === 'ppe-open-record') { if (id !== 'seal' && id !== 'recordstep') return; fx('tap'); openRecord(); return; }
     if (act === 'ppe-rec-close') { S.record.open = false; syncModals(); paintCta(); return; }
     if (act === 'ppe-rec-check') {
-      var ci2 = Number(el.getAttribute('data-i'));
+      var ci4 = Number(el.getAttribute('data-i'));
       var scb0 = M.refs.fx.querySelector('.ppe-rec-body'); var st0 = scb0 ? scb0.scrollTop : 0;
-      S.record.checks[ci2] = !S.record.checks[ci2]; fx('tap');
+      S.record.checks[ci4] = !S.record.checks[ci4]; fx('tap');
       syncModals();
       var scb1 = M.refs.fx.querySelector('.ppe-rec-body'); if (scb1) scb1.scrollTop = st0;
       return;
@@ -1869,7 +2172,126 @@
     }
   }
 
-  function dropAt(uv, key) { /* 보호 장구 단계에는 무대 위 드래그 드롭 조작 없음 */ }
+  function dropAt(uv, key) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'waste' && key && key.indexOf('w:') === 0) {
+      var ik = key.slice(2), it = wasteItemOf(ik); if (!it || S.waste.sorted[ik]) return;
+      var hit = null;
+      for (var bi = 0; bi < WASTE_BINS.length; bi++) {
+        var b = WASTE_BINS[bi];
+        if (inZone(uv.u, uv.v, WASTE_ZONE[b[0]])) { hit = b[0]; break; }
+      }
+      if (!hit) { toast('용기 위로 끌어다 놓으세요 — 손상성·격리의료·일반의료·일반 쓰레기', 'info'); return; }
+      if (hit !== it[2]) {
+        S.waste.wrong[ik] = hit;
+        addErr('waste-' + ik, '의료폐기물 오분류 — ' + it[1] + '은(는) ' + binName(it[2]) + '에 버려야 합니다. ' + it[3] + ' (−2)', 'waste-' + ik, 2);
+        paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      S.waste.sorted[ik] = hit; fx('drop');
+      toast('분류 ✓ — ' + it[1] + ' → ' + binName(hit), 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+  }
+  function dropDitem(uv, k) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'check') {
+      if (k !== 'sign' || S.check.sign) return;
+      if (inZone(uv.u, uv.v, POS.doorZone)) { S.check.sign = true; fx('drop'); toast('격리 안내 표지판 부착 ✓ — 격리실 문 위 · ' + S.isoType + ' 안내', 'ok'); paintOverlay(); paintCta(); instRefresh(); }
+      else toast('격리실 문(점선 구역) 위로 끌어다 부착하세요', 'info');
+      return;
+    }
+    if (id === 'don') {
+      var d = S.don; if (DON_ORDER.indexOf(k) < 0 || d.seq.indexOf(k) >= 0) return;
+      if (!inZone(uv.u, uv.v, donZoneOf(k))) { toast(donZoneGuide(k), 'info'); return; }
+      var exp = DON_ORDER[d.seq.length];
+      if (k !== exp) {
+        addErr('don-order', '보호 장구 착용 순서 위반 — 가운 → 마스크/호흡기 → 보안경/페이스쉴드 → 장갑 순서를 지켜야 합니다 (−2)', 'don-order', 2);
+        return;
+      }
+      d.seq.push(k); fx('drop');
+      toast(donItemName(k) + ' 착용 ✓' + (k === 'mask' ? ' — 이제 마스크 밀착 검사 핫스팟을 누르세요' : k === 'glove' ? ' — 장갑까지 착용 완료' : ''), 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (id === 'gown') {
+      var g = S.gown.steps;
+      if (k === 'gownfold') {
+        if (g.fold) return;
+        if (!inZone(uv.u, uv.v, POS.gFold)) { toast('가운 안쪽 목둘레(점선 구역)로 끌어다 잡아 펼치세요', 'info'); return; }
+        g.fold = true; fx('drop'); toast('가운 안쪽 목둘레 잡아 펼치기 ✓ — 멸균면 접촉 없음', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'arms') {
+        if (g.armhole) return;
+        if (!g.fold) { toast('먼저 가운 안쪽을 잡아 펼치세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.gArm)) { toast('소매 구멍(점선 구역)으로 끌어다 양팔을 넣으세요', 'info'); return; }
+        g.armhole = true; fx('drop'); toast('양팔을 소매 구멍에 넣기 ✓ — 손이 소매 밖으로 나오지 않게', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'gloves') {
+      var gl = S.gloves;
+      if (k === 'gloveR') {
+        if (gl.placed.gloveR) return;
+        if (!inZone(uv.u, uv.v, POS.glR)) { toast('오른손 장갑은 오른손 소매 끝(점선 구역)으로 끌어올리세요', 'info'); return; }
+        gl.placed.gloveR = true; fx('drop'); toast('오른손 장갑 끌어올리기 ✓ — 소매 끝을 뒤집어씌우듯 착용', 'ok');
+      } else if (k === 'gloveL') {
+        if (gl.placed.gloveL) return;
+        if (!inZone(uv.u, uv.v, POS.glL)) { toast('왼손 장갑은 왼손 소매 끝(점선 구역)으로 끌어올리세요', 'info'); return; }
+        gl.placed.gloveL = true; fx('drop'); toast('왼손 장갑 끌어올리기 ✓ — 소매 끝을 뒤집어씌우듯 착용', 'ok');
+      } else return;
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (id === 'contam') {
+      var ct = S.contamSt;
+      if (k === 'contamItem') {
+        if (ct.removed || ct.act !== 'ok') return;
+        if (!inZone(uv.u, uv.v, POS.cBin)) { toast('오염된 보호 장구는 격리의료폐기물 용기(점선 구역)로 끌어다 버리세요', 'info'); return; }
+        ct.removed = true; fx('drop'); toast('오염된 보호 장구 폐기 ✓ — 격리의료폐기물 용기 · 이제 손소독제 6단계 손위생', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'newPPE') {
+        if (ct.replaced || !ct.removed || !ct.hyg) return;
+        var sp = spotPos(ct.spot);
+        var zz = { x: sp.x, y: sp.y, rx: 0.085, ry: 0.085 };
+        if (!inZone(uv.u, uv.v, zz)) { toast('새 보호 장구는 오염 부위(' + spotName(ct.spot) + ', 점선 구역)로 끌어다 교체 착용하세요', 'info'); return; }
+        ct.replaced = true; ct.resolved = true; fx('snap'); toast('새 보호 장구 교체 착용 ✓ — 격리실 주의사항을 확인하세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+    if (id === 'doff') {
+      var df = S.doff, keys = ['glove', 'eye', 'gown', 'mask'];
+      if (keys.indexOf(k) < 0 || df.seq.indexOf(k) >= 0) return;
+      if (!inZone(uv.u, uv.v, POS.dfBin)) { toast('보호 장구는 격리의료폐기물 용기(점선 구역)로 끌어다 버리세요', 'info'); return; }
+      var dexp = DOFF_ORDER[df.seq.length];
+      if (k !== dexp) {
+        df.wrong[k] = true;
+        addErr('doff-order-' + k, '보호 장구 탈의 순서 위반 — 장갑 → 보안경/고글 → 가운 → 마스크 순서로 벗어야 합니다 (−2)', 'doff-order-' + k, 2);
+        return;
+      }
+      df.seq.push(k); fx('drop');
+      toast(DOFF_NAME[k] + ' 벗기 ✓' + (k === 'glove' ? ' — 겉→안 말아 벗겨 격리의료폐기물 용기에' : k === 'mask' ? ' — 끈만 잡고 앞면 접촉 없이!' : ''), 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (id === 'seal') {
+      var sl = S.seal;
+      if (k === 'lid') {
+        if (sl.lid) return;
+        if (!sl.lvlOk) { toast('먼저 채움 눈금을 3/4(75%) 지점에 맞춰 확인하세요', 'info'); return; }
+        if (!inZone(uv.u, uv.v, POS.wSharp)) { toast('밀봉 뚜껑은 손상성 용기(점선 구역) 위로 끌어다 덮으세요', 'info'); return; }
+        sl.lid = true; fx('snap'); toast('손상성 용기 뚜껑 닫고 밀봉 ✓ — 잠금 확인', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'label') {
+        if (sl.label) return;
+        if (!inZone(uv.u, uv.v, POS.wSharp)) { toast('표시 라벨은 손상성 용기(점선 구역)에 끌어다 붙이세요', 'info'); return; }
+        sl.label = true; fx('drop'); toast('표시 라벨 부착 ✓ — 발생자·일시·폐기물 종류', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+  }
 
   /* ═══════════════════════════════════════════════════════════════
      디버그 · 외부 API
@@ -1890,29 +2312,39 @@
       isoType: S.isoType, isoKey: S.isoKey, maskType: S.maskType, contam: S.contam,
       items: S.items.map(function (x) { return { name: x.name, ok: x.ok, grp: x.grp || '' }; }),
       prep: { sel: S.prep.sel.slice(), wrong: S.prep.wrong.slice() },
-      hyg: { done: S.hygList.main.count > 0, count: S.hygList.main.count, open: hyAct ? hyAct.open : false, phase: hyAct ? hyAct.phase : 'idle', step: hyAct ? hyAct.step : 0, prog: hyAct ? hyAct.prog : 0, moved: hyAct ? (hyAct.moved || 0) : 0, need: hyAct ? (hyAct.need || 0) : 0, method: (hyAct && hyAct.method) || S._hygMethod || null, mode: S._hygKey || null },
+      hyg: { done: S.hygList.main.count > 0, count: S.hygList.main.count, open: hyAct ? hyAct.open : false, phase: hyAct ? hyAct.phase : 'idle', step: hyAct ? hyAct.step : 0, prog: hyAct ? hyAct.prog : 0, moved: hyAct ? (hyAct.moved || 0) : 0, need: hyAct ? (hyAct.need || 0) : 0, method: (hyAct && hyAct.method) || S._hygMethod || null, key: S._hygKey || null, mode: S._hygKey || null },
       hygList: hygSum(),
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
-      check: { isoPick: c.isoPick, isoOk: !!c.isoOk, preg: Object.assign({}, c.preg), ready: checkReady() },
-      don: { seq: d.seq.slice(), maskActive: !!d.maskActive, maskChosen: d.maskChosen || '', maskFit: !!d.maskFit, ready: donReady() },
-      gown: { grip: g.grip || '', gripOk: !!g.gripOk, steps: Object.assign({}, g.steps), ready: gownReady() },
-      gloves: { method: gl.method || '', methodOk: !!gl.methodOk, zone: gl.zone || '', zoneOk: !!gl.zoneOk, steps: Object.assign({}, gl.steps), ready: glovesReady() },
-      contamSt: { act: ct.act || '', resolved: !!ct.resolved, caut: Object.assign({}, ct.caut), ready: contamReady() },
-      doff: { seq: df.seq.slice(), cur: df.cur || '', picks: Object.assign({}, df.picks), ready: doffReady() },
-      hygSt: { d1: S.hygList.d1.count > 0, d2: S.hygList.d2.count > 0, d3: S.hygList.d3.count > 0, ready: hygStepReady() },
-      waste: { sel: ws.sel, sorted: Object.assign({}, ws.sorted), wrong: Object.keys(ws.wrong).length, ready: wasteReady() },
-      seal: { rows: Object.assign({}, sl.rows), fin: S.hygList.fin.count > 0, ready: sealReady() },
+      check: { isoPick: c.isoPick, isoOk: !!c.isoOk, sign: !!c.sign, preg: Object.assign({}, c.preg), ready: checkReady() },
+      don: { seq: d.seq.slice(), maskFit: !!d.maskFit, ready: donReady() },
+      gown: { steps: Object.assign({}, g.steps), ready: gownReady() },
+      gloves: { placed: Object.assign({}, gl.placed), fit: !!gl.fit, field: !!gl.field, ready: glovesReady() },
+      contamSt: { found: !!ct.found, spot: ct.spot || '', act: ct.act || '', removed: !!ct.removed, hyg: !!ct.hyg, replaced: !!ct.replaced, resolved: !!ct.resolved, caut: Object.assign({}, ct.caut), ready: contamReady() },
+      doff: { seq: df.seq.slice(), wrong: Object.keys(df.wrong || {}), ready: doffReady() },
+      hygSt: { d1: S.hygList.d1.count > 0, d2: S.hygList.d2.count > 0, d3: S.hygList.d3.count > 0, soap30: Math.round((S.hygT || 0) * 100) / 100, soap30Done: soapDone(), ready: hygStepReady() },
+      waste: { sorted: Object.assign({}, ws.sorted), wrong: Object.keys(ws.wrong || {}), ready: wasteReady() },
+      seal: { lvl: sl.lvl, lvlOk: !!sl.lvlOk, lid: !!sl.lid, label: !!sl.label, newbin: !!sl.newbin, fin: S.hygList.fin.count > 0, ready: sealReady() },
       record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
       complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
       armed: S.armed,
+      hold: S.hold ? S.hold.k : '',
       html: S.record.open ? 'record' : S._hygKey ? 'hyg' : S.done ? 'result' : null
     };
   }
+  function checkFull() { return { isoPick: S.isoType, isoOk: true, sign: true, preg: { jewel: true, nail: true, wound: true } }; }
+  function donFull() { return { seq: DON_ORDER.slice(), maskFit: true }; }
+  function gownFull() { return { steps: { fold: true, armhole: true, back: true, waist: true } }; }
+  function glovesFull() { return { placed: { gloveR: true, gloveL: true }, fit: true, field: true }; }
+  function contamFull() { return { found: true, spot: CONTAM_INFO[S.contam].spot, act: 'ok', removed: true, hyg: true, replaced: true, resolved: true, caut: { door: true, tool: true, sign: true } }; }
+  function doffFull() { return { seq: DOFF_ORDER.slice(), wrong: {} }; }
+  function wasteFull() { var o = {}; WASTE_ITEMS.forEach(function (w) { o[w[0]] = w[2]; }); return { sorted: o, wrong: {} }; }
+  function sealFull() { return { lvl: FILL_TARGET, lvlSet: true, lvlOk: true, lid: true, label: true, newbin: true }; }
+
   function jump(i) {
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null;
-    S.hygList = { main: newHyg(), d1: newHyg(), d2: newHyg(), d3: newHyg(), fin: newHyg() };
+    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.hold = null; S.complete = null;
+    S.hygList = newHygList(); S.hygT = 0;
     S.check = newCheck(); S.don = newDon(); S.gown = newGown(); S.gloves = newGloves(); S.contamSt = newContam();
     S.doff = newDoff(); S.waste = newWaste(); S.seal = newSeal(); S.record = newRecord();
     if (M && !M.guardArmed) { M.guardArmed = true; S._guardArmed = true; pushHistoryGuard(); }
@@ -1921,15 +2353,15 @@
       S.items.forEach(function (it) { if (it.ok && S.prep.sel.length < 14) { S.prep.sel.push(it.i); S.prep.selMap[it.i] = true; } });
     }
     enterStep(i);
-    if (i >= 1) { S.hygList.main.count = 1; S.check = { isoPick: S.isoType, isoOk: true, preg: { ring: true, nail: true, wound: true } }; }
-    if (i >= 2) S.don = { seq: DON_ORDER.slice(), maskActive: false, maskChosen: S.maskType, maskFit: true };
-    if (i >= 3) S.gown = { grip: 'inner', gripOk: true, steps: { fold: true, armhole: true, backTie: true, waistTie: true } };
-    if (i >= 4) S.gloves = { method: 'closed', methodOk: true, zone: 'front', zoneOk: true, steps: { innerwrap: true, rightLoad: true, rightPull: true, leftLoad: true, leftPull: true } };
-    if (i >= 5) S.contamSt = { act: 'ok', resolved: true, caut: { door: true, tool: true, sign: true } };
-    if (i >= 6) { S.doff = { seq: ['glove', 'hyg1', 'gown', 'eye', 'mask', 'hyg2'], cur: '', picks: { glove: 'roll', gown: 'inner', eye: 'back', mask: 'string' } }; S.hygList.d1.count = 1; S.hygList.d2.count = 1; }
-    if (i >= 7) S.hygList.d3.count = 1;
-    if (i >= 8) { var sr = {}; WASTE_ITEMS.forEach(function (it, k) { sr[k] = it[1]; }); S.waste = { sel: '', sorted: sr, wrong: {}, recap: false }; }
-    if (i >= 9) { S.seal = { rows: { level: true, lid: true, label: true, sharps: true, newbin: true }, overfill: false }; S.hygList.fin.count = 1; }
+    if (i >= 2) { S.hygList.main.count = 1; S.check = checkFull(); }
+    if (i >= 3) { S.don = donFull(); }
+    if (i >= 4) { S.gown = gownFull(); }
+    if (i >= 5) { S.gloves = glovesFull(); }
+    if (i >= 6) { S.contamSt = contamFull(); }
+    if (i >= 7) { S.doff = doffFull(); }
+    if (i >= 8) { S.hygList.d1.count = 1; S.hygList.d2.count = 1; S.hygList.d3.count = 1; S.hygT = SOAP_HOLD; }
+    if (i >= 9) { S.waste = wasteFull(); }
+    if (i >= 10) { S.seal = sealFull(); S.hygList.fin.count = 1; }
     paintAll();
   }
 
@@ -1947,17 +2379,10 @@
       open: function (key, method) { openHyg(key || 'main', method || 'gel'); },
       finishToRecord: function () {
         if (!S || S.done) return;
-        S.hygList.main.count = 1; S.hygList.d1.count = 1; S.hygList.d2.count = 1; S.hygList.d3.count = 1; S.hygList.fin.count = 1;
-        S.check = { isoPick: S.isoType, isoOk: true, preg: { ring: true, nail: true, wound: true } };
-        S.don = { seq: DON_ORDER.slice(), maskActive: false, maskChosen: S.maskType, maskFit: true };
-        S.gown = { grip: 'inner', gripOk: true, steps: { fold: true, armhole: true, backTie: true, waistTie: true } };
-        S.gloves = { method: 'closed', methodOk: true, zone: 'front', zoneOk: true, steps: { innerwrap: true, rightLoad: true, rightPull: true, leftLoad: true, leftPull: true } };
-        S.contamSt = { act: 'ok', resolved: true, caut: { door: true, tool: true, sign: true } };
-        S.doff = { seq: ['glove', 'hyg1', 'gown', 'eye', 'mask', 'hyg2'], cur: '', picks: { glove: 'roll', gown: 'inner', eye: 'back', mask: 'string' } };
-        var sr = {}; WASTE_ITEMS.forEach(function (it, k) { sr[k] = it[1]; }); S.waste = { sel: '', sorted: sr, wrong: {}, recap: false };
-        S.seal = { rows: { level: true, lid: true, label: true, sharps: true, newbin: true }, overfill: false };
-        S.record = newRecord();
-        S.complete = null; S.armed = null; S.drag = null; S._hygKey = null;
+        S.hygList.main.count = Math.max(1, S.hygList.main.count); S.hygList.d1.count = Math.max(1, S.hygList.d1.count); S.hygList.d2.count = Math.max(1, S.hygList.d2.count); S.hygList.d3.count = Math.max(1, S.hygList.d3.count); S.hygList.fin.count = 1; S.hygT = SOAP_HOLD;
+        S.check = checkFull(); S.don = donFull(); S.gown = gownFull(); S.gloves = glovesFull(); S.contamSt = contamFull();
+        S.doff = doffFull(); S.waste = wasteFull(); S.seal = sealFull(); S.record = newRecord();
+        S.complete = null; S.armed = null; S.drag = null; S.hold = null; S._hygKey = null;
         S.stepIdx = 10;
         paintAll();
         openRecord();
