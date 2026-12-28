@@ -4,48 +4,17 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-27T13:43:21+09:00",
- "fetchedAt": "2026-12-27T13:43:21+09:00",
- "hash": "7167dc5c9cf7da89",
- "total": 21,
+ "updatedAt": "2026-12-29T03:40:35+09:00",
+ "fetchedAt": "2026-12-29T03:40:35+09:00",
+ "hash": "0e46ac30f5dc8a67",
+ "total": 20,
  "counts": {
-  "rn": 19,
-  "rn_new": 14,
-  "rn_exp": 14,
+  "rn": 18,
+  "rn_new": 13,
+  "rn_exp": 13,
   "lpn": 5
  },
  "jobs": [
-  {
-   "id": "alio-308046",
-   "source": "alio",
-   "sourceName": "알리오 공공기관 채용정보",
-   "title": "부산대학교치과병원 계약직(간호직) 직원 모집 공고",
-   "hospital": "부산대학교치과병원",
-   "org": "부산대학교치과병원",
-   "regions": [
-    "gyeongnam"
-   ],
-   "location": "경남",
-   "employment": "비정규직",
-   "career": "신입+경력",
-   "category": "rn",
-   "tags": [
-    "rn",
-    "rn_new",
-    "rn_exp"
-   ],
-   "deadline": "2026-12-28",
-   "startDate": "2026-12-14",
-   "postedAt": "2026-12-14",
-   "period": "26.12.14 ~ 26.12.28",
-   "people": "1명",
-   "fields": [
-    "간호직(97병동)"
-   ],
-   "url": "https://job.alio.go.kr/recruitview.do?idx=308046",
-   "applyUrl": "https://www.pnudh.co.kr/pnudh/board/view.do?cmnx=29&idx=542",
-   "applySource": "institution"
-  },
   {
    "id": "alio-308075",
    "source": "alio",
