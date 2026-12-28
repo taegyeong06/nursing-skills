@@ -1,34 +1,41 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.39.0 — 14번 입원관리하기 「2D 벡터 황금 엔진」(NS_ADMSIM)
+   Rnloom v2.40.0 — 14번 입원관리하기 「2D 벡터 황금 엔진」(NS_ADMSIM) — 직접 조작형 전면 개편
    ─ 01~13번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 입원팔찌·알레르기 표시 밴드/스티커·입원생활 안내서·간호정보조사지·혈압계·체온계·청진기·SpO₂ 측정기·신장·체중계·환의·호출벨·손소독제·간호기록지·병실·침대 이름표 + 함정: Foley 유치도뇨관·일반 일회용 면도날·제모크림·JP drain 배액관)
-      → 2) 손위생(파란 원 6단계) + 병상 안내 + 대상자 확인(개방형 질문·입원팔찌↔입원지시서 대조) + 입원팔찌 부착
-      → 3) 신장·체중 측정·BMI + 기저 활력징후(BT·PR·RR·BP·SpO₂) 사정 (이상 V/S — 발열·고혈압·저혈압·빈맥·빈호흡·저산소 → 담당 의사 보고 분기, 미보고 −2)
-      → 4) 입원 간호정보조사(주호소·과거력·복용약·수술력·흡연/음주·배변/수면)
-      → 5) 알레르기 사정(약물·음식·조영제·라텍스) — 알레르기 있으면 붉은 알레르기 밴드·스티커 부착·EMR 등록·담당 의사 보고 (누락 −2)
-      → 6) 통증 사정(NRS 0~10·부위·양상·빈도·악화/완화요인)
-      → 7) 욕창 위험도 사정(Braden 척도 — 감각·습기·활동·기동·영양·마찰/전단력) + 고위험(≤12점) 시 체위변경·피부 관찰 안내 (누락 −2)
-      → 8) 낙상 위험도 사정(Morse 척도) + 고위험(≥45점) 시 침대 최하단·양쪽 난간 올리기·바퀴 잠금·호출벨 손 닿는 곳·미끄럼 방지 안내 (누락 −2)
-      → 9) 병실 환경·입원 생활 안내 — 호출벨 작동 시범·침대 조작법·화장실/비상구·식사/면회/회진·낙상·감염 예방·귀중품 보관·환자의 권리와 의무·안내문 제공 (누락 −2)
-      → 10) 입원 마무리 점검 · 침대 최하단·양쪽 난간·바퀴 잠금·호출벨·바닥 환경 · 마무리 손위생
+      → 2) 손위생(파란 원 6단계 문지름) + 개방형 질문 말풍선 핫스팟 + 입원팔찌→차트 드래그 대조·부착 + 병동 안내·이름표 / 병상 안내 / 입원 절차·환의 핫스팟 (폐쇄형 질문 함정 −2)
+      → 3) 신장계 막대(세로 슬라이더) 드래그로 키 측정 + 체중계 눈금(가로 슬라이더)으로 체중 측정 + 혈압 커프 드래그→커프 팽창 홀드 + 체온계 드래그 + SpO₂ 센서 드래그 + 맥박·호흡수 핫스팟 + 기록지 반영 확인 핫스팟 (이상 V/S → 담당 의사 보고 분기, 미보고 −2)
+      → 4) 입원 간호정보조사 — 주호소·과거력·복용약·수술력·사회력·가족력 대화 말풍선 핫스팟 + 복용 중인 약 봉투→간호정보조사지 드래그 대조
+      → 5) 알레르기 사정 — 약물·음식·조영제·라텍스 질문 핫스팟 + (알레르기 확인 시) 붉은 알레르기 밴드 손목 드래그 착용·EMR 등록·담당 의사 보고 핫스팟 (확인 없이 진행/그냥 진행 함정 −2)
+      → 6) 통증 사정(NRS) — 0~10 슬라이더 드래그 + 환자 몸 위 통증 부위 직접 탭(머리·복부·허리) + 양상·지속시간·악화·완화 요인 질문 핫스팟
+      → 7) 욕창 위험도(Braden) — 환자 신체 부위 6곳 핫스팟 점검 + 6영역(감각·습기·활동·기동·영양·마찰/전단력) 미니 슬라이더(1~4점) 산정 → 위험군 자동 판정(≤12점) → 예방 간호 안내 핫스팟 4개
+      → 8) 낙상 위험도(Morse) — 병실·환자 6곳 핫스팟 점검(낙상력·이차진단·보조기구·정맥수액·보행·정신상태) + 옵션 슬라이더 점수 산정 → 고위험(≥45점) 시 노란 낙상 주의 표지판 드래그 부착
+      → 9) 병실 환경·입원 생활 안내 — 호출벨 눌러 시연(꾹 누르기 홀드) + 침상 난간 올리기 드래그 + 화장실/비상벨/사물함/식사·면회/낙상 예방 슬리퍼/조명/권리와 의무/안내문 핫스팟
+      → 10) 입원 마무리 — 마무리 질문 말풍선 + 침상 난간 올리기 드래그 + 바퀴 잠금 페달 드래그 + 호출벨·침대 높이·물품 정리·바닥 점검 핫스팟 + 마무리 손위생 6단계 문지름
       → 11) 간호기록지(주호소 c.c·~을 호소함·본명 0건·입원 경로/시각·V/S·신장/체중·알레르기·NRS·Braden·Morse·교육 내용·scrollTop 보존) → 성적표
    ─ 모든 선택자 .adm-root 하위 스코프 격리 · html[data-admsim]은 마운트 중에만 존재
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.39.0';
-  /* v2.39.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.40.0';
+  /* v2.40.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
   var COUNTDOWN_DUR = 3.0;
   var BRADEN_HIGH = 12;               /* Braden 12점 이하 → 고위험: 체위변경·피부 관찰 안내 필수 */
-  var MORSE_HIGH = 45;                /* Morse 45점 이상 → 고위험: 침대 최하단·난간·바퀴·호출벨·미끄럼 방지 필수 */
+  var MORSE_HIGH = 45;                /* Morse 45점 이상 → 고위험: 침상 난간·바퀴·호출벨·표지판 필수 */
+  var HT_MIN = 100, HT_MAX = 200;     /* 신장계 막대 범위 cm */
+  var WT_MIN = 30, WT_MAX = 100;      /* 체중계 눈금 범위 kg */
+  var BP_HOLD = 2.0;                  /* 혈압 커프 팽창 홀드(초) */
+  var BELL_HOLD = 1.0;                /* 호출벨 누르기 시연 홀드(초) */
+  var NRS_MAX = 10;                   /* NRS 통증 척도 0~10 */
+  var RAIL_TOP = 0.14, RAIL_BOT = 0.74; /* 침대 난간 트랙(세로) 상·하단 */
+  var RAIL_ZONE = 0.30;               /* 난간 트랙 위쪽 30% 구간까지 올리면 잠금 */
   var OUT = '#3d5666', OUT2 = '#2c4658';
 
   var STEPS = [
     { id: 'prep', tag: '물품 준비' },
-    { id: 'check', tag: '손위생·대상자 확인·입원팔찌 부착' },
+    { id: 'check', tag: '손위생·대상자 확인·입원팔찌 대조' },
     { id: 'vitals', tag: '신장·체중 측정·기저 V/S 사정' },
     { id: 'history', tag: '입원 간호정보조사' },
     { id: 'allergy', tag: '알레르기 사정' },
@@ -65,14 +72,17 @@
     ['bt', '체온(BT)'], ['pr', '맥박(PR)'], ['rr', '호흡(RR)'], ['bp', '혈압(BP)'], ['spo2', 'SpO₂']
   ];
   var HIST_ROWS = [
-    ['cc', '주호소(c.c)'], ['past', '과거력'], ['meds', '복용약'], ['surg', '수술력'], ['habit', '흡연·음주'], ['elim', '배변·수면']
+    ['cc', '주호소(c.c)'], ['past', '과거력'], ['meds', '복용약'], ['surg', '수술력'], ['social', '사회력'], ['family', '가족력']
   ];
   var ALG_ROWS = [
     ['drug', '약물 알레르기'], ['food', '음식 알레르기'], ['contrast', '조영제 알레르기'], ['latex', '라텍스 알레르기']
   ];
-  var PAIN_SITE = [['허리(요부)', '요추 주위가 뻐근함'], ['복부', '배 전체가 아픔'], ['머리', '머리가 지끈거림']];
-  var PAIN_QUAL = [['둔한 통증(뻐근함)', '쥐어짜는 듯 뻐근'], ['찌르는 통증', '날카롭게 찌름'], ['타는 통증', '화끈거림']];
-  var PAIN_FREQ = [['간헐적(움직일 때)', '가끔·움직일 때'], ['지속적', '쉬지 않고 계속'], ['야간에 심함', '밤에 심해짐']];
+  /* v2.40.0 — 직접 조작형: 통증 부위는 환자 몸 위 핫스팟으로 직접 탭 */
+  var PAIN_SITES = [
+    ['머리', '머리가 지끈거림'],
+    ['복부', '배 전체가 아픔'],
+    ['허리(요부)', '요추 주위가 뻐근함']
+  ];
   var BRADEN_ITEMS = [
     ['sense', '① 감각 인지'],
     ['moist', '② 습기'],
@@ -81,6 +91,7 @@
     ['nutr', '⑤ 영양'],
     ['fric', '⑥ 마찰·전단력']
   ];
+  var BRADEN_SHORT = { sense: '① 감각', moist: '② 습기', act: '③ 활동', mob: '④ 기동', nutr: '⑤ 영양', fric: '⑥ 마찰' };
   var MORSE_ITEMS = [
     ['fall', '① 낙상력 — 최근 3개월 내 낙상 경험', [['0', '없음'], ['25', '있음']]],
     ['dx', '② 이차진단 — 2개 이상의 의학적 진단', [['0', '없음/1개'], ['15', '2개 이상']]],
@@ -89,24 +100,59 @@
     ['gait', '⑤ 보행 — 약함·비틀거림', [['0', '정상·침상 안정'], ['10', '약함·비틀거림'], ['20', '손상(기울어짐)']]],
     ['mental', '⑥ 정신 상태 — 자신의 능력 인지', [['0', '자신의 능력을 인지'], ['15', '과소평가·망각']]]
   ];
-  var ORIENT_ROWS = [
-    ['bell', '① 호출벨 작동 시범 — 눌러서 작동을 확인하고 손 닿는 곳에 둠'],
-    ['bed', '② 침대 조작법 — 높이·각도·난간 조절 방법 설명'],
-    ['way', '③ 화장실·비상구 위치 안내'],
-    ['meal', '④ 식사·면회·회진 시간 안내'],
-    ['prev', '⑤ 낙상·감염 예방 안내 — 미끄럼 방지·손위생·면회 제한'],
-    ['valu', '⑥ 귀중품 보관·도난 주의 안내'],
-    ['rights', '⑦ 환자의 권리와 의무 안내 — 존엄·정보·선택 / 병원 규칙·치료 협조'],
-    ['book', '⑧ 입원생활 안내문(책자) 제공 · 준비 물품(물컵·세면도구) 안내']
-  ];
-  var FINAL_ROWS = [
-    ['tidy', '① 사용한 물품 정리 · 병실·침대 이름표·입원팔찌 확인'],
-    ['lowbed', '② 침대 높이 최하단으로 낮추기'],
-    ['rails', '③ 양쪽 난간 올리기'],
-    ['wheels', '④ 침대 바퀴 잠금(고정)'],
-    ['bell', '⑤ 호출벨을 손 닿는 곳에 두기'],
-    ['floor', '⑥ 바닥 액체·장애물 없는지 환경 점검']
-  ];
+  var ORIENT_KEYS = ['bell', 'rail', 'toilet', 'emerg', 'locker', 'meal', 'slip', 'light', 'rights', 'book'];
+  var FINAL_KEYS = ['ask', 'bell', 'lowbed', 'tidy', 'floor', 'rail', 'wheel'];
+
+  /* ── v2.40.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+     화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 장면별 일러스트 위에
+     핫스팟(.adm-dhot)·드래그 아이템(.adm-ditem)·드롭존(.adm-dzone)을 배치한다. */
+  var POS = {
+    /* 2/11 대상자 확인 — adm_supplies 장면 */
+    chart: { x: 0.485, y: 0.64, rx: 0.085, ry: 0.135 },
+    qOpen: { x: 0.40, y: 0.095 }, qClosed: { x: 0.545, y: 0.095 },
+    cOrient: { x: 0.69, y: 0.095 }, cExplained: { x: 0.85, y: 0.095 },
+    cWard: { x: 0.15, y: 0.62 },
+    band: { x: 0.33, y: 0.50 },
+    /* 3/11 신장·체중·V/S — adm_assessment 장면 */
+    htTrack: { x: 0.945, top: 0.10, bot: 0.62 },
+    cuff: { x: 0.74, y: 0.625 }, cuffZone: { x: 0.575, y: 0.505, rx: 0.055, ry: 0.065 },
+    thermo: { x: 0.85, y: 0.625 }, thermoZone: { x: 0.565, y: 0.435, rx: 0.045, ry: 0.055 },
+    spo2: { x: 0.74, y: 0.84 }, spo2Zone: { x: 0.565, y: 0.615, rx: 0.045, ry: 0.05 },
+    prHot: { x: 0.475, y: 0.54 }, rrHot: { x: 0.545, y: 0.79 },
+    vtChart: { x: 0.80, y: 0.13 },
+    vtRptOk: { x: 0.45, y: 0.095 }, vtRptBad: { x: 0.60, y: 0.095 },
+    /* 4/11 간호정보조사 — adm_assessment 장면 */
+    hCC: { x: 0.40, y: 0.095 }, hPast: { x: 0.535, y: 0.095 }, hSurg: { x: 0.67, y: 0.095 },
+    hSocial: { x: 0.805, y: 0.095 }, hFamily: { x: 0.93, y: 0.095 },
+    hMeds: { x: 0.78, y: 0.32 },
+    histChart: { x: 0.50, y: 0.45, rx: 0.05, ry: 0.06 },
+    /* 5/11 알레르기 — adm_braden_morse 장면 */
+    algDrug: { x: 0.40, y: 0.095 }, algFood: { x: 0.535, y: 0.095 },
+    algContrast: { x: 0.67, y: 0.095 }, algLatex: { x: 0.805, y: 0.095 },
+    wrist: { x: 0.485, y: 0.64, rx: 0.045, ry: 0.055 },
+    algEmr: { x: 0.14, y: 0.55 }, algReport: { x: 0.14, y: 0.78 }, algNone: { x: 0.14, y: 0.55 },
+    algTrap: { x: 0.31, y: 0.52 },
+    /* 6/11 통증(NRS) — adm_braden_morse 장면 */
+    pnHead: { x: 0.35, y: 0.42 }, pnAbd: { x: 0.40, y: 0.62 }, pnBack: { x: 0.22, y: 0.65 },
+    qQual: { x: 0.42, y: 0.095 }, qDur: { x: 0.56, y: 0.095 }, qAgg: { x: 0.70, y: 0.095 }, qRel: { x: 0.84, y: 0.095 },
+    /* 7/11 Braden — adm_braden_morse 장면 */
+    br: { sense: { x: 0.37, y: 0.42 }, nutr: { x: 0.475, y: 0.46 }, mob: { x: 0.345, y: 0.70 }, moist: { x: 0.475, y: 0.70 }, act: { x: 0.605, y: 0.62 }, fric: { x: 0.735, y: 0.78 } },
+    brGuide: { turn: { x: 0.54, y: 0.13 }, skin: { x: 0.67, y: 0.13 }, fric: { x: 0.80, y: 0.13 }, edu: { x: 0.93, y: 0.13 } },
+    /* 8/11 Morse — adm_room_orient 장면 */
+    msFall: { x: 0.47, y: 0.12 }, msDx: { x: 0.61, y: 0.12 }, msAid: { x: 0.295, y: 0.68 },
+    msIv: { x: 0.93, y: 0.42 }, msGait: { x: 0.33, y: 0.86 }, msMental: { x: 0.70, y: 0.34 },
+    signZone: { x: 0.70, y: 0.56, rx: 0.06, ry: 0.08 },
+    /* 9/11 병실 안내 — adm_room_orient 장면 */
+    rail: { x: 0.845 },
+    oBell: { x: 0.48, y: 0.48 },
+    oToilet: { x: 0.125, y: 0.62 }, oEmerg: { x: 0.62, y: 0.27 }, oLocker: { x: 0.27, y: 0.62 },
+    oMeal: { x: 0.61, y: 0.54 }, oSlip: { x: 0.16, y: 0.88 }, oLight: { x: 0.37, y: 0.90 },
+    oRights: { x: 0.78, y: 0.90 }, oBook: { x: 0.42, y: 0.10 },
+    /* 10/11 마무리 — adm_room_orient 장면 */
+    fAsk: { x: 0.61, y: 0.50 }, fBell: { x: 0.47, y: 0.44 }, fLowbed: { x: 0.33, y: 0.88 },
+    fTidy: { x: 0.27, y: 0.66 }, fFloor: { x: 0.16, y: 0.88 },
+    wheelZone: { x: 0.50, y: 0.90, rx: 0.055, ry: 0.045 }
+  };
 
   /* ── SVG 아이콘 (48×48, 통일 외곽선) ── */
   function ic(kind) {
@@ -136,15 +182,22 @@
       case 'clipper': return '<svg viewBox="0 0 48 48"><rect x="14" y="16" width="20" height="26" rx="5" ' + f('#dfe8f2') + o + '/><path d="M17 16 v-6 h14 v6" ' + f('#c9d8e6') + o + '/><path d="M18 10 v-5 M22 10 v-6 M26 10 v-6 M30 10 v-5" ' + o + '/><circle cx="24" cy="29" r="3.4" ' + f('#9fd0f5') + o + '/><path d="M20 37 h8" ' + o + '/></svg>';
       case 'cream': return '<svg viewBox="0 0 48 48"><path d="M15 18 h18 l-3 24 a3 3 0 0 1 -3 2.6 h-6 a3 3 0 0 1 -3 -2.6 z" ' + f('#ffffff') + o + '/><rect x="18" y="10" width="12" height="8" rx="2" ' + f('#cfe5f8') + o + '/><rect x="18" y="26" width="12" height="8" rx="1.6" ' + f('#d9f1e6') + ' stroke="#4fae7f" stroke-width="1.8"/><path d="M20 30 h8" stroke="#4fae7f" stroke-width="1.8" stroke-linecap="round"/></svg>';
       case 'soap': return '<svg viewBox="0 0 48 48"><rect x="16" y="20" width="16" height="21" rx="4" ' + f('#e6f7ee') + o + '/><path d="M21 20 v-5 h12 v4" fill="none" ' + o + '/><circle cx="34" cy="13" r="2.6" ' + f('#9fd0f5') + o + '/><path d="M20 28 c3 2 6 2 8 0" stroke="#4fae7f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-      case 'checklist': return '<svg viewBox="0 0 48 48"><rect x="11" y="8" width="26" height="33" rx="4" ' + f('#ffffff') + o + '/><rect x="18" y="5" width="12" height="6" rx="2" ' + f('#cfe5f8') + o + '/><path d="M15 18 l2.4 2.4 l4 -4.4 M15 27 l2.4 2.4 l4 -4.4 M15 36 l2.4 2.4 l4 -4.4" fill="none" stroke="#12906c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 19 h8 M24 28 h8 M24 37 h5" stroke="#7fa3c2" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'checklist': return '<svg viewBox="0 0 48 48"><rect x="11" y="8" width="26" height="33" rx="4" ' + f('#ffffff') + o + '/><rect x="18" y="5" width="12" height="6" rx="2" ' + f('#cfe5f8') + o + '/><path d="M15 18 l2.4 2.4 l4 -4.4 M15 27 l2.4 2.4 l4 -4.4 M15 36 l2.4 2.4 l4 -4.4" fill="none" stroke="#0b6b52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 19 h8 M24 28 h8 M24 37 h5" stroke="#7fa3c2" stroke-width="2" stroke-linecap="round"/></svg>';
       case 'gown': return '<svg viewBox="0 0 48 48"><path d="M17 10 l7 5 l7 -5 l6 5 l-2 8 l-3 -1 v19 h-16 v-19 l-3 1 l-2 -8 z" ' + f('#dff0fb') + o + '/><path d="M24 15 v14" stroke="#7fb4e8" stroke-width="1.8" stroke-dasharray="3 3"/></svg>';
       case 'razor': return '<svg viewBox="0 0 48 48"><path d="M12 14 h20 l4 10 h-28 z" ' + f('#eef5fb') + o + '/><path d="M14 24 v14 M30 24 v14" ' + o + '/><path d="M14 38 h16" ' + o + '/><path d="M10 10 l28 28 M38 10 l-28 28" stroke="#d8435f" stroke-width="3.2" stroke-linecap="round"/></svg>';
+      case 'cuff': return '<svg viewBox="0 0 48 48"><rect x="6" y="16" width="30" height="18" rx="6" ' + f('#5b7fa6') + o + '/><path d="M11 22 h20 M11 28 h14" stroke="#cfe5f8" stroke-width="2.2" stroke-linecap="round"/><path d="M36 21 c5 2 7 9 3 14" fill="none" ' + o + '/><rect x="14" y="34" width="14" height="5" rx="2" ' + f('#cfe5f8') + o + '/></svg>';
+      case 'medbag': return '<svg viewBox="0 0 48 48"><path d="M11 17 h26 l-2 23 a3 3 0 0 1 -3 2.6 h-16 a3 3 0 0 1 -3 -2.6 z" ' + f('#ffffff') + o + '/><path d="M18 17 c0 -6 3 -9 6 -9 c3 0 6 3 6 9" fill="none" ' + o + '/><rect x="17" y="23" width="14" height="11" rx="2" ' + f('#e6f3fb') + o + '/><path d="M20 28.5 h8 M24 24.5 v8" stroke="#2f79bf" stroke-width="2" stroke-linecap="round"/></svg>';
+      case 'fallsign': return '<svg viewBox="0 0 48 48"><path d="M24 5 L44 41 H4 Z" ' + f('#ffd84d') + ' stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="20" r="3.2" fill="#3a2a00"/><path d="M24 24 v8 M24 27 l-5 5 M24 27 l5 4 M18 21 h11" stroke="#3a2a00" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
+      case 'wheel': return '<svg viewBox="0 0 48 48"><circle cx="22" cy="24" r="12" ' + f('#eef5fb') + o + '/><circle cx="22" cy="24" r="3.4" fill="#5b7fa6"/><path d="M22 12 v6 M22 30 v6 M10 24 h6 M28 24 h6" stroke="' + OUT + '" stroke-width="2.2"/><rect x="29" y="34" width="13" height="7" rx="2.4" ' + f('#d8435f') + o + '/></svg>';
       case 'box': default: return '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" ' + f('#eef5fb') + o + '/><path d="M16 20 h16 M16 26 h10" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
   }
   function kindOf(name) {
     var n = String(name || '');
     if (/알레르기/.test(n)) return 'allergy';
+    if (/낙상.*표지판|주의 표지판|표지판/.test(n)) return 'fallsign';
+    if (/바퀴|페달/.test(n)) return 'wheel';
+    if (/약 봉투|약봉투/.test(n)) return 'medbag';
     if (/입원팔찌|이름표/.test(n) && !/병실/.test(n)) return 'band';
     if (/병실·침대 이름표/.test(n)) return 'bedtag';
     if (/안내서/.test(n)) return 'booklet';
@@ -248,10 +301,8 @@
     if (!ord) ord = '입원관리 · 낙상/욕창 위험도 사정 · 오리엔테이션';
     return '입원관리하기 · ' + ord;
   }
-  function hChoices(h) { var a = [Math.max(130, h - 8), h, h + 7]; a.sort(function (x, y) { return x - y; }); return a; }
-  function wChoices(w) { var a = [Math.max(30, w - 6), w, w + 8]; a.sort(function (x, y) { return x - y; }); return a; }
   function painCfgOf(peds) {
-    return { n: peds ? 3 : 5, site: '허리(요부)', quality: '둔한 통증(뻐근함)', freq: '간헐적(움직일 때)' };
+    return { n: peds ? 3 : 5, site: '허리(요부)', qual: '둔한 통증(뻐근함)', dur: '지속적(쉬지 않고 계속)', agg: '움직일 때·오래 앉아 있을 때', rel: '안정 시·체위 변경 시' };
   }
   function bradenCfgOf(p, caseId) {
     var high = (p.age >= 65) || caseId === 'admission-postop-transfer' || caseId === 'admission-elderly-pneumonia' || caseId === 'admission-copd' || caseId === 'admission-hyperglycemia';
@@ -274,8 +325,8 @@
   function morseRisk(t) { return t >= 45 ? '고위험' : t >= 25 ? '중등도 위험' : '저위험'; }
   function histData() {
     var p = S.patient, peds = S.peds;
-    if (peds) return { cc: p.cc, past: '특이 과거력 없음 · 예방접종 완료', meds: '복용 중인 약 없음', surg: '수술력 없음', habit: '해당 없음(소아)', elim: '배변 1일 1회 · 수면 9시간(보호자 동반)' };
-    return { cc: p.cc, past: '고혈압(10년 전 진단) · 이상지질혈증', meds: '암로디핀 5mg 1일 1회 · 아스피린 100mg 1일 1회', surg: '10년 전 담낭절제술', habit: '흡연: 비흡연 · 음주: 주 1회 소량', elim: '배변 1일 1회 정상 · 수면 6시간(밤에 자주 깸)' };
+    if (peds) return { cc: p.cc, past: '특이 과거력 없음 · 예방접종 완료', meds: '복용 중인 약 없음', surg: '수술력 없음', social: '해당 없음(소아) · 보호자 동반', family: '가족력 특이 사항 없음' };
+    return { cc: p.cc, past: '고혈압(10년 전 진단) · 이상지질혈증', meds: '암로디핀 5mg 1일 1회 · 아스피린 100mg 1일 1회', surg: '10년 전 담낭절제술', social: '비흡연 · 음주 주 1회 소량 · 독거 · 수면 6시간', family: '부친 고혈압 · 모친 당뇨' };
   }
   function algResult(key) {
     var a = String(S.patient.allergy || '없음');
@@ -294,27 +345,28 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygDone() { return newHyg(); }
-  function newCheck() { return { openQ: '', matched: { name: false, reg: false }, band: false, orient: false, explained: false }; }
-  function newVitals() { return { h: '', w: '', hOk: false, wOk: false, vs: { bt: false, pr: false, rr: false, bp: false, spo2: false }, act: '' }; }
-  function newHistory() { return { asked: { cc: false, past: false, meds: false, surg: false, habit: false, elim: false } }; }
-  function newAllergy() { return { asked: { drug: false, food: false, contrast: false, latex: false }, found: false, band: false, emr: false, report: false, noneConfirmed: false, act: '' }; }
-  function newPain() { return { n: '', nOk: false, site: '', siteOk: false, quality: '', qualityOk: false, freq: '', freqOk: false, agg: false, rel: false }; }
-  function newBraden() { return { picks: { sense: '', moist: '', act: '', mob: '', nutr: '', fric: '' }, guide: { turn: false, skin: false, fric: false, edu: false } }; }
-  function newMorse() { return { picks: { fall: '', dx: '', aid: '', iv: '', gait: '', mental: '' }, guide: { lowbed: false, rails: false, wheels: false, bell: false, slip: false } }; }
-  function newOrient() { return { bell: false, bed: false, way: false, meal: false, prev: false, valu: false, rights: false, book: false }; }
-  function newFinal() { return { tidy: false, lowbed: false, rails: false, wheels: false, bell: false, floor: false }; }
+  /* v2.40.0 — 직접 조작형 단계 상태 */
+  function newCheck() { return { openQ: '', matched: { name: false, reg: false }, band: false, orient: false, explained: false, ward: false }; }
+  function newVitals() { return { h: HT_MAX, hSet: false, hOk: false, w: WT_MIN, wSet: false, wOk: false, cuff: false, bp: false, bpHold: 0, thermo: false, bt: false, pr: false, rr: false, spo2: false, chart: false, act: '' }; }
+  function newHistory() { return { asked: { cc: false, past: false, meds: false, surg: false, social: false, family: false }, medBag: false }; }
+  function newAllergy() { return { asked: { drug: false, food: false, contrast: false, latex: false }, band: false, emr: false, report: false, noneConfirmed: false, trap: '' }; }
+  function newPain() { return { n: -1, nSet: false, nOk: false, site: '', siteOk: false, qual: '', qualOk: false, dur: '', durOk: false, agg: '', aggOk: false, rel: '', relOk: false }; }
+  function newBraden() { return { checked: { sense: false, moist: false, act: false, mob: false, nutr: false, fric: false }, active: '', picks: { sense: '', moist: '', act: '', mob: '', nutr: '', fric: '' }, guide: { turn: false, skin: false, fric: false, edu: false } }; }
+  function newMorse() { return { checked: { fall: false, dx: false, aid: false, iv: false, gait: false, mental: false }, active: '', picks: { fall: '', dx: '', aid: '', iv: '', gait: '', mental: '' }, sign: false }; }
+  function newOrient() { return { bell: false, bellT: 0, rail: false, railV: RAIL_BOT, toilet: false, emerg: false, locker: false, meal: false, slip: false, light: false, rights: false, book: false }; }
+  function newFinal() { return { ask: false, bell: false, lowbed: false, tidy: false, floor: false, rail: false, railV: RAIL_BOT, wheel: false }; }
   function newRecord() { return { open: false, checks: nine(false), resp: '', note: '', submitted: false }; }
   function recordChecks() {
     return [
-      '입원 전 손위생 후 대상자에게 개방형으로 이름을 확인하고 입원팔찌 ↔ 입원지시서를 대조해 입원팔찌를 부착했다',
-      '병상 안내(호출벨·침대·화장실 위치)를 하고 입원 절차·환의 착용을 설명했다',
-      '신장·체중을 측정해 BMI를 확인하고 기저 활력징후(BT·PR·RR·BP·SpO₂)를 측정했다 (이상 V/S 시 담당 의사 보고)',
-      '입원 간호정보조사지로 주호소·과거력·복용약·수술력·흡연/음주·배변/수면을 사정했다',
-      '알레르기(약물·음식·조영제·라텍스)를 사정하고 알레르기 확인 시 붉은 알레르기 밴드·EMR 등록 후 담당 의사에게 보고했다',
-      '통증을 NRS(0~10)로 사정하고 부위·양상·빈도·악화/완화요인을 확인했다',
+      '입원 전 손위생 후 대상자에게 개방형으로 질문하고 입원팔찌 ↔ 입원지시서를 대조해 입원팔찌를 부착했다',
+      '병동 안내·병실·침대 이름표를 확인하고 병상 안내(호출벨·침대·화장실)와 입원 절차·환의 착용을 설명했다',
+      '신장계 막대·체중계 눈금으로 신장·체중을 측정해 BMI를 확인하고 기저 활력징후(BT·PR·RR·BP·SpO₂)를 측정했다 (이상 V/S 시 담당 의사 보고)',
+      '입원 간호정보조사지로 주호소·과거력·복용약·수술력·사회력·가족력을 사정하고 복용 중인 약 봉투를 조사지에 대조했다',
+      '알레르기(약물·음식·조영제·라텍스)를 사정하고 알레르기 확인 시 붉은 알레르기 밴드 착용·EMR 등록 후 담당 의사에게 보고했다',
+      '통증을 NRS(0~10) 슬라이더로 사정하고 몸의 통증 부위·양상·지속시간·악화/완화요인을 확인했다',
       '욕창 위험도를 Braden 척도(감각·습기·활동·기동·영양·마찰/전단력)로 사정하고 고위험 시 체위변경·피부 관찰을 안내했다',
-      '낙상 위험도를 Morse 척도로 사정하고 고위험 시 침대 최하단·양쪽 난간·바퀴 잠금·호출벨·미끄럼 방지 안내를 시행했다',
-      '병실 환경·입원 생활 안내(호출벨 시범·침대 조작법·식사·면회·회진·감염 예방·귀중품·환자의 권리와 의무) 후 침대 안전·마무리 손위생을 시행했다'
+      '낙상 위험도를 Morse 척도로 사정하고 고위험 시 노란 낙상 주의 표지판을 부착하고 침대 최하단·양쪽 난간·바퀴 잠금·호출벨·미끄럼 방지 안내를 시행했다',
+      '병실 환경·입원 생활 안내(호출벨 시연·난간·화장실·비상벨·사물함·식사·면회·회진·낙상·감염 예방·권리와 의무·안내문) 후 침대 안전·마무리 질문·마무리 손위생을 시행했다'
     ];
   }
   function buildState(boot, bridge) {
@@ -345,7 +397,7 @@
       check: newCheck(), vitalsSt: newVitals(), hist: newHistory(), allergy: newAllergy(), pain: newPain(),
       braden: newBraden(), morse: newMorse(), orient: newOrient(), fin: newFinal(),
       record: newRecord(),
-      armed: null, drag: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
+      armed: null, drag: null, hold: null, dialVal: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
     };
     return st;
   }
@@ -460,10 +512,9 @@
       steplabel: host.querySelector('#adm-steplabel'), prog: host.querySelector('#adm-prog'), instTx: host.querySelector('#adm-inst-tx'),
       stage: host.querySelector('#adm-stage'), frame: host.querySelector('#adm-frame'), svg: host.querySelector('#adm-svg'), ov: host.querySelector('#adm-ov'),
       cta: host.querySelector('#adm-cta'), toasts: host.querySelector('#adm-toasts'), tray: host.querySelector('#adm-tray'), trayList: host.querySelector('#adm-tray-list'),
-      trayInd: host.querySelector('#adm-tray-ind'), trayTitle: host.querySelector('#adm-traytitle'), traySub: host.querySelector('#adm-tray-sub'), fx: host.querySelector('#adm-fx'),
+      trayInd: host.querySelector('#adm-tray-ind'), trayTitle: host.querySelector('#adm-traytitle'), traySub: host.querySelector('#adm-traysub'), fx: host.querySelector('#adm-fx'),
       rxchip: host.querySelector('#adm-rxchip')
     };
-    M.refs.traySub = host.querySelector('#adm-traysub');
     if (isFloatingBarEnv()) M.root.classList.add('adm-floater');
     var isOsceNow = !!(bridge.isOsce && bridge.isOsce());
     var sessionKey = '14adm|' + (isOsceNow ? 'osce' : 'practice');
@@ -609,7 +660,7 @@
      페인트 (HUD · 단계바 · 안내 · 무대 · 오버레이 · 트레이 · CTA)
      ═══════════════════════════════════════════════════════════════ */
   function paintAll() {
-    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); updateLive(); syncModals();
+    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); updateLive(0); syncModals();
   }
   function hygNeedAt() {
     var i = curStepIdx(), id = STEPS[i].id;
@@ -663,79 +714,106 @@
     }
     if (step === 'check') {
       var ch = S.check;
-      if (S.hyg.count < 1) return '먼저 손위생을 수행하세요 — 상단 [손소독제] 또는 [물과 비누]를 누르세요(파란 원 6단계).';
-      if (ch.openQ !== 'open') return '대상자에게 개방형으로 이름을 질문하세요 — “성함·등록번호가 어떻게 되세요?” (폐쇄형 질문은 −2)';
-      var m = ['name', 'reg'].filter(function (k) { return ch.matched[k]; }).length;
-      if (m < 2) return '입원팔찌 ↔ 입원지시서 대조(' + m + '/2): 성명·등록번호를 확인하세요.';
-      if (!ch.band) return '대조 완료 후 입원팔찌를 대상자 손목에 부착하세요.';
-      if (!ch.orient) return '병상 안내 — 호출벨·침대 위치·화장실 위치를 안내하세요.';
-      if (!ch.explained) return '입원 절차와 환의 착용을 설명하세요.';
-      return '손위생·대상자 확인·입원팔찌 부착·병상 안내 완료 — [확인 완료 →]를 누르세요.';
+      if (S.hyg.count < 1) return '먼저 손위생을 수행하세요 — 상단 [손소독제] 또는 [물과 비누]를 누르고 파란 원 안을 6단계 문지르기.';
+      if (ch.openQ !== 'open') return '대상자에게 개방형으로 질문하세요 — 핫스팟 [개방형 질문] “성함·등록번호가 어떻게 되세요?” (폐쇄형은 −2)';
+      if (!(ch.matched.name && ch.matched.reg)) return '입원팔찌를 입원지시서·차트(점선 구역)로 끌어다 대조하고 부착하세요.';
+      var miss = [];
+      if (!ch.ward) miss.push('병동 안내·이름표');
+      if (!ch.orient) miss.push('병상 안내');
+      if (!ch.explained) miss.push('입원 절차·환의');
+      if (miss.length) return '핫스팟을 눌러 확인하세요 — ' + miss.join(' · ');
+      return '손위생·대상자 확인·입원팔찌 대조·병동/병상 안내 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'vitals') {
-      var vst = S.vitalsSt;
-      if (!vst.hOk) return '① 신장계 눈금을 읽어 신장(cm)을 선택하세요.';
-      if (!vst.wOk) return '② 체중계 눈금을 읽어 체중(kg)을 선택하세요.';
-      var vsDone = VS_ROWS.filter(function (r) { return vst.vs[r[0]]; }).length;
-      if (vsDone < 5) return '③ 기저 활력징후(V/S) 5항목을 모두 측정하세요 — 체온·맥박·호흡·혈압·SpO₂ (' + vsDone + '/5).';
-      if (S.vsFlags.length && vst.act !== 'ok') return '⚠ 이상 활력징후: ' + S.vsFlags.join(' · ') + ' — 담당 의사에게 즉시 보고하세요!';
+      var vs = S.vitalsSt, missV = [];
+      if (!vs.hOk) missV.push('오른쪽 신장계 막대를 끌어 키 맞추기');
+      if (!vs.wOk) missV.push('카드의 체중계 눈금을 끌어 체중 맞추기');
+      if (!vs.cuff) missV.push('혈압 커프를 환자 팔로 끌기');
+      else if (!vs.bp) missV.push('[혈압 측정]을 꾹 누르고 있기');
+      if (!vs.bt) missV.push('체온계를 겨드랑이로 끌기');
+      if (!vs.pr) missV.push('맥박(PR) 핫스팟');
+      if (!vs.rr) missV.push('호흡수(RR) 핫스팟');
+      if (!vs.spo2) missV.push('SpO₂ 센서를 손가락으로 끌기');
+      if (!vs.chart) missV.push('기록지 반영 확인 핫스팟');
+      if (missV.length) return '신장·체중·기저 V/S 측정 — ' + missV[0] + (missV.length > 1 ? ' 외 ' + (missV.length - 1) + '개' : '') + ' (' + (8 - missV.length) + '/8)';
+      if (S.vsFlags.length && vs.act !== 'ok') return '⚠ 이상 활력징후: ' + S.vsFlags.join(' · ') + ' — 담당 의사에게 즉시 보고하세요!';
       return '신장·체중·BMI·기저 V/S 사정 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'history') {
-      var hs = S.hist.asked, miss = HIST_ROWS.filter(function (r) { return !hs[r[0]]; });
-      if (miss.length) return '입원 간호정보조사지 ' + (6 - miss.length) + '/6 — 남은 항목: ' + miss.map(function (r) { return r[1]; }).join(' · ');
+      var hs = S.hist.asked, missH = HIST_ROWS.filter(function (r) { return !hs[r[0]]; });
+      if (missH.length) return '입원 간호정보조사 ' + (6 - missH.length) + '/6 — 남은 항목 말풍선: ' + missH.map(function (r) { return r[1]; }).join(' · ');
+      if (!S.hist.medBag) return '복용 중인 약 봉투를 간호정보조사지(점선 구역)로 끌어다 대조하세요.';
       return '입원 간호정보조사 완료 — [조사 완료 →]를 누르세요.';
     }
     if (step === 'allergy') {
       var ag = S.allergy, missA = ALG_ROWS.filter(function (r) { return !ag.asked[r[0]]; });
-      if (missA.length) return '① 알레르기 4항목을 질문하세요 — ' + missA.map(function (r) { return r[1]; }).join(' · ');
+      if (missA.length) return '알레르기 4항목을 질문하세요 — 남은 말풍선: ' + missA.map(function (r) { return r[1]; }).join(' · ');
       if (S.allergyFound) {
-        if (!ag.band) return '⚠ 알레르기 확인(' + esc(S.patient.allergy) + ') — 붉은 알레르기 밴드·스티커를 부착하세요.';
-        if (!ag.emr) return 'EMR에 알레르기를 등록·표시하세요.';
-        if (!ag.report) return '담당 의사·약사에게 알레르기를 보고하세요.';
+        if (!ag.band) return '⚠ 알레르기 확인(' + esc(S.patient.allergy) + ') — 붉은 알레르기 밴드를 환자 손목으로 끌어 착용하세요.';
+        if (!ag.emr) return 'EMR 등록 핫스팟 — 알레르기 항목에 등록·표시하세요.';
+        if (!ag.report) return '담당 의사·약사 보고 핫스팟 — 알레르기를 즉시 보고하세요.';
         return '알레르기 표시·보고 완료 — [확인 완료 →]를 누르세요.';
       }
-      if (!ag.noneConfirmed) return '알레르기 없음을 확인하고 [알레르기 없음 확인]을 누르세요.';
+      if (!ag.noneConfirmed) return '4항목 모두 “없음” — 핫스팟 [알레르기 없음 확인]을 누르세요.';
       return '알레르기 사정 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'pain') {
       var pn = S.pain, cf = S.painCfg;
-      if (!pn.nOk) return '① 대상자가 말한 NRS 통증 점수(0~10)를 척도에서 고르세요.';
-      if (!pn.siteOk) return '② 통증 부위를 고르세요.';
-      if (!pn.qualityOk) return '③ 통증 양상(특성)을 고르세요.';
-      if (!pn.freqOk) return '④ 통증 빈도를 고르세요.';
-      if (!pn.agg || !pn.rel) return '⑤ 악화요인·완화요인을 확인하세요.';
+      if (!pn.nOk) return '① 카드의 NRS 슬라이더를 끌어 대상자가 말한 점수(0~10)를 맞추세요.';
+      if (!pn.siteOk) return '② 환자 몸 위에서 통증 부위를 직접 누르세요 (머리·복부·허리).';
+      var missP = [];
+      if (!pn.qualOk) missP.push('양상');
+      if (!pn.durOk) missP.push('지속시간');
+      if (!pn.aggOk) missP.push('악화요인');
+      if (!pn.relOk) missP.push('완화요인');
+      if (missP.length) return '③ 말풍선 핫스팟을 눌러 확인 — ' + missP.join(' · ');
       return '통증 사정 완료 — NRS ' + cf.n + '점 · [확인 완료 →]를 누르세요.';
     }
     if (step === 'braden') {
-      var br = S.braden, missB = BRADEN_ITEMS.filter(function (it) { return !br.picks[it[0]]; });
-      if (missB.length) return 'Braden 척도 ' + (6 - missB.length) + '/6 — 소견에 맞는 점수를 고르세요: ' + missB.map(function (it) { return it[1].replace(/^[①-⑥]\s*/, ''); }).join(' · ');
+      var br = S.braden;
+      var chkN = BRADEN_ITEMS.filter(function (it) { return br.checked[it[0]]; }).length;
+      var pickN = BRADEN_ITEMS.filter(function (it) { return !!br.picks[it[0]]; }).length;
+      if (!br.active && pickN < 6) return '환자 몸의 6개 부위(① 감각 ② 습기 ③ 활동 ④ 기동 ⑤ 영양 ⑥ 마찰)를 눌러 점검하세요 (' + chkN + '/6).';
+      if (br.active && !br.picks[br.active]) return '소견에 맞는 ' + BRADEN_SHORT[br.active] + ' 점수를 슬라이더(1~4점)로 맞추고 손을 떼세요.';
+      if (pickN < 6) return 'Braden 척도 ' + pickN + '/6 — 아직 점검하지 않은 부위를 환자 몸에서 누르세요.';
       var bt = bradenSum(br.picks);
       if (bt <= BRADEN_HIGH) {
         var gd = br.guide, missG = ['turn', 'skin', 'fric', 'edu'].filter(function (k) { return !gd[k]; });
-        if (missG.length) return '⚠ Braden ' + bt + '점(고위험) — 욕창 예방 간호 안내를 모두 시행하세요: ' + missG.length + '항목 남음 (누락 −2).';
+        if (missG.length) return '⚠ Braden ' + bt + '점(고위험) — 욕창 예방 간호 안내 핫스팟 4개를 누르세요 (' + (4 - missG.length) + '/4, 누락 −2).';
       }
       return '욕창 위험도 사정 완료 — Braden ' + bt + '점(' + bradenRisk(bt) + ') · [확인 완료 →]를 누르세요.';
     }
     if (step === 'morse') {
-      var ms = S.morse, missM = MORSE_ITEMS.filter(function (it) { return ms.picks[it[0]] === ''; });
-      if (missM.length) return 'Morse 척도 ' + (6 - missM.length) + '/6 — 소견에 맞는 항목을 고르세요: ' + missM.map(function (it) { return it[1].replace(/^[①-⑥]\s*/, '').split(' — ')[0]; }).join(' · ');
+      var ms = S.morse;
+      var mchk = MORSE_ITEMS.filter(function (it) { return ms.checked[it[0]]; }).length;
+      var mpick = MORSE_ITEMS.filter(function (it) { return ms.picks[it[0]] !== ''; }).length;
+      if (!ms.active && mpick < 6) return '병실·환자 6곳(① 낙상력 ② 이차진단 ③ 보조기구 ④ 정맥수액 ⑤ 보행 ⑥ 정신상태)을 눌러 점검하세요 (' + mchk + '/6).';
+      if (ms.active && ms.picks[ms.active] === '') return '소견에 맞는 점수를 슬라이더로 고르고 손을 떼세요 — ' + (MORSE_ITEMS.filter(function (it) { return it[0] === ms.active; })[0][1].split(' — ')[0]);
+      if (mpick < 6) return 'Morse 척도 ' + mpick + '/6 — 아직 점검하지 않은 곳을 누르세요.';
       var mt = morseSum(ms.picks);
-      if (mt >= MORSE_HIGH) {
-        var gm = ms.guide, missH = ['lowbed', 'rails', 'wheels', 'bell', 'slip'].filter(function (k) { return !gm[k]; });
-        if (missH.length) return '⚠ Morse ' + mt + '점(고위험) — 낙상 예방 간호 안내를 모두 시행하세요: ' + missH.length + '항목 남음 (누락 −2).';
-      }
+      if (mt >= MORSE_HIGH && !ms.sign) return '⚠ Morse ' + mt + '점(고위험) — 트레이의 노란 낙상 주의 표지판을 침대 머리맡(점선 구역)으로 끌어 부착하세요.';
       return '낙상 위험도 사정 완료 — Morse ' + mt + '점(' + morseRisk(mt) + ') · [확인 완료 →]를 누르세요.';
     }
     if (step === 'orient') {
-      var or = S.orient, missO = ORIENT_ROWS.filter(function (r) { return !or[r[0]]; });
-      if (missO.length) return '병실 환경·입원 생활 안내 ' + (8 - missO.length) + '/8 — 남은 안내: ' + missO.map(function (r) { return r[1].replace(/^[①-⑧]\s*/, '').split(' — ')[0].split(' · ')[0]; }).join(' · ');
+      var or = S.orient, missO = [];
+      if (!or.bell) missO.push('호출벨 꾹 눌러 시연');
+      if (!or.rail) missO.push('침상 난간 위로 끌어 올리기');
+      var ON = [['toilet', '화장실'], ['emerg', '비상벨'], ['locker', '사물함'], ['meal', '식사·면회'], ['slip', '낙상 예방 슬리퍼'], ['light', '조명'], ['rights', '권리와 의무'], ['book', '안내문']];
+      ON.forEach(function (x) { if (!or[x[0]]) missO.push(x[1]); });
+      if (missO.length) return '병실 환경·입원 생활 안내 (' + (10 - missO.length) + '/10) — ' + missO[0] + (missO.length > 1 ? ' 외 ' + (missO.length - 1) + '개' : '');
       return '병실 환경·입원 생활 안내 완료 — [안내 완료 →]를 누르세요.';
     }
     if (step === 'final') {
-      var fn = S.fin, missF = FINAL_ROWS.filter(function (r) { return !fn[r[0]]; });
-      if (missF.length) return '입원 마무리 점검 ' + (6 - missF.length) + '/6 — ' + missF.map(function (r) { return r[1].replace(/^[①-⑥]\s*/, ''); }).join(' · ');
-      if (!S.hyg3.done) return '마무리 손위생을 수행하세요 — [마무리 손위생 →] 버튼.';
+      var fn = S.fin, missF = [];
+      if (!fn.ask) missF.push('마무리 질문 말풍선');
+      if (!fn.rail) missF.push('침상 난간 올리기');
+      if (!fn.wheel) missF.push('바퀴 잠금 페달');
+      if (!fn.bell) missF.push('호출벨 위치');
+      if (!fn.lowbed) missF.push('침대 높이 최하단');
+      if (!fn.tidy) missF.push('물품 정리');
+      if (!fn.floor) missF.push('바닥 환경');
+      if (missF.length) return '입원 마무리 (' + (7 - missF.length) + '/7) — ' + missF[0] + (missF.length > 1 ? ' 외 ' + (missF.length - 1) + '개' : '');
+      if (!S.hyg3.done) return '마무리 손위생(6단계 문지름)을 수행하세요 — [마무리 손위생 →] 버튼.';
       return '입원 마무리 완료 — [간호 완료 →]를 누르세요.';
     }
     if (step === 'recordstep') return '간호기록지에 입원 경로·시각, V/S, 신장/체중·BMI, 알레르기, NRS·Braden·Morse 점수, 교육 내용을 기록하세요.';
@@ -759,8 +837,44 @@
   }
   function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
   /* ═══════════════════════════════════════════════════════════════
-     단계별 카드 · 오버레이
+     v2.40.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 홀드 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
+  function dhot(act, k, x, y, inner, cls, aria, hold) {
+    var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
+    return '<button type="button" class="adm-dhot ' + c2 + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + (hold ? ' data-hold="' + hold + '"' : '') + ' style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + inner + '</button>';
+  }
+  function dzone(x, y, rx, ry, label, cls) {
+    return '<div class="adm-dzone ' + (cls || '') + '" style="left:' + ((x - rx) * 100).toFixed(2) + '%;top:' + ((y - ry) * 100).toFixed(2) + '%;width:' + (rx * 200).toFixed(2) + '%;height:' + (ry * 200).toFixed(2) + '%;">' + (label ? '<span>' + label + '</span>' : '') + '</div>';
+  }
+  function ditem(attr, key, x, y, inner, lb, cls) {
+    return '<button type="button" class="adm-ditem ' + (cls || '') + '" ' + attr + '="' + esc(key) + '" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;">' +
+      '<span class="di-ic">' + inner + '</span>' + (lb ? '<span class="di-lb">' + esc(lb) + '</span>' : '') + '</button>';
+  }
+  function inZone(x, y, z) { var dx = (x - z.x) / z.rx, dy = (y - z.y) / z.ry; return dx * dx + dy * dy <= 1.0; }
+  function holdBtnHTML(key, b, small, pct) {
+    return '<button type="button" class="adm-holdbtn" data-hold="' + key + '" id="adm-hold-btn"><b>' + b + '</b><small>' + small + '</small><span class="hbar"><i id="adm-hold-bar" style="width:' + Math.round(Math.max(0, Math.min(1, pct || 0)) * 100) + '%;"></i></span></button>';
+  }
+  function bubInner(icn, title, sub) { return '<span class="adm-bic">' + icn + '</span><span class="adm-blb"><b>' + title + '</b><small>' + sub + '</small></span>'; }
+  function chipTop(tx) { return '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">' + tx + '</div>'; }
+  function chipBot(tx) { return '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;bottom:2%;top:auto;">' + tx + '</div>'; }
+
+  /* ── 침대 난간 세로 트랙 (9번 orient · 10번 final 공용) ── */
+  function railTrackHTML(which) {
+    var isOr = which === 'or';
+    var isUp = isOr ? S.orient.rail : S.fin.rail;
+    var valV = isOr ? S.orient.railV : S.fin.railV;
+    var kv = valV == null ? RAIL_BOT : Math.max(RAIL_TOP, Math.min(RAIL_BOT, valV));
+    if (!isUp && S.drag && S.drag.mode === 'rail' && S.drag.which === which) kv = S.drag.v;
+    var zoneEnd = RAIL_TOP + (RAIL_BOT - RAIL_TOP) * RAIL_ZONE;
+    var zonePct = Math.round((zoneEnd - RAIL_TOP) / (RAIL_BOT - RAIL_TOP) * 100);
+    return '<div class="adm-railtrack" id="adm-railtrack" style="left:' + (POS.rail.x * 100).toFixed(2) + '%;top:' + (RAIL_TOP * 100).toFixed(2) + '%;height:' + ((RAIL_BOT - RAIL_TOP) * 100).toFixed(2) + '%;">' +
+      '<div class="adm-railzone" style="top:0;height:' + zonePct + '%;"><span>올림 ✓</span></div>' +
+      '<div class="adm-railbar' + (isUp ? ' up' : '') + '"></div>' +
+      '<button type="button" class="adm-railknob" id="adm-railknob" data-rail="' + which + '" style="top:' + ((kv - RAIL_TOP) / (RAIL_BOT - RAIL_TOP) * 100).toFixed(1) + '%;" aria-label="침대 난간 손잡이 — 위로 끌어 올리기"><span>' + (isUp ? '난간 올림 ✓' : '끌어 올리기') + '</span></button>' +
+      '<div class="adm-railcap">' + (isUp ? '난간 올림 ✓ · 낙상 예방' : '침대 난간') + '</div></div>';
+  }
+
+  /* ── 2/11 손위생·대상자 확인·입원팔찌 대조 ── */
   function drugCardHTML() {
     var p = S.patient;
     return '<div class="adm-card adm-drugcard adm-noptr">' +
@@ -769,176 +883,275 @@
       '<div class="rx">' + esc(p.dx) + '<br><b>' + esc(rxSummary()) + '</b></div>' +
       '</div>';
   }
-  function checkPanelHTML() {
-    var c = S.check, p = S.patient;
-    function mrow(k, lb, val) {
-      return '<button type="button" class="adm-wrow' + (c.matched[k] ? ' on' : '') + '" data-act="adm-cmatch" data-k="' + k + '"><span><small>' + lb + '</small><br>' + esc(val) + '</span></button>';
-    }
-    function crow(key, lb, val) {
-      return '<button type="button" class="adm-wrow' + (c[key] ? ' on' : '') + '" data-act="adm-ccheck" data-k="' + key + '"><span><small>' + lb + '</small><br>' + esc(val) + '</span></button>';
-    }
-    return '<div class="adm-verifypanel" id="adm-verifypanel">' + drugCardHTML() +
-      '<div class="adm-card adm-wristcard" id="adm-wristcard">' +
-        '<div class="hd">🪪 대상자 확인 · 입원팔찌 ↔ 입원지시서</div>' +
-        '<div class="adm-qrow">' +
-          '<button type="button" class="adm-qbtn' + (c.openQ === 'open' ? ' on' : '') + '" data-act="adm-cq" data-k="open"><small>개방형 질문</small><b>“성함·등록번호가 어떻게 되세요?”</b></button>' +
-          '<button type="button" class="adm-qbtn' + (c.openQ === 'closed' ? ' bad' : '') + '" data-act="adm-cq" data-k="closed"><small>폐쇄형 질문</small><b>“' + esc(p.name) + ' 님 맞으세요?”</b></button>' +
-        '</div>' +
-        mrow('name', '성명', p.name + ' ↔ 입원팔찌 ↔ 입원지시서') +
-        mrow('reg', '등록번호', p.regNo + ' ↔ 입원지시서 ↔ EMR') +
-        crow('band', '입원팔찌 부착', '대조 후 입원팔찌를 대상자 손목에 부착') +
-        crow('orient', '병상 안내', '호출벨·침대 위치·화장실 위치 안내') +
-        crow('explained', '입원 절차 설명', '입원 절차와 환의 착용 설명') +
-      '</div></div>';
+  function overlayCheck() {
+    var c = S.check, h = '';
+    h += drugCardHTML();
+    var matched = c.matched.name && c.matched.reg;
+    h += dzone(POS.chart.x, POS.chart.y, POS.chart.rx, POS.chart.ry, matched ? '입원지시서·차트 대조 ✓' : '입원지시서·차트 — 입원팔찌를 끌어다 대조', 'adm-zone-chart' + (matched ? ' done' : ''));
+    h += dhot('adm-cq', 'open', POS.qOpen.x, POS.qOpen.y, bubInner('💬', '개방형 질문', '“성함·등록번호가 어떻게 되세요?”'), 'adm-bub' + (c.openQ === 'open' ? ' on' : ''), '개방형 질문');
+    h += dhot('adm-cq', 'closed', POS.qClosed.x, POS.qClosed.y, bubInner('💬', '폐쇄형 질문', '“' + esc(S.patient.name) + ' 님 맞으세요?”'), 'adm-bub adm-bub-bad' + (c.openQ === 'closed' ? ' bad' : ''), '폐쇄형 질문');
+    h += dhot('adm-ccheck', 'orient', POS.cOrient.x, POS.cOrient.y, bubInner(c.orient ? '✓' : '🛏', '병상 안내', c.orient ? '완료 ✓' : '호출벨·침대·화장실'), 'adm-bub' + (c.orient ? ' on' : ''), '병상 안내');
+    h += dhot('adm-ccheck', 'explained', POS.cExplained.x, POS.cExplained.y, bubInner(c.explained ? '✓' : '🗣', '입원 절차·환의', c.explained ? '완료 ✓' : '입원 절차·환의 착용'), 'adm-bub' + (c.explained ? ' on' : ''), '입원 절차·환의 착용 설명');
+    h += dhot('adm-ccheck', 'ward', POS.cWard.x, POS.cWard.y, bubInner(c.ward ? '✓' : '🏥', '병동 안내·이름표', c.ward ? '확인 ✓' : '병실·침대 이름표'), 'adm-bub' + (c.ward ? ' on' : ''), '병동 안내·이름표 확인');
+    if (!matched) h += ditem('data-drag', 'band', POS.band.x, POS.band.y, ic('band'), '입원팔찌 → 차트로', 'adm-di-band');
+    var cn = [c.openQ === 'open', matched, c.orient, c.explained, c.ward].filter(Boolean).length;
+    h += chipBot('확인 ' + cn + '/5' + (S.hyg.count > 0 ? ' · 손위생 ✓' : ''));
+    return h;
   }
+
+  /* ── 3/11 신장·체중 측정 · 기저 활력징후(V/S) ── */
   function vitalsCardHTML() {
-    var vs = S.vitalsSt, v = S.vitals, hw = S.hw;
-    var hc = hChoices(hw.h), wc = wChoices(hw.w);
-    var allVs = VS_ROWS.every(function (r) { return vs.vs[r[0]]; });
-    var h = '<div class="adm-card adm-stepcard adm-linecard" id="adm-vtcard">' +
-      '<div class="t">📏 신장·체중 측정 · 기저 활력징후(V/S)</div>' +
-      '<div class="adm-vitsub">신장계·체중계 눈금을 읽고, 기저 활력징후(BT·PR·RR·BP·SpO₂)를 측정합니다.</div>' +
-      '<div class="adm-vitsub" style="margin-top:4px;">① 신장(cm) — 신장계 눈금</div><div class="adm-optrow adm-row3">';
-    hc.forEach(function (x) {
-      var cls = vs.h === String(x) ? (vs.hOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="adm-optbtn' + cls + '" data-act="adm-vt-h" data-k="' + x + '"><b>' + x + ' cm</b><small>' + (x === hw.h ? '눈금과 일치' : '눈금 다시 확인') + '</small></button>';
-    });
-    h += '</div><div class="adm-vitsub" style="margin-top:4px;">② 체중(kg) — 체중계 눈금</div><div class="adm-optrow adm-row3">';
-    wc.forEach(function (x) {
-      var cls = vs.w === String(x) ? (vs.wOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="adm-optbtn' + cls + '" data-act="adm-vt-w" data-k="' + x + '"><b>' + x + ' kg</b><small>' + (x === hw.w ? '눈금과 일치' : '눈금 다시 확인') + '</small></button>';
-    });
-    h += '</div>';
-    if (vs.hOk && vs.wOk) {
-      h += '<div class="adm-scorebar">BMI <b>' + fmt1(hw.bmi) + ' kg/m²</b> · ' + bmiCat(hw.bmi) + ' <small>(' + hw.w + ' ÷ ' + (hw.h / 100).toFixed(2) + '²)</small></div>';
+    var vs = S.vitalsSt, hw = S.hw;
+    var wv = vs.wSet ? vs.w : WT_MIN;
+    var wpct = clamp((wv - WT_MIN) / (WT_MAX - WT_MIN), 0, 1) * 100;
+    var h = '<div class="adm-card adm-icard" id="adm-vtcard"><div class="t">📏 신장·체중 측정 · 기저 활력징후(V/S)</div>' +
+      '<div class="adm-vitsub">오른쪽 <b>신장계 막대</b>와 아래 <b>체중계 눈금</b>을 끌어 처방·차트의 키·체중에 맞추고, 커프·체온계·센서를 환자에게 끌어다 측정하세요.</div>';
+    if (!vs.wOk) {
+      h += '<div class="adm-dialhead">체중계 눈금 — <b id="adm-wval">' + wv + ' kg</b></div>' +
+        '<div class="adm-vslider"><div class="adm-vtrack" id="adm-wtrack"><div class="adm-vfill" id="adm-wfill" style="width:' + wpct.toFixed(1) + '%;"></div>' +
+        '<button type="button" class="adm-vknob" id="adm-wknob" data-wslide="1" style="left:' + wpct.toFixed(1) + '%;" aria-label="체중계 눈금 맞추기"></button></div>' +
+        '<div class="adm-vticks"><span>30</span><span>50</span><span>70</span><span>100</span></div></div>';
     } else {
-      h += '<div class="adm-vitsub" style="margin-top:3px;">BMI = 체중 ÷ 키(m)² — 신장·체중 측정 후 계산됩니다.</div>';
+      h += '<div class="adm-brph ok">체중계 눈금 ' + hw.w + ' kg ✓</div>';
     }
-    h += '<div class="adm-vitsub" style="margin-top:4px;">③ 기저 활력징후(V/S) — 5항목 측정</div>';
-    VS_ROWS.forEach(function (r) {
-      var k = r[0], on = vs.vs[k];
-      var val = k === 'bt' ? fmt1(v.bt) + '℃' : k === 'pr' ? v.hr + '회/분' : k === 'rr' ? v.rr + '회/분' : k === 'bp' ? v.sys + '/' + v.dia + ' mmHg' : v.spo2 + '%';
-      h += '<button type="button" class="adm-lrow' + (on ? ' on' : '') + '" data-act="adm-vt-vs" data-k="' + k + '"><span>' + (on ? '✓ ' : '') + esc(r[1]) + ' — ' + (on ? '<b>' + val + '</b>' : '눌러서 측정') + '</span></button>';
-    });
-    if (allVs) {
-      if (S.vsFlags.length && vs.act !== 'ok') {
-        h += '<div class="adm-tuberes bad"><span>⚠ 이상 활력징후</span><b>' + esc(S.vsFlags.join(' · ')) + ' — 정상 범위가 아니에요!</b></div>' +
-          '<div class="adm-optrow">' +
-            '<button type="button" class="adm-optbtn" data-act="adm-vt-act" data-k="ok"><b>담당 의사에게 즉시 보고하고 재측정·필요 조치를 준비한다</b><small>정답 — 이상 V/S 보고</small></button>' +
-            '<button type="button" class="adm-optbtn" data-act="adm-vt-act" data-k="normal"><b>정상 범위로 기록하고 넘어간다</b><small>함정 — 미보고 −2</small></button>' +
-            '<button type="button" class="adm-optbtn" data-act="adm-vt-act" data-k="ignore"><b>“괜찮다”고 안내하고 그대로 둔다</b><small>함정 — 미보고 −2</small></button>' +
-          '</div>';
-      } else if (S.vsFlags.length && vs.act === 'ok') {
-        h += '<div class="adm-tuberes ok"><span>보고 완료</span><b>' + esc(S.vsFlags.join(' · ')) + ' → 담당 의사에게 즉시 보고 · 재측정·조치 준비 ✓</b></div>';
-      } else {
-        h += '<div class="adm-tuberes ok"><span>정상 범위</span><b>BT ' + fmt1(v.bt) + '℃ · PR ' + v.hr + ' · RR ' + v.rr + ' · BP ' + v.sys + '/' + v.dia + ' · SpO₂ ' + v.spo2 + '% — 정상 ✓</b></div>';
-      }
-    }
+    if (vs.cuff && !vs.bp) h += holdBtnHTML('bp', '혈압 측정', '커프를 꾹 눌러 팽창 · 수축기/이완기 읽기', (vs.bpHold || 0) / BP_HOLD);
+    var done = [vs.hOk ? '키' : '', vs.wOk ? '체중' : '', vs.bt ? 'BT' : '', vs.pr ? 'PR' : '', vs.rr ? 'RR' : '', vs.bp ? 'BP' : '', vs.spo2 ? 'SpO₂' : '', vs.chart ? '기록' : ''].filter(Boolean);
+    h += '<div class="adm-brph' + (done.length === 8 ? ' ok' : '') + '">측정: ' + (done.length ? done.join(' · ') : '아직 없음') + ' (' + done.length + '/8)</div>';
     h += '<div class="adm-note">이상 V/S(발열·고혈압·저혈압·빈맥·빈호흡·저산소포화도)는 담당 의사에게 즉시 보고 — 미보고 −2!</div></div>';
     return h;
   }
-  function historyCardHTML() {
-    var hs = S.hist.asked, data = histData();
-    var h = '<div class="adm-card adm-stepcard adm-linecard" id="adm-hscard"><div class="t">📋 입원 간호정보조사</div>' +
-      '<div class="adm-vitsub">대상자에게 질문해 입원 간호정보조사지 6항목을 수집합니다.</div>';
-    HIST_ROWS.forEach(function (r, k) {
-      var on = hs[r[0]];
-      h += '<button type="button" class="adm-lrow' + (on ? ' on' : '') + '" data-act="adm-hist" data-k="' + r[0] + '"><span>' + (on ? '✓ ' : '') + (k + 1) + '. ' + esc(r[1]) + (on ? ' — ' + esc(data[r[0]]) : '') + '</span></button>';
-    });
-    h += '<div class="adm-note">주호소(c.c)·과거력·복용약·수술력·흡연/음주·배변/수면을 빠짐없이 사정하세요 — 누락 −2.</div></div>';
+  function overlayVitals() {
+    var vs = S.vitalsSt, v = S.vitals, h = '';
+    h += vitalsCardHTML();
+    /* 신장계 막대 (오른쪽 세로 슬라이더) */
+    if (!vs.hOk) {
+      var hv = vs.hSet ? vs.h : HT_MAX;
+      var hf = clamp((HT_MAX - hv) / (HT_MAX - HT_MIN), 0, 1);
+      var tt = POS.htTrack.top, tb = POS.htTrack.bot;
+      h += '<div class="adm-htrack" id="adm-htrack" style="left:' + (POS.htTrack.x * 100).toFixed(2) + '%;top:' + (tt * 100).toFixed(2) + '%;height:' + ((tb - tt) * 100).toFixed(2) + '%;">' +
+        '<div class="trk"></div>' +
+        '<div class="tick" style="top:0%;">200</div><div class="tick" style="top:40%;">160</div><div class="tick" style="top:100%;">100</div>' +
+        '<button type="button" class="adm-htknob" id="adm-htknob" data-ht="1" style="top:' + (hf * 100).toFixed(1) + '%;" aria-label="신장계 막대 — 위아래로 끌어 키 맞추기"><span id="adm-htval">' + hv + ' cm</span></button>' +
+        '<div class="adm-htcap">신장계 막대</div></div>';
+    }
+    /* 혈압 커프 · 체온계 · SpO₂ 센서 드래그 */
+    if (!vs.cuff) {
+      h += dzone(POS.cuffZone.x, POS.cuffZone.y, POS.cuffZone.rx, POS.cuffZone.ry, '혈압 커프 → 환자 팔', 'adm-zone-cuff');
+      h += ditem('data-drag', 'cuff', POS.cuff.x, POS.cuff.y, ic('cuff'), '혈압 커프', 'adm-di-cuff');
+    }
+    if (!vs.thermo) {
+      h += dzone(POS.thermoZone.x, POS.thermoZone.y, POS.thermoZone.rx, POS.thermoZone.ry, '체온계 → 겨드랑이', 'adm-zone-thermo');
+      h += ditem('data-drag', 'thermo', POS.thermo.x, POS.thermo.y, ic('thermo'), '체온계', 'adm-di-thermo');
+    }
+    if (!vs.spo2) {
+      h += dzone(POS.spo2Zone.x, POS.spo2Zone.y, POS.spo2Zone.rx, POS.spo2Zone.ry, 'SpO₂ 센서 → 손가락', 'adm-zone-spo2');
+      h += ditem('data-drag', 'spo2', POS.spo2.x, POS.spo2.y, ic('spo2'), 'SpO₂ 센서', 'adm-di-spo2');
+    }
+    h += dhot('adm-vt', 'pr', POS.prHot.x, POS.prHot.y, bubInner(vs.pr ? '✓' : '💓', '맥박(PR) 확인', vs.pr ? (v.hr + '회/분 ✓') : '요골맥박 세기'), 'adm-bub' + (vs.pr ? ' on' : ''), '맥박 확인');
+    h += dhot('adm-vt', 'rr', POS.rrHot.x, POS.rrHot.y, bubInner(vs.rr ? '✓' : '🫁', '호흡수(RR) 세기', vs.rr ? (v.rr + '회/분 ✓') : '가슴 상승 세기'), 'adm-bub' + (vs.rr ? ' on' : ''), '호흡수 확인');
+    h += dhot('adm-vt-chart', '', POS.vtChart.x, POS.vtChart.y, bubInner(vs.chart ? '✓' : '📋', '기록지 반영', vs.chart ? '확인 ✓' : '측정값 기록 확인'), 'adm-bub' + (vs.chart ? ' on' : ''), '기록지 반영 확인');
+    if (vitalsAll() && S.vsFlags.length && vs.act !== 'ok') {
+      h += dhot('adm-vt-act', 'ok', POS.vtRptOk.x, POS.vtRptOk.y, bubInner('⚠', '담당 의사에게 즉시 보고', S.vsFlags[0] + ' 등'), 'adm-bub', '이상 활력징후 담당 의사에게 보고');
+      h += dhot('adm-vt-act', 'normal', POS.vtRptBad.x, POS.vtRptBad.y, bubInner('🚫', '정상으로 기록·관찰', '함정 −2'), 'adm-bub adm-bub-bad', '정상으로 기록하고 경과 관찰');
+    }
+    var n = [vs.hOk, vs.wOk, vs.bt, vs.pr, vs.rr, vs.bp, vs.spo2, vs.chart].filter(Boolean).length;
+    h += chipBot('측정 ' + n + '/8' + (vs.hOk ? ' · 키 ' + S.hw.h + 'cm' : '') + (vs.wOk ? ' · ' + S.hw.w + 'kg' : ''));
     return h;
   }
+
+  /* ── 4/11 입원 간호정보조사 ── */
+  function historyCardHTML() {
+    var hs = S.hist.asked;
+    var n = HIST_ROWS.filter(function (r) { return hs[r[0]]; }).length;
+    var st = HIST_ROWS.map(function (r) { return (hs[r[0]] ? '✓' : '○') + r[1].replace('(c.c)', ''); }).join(' ');
+    return '<div class="adm-card adm-icard" id="adm-hscard"><div class="t">📋 입원 간호정보조사</div>' +
+      '<div class="adm-vitsub">대상자에게 질문해 <b>주호소·과거력·복용약·수술력·사회력·가족력</b>을 말풍선으로 확인하고, 복용 중인 약 봉투를 조사지로 끌어다 대조하세요.</div>' +
+      '<div class="adm-brph' + (histReady() ? ' ok' : '') + '">' + esc(st) + ' (' + n + '/6)' + (S.hist.medBag ? ' · 약 봉투 ✓' : '') + '</div>' +
+      '<div class="adm-note">주호소(c.c)·과거력·복용약·수술력·사회력·가족력을 빠짐없이 사정 — 누락 −2.</div></div>';
+  }
+  function overlayHistory() {
+    var hs = S.hist.asked, h = '';
+    h += historyCardHTML();
+    var items = [
+      ['cc', POS.hCC, '💬', '주호소', '어디가·언제부터 불편한지'],
+      ['past', POS.hPast, '📚', '과거력', '앓았던 질환·진단'],
+      ['surg', POS.hSurg, '🏥', '수술력', '수술받은 적·시기'],
+      ['social', POS.hSocial, '🚬', '사회력', '흡연·음주·생활'],
+      ['family', POS.hFamily, '👪', '가족력', '가족 중 질환'],
+      ['meds', POS.hMeds, '💊', '복용약', '복용 중인 약 종류·횟수']
+    ];
+    items.forEach(function (it) {
+      var on = hs[it[0]];
+      h += dhot('adm-hist', it[0], it[1].x, it[1].y, bubInner(on ? '✓' : it[2], it[3], on ? '확인 ✓' : it[4]), 'adm-bub' + (on ? ' on' : ''), it[3] + ' 질문');
+    });
+    var mdx = S.hist.medBag;
+    h += dzone(POS.histChart.x, POS.histChart.y, POS.histChart.rx, POS.histChart.ry, mdx ? '간호정보조사지 대조 ✓' : '간호정보조사지 — 약 봉투를 끌어다 대조', 'adm-zone-hist' + (mdx ? ' done' : ''));
+    var n = HIST_ROWS.filter(function (r) { return hs[r[0]]; }).length;
+    h += chipBot('조사 ' + n + '/6' + (mdx ? ' · 약 봉투 ✓' : ''));
+    return h;
+  }
+
+  /* ── 5/11 알레르기 사정 ── */
   function allergyCardHTML() {
     var ag = S.allergy;
-    var h = '<div class="adm-card adm-stepcard adm-linecard" id="adm-algcard"><div class="t">⚠️ 알레르기 사정 — 약물·음식·조영제·라텍스</div>' +
-      '<div class="adm-vitsub">알레르기 4항목을 질문해 확인합니다. 알레르기가 있으면 붉은 알레르기 밴드(스티커) 부착·EMR 등록·담당 의사 보고! (누락 −2)</div>';
-    ALG_ROWS.forEach(function (r, k) {
-      var on = ag.asked[r[0]], res = on ? algResult(r[0]) : null;
-      h += '<button type="button" class="adm-lrow' + (on ? ' on' : '') + '" data-act="adm-alg-ask" data-k="' + r[0] + '"><span>' + (on ? '✓ ' : '') + (k + 1) + '. ' + esc(r[1]) + ' — ' + (on ? esc(res.text) : '눌러서 질문') + '</span></button>';
+    var n = ALG_ROWS.filter(function (r) { return ag.asked[r[0]]; }).length;
+    var stat;
+    if (n < 4) stat = '질문 ' + n + '/4 — 약물·음식·조영제·라텍스';
+    else if (S.allergyFound) stat = '질문 4/4 · 밴드 ' + (ag.band ? '✓' : '✗') + ' · EMR ' + (ag.emr ? '✓' : '✗') + ' · 보고 ' + (ag.report ? '✓' : '✗');
+    else stat = '질문 4/4 · 알레르기 없음 확인 ' + (ag.noneConfirmed ? '✓' : '✗');
+    return '<div class="adm-card adm-icard" id="adm-algcard"><div class="t">⚠️ 알레르기 사정 — 약물·음식·조영제·라텍스</div>' +
+      '<div class="adm-vitsub">4항목을 말풍선으로 질문합니다. 알레르기가 있으면 <b>붉은 알레르기 밴드</b>를 손목에 끌어 착용하고 EMR 등록·담당 의사 보고 핫스팟을 누르세요 (누락 −2).</div>' +
+      '<div class="adm-brph' + (algReady() ? ' ok' : '') + '">' + esc(stat) + '</div>' +
+      '<div class="adm-note">알레르기 확인 시 붉은 알레르기 밴드·EMR 표시·의사 보고 — 어느 하나라도 누락하면 −2!</div></div>';
+  }
+  function overlayAllergy() {
+    var ag = S.allergy, h = '';
+    h += allergyCardHTML();
+    var qs = [
+      ['drug', POS.algDrug, '💊', '약물 알레르기'],
+      ['food', POS.algFood, '🍎', '음식 알레르기'],
+      ['contrast', POS.algContrast, '🧪', '조영제 알레르기'],
+      ['latex', POS.algLatex, '🧤', '라텍스 알레르기']
+    ];
+    qs.forEach(function (q) {
+      var on = ag.asked[q[0]], res = on ? algResult(q[0]) : null;
+      h += dhot('adm-alg-q', q[0], q[1].x, q[1].y, bubInner(on ? (res.hit ? '⚠' : '✓') : q[2], q[3], on ? (res.hit ? res.text : '없음 ✓') : '눌러서 질문'), 'adm-bub' + (on ? (res.hit ? ' adm-bub-alert' : ' on') : ''), q[3] + ' 질문');
     });
-    var allAsked = ALG_ROWS.every(function (r) { return ag.asked[r[0]]; });
-    if (allAsked) {
-      if (S.allergyFound) {
-        h += '<div class="adm-tuberes bad"><span>⚠ 알레르기 확인</span><b>' + esc(S.patient.allergy) + ' 알레르기 — 붉은 알레르기 밴드·EMR 표시·의사 보고 필요!</b></div>' +
-          '<button type="button" class="adm-lrow' + (ag.band ? ' on' : '') + '" data-act="adm-alg" data-k="band"><span>' + (ag.band ? '✓ ' : '') + '붉은 알레르기 밴드(스티커)를 손목에 부착</span></button>' +
-          '<button type="button" class="adm-lrow' + (ag.emr ? ' on' : '') + '" data-act="adm-alg" data-k="emr"><span>' + (ag.emr ? '✓ ' : '') + 'EMR에 알레르기 등록·표시 (알레르기 항목)</span></button>' +
-          '<button type="button" class="adm-lrow' + (ag.report ? ' on' : '') + '" data-act="adm-alg" data-k="report"><span>' + (ag.report ? '✓ ' : '') + '담당 의사·약사에게 알레르기 보고</span></button>' +
-          '<button type="button" class="adm-cta alt adm-cardbtn adm-dangerbtn" data-act="adm-alg-trap" style="margin-top:3px;">알레르기는 경미하니 그대로 진행한다</button>';
-      } else {
-        h += '<button type="button" class="adm-lrow' + (ag.noneConfirmed ? ' on' : '') + '" data-act="adm-alg-none"><span>' + (ag.noneConfirmed ? '✓ ' : '') + '알레르기 없음 확인 — 4항목 모두 “없음”</span></button>';
-      }
+    var allAsked = algAskedAll();
+    if (allAsked && S.allergyFound) {
+      if (!ag.band) h += dzone(POS.wrist.x, POS.wrist.y, POS.wrist.rx, POS.wrist.ry, '붉은 알레르기 밴드 → 환자 손목', 'adm-zone-wrist');
+      else h += dzone(POS.wrist.x, POS.wrist.y, POS.wrist.rx, POS.wrist.ry, '붉은 알레르기 밴드 착용 ✓', 'adm-zone-wrist done');
+      h += dhot('adm-alg', 'emr', POS.algEmr.x, POS.algEmr.y, bubInner(ag.emr ? '✓' : '🗂', 'EMR 등록', ag.emr ? '등록 ✓' : '알레르기 항목 표시'), 'adm-bub' + (ag.emr ? ' on' : ''), 'EMR 알레르기 등록');
+      h += dhot('adm-alg', 'report', POS.algReport.x, POS.algReport.y, bubInner(ag.report ? '✓' : '📣', '담당 의사·약사 보고', ag.report ? '보고 ✓' : '알레르기 즉시 보고'), 'adm-bub' + (ag.report ? ' on' : ''), '담당 의사·약사에게 알레르기 보고');
+    } else if (allAsked && !S.allergyFound) {
+      h += dhot('adm-alg-none', '', POS.algNone.x, POS.algNone.y, bubInner(ag.noneConfirmed ? '✓' : '👌', '알레르기 없음 확인', ag.noneConfirmed ? '확인 ✓' : '4항목 모두 “없음”'), 'adm-bub' + (ag.noneConfirmed ? ' on' : ''), '알레르기 없음 확인');
     }
-    h += '<div class="adm-note">알레르기 확인 시 붉은 알레르기 밴드/스티커·EMR 표시·의사 보고 — 어느 하나라도 누락하면 −2!</div></div>';
+    h += dhot('adm-alg-trap', '', POS.algTrap.x, POS.algTrap.y, bubInner('🚫', '그냥 진행', '확인 없이 다음 단계 — 함정 −2'), 'adm-bub adm-bub-bad', '확인 없이 그대로 진행');
+    var n = ALG_ROWS.filter(function (r) { return ag.asked[r[0]]; }).length;
+    h += chipBot('알레르기 ' + n + '/4' + (allAsked ? (S.allergyFound ? (ag.band && ag.emr && ag.report ? ' · 표시·보고 ✓' : ' · ⚠ ' + esc(S.patient.allergy)) : (ag.noneConfirmed ? ' · 없음 ✓' : ' · 확인 필요')) : ''));
     return h;
   }
+
+  /* ── 6/11 통증 사정(NRS) ── */
   function painCardHTML() {
-    var pn = S.pain, cf = S.painCfg, p = S.patient;
-    var h = '<div class="adm-card adm-stepcard adm-linecard" id="adm-pncard"><div class="t">🩹 통증 사정 (NRS 0~10)</div>' +
-      '<div class="adm-vitsub">대상자: “허리가 조금 뻐근해요. 0~10점 중 <b>' + cf.n + '점</b> 정도예요.” — 말한 점수를 척도에서 고르세요.</div>' +
-      '<div class="adm-vitsub" style="margin-top:3px;">① NRS 통증 점수 (0~10)</div><div class="adm-nrsrow">';
-    for (var n = 0; n <= 10; n++) {
-      var cls = pn.n === String(n) ? (pn.nOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="adm-nrsbtn' + cls + '" data-act="adm-pn-n" data-k="' + n + '">' + n + '</button>';
-    }
-    h += '</div><div class="adm-vitsub">② 통증 부위</div><div class="adm-optrow adm-row3">';
-    PAIN_SITE.forEach(function (o) { var cls = pn.site === o[0] ? (pn.siteOk ? ' on' : ' bad') : ''; h += '<button type="button" class="adm-optbtn' + cls + '" data-act="adm-pn-site" data-k="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><small>' + esc(o[1]) + '</small></button>'; });
-    h += '</div><div class="adm-vitsub" style="margin-top:3px;">③ 통증 양상</div><div class="adm-optrow adm-row3">';
-    PAIN_QUAL.forEach(function (o) { var cls = pn.quality === o[0] ? (pn.qualityOk ? ' on' : ' bad') : ''; h += '<button type="button" class="adm-optbtn' + cls + '" data-act="adm-pn-qual" data-k="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><small>' + esc(o[1]) + '</small></button>'; });
-    h += '</div><div class="adm-vitsub" style="margin-top:3px;">④ 통증 빈도</div><div class="adm-optrow adm-row3">';
-    PAIN_FREQ.forEach(function (o) { var cls = pn.freq === o[0] ? (pn.freqOk ? ' on' : ' bad') : ''; h += '<button type="button" class="adm-optbtn' + cls + '" data-act="adm-pn-freq" data-k="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><small>' + esc(o[1]) + '</small></button>'; });
-    h += '</div>' +
-      '<button type="button" class="adm-lrow' + (pn.agg ? ' on' : '') + '" data-act="adm-pn" data-k="agg" style="margin-top:3px;"><span>' + (pn.agg ? '✓ ' : '') + '⑤ 악화요인 — 움직일 때 · 오래 앉아 있을 때</span></button>' +
-      '<button type="button" class="adm-lrow' + (pn.rel ? ' on' : '') + '" data-act="adm-pn" data-k="rel"><span>' + (pn.rel ? '✓ ' : '') + '⑥ 완화요인 — 안정 시 · 체위 변경 시</span></button>' +
-      '<div class="adm-note">통증은 0~10 NRS로 사정하고 부위·양상·빈도·악화/완화요인을 모두 확인 — 누락 −2!</div></div>';
+    var pn = S.pain, cf = S.painCfg;
+    var nv = pn.nSet ? pn.n : 0;
+    var pct = clamp(nv / NRS_MAX, 0, 1) * 100;
+    return '<div class="adm-card adm-icard" id="adm-pncard"><div class="t">🩹 통증 사정 (NRS 0~10)</div>' +
+      '<div class="adm-vitsub">대상자: “허리가 조금 뻐근해요. 0~10점 중 <b>' + cf.n + '점</b> 정도예요.” — 슬라이더를 끌어 점수를 맞추세요.</div>' +
+      '<div class="adm-dialhead">NRS 통증 점수 — <b id="adm-nval">' + nv + ' 점</b></div>' +
+      '<div class="adm-vslider"><div class="adm-vtrack" id="adm-ntrack"><div class="adm-vfill" id="adm-nfill" style="width:' + pct.toFixed(1) + '%;"></div>' +
+      '<button type="button" class="adm-vknob" id="adm-nknob" data-nslide="1" style="left:' + pct.toFixed(1) + '%;" aria-label="NRS 통증 점수 슬라이더"></button></div>' +
+      '<div class="adm-vticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div></div>' +
+      '<div class="adm-brph' + (painReady() ? ' ok' : '') + '">점수 ' + (pn.nOk ? '✓' : '✗') + ' · 부위 ' + (pn.siteOk ? '✓' : '✗') + ' · 양상 ' + (pn.qualOk ? '✓' : '✗') + ' · 지속시간 ' + (pn.durOk ? '✓' : '✗') + ' · 악화 ' + (pn.aggOk ? '✓' : '✗') + ' · 완화 ' + (pn.relOk ? '✓' : '✗') + '</div>' +
+      '<div class="adm-note">통증은 0~10 NRS로 사정하고 부위·양상·지속시간·악화/완화요인을 모두 확인 — 누락 −2!</div></div>';
+  }
+  function overlayPain() {
+    var pn = S.pain, h = '';
+    h += painCardHTML();
+    var sites = [
+      ['머리', POS.pnHead, '🤕', '머리'],
+      ['복부', POS.pnAbd, '🫃', '복부'],
+      ['허리(요부)', POS.pnBack, '🧍', '허리(요부)']
+    ];
+    sites.forEach(function (s) {
+      var on = pn.siteOk && pn.site === s[0];
+      h += dhot('adm-pn-site', s[0], s[1].x, s[1].y, bubInner(on ? '✓' : s[2], s[3], on ? '통증 부위 ✓' : '눌러서 부위 확인'), 'adm-bub' + (on ? ' on' : ''), '통증 부위 ' + s[3]);
+    });
+    var qs = [
+      ['qual', POS.qQual, '💬', '통증 양상', pn.qualOk ? pn.qual + ' ✓' : '어떤 느낌인지 질문'],
+      ['dur', POS.qDur, '⏱', '지속시간', pn.durOk ? pn.dur + ' ✓' : '언제부터·계속 아픈지'],
+      ['agg', POS.qAgg, '📈', '악화요인', pn.aggOk ? pn.agg + ' ✓' : '어떨 때 더 아픈지'],
+      ['rel', POS.qRel, '📉', '완화요인', pn.relOk ? pn.rel + ' ✓' : '어떻게 하면 나은지']
+    ];
+    qs.forEach(function (q) {
+      var on = !!pn[q[0] + 'Ok'];
+      h += dhot('adm-pn-ask', q[0], q[1].x, q[1].y, bubInner(on ? '✓' : q[2], q[3], on ? q[4] : q[4]), 'adm-bub' + (on ? ' on' : ''), q[3] + ' 질문');
+    });
+    var n = [pn.nOk, pn.siteOk, pn.qualOk, pn.durOk, pn.aggOk, pn.relOk].filter(Boolean).length;
+    h += chipBot('통증 ' + n + '/6' + (pn.nOk ? ' · NRS ' + pn.n + '점' : '') + (pn.siteOk ? ' · ' + esc(pn.site) : ''));
     return h;
   }
+
+  /* ── 7/11 욕창 위험도(Braden) ── */
   function bradenFinding(key) {
     var high = S.bradenCfg.high;
     var map = high ? {
-      sense: '통증·불편은 말로 표현하나 사지 저림으로 약간 제한', moist: '땀·소변으로 가끔 젖음 — 교대 시트 교환 필요',
-      act: '침상 생활 위주 — 스스로 걷기·자리 이동 어려움', mob: '체위변경 시 도움 필요, 스스로는 미세 조정만 가능',
-      nutr: '식사 섭취량 1/2 이하 — 수액으로 일부 보충', fric: '체위 변경 시 시트에 몸이 미끄러짐 — 협조적이나 도움 필요'
+      sense: '통증·불편은 말로 표현하나 사지 저림으로 약간 제한',
+      moist: '땀·소변으로 가끔 젖음 — 교대 시 시트 교환 필요',
+      act: '침상 생활 위주 — 스스로 걷기·자리 이동 어려움',
+      mob: '체위변경 시 도움 필요, 스스로는 미세 조정만 가능',
+      nutr: '식사 섭취량 1/2 이하 — 수액으로 일부 보충',
+      fric: '체위 변경 시 시트에 몸이 미끄러짐 — 협조적이나 도움 필요'
     } : {
-      sense: '통증·불편 없이 말로 표현 가능, 감각 제한 없음', moist: '가끔 젖지만 자주는 아님',
-      act: '보조 후 걸을 수 있으나 침상에서 자주 지냄', mob: '체위변경·미세 조정 스스로 가능',
-      nutr: '식사 대부분 섭취 — 영양 보충 필요 없음', fric: '체위 변경 시 대체로 협조·미끄러짐 거의 없음'
+      sense: '통증·불편 없이 말로 표현 가능, 감각 제한 없음',
+      moist: '가끔 젖지만 자주는 아님',
+      act: '보조 후 걸을 수 있으나 침상에서 자주 지냄',
+      mob: '체위변경·미세 조정 스스로 가능',
+      nutr: '식사 대부분 섭취 — 영양 보충 필요 없음',
+      fric: '체위 변경 시 대체로 협조·미끄러짐 거의 없음'
     };
     return map[key] || '';
   }
   function bradenCardHTML() {
-    var br = S.braden, cfg = S.bradenCfg;
-    var allPicked = BRADEN_ITEMS.every(function (it) { return !!br.picks[it[0]]; });
-    var total = bradenSum(br.picks);
-    var h = '<div class="adm-card adm-stepcard adm-linecard" id="adm-brcard"><div class="t">🛏️ 욕창 위험도 사정 — Braden 척도</div>' +
-      '<div class="adm-vitsub">6개 항목(감각·습기·활동·기동·영양·마찰/전단력)을 1~4점으로 사정합니다. 12점 이하 고위험!</div>';
-    BRADEN_ITEMS.forEach(function (it) {
-      var k = it[0], pk = br.picks[k];
-      h += '<div class="adm-srow"><b>' + esc(it[1]) + '</b><small>' + esc(bradenFinding(k)) + '</small><div class="adm-sbtns">';
-      for (var v = 1; v <= 4; v++) {
-        var cls = pk === String(v) ? ' on' : '';
-        h += '<button type="button" class="adm-sbtn' + cls + '" data-act="adm-br-pick" data-k="' + k + '" data-v="' + v + '">' + v + '</button>';
-      }
-      h += '</div></div>';
-    });
-    if (allPicked) {
-      var risk = bradenRisk(total);
-      h += '<div class="adm-scorebar">Braden 총점 <b>' + total + '점</b> · ' + risk + '</div>';
-      if (total <= BRADEN_HIGH) {
-        var gd = br.guide;
-        h += '<div class="adm-tuberes bad"><span>⚠ 고위험</span><b>Braden ' + total + '점(≤' + BRADEN_HIGH + ') — 욕창 예방 간호 안내 필요!</b></div>' +
-          '<button type="button" class="adm-lrow' + (gd.turn ? ' on' : '') + '" data-act="adm-br-guide" data-k="turn"><span>' + (gd.turn ? '✓ ' : '') + '② 2시간마다 체위변경(좌·우·앙와위) 안내</span></button>' +
-          '<button type="button" class="adm-lrow' + (gd.skin ? ' on' : '') + '" data-act="adm-br-guide" data-k="skin"><span>' + (gd.skin ? '✓ ' : '') + '③ 피부 관찰 — 천골·발뒤꿈치 발적·손상 확인 안내</span></button>' +
-          '<button type="button" class="adm-lrow' + (gd.fric ? ' on' : '') + '" data-act="adm-br-guide" data-k="fric"><span>' + (gd.fric ? '✓ ' : '') + '④ 마찰·전단력 최소화 — 시트로 끌지 않기 안내</span></button>' +
-          '<button type="button" class="adm-lrow' + (gd.edu ? ' on' : '') + '" data-act="adm-br-guide" data-k="edu"><span>' + (gd.edu ? '✓ ' : '') + '⑤ 욕창 예방 교육 — 보습·영양·수분 섭취 안내</span></button>';
-      } else {
-        h += '<div class="adm-tuberes ok"><span>고위험 아님</span><b>Braden ' + total + '점(' + risk + ') — 체위변경·피부 관찰 교육만 기본으로 시행</b></div>';
-      }
+    var br = S.braden;
+    var chkN = BRADEN_ITEMS.filter(function (it) { return br.checked[it[0]]; }).length;
+    var pickN = BRADEN_ITEMS.filter(function (it) { return !!br.picks[it[0]]; }).length;
+    var h = '<div class="adm-card adm-icard" id="adm-brcard"><div class="t">🛏️ 욕창 위험도 — Braden 척도</div>' +
+      '<div class="adm-vitsub">환자 몸의 6개 부위를 눌러 점검하고, 소견에 맞는 점수(1~4)를 슬라이더로 맞추세요. 12점 이하 고위험!</div>';
+    if (br.active) {
+      var k = br.active;
+      var lb = BRADEN_ITEMS.filter(function (it) { return it[0] === k; })[0][1];
+      var cur = Number(br.picks[k] || 1) - 1;
+      var idx = clamp(S.dialVal == null ? cur : Number(S.dialVal), 0, 3);
+      var pct = idx / 3 * 100;
+      h += '<div class="adm-dialrow"><b>' + esc(lb) + '</b><small>' + esc(bradenFinding(k)) + '</small></div>' +
+        '<div class="adm-vslider"><div class="adm-vtrack" id="adm-dialtrack"><div class="adm-vfill" id="adm-dialfill" style="width:' + pct.toFixed(1) + '%;"></div>' +
+        '<button type="button" class="adm-vknob" id="adm-dialknob" data-dial="1" style="left:' + pct.toFixed(1) + '%;" aria-label="Braden 점수 맞추기"></button></div>' +
+        '<div class="adm-vticks"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>' +
+        '<div class="adm-dialval">선택: <b id="adm-dialval">' + (idx + 1) + '점</b> — 손을 떼면 기록' + (br.picks[k] ? ' ✓' : '') + '</div>';
+    } else {
+      h += '<div class="adm-brph">' + (pickN < 6 ? '아직 점검하지 않은 부위를 환자 몸에서 누르세요 (' + chkN + '/6)' : '모든 부위 점검 완료') + '</div>';
+    }
+    h += '<div class="adm-brph' + (bradenReady() ? ' ok' : '') + '">점검 ' + chkN + '/6 · 점수 ' + pickN + '/6' + (pickN === 6 ? ' · 합계 ' + bradenSum(br.picks) + '점(' + bradenRisk(bradenSum(br.picks)) + ')' : '') + '</div>';
+    if (pickN === 6) {
+      var total = bradenSum(br.picks);
+      h += '<div class="adm-scorebar">Braden 총점 <b>' + total + '점</b> · ' + bradenRisk(total) + '</div>';
     }
     h += '<div class="adm-note">Braden 12점 이하 고위험 → 체위변경·피부 관찰·마찰 최소화·욕창 예방 교육 안내를 모두 시행 — 누락 −2!</div></div>';
     return h;
   }
+  function overlayBraden() {
+    var br = S.braden, h = '';
+    h += bradenCardHTML();
+    var subs = { sense: '머리·의식 확인', moist: '피부·시트 습기', act: '침상 활동', mob: '체위변경·기동', nutr: '식사 섭취량', fric: '천골·뒤꿈치' };
+    var icon = { sense: '🧠', moist: '💧', act: '🛌', mob: '🦵', nutr: '🍽', fric: '🦶' };
+    BRADEN_ITEMS.forEach(function (it) {
+      var k = it[0], p = POS.br[k];
+      h += dhot('adm-br', k, p.x, p.y, bubInner(br.picks[k] ? '✓' : (br.checked[k] ? '👁' : icon[k]), BRADEN_SHORT[k], br.picks[k] ? (br.picks[k] + '점 ✓') : (br.checked[k] ? '소견 확인' : subs[k])), 'adm-bub' + (br.picks[k] ? ' on' : '') + (br.active === k ? ' adm-bub-sel' : ''), it[1] + ' 점검');
+    });
+    var pickN = BRADEN_ITEMS.filter(function (it) { return !!br.picks[it[0]]; }).length;
+    var total = bradenSum(br.picks);
+    if (pickN === 6 && total <= BRADEN_HIGH) {
+      var gd = br.guide;
+      var guides = [
+        ['turn', POS.brGuide.turn, '🔄', '2시간마다 체위변경', gd.turn ? '안내 ✓' : '좌·우·앙와위'],
+        ['skin', POS.brGuide.skin, '👁', '피부 관찰', gd.skin ? '안내 ✓' : '천골·발뒤꿈치 발적'],
+        ['fric', POS.brGuide.fric, '🛏', '마찰·전단력 최소화', gd.fric ? '안내 ✓' : '시트로 끌지 않기'],
+        ['edu', POS.brGuide.edu, '🗣', '욕창 예방 교육', gd.edu ? '안내 ✓' : '보습·영양·수분']
+      ];
+      guides.forEach(function (g) {
+        h += dhot('adm-br-guide', g[0], g[1].x, g[1].y, bubInner(gd[g[0]] ? '✓' : g[2], g[3], g[4]), 'adm-bub' + (gd[g[0]] ? ' on' : ''), g[3] + ' 안내');
+      });
+    }
+    var chkN = BRADEN_ITEMS.filter(function (it) { return br.checked[it[0]]; }).length;
+    h += chipBot('점검 ' + chkN + '/6 · 점수 ' + pickN + '/6' + (pickN === 6 ? ' · ' + total + '점 ' + bradenRisk(total) : ''));
+    return h;
+  }
+
+  /* ── 8/11 낙상 위험도(Morse) ── */
   function morseFinding(key) {
-    var p = S.morse.picks, c = S.morseCfg;
+    var c = S.morseCfg;
     if (key === 'fall') return c.fall ? '최근 3개월 내 낙상 경험 있음' : '최근 3개월 내 낙상 없음';
     if (key === 'dx') return c.dx ? '2개 이상 진단(고혈압·당뇨 등)' : '1개 진단';
     if (key === 'aid') return c.aid === 30 ? '휠체어 이용' : c.aid === 15 ? '지팡이·보행기 사용' : '보행보조기구 없음';
@@ -948,61 +1161,130 @@
     return '';
   }
   function morseCardHTML() {
-    var ms = S.morse, cfg = S.morseCfg;
-    var allPicked = MORSE_ITEMS.every(function (it) { return ms.picks[it[0]] !== ''; });
-    var total = morseSum(ms.picks);
-    var h = '<div class="adm-card adm-stepcard adm-linecard" id="adm-mscard"><div class="t">🚶 낙상 위험도 사정 — Morse 척도</div>' +
-      '<div class="adm-vitsub">6개 항목을 사정해 점수를 합산합니다. 45점 이상 고위험!</div>';
-    MORSE_ITEMS.forEach(function (it) {
-      var k = it[0], pk = ms.picks[k];
-      h += '<div class="adm-srow"><b>' + esc(it[1]) + '</b><small>' + esc(morseFinding(k)) + '</small><div class="adm-sbtns adm-wide">';
-      it[2].forEach(function (o) {
-        var cls = pk === o[0] ? ' on' : '';
-        h += '<button type="button" class="adm-sbtn' + cls + '" data-act="adm-ms-pick" data-k="' + k + '" data-v="' + o[0] + '">' + o[0] + '점<small>' + esc(o[1]) + '</small></button>';
-      });
-      h += '</div></div>';
-    });
-    if (allPicked) {
-      var risk = morseRisk(total);
-      h += '<div class="adm-scorebar">Morse 총점 <b>' + total + '점</b> · ' + risk + '</div>';
-      if (total >= MORSE_HIGH) {
-        var gm = ms.guide;
-        h += '<div class="adm-tuberes bad"><span>⚠ 고위험</span><b>Morse ' + total + '점(≥' + MORSE_HIGH + ') — 낙상 예방 간호 안내 필요!</b></div>' +
-          '<button type="button" class="adm-lrow' + (gm.lowbed ? ' on' : '') + '" data-act="adm-ms-guide" data-k="lowbed"><span>' + (gm.lowbed ? '✓ ' : '') + '② 침대 높이를 최하단으로 낮추기</span></button>' +
-          '<button type="button" class="adm-lrow' + (gm.rails ? ' on' : '') + '" data-act="adm-ms-guide" data-k="rails"><span>' + (gm.rails ? '✓ ' : '') + '③ 양쪽 난간(side rail) 올리기</span></button>' +
-          '<button type="button" class="adm-lrow' + (gm.wheels ? ' on' : '') + '" data-act="adm-ms-guide" data-k="wheels"><span>' + (gm.wheels ? '✓ ' : '') + '④ 침대 바퀴 잠금(고정)</span></button>' +
-          '<button type="button" class="adm-lrow' + (gm.bell ? ' on' : '') + '" data-act="adm-ms-guide" data-k="bell"><span>' + (gm.bell ? '✓ ' : '') + '⑤ 호출벨을 손 닿는 곳에 두기</span></button>' +
-          '<button type="button" class="adm-lrow' + (gm.slip ? ' on' : '') + '" data-act="adm-ms-guide" data-k="slip"><span>' + (gm.slip ? '✓ ' : '') + '⑥ 미끄럼 방지 안내 — 미끄럼방지 양말·바닥 액체 즉시 닦기·이동 시 동행</span></button>';
-      } else {
-        h += '<div class="adm-tuberes ok"><span>고위험 아님</span><b>Morse ' + total + '점(' + risk + ') — 기본 낙상 예방 안내(호출벨·천천히 이동) 시행</b></div>';
-      }
+    var ms = S.morse;
+    var chkN = MORSE_ITEMS.filter(function (it) { return ms.checked[it[0]]; }).length;
+    var pickN = MORSE_ITEMS.filter(function (it) { return ms.picks[it[0]] !== ''; }).length;
+    var h = '<div class="adm-card adm-icard" id="adm-mscard"><div class="t">🚶 낙상 위험도 — Morse 척도</div>' +
+      '<div class="adm-vitsub">병실·환자 6곳을 눌러 점검하고, 소견에 맞는 점수를 슬라이더로 고르세요. 45점 이상 고위험!</div>';
+    if (ms.active) {
+      var it = MORSE_ITEMS.filter(function (x) { return x[0] === ms.active; })[0];
+      var opts = it[2];
+      var cur = 0; for (var ci = 0; ci < opts.length; ci++) if (opts[ci][0] === ms.picks[ms.active]) cur = ci;
+      var idx = clamp(S.dialVal == null ? cur : Number(S.dialVal), 0, opts.length - 1);
+      var pct = opts.length > 1 ? idx / (opts.length - 1) * 100 : 0;
+      var ticks = opts.map(function (o) { return '<span>' + o[0] + '점</span>'; }).join('');
+      h += '<div class="adm-dialrow"><b>' + esc(it[1]) + '</b><small>' + esc(morseFinding(ms.active)) + '</small></div>' +
+        '<div class="adm-vslider"><div class="adm-vtrack" id="adm-dialtrack"><div class="adm-vfill" id="adm-dialfill" style="width:' + pct.toFixed(1) + '%;"></div>' +
+        '<button type="button" class="adm-vknob" id="adm-dialknob" data-dial="1" style="left:' + pct.toFixed(1) + '%;" aria-label="Morse 점수 고르기"></button></div>' +
+        '<div class="adm-vticks">' + ticks + '</div></div>' +
+        '<div class="adm-dialval">선택: <b id="adm-dialval">' + opts[idx][0] + '점 · ' + esc(opts[idx][1]) + '</b> — 손을 떼면 기록' + (ms.picks[ms.active] !== '' ? ' ✓' : '') + '</div>';
+    } else {
+      h += '<div class="adm-brph">' + (pickN < 6 ? '아직 점검하지 않은 곳을 병실에서 누르세요 (' + chkN + '/6)' : '모든 항목 점검 완료') + '</div>';
     }
-    h += '<div class="adm-note">Morse 45점 이상 고위험 → 침대 최하단·양쪽 난간·바퀴 잠금·호출벨·미끄럼 방지 안내를 모두 시행 — 누락 −2!</div></div>';
+    h += '<div class="adm-brph' + (morseReady() ? ' ok' : '') + '">점검 ' + chkN + '/6 · 점수 ' + pickN + '/6' + (pickN === 6 ? ' · 합계 ' + morseSum(ms.picks) + '점(' + morseRisk(morseSum(ms.picks)) + ')' : '') + '</div>';
+    if (pickN === 6) {
+      var total = morseSum(ms.picks);
+      h += '<div class="adm-scorebar">Morse 총점 <b>' + total + '점</b> · ' + morseRisk(total) + '</div>';
+    }
+    h += '<div class="adm-note">Morse 45점 이상 고위험 → 노란 낙상 주의 표지판 부착 · 침대 최하단·양쪽 난간·바퀴 잠금·호출벨·미끄럼 방지 안내 — 누락 −2!</div></div>';
     return h;
   }
+  function overlayMorse() {
+    var ms = S.morse, h = '';
+    h += morseCardHTML();
+    var spots = [
+      ['fall', POS.msFall, '🤕', '낙상력(3개월)', '최근 낙상 경험?'],
+      ['dx', POS.msDx, '📋', '이차진단', '진단 2개 이상?'],
+      ['aid', POS.msAid, '🦯', '보행보조기구', '지팡이·보행기·휠체어?'],
+      ['iv', POS.msIv, '💧', '정맥수액·항응고제', '수액·헤파린 치료?'],
+      ['gait', POS.msGait, '🚶', '보행 상태', '정상·약함·손상?'],
+      ['mental', POS.msMental, '🧠', '정신 상태', '자기 능력 인지?']
+    ];
+    spots.forEach(function (s) {
+      var k = s[0], on = ms.picks[k] !== '';
+      h += dhot('adm-ms', k, s[1].x, s[1].y, bubInner(on ? '✓' : s[2], s[3], on ? (ms.picks[k] + '점 ✓') : s[4]), 'adm-bub' + (on ? ' on' : '') + (ms.active === k ? ' adm-bub-sel' : ''), s[3] + ' 점검');
+    });
+    var pickN = MORSE_ITEMS.filter(function (it) { return ms.picks[it[0]] !== ''; }).length;
+    var total = morseSum(ms.picks);
+    if (pickN === 6 && total >= MORSE_HIGH) {
+      if (!ms.sign) h += dzone(POS.signZone.x, POS.signZone.y, POS.signZone.rx, POS.signZone.ry, '노란 낙상 주의 표지판 → 침대 머리맡', 'adm-zone-sign');
+      else h += dzone(POS.signZone.x, POS.signZone.y, POS.signZone.rx, POS.signZone.ry, '낙상 주의 표지판 부착 ✓', 'adm-zone-sign done');
+      if (ms.sign) h += '<div class="adm-signmark" style="left:' + (POS.signZone.x * 100).toFixed(2) + '%;top:' + ((POS.signZone.y - 0.02) * 100).toFixed(2) + '%;"><span class="adm-sign-ic">' + ic('fallsign') + '</span></div>';
+    }
+    var chkN = MORSE_ITEMS.filter(function (it) { return ms.checked[it[0]]; }).length;
+    h += chipBot('점검 ' + chkN + '/6 · 점수 ' + pickN + '/6' + (pickN === 6 ? ' · ' + total + '점 ' + morseRisk(total) : '') + (total >= MORSE_HIGH && pickN === 6 ? (ms.sign ? ' · 표지판 ✓' : ' · ⚠ 표지판 필요') : ''));
+    return h;
+  }
+
+  /* ── 9/11 병실 환경·입원 생활 안내 ── */
   function orientCardHTML() {
     var or = S.orient;
-    var h = '<div class="adm-card adm-stepcard adm-linecard" id="adm-orcard"><div class="t">🏥 병실 환경 · 입원 생활 안내</div>' +
-      '<div class="adm-vitsub">호출벨 작동 시범부터 환자의 권리와 의무까지 — 입원생활 안내를 하나씩 시행합니다.</div>';
-    ORIENT_ROWS.forEach(function (r) {
-      h += '<button type="button" class="adm-lrow' + (or[r[0]] ? ' on' : '') + '" data-act="adm-or" data-k="' + r[0] + '"><span>' + (or[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
+    var n = ORIENT_KEYS.filter(function (k) { return !!or[k]; }).length;
+    var st = [['bell', '호출벨'], ['rail', '난간'], ['toilet', '화장실'], ['emerg', '비상벨'], ['locker', '사물함'], ['meal', '식사·면회'], ['slip', '슬리퍼'], ['light', '조명'], ['rights', '권리·의무'], ['book', '안내문']]
+      .map(function (x) { return (or[x[0]] ? '✓' : '○') + x[1]; }).join(' ');
+    return '<div class="adm-card adm-icard" id="adm-orcard"><div class="t">🏥 병실 환경 · 입원 생활 안내</div>' +
+      '<div class="adm-vitsub"><b>호출벨을 꾹 눌러 시연</b>하고, <b>침상 난간 손잡이를 위로 끌어 올린</b> 뒤, 병실 곳곳의 핫스팟을 눌러 대상자에게 안내하세요.</div>' +
+      '<div class="adm-brph' + (orientReady() ? ' ok' : '') + '">' + esc(st) + ' (' + n + '/10)</div>' +
+      '<div class="adm-note">호출벨·난간·화장실/비상벨·사물함·식사/면회/회진·낙상(슬리퍼)·조명·권리와 의무·안내문 — 누락 −2!</div></div>';
+  }
+  function overlayOrient() {
+    var or = S.orient, h = '';
+    h += orientCardHTML();
+    /* 호출벨: 꾹 눌러 시연 (홀드) */
+    var bpct = Math.round(Math.min(1, (or.bellT || 0) / BELL_HOLD) * 100);
+    h += dhot('adm-or-bellhold', '', POS.oBell.x, POS.oBell.y, bubInner(or.bell ? '✓' : '🔔', '호출벨 누르기 시연', or.bell ? '작동 확인 ✓' : '꾹 눌러 벨 울림 확인') + '<span class="adm-hmini"><i id="adm-hold-bar" style="width:' + bpct + '%;"></i></span>', 'adm-bub' + (or.bell ? ' on' : ''), '호출벨 꾹 눌러 시연', 'bell');
+    /* 침상 난간 올리기 (세로 드래그) */
+    h += railTrackHTML('or');
+    var spots = [
+      ['toilet', POS.oToilet, '🚻', '화장실 위치', '병실 문·화장실 안내'],
+      ['emerg', POS.oEmerg, '🆘', '비상벨·호출 시스템', '병상 머리 비상벨 사용법'],
+      ['locker', POS.oLocker, '🔐', '사물함·귀중품', '귀중품 보관·도난 주의'],
+      ['meal', POS.oMeal, '🍚', '식사·면회·회진', '시간·면회 제한 안내'],
+      ['slip', POS.oSlip, '🩴', '낙상 예방 슬리퍼', '미끄럼 방지·바닥 액체'],
+      ['light', POS.oLight, '💡', '야간 조명·침대등', '호출벨 손 닿는 곳·조명'],
+      ['rights', POS.oRights, '📜', '환자의 권리와 의무', '존엄·정보·선택 / 협조'],
+      ['book', POS.oBook, '📖', '입원생활 안내문', '책자·준비물(물컵·세면도구)']
+    ];
+    spots.forEach(function (s) {
+      var on = !!or[s[0]];
+      h += dhot('adm-or', s[0], s[1].x, s[1].y, bubInner(on ? '✓' : s[2], s[3], on ? '안내 ✓' : s[4]), 'adm-bub' + (on ? ' on' : ''), s[3] + ' 안내');
     });
-    h += '<div class="adm-note">호출벨·침대 조작법·화장실/비상구·식사/면회/회진·낙상·감염 예방·귀중품·환자의 권리와 의무·안내문 제공 — 누락 −2!</div></div>';
+    var n = ORIENT_KEYS.filter(function (k) { return !!or[k]; }).length;
+    h += chipBot('안내 ' + n + '/10' + (or.rail ? ' · 난간 ✓' : ''));
     return h;
   }
+
+  /* ── 10/11 입원 마무리 점검 · 침대 안전 · 손위생 ── */
   function finalCardHTML() {
     var fn = S.fin;
-    var h = '<div class="adm-card adm-aftercard adm-endcard" id="adm-endcard"><div class="t">🏁 입원 마무리 점검 · 침대 안전 · 손위생</div>';
-    FINAL_ROWS.forEach(function (r) {
-      h += '<button type="button" class="adm-lrow' + (fn[r[0]] ? ' on' : '') + '" data-act="adm-fin" data-k="' + r[0] + '" style="margin-top:3px;"><span>' + (fn[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-    });
-    h += '<div class="adm-rrow' + (S.hyg3.done ? ' on' : '') + '"><span><small>⑦ 마무리 손위생</small></span></div>' +
+    var n = FINAL_KEYS.filter(function (k) { return !!fn[k]; }).length + (S.hyg3.done ? 1 : 0);
+    var st = [['ask', '질문'], ['rail', '난간'], ['wheel', '바퀴'], ['bell', '호출벨'], ['lowbed', '최하단'], ['tidy', '정리'], ['floor', '바닥']]
+      .map(function (x) { return (fn[x[0]] ? '✓' : '○') + x[1]; }).join(' ') + ' ' + (S.hyg3.done ? '✓' : '○') + '손위생';
+    return '<div class="adm-card adm-icard" id="adm-endcard"><div class="t">🏁 입원 마무리 점검 · 침대 안전 · 손위생</div>' +
+      '<div class="adm-vitsub">말풍선으로 <b>마무리 질문</b> → <b>난간 올리기·바퀴 잠금</b> 드래그 → 호출벨·침대 높이·물품 정리·바닥 점검 → <b>마무리 손위생(6단계 문지름)</b>.</div>' +
+      '<div class="adm-brph' + (finalReady() ? ' ok' : '') + '">' + esc(st) + ' (' + n + '/8)</div>' +
       '<button type="button" class="adm-cta adm-cardbtn" data-act="adm-fin-hyg" style="margin-top:4px;width:100%;justify-content:center;">' + (S.hyg3.done ? '마무리 손위생 완료 ✓' : '마무리 손위생 →') + '</button>' +
-      '<div class="adm-note">' + (FINAL_ROWS.every(function (r) { return fn[r[0]]; }) && S.hyg3.done ? '침대 안전·환경·마무리 손위생 ✓ — [간호 완료 →]' : '침대 최하단·난간·바퀴 잠금·호출벨·환경 점검·마무리 손위생을 모두 마쳐야 해요 — 누락 −2!') + '</div></div>';
+      '<div class="adm-note">' + (finalReady() ? '침대 안전·환경·마무리 손위생 ✓ — [간호 완료 →]' : '마무리 질문·난간·바퀴 잠금·호출벨·침대 최하단·물품 정리·바닥 점검·손위생을 모두 마쳐야 해요 — 누락 −2!') + '</div></div>';
+  }
+  function overlayFinal() {
+    var fn = S.fin, h = '';
+    h += finalCardHTML();
+    h += railTrackHTML('fin');
+    h += dhot('adm-fin', 'ask', POS.fAsk.x, POS.fAsk.y, bubInner(fn.ask ? '✓' : '💬', '마무리 질문', fn.ask ? '확인 ✓' : '“더 필요한 것 없으세요?”'), 'adm-bub' + (fn.ask ? ' on' : ''), '마무리 질문');
+    h += dhot('adm-fin', 'bell', POS.fBell.x, POS.fBell.y, bubInner(fn.bell ? '✓' : '🔔', '호출벨 위치', fn.bell ? '손 닿는 곳 ✓' : '손 닿는 곳에 두기'), 'adm-bub' + (fn.bell ? ' on' : ''), '호출벨을 손 닿는 곳에 두기');
+    h += dhot('adm-fin', 'lowbed', POS.fLowbed.x, POS.fLowbed.y, bubInner(fn.lowbed ? '✓' : '⬇', '침대 높이 최하단', fn.lowbed ? '확인 ✓' : '가장 낮게'), 'adm-bub' + (fn.lowbed ? ' on' : ''), '침대 높이 최하단으로 낮추기');
+    h += dhot('adm-fin', 'tidy', POS.fTidy.x, POS.fTidy.y, bubInner(fn.tidy ? '✓' : '🧺', '사용 물품 정리', fn.tidy ? '정리 ✓' : '물품·이름표 확인'), 'adm-bub' + (fn.tidy ? ' on' : ''), '사용한 물품 정리·이름표 확인');
+    h += dhot('adm-fin', 'floor', POS.fFloor.x, POS.fFloor.y, bubInner(fn.floor ? '✓' : '🧹', '바닥 환경 점검', fn.floor ? '이상 없음 ✓' : '액체·장애물 확인'), 'adm-bub' + (fn.floor ? ' on' : ''), '바닥 액체·장애물 점검');
+    if (!fn.wheel) h += dzone(POS.wheelZone.x, POS.wheelZone.y, POS.wheelZone.rx, POS.wheelZone.ry, '바퀴 잠금 페달 → 침대 바퀴', 'adm-zone-wheel');
+    else h += dzone(POS.wheelZone.x, POS.wheelZone.y, POS.wheelZone.rx, POS.wheelZone.ry, '바퀴 잠금 ✓', 'adm-zone-wheel done');
+    if (fn.wheel) h += '<div class="adm-signmark" style="left:' + (POS.wheelZone.x * 100).toFixed(2) + '%;top:' + ((POS.wheelZone.y - 0.02) * 100).toFixed(2) + '%;"><span class="adm-sign-ic">' + ic('wheel') + '</span></div>';
+    var n = FINAL_KEYS.filter(function (k) { return !!fn[k]; }).length;
+    h += chipBot('마무리 ' + n + '/7' + (S.hyg3.done ? ' · 손위생 ✓' : ''));
     return h;
   }
+
   function recordStepCardHTML() {
-    return '<div class="adm-card adm-stepcard adm-recstep" id="adm-recstep">' +
+    return '<div class="adm-card adm-icard adm-recstep" id="adm-recstep">' +
       '<div class="t">🗒 간호기록지 작성</div>' +
       '<div class="adm-vitsub">입원 경로·시각, V/S, 신장/체중·BMI, 알레르기, NRS·Braden·Morse 점수, 교육 내용을 기록하세요.</div>' +
       '<button type="button" class="adm-cta adm-cardbtn" data-act="adm-open-record">간호기록지 작성 →</button></div>';
@@ -1038,59 +1320,51 @@
         h += '<div class="adm-slot sm" style="left:' + (sl[0] * 100) + '%;top:' + (sl[1] * 100) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b></div>';
       });
     } else if (id === 'check') {
-      h += checkPanelHTML();
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hyg.count > 0 ? '손위생 완료 ✓' : '손위생 필요 — 상단 버튼') + (S.check.band ? ' · 팔찌 ✓' : '') + (S.check.orient ? ' · 병상 안내 ✓' : '') + (S.check.explained ? ' · 설명 ✓' : '') + '</div>';
+      h += overlayCheck();
     } else if (id === 'vitals') {
-      h += vitalsCardHTML();
-      var vst = S.vitalsSt;
-      var vchip = vst.hOk && vst.wOk ? 'BMI ' + fmt1(S.hw.bmi) + ' (' + bmiCat(S.hw.bmi) + ')' : '신장·체중 측정 필요';
-      var vsN = VS_ROWS.filter(function (r) { return vst.vs[r[0]]; }).length;
-      vchip += ' · V/S ' + vsN + '/5';
-      if (vsN === 5) vchip += S.vsFlags.length ? (vst.act === 'ok' ? ' · 보고 ✓' : ' · ⚠ 이상 V/S') : ' · 정상 ✓';
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">' + vchip + '</div>';
+      h += overlayVitals();
     } else if (id === 'history') {
-      h += historyCardHTML();
-      var hsN = HIST_ROWS.filter(function (r) { return S.hist.asked[r[0]]; }).length;
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">간호정보조사 ' + hsN + '/6</div>';
+      h += overlayHistory();
     } else if (id === 'allergy') {
-      h += allergyCardHTML();
-      var agN = ALG_ROWS.filter(function (r) { return S.allergy.asked[r[0]]; }).length;
-      var ach = '알레르기 질문 ' + agN + '/4';
-      if (agN === 4) ach += S.allergyFound ? (S.allergy.report && S.allergy.band && S.allergy.emr ? ' · 표시·보고 ✓' : ' · ⚠ ' + esc(S.patient.allergy)) : (S.allergy.noneConfirmed ? ' · 없음 확인 ✓' : ' · 없음 확인 필요');
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">' + ach + '</div>';
+      h += overlayAllergy();
     } else if (id === 'pain') {
-      h += painCardHTML();
-      var pn = S.pain;
-      var pch = pn.nOk ? 'NRS ' + pn.n + '점 ✓' : (pn.n ? '점수 다시 확인' : 'NRS 측정 필요');
-      if (pn.siteOk) pch += ' · ' + esc(pn.site);
-      if (pn.qualityOk) pch += ' · ' + esc(pn.quality);
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">' + pch + '</div>';
+      h += overlayPain();
     } else if (id === 'braden') {
-      h += bradenCardHTML();
-      var brP = BRADEN_ITEMS.filter(function (it) { return S.braden.picks[it[0]]; }).length;
-      var bch = 'Braden ' + brP + '/6';
-      if (brP === 6) { var bt0 = bradenSum(S.braden.picks); bch += ' · ' + bt0 + '점 ' + bradenRisk(bt0); }
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">' + bch + '</div>';
+      h += overlayBraden();
     } else if (id === 'morse') {
-      h += morseCardHTML();
-      var msP = MORSE_ITEMS.filter(function (it) { return S.morse.picks[it[0]] !== ''; }).length;
-      var mch = 'Morse ' + msP + '/6';
-      if (msP === 6) { var mt0 = morseSum(S.morse.picks); mch += ' · ' + mt0 + '점 ' + morseRisk(mt0); }
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">' + mch + '</div>';
+      h += overlayMorse();
     } else if (id === 'orient') {
-      h += orientCardHTML();
-      var orN = ORIENT_ROWS.filter(function (r) { return S.orient[r[0]]; }).length;
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">입원 생활 안내 ' + orN + '/8' + (S.orient.rights ? ' · 권리·의무 ✓' : '') + '</div>';
+      h += overlayOrient();
     } else if (id === 'final') {
-      h += finalCardHTML();
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">마무리 ' + FINAL_ROWS.filter(function (r) { return S.fin[r[0]]; }).length + '/6' + (S.hyg3.done ? ' · 손위생 ✓' : '') + '</div>';
+      h += overlayFinal();
     } else if (id === 'recordstep') {
       h += recordStepCardHTML();
-      h += '<div class="adm-chip adm-bpchip" style="left:auto;right:2%;top:2%;">입원관리 완료 · ' + esc(S.patient.name) + ' (' + esc(S.patient.dx) + ')</div>';
+      h += chipTop('입원관리 완료 · ' + esc(S.patient.name) + ' (' + esc(S.patient.dx) + ')');
     }
-    var __scV = null; try { var __pv = M.refs.ov.querySelector('#adm-verifypanel'); if (__pv) __scV = __pv.scrollTop; } catch (ePv) {}
     M.refs.ov.innerHTML = h;
-    if (__scV != null) { try { var __pv2 = M.refs.ov.querySelector('#adm-verifypanel'); if (__pv2) __pv2.scrollTop = __scV; } catch (ePv2) {} }
+  }
+  function toolsOf(id) {
+    if (id === 'history' && S && S.hist && !S.hist.medBag) return [
+      { key: 'medbag', name: '복용 중인 약 봉투', sub: '간호정보조사지로 끌어 대조', kind: 'medbag' }
+    ];
+    if (id === 'allergy' && S && S.allergyFound && algAskedAll() && !S.allergy.band) return [
+      { key: 'allergyband', name: '붉은 알레르기 밴드', sub: '환자 손목으로 끌어 착용', kind: 'allergy' }
+    ];
+    if (id === 'morse' && morseAllPicked() && morseSum(S.morse.picks) >= MORSE_HIGH && !S.morse.sign) return [
+      { key: 'fallsign', name: '노란 낙상 주의 표지판', sub: '침대 머리맡으로 끌어 부착', kind: 'fallsign' }
+    ];
+    if (id === 'final' && S && S.fin && !S.fin.wheel) return [
+      { key: 'wheel', name: '바퀴 잠금 페달', sub: '침대 바퀴에 끌어 잠그기', kind: 'wheel' }
+    ];
+    return null;
+  }
+  function toolDone(key) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'history') return key === 'medbag' && !!S.hist.medBag;
+    if (id === 'allergy') return key === 'allergyband' && !!S.allergy.band;
+    if (id === 'morse') return key === 'fallsign' && !!S.morse.sign;
+    if (id === 'final') return key === 'wheel' && !!S.fin.wheel;
+    return false;
   }
   function paintTray() {
     if (!M) return;
@@ -1104,18 +1378,25 @@
         var badTxt = bad ? '불필요' : (on ? '담음' : '');
         list.insertAdjacentHTML('beforeend', '<button type="button" class="adm-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b><small>' + badTxt + '</small></button>');
       });
+    } else if (toolsOf(id) && toolsOf(id).length) {
+      M.refs.tray.classList.remove('hidden'); list.classList.add('single');
+      M.refs.trayTitle.textContent = '이번 단계 도구'; M.refs.traySub.textContent = '도구를 무대로 끌어다 놓으세요 (누르기 아님)';
+      toolsOf(id).forEach(function (tl) {
+        var done = toolDone(tl.key);
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="adm-tray-item' + (done ? ' sel' : '') + '" data-tool="' + tl.key + '"' + (done ? ' disabled' : '') + '><span class="tic">' + ic(tl.kind) + '</span><b>' + esc(tl.name) + '</b><small>' + (done ? '완료 ✓' : esc(tl.sub)) + '</small></button>');
+      });
     } else {
       M.refs.tray.classList.add('hidden');
     }
     updateTrayInd();
   }
-  function checkReady() { var c = S.check; return S.hyg.count > 0 && c.openQ === 'open' && c.matched.name && c.matched.reg && c.band && c.orient && c.explained; }
-  function vitalsAll() { return VS_ROWS.every(function (r) { return S.vitalsSt.vs[r[0]]; }); }
-  function vitalsReady() { var v = S.vitalsSt; return v.hOk && v.wOk && vitalsAll() && (!S.vsFlags.length || v.act === 'ok'); }
-  function histReady() { return HIST_ROWS.every(function (r) { return S.hist.asked[r[0]]; }); }
+  function checkReady() { var c = S.check; return S.hyg.count > 0 && c.openQ === 'open' && c.matched.name && c.matched.reg && c.band && c.orient && c.explained && c.ward; }
+  function vitalsAll() { var vs = S.vitalsSt; return !!(vs.bt && vs.pr && vs.rr && vs.bp && vs.spo2); }
+  function vitalsReady() { var v = S.vitalsSt; return !!(v.hOk && v.wOk && vitalsAll() && v.chart && (!S.vsFlags.length || v.act === 'ok')); }
+  function histReady() { var h = S.hist; return HIST_ROWS.every(function (r) { return h.asked[r[0]]; }) && !!h.medBag; }
   function algAskedAll() { return ALG_ROWS.every(function (r) { return S.allergy.asked[r[0]]; }); }
   function algReady() { var a = S.allergy; if (!algAskedAll()) return false; return S.allergyFound ? (a.band && a.emr && a.report) : a.noneConfirmed; }
-  function painReady() { var p = S.pain; return p.nOk && p.siteOk && p.qualityOk && p.freqOk && p.agg && p.rel; }
+  function painReady() { var p = S.pain; return !!(p.nOk && p.siteOk && p.qualOk && p.durOk && p.aggOk && p.relOk); }
   function bradenReady() {
     var b = S.braden;
     if (!BRADEN_ITEMS.every(function (it) { return !!b.picks[it[0]]; })) return false;
@@ -1123,15 +1404,16 @@
     if (t <= BRADEN_HIGH) return b.guide.turn && b.guide.skin && b.guide.fric && b.guide.edu;
     return true;
   }
+  function morseAllPicked() { return MORSE_ITEMS.every(function (it) { return S.morse.picks[it[0]] !== ''; }); }
   function morseReady() {
     var m = S.morse;
-    if (!MORSE_ITEMS.every(function (it) { return m.picks[it[0]] !== ''; })) return false;
+    if (!morseAllPicked()) return false;
     var t = morseSum(m.picks);
-    if (t >= MORSE_HIGH) return m.guide.lowbed && m.guide.rails && m.guide.wheels && m.guide.bell && m.guide.slip;
+    if (t >= MORSE_HIGH) return !!m.sign;
     return true;
   }
-  function orientReady() { return ORIENT_ROWS.every(function (r) { return S.orient[r[0]]; }); }
-  function finalReady() { return FINAL_ROWS.every(function (r) { return S.fin[r[0]]; }) && S.hyg3.done; }
+  function orientReady() { var o = S.orient; return ORIENT_KEYS.every(function (k) { return !!o[k]; }); }
+  function finalReady() { var f = S.fin; return FINAL_KEYS.every(function (k) { return !!f[k]; }) && !!S.hyg3.done; }
   function paintCta() {
     if (!M) return;
     var i = curStepIdx(), id = STEPS[i].id, h = '';
@@ -1169,9 +1451,158 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     실시간 렌더(updateLive) · 루프 · 틱
+     v2.40.0 — 홀드 · 슬라이더 · 실시간 렌더(updateLive) · 루프
      ═══════════════════════════════════════════════════════════════ */
-  function updateLive() {}
+  function holdRelease(silent) {
+    if (!S || !S.hold) return;
+    var hk = S.hold.k; S.hold = null;
+    var reset = false;
+    if (hk === 'bp' && !S.vitalsSt.bp) { S.vitalsSt.bpHold = 0; reset = true; if (!silent) toast('커프가 팽창할 때까지 꾹 누르고 있어야 혈압이 측정돼요', 'info'); }
+    else if (hk === 'bell' && !S.orient.bell) { S.orient.bellT = 0; reset = true; if (!silent) toast('호출벨은 꾹 누르고 있어야 벨이 울려요', 'info'); }
+    var hb = document.getElementById('adm-hold-btn'); if (hb) hb.classList.remove('holding');
+    var dhb = document.querySelector('.adm-dhot.holding'); if (dhb) dhb.classList.remove('holding');
+    if (reset) { paintOverlay(); instRefresh(); }
+  }
+  function updateLive(dt) {
+    if (!S || !M) return;
+    dt = dt || 0;
+    if (!S.hold) return;
+    var hk = S.hold.k, sid = STEPS[curStepIdx()].id;
+    if (hk === 'bp') {
+      if (sid !== 'vitals') return;
+      S.vitalsSt.bpHold = Math.min(BP_HOLD, (S.vitalsSt.bpHold || 0) + dt);
+      var b = document.getElementById('adm-hold-bar'); if (b) b.style.width = Math.round(S.vitalsSt.bpHold / BP_HOLD * 100) + '%';
+      if (S.vitalsSt.bpHold >= BP_HOLD) {
+        S.hold = null; S.vitalsSt.bp = true; fx('korotkoff');
+        toast('혈압 측정 ✓ — ' + S.vitals.sys + '/' + S.vitals.dia + ' mmHg', 'ok');
+        if (vitalsAll() && S.vsFlags.length && S.vitalsSt.act !== 'ok') { fx('warn'); toast('⚠ 이상 활력징후: ' + S.vsFlags.join(' · ') + ' — 담당 의사에게 즉시 보고하세요', 'warn'); }
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    } else if (hk === 'bell') {
+      if (sid !== 'orient') return;
+      S.orient.bellT = Math.min(BELL_HOLD, (S.orient.bellT || 0) + dt);
+      var b2 = document.getElementById('adm-hold-bar'); if (b2) b2.style.width = Math.round(S.orient.bellT / BELL_HOLD * 100) + '%';
+      if (S.orient.bellT >= BELL_HOLD) {
+        S.hold = null; S.orient.bell = true; fx('tap');
+        toast('호출벨 작동 시범 ✓ — 벨 울림 확인 · 호출벨을 손 닿는 곳에 두세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+    }
+  }
+  /* 신장계 막대(세로) */
+  function htFromClient(cy) {
+    var t = document.getElementById('adm-htrack'); if (!t || !S) return;
+    var r = t.getBoundingClientRect(); if (r.height < 10) return;
+    var f = Math.max(0, Math.min(1, (cy - r.top) / r.height));
+    var val = Math.round(HT_MAX - f * (HT_MAX - HT_MIN));
+    S.vitalsSt.h = val; S.vitalsSt.hSet = true;
+    var kn = document.getElementById('adm-htknob'); if (kn) kn.style.top = (f * 100).toFixed(1) + '%';
+    var lb = document.getElementById('adm-htval'); if (lb) lb.textContent = val + ' cm';
+  }
+  function htCheck() {
+    if (!S || !S.vitalsSt) return;
+    if (!S.vitalsSt.hSet) return;
+    var ok = Math.abs(S.vitalsSt.h - S.hw.h) <= 2;
+    S.vitalsSt.hOk = ok;
+    if (ok) { fx('tap'); toast('신장 측정 ✓ — ' + S.hw.h + ' cm', 'ok'); }
+    else { fx('warn'); toast('신장계 막대를 다시 맞추세요 — 처방·차트의 키와 비교해 보세요', 'info'); }
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  /* 체중계 눈금(가로) */
+  function wFromClient(cx) {
+    var tr = document.getElementById('adm-wtrack'); if (!tr || !S) return;
+    var r = tr.getBoundingClientRect(); if (r.width < 10) return;
+    var f = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    var val = Math.round(WT_MIN + f * (WT_MAX - WT_MIN));
+    S.vitalsSt.w = val; S.vitalsSt.wSet = true;
+    var pct = val / 1; pct = clamp((val - WT_MIN) / (WT_MAX - WT_MIN), 0, 1) * 100;
+    var kn = document.getElementById('adm-wknob'); if (kn) kn.style.left = pct.toFixed(1) + '%';
+    var fl = document.getElementById('adm-wfill'); if (fl) fl.style.width = pct.toFixed(1) + '%';
+    var vv = document.getElementById('adm-wval'); if (vv) vv.textContent = val + ' kg';
+  }
+  function wCheck() {
+    if (!S || !S.vitalsSt) return;
+    if (!S.vitalsSt.wSet) return;
+    var ok = Math.abs(S.vitalsSt.w - S.hw.w) <= 1;
+    S.vitalsSt.wOk = ok;
+    if (ok) { fx('tap'); toast('체중 측정 ✓ — ' + S.hw.w + ' kg', 'ok'); }
+    else { fx('warn'); toast('체중계 눈금을 다시 맞추세요 — 처방·차트의 체중과 비교해 보세요', 'info'); }
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  /* NRS 슬라이더(0~10) */
+  function nFromClient(cx) {
+    var tr = document.getElementById('adm-ntrack'); if (!tr || !S) return;
+    var r = tr.getBoundingClientRect(); if (r.width < 10) return;
+    var f = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    var val = Math.round(f * NRS_MAX);
+    S.pain.n = val; S.pain.nSet = true;
+    var pct = val / NRS_MAX * 100;
+    var kn = document.getElementById('adm-nknob'); if (kn) kn.style.left = pct.toFixed(1) + '%';
+    var fl = document.getElementById('adm-nfill'); if (fl) fl.style.width = pct.toFixed(1) + '%';
+    var vv = document.getElementById('adm-nval'); if (vv) vv.textContent = val + ' 점';
+  }
+  function nCheck() {
+    if (!S || !S.pain) return;
+    if (!S.pain.nSet) return;
+    var ok = Number(S.pain.n) === Number(S.painCfg.n);
+    S.pain.nOk = ok;
+    if (ok) { fx('tap'); toast('NRS 통증 점수 확인 ✓ — ' + S.painCfg.n + '점/10', 'ok'); }
+    else { fx('warn'); toast('대상자가 말한 점수와 달라요 — 슬라이더를 다시 맞추세요', 'info'); }
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  /* Braden 1~4점 · Morse 옵션 점수 슬라이더 */
+  function dialCount() {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'braden') return 4;
+    if (id === 'morse' && S.morse.active) {
+      var it = MORSE_ITEMS.filter(function (x) { return x[0] === S.morse.active; })[0];
+      return it ? it[2].length : 2;
+    }
+    return 4;
+  }
+  function dialFromClient(cx) {
+    var tr = document.getElementById('adm-dialtrack'); if (!tr || !S) return;
+    var r = tr.getBoundingClientRect(); if (r.width < 10) return;
+    var n = dialCount();
+    var f = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    var idx = Math.round(f * (n - 1));
+    S.dialVal = idx;
+    var pct = n > 1 ? idx / (n - 1) * 100 : 0;
+    var kn = document.getElementById('adm-dialknob'); if (kn) kn.style.left = pct.toFixed(1) + '%';
+    var fl = document.getElementById('adm-dialfill'); if (fl) fl.style.width = pct.toFixed(1) + '%';
+    var dv = document.getElementById('adm-dialval');
+    if (dv) {
+      if (STEPS[curStepIdx()].id === 'braden') dv.textContent = (idx + 1) + '점';
+      else {
+        var it = MORSE_ITEMS.filter(function (x) { return x[0] === S.morse.active; })[0];
+        if (it) dv.textContent = it[2][idx][0] + '점 · ' + it[2][idx][1];
+      }
+    }
+  }
+  function dialCheck() {
+    if (!S) return;
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'braden') {
+      var br = S.braden; if (!br.active) return;
+      var idx = clamp(Number(S.dialVal) || 0, 0, 3), val = idx + 1;
+      var cfgV = Number(S.bradenCfg[br.active]);
+      var lb = BRADEN_ITEMS.filter(function (it) { return it[0] === br.active; })[0][1];
+      if (val === cfgV) { br.picks[br.active] = String(val); fx('tap'); toast(lb + ' ' + val + '점 ✓ — ' + bradenFinding(br.active), 'ok'); }
+      else { fx('warn'); toast('소견과 맞지 않아요 — ' + lb + ' 소견을 다시 확인하세요', 'info'); }
+      S.dialVal = null;
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (id === 'morse') {
+      var ms = S.morse; if (!ms.active) return;
+      var it = MORSE_ITEMS.filter(function (x) { return x[0] === ms.active; })[0];
+      var i2 = clamp(Number(S.dialVal) || 0, 0, it[2].length - 1);
+      var chosen = it[2][i2];
+      if (String(chosen[0]) === String(S.morseCfg[ms.active])) { ms.picks[ms.active] = String(chosen[0]); fx('tap'); toast(it[1].split(' — ')[0] + ' ' + chosen[0] + '점 ✓ — ' + morseFinding(ms.active), 'ok'); }
+      else { fx('warn'); toast('소견과 맞지 않아요 — ' + it[1].split(' — ')[0] + ' 소견을 다시 확인하세요', 'info'); }
+      S.dialVal = null;
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+  }
 
   function loop(ts) {
     if (!M || M.dead) return;
@@ -1182,9 +1613,10 @@
       var c = S.complete; c.t -= dt;
       if (c.t <= 0) finishCountdown(); else updateCountdownUI();
     }
-    updateLive();
+    updateLive(dt);
     M.raf = requestAnimationFrame(loop);
   }
+
   /* ═══════════════════════════════════════════════════════════════
      모달: 손위생 · EMR · 간호기록지 · 성적표 · 나가기 확인
      ═══════════════════════════════════════════════════════════════ */
@@ -1306,11 +1738,11 @@
         '<div class="adm-emr-rx">' + esc(S.rxText) + '</div>' +
         (e.order ? '<div class="adm-emr-row" style="margin-top:4px;"><span>처방</span><b>' + esc(e.order) + '</b></div>' : '') +
         (e.note ? '<div class="adm-emr-row"><span>메모</span><b>' + esc(e.note) + '</b></div>' : '') +
-        '<div class="adm-emr-row"><span>입원 관리</span><b>손위생 → 개방형 대상자 확인·입원팔찌↔입원지시서 대조·팔찌 부착 → 신장·체중·BMI·기저 V/S → 간호정보조사 → 알레르기 → NRS 통증 → Braden 욕창 → Morse 낙상 → 병실·입원 생활 안내 → 침대 안전·마무리 손위생 → 기록</b></div>' +
+        '<div class="adm-emr-row"><span>입원 관리</span><b>손위생 → 개방형 질문·입원팔찌↔입원지시서 대조·부착 → 신장계·체중계·V/S → 간호정보조사 → 알레르기 → NRS 통증 → Braden 욕창 → Morse 낙상 → 병실·입원 생활 안내 → 침대 안전·마무리 손위생 → 기록</b></div>' +
         '<div class="adm-emr-row"><span>이상 V/S</span><b>발열(BT ≥ ' + (S.peds ? '38.0' : '37.5') + '℃) · 고혈압(≥140/90) · 저혈압(<90/60) · 빈맥(>100)·서맥(<60) · 빈호흡(>20)·호흡저하(<12) · SpO₂ <95% → 담당 의사에게 즉시 보고</b></div>' +
-        '<div class="adm-emr-row"><span>알레르기</span><b>' + (S.allergyFound ? '환자 알레르기: ' + esc(p.allergy) + ' — 붉은 알레르기 밴드·스티커 부착 · EMR 등록 · 담당 의사 보고' : '알레르기 4항목(약물·음식·조영제·라텍스) 질문 — 확인 시 붉은 밴드·EMR·보고') + '</b></div>' +
+        '<div class="adm-emr-row"><span>알레르기</span><b>' + (S.allergyFound ? '환자 알레르기: ' + esc(p.allergy) + ' — 붉은 알레르기 밴드 착용 · EMR 등록 · 담당 의사 보고' : '알레르기 4항목(약물·음식·조영제·라텍스) 질문 — 확인 시 붉은 밴드·EMR·보고') + '</b></div>' +
         '<div class="adm-emr-row"><span>Braden 척도</span><b>감각·습기·활동·기동·영양·마찰/전단력 각 1~4점(6~23점) · ' + BRADEN_HIGH + '점 이하 고위험 → 2시간마다 체위변경·피부 관찰·마찰 최소화·예방 교육</b></div>' +
-        '<div class="adm-emr-row"><span>Morse 척도</span><b>낙상력 25 · 이차진단 15 · 보조기구 0/15/30 · 정맥수액 20 · 보행 0/10/20 · 정신상태 0/15 · ' + MORSE_HIGH + '점 이상 고위험 → 침대 최하단·양쪽 난간·바퀴 잠금·호출벨 손 닿는 곳·미끄럼 방지 안내</b></div>' +
+        '<div class="adm-emr-row"><span>Morse 척도</span><b>낙상력 25 · 이차진단 15 · 보조기구 0/15/30 · 정맥수액 20 · 보행 0/10/20 · 정신상태 0/15 · ' + MORSE_HIGH + '점 이상 고위험 → 노란 낙상 주의 표지판·침대 최하단·양쪽 난간·바퀴 잠금·호출벨 손 닿는 곳·미끄럼 방지 안내</b></div>' +
         '<div class="adm-emr-row"><span>원칙</span><b>개방형 대상자 확인 · 환자의 권리와 의무 안내 · 귀중품 보관·도난 주의 · 낙상·감염 예방 · 침대 안전(최하단·난간·바퀴·호출벨)</b></div></div>' +
       '</div>';
   }
@@ -1344,11 +1776,11 @@
     var doneN = r.checks.filter(Boolean).length;
     var hd = histData();
     var vsTxt = vitalsLine(v) + ' · SpO₂ ' + v.spo2 + '%' + (S.vsFlags.length ? ' · 이상 소견: ' + S.vsFlags.join(' · ') + ' → 담당 의사에게 보고' : ' · 정상 범위');
-    var algTxt = S.allergyFound ? (S.patient.allergy + ' 알레르기 — 붉은 알레르기 밴드·스티커 부착 · EMR 알레르기 등록 · 담당 의사·약사 보고') : '약물·음식·조영제·라텍스 4항목 질문 — 알레르기 없음 확인';
+    var algTxt = S.allergyFound ? (S.patient.allergy + ' 알레르기 — 붉은 알레르기 밴드 착용 · EMR 알레르기 등록 · 담당 의사·약사 보고') : '약물·음식·조영제·라텍스 4항목 질문 — 알레르기 없음 확인';
     var bT = bradenSum(S.braden.picks), mT = morseSum(S.morse.picks);
     var bTxt = 'Braden ' + bT + '점(' + bradenRisk(bT) + ')' + (bT <= BRADEN_HIGH ? ' · 2시간마다 체위변경 · 피부(천골·발뒤꿈치) 관찰 · 마찰·전단력 최소화 · 욕창 예방 교육 안내' : ' · 고위험 아님 — 기본 피부 관찰·체위변경 교육');
-    var mTxt = 'Morse ' + mT + '점(' + morseRisk(mT) + ')' + (mT >= MORSE_HIGH ? ' · 침대 최하단 · 양쪽 난간 올리기 · 바퀴 잠금 · 호출벨 손 닿는 곳 · 미끄럼 방지 안내' : ' · 고위험 아님 — 기본 낙상 예방 안내');
-    var pTxt = 'NRS ' + S.painCfg.n + '점/10 · 부위 ' + S.painCfg.site + ' · 양상 ' + S.painCfg.quality + ' · 빈도 ' + S.painCfg.freq + ' · 악화 움직일 때 · 완화 안정 시·체위 변경 시';
+    var mTxt = 'Morse ' + mT + '점(' + morseRisk(mT) + ')' + (mT >= MORSE_HIGH ? ' · 노란 낙상 주의 표지판 부착 · 침대 최하단 · 양쪽 난간 올리기 · 바퀴 잠금 · 호출벨 손 닿는 곳 · 미끄럼 방지 안내' : ' · 고위험 아님 — 기본 낙상 예방 안내');
+    var pTxt = 'NRS ' + S.painCfg.n + '점/10 · 부위 ' + S.painCfg.site + ' · 양상 ' + S.painCfg.qual + ' · ' + S.painCfg.dur + ' · 악화 ' + S.painCfg.agg + ' · 완화 ' + S.painCfg.rel;
     var h = '<div class="adm-cover" id="adm-rec-cover"><div class="adm-record">' +
       '<div class="adm-rec-hd"><b>🗒 간호기록지 · 입원관리하기</b><span class="stamp">' + stampText() + '</span><button type="button" class="x" data-act="adm-rec-close" aria-label="기록지 닫기" style="margin-left:8px;width:28px;height:28px;border-radius:50%;border:1.5px solid #cfe0ec;background:#fff;font-weight:800;color:#24383c;">×</button></div>' +
       '<div class="adm-rec-body">' +
@@ -1357,17 +1789,17 @@
         '<div class="adm-rec-sec"><div class="lb">입원관리 기록 <em>직접 확인·수행한 내용</em></div><div class="adm-rec-grid">' +
           '<div class="adm-rec-field"><span>처방 · 진단</span><b>' + esc(rxSummary()) + ' · ' + esc(p.dx) + '</b></div>' +
           '<div class="adm-rec-field"><span>입원 경로 · 시각</span><b>' + esc(admitVia()) + ' · 입원일시 ' + stampText() + ' · ' + esc(p.room) + '</b></div>' +
-          '<div class="adm-rec-field"><span>대상자 확인 · 병상 안내</span><b>개방형 확인 · 입원팔찌↔입원지시서 대조 · 입원팔찌 부착 ✓ · 병상 안내(호출벨·침대·화장실) ✓ · 입원 절차·환의 설명 ✓</b></div>' +
-          '<div class="adm-rec-field"><span>신장 · 체중 · BMI</span><b>키 ' + hw.h + 'cm · 체중 ' + hw.w + 'kg · BMI ' + fmt1(hw.bmi) + ' kg/m² (' + bmiCat(hw.bmi) + ') · 신장·체중계로 측정</b></div>' +
+          '<div class="adm-rec-field"><span>대상자 확인 · 병상 안내</span><b>개방형 확인 · 입원팔찌↔입원지시서 대조·부착 ✓ · 병동 안내·이름표 ✓ · 병상 안내(호출벨·침대·화장실) ✓ · 입원 절차·환의 설명 ✓</b></div>' +
+          '<div class="adm-rec-field"><span>신장 · 체중 · BMI</span><b>키 ' + hw.h + 'cm · 체중 ' + hw.w + 'kg · BMI ' + fmt1(hw.bmi) + ' kg/m² (' + bmiCat(hw.bmi) + ') · 신장계 막대·체중계 눈금으로 측정</b></div>' +
           '<div class="adm-rec-field"><span>활력징후(V/S)</span><b>' + esc(vsTxt) + '</b></div>' +
-          '<div class="adm-rec-field"><span>간호정보조사</span><b>주호소: ' + esc(ccLine()) + ' · 과거력: ' + esc(hd.past) + ' · 복용약: ' + esc(hd.meds) + ' · 수술력: ' + esc(hd.surg) + ' · ' + esc(hd.habit) + ' · ' + esc(hd.elim) + '</b></div>' +
+          '<div class="adm-rec-field"><span>간호정보조사</span><b>주호소: ' + esc(ccLine()) + ' · 과거력: ' + esc(hd.past) + ' · 복용약: ' + esc(hd.meds) + ' · 수술력: ' + esc(hd.surg) + ' · 사회력: ' + esc(hd.social) + ' · 가족력: ' + esc(hd.family) + '</b></div>' +
           '<div class="adm-rec-field"><span>알레르기</span><b>' + esc(algTxt) + '</b></div>' +
           '<div class="adm-rec-field"><span>통증 사정(NRS)</span><b>' + esc(pTxt) + '</b></div>' +
           '<div class="adm-rec-field"><span>욕창 위험도(Braden)</span><b>' + esc(bTxt) + '</b></div>' +
           '<div class="adm-rec-field"><span>낙상 위험도(Morse)</span><b>' + esc(mTxt) + '</b></div>' +
-          '<div class="adm-rec-field"><span>교육 내용</span><b>병실 환경·입원 생활 안내 — 호출벨 작동 시범 · 침대 조작법 · 화장실·비상구 위치 · 식사·면회·회진 시간 · 낙상·감염 예방 · 귀중품 보관·도난 주의 · 환자의 권리와 의무 · 입원생활 안내문(책자) 제공 · 준비 물품(물컵·세면도구) 안내</b></div>' +
+          '<div class="adm-rec-field"><span>교육 내용</span><b>병실 환경·입원 생활 안내 — 호출벨 작동 시범 · 침상 난간 · 화장실·비상벨 위치 · 사물함·귀중품 보관 · 식사·면회·회진 시간 · 낙상 예방(미끄럼 방지 슬리퍼·조명) · 환자의 권리와 의무 · 입원생활 안내문(책자) 제공 · 준비 물품(물컵·세면도구) 안내</b></div>' +
           '<div class="adm-rec-field"><span>대상자 반응</span><b>' + esc(respTextOf()) + '</b></div>' +
-          '<div class="adm-rec-field"><span>마무리</span><b>물품·이름표 정리 ✓ · 침대 최하단·양쪽 난간·바퀴 잠금·호출벨 ✓ · 바닥 환경 점검 ✓ · 마무리 손위생 ✓</b></div>' +
+          '<div class="adm-rec-field"><span>마무리</span><b>마무리 질문 ✓ · 물품·이름표 정리 ✓ · 침대 최하단·양쪽 난간·바퀴 잠금·호출벨 ✓ · 바닥 환경 점검 ✓ · 마무리 손위생 ✓</b></div>' +
         '</div></div>' +
         '<div class="adm-rec-sec"><div class="lb">수행 내용 <em>' + doneN + ' / ' + RCHECKS.length + '</em></div><div class="adm-rec-checks">';
     RCHECKS.forEach(function (t, i) {
@@ -1447,8 +1879,9 @@
      ═══════════════════════════════════════════════════════════════ */
   function enterStep(i) {
     i = clamp(Number(i) || 0, 0, 10);
-    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null;
+    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.hold = null; S.dialVal = null; S.emrOpen = false; S.complete = null;
     var id = STEPS[i].id;
+    if (id === 'check') S.check = newCheck();
     if (id === 'vitals') S.vitalsSt = newVitals();
     if (id === 'history') S.hist = newHistory();
     if (id === 'allergy') S.allergy = newAllergy();
@@ -1466,7 +1899,7 @@
     fx('ok');
     var i = curStepIdx();
     if (msg) toast(msg + ' ✓', 'ok');
-    S.drag = null; S.armed = null;
+    S.drag = null; S.armed = null; S.hold = null;
     if (i >= 10) { return; }
     S.complete = { t: COUNTDOWN_DUR, dur: COUNTDOWN_DUR, next: i + 1, msg: msg || (STEPS[i].tag + ' 완료') };
     paintInst(); paintCta(); paintOverlay();
@@ -1500,7 +1933,7 @@
     window.__ADM2_SESSION = { key: (window.__ADM2_SESSION && window.__ADM2_SESSION.key) || '14adm|practice', S: S };
     try { M.refs.toasts.innerHTML = ''; } catch (eT) {}
     ghostHide();
-    S.emrOpen = false; S._hygMode = null; S.drag = null; S.armed = null;
+    S.emrOpen = false; S._hygMode = null; S.drag = null; S.hold = null; S.dialVal = null; S.armed = null;
     M.guardArmed = true; S._guardArmed = true; pushHistoryGuard();
     paintAll();
   }
@@ -1565,7 +1998,9 @@
     M.ghost.innerHTML = ic(kind); M.ghost.style.left = x + 'px'; M.ghost.style.top = y + 'px'; M.ghost.style.display = 'block';
   }
   function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
-  function toolKind(key) { return 'box'; }
+  function toolKind(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].kind; return 'box'; }
+  function toolName(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].name; return key; }
+  function dragIcon(k) { return k === 'band' ? 'band' : k === 'cuff' ? 'cuff' : k === 'thermo' ? 'thermo' : k === 'spo2' ? 'spo2' : 'box'; }
   function onPointerDownRoot(e) {
     if (!M || !S) return;
     var t = e.target;
@@ -1589,14 +2024,93 @@
     }
     if (t.closest && t.closest('#adm-fx')) return;
     if (S.complete && t.closest && t.closest('#adm-frame')) return;
+    if (S.done) return;
+    /* ── 홀드 버튼 (혈압 커프 팽창) ── */
+    var hb = t.closest && t.closest('.adm-holdbtn');
+    if (hb) {
+      try { e.preventDefault(); } catch (erH) {}
+      S.hold = { k: hb.getAttribute('data-hold'), id: e.pointerId == null ? 1 : e.pointerId };
+      hb.classList.add('holding');
+      fx('tap');
+      return;
+    }
+    /* ── 홀드 핫스팟 (호출벨 꾹 누르기) ── */
+    var dhb = t.closest && t.closest('.adm-dhot[data-hold]');
+    if (dhb) {
+      try { e.preventDefault(); } catch (erD) {}
+      S.hold = { k: dhb.getAttribute('data-hold'), id: e.pointerId == null ? 1 : e.pointerId };
+      dhb.classList.add('holding');
+      fx('tap');
+      return;
+    }
+    var i = curStepIdx(), id = STEPS[i].id;
+    /* ── 무대 드래그 아이템 (입원팔찌 · 혈압 커프 · 체온계 · SpO₂ 센서) ── */
+    var di = t.closest && t.closest('.adm-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      if (dk) { S.drag = { mode: 'ditem', k: dk, x0: e.clientX, y0: e.clientY, moved: false, icon: dragIcon(dk) }; try { e.preventDefault(); } catch (erJ) {} return; }
+    }
+    /* ── 침대 난간 손잡이 드래그 ── */
+    var rl = t.closest && t.closest('.adm-railknob');
+    if (rl) {
+      if (id === 'orient') {
+        if (S.orient.rail) return;
+        S.drag = { mode: 'rail', which: 'or', v: S.orient.railV == null ? RAIL_BOT : S.orient.railV, lastY: e.clientY };
+      } else if (id === 'final') {
+        if (S.fin.rail) return;
+        S.drag = { mode: 'rail', which: 'fin', v: S.fin.railV == null ? RAIL_BOT : S.fin.railV, lastY: e.clientY };
+      } else return;
+      try { e.preventDefault(); } catch (erR) {}
+      return;
+    }
+    /* ── 신장계 막대 (세로 슬라이더) ── */
+    var htk = t.closest && t.closest('.adm-htknob, .adm-htrack .trk');
+    if (htk) {
+      if (id !== 'vitals' || S.vitalsSt.hOk) return;
+      S.drag = { mode: 'htslide', id: e.pointerId == null ? 1 : e.pointerId };
+      htFromClient(e.clientY);
+      try { e.preventDefault(); } catch (erHt) {}
+      return;
+    }
+    /* ── 체중계 눈금 (가로 슬라이더) ── */
+    var wsk = t.closest && t.closest('#adm-wknob, #adm-wtrack');
+    if (wsk) {
+      if (id !== 'vitals' || S.vitalsSt.wOk) return;
+      S.drag = { mode: 'wslide', id: e.pointerId == null ? 1 : e.pointerId };
+      wFromClient(e.clientX);
+      try { e.preventDefault(); } catch (erW) {}
+      return;
+    }
+    /* ── NRS 통증 슬라이더 ── */
+    var nsk = t.closest && t.closest('#adm-nknob, #adm-ntrack');
+    if (nsk) {
+      if (id !== 'pain' || S.pain.nOk) return;
+      S.drag = { mode: 'nslide', id: e.pointerId == null ? 1 : e.pointerId };
+      nFromClient(e.clientX);
+      try { e.preventDefault(); } catch (erN) {}
+      return;
+    }
+    /* ── Braden / Morse 점수 슬라이더 ── */
+    var dsk = t.closest && t.closest('#adm-dialknob, #adm-dialtrack');
+    if (dsk) {
+      if (id !== 'braden' && id !== 'morse') return;
+      S.drag = { mode: 'dial', id: e.pointerId == null ? 1 : e.pointerId };
+      dialFromClient(e.clientX);
+      try { e.preventDefault(); } catch (erDl) {}
+      return;
+    }
+    /* ── 트레이 도구 (끌어다 놓기 전용) ── */
     var trIt = t.closest && t.closest('.adm-tray-item');
     if (trIt) {
       if (S.complete) return;
       var key0 = trIt.getAttribute('data-tool');
       if (key0 === 'item' || !key0) return;
+      if (trIt.disabled || toolDone(key0)) return;
       S.drag = { mode: 'tray', key: key0, x0: e.clientX, y0: e.clientY, moved: false, kind: toolKind(key0) };
       return;
     }
+    /* ── 일반 탭 [data-act] ── */
     if (t.closest && t.closest('[data-act]')) {
       var tapEl = t.closest('[data-act]');
       if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
@@ -1606,11 +2120,28 @@
   function onPointerMoveWin(e) {
     if (!M || !S) return;
     if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
+    if (S.drag && S.drag.mode === 'htslide') { htFromClient(e.clientY); return; }
+    if (S.drag && S.drag.mode === 'wslide') { wFromClient(e.clientX); return; }
+    if (S.drag && S.drag.mode === 'nslide') { nFromClient(e.clientX); return; }
+    if (S.drag && S.drag.mode === 'dial') { dialFromClient(e.clientX); return; }
+    if (S.drag && S.drag.mode === 'rail') {
+      var dR = S.drag; var dy = e.clientY - dR.lastY; dR.lastY = e.clientY;
+      var fR = frameBox();
+      if (fR && fR.h) dR.v = Math.max(RAIL_TOP, Math.min(RAIL_BOT, dR.v + dy / fR.h));
+      var kn = document.getElementById('adm-railknob');
+      if (kn) kn.style.top = ((dR.v - RAIL_TOP) / (RAIL_BOT - RAIL_TOP) * 100).toFixed(1) + '%';
+      return;
+    }
     if (!S.drag) return;
     var d = S.drag;
     if (d.mode === 'tray') {
       if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.kind, e.clientX, e.clientY); }
       if (d.moved) ghostShow(d.kind, e.clientX, e.clientY);
+      return;
+    }
+    if (d.mode === 'ditem') {
+      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+      if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
       return;
     }
   }
@@ -1629,15 +2160,42 @@
         S._tapAct = null;
       }
     }
+    if (S.hold) {
+      if (e.type === 'pointercancel' || S.hold.id == null || e.pointerId === S.hold.id) holdRelease(false);
+    }
     var d = S.drag; if (!d) return;
     var uv = uvFromClient(e.clientX, e.clientY);
-    S.drag = null;
+    if (d.mode === 'rail') {
+      S.drag = null;
+      var zoneEnd = RAIL_TOP + (RAIL_BOT - RAIL_TOP) * RAIL_ZONE;
+      var isOr = d.which === 'or';
+      if (d.v <= zoneEnd) {
+        if (isOr) { S.orient.railV = RAIL_TOP; S.orient.rail = true; } else { S.fin.railV = RAIL_TOP; S.fin.rail = true; }
+        fx('snap'); toast('침대 난간 올림 ✓ — 낙상 예방', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      } else {
+        if (isOr) S.orient.railV = RAIL_BOT; else S.fin.railV = RAIL_BOT;
+        fx('tap'); toast('난간 손잡이를 맨 위 구간까지 끌어 올려야 해요', 'info');
+        paintOverlay();
+      }
+      return;
+    }
+    if (d.mode === 'htslide') { S.drag = null; htCheck(); return; }
+    if (d.mode === 'wslide') { S.drag = null; wCheck(); return; }
+    if (d.mode === 'nslide') { S.drag = null; nCheck(); return; }
+    if (d.mode === 'dial') { S.drag = null; dialCheck(); return; }
     if (d.mode === 'tray') {
-      ghostHide();
+      S.drag = null; ghostHide();
       if (d.moved) {
         M._supUntil = performance.now() + 240;
         if (uv && inFrame(uv, 0.03)) dropAt(uv, d.key);
       }
+      return;
+    }
+    if (d.mode === 'ditem') {
+      S.drag = null; ghostHide();
+      M._supUntil = performance.now() + 240;
+      if (d.moved && uv) dropDitem(uv, d.k);
       return;
     }
   }
@@ -1686,15 +2244,13 @@
         else { if (S.prep.sel.length >= 14) { toast('카트 선반이 가득 찼어요 (최대 14개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
         paintTray(); paintOverlay(); paintCta(); return;
       }
+      if (key) {
+        if (trIt.disabled || toolDone(key)) return;
+        toast('도구는 무대로 끌어다 놓아 사용합니다', 'info');
+        return;
+      }
     }
   }
-  function painFull() { var cf = S.painCfg; return { n: String(cf.n), nOk: true, site: cf.site, siteOk: true, quality: cf.quality, qualityOk: true, freq: cf.freq, freqOk: true, agg: true, rel: true }; }
-  function bradenFull() { var c = S.bradenCfg; return { picks: { sense: String(c.sense), moist: String(c.moist), act: String(c.act), mob: String(c.mob), nutr: String(c.nutr), fric: String(c.fric) }, guide: { turn: true, skin: true, fric: true, edu: true } }; }
-  function morseFull() { var c = S.morseCfg; return { picks: { fall: String(c.fall), dx: String(c.dx), aid: String(c.aid), iv: String(c.iv), gait: String(c.gait), mental: String(c.mental) }, guide: { lowbed: true, rails: true, wheels: true, bell: true, slip: true } }; }
-  function histFull() { var h = {}; HIST_ROWS.forEach(function (r) { h[r[0]] = true; }); return { asked: h }; }
-  function algFull() { var a = {}; ALG_ROWS.forEach(function (r) { a[r[0]] = true; }); return { asked: a, found: S.allergyFound, band: S.allergyFound, emr: S.allergyFound, report: S.allergyFound, noneConfirmed: !S.allergyFound, act: S.allergyFound ? 'ok' : '' }; }
-  function orientFull() { var o = {}; ORIENT_ROWS.forEach(function (r) { o[r[0]] = true; }); return o; }
-  function finFull() { var f = {}; FINAL_ROWS.forEach(function (r) { f[r[0]] = true; }); return f; }
 
   function handleAct(act, el) {
     var i = curStepIdx(), id = STEPS[i].id;
@@ -1722,83 +2278,83 @@
       if (S.prep.sel.length < okN) return;
       completeStep('물품 준비 완료'); return;
     }
-    /* ── 2/11 손위생·대상자 확인·입원팔찌 부착 ── */
+    /* ── 2/11 손위생·대상자 확인·입원팔찌 대조 ── */
     if (act === 'adm-cq') {
       if (id !== 'check') return;
       var qk = el.getAttribute('data-k');
       if (qk === 'closed') {
         S.check.openQ = 'closed';
-        addErr('closed-q', '폐쇄형 질문은 잘못된 확인을 막지 못해요 — “성함·등록번호가 어떻게 되세요?”라고 개방형으로 질문하세요', 'closed-q', 2);
-        paintOverlay(); return;
+        addErr('closed-q', '폐쇄형 질문은 잘못된 확인을 막지 못해요 — “성함·등록번호가 어떻게 되세요?”라고 개방형으로 질문하세요 (−2)', 'closed-q', 2);
+        paintOverlay(); instRefresh(); return;
       }
+      if (S.hyg.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [손소독제]·[물과 비누]', 'info'); return; }
       S.check.openQ = 'open'; fx('tap');
       toast('개방형 질문 ✓ — 대상자가 스스로 이름과 등록번호를 말하게 했어요', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'adm-cmatch') {
-      if (id !== 'check') return;
-      var mk = el.getAttribute('data-k'); S.check.matched[mk] = !S.check.matched[mk]; fx('tap');
-      if (S.check.matched[mk]) toast('입원팔찌 ↔ 입원지시서 ↔ EMR 대조 일치 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'adm-ccheck') {
       if (id !== 'check') return;
-      var ck = el.getAttribute('data-k'); S.check[ck] = !S.check[ck]; fx('tap');
-      if (S.check[ck]) toast(ck === 'band' ? '입원팔찌 부착 ✓' : ck === 'orient' ? '병상 안내(호출벨·침대·화장실) ✓' : '입원 절차·환의 착용 설명 ✓', 'ok');
+      var ck = el.getAttribute('data-k');
+      if (S.hyg.count < 1) { toast('먼저 손위생을 수행하세요 — 상단 [손소독제]·[물과 비누]', 'info'); return; }
+      if (S.check.openQ !== 'open') { toast('먼저 개방형 질문으로 대상자를 확인하세요', 'info'); return; }
+      if (S.check[ck]) return;
+      S.check[ck] = true; fx('tap');
+      toast(ck === 'orient' ? '병상 안내 ✓ — 호출벨·침대 위치·화장실 위치' : ck === 'explained' ? '입원 절차·환의 착용 설명 ✓' : '병동 안내·병실·침대 이름표 확인 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-check-done') {
       if (id !== 'check') return;
       if (S.hyg.count < 1) { addErr('hygiene', '환자 접촉 전 손위생을 먼저 수행하세요', 'check-hyg', 2); return; }
       if (S.check.openQ !== 'open' || !S.check.matched.name || !S.check.matched.reg) { toast('대상자 확인을 완료하세요', 'info'); return; }
-      if (!S.check.band) { addErr('band-miss', '입원팔찌 부착 누락 — 대조 후 대상자 손목에 입원팔찌를 부착해야 합니다 (−2)', 'band-miss', 2); return; }
+      if (!S.check.band) { addErr('band-miss', '입원팔찌 대조·부착 누락 — 입원팔찌를 입원지시서로 끌어다 대조하고 손목에 부착해야 합니다 (−2)', 'band-miss', 2); return; }
+      if (!S.check.ward) { addErr('ward-miss', '병동 안내·이름표 확인 누락 — 병실·침대 이름표 확인과 병동 안내 (−2)', 'ward-miss', 2); return; }
       if (!S.check.orient) { addErr('orient-miss', '병상 안내 누락 — 호출벨·침대 위치·화장실 위치 안내 (−2)', 'orient-miss', 2); return; }
       if (!S.check.explained) { addErr('explain-miss', '입원 절차·환의 착용 설명 누락 (−2)', 'explain-miss', 2); return; }
-      completeStep('손위생·대상자 확인·입원팔찌 부착·병상 안내 완료'); return;
+      completeStep('손위생·대상자 확인·입원팔찌 대조·병동/병상 안내 완료'); return;
     }
     /* ── 3/11 신장·체중·기저 V/S ── */
-    if (act === 'adm-vt-h') {
+    if (act === 'adm-vt') {
       if (id !== 'vitals') return;
-      var hv = Number(el.getAttribute('data-k')), vst = S.vitalsSt;
-      vst.h = String(hv); vst.hOk = (hv === S.hw.h);
-      if (vst.hOk) { fx('tap'); toast('신장 측정 ✓ — ' + S.hw.h + 'cm', 'ok'); } else { fx('warn'); toast('신장계 눈금을 다시 확인하세요 — ' + (hv < S.hw.h ? '위쪽' : '아래쪽') + ' 눈금과 비교해 보세요', 'info'); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'adm-vt-w') {
-      if (id !== 'vitals') return;
-      var wv = Number(el.getAttribute('data-k')), vst2 = S.vitalsSt;
-      vst2.w = String(wv); vst2.wOk = (wv === S.hw.w);
-      if (vst2.wOk) { fx('tap'); toast('체중 측정 ✓ — ' + S.hw.w + 'kg', 'ok'); } else { fx('warn'); toast('체중계 눈금을 다시 확인하세요 — ' + (wv < S.hw.w ? '위쪽' : '아래쪽') + ' 눈금과 비교해 보세요', 'info'); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'adm-vt-vs') {
-      if (id !== 'vitals') return;
-      var vk = el.getAttribute('data-k'), vst3 = S.vitalsSt, v = S.vitals;
-      vst3.vs[vk] = !vst3.vs[vk]; fx('tap');
-      if (vst3.vs[vk]) {
-        var lb = vk === 'bt' ? 'BT ' + fmt1(v.bt) + '℃' : vk === 'pr' ? 'PR ' + v.hr + '회/분' : vk === 'rr' ? 'RR ' + v.rr + '회/분' : vk === 'bp' ? 'BP ' + v.sys + '/' + v.dia + ' mmHg' : 'SpO₂ ' + v.spo2 + '%';
-        toast('활력징후 측정 ✓ — ' + lb, 'ok');
-        if (vitalsAll() && S.vsFlags.length && vst3.act !== 'ok') { fx('warn'); toast('⚠ 이상 활력징후: ' + S.vsFlags.join(' · ') + ' — 담당 의사에게 즉시 보고하세요', 'warn'); }
+      var vk = el.getAttribute('data-k'), vs1 = S.vitalsSt, v = S.vitals;
+      if (vk === 'pr') {
+        if (vs1.pr) return;
+        vs1.pr = true; fx('pulse_tick'); toast('맥박(PR) 확인 ✓ — ' + v.hr + '회/분 (규칙적)', 'ok');
+      } else if (vk === 'rr') {
+        if (vs1.rr) return;
+        vs1.rr = true; fx('tap'); toast('호흡수(RR) 확인 ✓ — ' + v.rr + '회/분 (규칙적)', 'ok');
       }
+      if (vitalsAll() && S.vsFlags.length && vs1.act !== 'ok') { fx('warn'); toast('⚠ 이상 활력징후: ' + S.vsFlags.join(' · ') + ' — 담당 의사에게 즉시 보고하세요', 'warn'); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-vt-act') {
       if (id !== 'vitals') return;
-      var vak = el.getAttribute('data-k'), vst4 = S.vitalsSt;
-      if (vak === 'ok') { vst4.act = 'ok'; fx('tap'); toast('이상 활력징후를 담당 의사에게 즉시 보고하고 재측정·필요 조치를 준비했어요 ✓', 'ok'); }
+      var vak = el.getAttribute('data-k'), vs2 = S.vitalsSt;
+      if (vak === 'ok') { vs2.act = 'ok'; fx('tap'); toast('이상 활력징후를 담당 의사에게 즉시 보고하고 재측정·필요 조치를 준비했어요 ✓', 'ok'); }
       else {
-        vst4.act = 'bad';
+        vs2.act = 'bad';
         addErr('vs-noreport', '이상 활력징후(' + S.vsFlags.join(' · ') + ')를 정상으로 기록하거나 그대로 두면 위험해요 — 담당 의사에게 즉시 보고해야 합니다 (−2)', 'vs-noreport', 2);
       }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'adm-vt-chart') {
+      if (id !== 'vitals') return;
+      if (!(S.vitalsSt.hOk && S.vitalsSt.wOk && vitalsAll())) { toast('모든 활력징후를 측정한 뒤 기록지에 반영하세요', 'info'); return; }
+      if (S.vitalsSt.chart) return;
+      S.vitalsSt.chart = true; fx('tap');
+      toast('기록지 반영 ✓ — 키 ' + S.hw.h + 'cm · 체중 ' + S.hw.w + 'kg · BMI ' + fmt1(S.hw.bmi) + ' · V/S 5항목 기록 확인', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-vt-done') {
       if (id !== 'vitals') return;
       var vs5 = S.vitalsSt;
-      if (!vs5.hOk) { addErr('vt-h', '신장 측정 누락 — 신장계 눈금 확인 (−2)', 'vt-h-miss', 2); return; }
-      if (!vs5.wOk) { addErr('vt-w', '체중 측정 누락 — 체중계 눈금 확인 (−2)', 'vt-w-miss', 2); return; }
-      var missVs = VS_ROWS.filter(function (r) { return !vs5.vs[r[0]]; });
-      if (missVs.length) { addErr('vt-vs', '기저 활력징후 측정 누락 — ' + missVs.map(function (r) { return r[1]; }).join(' · ') + ' (−2)', 'vt-vs-miss', 2); return; }
+      if (!vs5.hOk) { addErr('vt-h', '신장 측정 누락 — 신장계 막대를 끌어 키를 맞추세요 (−2)', 'vt-h-miss', 2); return; }
+      if (!vs5.wOk) { addErr('vt-w', '체중 측정 누락 — 체중계 눈금을 끌어 체중을 맞추세요 (−2)', 'vt-w-miss', 2); return; }
+      if (!vs5.cuff || !vs5.bp) { addErr('vt-bp', '혈압 측정 누락 — 혈압 커프를 환자 팔로 끌어 [혈압 측정]을 꾹 누르세요 (−2)', 'vt-bp-miss', 2); return; }
+      if (!vs5.bt) { addErr('vt-bt', '체온 측정 누락 — 체온계를 겨드랑이로 끌어다 측정 (−2)', 'vt-bt-miss', 2); return; }
+      if (!vs5.pr) { addErr('vt-pr', '맥박(PR) 사정 누락 — 요골맥박 핫스팟 (−2)', 'vt-pr-miss', 2); return; }
+      if (!vs5.rr) { addErr('vt-rr', '호흡수(RR) 사정 누락 — 호흡수 핫스팟 (−2)', 'vt-rr-miss', 2); return; }
+      if (!vs5.spo2) { addErr('vt-spo2', 'SpO₂ 측정 누락 — SpO₂ 센서를 손가락으로 끌어다 측정 (−2)', 'vt-spo2-miss', 2); return; }
+      if (!vs5.chart) { addErr('vt-chart', '기록지 반영 확인 누락 — 측정값을 기록지에 반영하세요 (−2)', 'vt-chart-miss', 2); return; }
       if (S.vsFlags.length && vs5.act !== 'ok') { addErr('vs-miss', '이상 활력징후(' + S.vsFlags.join(' · ') + ')를 확인하고도 담당 의사에게 보고하지 않았어요. 즉시 보고 (−2)', 'vs-miss', 2); return; }
       completeStep('신장·체중·BMI·기저 V/S 사정 완료 — BMI ' + fmt1(S.hw.bmi)); return;
     }
@@ -1806,35 +2362,40 @@
     if (act === 'adm-hist') {
       if (id !== 'history') return;
       var hk = el.getAttribute('data-k');
-      S.hist.asked[hk] = !S.hist.asked[hk]; fx('tap');
-      if (S.hist.asked[hk]) { var hd = histData(); var hl = HIST_ROWS.filter(function (r) { return r[0] === hk; })[0]; toast(hl[1] + ' ✓ — ' + String(hd[hk]).slice(0, 34), 'ok'); }
+      if (S.hist.asked[hk]) return;
+      S.hist.asked[hk] = true; fx('tap');
+      var hd = histData(); var hl = HIST_ROWS.filter(function (r) { return r[0] === hk; })[0];
+      toast(hl[1] + ' ✓ — ' + String(hd[hk]).slice(0, 40), 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-hist-done') {
       if (id !== 'history') return;
       var ha2 = S.hist.asked, missH = HIST_ROWS.filter(function (r) { return !ha2[r[0]]; });
       if (missH.length) { addErr('hist-miss', '입원 간호정보조사 누락 — ' + missH[0][1] + ' 등 ' + missH.length + '항목 질문 필요 (−2)', 'hist-miss', 2); return; }
+      if (!S.hist.medBag) { addErr('hist-med', '복용 중인 약 봉투 대조 누락 — 약 봉투를 간호정보조사지로 끌어다 대조 (−2)', 'hist-med-miss', 2); return; }
       completeStep('입원 간호정보조사 완료'); return;
     }
     /* ── 5/11 알레르기 사정 ── */
-    if (act === 'adm-alg-ask') {
+    if (act === 'adm-alg-q') {
       if (id !== 'allergy') return;
       var ak = el.getAttribute('data-k');
+      if (S.allergy.asked[ak]) return;
       S.allergy.asked[ak] = true;
       var res = algResult(ak);
-      if (res.hit) { S.allergy.found = true; fx('warn'); toast('⚠ 알레르기 확인 — ' + res.text + '! 붉은 알레르기 밴드·EMR 등록·담당 의사 보고 필요', 'warn'); }
+      if (res.hit) { S.allergy.found = true; fx('warn'); toast('⚠ 알레르기 확인 — ' + res.text + '! 붉은 알레르기 밴드 착용·EMR 등록·담당 의사 보고 필요', 'warn'); }
       else { fx('tap'); toast('알레르기 질문 ✓ — ' + ALG_ROWS.filter(function (r) { return r[0] === ak; })[0][1] + ': 없음', 'ok'); }
-      paintOverlay(); paintCta(); instRefresh(); return;
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-alg') {
       if (id !== 'allergy' || !S.allergyFound) return;
-      var agk = el.getAttribute('data-k'); S.allergy[agk] = !S.allergy[agk]; fx('tap');
-      if (S.allergy[agk]) toast(agk === 'band' ? '붉은 알레르기 밴드·스티커 부착 ✓' : agk === 'emr' ? 'EMR 알레르기 등록·표시 ✓' : '담당 의사·약사에게 알레르기 보고 ✓', 'ok');
+      var agk = el.getAttribute('data-k'); if (S.allergy[agk]) return;
+      S.allergy[agk] = true; fx('tap');
+      toast(agk === 'emr' ? 'EMR 알레르기 등록·표시 ✓' : '담당 의사·약사에게 알레르기 보고 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-alg-trap') {
       if (id !== 'allergy') return;
-      addErr('alg-trap', '알레르기는 경미하니 그대로 진행한다는 판단은 위험해요 — 붉은 알레르기 밴드·EMR 표시·담당 의사 보고 (−2)', 'alg-trap', 2);
+      addErr('alg-trap', '알레르기 확인 없이 그대로 진행하는 판단은 위험해요 — 확인 후 붉은 알레르기 밴드 착용·EMR 등록·담당 의사 보고 (−2)', 'alg-trap', 2);
       return;
     }
     if (act === 'adm-alg-none') {
@@ -1848,7 +2409,7 @@
       if (!algAskedAll()) { toast('알레르기 4항목을 먼저 질문하세요', 'info'); return; }
       var al = S.allergy;
       if (S.allergyFound) {
-        if (!al.band) { addErr('alg-band', '알레르기 확인 후 붉은 알레르기 밴드·스티커 부착 누락 (−2)', 'alg-band-miss', 2); return; }
+        if (!al.band) { addErr('alg-band', '알레르기 확인 후 붉은 알레르기 밴드 착용 누락 — 붉은 밴드를 환자 손목으로 끌어다 착용 (−2)', 'alg-band-miss', 2); return; }
         if (!al.emr) { addErr('alg-emr', 'EMR 알레르기 등록·표시 누락 (−2)', 'alg-emr-miss', 2); return; }
         if (!al.report) { addErr('alg-report', '알레르기 담당 의사 보고 누락 (−2)', 'alg-report-miss', 2); return; }
         completeStep('알레르기 사정·표시·보고 완료 — ' + S.patient.allergy); return;
@@ -1857,56 +2418,52 @@
       completeStep('알레르기 사정 완료 — 알레르기 없음'); return;
     }
     /* ── 6/11 통증 사정(NRS) ── */
-    if (act === 'adm-pn-n') {
+    if (act === 'adm-pn-site') {
       if (id !== 'pain') return;
-      var nv = el.getAttribute('data-k'), pn0 = S.pain;
-      pn0.n = nv; pn0.nOk = (Number(nv) === S.painCfg.n);
-      if (pn0.nOk) { fx('tap'); toast('NRS 통증 점수 확인 ✓ — ' + S.painCfg.n + '점/10', 'ok'); } else { fx('warn'); toast('대상자가 말한 점수와 달라요 — 다시 확인하세요', 'info'); }
+      var sv = el.getAttribute('data-k'), pn1 = S.pain;
+      if (sv === S.painCfg.site) { pn1.site = sv; pn1.siteOk = true; fx('tap'); toast('통증 부위 확인 ✓ — ' + sv, 'ok'); }
+      else { fx('warn'); toast('통증 부위를 다시 확인하세요 — 대상자는 “' + S.painCfg.site + '”라고 말해요', 'info'); }
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'adm-pn-site' || act === 'adm-pn-qual' || act === 'adm-pn-freq') {
+    if (act === 'adm-pn-ask') {
       if (id !== 'pain') return;
-      var val = el.getAttribute('data-k'), pn1 = S.pain;
-      if (act === 'adm-pn-site') { pn1.site = val; pn1.siteOk = (val === S.painCfg.site); if (pn1.siteOk) { fx('tap'); toast('통증 부위 확인 ✓ — ' + val, 'ok'); } else { fx('warn'); toast('통증 부위를 다시 확인하세요 — 대상자는 “' + S.painCfg.site + '”라고 말해요', 'info'); } }
-      else if (act === 'adm-pn-qual') { pn1.quality = val; pn1.qualityOk = (val === S.painCfg.quality); if (pn1.qualityOk) { fx('tap'); toast('통증 양상 확인 ✓ — ' + val, 'ok'); } else { fx('warn'); toast('통증 양상을 다시 확인하세요', 'info'); } }
-      else { pn1.freq = val; pn1.freqOk = (val === S.painCfg.freq); if (pn1.freqOk) { fx('tap'); toast('통증 빈도 확인 ✓ — ' + val, 'ok'); } else { fx('warn'); toast('통증 빈도를 다시 확인하세요', 'info'); } }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'adm-pn') {
-      if (id !== 'pain') return;
-      var pnk = el.getAttribute('data-k'); S.pain[pnk] = !S.pain[pnk]; fx('tap');
-      if (S.pain[pnk]) toast(pnk === 'agg' ? '악화요인 확인 ✓ — 움직일 때·오래 앉아 있을 때' : '완화요인 확인 ✓ — 안정 시·체위 변경 시', 'ok');
+      var aq = el.getAttribute('data-k'), pn2 = S.pain, cf = S.painCfg;
+      var mapK = { qual: 'qual', dur: 'dur', agg: 'agg', rel: 'rel' };
+      if (!mapK[aq] || pn2[aq + 'Ok']) return;
+      pn2[aq] = cf[aq]; pn2[aq + 'Ok'] = true; fx('tap');
+      toast((aq === 'qual' ? '통증 양상' : aq === 'dur' ? '지속시간' : aq === 'agg' ? '악화요인' : '완화요인') + ' ✓ — ' + cf[aq], 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-pn-done') {
       if (id !== 'pain') return;
-      var pn2 = S.pain, cf2 = S.painCfg;
-      if (!pn2.nOk) { addErr('pn-n', '통증(NRS) 사정 누락 — 0~10 척도로 점수 확인 (−2)', 'pn-n-miss', 2); return; }
-      if (!pn2.siteOk) { addErr('pn-site', '통증 부위 사정 누락 (−2)', 'pn-site-miss', 2); return; }
-      if (!pn2.qualityOk) { addErr('pn-qual', '통증 양상 사정 누락 (−2)', 'pn-qual-miss', 2); return; }
-      if (!pn2.freqOk) { addErr('pn-freq', '통증 빈도 사정 누락 (−2)', 'pn-freq-miss', 2); return; }
-      if (!pn2.agg || !pn2.rel) { addErr('pn-mod', '통증 악화·완화요인 확인 누락 (−2)', 'pn-mod-miss', 2); return; }
-      completeStep('통증 사정 완료 — NRS ' + cf2.n + '점'); return;
+      var pn3 = S.pain, cf3 = S.painCfg;
+      if (!pn3.nOk) { addErr('pn-n', '통증(NRS) 사정 누락 — 슬라이더로 0~10 점수 확인 (−2)', 'pn-n-miss', 2); return; }
+      if (!pn3.siteOk) { addErr('pn-site', '통증 부위 사정 누락 — 환자 몸의 통증 부위 직접 탭 (−2)', 'pn-site-miss', 2); return; }
+      if (!pn3.qualOk) { addErr('pn-qual', '통증 양상 사정 누락 (−2)', 'pn-qual-miss', 2); return; }
+      if (!pn3.durOk) { addErr('pn-dur', '통증 지속시간 사정 누락 (−2)', 'pn-dur-miss', 2); return; }
+      if (!pn3.aggOk || !pn3.relOk) { addErr('pn-mod', '통증 악화·완화요인 확인 누락 (−2)', 'pn-mod-miss', 2); return; }
+      completeStep('통증 사정 완료 — NRS ' + cf3.n + '점'); return;
     }
     /* ── 7/11 욕창 위험도(Braden) ── */
-    if (act === 'adm-br-pick') {
+    if (act === 'adm-br') {
       if (id !== 'braden') return;
-      var bk = el.getAttribute('data-k'), bv = Number(el.getAttribute('data-v'));
-      var bcfg = S.bradenCfg, bGiven = Number(bcfg[bk]);
-      var blb = BRADEN_ITEMS.filter(function (it) { return it[0] === bk; })[0][1];
-      if (bv === bGiven) { S.braden.picks[bk] = String(bv); fx('tap'); toast(blb + ' ' + bv + '점 ✓ — ' + bradenFinding(bk), 'ok'); }
-      else { S.braden.picks[bk] = ''; fx('warn'); toast('소견과 맞지 않아요 — ' + blb + ' 소견을 다시 확인하세요', 'info'); }
+      var bk = el.getAttribute('data-k'), br0 = S.braden;
+      if (!BRADEN_ITEMS.filter(function (it) { return it[0] === bk; })[0]) return;
+      var first = !br0.checked[bk];
+      br0.checked[bk] = true; br0.active = bk; S.dialVal = null; fx('tap');
+      if (first) toast(BRADEN_ITEMS.filter(function (it) { return it[0] === bk; })[0][1] + ' 소견 — ' + bradenFinding(bk), 'info');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-br-guide') {
       if (id !== 'braden') return;
       var bgk = el.getAttribute('data-k'); S.braden.guide[bgk] = !S.braden.guide[bgk]; fx('tap');
+      if (S.braden.guide[bgk]) toast(bgk === 'turn' ? '2시간마다 체위변경 안내 ✓' : bgk === 'skin' ? '피부 관찰(천골·발뒤꿈치) 안내 ✓' : bgk === 'fric' ? '마찰·전단력 최소화 안내 ✓' : '욕창 예방 교육 안내 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-br-done') {
       if (id !== 'braden') return;
       var brP = S.braden.picks;
-      if (!BRADEN_ITEMS.every(function (it) { return !!brP[it[0]]; })) { addErr('br-miss', '욕창 위험도(Braden 척도) 사정 누락 — 6항목 점수 확인 (−2)', 'br-miss', 2); return; }
+      if (!BRADEN_ITEMS.every(function (it) { return !!brP[it[0]]; })) { addErr('br-miss', '욕창 위험도(Braden 척도) 사정 누락 — 6부위 점검·점수 산정 (−2)', 'br-miss', 2); return; }
       var bT = bradenSum(brP);
       if (bT <= BRADEN_HIGH) {
         var g = S.braden.guide;
@@ -1915,48 +2472,42 @@
       completeStep('욕창 위험도 사정 완료 — Braden ' + bT + '점(' + bradenRisk(bT) + ')'); return;
     }
     /* ── 8/11 낙상 위험도(Morse) ── */
-    if (act === 'adm-ms-pick') {
+    if (act === 'adm-ms') {
       if (id !== 'morse') return;
-      var mk2 = el.getAttribute('data-k'), mv = el.getAttribute('data-v');
-      var mcfg = S.morseCfg, mGiven = String(mcfg[mk2]);
-      var mlb = MORSE_ITEMS.filter(function (it) { return it[0] === mk2; })[0][1];
-      if (mv === mGiven) { S.morse.picks[mk2] = mv; fx('tap'); toast(mlb.split(' — ')[0] + ' ' + mv + '점 ✓ — ' + morseFinding(mk2), 'ok'); }
-      else { S.morse.picks[mk2] = ''; fx('warn'); toast('소견과 맞지 않아요 — ' + mlb.split(' — ')[0] + ' 소견을 다시 확인하세요', 'info'); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'adm-ms-guide') {
-      if (id !== 'morse') return;
-      var mgk = el.getAttribute('data-k'); S.morse.guide[mgk] = !S.morse.guide[mgk]; fx('tap');
+      var mk2 = el.getAttribute('data-k'), ms0 = S.morse;
+      if (!MORSE_ITEMS.filter(function (it) { return it[0] === mk2; })[0]) return;
+      var mfirst = !ms0.checked[mk2];
+      ms0.checked[mk2] = true; ms0.active = mk2; S.dialVal = null; fx('tap');
+      if (mfirst) toast(MORSE_ITEMS.filter(function (it) { return it[0] === mk2; })[0][1].split(' — ')[0] + ' 소견 — ' + morseFinding(mk2), 'info');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-ms-done') {
       if (id !== 'morse') return;
       var msP = S.morse.picks;
-      if (!MORSE_ITEMS.every(function (it) { return msP[it[0]] !== ''; })) { addErr('ms-miss', '낙상 위험도(Morse 척도) 사정 누락 — 6항목 확인 (−2)', 'ms-miss', 2); return; }
+      if (!morseAllPicked()) { addErr('ms-miss', '낙상 위험도(Morse 척도) 사정 누락 — 6곳 점검·점수 산정 (−2)', 'ms-miss', 2); return; }
       var mT = morseSum(msP);
-      if (mT >= MORSE_HIGH) {
-        var gm2 = S.morse.guide;
-        if (!(gm2.lowbed && gm2.rails && gm2.wheels && gm2.bell && gm2.slip)) { addErr('ms-guide', 'Morse ' + mT + '점(고위험) 낙상 예방 간호 누락 — 침대 최하단·양쪽 난간·바퀴 잠금·호출벨·미끄럼 방지 안내 (−2)', 'ms-guide-miss', 2); return; }
-      }
+      if (mT >= MORSE_HIGH && !S.morse.sign) { addErr('ms-sign', 'Morse ' + mT + '점(고위험) — 노란 낙상 주의 표지판을 침대 머리맡으로 끌어 부착해야 합니다 (−2)', 'ms-sign-miss', 2); return; }
       completeStep('낙상 위험도 사정 완료 — Morse ' + mT + '점(' + morseRisk(mT) + ')'); return;
     }
     /* ── 9/11 병실 환경·입원 생활 안내 ── */
+    if (act === 'adm-or-bellhold') { return; }
     if (act === 'adm-or') {
       if (id !== 'orient') return;
-      var ok2 = el.getAttribute('data-k'); S.orient[ok2] = !S.orient[ok2]; fx('tap');
+      var ok2 = el.getAttribute('data-k');
+      if (S.orient[ok2]) return;
+      S.orient[ok2] = true; fx('tap');
+      var ot = { toilet: '화장실 위치 안내 ✓', emerg: '비상벨·호출 시스템 사용법 안내 ✓', locker: '사물함·귀중품 보관·도난 주의 안내 ✓', meal: '식사·면회·회진 시간 안내 ✓', slip: '낙상 예방 — 미끄럼 방지 슬리퍼·바닥 액체 즉시 닦기 안내 ✓', light: '야간 조명·침대등·호출벨 손 닿는 곳 안내 ✓', rights: '환자의 권리와 의무 안내 ✓', book: '입원생활 안내문(책자)·준비물 안내 ✓' };
+      toast(ot[ok2] || '안내 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-or-done') {
       if (id !== 'orient') return;
-      var orp = S.orient, missO = ORIENT_ROWS.filter(function (r) { return !orp[r[0]]; });
+      if (!S.orient.bell) { addErr('or-bell', '호출벨 작동 시범 누락 — 호출벨을 꾹 눌러 벨 울림을 확인하고 손 닿는 곳에 두세요 (−2)', 'or-bell-miss', 2); return; }
+      if (!S.orient.rail) { addErr('or-rail', '침상 난간 올리기 누락 — 난간 손잡이를 위로 끌어 올려 고정 (−2)', 'or-rail-miss', 2); return; }
+      var orp = S.orient, ON2 = [['toilet', '화장실 위치'], ['emerg', '비상벨·호출 시스템'], ['locker', '사물함·귀중품 보관'], ['meal', '식사·면회·회진'], ['slip', '낙상 예방 슬리퍼'], ['light', '조명·호출벨 위치'], ['rights', '환자의 권리와 의무'], ['book', '입원생활 안내문·준비물']];
+      var missO = ON2.filter(function (x) { return !orp[x[0]]; });
       if (missO.length) {
-        for (var om = 0; om < missO.length; om++) {
-          var omk = missO[om][0];
-          if (!S._once['or-miss-' + omk]) {
-            addErr('or-' + omk, '병실 환경·입원 생활 안내 누락 — ' + missO[om][1].replace(/^[①-⑧]\s*/, '').replace(/ — .*$/, '') + ' 등 ' + missO.length + '항목 (−2)', 'or-miss-' + omk, 2);
-            return;
-          }
-        }
+        addErr('or-' + missO[0][0], '병실 환경·입원 생활 안내 누락 — ' + missO[0][1] + ' 등 ' + missO.length + '항목 (−2)', 'or-miss-' + missO[0][0], 2);
         return;
       }
       completeStep('병실 환경·입원 생활 안내 완료'); return;
@@ -1964,14 +2515,24 @@
     /* ── 10/11 입원 마무리 점검·침대 안전·마무리 손위생 ── */
     if (act === 'adm-fin') {
       if (id !== 'final') return;
-      var fk = el.getAttribute('data-k'); S.fin[fk] = !S.fin[fk]; fx('tap');
+      var fk = el.getAttribute('data-k');
+      if (S.fin[fk]) return;
+      S.fin[fk] = true; fx('tap');
+      var ft = { ask: '마무리 질문 ✓ — “더 필요하신 것 없으세요? 호출벨로 불러 주세요”', bell: '호출벨 손 닿는 곳에 두기 ✓', lowbed: '침대 높이 최하단 확인 ✓', tidy: '사용한 물품 정리·이름표 확인 ✓', floor: '바닥 액체·장애물 없음 확인 ✓' };
+      toast(ft[fk] || '확인 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'adm-fin-hyg') { if (id !== 'final') return; openHyg('final', 'gel'); return; }
     if (act === 'adm-final-done') {
       if (id !== 'final') return;
-      var fnp = S.fin, missF = FINAL_ROWS.filter(function (r) { return !fnp[r[0]]; });
-      if (missF.length) { addErr('fin-miss', '입원 마무리 침대 안전·환경 점검 누락 — ' + missF[0][1].replace(/^[①-⑥]\s*/, '') + ' (−2)', 'fin-miss', 2); return; }
+      var fnp = S.fin;
+      if (!fnp.ask) { addErr('final-ask', '마무리 질문 누락 — “더 필요하신 것 없으세요?” 말풍선 (−2)', 'final-ask', 2); return; }
+      if (!fnp.rail) { addErr('final-rails', '침대 난간 올리기 누락 — 난간 손잡이를 위로 끌어 올리기 (−2)', 'final-rails', 2); return; }
+      if (!fnp.wheel) { addErr('final-wheel', '침대 바퀴 잠금 누락 — 바퀴 잠금 페달을 침대 바퀴로 끌어다 잠그기 (−2)', 'final-wheel', 2); return; }
+      if (!fnp.bell) { addErr('final-bell', '호출벨을 손 닿는 곳에 두기 누락 (−2)', 'final-bell', 2); return; }
+      if (!fnp.lowbed) { addErr('final-lowbed', '침대 높이 최하단 확인 누락 (−2)', 'final-lowbed', 2); return; }
+      if (!fnp.tidy) { addErr('final-tidy', '사용한 물품 정리·이름표 확인 누락 (−2)', 'final-tidy', 2); return; }
+      if (!fnp.floor) { addErr('final-floor', '바닥 환경 점검(액체·장애물) 누락 (−2)', 'final-floor', 2); return; }
       if (!S.hyg3.done) { addErr('final-hyg', '마무리 손위생 누락 — [마무리 손위생 →] (−2)', 'final-hyg', 2); return; }
       completeStep('입원 마무리 점검·침대 안전·마무리 손위생 완료'); return;
     }
@@ -1999,7 +2560,76 @@
     }
   }
 
-  function dropAt(uv, key) { /* 입원관리 단계에는 무대 위 드래그 드롭 조작 없음 */ }
+  function dropAt(uv, key) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'history') {
+      if (key !== 'medbag' || S.hist.medBag) return;
+      if (!inZone(uv.u, uv.v, POS.histChart)) { toast('복용 중인 약 봉투는 간호정보조사지(점선 구역)로 끌어다 대조하세요', 'info'); return; }
+      S.hist.medBag = true; if (!S.hist.asked.meds) S.hist.asked.meds = true; fx('drop');
+      toast('복용 중인 약 봉투 ↔ 간호정보조사지 대조 ✓ — ' + histData().meds, 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (id === 'allergy') {
+      if (key !== 'allergyband' || S.allergy.band || !S.allergyFound) return;
+      if (!inZone(uv.u, uv.v, POS.wrist)) { toast('붉은 알레르기 밴드는 환자 손목(점선 구역)으로 끌어다 착용하세요', 'info'); return; }
+      S.allergy.band = true; fx('drop');
+      toast('붉은 알레르기 밴드 착용 ✓ — ' + S.patient.allergy + ' 알레르기 식별', 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (id === 'morse') {
+      if (key !== 'fallsign' || S.morse.sign) return;
+      if (!inZone(uv.u, uv.v, POS.signZone)) { toast('노란 낙상 주의 표지판은 침대 머리맡(점선 구역)으로 끌어다 부착하세요', 'info'); return; }
+      S.morse.sign = true; fx('drop');
+      toast('노란 낙상 주의 표지판 부착 ✓ — 침대 머리맡·병실 입구에 낙상 고위험 표시', 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (id === 'final') {
+      if (key !== 'wheel' || S.fin.wheel) return;
+      if (!inZone(uv.u, uv.v, POS.wheelZone)) { toast('바퀴 잠금 페달은 침대 바퀴(점선 구역)로 끌어다 잠그세요', 'info'); return; }
+      S.fin.wheel = true; fx('snap');
+      toast('침대 바퀴 잠금(고정) ✓ — 낙상 예방', 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+  }
+  function dropDitem(uv, k) {
+    var id = STEPS[curStepIdx()].id;
+    if (id === 'check') {
+      if (k !== 'band') return;
+      if (inZone(uv.u, uv.v, POS.chart)) {
+        S.check.matched.name = true; S.check.matched.reg = true; S.check.band = true; fx('drop');
+        toast('입원팔찌 ↔ 입원지시서 대조·부착 ✓ — 성명 ' + S.patient.name + ' · 등록번호 ' + S.patient.regNo + ' 일치', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      } else toast('입원팔찌는 입원지시서·차트(점선 구역)로 끌어다 대조하세요', 'info');
+      return;
+    }
+    if (id === 'vitals') {
+      var vs = S.vitalsSt;
+      if (k === 'cuff') {
+        if (vs.cuff) return;
+        if (!inZone(uv.u, uv.v, POS.cuffZone)) { toast('혈압 커프는 환자 팔(점선 구역)로 끌어다 감으세요', 'info'); return; }
+        vs.cuff = true; fx('drop');
+        toast('혈압 커프 장착 ✓ — 카드의 [혈압 측정]을 꾹 눌러 커프를 팽창하세요', 'ok');
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'thermo') {
+        if (vs.thermo) return;
+        if (!inZone(uv.u, uv.v, POS.thermoZone)) { toast('체온계는 환자 겨드랑이(점선 구역)로 끌어다 대세요', 'info'); return; }
+        vs.thermo = true; vs.bt = true; fx('beep_temp');
+        toast('체온 측정 ✓ — BT ' + fmt1(S.vitals.bt) + '℃', 'ok');
+        if (vitalsAll() && S.vsFlags.length && vs.act !== 'ok') { fx('warn'); toast('⚠ 이상 활력징후: ' + S.vsFlags.join(' · ') + ' — 담당 의사에게 즉시 보고하세요', 'warn'); }
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (k === 'spo2') {
+        if (vs.spo2) return;
+        if (!inZone(uv.u, uv.v, POS.spo2Zone)) { toast('SpO₂ 센서는 환자 손가락(점선 구역)으로 끌어다 끼우세요', 'info'); return; }
+        vs.spo2 = true; fx('tap');
+        toast('SpO₂ 측정 ✓ — ' + S.vitals.spo2 + '%', 'ok');
+        if (vitalsAll() && S.vsFlags.length && vs.act !== 'ok') { fx('warn'); toast('⚠ 이상 활력징후: ' + S.vsFlags.join(' · ') + ' — 담당 의사에게 즉시 보고하세요', 'warn'); }
+        paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      return;
+    }
+  }
 
   /* ═══════════════════════════════════════════════════════════════
      디버그 · 외부 API
@@ -2008,7 +2638,7 @@
     if (!S) return null;
     var i = curStepIdx();
     var hyAct = S._hygMode === 'final' ? S.hyg3 : S.hyg;
-    var c = S.check, vt = S.vitalsSt, ag = S.allergy, pn = S.pain, br = S.braden, ms = S.morse, or2 = S.orient, fn = S.fin;
+    var c = S.check, vt = S.vitalsSt, hi = S.hist, ag = S.allergy, pn = S.pain, br = S.braden, ms = S.morse, or2 = S.orient, fn = S.fin;
     var bTot = bradenSum(br.picks), mTot = morseSum(ms.picks);
     return {
       engine: 'admsim2', version: VERSION, id: 14, isOsce: !!S.isOsce, total: 11, phase: S.phase, stepIdx: i, stepNo: i + 1, stepId: STEPS[i].id, stepLabel: stepTag(i),
@@ -2022,25 +2652,47 @@
       hyg: { done: S.hyg.count > 0, count: S.hyg.count, open: hyAct.open, phase: hyAct.phase, step: hyAct.step, prog: hyAct.prog, moved: hyAct.moved || 0, need: hyAct.need || 0, method: hyAct.method || S.hyg.method || null, mode: S._hygMode || null },
       hyg3: { done: !!S.hyg3.done },
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
-      check: { openQ: c.openQ, matched: Object.assign({}, c.matched), band: !!c.band, orient: !!c.orient, explained: !!c.explained, ready: checkReady() },
-      vitalsSt: { h: vt.h || '', w: vt.w || '', hOk: !!vt.hOk, wOk: !!vt.wOk, vs: Object.assign({}, vt.vs), all: vitalsAll(), act: vt.act || '', ready: vitalsReady() },
-      history: { asked: Object.assign({}, S.hist.asked), ready: histReady() },
-      allergy: { asked: Object.assign({}, ag.asked), found: !!ag.found, band: !!ag.band, emr: !!ag.emr, report: !!ag.report, noneConfirmed: !!ag.noneConfirmed, act: ag.act || '', ready: algReady() },
-      pain: { n: pn.n || '', nOk: !!pn.nOk, site: pn.site || '', siteOk: !!pn.siteOk, quality: pn.quality || '', qualityOk: !!pn.qualityOk, freq: pn.freq || '', freqOk: !!pn.freqOk, agg: !!pn.agg, rel: !!pn.rel, ready: painReady() },
-      braden: { picks: Object.assign({}, br.picks), guide: Object.assign({}, br.guide), total: bTot, risk: bradenRisk(bTot), ready: bradenReady() },
-      morse: { picks: Object.assign({}, ms.picks), guide: Object.assign({}, ms.guide), total: mTot, risk: morseRisk(mTot), ready: morseReady() },
-      orient: { bell: !!or2.bell, bed: !!or2.bed, way: !!or2.way, meal: !!or2.meal, prev: !!or2.prev, valu: !!or2.valu, rights: !!or2.rights, book: !!or2.book, ready: orientReady() },
-      fin: { tidy: !!fn.tidy, lowbed: !!fn.lowbed, rails: !!fn.rails, wheels: !!fn.wheels, bell: !!fn.bell, floor: !!fn.floor, ready: finalReady() },
+      check: { openQ: c.openQ, matched: Object.assign({}, c.matched), band: !!c.band, orient: !!c.orient, explained: !!c.explained, ward: !!c.ward, ready: checkReady() },
+      vitalsSt: { h: vt.h, hSet: !!vt.hSet, hOk: !!vt.hOk, w: vt.w, wSet: !!vt.wSet, wOk: !!vt.wOk, cuff: !!vt.cuff, bp: !!vt.bp, bpHold: Math.round((vt.bpHold || 0) * 100) / 100, thermo: !!vt.thermo, bt: !!vt.bt, pr: !!vt.pr, rr: !!vt.rr, spo2: !!vt.spo2, chart: !!vt.chart, all: vitalsAll(), act: vt.act || '', ready: vitalsReady() },
+      history: { asked: Object.assign({}, hi.asked), medBag: !!hi.medBag, ready: histReady() },
+      allergy: { asked: Object.assign({}, ag.asked), found: !!ag.found, band: !!ag.band, emr: !!ag.emr, report: !!ag.report, noneConfirmed: !!ag.noneConfirmed, ready: algReady() },
+      pain: { n: pn.nSet ? pn.n : '', nSet: !!pn.nSet, nOk: !!pn.nOk, site: pn.site || '', siteOk: !!pn.siteOk, qual: pn.qual || '', qualOk: !!pn.qualOk, dur: pn.dur || '', durOk: !!pn.durOk, agg: pn.agg || '', aggOk: !!pn.aggOk, rel: pn.rel || '', relOk: !!pn.relOk, ready: painReady() },
+      braden: { checked: Object.assign({}, br.checked), active: br.active || '', picks: Object.assign({}, br.picks), guide: Object.assign({}, br.guide), total: bTot, risk: bradenRisk(bTot), ready: bradenReady() },
+      morse: { checked: Object.assign({}, ms.checked), active: ms.active || '', picks: Object.assign({}, ms.picks), sign: !!ms.sign, total: mTot, risk: morseRisk(mTot), ready: morseReady() },
+      orient: { bell: !!or2.bell, bellT: Math.round((or2.bellT || 0) * 100) / 100, rail: !!or2.rail, railV: or2.railV == null ? RAIL_BOT : Math.round(or2.railV * 1000) / 1000, toilet: !!or2.toilet, emerg: !!or2.emerg, locker: !!or2.locker, meal: !!or2.meal, slip: !!or2.slip, light: !!or2.light, rights: !!or2.rights, book: !!or2.book, ready: orientReady() },
+      fin: { ask: !!fn.ask, bell: !!fn.bell, lowbed: !!fn.lowbed, tidy: !!fn.tidy, floor: !!fn.floor, rail: !!fn.rail, railV: fn.railV == null ? RAIL_BOT : Math.round(fn.railV * 1000) / 1000, wheel: !!fn.wheel, ready: finalReady() },
       record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
       complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
       armed: S.armed,
+      hold: S.hold ? S.hold.k : '',
+      dialVal: S.dialVal,
       html: S.record.open ? 'record' : S._hygMode ? 'hyg' : S.done ? 'result' : null
     };
   }
+  function checkFull() { return { openQ: 'open', matched: { name: true, reg: true }, band: true, orient: true, explained: true, ward: true }; }
+  function vitalsFull() {
+    return { h: S.hw.h, hSet: true, hOk: true, w: S.hw.w, wSet: true, wOk: true, cuff: true, bp: true, bpHold: BP_HOLD, thermo: true, bt: true, pr: true, rr: true, spo2: true, chart: true, act: S.vsFlags.length ? 'ok' : '' };
+  }
+  function histFull() { return { asked: { cc: true, past: true, meds: true, surg: true, social: true, family: true }, medBag: true }; }
+  function algFull() { var a = {}; ALG_ROWS.forEach(function (r) { a[r[0]] = true; }); return { asked: a, found: S.allergyFound, band: S.allergyFound, emr: S.allergyFound, report: S.allergyFound, noneConfirmed: !S.allergyFound, trap: '' }; }
+  function painFull() { var c = S.painCfg; return { n: c.n, nSet: true, nOk: true, site: c.site, siteOk: true, qual: c.qual, qualOk: true, dur: c.dur, durOk: true, agg: c.agg, aggOk: true, rel: c.rel, relOk: true }; }
+  function bradenFull() {
+    var c = S.bradenCfg, chk = {};
+    BRADEN_ITEMS.forEach(function (it) { chk[it[0]] = true; });
+    return { checked: chk, active: '', picks: { sense: String(c.sense), moist: String(c.moist), act: String(c.act), mob: String(c.mob), nutr: String(c.nutr), fric: String(c.fric) }, guide: { turn: true, skin: true, fric: true, edu: true } };
+  }
+  function morseFull() {
+    var c = S.morseCfg, chk = {};
+    MORSE_ITEMS.forEach(function (it) { chk[it[0]] = true; });
+    return { checked: chk, active: '', picks: { fall: String(c.fall), dx: String(c.dx), aid: String(c.aid), iv: String(c.iv), gait: String(c.gait), mental: String(c.mental) }, sign: true };
+  }
+  function orientFull() { return { bell: true, bellT: BELL_HOLD, rail: true, railV: RAIL_TOP, toilet: true, emerg: true, locker: true, meal: true, slip: true, light: true, rights: true, book: true }; }
+  function finFull() { return { ask: true, bell: true, lowbed: true, tidy: true, floor: true, rail: true, railV: RAIL_TOP, wheel: true }; }
+
   function jump(i) {
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null;
+    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.hold = null; S.dialVal = null; S.complete = null;
     S.hyg = newHyg(); S.hyg3 = newHygDone();
     S.check = newCheck(); S.vitalsSt = newVitals(); S.hist = newHistory(); S.allergy = newAllergy(); S.pain = newPain();
     S.braden = newBraden(); S.morse = newMorse(); S.orient = newOrient(); S.fin = newFinal(); S.record = newRecord();
@@ -2051,8 +2703,8 @@
     }
     enterStep(i);
     if (i >= 1) { S.hyg.count = 1; }
-    if (i >= 2) { S.check = { openQ: 'open', matched: { name: true, reg: true }, band: true, orient: true, explained: true }; }
-    if (i >= 3) { S.vitalsSt = { h: String(S.hw.h), w: String(S.hw.w), hOk: true, wOk: true, vs: { bt: true, pr: true, rr: true, bp: true, spo2: true }, act: S.vsFlags.length ? 'ok' : '' }; }
+    if (i >= 2) { S.check = checkFull(); }
+    if (i >= 3) { S.vitalsSt = vitalsFull(); }
     if (i >= 4) { S.hist = histFull(); }
     if (i >= 5) { S.allergy = algFull(); }
     if (i >= 6) { S.pain = painFull(); }
@@ -2077,8 +2729,8 @@
       finishToRecord: function () {
         if (!S || S.done) return;
         S.hyg.count = Math.max(1, S.hyg.count);
-        S.check = { openQ: 'open', matched: { name: true, reg: true }, band: true, orient: true, explained: true };
-        S.vitalsSt = { h: String(S.hw.h), w: String(S.hw.w), hOk: true, wOk: true, vs: { bt: true, pr: true, rr: true, bp: true, spo2: true }, act: S.vsFlags.length ? 'ok' : '' };
+        S.check = checkFull();
+        S.vitalsSt = vitalsFull();
         S.hist = histFull();
         S.allergy = algFull();
         S.pain = painFull();
@@ -2088,7 +2740,7 @@
         S.fin = finFull();
         S.hyg3.done = true;
         S.record = newRecord();
-        S.complete = null; S.armed = null; S.drag = null;
+        S.complete = null; S.armed = null; S.drag = null; S.hold = null; S.dialVal = null;
         S.stepIdx = 10;
         paintAll();
         openRecord();
