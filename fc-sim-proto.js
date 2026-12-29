@@ -48,20 +48,25 @@
   var HOLD_FAIL_MSG = { checkExplain: '0.9초 이상 누르고 있어야 설명이 완료돼요', glvFirst: '0.6초 이상 누르고 있어야 첫 장갑이 착용돼요', glvSecond: '0.6초 이상 누르고 있어야 두 번째 장갑이 착용돼요', flapFar: '0.45초 이상 누르고 있어야 날개가 열려요', flapLeft: '0.45초 이상 누르고 있어야 날개가 열려요', flapRight: '0.45초 이상 누르고 있어야 날개가 열려요', flapNear: '0.45초 이상 누르고 있어야 날개가 열려요', preIn: '0.6초 이상 누르고 있어야 주입·팽창 확인이 돼요', preOut: '0.6초 이상 누르고 있어야 다시 흡인이 돼요', glvClamp: '0.6초 이상 누르고 있어야 겸자가 잠겨요', clnHold: '0.8초 이상 누르고 있어야 벌려 고정돼요', insRelax: '0.9초 이상 누르고 있어야 이완 안내가 완료돼요', balInject: '0.8초 이상 누르고 있어야 풍선이 팽창해요', balPainFix: '0.8초 이상 누르고 있어야 흡인·재삽입이 돼요', balPull: '0.8초 이상 누르고 있어야 고정 확인이 돼요', ancLoop: '0.6초 이상 누르고 있어야 여유 루프 고정이 돼요', ancClamp: '0.6초 이상 누르고 있어야 겸자가 제거돼요', aftRestore: '0.8초 이상 누르고 있어야 원상복귀가 완료돼요' };
   var HOLD_LOCK_MSG = { checkExplain: '이미 설명을 마쳤어요', glvFirst: '이미 착용했어요', glvSecond: '먼저 첫 장갑을 착용하세요', preIn: '먼저 멸균증류수 주사기를 풍선 주입구로 끌어다 놓으세요', preOut: '먼저 주입해 팽창을 확인하세요', glvClamp: '먼저 두 번째 장갑까지 착용하세요', clnHold: '먼저 공포(hole towel)로 외음부를 덮으세요', insRelax: '지금은 이완 안내를 할 수 없어요', balInject: '먼저 멸균증류수 주사기를 풍선 주입구로 끌어다 놓으세요', balPainFix: '지금은 흡인·재삽입을 할 수 없어요', balPull: '먼저 풍선을 팽창하세요', ancLoop: '먼저 반창고로 고정 부위를 고정하세요', ancClamp: '먼저 여유 루프로 느슨하게 고정하세요', aftRestore: '이미 원상복귀했어요' };
   var SCRUB_NEED = 60, SCRUB_UP_TOL = 18;
-  var SCRUB_F = [{ cx: 505, cy: 395, rx: 85, ry: 100 }, { cx: 505, cy: 405, rx: 60, ry: 80 }, { cx: 505, cy: 410, rx: 45, ry: 60 }];
-  var SCRUB_M = [{ cx: 505, cy: 390, rx: 80, ry: 95 }, { cx: 505, cy: 405, rx: 55, ry: 75 }, { cx: 505, cy: 400, rx: 85, ry: 105 }];
+  /* v2.54.1 — 배경 일러스트(stc_drape_prep / fc_foley_kit / stc_model_insert / fc_balloon_inset / fc_drain_bag / waste_scene) 실측 좌표에 재정렬
+     · 회음부 소독 구역: 이불 위 회음부 자리(환자 손·간호사 장갑을 가리지 않게) cx 528
+     · 풍선 주입구: fc_balloon_inset 의 Y 허브 바로 오른쪽(주입구 끝단) / 대퇴·하복부·침대 틀·난간·바닥: fc_drain_bag 실측
+     · 소독액 종지: fc_foley_kit 의 베타딘 솜 볼(430,184) / 카테터 선택·풍선 주입구(사전 점검): Foley Y 허브(470,378)
+     · 방수포 칸: fc_foley_kit 파란 매트 오른쪽 아래(855,505) / 소변량 측정: waste_scene 바닥 가운데(430,520) */
+  var SCRUB_F = [{ cx: 532, cy: 430, rx: 70, ry: 88 }, { cx: 532, cy: 436, rx: 58, ry: 72 }, { cx: 532, cy: 442, rx: 48, ry: 56 }];
+  var SCRUB_M = [{ cx: 532, cy: 430, rx: 70, ry: 88 }, { cx: 532, cy: 436, rx: 58, ry: 72 }, { cx: 532, cy: 442, rx: 48, ry: 56 }];
   var ZS = {
     zr: 58,
-    cur: [888, 420],
-    check: { name: [800, 115], reg: [800, 250], band: [440, 500], ask: [560, 190], trap: [600, 390] },
-    pos: { pat: [600, 330], blanket: [700, 520] },
-    kit: { set: [560, 300], far: [560, 100], left: [460, 290], right: [800, 190], near: [600, 480], cup: [660, 330], port: [470, 402] },
-    glv: { zone: [790, 380], bag: [800, 200], nel: [470, 170], fol: [680, 110], c18: [520, 400] },
-    cln: { fresh: [700, 525], used: [845, 525] },
-    ins: { zone: [660, 300], item: [850, 480] },
-    bal: { port: [395, 428], dw: [880, 140], ns: [890, 290], air: [890, 440] },
-    anc: { tape: [760, 500], zabd: [430, 235], zthigh: [430, 350], bag: [760, 500], bframe: [520, 455], brail: [380, 335], bhigh: [590, 215], bfloor: [380, 548] },
-    aft: { zone: [480, 320], item: [850, 480] }
+    cur: [920, 118],
+    check: { name: [790, 112], reg: [790, 248], band: [510, 470], ask: [535, 150], trap: [660, 505] },
+    pos: { pat: [530, 440], blanket: [700, 520] },
+    kit: { drapeZ: [855, 505], set: [400, 335], far: [520, 62], left: [392, 95], right: [800, 430], near: [430, 505], cup: [430, 184], port: [468, 378] },
+    glv: { zone: [470, 378], bag: [800, 200], nel: [440, 70], fol: [430, 505], c18: [840, 420] },
+    cln: { fresh: [672, 515], used: [795, 476] },
+    ins: { zone: [610, 380], item: [850, 480] },
+    bal: { port: [300, 445], dw: [880, 130], ns: [885, 285], air: [885, 445] },
+    anc: { tape: [900, 250], zabd: [378, 296], zthigh: [482, 334], bag: [900, 250], bframe: [445, 485], brail: [530, 382], bhigh: [625, 275], bfloor: [340, 550] },
+    aft: { zone: [430, 520], item: [610, 520] }
   };
 
   var STEPS = [
@@ -735,7 +740,7 @@
     }
     if (step === 'openkit') {
       var kt = S.kit, pre = kt.pre || {};
-      if (!kt.drape) return '① 트레이의 방수포를 대상자 둔부 밑으로 끌어다 놓으세요.';
+      if (!kt.drape) return '① 트레이의 방수포를 매트 오른쪽 아래 [방수포 · 둔부 밑] 칸으로 끌어다 놓으세요.';
       if (!kt.opened) return '② 트레이의 멸균 유치도뇨 세트를 무대의 [멸균 유치도뇨 세트] 칸으로 끌어다 펼치세요.';
       if (kt.flaps.length < 4) return '③ 세트 날개를 무대에서 0.45초씩 눌러 여세요 (' + kt.flaps.length + '/4) — 먼 쪽 → 양옆 → 내 몸 쪽 순서!';
       if (!kt.poured) return '④ 트레이의 소독액 병을 무대의 [종지] 칸으로 끌어다 부어 소독솜을 적시세요.';
@@ -888,7 +893,7 @@
     var flN = k.flaps.length;
     var h = '<div class="fc-card fc-dock" id="fc-kitcard">' +
       '<div class="t">🧴 방수포 · 멸균 세트 개봉 · 풍선 점검</div>' +
-      crow(k.drape, '① 방수포', k.drape ? '둔부 밑 ✓' : '트레이 → 둔부 밑으로 끌기') +
+      crow(k.drape, '① 방수포', k.drape ? '둔부 밑 ✓' : '트레이 → 방수포 칸으로 끌기') +
       crow(k.opened, '② 멸균 세트 펼치기', k.opened ? '펼침 ✓' : '트레이 → 쟁반 칸으로 끌기') +
       crow(flN >= 4, '③ 세트 날개 4개 개봉', flN >= 4 ? '먼 쪽→양옆→내 몸 쪽 ✓' : flN + '/4 · 무대에서 0.45초 누르기') +
       crow(k.poured, '④ 종지에 소독액 붓기', k.poured ? '적심 ✓' : '트레이 → 종지 칸으로 끌기') +
@@ -1158,6 +1163,12 @@
     toast('멸균 유치도뇨 세트를 무균적으로 펼쳤어요 — 먼 쪽 날개부터 0.45초 눌러 여세요', 'ok');
     paintOverlay(); paintTray(); paintCta(); instRefresh();
   }
+  function applyKitDrape() {
+    if (S.kit.drape) return;
+    S.kit.drape = true; S.armed = null; fx('drop');
+    toast('방수포를 대상자 둔부 밑(파란 매트)에 깔았어요 ✓ — 이제 세트를 펼치세요', 'ok');
+    paintOverlay(); paintTray(); paintCta(); instRefresh();
+  }
   function applyKitPour() {
     if (S.kit.poured) return;
     if (!S.kit.opened) { toast('먼저 멸균 유치도뇨 세트를 펼치세요', 'info'); return; }
@@ -1303,8 +1314,14 @@
       if (armed !== 'blanket') { toast('윗이불을 끌어다(또는 눌러 선택 후) 이 칸에 놓으세요', 'info'); return; }
       applyPosCover(); return;
     }
+    if (id === 'openkit' && zk === 'drape') {
+      if (S.kit.drape) return;
+      if (armed !== 'drape') { toast('트레이의 방수포를 끌어다(또는 눌러 선택 후) 이 칸에 까세요', 'info'); return; }
+      applyKitDrape(); return;
+    }
     if (id === 'openkit' && zk === 'set') {
       if (S.kit.opened) return;
+      if (!S.kit.drape) { toast('먼저 방수포를 둔부 밑에 깔아 주세요', 'info'); return; }
       if (armed !== 'dset') { toast('트레이의 멸균 유치도뇨 세트를 끌어다 이 칸에 펼치세요', 'info'); return; }
       applyKitSet(); return;
     }
@@ -1542,15 +1559,17 @@
     } else if (id === 'openkit') {
       var kt = S.kit, fl = kt.flaps;
       h += kitCardHTML();
-      if (!kt.opened) {
-        h += dzone('fc-zone', 'set', ZS.kit.set[0], ZS.kit.set[1], 64, '멸균 유치도뇨 세트<br>쟁반에 펼치기', '');
+      if (!kt.drape) {
+        h += dzone('fc-zone', 'drape', ZS.kit.drapeZ[0], ZS.kit.drapeZ[1], 50, '방수포<br>둔부 밑', '');
+      } else if (!kt.opened) {
+        h += dzone('fc-zone', 'set', ZS.kit.set[0], ZS.kit.set[1], 56, '유치도뇨 세트<br>쟁반에 펼치기', '');
       } else {
         if (fl.indexOf('far') < 0) h += dhot(null, null, ZS.kit.far[0], ZS.kit.far[1], bubInner('📄', '① 먼 쪽 날개', '0.45초 누르기'), 'fc-bub', '먼 쪽 날개 열기', 'flapFar');
-        if (fl.indexOf('left') < 0) h += dhot(null, null, ZS.kit.left[0], ZS.kit.left[1], bubInner('📄', '② 왼쪽 날개', '0.45초 누르기'), 'fc-bub', '왼쪽 날개 열기', 'flapLeft');
+        if (fl.indexOf('left') < 0) h += dhot(null, null, ZS.kit.left[0], ZS.kit.left[1], bubInner('📄', '② 왼쪽 날개', '0.45초 누르기'), 'fc-bub fc-bub-top', '왼쪽 날개 열기', 'flapLeft');
         if (fl.indexOf('right') < 0) h += dhot(null, null, ZS.kit.right[0], ZS.kit.right[1], bubInner('📄', '③ 오른쪽 날개', '0.45초 누르기'), 'fc-bub', '오른쪽 날개 열기', 'flapRight');
         if (fl.indexOf('near') < 0) h += dhot(null, null, ZS.kit.near[0], ZS.kit.near[1], bubInner('📄', '④ 내 몸 쪽 날개', '0.45초 누르기'), 'fc-bub', '내 몸 쪽 날개 열기', 'flapNear');
-        if (fl.length >= 4 && !kt.poured) h += dzone('fc-zone', 'cup', ZS.kit.cup[0], ZS.kit.cup[1], 48, '종지<br>소독액 붓기', '');
-        if (kt.poured && !kt.pre.injected) h += dzone('fc-zone', 'preport', ZS.kit.port[0], ZS.kit.port[1], 46, '풍선 주입구<br>사전 점검', kt.pre.liq === 'dw' ? 'done' : '');
+        if (fl.length >= 4 && !kt.poured) h += dzone('fc-zone', 'cup', ZS.kit.cup[0], ZS.kit.cup[1], 50, '종지<br>소독액 붓기', '');
+        if (kt.poured && !kt.pre.injected) h += dzone('fc-zone', 'preport', ZS.kit.port[0], ZS.kit.port[1], 50, '풍선 주입구<br>사전 점검', kt.pre.liq === 'dw' ? 'done' : '');
       }
     } else if (id === 'gloves') {
       var gl = S.glv;
@@ -1584,7 +1603,7 @@
       var b = S.bal;
       h += balCardHTML();
       if (b.syringe !== 'dw') {
-        h += dzone('fc-zone', 'port', ZS.bal.port[0], ZS.bal.port[1], 46, '풍선<br>주입구', '');
+        h += dzone('fc-zone', 'port', ZS.bal.port[0], ZS.bal.port[1], 50, '풍선<br>주입구', '');
         h += ditem('dwsyr', ZS.bal.dw[0], ZS.bal.dw[1], fcIcon('syringe'), '증류수 ' + BALLOON_ML + 'mL', S.armed === 'dwsyr' ? 'armed' : '');
         h += ditem('nssyr', ZS.bal.ns[0], ZS.bal.ns[1], fcIcon('nssyr'), '생리식염수', S.armed === 'nssyr' ? 'armed' : '');
         h += ditem('airsyr', ZS.bal.air[0], ZS.bal.air[1], fcIcon('airsyr'), '공기 주사기', S.armed === 'airsyr' ? 'armed' : '');
@@ -1593,14 +1612,14 @@
       var a = S.anc, femaleA = S.patient.sex === '여';
       h += ancCardHTML();
       if (!a.site) {
-        h += dzone('fc-zone', 'zthigh', ZS.anc.zthigh[0], ZS.anc.zthigh[1], 52, '대퇴(허벅지 안쪽)<br>반창고 고정', '');
-        h += dzone('fc-zone', 'zabd', ZS.anc.zabd[0], ZS.anc.zabd[1], 52, '하복부<br>반창고 고정', femaleA ? 'wrong' : '');
+        h += dzone('fc-zone', 'zthigh', ZS.anc.zthigh[0], ZS.anc.zthigh[1], 50, '대퇴(허벅지 안쪽)<br>반창고 고정', '');
+        h += dzone('fc-zone', 'zabd', ZS.anc.zabd[0], ZS.anc.zabd[1], 50, '하복부<br>반창고 고정', femaleA ? 'wrong' : '');
         h += ditem('tape', ZS.anc.tape[0], ZS.anc.tape[1], fcIcon('tape'), '반창고', S.armed === 'tape' ? 'armed' : '');
       } else if (a.pos !== 'frame') {
         h += dzone('fc-zone', 'bframe', ZS.anc.bframe[0], ZS.anc.bframe[1], 50, '침대 틀<br>방광보다 낮게', '');
-        h += dzone('fc-zone', 'brail', ZS.anc.brail[0], ZS.anc.brail[1], 48, '침대 난간', 'wrong');
-        h += dzone('fc-zone', 'bhigh', ZS.anc.bhigh[0], ZS.anc.bhigh[1], 48, '침상 위', 'wrong');
-        h += dzone('fc-zone', 'bfloor', ZS.anc.bfloor[0], ZS.anc.bfloor[1], 42, '바닥', 'wrong');
+        h += dzone('fc-zone', 'brail', ZS.anc.brail[0], ZS.anc.brail[1], 50, '침대 난간', 'wrong');
+        h += dzone('fc-zone', 'bhigh', ZS.anc.bhigh[0], ZS.anc.bhigh[1], 50, '침상 위', 'wrong');
+        h += dzone('fc-zone', 'bfloor', ZS.anc.bfloor[0], ZS.anc.bfloor[1], 50, '바닥', 'wrong');
         h += ditem('bag', ZS.anc.bag[0], ZS.anc.bag[1], fcIcon('urinebag'), '소변주머니', S.armed === 'bag' ? 'armed' : '');
       }
     } else if (id === 'aftercare') {
@@ -2616,12 +2635,8 @@
     function near(px, py, r) { return Math.hypot(sp.x - px, sp.y - py) <= r; }
     if (id === 'openkit') {
       if (key === 'drape') {
-        var inHip = uv.u >= 0.34 && uv.u <= 0.66 && uv.v >= 0.50 && uv.v <= 0.88;
-        if (!inHip) { toast('방수포를 대상자 둔부 밑으로 끌어다 놓으세요', 'info'); return; }
-        S.kit.drape = true; S.armed = null; fx('drop');
-        toast('방수포를 둔부 밑에 깔았어요 ✓', 'ok');
-        paintScene(); paintOverlay(); paintTray(); paintCta(); instRefresh();
-        return;
+        if (near(ZS.kit.drapeZ[0], ZS.kit.drapeZ[1], 70)) { applyKitDrape(); return; }
+        toast('방수포를 파란 매트의 [방수포 · 둔부 밑] 칸으로 끌어다 놓으세요', 'info'); return;
       }
       if (key === 'dset') { if (near(ZS.kit.set[0], ZS.kit.set[1], 78)) applyKitSet(); else toast('쟁반의 [멸균 유치도뇨 세트] 칸으로 끌어다 펼치세요', 'info'); return; }
       if (key === 'antiseptic') { if (near(ZS.kit.cup[0], ZS.kit.cup[1], 60)) applyKitPour(); else toast('종지 칸으로 소독액 병을 끌어다 붓으세요', 'info'); return; }

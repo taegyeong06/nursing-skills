@@ -1428,3 +1428,6 @@ html[data-theme="dark"] .fc-root .fc-trapbtn { background: #4a1f2b; color: #ffc2
 .fc-root[data-step="balloon"] .fc-toast,
 .fc-root[data-step="anchor"] .fc-toast,
 .fc-root[data-step="aftercare"] .fc-toast { -webkit-line-clamp: 3; }
+
+/* v2.54.1 — 좌표 재정렬 보조: 상단 가장자리 핫스팟(② 왼쪽 날개) 라벨을 버블 위로 */
+.fc-root .fc-dhot.fc-bub-top .fc-blb { top: auto; bottom: 100%; transform: translate(-50%, -4px); }
