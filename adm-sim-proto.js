@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.54.0 — 14번 입원관리하기 「2D 벡터 황금 엔진」(NS_ADMSIM) — 직접 조작형 전면 개편
+   Rnloom v2.54.1 — 14번 입원관리하기 「2D 벡터 황금 엔진」(NS_ADMSIM) — 직접 조작형 전면 개편
    ─ 01~13번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 입원팔찌·알레르기 표시 밴드/스티커·입원생활 안내서·간호정보조사지·혈압계·체온계·청진기·SpO₂ 측정기·신장·체중계·환의·호출벨·손소독제·간호기록지·병실·침대 이름표 + 함정: Foley 유치도뇨관·일반 일회용 면도날·제모크림·JP drain 배액관)
       → 2) 손위생(파란 원 6단계 문지름) + 개방형 질문 말풍선 핫스팟 + 입원팔찌→차트 드래그 대조·부착 + 병동 안내·이름표 / 병상 안내 / 입원 절차·환의 핫스팟 (폐쇄형 질문 함정 −2)
@@ -16,8 +16,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.54.0';
-  /* v2.54.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.54.1';
+  /* v2.54.1 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -77,7 +77,7 @@
   var ALG_ROWS = [
     ['drug', '약물 알레르기'], ['food', '음식 알레르기'], ['contrast', '조영제 알레르기'], ['latex', '라텍스 알레르기']
   ];
-  /* v2.54.0 — 직접 조작형: 통증 부위는 환자 몸 위 핫스팟으로 직접 탭 */
+  /* v2.54.1 — 직접 조작형: 통증 부위는 환자 몸 위 핫스팟으로 직접 탭 */
   var PAIN_SITES = [
     ['머리', '머리가 지끈거림'],
     ['복부', '배 전체가 아픔'],
@@ -103,7 +103,7 @@
   var ORIENT_KEYS = ['bell', 'rail', 'toilet', 'emerg', 'locker', 'meal', 'slip', 'light', 'rights', 'book'];
   var FINAL_KEYS = ['ask', 'bell', 'lowbed', 'tidy', 'floor', 'rail', 'wheel'];
 
-  /* ── v2.54.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+  /* ── v2.54.1 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 장면별 일러스트 위에
      핫스팟(.adm-dhot)·드래그 아이템(.adm-ditem)·드롭존(.adm-dzone)을 배치한다. */
   var POS = {
@@ -115,10 +115,11 @@
     band: { x: 0.33, y: 0.50 },
     /* 3/11 신장·체중·V/S — adm_assessment 장면 */
     htTrack: { x: 0.945, top: 0.10, bot: 0.62 },
-    cuff: { x: 0.74, y: 0.625 }, cuffZone: { x: 0.575, y: 0.505, rx: 0.055, ry: 0.065 },
-    thermo: { x: 0.85, y: 0.625 }, thermoZone: { x: 0.565, y: 0.435, rx: 0.045, ry: 0.055 },
-    spo2: { x: 0.74, y: 0.84 }, spo2Zone: { x: 0.565, y: 0.615, rx: 0.045, ry: 0.05 },
-    prHot: { x: 0.475, y: 0.54 }, rrHot: { x: 0.545, y: 0.79 },
+    /* v2.54.1 — 체온계(겨드랑이)·커프(상완) 존을 실제 부위로 분리 정렬(종전 45% 겹침) · RR 버블을 무릎 위에서 가슴 위(66.5%,45%)로(라벨은 위쪽 lbl-top) */
+    cuff: { x: 0.74, y: 0.625 }, cuffZone: { x: 0.57, y: 0.435, rx: 0.038, ry: 0.045 },
+    thermo: { x: 0.85, y: 0.625 }, thermoZone: { x: 0.57, y: 0.52, rx: 0.04, ry: 0.04 },
+    spo2: { x: 0.74, y: 0.84 }, spo2Zone: { x: 0.585, y: 0.62, rx: 0.045, ry: 0.05 },
+    prHot: { x: 0.475, y: 0.54 }, rrHot: { x: 0.665, y: 0.45 },
     vtChart: { x: 0.80, y: 0.13 },
     vtRptOk: { x: 0.45, y: 0.095 }, vtRptBad: { x: 0.60, y: 0.095 },
     /* 4/11 간호정보조사 — adm_assessment 장면 */
@@ -133,7 +134,8 @@
     algEmr: { x: 0.14, y: 0.55 }, algReport: { x: 0.14, y: 0.78 }, algNone: { x: 0.14, y: 0.55 },
     algTrap: { x: 0.31, y: 0.52 },
     /* 6/11 통증(NRS) — adm_braden_morse 장면 */
-    pnHead: { x: 0.35, y: 0.42 }, pnAbd: { x: 0.40, y: 0.62 }, pnBack: { x: 0.22, y: 0.65 },
+    /* v2.54.1 — 허리(요부) 버블을 베드레일 위에서 환자 허리(요부) 위(29.5%, 64.5%)로 */
+    pnHead: { x: 0.35, y: 0.42 }, pnAbd: { x: 0.40, y: 0.62 }, pnBack: { x: 0.295, y: 0.665 },
     qQual: { x: 0.42, y: 0.095 }, qDur: { x: 0.56, y: 0.095 }, qAgg: { x: 0.70, y: 0.095 }, qRel: { x: 0.84, y: 0.095 },
     /* 7/11 Braden — adm_braden_morse 장면 */
     br: { sense: { x: 0.37, y: 0.42 }, nutr: { x: 0.475, y: 0.46 }, mob: { x: 0.345, y: 0.70 }, moist: { x: 0.475, y: 0.70 }, act: { x: 0.605, y: 0.62 }, fric: { x: 0.735, y: 0.78 } },
@@ -345,7 +347,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygDone() { return newHyg(); }
-  /* v2.54.0 — 직접 조작형 단계 상태 */
+  /* v2.54.1 — 직접 조작형 단계 상태 */
   function newCheck() { return { openQ: '', matched: { name: false, reg: false }, band: false, orient: false, explained: false, ward: false }; }
   function newVitals() { return { h: HT_MAX, hSet: false, hOk: false, w: WT_MIN, wSet: false, wOk: false, cuff: false, bp: false, bpHold: 0, thermo: false, bt: false, pr: false, rr: false, spo2: false, chart: false, act: '' }; }
   function newHistory() { return { asked: { cc: false, past: false, meds: false, surg: false, social: false, family: false }, medBag: false }; }
@@ -837,7 +839,7 @@
   }
   function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
   /* ═══════════════════════════════════════════════════════════════
-     v2.54.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 홀드 · 슬라이더)
+     v2.54.1 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 홀드 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria, hold) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -948,7 +950,7 @@
       h += ditem('data-drag', 'spo2', POS.spo2.x, POS.spo2.y, ic('spo2'), 'SpO₂ 센서', 'adm-di-spo2');
     }
     h += dhot('adm-vt', 'pr', POS.prHot.x, POS.prHot.y, bubInner(vs.pr ? '✓' : '💓', '맥박(PR) 확인', vs.pr ? (v.hr + '회/분 ✓') : '요골맥박 세기'), 'adm-bub' + (vs.pr ? ' on' : ''), '맥박 확인');
-    h += dhot('adm-vt', 'rr', POS.rrHot.x, POS.rrHot.y, bubInner(vs.rr ? '✓' : '🫁', '호흡수(RR) 세기', vs.rr ? (v.rr + '회/분 ✓') : '가슴 상승 세기'), 'adm-bub' + (vs.rr ? ' on' : ''), '호흡수 확인');
+    h += dhot('adm-vt', 'rr', POS.rrHot.x, POS.rrHot.y, bubInner(vs.rr ? '✓' : '🫁', '호흡수(RR) 세기', vs.rr ? (v.rr + '회/분 ✓') : '가슴 상승 세기'), 'adm-bub lbl-top' + (vs.rr ? ' on' : ''), '호흡수 확인');
     h += dhot('adm-vt-chart', '', POS.vtChart.x, POS.vtChart.y, bubInner(vs.chart ? '✓' : '📋', '기록지 반영', vs.chart ? '확인 ✓' : '측정값 기록 확인'), 'adm-bub' + (vs.chart ? ' on' : ''), '기록지 반영 확인');
     if (vitalsAll() && S.vsFlags.length && vs.act !== 'ok') {
       h += dhot('adm-vt-act', 'ok', POS.vtRptOk.x, POS.vtRptOk.y, bubInner('⚠', '담당 의사에게 즉시 보고', S.vsFlags[0] + ' 등'), 'adm-bub', '이상 활력징후 담당 의사에게 보고');
@@ -1451,7 +1453,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.54.0 — 홀드 · 슬라이더 · 실시간 렌더(updateLive) · 루프
+     v2.54.1 — 홀드 · 슬라이더 · 실시간 렌더(updateLive) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function holdRelease(silent) {
     if (!S || !S.hold) return;

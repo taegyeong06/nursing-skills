@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.54.0 — 13번 수술 후 간호 「2D 벡터 황금 엔진」(NS_POSTOPSIM)
+   Rnloom v2.54.1 — 13번 수술 후 간호 「2D 벡터 황금 엔진」(NS_POSTOPSIM)
    ─ 01~12번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — JP drain·Hemovac 배액통·배액 측정컵(눈금 계량컵)·소독솜(알코올 스왑)·일회용 장갑·IV PCA 펌프·IV PCA 안내서·간호기록지·손소독제·거즈·반창고·청진기·V/S 기구·곡반·쟁반·의료폐기물 용기·겸자(kelly) + 함정: 일반 일회용 면도날·Foley 유치도뇨관·인센티브 스파이로미터·제모크림)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·팔찌↔처방지 대조) + 의식 명료 확인·기저 활력징후(V/S) 측정·통증(NRS) 사정·수술 후 간호 설명
@@ -16,8 +16,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.54.0';
-  /* v2.54.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.54.1';
+  /* v2.54.1 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -73,7 +73,7 @@
   var EDU_WHO = [['self', '대상자 본인이 통증이 심해지기 전에 직접 버튼을 누른다', 'PCA 원칙 — 정답'], ['family', '보호자·가족이 대신 눌러 준다', '대리 버튼 금지 — 함정 −2'], ['hold', '통증을 참다가 못 견딜 때 한 번에 여러 번 누른다', '통증 심해지기 전에 미리 — 함정 −2']];
   var EDU_LOCK = [['lock', '잠금시간(Lockout) 동안은 연속으로 눌러도 중복 주입되지 않는다', '10~15분 잠금 — 정답'], ['nolock', '버튼을 누를 때마다 계속 진통제가 주입된다', '잠금시간 무시 — 함정 −2']];
 
-  /* ── v2.54.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+  /* ── v2.54.1 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 장면별 일러스트 위에
      핫스팟(.postop-dhot)·드래그 아이템(.postop-ditem)·드롭존(.postop-dzone)을 배치한다. */
   var MAXVOL = 240;                   /* 계량컵 눈금 슬라이더 최대 mL */
@@ -85,11 +85,13 @@
   var PORT_COLS = 3, PORT_ROWS = 2;
   var POS = {
     /* 2/11 대상자 확인 — jp_drain 장면 */
-    chart: { x: 0.20, y: 0.78, rx: 0.095, ry: 0.115 },
+    /* v2.54.1 — 처방지·차트 드롭존을 베드레일 위(20%,78%)에서 침상(시트 위) 빈 자리(13.5~30.5% × 37~60%)로 이동 — GSA 카드(하단 36.2%)·V/S 버블(좌단 41.5%)과 겹침 0 */
+    chart: { x: 0.22, y: 0.485, rx: 0.085, ry: 0.115 },
     qOpen: { x: 0.40, y: 0.09 }, qClosed: { x: 0.55, y: 0.09 }, anes: { x: 0.70, y: 0.09 }, conscious: { x: 0.88, y: 0.09 },
     vspain: { x: 0.49, y: 0.36 }, explain: { x: 0.88, y: 0.34 }, band: { x: 0.74, y: 0.47 },
     /* 3/11 드레싱·배액관 — jp_drain 장면 */
-    dressing: { x: 0.58, y: 0.29 }, edge: { x: 0.70, y: 0.21 }, edgeZone: { x: 0.24, y: 0.82, rx: 0.09, ry: 0.10 },
+    /* v2.54.1 — 드레싱 확인 버블을 드레싱(투명 필름 54.7~68.3% × 21.2~35.2%) 중심 (60.5%, 28%)로 · 헌 드레싱 가장자리 아이템은 버블과 겹치지 않게 76%로 */
+    dressing: { x: 0.605, y: 0.28 }, edge: { x: 0.76, y: 0.21 }, edgeZone: { x: 0.24, y: 0.82, rx: 0.09, ry: 0.10 },
     fixHot: { x: 0.47, y: 0.40 }, tubeHot: { x: 0.36, y: 0.58 },
     /* 4/11 비우기 준비 — supplies 장면 */
     dpGloves: { x: 0.50, y: 0.66, rx: 0.07, ry: 0.095 }, dpCup: { x: 0.55, y: 0.24, rx: 0.075, ry: 0.11 },
@@ -845,7 +847,7 @@
       '<div class="rx">' + esc(p.dx) + '<br><b>' + esc(rxSummary()) + '</b></div>' +
       '</div>';
   }
-  /* ── v2.54.0 직접 조작 공통 HTML/헬퍼 ── */
+  /* ── v2.54.1 직접 조작 공통 HTML/헬퍼 ── */
   function dhot(act, k, x, y, inner, cls, aria) {
     var c2 = (cls || '') + (y > 0.70 ? ' lbl-top' : '');
     return '<button type="button" class="postop-dhot ' + c2 + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + ' style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + inner + '</button>';

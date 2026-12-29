@@ -1162,7 +1162,7 @@ html[data-theme="dark"] .bt-root .bt-ttl small { color: #8ec8f5; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.54.0 — 07번 수혈요법 본 실습 2·3·4·9단계 직접 조작형 파츠
+   Rnloom v2.54.1 — 07번 수혈요법 본 실습 2·3·4·9단계 직접 조작형 파츠
    ─ 모두 .bt-root / html[data-btsim] 하위 격리 · keyframe bt* 사용
    ─ 핫스팟(.bt-dhot) · 드래그(.bt-ditem) · 드롭존(.bt-dzone) · 문지름(.bt-scrubzone)
      · 홀드(.bt-holdbtn/[data-hold]) · 슬라이더(.bt-vslider) · 필터 챔버(.bt-chamberbtn)
@@ -1314,7 +1314,7 @@ html[data-theme="dark"] .bt-root .bt-chamberbtn .glass { background: #24323d; bo
 .bt-root #bt-cta [data-act] { position: relative; z-index: 4; }
 .bt-root #bt-cta [data-act]::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); pointer-events: auto; }
 
-/* 속도 슬라이더 터치 높이 44px · 노브 32px (v2.54.0 터치 기준) */
+/* 속도 슬라이더 터치 높이 44px · 노브 32px (v2.54.1 터치 기준) */
 .bt-root .bt-ratetrack { height: 44px; }
 .bt-root .bt-ratetrack .trk { height: 10px; }
 .bt-root .bt-rateknob { width: 34px; height: 34px; }
@@ -1326,7 +1326,7 @@ html[data-theme="dark"] .bt-root .bt-chamberbtn .glass { background: #24323d; bo
   .bt-root .bt-ratebox { margin-top: 0; }
 }
 
-/* v2.54.0 — 대비 보정 · 최소 터치 크기(세로 390×844 좁은 무대 포함) */
+/* v2.54.1 — 대비 보정 · 최소 터치 크기(세로 390×844 좁은 무대 포함) */
 .bt-root .bt-dzone, .bt-root .bt-scrubzone, .bt-root .bt-chamberbtn { min-width: 44px; min-height: 44px; }
 .bt-root .bt-dhot.on .bt-blb small { color: #e6fff5; }
 .bt-root .bt-lrow.on, .bt-root .bt-clampbtn.on { color: #0b6b52; }
