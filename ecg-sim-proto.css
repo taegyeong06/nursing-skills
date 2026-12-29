@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.57.0 — 21번 12유도 심전도(ECG) 부착 「2D 벡터 황금 엔진」(NS_ECGSIM) 스타일
-   ─ 01~20번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
-   ─ 모든 선택자는 .ecg-root 또는 html[data-ecgsim] 하위로 스코프 격리(전역 충돌 0) · keyframe ecg* 접두.
+   Rnloom v2.58.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용 「2D 벡터 황금 엔진」(NS_ECGSIM) 스타일
+   ─ 01~13번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
+   ─ 모든 선택자는 .ecg-root 또는 html[data-ecgsim] 하위로 스코프 격리(전역 충돌 0) · keyframe ppe* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
    ══════════════════════════════════════════════════════════════════════════ */
 
@@ -590,9 +590,9 @@ html[data-theme="dark"] .ecg-root .ecg-inset .bev { color: #cfe5f8; background: 
 .ecg-root .ecg-mouthtgt span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #0b6b52; color: #fff; border-radius: 7px; padding: 2px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; pointer-events: none; }
 .ecg-root .ecg-mouthtgt.ecg-noptr { pointer-events: none !important; border-color: #2f79bf; background: rgba(47, 121, 191, .12); animation: none; }
 .ecg-root .ecg-mouthtgt.ecg-noptr span { background: #17364d; }
-.ecg-root .ecg-incup { position: absolute; transform: translate(-50%, -50%); background: none; border: 2px dashed rgba(47, 121, 191, 0); border-radius: 16px; padding: 0; cursor: grab; touch-action: none; z-index: 12; display: block; }
-.ecg-root .ecg-incup:hover { border-color: rgba(47, 121, 191, .55); background: rgba(47, 121, 191, .06); }
-.ecg-root .ecg-incup span { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); background: #1f5f9e; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; opacity: .95; }
+.ecg-root .ecg-ecgincup { position: absolute; transform: translate(-50%, -50%); background: none; border: 2px dashed rgba(47, 121, 191, 0); border-radius: 16px; padding: 0; cursor: grab; touch-action: none; z-index: 12; display: block; }
+.ecg-root .ecg-ecgincup:hover { border-color: rgba(47, 121, 191, .55); background: rgba(47, 121, 191, .06); }
+.ecg-root .ecg-ecgincup span { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); background: #1f5f9e; color: #fff; border-radius: 7px; padding: 1px 6px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; opacity: .95; }
 .ecg-root .ecg-steps2.bottom-left { bottom: 2.5%; top: auto; left: 1.6%; }
 .ecg-root .ecg-steps2.top-right2 { top: 2%; right: 1.8%; left: auto; align-items: flex-end; }
 /* 9/11 구강 확인 인셋 */
@@ -642,7 +642,7 @@ html[data-theme="dark"] .ecg-root .ecg-inset .bev { color: #cfe5f8; background: 
   .ecg-root .ecg-bedknob .lbl { font-size: 8px; padding: 2px 5px; bottom: auto; top: 100%; transform: translate(-50%, 5px); }
   .ecg-root .ecg-mouthtgt { min-width: 40px; }
   .ecg-root .ecg-mouthtgt span { font-size: 7.8px; padding: 1px 4px; }
-  .ecg-root .ecg-incup span { display: none; }
+  .ecg-root .ecg-ecgincup span { display: none; }
   .ecg-root .ecg-obsbtn { font-size: 8.6px; padding: 4px 6px; }
   .ecg-root .ecg-rec-cc { font-size: 8.6px; padding: 2px 6px; }
   .ecg-root .ecg-mouthinset { width: 30%; min-width: 140px; bottom: 2%; }
@@ -720,7 +720,7 @@ html[data-theme="dark"] .ecg-root .ecg-rxmodes button.on { background: #3b8fe0; 
 .ecg-root[data-step="position"] .ecg-toasts,
 .ecg-root[data-step="approach"] .ecg-toasts,
 .ecg-root[data-step="observe"] .ecg-toasts { top: 8px; }
-.ecg-root[data-step="manage"] .ecg-toasts { left: auto; right: 8px; top: 8px; transform: none; align-items: flex-end; width: auto; max-width: 42%; }
+.ecg-root[data-step="ecginister"] .ecg-toasts { left: auto; right: 8px; top: 8px; transform: none; align-items: flex-end; width: auto; max-width: 42%; }
 .ecg-root[data-step="aftercare"] .ecg-toasts { left: 8px; top: 8px; transform: none; align-items: flex-start; width: auto; max-width: 36%; }
 
 /* 7) 침상 씬 교체 페이드 */
@@ -734,7 +734,7 @@ html[data-theme="dark"] .ecg-root .ecg-rxmodes button.on { background: #3b8fe0; 
   .ecg-root .ecg-rxchip .tx { display: none; }
   .ecg-root .ecg-rxchip > i.tp { font-size: 8.6px; padding: 1px 6px; }
   .ecg-root[data-step="prep"] .ecg-countchip { right: 1.2%; top: 1.6%; font-size: 8.5px; padding: 2px 6px; }
-  .ecg-root[data-step="manage"] .ecg-toasts { top: 4px; right: 4px; max-width: 40%; }
+  .ecg-root[data-step="ecginister"] .ecg-toasts { top: 4px; right: 4px; max-width: 40%; }
   .ecg-root[data-step="aftercare"] .ecg-toasts { top: 4px; left: 4px; max-width: 36%; }
   .ecg-root[data-step="position"] .ecg-toasts,
   .ecg-root[data-step="approach"] .ecg-toasts,
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .ecg-root .ecg-optbtn.bad small { color: #ffc2cf; }
   .ecg-root .ecg-toasts { top: calc(var(--ecg-ft, 0px) + var(--ecg-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.57.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.58.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .ecg-root .ecg-srow { border: 1.5px solid var(--ecg-line); background: var(--ecg-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .ecg-root .ecg-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--ecg-ink); line-height: 1.2; }
 .ecg-root .ecg-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--ecg-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,14 +1285,14 @@ html[data-theme="dark"] .ecg-root .ecg-scorebar { background: #1b3a54; border-co
   .ecg-root .ecg-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.57.0 — 14번 3/11 카드 하단 힌트(.ecg-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.58.0 — 14번 3/11 카드 하단 힌트(.ecg-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .ecg-root .ecg-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--ecg-ink2); margin-top: 4px; }
 html[data-theme="dark"] .ecg-root .ecg-note { color: #cfe0ec; }
 @media (max-height: 480px) {
   .ecg-root .ecg-stepcard .ecg-note { font-size: 7.4px; line-height: 1.3; }
 }
 
-/* ══ v2.57.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
+/* ══ v2.58.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
 .ecg-root .ecg-linecard, .ecg-root .ecg-wastecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
 .ecg-root .ecg-lrow.now { border-color: var(--ecg-blue); background: var(--ecg-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.18); }
 .ecg-root .ecg-lrow.now::after { content: '선택'; font-size: 8px; font-weight: 800; color: #fff; background: var(--ecg-blue); border-radius: 6px; padding: 1px 5px; }
@@ -1376,7 +1376,7 @@ html[data-theme="dark"] .ecg-root .ecg-hygrow .done { color: #a9f5da; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.57.0 — 20번 기관절개관 관리(NS_ECGSIM) 전용 파츠 (모두 .ecg-root 하위)
+   Rnloom v2.58.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_ECGSIM) 전용 파츠 (모두 .ecg-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 3열 선택 행 (센서 부위 · HR · 리듬 6종) */
 .ecg-root .ecg-optrow.ecg-row3 { flex-direction: row; flex-wrap: wrap; gap: 4px; align-items: stretch; margin-top: 4px; }
@@ -1451,261 +1451,167 @@ html[data-theme="dark"] .ecg-root .ecg-readrow em.bad { background: #4a1f2b; col
   .ecg-root[data-step="electrodes"] .ecg-elecspot .ecg-tgt-lb b { font-size: 7.6px; }
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.57.0 — 20번 기관절개관 관리(ECG care, NS_ECGSIM) 전용 파츠 (모두 .ecg-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-/* 5/11 처방 유량 조절 — 유량계 구슬 눈금 · 슬라이더 패널 */
-.ecg-root .ecg-presspanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--ecg-shadow); padding: 7px 9px 8px; z-index: 8; }
-html[data-theme="dark"] .ecg-root .ecg-presspanel { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
-.ecg-root .ecg-presspanel .hd { font-size: 10px; font-weight: 800; color: var(--ecg-blue-dk); display: flex; align-items: center; gap: 5px; }
-html[data-theme="dark"] .ecg-root .ecg-presspanel .hd { color: #9fd0f5; }
-.ecg-root .ecg-pressread { display: flex; align-items: baseline; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
-.ecg-root .ecg-pressread b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--ecg-ink); font-variant-numeric: tabular-nums; }
-.ecg-root .ecg-pressread b small { font-size: 10px; font-weight: 700; color: var(--ecg-ink2); margin-left: 2px; }
-.ecg-root .ecg-pressread em { margin-left: auto; font-style: normal; font-size: 8.6px; font-weight: 800; border-radius: 999px; padding: 2px 6px; background: var(--ecg-blue-soft); color: var(--ecg-blue-dk); white-space: nowrap; }
-html[data-theme="dark"] .ecg-root .ecg-pressread em { background: #1b3a54; color: #cfe5f8; }
-.ecg-root .ecg-gaugewrap { display: flex; align-items: stretch; gap: 6px; margin-top: 4px; }
-.ecg-root .ecg-gauge { position: relative; width: 30px; height: 96px; flex: none; border: 2px solid #7fa3c2; border-radius: 8px; background: linear-gradient(180deg, #f4fbff 0%, #dcefff 100%); overflow: hidden; }
-html[data-theme="dark"] .ecg-root .ecg-gauge { background: linear-gradient(180deg, #1b3a54 0%, #12304a 100%); border-color: #4f7ea0; }
-.ecg-root .ecg-gauge .ecg-ball { position: absolute; left: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, 50%); background: radial-gradient(circle at 35% 30%, #ffffff, #ffb14d 55%, #c56a13); border: 1.5px solid #8a4a0a; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: bottom .12s ease-out; }
-.ecg-root .ecg-gauge .ecg-tmark { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #12906c; }
-.ecg-root .ecg-gauge .ecg-tmark::after { content: ''; position: absolute; right: -1px; top: -5px; border: 4px solid transparent; border-right-color: #12906c; }
-.ecg-root .ecg-gaugeticks { position: relative; flex: 1 1 auto; height: 96px; }
-.ecg-root .ecg-gaugeticks span { position: absolute; left: 0; transform: translateY(50%); font-size: 8px; font-weight: 800; color: var(--ecg-ink2); line-height: 1; }
-.ecg-root .ecg-gaugeticks .hit { color: var(--ecg-blue-dk); }
-html[data-theme="dark"] .ecg-root .ecg-gaugeticks .hit { color: #9fd0f5; }
-.ecg-root .ecg-pressslider { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 4px 0 0; background: transparent; touch-action: pan-y; }
-.ecg-root .ecg-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #2f79bf 60%, #d8435f 60%, #d8435f 100%); }
-.ecg-root .ecg-pressslider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: #ffffff; border: 3px solid #1f5f9e; box-shadow: 0 2px 6px rgba(20,60,90,.3); }
-.ecg-root .ecg-pressslider::-moz-range-track { height: 8px; border-radius: 6px; background: #cfe5f8; }
-.ecg-root .ecg-pressslider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #1f5f9e; }
-.ecg-root .ecg-presssteprow { display: flex; gap: 4px; margin-top: 2px; }
-.ecg-root .ecg-presssteprow button { flex: 1 1 0; min-height: 26px; border-radius: 8px; border: 1.5px solid var(--ecg-line); background: var(--ecg-panel); color: var(--ecg-ink); font-size: 10px; font-weight: 800; }
-.ecg-root .ecg-presshint { font-size: 8.4px; font-weight: 700; color: var(--ecg-ink2); line-height: 1.3; margin-top: 3px; }
-html[data-theme="dark"] .ecg-root .ecg-presshint { color: #b9d2e6; }
-.ecg-root .ecg-presspanel .ecg-lrow { margin-top: 3px; }
-@media (max-height: 480px) {
-  .ecg-root .ecg-presspanel { width: 23%; min-width: 150px; padding: 4px 6px 5px; border-radius: 10px; }
-  .ecg-root .ecg-presspanel .hd { font-size: 8px; }
-  .ecg-root .ecg-pressread b { font-size: 17px; }
-  .ecg-root .ecg-pressread em { font-size: 7px; padding: 1px 4px; }
-  .ecg-root .ecg-gauge, .ecg-root .ecg-gaugeticks { height: 66px; }
-  .ecg-root .ecg-gauge { width: 22px; }
-  .ecg-root .ecg-gauge .ecg-ball { width: 12px; height: 12px; }
-  .ecg-root .ecg-gaugeticks span { font-size: 6.4px; }
-  .ecg-root .ecg-pressslider { height: 22px; margin-top: 1px; }
-  .ecg-root .ecg-pressslider::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -6px; }
-  .ecg-root .ecg-presshint { font-size: 6.8px; margin-top: 1px; }
-  .ecg-root .ecg-presspanel .ecg-lrow { font-size: 7.6px; padding: 3px 5px; margin-top: 2px; }
-}
-/* 9/11 재평가 전·후 비교 박스 */
-.ecg-root .ecg-rechgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
-.ecg-root .ecg-rechbox { border: 1.5px solid var(--ecg-line); border-radius: 9px; padding: 4px 6px; background: var(--ecg-panel); }
-.ecg-root .ecg-rechbox small { display: block; font-size: 8px; font-weight: 800; color: var(--ecg-ink2); }
-.ecg-root .ecg-rechbox b { font-size: 11px; font-weight: 800; color: var(--ecg-ink); line-height: 1.25; }
-.ecg-root .ecg-rechbox.after { border-color: var(--ecg-blue); background: var(--ecg-blue-soft); }
-.ecg-root .ecg-rechbox.after.warn { border-color: var(--ecg-warn); background: var(--ecg-warn-soft); }
-html[data-theme="dark"] .ecg-root .ecg-rechbox.after { background: #1b3a54; border-color: #4f9be0; }
-html[data-theme="dark"] .ecg-root .ecg-rechbox.after.warn { background: #4a1f2b; border-color: #7a3a49; }
-/* 6/11 캐뉼라 고정 순서 강조 */
-.ecg-root .ecg-lrow .ecg-num { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--ecg-blue); color: #fff; font-size: 8px; font-weight: 800; margin-right: 3px; flex: none; }
-.ecg-root .ecg-lrow { display: flex; align-items: center; gap: 3px; }
-.ecg-root .ecg-lrow > span { flex: 1 1 auto; min-width: 0; }
-.ecg-root .ecg-lrow .ecg-lb { flex: 1 1 auto; min-width: 0; }
-@media (max-height: 480px) {
-  .ecg-root .ecg-rechbox b { font-size: 8.6px; }
-  .ecg-root .ecg-rechbox small { font-size: 6.8px; }
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.57.0 — 20번 기관절개관 관리(ECG care, NS_ECGSIM) 전용 파츠 (모두 .ecg-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-/* 3/11 흡인압 게이지 슬라이더(40~220 mmHg, 정상 범위 초록 밴드) */
-.ecg-root .ecg-pressslider::-webkit-slider-runnable-track { height: 8px; border-radius: 6px; background: linear-gradient(90deg, #9fd0f5 0%, #9fd0f5 38.5%, #35b98c 38.5%, #35b98c 61.5%, #f0a04b 61.5%, #d8435f 72%, #d8435f 100%); }
-.ecg-root .ecg-pressslider::-moz-range-track { height: 8px; border-radius: 6px; background: #cfe5f8; }
-.ecg-root .ecg-presspanel .ecg-gauge { width: 30px; height: 108px; }
-.ecg-root .ecg-presspanel .ecg-gaugeticks { height: 108px; }
-.ecg-root .ecg-presshint { font-size: 8.4px; font-weight: 700; color: var(--ecg-ink2); line-height: 1.3; margin-top: 3px; }
-html[data-theme="dark"] .ecg-root .ecg-presshint { color: #b9d2e6; }
-/* 7/11 흡인 타이머 패널 */
-.ecg-root .ecg-suctpanel { position: absolute; right: 2%; top: 2%; width: 24%; min-width: 176px; max-height: 96%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; background: rgba(255, 255, 255, .96); border: 1.5px solid #c5dcee; border-radius: 14px; box-shadow: var(--ecg-shadow); padding: 7px 9px 8px; z-index: 8; }
-html[data-theme="dark"] .ecg-root .ecg-suctpanel { background: rgba(23, 44, 58, .96); border-color: #2b4f6e; }
-.ecg-root .ecg-suctpanel .hd { font-size: 10px; font-weight: 800; color: var(--ecg-blue-dk); display: flex; align-items: center; gap: 5px; }
-html[data-theme="dark"] .ecg-root .ecg-suctpanel .hd { color: #9fd0f5; }
-.ecg-root .ecg-sucttime { display: flex; align-items: baseline; gap: 3px; margin-top: 2px; }
-.ecg-root .ecg-sucttime b { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--ecg-ink); font-variant-numeric: tabular-nums; }
-.ecg-root .ecg-sucttime small { font-size: 9.6px; font-weight: 700; color: var(--ecg-ink2); }
-.ecg-root .ecg-suctbar { height: 10px; border-radius: 6px; background: #dceaf5; border: 1.5px solid #bcd4e6; overflow: hidden; margin-top: 4px; }
-html[data-theme="dark"] .ecg-root .ecg-suctbar { background: #12304a; border-color: #2b4f6e; }
-.ecg-root .ecg-suctbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #35b98c 0%, #f0a04b 66%, #d8435f 100%); transition: width .1s linear; }
-.ecg-root .ecg-suctbtn { width: 100%; min-height: 34px; margin-top: 6px; border-radius: 10px; border: 0; background: var(--ecg-blue); color: #fff; font-size: 10.4px; font-weight: 800; line-height: 1.15; padding: 4px 6px; }
-.ecg-root .ecg-suctbtn.run { background: #d8435f; }
-.ecg-root .ecg-suctbtn.done { background: #1c8f6b; }
-.ecg-root .ecg-sucthint { font-size: 8.4px; font-weight: 700; color: var(--ecg-ink2); line-height: 1.3; margin-top: 4px; }
-html[data-theme="dark"] .ecg-root .ecg-sucthint { color: #b9d2e6; }
-@media (max-height: 480px) {
-  .ecg-root .ecg-presspanel, .ecg-root .ecg-suctpanel { width: 23%; min-width: 150px; padding: 4px 6px 5px; border-radius: 10px; }
-  .ecg-root .ecg-presspanel .hd, .ecg-root .ecg-suctpanel .hd { font-size: 8px; }
-  .ecg-root .ecg-presspanel .ecg-gauge, .ecg-root .ecg-presspanel .ecg-gaugeticks { height: 74px; }
-  .ecg-root .ecg-sucttime b { font-size: 20px; }
-  .ecg-root .ecg-sucttime small { font-size: 7.4px; }
-  .ecg-root .ecg-suctbar { height: 8px; margin-top: 2px; }
-  .ecg-root .ecg-suctbtn { min-height: 28px; font-size: 8.4px; margin-top: 4px; }
-  .ecg-root .ecg-sucthint { font-size: 6.8px; margin-top: 1px; }
-  .ecg-root .ecg-presshint { font-size: 6.8px; margin-top: 1px; }
-}
-
-/* ══ v2.57.0 — 20번 기본 심폐소생술 및 제세동기 적용(BLS/AED) 전용 컴포넌트 ══ */
-.ecg-root .ecg-optrow2 { gap: 3px; }
-.ecg-root .ecg-depthrow { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
-.ecg-root .ecg-depthrow input[type="range"] { flex: 1 1 auto; min-width: 0; height: 24px; accent-color: var(--ecg-blue); }
-.ecg-root .ecg-depthrow b { font-size: 13px; font-weight: 800; color: var(--ecg-blue-dk); min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
-html[data-theme="dark"] .ecg-root .ecg-depthrow b { color: #cfe5f8; }
-.ecg-root .ecg-dephttl { font-size: 8.4px; font-weight: 700; color: var(--ecg-ink2); white-space: nowrap; }
-.ecg-root .ecg-tapwrap { display: flex; gap: 5px; align-items: stretch; margin-top: 5px; }
-.ecg-root .ecg-tapbtn { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 12px; padding: 8px 6px; background: var(--ecg-blue); color: #fff; font-weight: 800; font-size: 10.5px; line-height: 1.1; box-shadow: 0 3px 8px rgba(30, 90, 150, .28); touch-action: manipulation; }
-.ecg-root .ecg-tapbtn:active { transform: scale(.97); }
-.ecg-root .ecg-tapbtn b { font-size: 18px; font-variant-numeric: tabular-nums; }
-.ecg-root .ecg-tapbtn small { font-size: 8.6px; opacity: .92; }
-.ecg-root .ecg-tapbtn.done { background: var(--ecg-ok); }
-.ecg-root .ecg-metergrid { display: flex; flex-direction: column; gap: 3px; min-width: 62px; flex: none; }
-.ecg-root .ecg-metergrid > div { display: flex; align-items: baseline; gap: 2px; border: 1.5px solid var(--ecg-line); background: var(--ecg-panel); border-radius: 8px; padding: 2px 6px; }
-.ecg-root .ecg-metergrid small { font-size: 7.8px; font-weight: 700; color: var(--ecg-ink2); }
-.ecg-root .ecg-metergrid b { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.ecg-root .ecg-metergrid em { font-style: normal; font-size: 7.6px; font-weight: 700; color: var(--ecg-ink2); margin-left: auto; }
-.ecg-root .ecg-timerbox { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
-.ecg-root .ecg-timerring { flex: none; width: 66px; height: 66px; border-radius: 50%; border: 3px solid var(--ecg-blue); background: var(--ecg-blue-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ecg-root .ecg-timerring b { font-size: 16px; font-weight: 800; line-height: 1; color: var(--ecg-blue-dk); font-variant-numeric: tabular-nums; }
-.ecg-root .ecg-timerring small { font-size: 7.2px; font-weight: 700; color: var(--ecg-ink2); margin-top: 1px; }
-html[data-theme="dark"] .ecg-root .ecg-timerring { background: #1b3a54; border-color: #4f9be0; }
-html[data-theme="dark"] .ecg-root .ecg-timerring b { color: #d9ecfb; }
-.ecg-root .ecg-timerbtns { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
-.ecg-root .ecg-timerbtns .ecg-cta { justify-content: center; }
-.ecg-root .ecg-padspot { position: absolute; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(255, 255, 255, .86); display: grid; place-items: center; z-index: 12; padding: 0; box-shadow: 0 2px 8px rgba(20, 60, 90, .2); }
-.ecg-root .ecg-padspot span { font-size: 17px; font-weight: 800; color: #17364d; pointer-events: none; line-height: 1; }
-.ecg-root .ecg-padspot:hover { background: #e3f0fb; }
-.ecg-root .ecg-padspot.placed { border-style: solid; border-color: #12906c; background: #e2f6ee; }
-.ecg-root .ecg-padspot.placed span { opacity: .35; }
-.ecg-root .ecg-padbadge { position: absolute; transform: translate(-50%, -50%); z-index: 13; background: #fff; border: 2px solid #1f5f9e; border-radius: 10px; padding: 2px 6px; font-size: 9.6px; font-weight: 800; color: #17364d; white-space: nowrap; box-shadow: 0 3px 8px rgba(20, 60, 90, .25); display: flex; gap: 3px; align-items: center; }
-.ecg-root .ecg-padbadge i { font-style: normal; color: #2f79bf; }
-.ecg-root .ecg-padbadge.apex { border-color: #c9811f; }
-.ecg-root .ecg-padbadge.apex i { color: #c9811f; }
-.ecg-root .ecg-padstatus { display: flex; gap: 5px; margin-top: 5px; }
-.ecg-root .ecg-padstatus > div { flex: 1 1 0; min-width: 0; border: 1.5px solid var(--ecg-line); border-radius: 9px; padding: 4px 6px; font-size: 9.4px; font-weight: 800; background: var(--ecg-panel); line-height: 1.2; }
-.ecg-root .ecg-padstatus > div i { font-style: normal; color: var(--ecg-blue-dk); }
-.ecg-root .ecg-padstatus > div.now { border-color: var(--ecg-blue); box-shadow: 0 0 0 2px rgba(47, 121, 191, .18); }
-.ecg-root .ecg-padstatus > div.on { border-color: var(--ecg-ok); background: var(--ecg-ok-soft); color: var(--ecg-ok); }
-.ecg-root .ecg-padstatus small { display: block; font-size: 8px; font-weight: 700; color: var(--ecg-ink2); }
-.ecg-root .ecg-anbox { margin-top: 5px; border: 1.5px solid var(--ecg-line); border-radius: 10px; padding: 5px 7px; background: var(--ecg-panel); }
-.ecg-root .ecg-anbar { height: 8px; border-radius: 999px; background: var(--ecg-blue-bar); overflow: hidden; }
-.ecg-root .ecg-anbar i { display: block; height: 100%; background: var(--ecg-blue); border-radius: 999px; }
-.ecg-root .ecg-anbar.charge i { background: var(--ecg-amber); }
-.ecg-root .ecg-anbox b { display: block; margin-top: 4px; font-size: 10.4px; font-weight: 800; }
-.ecg-root .ecg-anbtns { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
-.ecg-root .ecg-anbtns .ecg-cta { flex: 1 1 auto; justify-content: center; }
-.ecg-root .ecg-compcard .ecg-lrow { margin-top: 3px; }
-@media (max-height: 480px) {
-  .ecg-root .ecg-padspot { width: 40px; height: 40px; }
-  .ecg-root .ecg-padspot span { font-size: 14px; }
-  .ecg-root .ecg-padbadge { font-size: 8px; padding: 1px 4px; }
-  .ecg-root .ecg-tapbtn b { font-size: 15px; }
-  .ecg-root .ecg-timerring { width: 54px; height: 54px; }
-  .ecg-root .ecg-timerring b { font-size: 13px; }
-  .ecg-root .ecg-depthrow b { font-size: 11px; }
-  .ecg-root .ecg-dephttl { display: none; }
-  .ecg-root .ecg-metergrid { min-width: 52px; }
-  .ecg-root .ecg-metergrid b { font-size: 11px; }
-}
-.ecg-root .ecg-stepcard .ecg-tapbtn span { display: inline; font-size: 10.5px; font-weight: 800; color: #fff; margin-top: 0; }
-.ecg-root .ecg-stepcard .ecg-tapbtn span::before { content: none; }
-@media (max-height: 480px) { .ecg-root .ecg-stepcard .ecg-tapbtn span { font-size: 8.4px; } }
-@media (max-height: 480px) {
-  .ecg-root[data-step="pads"] .ecg-stepcard { width: 35%; min-width: 128px; }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.57.0 — 21번 12유도 심전도(ECG) 부착 (NS_ECGSIM) 전용 파츠 (모두 .ecg-root 하위)
-   ══════════════════════════════════════════════════════════════════════════ */
-/* 단계 카드 내 상태 문구 */
-.ecg-root .ecg-okmark { display: inline; font-size: inherit; font-weight: 800; color: var(--ecg-ok); }
-.ecg-root .ecg-needmark { display: inline; font-size: inherit; font-weight: 800; color: var(--ecg-warn); }
-html[data-theme="dark"] .ecg-root .ecg-okmark { color: #a9f5da; }
-html[data-theme="dark"] .ecg-root .ecg-needmark { color: #ffc2cf; }
-
-/* 리듬 선택 2열 그리드 */
-.ecg-root .ecg-rgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 3px; }
-.ecg-root .ecg-rgrid .ecg-optbtn { padding: 4px 6px; font-size: 9.6px; }
-.ecg-root .ecg-rgrid .ecg-optbtn small { font-size: 8px; }
-@media (max-height: 480px) {
-  .ecg-root .ecg-rgrid { gap: 2px; margin-top: 2px; }
-  .ecg-root .ecg-rgrid .ecg-optbtn { padding: 2px 4px; font-size: 7.6px; }
-  .ecg-root .ecg-rgrid .ecg-optbtn small { font-size: 6.6px; }
-}
-.ecg-root[data-step="reading"] .ecg-lrow { font-size: 9.6px; }
-@media (max-height: 480px) {
-  .ecg-root[data-step="reading"] .ecg-lrow { font-size: 7.8px; }
-}
-
-/* 사지·흉부 유도 부착 핫스팟 */
-.ecg-root .ecg-hotspot { position: absolute; transform: translate(-50%, -50%); width: 32px; height: 32px; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(255, 255, 255, .88); display: grid; place-items: center; z-index: 12; padding: 0; box-shadow: 0 2px 8px rgba(20, 60, 90, .2); }
-.ecg-root .ecg-hotspot span { font-size: 11px; font-weight: 800; color: #17364d; pointer-events: none; line-height: 1; }
-.ecg-root .ecg-hotspot:hover { background: #e3f0fb; }
-.ecg-root .ecg-hotspot.placed { border-style: solid; background: #fff; }
-.ecg-root .ecg-hotspot.placed span { color: inherit; font-size: 10.5px; }
-.ecg-root .ecg-hotspot.placed[style*="border-color:#8aa7ba"] { color: #4f6f85; }
-.ecg-root .ecg-hotspot.placed[style*="border-color:#1f2933"] { color: #1f2933; }
-.ecg-root .ecg-hotspot.placed[style*="border-color:#128f4a"] { color: #0c6e39; }
-.ecg-root .ecg-hotspot.placed[style*="border-color:#d8435f"] { color: #b22c46; }
-.ecg-root .ecg-hotspot.ecg-hot-chest { width: 30px; height: 30px; border-color: #8a5a36; background: rgba(255, 249, 242, .92); }
-.ecg-root .ecg-hotspot.ecg-hot-chest span { font-size: 10.5px; color: #5c3a22; }
-.ecg-root .ecg-hotspot.ecg-hot-chest.placed { border-color: #8a5a36; background: #fff3e4; }
-@media (max-height: 480px) {
-  .ecg-root .ecg-hotspot { width: 18px; height: 18px; border-width: 2px; }
-  .ecg-root .ecg-hotspot span { font-size: 7px; }
-  .ecg-root .ecg-hotspot.placed span { font-size: 6.6px; }
-  .ecg-root .ecg-hotspot.ecg-hot-chest { width: 18px; height: 18px; }
-  .ecg-root .ecg-hotspot.ecg-hot-chest span { font-size: 6.6px; }
-}
-
-/* 유도 상태 스트립 (사지 4 · 흉부 3) */
-.ecg-root .ecg-padstatus.ecg-four > div { padding: 3px 4px; font-size: 8.8px; }
-.ecg-root .ecg-padstatus.ecg-three > div { padding: 4px 6px; font-size: 9.4px; }
-.ecg-root .ecg-padstatus.ecg-four small { font-size: 7.4px; }
-.ecg-root .ecg-padstatus.ecg-three small { display: block; font-size: 7.6px; font-weight: 700; color: var(--ecg-ink2); margin-top: 1px; }
-@media (max-height: 480px) {
-  .ecg-root .ecg-padstatus.ecg-four > div { font-size: 7px; padding: 2px 3px; }
-  .ecg-root .ecg-padstatus.ecg-four small { font-size: 6.2px; }
-  .ecg-root .ecg-padstatus.ecg-three > div { font-size: 7.6px; padding: 2px 4px; }
-  .ecg-root .ecg-padstatus.ecg-three small { font-size: 6.4px; }
-}
-
-/* 파형 품질 — 잡음 확인 칩 */
-.ecg-root .ecg-noisechips { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
-.ecg-root .ecg-noisechip { width: 100%; text-align: left; border: 1.5px solid var(--ecg-line); background: var(--ecg-panel); color: var(--ecg-ink); border-radius: 9px; padding: 4px 7px; line-height: 1.2; }
-.ecg-root .ecg-noisechip b { display: block; font-size: 9.8px; font-weight: 800; }
-.ecg-root .ecg-noisechip small { display: block; font-size: 8px; font-weight: 600; color: var(--ecg-ink2); margin-top: 1px; }
-.ecg-root .ecg-noisechip.on { border-color: var(--ecg-ok); background: var(--ecg-ok-soft); color: var(--ecg-ok); }
-.ecg-root .ecg-noisechip.on small { color: var(--ecg-ink2); }
-html[data-theme="dark"] .ecg-root .ecg-noisechip.on { background: #123a30; border-color: #3bb98f; color: #a9f5da; }
-@media (max-height: 480px) {
-  .ecg-root .ecg-noisechips { gap: 2px; margin-top: 2px; }
-  .ecg-root .ecg-noisechip { padding: 2px 5px; border-radius: 7px; }
-  .ecg-root .ecg-noisechip b { font-size: 7.8px; }
-  .ecg-root .ecg-noisechip small { font-size: 6.6px; }
-}
-
-/* GSA 844×390 — 유도 부착·리듬 단계 카드 폭 축소(핫스팟 가림 0) */
-@media (max-height: 480px) {
-  .ecg-root[data-step="limb"] .ecg-stepcard,
-  .ecg-root[data-step="chest13"] .ecg-stepcard,
-  .ecg-root[data-step="chest46"] .ecg-stepcard { width: 35%; min-width: 128px; }
-  .ecg-root[data-step="reading"] .ecg-stepcard { width: 44%; min-width: 176px; }
-  .ecg-root[data-step="measure"] .ecg-stepcard { width: 40%; min-width: 170px; }
-}
-
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.57.0 — 다크 모드 타이틀 캡션(.ecg-ttl small) 대비 보정
+   Rnloom v2.58.0 — 다크 모드 타이틀 캡션(.ecg-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .ecg-root .ecg-ttl small { color: #8ec8f5; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.58.0 — 16번 직접 조작형 전면 개편: 핫스팟·드래그·드롭존·문지름·홀드·슬라이더·화면 오버레이
+   ══════════════════════════════════════════════════════════════════════════ */
+.ecg-root .ecg-dock { left: 1.6%; top: 2%; width: min(33%, 250px); min-width: 156px; z-index: 8; padding: 6px 9px 7px; }
+.ecg-root .ecg-dock .t { font-size: 10px; }
+.ecg-root .ecg-dock .dk-row { display: flex; align-items: flex-start; gap: 4px; font-size: 9.6px; font-weight: 700; color: var(--ecg-ink2); line-height: 1.25; margin-top: 2px; text-align: left; }
+.ecg-root .ecg-dock .dk-row span { flex: none; width: 11px; text-align: center; color: var(--ecg-blue-dk); font-weight: 800; }
+.ecg-root .ecg-dock .dk-row.ok { color: var(--ecg-ok); }
+.ecg-root .ecg-dock .dk-row.ok span { color: var(--ecg-ok); }
+.ecg-root .ecg-dhot { position: absolute; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; z-index: 9; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; font-family: inherit; }
+.ecg-root .ecg-dhot.ecg-bub { display: inline-flex; align-items: center; gap: 5px; background: rgba(255, 255, 255, .97); border: 1.6px solid #8fb8d8; border-radius: 999px; padding: 4px 10px 4px 6px; box-shadow: 0 3px 10px rgba(15, 55, 85, .22); white-space: nowrap; min-height: 44px; }
+html[data-theme="dark"] .ecg-root .ecg-dhot.ecg-bub { background: rgba(23, 44, 58, .97); border-color: #4d7ea6; }
+.ecg-root .ecg-dhot.ecg-bub .ecg-bic { flex: none; width: 20px; height: 20px; display: grid; place-items: center; font-size: 14px; line-height: 1; }
+.ecg-root .ecg-dhot.ecg-bub .ecg-blb { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.ecg-root .ecg-dhot.ecg-bub .ecg-blb b { font-size: 10.6px; font-weight: 800; color: var(--ecg-ink); line-height: 1.15; white-space: nowrap; }
+.ecg-root .ecg-dhot.ecg-bub .ecg-blb small { font-size: 8.6px; font-weight: 700; color: var(--ecg-ink2); line-height: 1.15; white-space: nowrap; }
+.ecg-root .ecg-dhot.ecg-bub.on { border-color: var(--ecg-ok); background: var(--ecg-ok-soft); }
+html[data-theme="dark"] .ecg-root .ecg-dhot.ecg-bub.on { background: #123a33; }
+.ecg-root .ecg-dhot.ecg-bub-bad { border-color: rgba(216, 67, 95, .55); background: rgba(255, 244, 246, .96); }
+html[data-theme="dark"] .ecg-root .ecg-dhot.ecg-bub-bad { background: #3a1d25; border-color: #b3536a; }
+.ecg-root .ecg-dhot.ecg-bub-bad .ecg-blb b { color: #a52a45; }
+html[data-theme="dark"] .ecg-root .ecg-dhot.ecg-bub-bad .ecg-blb b { color: #ffb3c2; }
+.ecg-root .ecg-dhot.ecg-bub.holding { filter: brightness(.96); transform: translate(-50%, -50%) scale(.97); }
+.ecg-root .ecg-hmini { position: absolute; left: 16%; right: 16%; bottom: 2px; height: 4px; border-radius: 4px; background: rgba(23, 54, 77, .18); overflow: hidden; pointer-events: none; }
+.ecg-root .ecg-hmini i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4f9be0, #2f79bf); border-radius: 4px; }
+.ecg-root .ecg-dhot.ecg-spot { width: 10.5%; min-width: 44px; aspect-ratio: 1; }
+.ecg-root .ecg-spotring { position: absolute; inset: 0; border-radius: 50%; border: 3.5px dashed #1f5f9e; background: rgba(47, 121, 191, .22); box-shadow: 0 0 0 4px rgba(255, 255, 255, .9), 0 0 0 8px rgba(47, 121, 191, .20); animation: ecgPulse 1.15s ease-in-out infinite; pointer-events: none; }
+.ecg-root .ecg-spot.warnspot .ecg-spotring { border-color: #c9811f; background: rgba(201, 129, 31, .16); box-shadow: 0 0 0 4px rgba(255, 255, 255, .9), 0 0 0 8px rgba(201, 129, 31, .18); }
+.ecg-root .ecg-dhot.ecg-spot.on .ecg-spotring { border-color: var(--ecg-ok); border-style: solid; background: rgba(18, 144, 108, .2); animation: none; }
+.ecg-root .ecg-spotlb { position: absolute; left: 100%; top: 50%; transform: translate(9px, -50%); background: #17364d; color: #fff; border-radius: 8px; padding: 3px 7px; font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; box-shadow: 0 3px 10px rgba(10, 40, 60, .25); }
+.ecg-root .ecg-spotlb b { font-size: 10px; }
+.ecg-root .ecg-spotlb em { font-style: normal; font-size: 8.6px; font-weight: 800; color: #9fd0f5; }
+.ecg-root .ecg-spotlb::after { content: ''; position: absolute; right: 100%; top: 50%; transform: translateY(-50%); border: 5px solid transparent; border-right-color: #17364d; }
+.ecg-root .ecg-dhot.lbl-left .ecg-spotlb { left: auto; right: 100%; transform: translate(-9px, -50%); align-items: flex-end; }
+.ecg-root .ecg-dhot.lbl-left .ecg-spotlb::after { right: auto; left: 100%; border-right-color: transparent; border-left-color: #17364d; }
+.ecg-root .ecg-ditem { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: rgba(255, 255, 255, .97); border: 1.6px solid #8fb8d8; border-radius: 13px; padding: 3px 5px 2px; box-shadow: 0 3px 10px rgba(15, 55, 85, .22); z-index: 10; cursor: grab; touch-action: none; min-width: 44px; min-height: 44px; font-family: inherit; }
+html[data-theme="dark"] .ecg-root .ecg-ditem { background: rgba(23, 44, 58, .97); border-color: #4d7ea6; }
+.ecg-root .ecg-ditem .di-ic { width: 32px; height: 32px; display: grid; place-items: center; pointer-events: none; }
+.ecg-root .ecg-ditem .di-ic svg { width: 32px; height: 32px; display: block; }
+.ecg-root .ecg-ditem .di-lb { font-size: 9px; font-weight: 800; color: var(--ecg-ink); line-height: 1.1; white-space: nowrap; pointer-events: none; }
+.ecg-root .ecg-ditem.armed { border-color: var(--ecg-ok); background: var(--ecg-ok-soft); box-shadow: 0 0 0 3px rgba(18, 144, 108, .18); }
+.ecg-root .ecg-dzone { position: absolute; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(47, 121, 191, .12); display: grid; place-items: center; cursor: pointer; z-index: 8; padding: 0; font-family: inherit; }
+.ecg-root .ecg-dzone .lbt { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #17364d; color: #fff; border-radius: 7px; padding: 2px 6px; font-size: 9.2px; font-weight: 800; line-height: 1.18; white-space: nowrap; text-align: center; pointer-events: none; }
+.ecg-root .ecg-dzone.done { border-color: var(--ecg-ok); border-style: solid; background: var(--ecg-ok-soft); }
+.ecg-root .ecg-scrubzone { position: absolute; border-radius: 50%; border: 2.5px dashed #1f5f9e; background: rgba(47, 121, 191, .16); z-index: 8; display: grid; place-items: center; touch-action: none; cursor: crosshair; animation: ecgPulse 1.4s ease-in-out infinite; }
+.ecg-root .ecg-scrubzone .ecg-scrub-lb { font-size: 9.2px; font-weight: 800; text-align: center; color: #113c5c; line-height: 1.2; background: rgba(255, 255, 255, .82); border-radius: 8px; padding: 2px 5px; pointer-events: none; white-space: nowrap; }
+html[data-theme="dark"] .ecg-root .ecg-scrubzone .ecg-scrub-lb { background: rgba(15, 32, 41, .82); color: #d6eafb; }
+.ecg-root .ecg-scrubzone.done { border-color: var(--ecg-ok); border-style: solid; background: var(--ecg-ok-soft); animation: none; }
+.ecg-root .ecg-holdbtn { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-top: 5px; border: 1.5px solid var(--ecg-blue); background: var(--ecg-blue-soft); border-radius: 10px; padding: 4px 8px 6px; position: relative; overflow: hidden; cursor: pointer; font-family: inherit; }
+.ecg-root .ecg-holdbtn b { font-size: 9.8px; font-weight: 800; color: var(--ecg-blue-dk); line-height: 1.2; }
+.ecg-root .ecg-holdbtn small { font-size: 8.2px; font-weight: 700; color: var(--ecg-ink2); }
+.ecg-root .ecg-holdbtn .hbar { display: block; width: 100%; height: 5px; border-radius: 5px; background: rgba(23, 54, 77, .16); overflow: hidden; margin-top: 2px; }
+.ecg-root .ecg-holdbtn .hbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4f9be0, #2f79bf); border-radius: 5px; }
+.ecg-root .ecg-holdbtn.holding { filter: brightness(.97); }
+.ecg-root .ecg-slider { margin-top: 5px; }
+.ecg-root .ecg-slider .sl-hd { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 9.4px; font-weight: 800; color: var(--ecg-ink); }
+.ecg-root .ecg-slider .sl-val { font-style: normal; color: var(--ecg-blue-dk); font-weight: 800; white-space: nowrap; }
+.ecg-root .ecg-slider .sl-val i { font-style: normal; font-weight: 800; }
+.ecg-root .ecg-slider.ok .sl-val { color: var(--ecg-ok); }
+.ecg-root .ecg-slider .sl-track { position: relative; height: 26px; margin-top: 2px; border-radius: 999px; background: #d5e5f2; touch-action: none; cursor: pointer; }
+html[data-theme="dark"] .ecg-root .ecg-slider .sl-track { background: #223d52; }
+.ecg-root .ecg-slider .sl-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #8fc4ee, #2f79bf); pointer-events: none; }
+.ecg-root .ecg-slider.ok .sl-fill { background: linear-gradient(90deg, #7fd9bf, #12906c); }
+.ecg-root .ecg-slider .sl-knob { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2.5px solid var(--ecg-blue); box-shadow: 0 2px 6px rgba(10, 40, 60, .28); pointer-events: none; }
+.ecg-root .ecg-slider.ok .sl-knob { border-color: var(--ecg-ok); }
+.ecg-root .ecg-slider .sl-hint { font-size: 8px; font-weight: 700; color: var(--ecg-ink2); margin-top: 1px; }
+.ecg-root .ecg-screenov { position: absolute; z-index: 5; border-radius: 7px; overflow: hidden; pointer-events: none; box-shadow: inset 0 0 0 2px #19374a; }
+.ecg-root .ecg-screenov svg { width: 100%; height: 100%; display: block; }
+.ecg-root .ecg-portring { position: absolute; transform: translate(-50%, -50%); width: 5.4%; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed rgba(47, 121, 191, .9); background: rgba(47, 121, 191, .10); pointer-events: none; z-index: 7; animation: ecgPulse 1.3s ease-in-out infinite; }
+.ecg-root .ecg-ditem.ecg-caliper { transform: translate(-50%, 0); background: none; border: 0; box-shadow: none; padding: 0; min-width: 44px; min-height: 0; width: 4.6%; height: 30%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: ew-resize; z-index: 11; border-radius: 0; }
+.ecg-root .ecg-ditem.ecg-caliper .cal-line { position: absolute; left: 50%; top: 0; bottom: 14px; width: 2.6px; transform: translateX(-50%); background: #ffd166; box-shadow: 0 0 0 1px rgba(20, 50, 70, .35); pointer-events: none; }
+.ecg-root .ecg-ditem.ecg-caliper .cal-h { position: relative; background: #ffd166; color: #143243; border-radius: 999px; padding: 2px 6px; font-size: 9.5px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(10, 40, 60, .3); }
+.ecg-root .ecg-ditem.ecg-caliper .di-lb { position: absolute; left: 100%; top: 4px; transform: translateX(4px); background: #17364d; color: #fff; border-radius: 7px; padding: 2px 5px; font-size: 8.4px; pointer-events: none; }
+.ecg-root .ecg-oxi { position: absolute; z-index: 6; pointer-events: none; background: rgba(16, 41, 58, .92); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ff8b8b; border: 1.5px solid #2c5468; }
+.ecg-root .ecg-oxi b { font-size: 15px; font-weight: 800; line-height: 1; }
+.ecg-root .ecg-oxi i { font-style: normal; font-size: 8px; font-weight: 800; color: #9fd0f5; line-height: 1.1; }
+.ecg-root .ecg-oxi.on b { font-size: 18px; }
+@media (max-height: 480px) {
+  .ecg-root .ecg-dock { width: min(36%, 168px); min-width: 108px; padding: 4px 6px 5px; border-radius: 10px; }
+  .ecg-root .ecg-dock .t { font-size: 8.4px; }
+  .ecg-root .ecg-dock .dk-row { font-size: 7.8px; gap: 3px; margin-top: 1px; }
+  .ecg-root .ecg-dock .dk-row span { width: 9px; }
+  .ecg-root .ecg-dhot.ecg-bub { padding: 3px 7px 3px 5px; gap: 3px; min-height: 44px; }
+  .ecg-root .ecg-dhot.ecg-bub .ecg-bic { width: 16px; height: 16px; font-size: 11px; }
+  .ecg-root .ecg-dhot.ecg-bub .ecg-blb b { font-size: 8.2px; }
+  .ecg-root .ecg-dhot.ecg-bub .ecg-blb small { font-size: 6.8px; }
+  .ecg-root .ecg-spotlb { font-size: 8px; padding: 2px 4px; transform: translate(6px, -50%); }
+  .ecg-root .ecg-spotlb b { font-size: 8px; }
+  .ecg-root .ecg-spotlb em { font-size: 6.8px; }
+  .ecg-root .ecg-dhot.lbl-left .ecg-spotlb { transform: translate(-6px, -50%); }
+  .ecg-root .ecg-ditem { border-radius: 9px; padding: 2px 3px 1px; }
+  .ecg-root .ecg-ditem .di-ic, .ecg-root .ecg-ditem .di-ic svg { width: 24px; height: 24px; }
+  .ecg-root .ecg-ditem .di-lb { font-size: 6.8px; }
+  .ecg-root .ecg-dzone .lbt { font-size: 7px; padding: 1px 4px; }
+  .ecg-root .ecg-scrubzone .ecg-scrub-lb { font-size: 7px; padding: 1px 4px; }
+  .ecg-root .ecg-holdbtn { padding: 3px 6px 4px; margin-top: 3px; border-radius: 8px; }
+  .ecg-root .ecg-holdbtn b { font-size: 7.8px; }
+  .ecg-root .ecg-holdbtn small { font-size: 6.6px; }
+  .ecg-root .ecg-holdbtn .hbar { height: 4px; }
+  .ecg-root .ecg-slider { margin-top: 3px; }
+  .ecg-root .ecg-slider .sl-hd { font-size: 7.8px; }
+  .ecg-root .ecg-slider .sl-track { height: 20px; }
+  .ecg-root .ecg-slider .sl-knob { width: 16px; height: 16px; border-width: 2px; }
+  .ecg-root .ecg-slider .sl-hint { font-size: 6.4px; }
+  .ecg-root .ecg-portring { width: 6%; border-width: 2px; }
+  .ecg-root .ecg-ditem.ecg-caliper .cal-h { font-size: 7px; padding: 1px 4px; }
+  .ecg-root .ecg-ditem.ecg-caliper .di-lb { display: none; }
+  .ecg-root .ecg-ditem.ecg-caliper .cal-line { bottom: 10px; width: 2px; }
+  .ecg-root .ecg-oxi b { font-size: 10px; }
+  .ecg-root .ecg-oxi.on b { font-size: 12px; }
+  .ecg-root .ecg-oxi i { font-size: 6px; }
+}
+
+/* v2.58.0 레이아웃 보완 — 드롭존·문지름 구역 중심 고정 + 최소 44px · CTA 히트 44px · 대비 보정 */
+.ecg-root .ecg-dzone { transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; }
+.ecg-root .ecg-scrubzone { transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; }
+.ecg-root #ecg-cta [data-act] { position: relative; z-index: 4; }
+.ecg-root #ecg-cta [data-act]::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%); pointer-events: auto; }
+.ecg-root .ecg-dock .dk-row { color: #3f5a6e; }
+.ecg-root .ecg-dock .dk-row.ok { color: #0c7a5c; }
+html[data-theme="dark"] .ecg-root .ecg-dock .dk-row { color: var(--ecg-ink2); }
+html[data-theme="dark"] .ecg-root .ecg-dock .dk-row.ok { color: #57d3ac; }
+.ecg-root .ecg-dhot.ecg-bub .ecg-blb small { color: #3f5a6e; }
+html[data-theme="dark"] .ecg-root .ecg-dhot.ecg-bub .ecg-blb small { color: var(--ecg-ink2); }
+.ecg-root .ecg-holdbtn small { color: #34506a; }
+html[data-theme="dark"] .ecg-root .ecg-holdbtn small { color: var(--ecg-ink2); }
+.ecg-root .ecg-holdbtn b { color: #1a548f; }
+html[data-theme="dark"] .ecg-root .ecg-holdbtn b { color: #cfe5f8; }
+.ecg-root .ecg-slider .sl-hint { color: #3f5a6e; }
+html[data-theme="dark"] .ecg-root .ecg-slider .sl-hint { color: var(--ecg-ink2); }
+.ecg-root .ecg-slider.ok .sl-val { color: #0c7a5c; }
+html[data-theme="dark"] .ecg-root .ecg-slider.ok .sl-val { color: #57d3ac; }
+html[data-theme="dark"] .ecg-root .ecg-slider .sl-val { color: #9fd0f5; }
+
+/* v2.58.0 레이아웃 보완 2 — 모바일(가로 낮은 화면) 슬라이더 트랙 높이 확보 + 캘리퍼 최소 터치 44px */
+.ecg-root .ecg-ditem.ecg-caliper { min-height: 44px; }
+@media (max-height: 480px) {
+  .ecg-root .ecg-slider .sl-track { height: 28px; }
+  .ecg-root .ecg-slider .sl-knob { width: 20px; height: 20px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v2.58.0 — 21번 12유도 ECG 전용 보정
+   · 사지/흉부 유도 단계: 도크를 좌하단으로 옮겨 토르소의 유도 부착 위치(RA·LA·RL·LL·V1~V6)를 가리지 않음
+   · 판독 단계: 트레이(리듬 라벨)는 길어서 좌측 고정 스크롤
+   ═══════════════════════════════════════════════════════════════ */
+.ecg-root[data-step="limb"] .ecg-dock,
+.ecg-root[data-step="chest13"] .ecg-dock,
+.ecg-root[data-step="chest46"] .ecg-dock { top: auto; bottom: 2%; width: min(27%, 216px); }
+@media (max-width: 760px), (max-height: 480px) {
+  .ecg-root[data-step="limb"] .ecg-dock,
+  .ecg-root[data-step="chest13"] .ecg-dock,
+  .ecg-root[data-step="chest46"] .ecg-dock { width: min(25%, 128px); }
+  .ecg-root[data-step="limb"] .ecg-dock .dk-row,
+  .ecg-root[data-step="chest13"] .ecg-dock .dk-row,
+  .ecg-root[data-step="chest46"] .ecg-dock .dk-row { font-size: 7.2px; }
+}

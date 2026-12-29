@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.57.0 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_TRACHSIM) 스타일 — 직접 조작형 전면 개편
+   Rnloom v2.58.0 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_TRACHSIM) 스타일 — 직접 조작형 전면 개편
    ─ 01~14번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .trach-root 또는 html[data-trachsim] 하위로 스코프 격리(전역 충돌 0) · keyframe trach* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .trach-root .trach-optbtn.bad small { color: #ffc2cf; }
   .trach-root .trach-toasts { top: calc(var(--trach-ft, 0px) + var(--trach-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.57.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.58.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .trach-root .trach-srow { border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .trach-root .trach-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--trach-ink); line-height: 1.2; }
 .trach-root .trach-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--trach-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,7 +1285,7 @@ html[data-theme="dark"] .trach-root .trach-scorebar { background: #1b3a54; borde
   .trach-root .trach-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.57.0 — 14번 3/11 카드 하단 힌트(.trach-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.58.0 — 14번 3/11 카드 하단 힌트(.trach-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .trach-root .trach-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--trach-ink2); margin-top: 4px; }
 html[data-theme="dark"] .trach-root .trach-note { color: #cfe0ec; }
 @media (max-height: 480px) {
@@ -1294,14 +1294,14 @@ html[data-theme="dark"] .trach-root .trach-note { color: #cfe0ec; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.57.0 — 다크 모드 타이틀 캡션(.trach-ttl small) 대비 보정
+   Rnloom v2.58.0 — 다크 모드 타이틀 캡션(.trach-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .trach-root .trach-ttl small { color: #8ec8f5; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.57.0 — 14번 입원관리하기 직접 조작형 스타일
+   Rnloom v2.58.0 — 14번 입원관리하기 직접 조작형 스타일
    핫스팟(.trach-dhot) · 드래그 아이템(.trach-ditem) · 드롭존(.trach-dzone) · 홀드(.trach-holdbtn)
    · 슬라이더(.trach-vslider/.trach-htrack) · 난간 트랙(.trach-railtrack) · 다이얼(.trach-dialrow)
    ══════════════════════════════════════════════════════════════════════════ */
@@ -1445,7 +1445,7 @@ html[data-theme="dark"] .trach-root .trach-railcap { background: rgba(23, 44, 58
   .trach-root .trach-signmark { min-width: 36px; }
 }
 
-/* v2.57.0 — 완료(ok/on) 텍스트 라이트 모드 대비 보정 (#12906c 저대비 → #0b6b52) */
+/* v2.58.0 — 완료(ok/on) 텍스트 라이트 모드 대비 보정 (#12906c 저대비 → #0b6b52) */
 .trach-root .trach-stepcard > span.ok, .trach-root .trach-lrow.on, .trach-root .trach-tuberes.ok b, .trach-root .trach-wrow.on, .trach-root .trach-rrow.on small { color: #0b6b52; }
 html[data-theme="dark"] .trach-root .trach-stepcard > span.ok, html[data-theme="dark"] .trach-root .trach-lrow.on, html[data-theme="dark"] .trach-root .trach-tuberes.ok b { color: #5fe3b8; }
 /* 난간 존 라벨은 밝은 일러스트 위에 놓이므로 다크에서도 진한 초록 사용 */
@@ -1453,7 +1453,7 @@ html[data-theme="dark"] .trach-root .trach-railzone span { color: #0b6b52; }
 html[data-theme="dark"] .trach-root .trach-htrack .tick { color: #cfe0f0; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   v2.57.0 — 15번 보호 장구 착용 및 폐기물관리 직접 조작형 추가 규칙
+   v2.58.0 — 15번 보호 장구 착용 및 폐기물관리 직접 조작형 추가 규칙
    (중간·단계별 손위생 행 · 44px 홀드 버튼은 위 공통 규칙 재사용)
    ══════════════════════════════════════════════════════════════════════════ */
 .trach-root .trach-hygrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1.5px solid var(--trach-line); background: var(--trach-panel); border-radius: 10px; padding: 5px 7px; margin-top: 4px; }
@@ -1475,14 +1475,14 @@ html[data-theme="dark"] .trach-root .trach-hygrow .done { color: #a9f5da; }
   .trach-root .trach-hygrow small { font-size: 6.4px; }
   .trach-root .trach-hbtn { font-size: 7px; padding: 3px 5px; border-radius: 6px; min-height: 24px; }
 }
-/* v2.57.0 — 손상성 용기 채움 눈금 슬라이더: 노브(46px)가 카드 밖으로 나가지 않게 좌우 여백 확보 */
+/* v2.58.0 — 손상성 용기 채움 눈금 슬라이더: 노브(46px)가 카드 밖으로 나가지 않게 좌우 여백 확보 */
 .trach-root .trach-icard .trach-vslider { margin-left: 22px; margin-right: 22px; }
 @media (max-height: 480px) {
   .trach-root .trach-icard .trach-vslider { margin-left: 20px; margin-right: 20px; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   v2.57.0 — 19번 기관절개관 관리 직접 조작형 추가 규칙
+   v2.58.0 — 19번 기관절개관 관리 직접 조작형 추가 규칙
    · 문지름 구역(.trach-scrubzone: 솔질·절개 부위 소독) · 카드 안 진행 바
    ══════════════════════════════════════════════════════════════════════════ */
 .trach-root .trach-scrubzone { position: absolute; border: 3px dashed #1b7f6b; border-radius: 16px; background: rgba(18, 144, 108, .14); display: grid; place-items: center; z-index: 7; touch-action: none; cursor: grab; }
@@ -1497,10 +1497,10 @@ html[data-theme="dark"] .trach-root .trach-scrubzone span { background: rgba(12,
 /* 소독솜 교체 대기 중(재사용 함정 감지용) 투명 문지름 구역 */
 .trach-root .trach-scrubzone.trach-soft { border-color: transparent; background: transparent; }
 .trach-root .trach-scrubzone.trach-soft span { display: none; }
-/* v2.57.0 — 완료(on) 말풍선 캡션 대비 보정(다크 3.68 → 4.5 초과) */
+/* v2.58.0 — 완료(on) 말풍선 캡션 대비 보정(다크 3.68 → 4.5 초과) */
 .trach-root .trach-dhot.on .trach-blb small { color: #eaf7ff; }
 html[data-theme="dark"] .trach-root .trach-dhot.on .trach-blb small { color: #e6fff5; }
-/* v2.57.0 — 토스트는 무대 좌하단(빈 공간)에 쌓아 상단 핫스팟·드롭존을 가리지 않게 */
+/* v2.58.0 — 토스트는 무대 좌하단(빈 공간)에 쌓아 상단 핫스팟·드롭존을 가리지 않게 */
 .trach-root .trach-toasts,
 .trach-root[data-step] .trach-toasts,
 .trach-root[data-step][data-emr] .trach-toasts,
