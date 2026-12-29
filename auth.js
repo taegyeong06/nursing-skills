@@ -293,7 +293,7 @@
 
   A.state = function () { return { authed: !!A.session, session: A.session, profile: A.profile, offline: A.offline }; };
   A.isAuthed = function () { return !!A.session && !!A.session.access_token; };
-  /* v2.53.0 — 관리자 이메일 최종 스위치 1단계: 관리자 페이지·DB 함수/RLS 는 in ('rnloom77@gmail.com', 'she68132@gmail.com') 로 무중단 확장 완료 */
+  /* v2.53.0 — 관리자 이메일 스위치: 관리자 페이지·DB 함수/RLS 도 rnloom77@gmail.com 단일 관리자로 운영 */
   A.ADMIN_EMAIL = 'rnloom77@gmail.com';
   A.isAdmin = function () {
     var u = (A.session && A.session.user) || null;

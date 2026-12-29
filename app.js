@@ -30,7 +30,7 @@
     'open-tutorial': 1, 'tut-next': 1, 'tut-prev': 1, 'tut-skip': 1, 'tut-grade': 1,
     'open': 1,
     'terms-subject': 1, 'terms-sort-open': 1, 'terms-sort-close': 1, 'terms-sort-backdrop': 1, 'terms-sort-set': 1, 'terms-listfilter': 1, 'terms-top': 1, 'terms-clearq': 1,
-    /* v2.59.0 — 술기 진단 퀴즈 허브 유형 탭 둘러보기만 허용 (퀴즈 시작·선택·제출·채점은 로그인 잠금) */
+    /* v2.60.0 — 술기 진단 퀴즈 허브 유형 탭 둘러보기만 허용 (퀴즈 시작·선택·제출·채점은 로그인 잠금) */
     'sq-tab': 1,
     'lab-cat': 1, 'lab-open': 1, 'nanda-domain': 1, 'nanda-open': 1,
     'badge-view': 1, 'install-tab': 1, 'install-now': 1, 'sns-soon': 1, 'contact-send': 1,
@@ -49,7 +49,8 @@
     if (act.indexOf('video-') === 0) return '술기 2분 영상';
     if (act.indexOf('osce') === 0) return 'OSCE 실전 모의시험';
     if (act.indexOf('terms') === 0) {
-      if (act === 'terms-tab') return (t.getAttribute('data-t') === 'wrong') ? '단어장 오답 노트' : '단어장 4지선다 퀴즈';
+      if (act === 'terms-tab') { var tt0 = t.getAttribute('data-t'); return tt0 === 'wrong' ? '단어장 오답 노트' : (tt0 === 'flash' ? '단어장 플래시카드' : '단어장 4지선다 퀴즈'); }
+      if (act.indexOf('terms-flash') === 0) return '단어장 플래시카드';
       if (act === 'terms-quiz-start' || act === 'terms-quiz-pick' || act === 'terms-quiz-next' || act === 'terms-quiz-retry' || act === 'terms-quiz-wrongstart') return '단어장 4지선다 퀴즈';
       if (act === 'terms-speak') return '단어 발음 듣기';
       if (act === 'terms-mark' || act === 'terms-wrong-remove') return '단어장 암기 체크 · 오답 노트';
@@ -57,9 +58,9 @@
       if (act === 'terms-hide' || act === 'terms-row-reveal') return '단어장 뜻 가리기';
       return '의학용어 단어장 학습';
     }
-    /* v2.59.0 — 술기 진단 퀴즈(준비물 · 핵심 수치 · 절차) — 비로그인 시작·선택·제출·채점 잠금 */
+    /* v2.60.0 — 술기 진단 퀴즈(준비물 · 핵심 수치 · 절차) — 비로그인 시작·선택·제출·채점 잠금 */
     if (act.indexOf('sq-') === 0) return '술기 진단 퀴즈';
-    /* v2.59.0 — 임상 현장 팁(이론 vs 실제): 비로그인 도움돼요·오류 제보·바로보기 잠금 */
+    /* v2.60.0 — 임상 현장 팁(이론 vs 실제): 비로그인 도움돼요·오류 제보·바로보기 잠금 */
     if (act.indexOf('ct-') === 0) return '임상 현장 팁';
     if (act === 'fav') return '즐겨찾기';
     if (act === 'open-weak') return '취약 카드 모아보기';
@@ -87,10 +88,10 @@
   }
   function guestLockedRouteInfo(r) {
     if (!r) return null;
-    /* v2.59.0 — 비로그인(둘러보기)은 OSCE·술기 시뮬레이터에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 복귀).
+    /* v2.60.0 — 비로그인(둘러보기)은 OSCE·술기 시뮬레이터에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 복귀).
        SIM_MAINT.on 은 패치 중 점검 모달 전용(false 유지)이고, 로그인·초대코드 체험 계정(isGuest() === false)은 30종 전부 이용한다. */
     if (r.view === 'osce') return { label: 'OSCE 실전 모의시험', back: '#/' };
-    /* v2.59.0 — 비로그인(둘러보기)은 커뮤니티(#/community)에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 홈 복귀).
+    /* v2.60.0 — 비로그인(둘러보기)은 커뮤니티(#/community)에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 홈 복귀).
        로그인·초대코드 체험 계정(isGuest() === false)은 기존과 동일하게 커뮤니티를 정상 이용한다. */
     if (r.view === 'community') return { label: '커뮤니티', back: '#/' };
     if (r.view === 'charting') return { label: '차팅(간호기록) 연습', back: '#/' };
@@ -186,6 +187,17 @@
     for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id) { arr[i].del = true; arr[i].delAt = Date.now(); arr[i].upd = Date.now(); break; }
     store.set(key, arr.slice(-400));
     if (AUTH) AUTH.scheduleSync();
+  }
+  /* v2.60.0 — 등록된 기록 수정(기존 스키마는 그대로 두고 필드만 갱신 · upd 타임스탬프로 동기화 병합) */
+  function updateEntry(key, id, patch) {
+    var arr = allEntriesRaw(key); var found = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id && !arr[i].del) { found = arr[i]; break; }
+    if (!found) return false;
+    Object.keys(patch).forEach(function (k) { found[k] = patch[k]; });
+    found.upd = Date.now();
+    store.set(key, arr.slice(-400));
+    if (AUTH) AUTH.scheduleSync();
+    return true;
   }
   function sumHours(list) { return Math.round(list.reduce(function (n, e) { return n + (parseFloat(e.hours) || 0); }, 0) * 10) / 10; }
   function fmtHours(n) { var v = Math.round((+n || 0) * 10) / 10; return (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(1)) + 'h'; }
@@ -382,7 +394,7 @@
     if (!m.enroll && m.grad) return '입학년월을 고르면 바로 저장되고 실시간으로 올라가요.';
     return '입학년월 · 졸업년월을 고르면 즉시 자동 저장되고 1초마다 실시간으로 올라가요.';
   }
-  /* v2.59.0 — 입학·졸업년월 미설정 상태에서는 과한 소수(0.0000000% · 0.0000h) 대신 깔끔한 초기 표기(0% · 0h · 1,080h) */
+  /* v2.60.0 — 입학·졸업년월 미설정 상태에서는 과한 소수(0.0000000% · 0.0000h) 대신 깔끔한 초기 표기(0% · 0h · 1,080h) */
   function fmtTrimLocale(n) { var v = Math.round((+n || 0) * 100) / 100; return Math.max(0, v).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   function paceEarnedText(m) { return m.configured ? fmtNumDec(m.earned, PACE_HOURS_DECIMALS) + 'h' : fmtTrimLocale(m.earned) + 'h'; }
   function paceRemainText(m) { return m.configured ? fmtNumDec(m.remain, 2) + 'h' : fmtTrimLocale(m.remain) + 'h'; }
@@ -441,7 +453,7 @@
     var items = NAV_ITEMS;
     return items.map(function (it) {
       var on = active === it[0];
-      /* v2.59.0 — 비로그인 커뮤니티 탭: 누르는 즉시 로그인 유도 모달(data-guest-lock 캡처 핸들러) */
+      /* v2.60.0 — 비로그인 커뮤니티 탭: 누르는 즉시 로그인 유도 모달(data-guest-lock 캡처 핸들러) */
       var gl = (isGuest() && it[0] === 'community') ? ' data-guest-lock="커뮤니티"' : '';
       return '<a class="tb-item' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + gl + '>' + ART.tabIcon(it[0]) + '<span>' + it[2] + '</span></a>';
     }).join('');
@@ -628,6 +640,11 @@
     termsListFilter: 'all',
     termsQuiz: null,
     termsLastSpoken: null,
+    termsFlashIdx: 0,
+    termsFlashFlip: false,
+    termsFlashShuffle: false,
+    termsFlashTick: 0,
+    termsFlashSig: '',
     memoEdit: null,
     lpnTab: (function () { try { return sessionStorage.getItem('ns.lpnTab') || 'guide'; } catch (e) { return 'guide'; } })(),
     lpnSubject: (function () { try { return sessionStorage.getItem('ns.lpnSubject') || 'basic'; } catch (e) { return 'basic'; } })(),
@@ -635,6 +652,9 @@
     hoursMsg: '',
     hoursErr: '',
     hoursFoldOpen: false,
+    hoursMode: { clinical: 'day', volunteer: 'day' },
+    hoursEdit: null,
+    hoursWeek: {},
     paceSetOpen: false,
     grade: (function () { try { var mg = store.get('nursing.myGrade', ''); return /^[1-4]$/.test(String(mg)) ? String(mg) : 'all'; } catch (e) { return 'all'; } })(),
     gradeTab: '1',
@@ -827,7 +847,7 @@
   }
 
   /* ───────── 라우팅 ───────── */
-  /* v2.59.0 — 레거시 해시 리다이렉트: #/vocab → #/terms, #/tools → #/nurse, #/exam → #/rn (주소를 교체하고 정상 렌더) */
+  /* v2.60.0 — 레거시 해시 리다이렉트: #/vocab → #/terms, #/tools → #/nurse, #/exam → #/rn (주소를 교체하고 정상 렌더) */
   var LEGACY_HASH_REDIRECT = { vocab: 'terms', tools: 'nurse', exam: 'rn' };
   function legacyHashRedirect() {
     var h = (location.hash || '').replace(/^#\/?/, '');
@@ -850,7 +870,7 @@
       return { view: 'skill', id: +p[1], mode: m };
     }
     if (p[0] === 'quiz') {
-      /* v2.59.0 — 술기 진단 퀴즈: #/quiz(허브) · #/quiz/:type · #/quiz/run(세션 풀이) */
+      /* v2.60.0 — 술기 진단 퀴즈: #/quiz(허브) · #/quiz/:type · #/quiz/run(세션 풀이) */
       if (p[1] === 'run') return { view: 'quiz', qmode: 'run' };
       var qt = p[1] || 'supplies';
       if (['supplies', 'numbers', 'procedure'].indexOf(qt) === -1) qt = 'supplies';
@@ -1019,12 +1039,12 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.59.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.60.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
   function render() {
-    legacyHashRedirect(); /* v2.59.0 — #/vocab · #/tools · #/exam 레거시 해시를 새 주소로 교체 */
+    legacyHashRedirect(); /* v2.60.0 — #/vocab · #/tools · #/exam 레거시 해시를 새 주소로 교체 */
     var __scrollState = captureScrollState();
     var r = route();
     detectDevice();
@@ -1234,31 +1254,31 @@
        v2.9.0 — 04번 피하주사(간이 혈당측정 포함)는 독립 황금 모듈(NS_SCSIM)이 전담 (연습 #/s/4/sim + OSCE 4번 케이스)
        v2.9.0 — 05번 피내주사(AST 피부반응검사)는 독립 황금 모듈(NS_IDSIM)이 전담 (연습 #/s/5/sim + OSCE 5번 케이스)
        v2.10.1 — 02번 경구투약은 독립 황금 모듈(NS_POSIM)이 전담 (연습 #/s/2/sim + OSCE 2번 케이스)
-       v2.59.0 — 06번 정맥 수액(NS_IVSIM)은 __simIdNow === 6 명시 조건일 때만 마운트(나머지 술기는 NS_SIM2D로)
-       v2.59.0 — 08번 간헐적 위관영양은 독립 황금 모듈(NS_NGSIM)이 전담 (연습 #/s/8/sim + OSCE 8번 케이스)
-       v2.59.0 — 09번 단순도뇨는 독립 황금 모듈(NS_STCSIM)이 전담 (연습 #/s/9/sim + OSCE 9번 케이스)
-       v2.59.0 — 10번 유치도뇨는 독립 황금 모듈(NS_FCSIM)이 전담 (연습 #/s/10/sim + OSCE 10번 케이스)
-       v2.59.0 — 11번 배출관장은 독립 황금 모듈(NS_ENSIM)이 전담 (연습 #/s/11/sim + OSCE 11번 케이스)
-       v2.59.0 — 12번 수술 전 간호는 독립 황금 모듈(NS_PREOPSIM)이 전담 (연습 #/s/12/sim + OSCE 12번 케이스)
-       v2.59.0 — 13번 수술 후 간호는 독립 황금 모듈(NS_POSTOPSIM)이 전담 (연습 #/s/13/sim + OSCE 13번 케이스)
-       v2.59.0 — 14번 입원관리하기는 독립 황금 모듈(NS_ADMSIM)이 전담 (연습 #/s/14/sim + OSCE 14번 케이스)
- v2.59.0 — 15번 보호 장구 착용 및 폐기물관리는 독립 황금 모듈(NS_PPESIM)이 전담 (연습 #/s/15/sim + OSCE 15번 케이스)
-       v2.59.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용은 독립 황금 모듈(NS_EKGSIM)이 전담 (연습 #/s/16/sim + OSCE 16번 케이스)
-       v2.59.0 — 17번 비강 캐뉼라를 이용한 산소요법은 독립 황금 모듈(NS_O2SIM)이 전담 (연습 #/s/17/sim + OSCE 17번 케이스)
-       v2.59.0 — 18번 기관 내 흡인(Endotracheal suction)은 독립 황금 모듈(NS_ETSSIM)이 전담 (연습 #/s/18/sim + OSCE 18번 케이스)
-       v2.59.0 — 19번 기관절개관 관리(Tracheostomy care)는 독립 황금 모듈(NS_TRACHSIM)이 전담 (연습 #/s/19/sim + OSCE 19번 케이스)
-       v2.59.0 — 21번 12유도 심전도(ECG) 부착은 독립 황금 모듈(NS_ECGSIM)이 전담 (연습 #/s/21/sim + OSCE 21번 케이스)
-       v2.59.0 — 22번 혈당측정(BST) & 인슐린 펜은 독립 황금 모듈(NS_BSTSIM)이 전담 (연습 #/s/22/sim + OSCE 22번 케이스)
-       v2.59.0 — 23번 무균 상처·욕창 드레싱은 독립 황금 모듈(NS_WNDSIM)이 전담 (연습 #/s/23/sim + OSCE 23번 케이스)
-       v2.59.0 — 24번 비위관(L-tube) 삽입·고정·확인은 독립 황금 모듈(NS_LTSIM)이 전담 (연습 #/s/24/sim + OSCE 24번 케이스)
-       v2.59.0 — 25번 중심정맥관(CVC) 드레싱·관리는 독립 황금 모듈(NS_CVCSIM)이 전담 (연습 #/s/25/sim + OSCE 25번 케이스)
-       v2.59.0 — 26번 흉관 배액(Chest tube) 관리는 독립 황금 모듈(NS_CTSIM)이 전담 (연습 #/s/26/sim + OSCE 26번 케이스)
-       v2.59.0 — 27번 분만·태아심음 청진은 독립 황금 모듈(NS_FHRSIM)이 전담 (연습 #/s/27/sim + OSCE 27번 케이스)
-       v2.59.0 — 28번 신생아 기본 간호는 독립 황금 모듈(NS_NBSIM)이 전담 (연습 #/s/28/sim + OSCE 28번 케이스)
-       v2.59.0 — 29번 BLS·제세동기 심화(팀 CPR)는 독립 황금 모듈(NS_TCPRSIM)이 전담 (연습 #/s/29/sim + OSCE 29번 케이스)
-       v2.59.0 — 30번 말초정맥관(PIV) 삽입·유지관리는 독립 황금 모듈(NS_PIVSIM)이 전담 (연습 #/s/30/sim + OSCE 30번 케이스) */
+       v2.60.0 — 06번 정맥 수액(NS_IVSIM)은 __simIdNow === 6 명시 조건일 때만 마운트(나머지 술기는 NS_SIM2D로)
+       v2.60.0 — 08번 간헐적 위관영양은 독립 황금 모듈(NS_NGSIM)이 전담 (연습 #/s/8/sim + OSCE 8번 케이스)
+       v2.60.0 — 09번 단순도뇨는 독립 황금 모듈(NS_STCSIM)이 전담 (연습 #/s/9/sim + OSCE 9번 케이스)
+       v2.60.0 — 10번 유치도뇨는 독립 황금 모듈(NS_FCSIM)이 전담 (연습 #/s/10/sim + OSCE 10번 케이스)
+       v2.60.0 — 11번 배출관장은 독립 황금 모듈(NS_ENSIM)이 전담 (연습 #/s/11/sim + OSCE 11번 케이스)
+       v2.60.0 — 12번 수술 전 간호는 독립 황금 모듈(NS_PREOPSIM)이 전담 (연습 #/s/12/sim + OSCE 12번 케이스)
+       v2.60.0 — 13번 수술 후 간호는 독립 황금 모듈(NS_POSTOPSIM)이 전담 (연습 #/s/13/sim + OSCE 13번 케이스)
+       v2.60.0 — 14번 입원관리하기는 독립 황금 모듈(NS_ADMSIM)이 전담 (연습 #/s/14/sim + OSCE 14번 케이스)
+ v2.60.0 — 15번 보호 장구 착용 및 폐기물관리는 독립 황금 모듈(NS_PPESIM)이 전담 (연습 #/s/15/sim + OSCE 15번 케이스)
+       v2.60.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용은 독립 황금 모듈(NS_EKGSIM)이 전담 (연습 #/s/16/sim + OSCE 16번 케이스)
+       v2.60.0 — 17번 비강 캐뉼라를 이용한 산소요법은 독립 황금 모듈(NS_O2SIM)이 전담 (연습 #/s/17/sim + OSCE 17번 케이스)
+       v2.60.0 — 18번 기관 내 흡인(Endotracheal suction)은 독립 황금 모듈(NS_ETSSIM)이 전담 (연습 #/s/18/sim + OSCE 18번 케이스)
+       v2.60.0 — 19번 기관절개관 관리(Tracheostomy care)는 독립 황금 모듈(NS_TRACHSIM)이 전담 (연습 #/s/19/sim + OSCE 19번 케이스)
+       v2.60.0 — 21번 12유도 심전도(ECG) 부착은 독립 황금 모듈(NS_ECGSIM)이 전담 (연습 #/s/21/sim + OSCE 21번 케이스)
+       v2.60.0 — 22번 혈당측정(BST) & 인슐린 펜은 독립 황금 모듈(NS_BSTSIM)이 전담 (연습 #/s/22/sim + OSCE 22번 케이스)
+       v2.60.0 — 23번 무균 상처·욕창 드레싱은 독립 황금 모듈(NS_WNDSIM)이 전담 (연습 #/s/23/sim + OSCE 23번 케이스)
+       v2.60.0 — 24번 비위관(L-tube) 삽입·고정·확인은 독립 황금 모듈(NS_LTSIM)이 전담 (연습 #/s/24/sim + OSCE 24번 케이스)
+       v2.60.0 — 25번 중심정맥관(CVC) 드레싱·관리는 독립 황금 모듈(NS_CVCSIM)이 전담 (연습 #/s/25/sim + OSCE 25번 케이스)
+       v2.60.0 — 26번 흉관 배액(Chest tube) 관리는 독립 황금 모듈(NS_CTSIM)이 전담 (연습 #/s/26/sim + OSCE 26번 케이스)
+       v2.60.0 — 27번 분만·태아심음 청진은 독립 황금 모듈(NS_FHRSIM)이 전담 (연습 #/s/27/sim + OSCE 27번 케이스)
+       v2.60.0 — 28번 신생아 기본 간호는 독립 황금 모듈(NS_NBSIM)이 전담 (연습 #/s/28/sim + OSCE 28번 케이스)
+       v2.60.0 — 29번 BLS·제세동기 심화(팀 CPR)는 독립 황금 모듈(NS_TCPRSIM)이 전담 (연습 #/s/29/sim + OSCE 29번 케이스)
+       v2.60.0 — 30번 말초정맥관(PIV) 삽입·유지관리는 독립 황금 모듈(NS_PIVSIM)이 전담 (연습 #/s/30/sim + OSCE 30번 케이스) */
     var __s3dHost = document.getElementById('sim2d-host');
-    /* v2.59.0 — 방어 심화 가드: 비로그인(게스트)은 시뮬레이터를 절대 마운트하지 않는다.
+    /* v2.60.0 — 방어 심화 가드: 비로그인(게스트)은 시뮬레이터를 절대 마운트하지 않는다.
        라우트 게이트를 우회한 진입(예: OSCE stage=sim)에서도 로그인 유도 모달만 띄우고 빠져나간다.
        로그인·초대코드 체험 계정(isGuest() === false)은 이 가드를 지나지 않고 30종 모두 정상 마운트된다. */
     if (isGuest() && __s3dHost) {
@@ -1274,7 +1294,7 @@
     try { __simIdNow = (window.NS_APP_SIM && window.NS_APP_SIM.skillId) ? Number(window.NS_APP_SIM.skillId() || 0) : 0; } catch (eSimId) {}
     /* v2.6.4 — 안전장치: 앱 이탈 확인 모달(ui.exitConfirm)이 열려 있는 동안에는 시뮬레이터를 다시 mount하지 않는다.
        (확인 모달 render에서 06번이 재시작·재마운트되어 모달이 #v2-root 뒤에 가려지는 일 방지) */
-    /* v2.59.0 — 01번 활력징후 측정은 독립 황금 모듈(NS_VSSIM)이 전담 (연습 #/s/1/sim + OSCE 1번 케이스) */
+    /* v2.60.0 — 01번 활력징후 측정은 독립 황금 모듈(NS_VSSIM)이 전담 (연습 #/s/1/sim + OSCE 1번 케이스) */
     if (__s3dHost && !ui.exitConfirm && __simIdNow === 1 && window.NS_VSSIM && window.NS_APP_SIM) {
       try { window.NS_VSSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eVs) { if (window.console) console.error('[vssim]', eVs); }
     } else if (__s3dHost && !ui.exitConfirm && __simIdNow === 7 && window.NS_BTSIM && window.NS_BTSIM.handles && window.NS_BTSIM.handles() && window.NS_APP_SIM) {
@@ -3752,6 +3772,150 @@
       termsPumpMore();
     }
   }
+  /* ───────── v2.60.0 — 단어장 플래시카드(퀴즐렛식) ─────────
+     · 기본 순서: 영어(한글) — 예: Vital signs (활력징후) · BT (Body Temperature : 체온)
+     · 약어가 있는 카드(예: BT (Body Temperature))는 약어·영문 원어·한글을 한 줄에 병기
+     · 한글(영어) 순서로 전환 가능(localStorage 'terms.flashOrder') */
+  function termFlashOrder() { return store.get('terms.flashOrder', 'en') === 'ko' ? 'ko' : 'en'; }
+  function termLooksAbbr(s) {
+    var v = String(s || '').trim();
+    if (!v) return false;
+    /* 대문자·숫자·하이픈으로 된 2~10자 약어(예: BT·SpO2·HbA1c·5R·Anti-HBs) */
+    return /^[A-Za-z0-9][A-Za-z0-9\-/.]{0,11}$/.test(v) && /[A-Z]/.test(v);
+  }
+  function termKoFromMean(m) {
+    var s = String(m || '').trim();
+    var cut = s.indexOf('—');
+    if (cut < 0) return '';
+    var h = s.slice(0, cut).trim();
+    if (!h || h.length > 24) return '';
+    if (!termHasKo(h) || termHasEn(h)) return '';
+    return h;
+  }
+  function termFlashParts(c) {
+    var t = String((c && c.t) || '').trim();
+    var out = { abbr: '', en: t, ko: '' };
+    var m = t.match(/^([^()]+?)\s*\(([^()]+)\)\s*$/);
+    if (m) {
+      var outer = m[1].trim(), inner = m[2].trim();
+      var oKo = termHasKo(outer), iKo = termHasKo(inner), oEn = termHasEn(outer), iEn = termHasEn(inner);
+      if (oKo && iEn) {
+        /* 한글 (English) → 영어(한글) */
+        out.en = inner; out.ko = outer;
+      } else if (!oKo && iKo) {
+        /* ABBR (한글) — 예: SpO2 (말초산소포화도) */
+        out.en = outer; out.ko = inner;
+        if (termLooksAbbr(outer)) out.abbr = outer;
+      } else if (!oKo && !iKo && oEn && iEn) {
+        /* ABBR (Full English) — 예: BT (Body Temperature) */
+        out.abbr = outer; out.en = inner;
+        out.ko = termKoFromMean(c && c.m);
+      } else {
+        out.en = oEn ? outer : (iEn ? inner : t);
+        out.ko = oKo ? outer : (iKo ? inner : '');
+      }
+    } else {
+      out.en = t;
+      out.ko = termKoFromMean(c && c.m);
+    }
+    return out;
+  }
+  /* 기본(영어→한글) 앞면: '영어 (한글)' · 약어는 'BT (Body Temperature : 체온)' */
+  function termFlashEnLine(p) {
+    if (p.abbr && p.en && p.abbr !== p.en) {
+      if (p.ko) return p.abbr + ' (' + p.en + ' : ' + p.ko + ')';
+      return p.abbr + ' (' + p.en + ')';
+    }
+    var head = p.abbr || p.en;
+    if (p.ko && head && p.ko !== head) return head + ' (' + p.ko + ')';
+    return head || p.ko || '';
+  }
+  /* 한글(영어) 순서: '체온 (Body Temperature)' · 약어는 '체온 (BT · Body Temperature)' */
+  function termFlashKoLine(p) {
+    if (!p.ko) return termFlashEnLine(p);
+    var inner = [];
+    if (p.abbr && p.abbr !== p.en) inner.push(p.abbr);
+    if (p.en && p.en !== p.ko) inner.push(p.en);
+    return p.ko + (inner.length ? ' (' + inner.join(' · ') + ')' : '');
+  }
+  function termFlashList(subject) {
+    var list = termScope(subject).filter(function (c) { return termMatches(c, ui.termsQ || ''); });
+    list = sortTerms(list, ui.termsSort || 'default');
+    if (ui.termsFlashShuffle) list = termSeededShuffle(list, 'flash:' + subject + ':' + (ui.termsFlashTick || 0));
+    return list;
+  }
+  function termsFlashMove(delta) {
+    var list = termFlashList(ui.termsSubject || 'all');
+    if (!list.length) return;
+    var n = list.length;
+    ui.termsFlashIdx = (((ui.termsFlashIdx || 0) + delta) % n + n) % n;
+    ui.termsFlashFlip = false;
+    rerender();
+  }
+  function termsFlashHTML(subject) {
+    var list = termFlashList(subject);
+    var sig = [subject, String(ui.termsQ || ''), ui.termsSort || 'default', ui.termsFlashShuffle ? '1' : '0', ui.termsFlashShuffle ? (ui.termsFlashTick || 0) : 0].join('|');
+    if (ui.termsFlashSig !== sig) { ui.termsFlashSig = sig; ui.termsFlashIdx = 0; ui.termsFlashFlip = false; }
+    if (!list.length) {
+      return '<section class="card terms-flash" id="terms-flash"><div class="tf-empty"><div class="tqi-art" aria-hidden="true">🃏</div><h3>표시할 카드가 없어요</h3><p class="small muted">검색어나 과목을 바꿔 보세요.</p></div></section>';
+    }
+    var n = list.length;
+    var idx = Math.max(0, Math.min(n - 1, ui.termsFlashIdx || 0));
+    ui.termsFlashIdx = idx;
+    var c = list[idx];
+    var order = termFlashOrder();
+    var parts = termFlashParts(c);
+    var front = order === 'ko' ? termFlashKoLine(parts) : termFlashEnLine(parts);
+    var flipped = !!ui.termsFlashFlip;
+    var srs = readSRS();
+    var boxNow = srs[c.id] && typeof srs[c.id].box === 'number' ? srs[c.id].box : -1;
+    var pct = Math.round((idx + 1) / n * 100);
+    var meta = '';
+    if (c.pr) meta += '<span class="tf-meta"><b>발음</b> ' + esc(c.pr) + '</span>';
+    if (c.et) meta += '<span class="tf-meta"><b>어원</b> ' + esc(c.et) + '</span>';
+    if (c.ex) meta += '<span class="tf-meta"><b>임상</b> ' + esc(c.ex) + '</span>';
+    var cardHTML = flipped
+      ? '<div class="tf-card tf-back" id="terms-flash-card" role="button" tabindex="0" data-act="terms-flash-flip" aria-label="뒤집기 — 앞면 보기">' +
+          '<span class="tf-side">뜻</span>' +
+          '<div class="tf-term tf-term-back" id="terms-flash-term">' + esc(front) + '</div>' +
+          '<div class="tf-mean" id="terms-flash-mean">' + esc(c.m) + '</div>' +
+          (meta ? '<div class="tf-metas">' + meta + '</div>' : '') +
+          '<span class="tf-hint">카드를 다시 탭하면 앞면으로 돌아가요</span>' +
+        '</div>'
+      : '<div class="tf-card tf-front" id="terms-flash-card" role="button" tabindex="0" data-act="terms-flash-flip" aria-label="뒤집기 — 뜻 보기">' +
+          '<span class="tf-side">' + (order === 'ko' ? '한글 → 영어' : '영어 → 한글') + '</span>' +
+          '<div class="tf-term" id="terms-flash-term">' + esc(front) + '</div>' +
+          '<span class="tf-hint">카드를 탭하면 뜻이 보여요</span>' +
+        '</div>';
+    var gradeHTML = flipped
+      ? '<div class="tf-grades" role="group" aria-label="이 카드 기억 정도">' +
+          '<button type="button" class="tf-grade tf-g-again" data-act="terms-flash-grade" data-g="again" id="terms-flash-grade-again"><b>다시</b><small>' + esc(termIntervalText(boxNow, 'again')) + '</small></button>' +
+          '<button type="button" class="tf-grade tf-g-normal" data-act="terms-flash-grade" data-g="normal" id="terms-flash-grade-normal"><b>보통</b><small>' + esc(termIntervalText(boxNow, 'normal')) + '</small></button>' +
+          '<button type="button" class="tf-grade tf-g-easy" data-act="terms-flash-grade" data-g="easy" id="terms-flash-grade-easy"><b>완벽</b><small>' + esc(termIntervalText(boxNow, 'easy')) + '</small></button>' +
+        '</div>'
+      : '';
+    return '<section class="card terms-flash" id="terms-flash" data-order="' + order + '">' +
+      '<div class="tf-head">' +
+        '<span class="tf-count" id="terms-flash-count"><b>' + (idx + 1) + '</b> / ' + n + '</span>' +
+        '<span class="tag term-subj" id="terms-flash-subj">' + esc(termSubjectLabel(c.s)) + '</span>' +
+        '<span class="tf-state">' + (termIsKnown(c.id, srs) ? '✓ 외운 카드' : (isTermDue(c.id, Date.now()) ? '오늘 복습' : '복습 예정')) + '</span>' +
+        '<button type="button" class="tf-shuf' + (ui.termsFlashShuffle ? ' on' : '') + '" data-act="terms-flash-shuffle" id="terms-flash-shuffle" aria-pressed="' + (ui.termsFlashShuffle ? 'true' : 'false') + '">🔀 섞기</button>' +
+      '</div>' +
+      '<div class="tf-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="tf-order" role="group" aria-label="카드 표시 순서">' +
+        '<button type="button" class="tf-opt' + (order === 'en' ? ' on' : '') + '" data-act="terms-flash-order" data-v="en" id="terms-flash-order-en" aria-pressed="' + (order === 'en' ? 'true' : 'false') + '">영어 → 한글</button>' +
+        '<button type="button" class="tf-opt' + (order === 'ko' ? ' on' : '') + '" data-act="terms-flash-order" data-v="ko" id="terms-flash-order-ko" aria-pressed="' + (order === 'ko' ? 'true' : 'false') + '">한글 → 영어</button>' +
+      '</div>' +
+      cardHTML +
+      gradeHTML +
+      '<div class="tf-nav">' +
+        '<button type="button" class="btn sm tf-prev" data-act="terms-flash-prev" id="terms-flash-prev" aria-label="이전 카드">‹ 이전</button>' +
+        '<button type="button" class="btn primary sm tf-flip" data-act="terms-flash-flip" id="terms-flash-flip">' + (flipped ? '앞면 보기' : '뒤집기') + '</button>' +
+        '<button type="button" class="btn sm tf-next" data-act="terms-flash-next" id="terms-flash-next" aria-label="다음 카드">다음 ›</button>' +
+      '</div>' +
+      '<p class="tf-tip small muted">카드를 탭하거나 좌우로 밀어 넘겨요 · 스페이스·←→ 키로도 조작</p>' +
+    '</section>';
+  }
   /* v1.2.1 — '전체'도 개별 과목과 같은 상세 뷰(단어 목록 · 퀴즈 · 오답 노트)로 바로 열고,
      단어는 v1.3.1부터 첫 묶음 + IntersectionObserver 점진 렌더링으로 표시합니다. */
   function termsSubjectViewHTML(subject) {
@@ -3779,15 +3943,17 @@
       '<div class="terms-subhead-tx"><b>' + esc(termSubjectLabel(subject)) + '</b><span class="small muted" id="terms-subhead-meta">' + scope.length + '장 · 암기율 ' + mastered + '% · 오답 ' + wrongN + (isAll ? ' · 전체 과목 통합' : '') + '</span></div>' +
       '<span class="terms-speak-status small muted" id="terms-speak-status" role="status" aria-live="polite">' + (ui.termsLastSpoken ? '🔊 ' + esc(ui.termsLastSpoken.text) : '') + '</span></div>';
     html += '<div class="terms-subtabs" role="tablist" aria-label="과목 학습 탭" id="terms-subtabs">' +
-      [['list', '📖 단어 목록', scope.length], ['quiz', '🧠 퀴즈', 0], ['wrong', '📝 오답 노트', wrongN]].map(function (t) {
+      [['list', '📖 단어 목록', scope.length], ['flash', '🃏 플래시카드', 0], ['quiz', '🧠 퀴즈', 0], ['wrong', '📝 오답 노트', wrongN]].map(function (t) {
         var on = tab === t[0];
-        return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" class="terms-subtab' + (on ? ' on' : '') + '" data-act="terms-tab" data-t="' + t[0] + '" id="terms-subtab-' + t[0] + '">' + t[1] + (t[0] !== 'quiz' ? ' <span class="tst-n">' + t[2] + '</span>' : '') + '</button>';
+        return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" class="terms-subtab' + (on ? ' on' : '') + '" data-act="terms-tab" data-t="' + t[0] + '" id="terms-subtab-' + t[0] + '">' + t[1] + (t[0] === 'list' || t[0] === 'wrong' ? ' <span class="tst-n">' + t[2] + '</span>' : '') + '</button>';
       }).join('') + '</div>';
 
     if (tab === 'quiz') {
       html += termsQuizHTML(subject);
     } else if (tab === 'wrong') {
       html += termsWrongNoteHTML(subject);
+    } else if (tab === 'flash') {
+      html += termsFlashHTML(subject);
     } else {
       var baseList = termListFiltered(subject, q);
       var sorted = sortTerms(baseList, ui.termsSort || 'default');
@@ -4358,7 +4524,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.59.0 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.60.0 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -4644,6 +4810,126 @@
     '</section>';
   }
 
+  /* ───────── v2.60.0 — 임상실습·봉사 기록: 주 단위(기간) 일괄 등록 + 등록 후 수정 ───────── */
+  var HOURS_WEEK_DAYS = [['1', '월'], ['2', '화'], ['3', '수'], ['4', '목'], ['5', '금'], ['6', '토'], ['0', '일']];
+  function hoursKeyOf(kind) { return kind === 'volunteer' ? 'nursing.volunteer' : 'nursing.clinical'; }
+  function ymdValid(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
+  function ymdAdd(v, n) {
+    var p = String(v).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2] + n);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function ymdDow(v) { var p = String(v).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getDay(); }
+  function ymdDiffDays(a, b) {
+    var pa = String(a).split('-'), pb = String(b).split('-');
+    return Math.round((new Date(+pb[0], +pb[1] - 1, +pb[2]).getTime() - new Date(+pa[0], +pa[1] - 1, +pa[2]).getTime()) / 86400000);
+  }
+  function hoursWeekState(key) {
+    ui.hoursWeek = ui.hoursWeek || {};
+    var st = ui.hoursWeek[key];
+    if (!st) {
+      st = { start: todayStr(), end: ymdAdd(todayStr(), 6), days: ['1', '2', '3', '4', '5'], hours: '', org: '', memo: '', area: CLINICAL_AREAS[0] };
+      ui.hoursWeek[key] = st;
+    }
+    return st;
+  }
+  /* 기간(시작~종료)과 선택 요일로 실제 날짜를 계산 — 이미 같은 날짜의 기록이 있으면 dup로 분리 */
+  function hoursWeekDates(key) {
+    var st = hoursWeekState(key);
+    var out = { dates: [], dup: [], total: 0, bad: '' };
+    if (!ymdValid(st.start) || !ymdValid(st.end)) { out.bad = 'start-end'; return out; }
+    var span = ymdDiffDays(st.start, st.end);
+    if (span < 0) { out.bad = 'order'; return out; }
+    if (span > 366) { out.bad = 'long'; return out; }
+    var daySet = {}; (st.days || []).forEach(function (d) { daySet[String(d)] = 1; });
+    var existing = {}; readEntries(key).forEach(function (e) { if (e.date) existing[e.date] = 1; });
+    var hours = parseFloat(st.hours) || 0;
+    for (var i = 0; i <= span; i++) {
+      var d = ymdAdd(st.start, i);
+      if (!daySet[String(ymdDow(d))]) continue;
+      if (existing[d]) out.dup.push(d); else out.dates.push(d);
+    }
+    out.total = Math.round(out.dates.length * hours * 10) / 10;
+    return out;
+  }
+  function hoursWeekPreviewText(key) {
+    var st = hoursWeekState(key);
+    var p = hoursWeekDates(key);
+    if (p.bad === 'start-end') return '시작일과 종료일을 모두 선택해 주세요.';
+    if (p.bad === 'order') return '종료일은 시작일과 같거나 이후여야 해요.';
+    if (p.bad === 'long') return '기간은 1년(366일) 이내로 선택해 주세요.';
+    var h = parseFloat(st.hours) || 0;
+    var txt = '미리보기 · 새로 추가 ' + p.dates.length + '건';
+    if (h > 0) txt += ' (' + fmtHours(p.total) + ')';
+    if (p.dup.length) txt += ' · 이미 등록된 날짜 ' + p.dup.length + '건은 건너뜀';
+    return txt;
+  }
+  function trackModeTabsHTML(kind) {
+    var mode = (ui.hoursMode && ui.hoursMode[kind]) === 'week' ? 'week' : 'day';
+    return '<div class="track-modes" role="tablist" aria-label="기록 방식">' +
+      '<button type="button" role="tab" class="track-mode' + (mode === 'day' ? ' on' : '') + '" data-act="hours-mode" data-kind="' + kind + '" data-mode="day" id="hours-mode-' + kind + '-day" aria-selected="' + (mode === 'day' ? 'true' : 'false') + '">하루 등록</button>' +
+      '<button type="button" role="tab" class="track-mode' + (mode === 'week' ? ' on' : '') + '" data-act="hours-mode" data-kind="' + kind + '" data-mode="week" id="hours-mode-' + kind + '-week" aria-selected="' + (mode === 'week' ? 'true' : 'false') + '">주 단위 등록</button>' +
+    '</div>';
+  }
+  function hoursWeekFormHTML(kind) {
+    var key = hoursKeyOf(kind);
+    var st = hoursWeekState(key);
+    var isC = kind === 'clinical';
+    var dayChips = HOURS_WEEK_DAYS.map(function (d) {
+      var on = st.days.indexOf(d[0]) !== -1;
+      return '<label class="wk-day' + (on ? ' on' : '') + '"><input type="checkbox" data-wk-day="' + d[0] + '" data-wk-kind="' + kind + '"' + (on ? ' checked' : '') + '><span>' + d[1] + '</span></label>';
+    }).join('');
+    return '<div class="track-week" id="' + kind + '-week-form">' +
+      '<div class="track-add-grid">' +
+        '<label class="gate-field"><span>시작일</span><input id="' + kind + '-week-start" type="date" value="' + esc(st.start) + '" data-wk-field="start" data-wk-kind="' + kind + '" aria-label="' + (isC ? '임상실습' : '봉사') + ' 기간 시작일"></label>' +
+        '<label class="gate-field"><span>종료일</span><input id="' + kind + '-week-end" type="date" value="' + esc(st.end) + '" data-wk-field="end" data-wk-kind="' + kind + '" aria-label="' + (isC ? '임상실습' : '봉사') + ' 기간 종료일"></label>' +
+        '<div class="gate-field track-days-field"><span>요일 (여러 개 선택)</span><div class="wk-days" role="group" aria-label="반복할 요일">' + dayChips + '</div></div>' +
+        (isC ? '<label class="gate-field"><span>실습 영역</span><select id="clinical-week-area" data-wk-field="area" data-wk-kind="clinical" aria-label="실습 영역">' + CLINICAL_AREAS.map(function (a) { return '<option value="' + esc(a) + '"' + (st.area === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></label>' : '') +
+        '<label class="gate-field"><span>' + (isC ? '기관명' : '봉사기관 · 내용') + '</span><input id="' + kind + '-week-org" type="text" maxlength="60" value="' + esc(st.org) + '" data-wk-field="org" data-wk-kind="' + kind + '" placeholder="' + (isC ? '예: 길동대학교병원' : '예: 길동지역 복지관 급식 봉사') + '"></label>' +
+        '<label class="gate-field"><span>하루 시간 (h)</span><input id="' + kind + '-week-hours" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="' + esc(st.hours) + '" data-wk-field="hours" data-wk-kind="' + kind + '" placeholder="예: 6.5"></label>' +
+        '<label class="gate-field track-memo"><span>메모 (선택)</span><input id="' + kind + '-week-memo" type="text" maxlength="60" value="' + esc(st.memo) + '" data-wk-field="memo" data-wk-kind="' + kind + '" placeholder="' + (isC ? '예: 내과 병동 오전 실습' : '예: 주말 오전') + '"></label>' +
+      '</div>' +
+      '<p class="track-preview" id="' + kind + '-week-preview" role="status" aria-live="polite">' + esc(hoursWeekPreviewText(key)) + '</p>' +
+      '<button class="btn primary block sm" data-act="hours-add-' + kind + '-week" id="hours-add-' + kind + '-week">+ 주 단위로 기록 추가</button>' +
+    '</div>';
+  }
+  /* 주 단위 등록 입력칸이 바뀌면 상태를 저장하고 미리보기(건수·중복·합계)를 바로 갱신 */
+  function syncHoursWeekFromInput(el) {
+    if (!el || !el.getAttribute) return false;
+    var wkk = el.getAttribute('data-wk-kind') === 'volunteer' ? 'volunteer' : 'clinical';
+    var wst = hoursWeekState(hoursKeyOf(wkk));
+    var f = el.getAttribute('data-wk-field');
+    if (f) {
+      wst[f] = el.value;
+    } else {
+      var d = el.getAttribute('data-wk-day');
+      if (d === null) return false;
+      var dstr = String(d);
+      var arr = (wst.days || []).slice(); var p = arr.indexOf(dstr);
+      if (el.checked) { if (p === -1) arr.push(dstr); } else if (p !== -1) arr.splice(p, 1);
+      wst.days = HOURS_WEEK_DAYS.map(function (x) { return x[0]; }).filter(function (x) { return arr.indexOf(x) !== -1; });
+      var lb = el.closest ? el.closest('.wk-day') : null; if (lb) lb.classList.toggle('on', !!el.checked);
+    }
+    var pv = document.getElementById(wkk + '-week-preview');
+    if (pv) pv.textContent = hoursWeekPreviewText(hoursKeyOf(wkk));
+    return true;
+  }
+  function hoursEditFormHTML(kind, e) {
+    var isC = kind === 'clinical';
+    return '<div class="track-entry te-editing" data-entry-id="' + esc(e.id) + '" id="' + kind + '-edit-form">' +
+      '<div class="te-edit-head"><b>✏️ ' + (isC ? '임상실습' : '봉사시간') + ' 기록 수정</b></div>' +
+      '<div class="track-add-grid">' +
+        '<label class="gate-field"><span>날짜</span><input id="' + kind + '-edit-date" type="date" value="' + esc(e.date || '') + '" aria-label="수정할 날짜"></label>' +
+        (isC ? '<label class="gate-field"><span>실습 영역</span><select id="clinical-edit-area" aria-label="수정할 실습 영역">' + CLINICAL_AREAS.map(function (a) { return '<option value="' + esc(a) + '"' + ((e.area || '기본') === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></label>' : '') +
+        '<label class="gate-field"><span>' + (isC ? '기관명' : '봉사기관 · 내용') + '</span><input id="' + kind + '-edit-org" type="text" maxlength="60" value="' + esc(e.org || '') + '" aria-label="수정할 기관명"></label>' +
+        '<label class="gate-field"><span>시간 (h)</span><input id="' + kind + '-edit-hours" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="' + esc(e.hours) + '" aria-label="수정할 시간"></label>' +
+        '<label class="gate-field track-memo"><span>메모 (선택)</span><input id="' + kind + '-edit-memo" type="text" maxlength="60" value="' + esc(e.memo || '') + '" aria-label="수정할 메모"></label>' +
+      '</div>' +
+      '<div class="te-edit-actions">' +
+        '<button type="button" class="btn primary sm" data-act="hours-edit-save-' + kind + '" data-id="' + esc(e.id) + '" id="hours-edit-save-' + kind + '">저장</button>' +
+        '<button type="button" class="btn sm ghost" data-act="hours-edit-cancel" data-id="' + esc(e.id) + '" id="hours-edit-cancel">취소</button>' +
+      '</div>' +
+    '</div>';
+  }
   function clinicalTrackerHTML() {
     var entries = sortedEntries('nursing.clinical');
     var t = effectiveTargets();
@@ -4655,14 +4941,18 @@
       return '<span class="area-chip' + (v > 0 ? ' on' : '') + '">' + esc(a) + ' <b>' + esc(fmtHours(v)) + '</b></span>';
     }).join('');
     var list = entries.length ? entries.map(function (e) {
-      return trackEntryRow({ id: e.id, date: e.date, tag: e.area || '기본', hours: e.hours, main: e.org || '', memo: e.memo || '', delAct: 'hours-del-clinical' });
+      if (ui.hoursEdit && ui.hoursEdit.key === 'nursing.clinical' && ui.hoursEdit.id === e.id) return hoursEditFormHTML('clinical', e);
+      return trackEntryRow({ id: e.id, date: e.date, tag: e.area || '기본', hours: e.hours, main: e.org || '', memo: e.memo || '', delAct: 'hours-del-clinical', editAct: 'hours-edit-clinical' });
     }).join('') : '<p class="track-empty small muted">아직 임상실습 기록이 없어요. 날짜 · 실습 영역 · 기관명 · 시간을 기록하면 자동으로 합산됩니다.</p>';
+    var weekMode = (ui.hoursMode && ui.hoursMode.clinical) === 'week';
     return '<section class="card hours-card" id="clinical-tracker">' +
       '<div class="hd"><h3>🏥 임상실습 시간 트래커</h3></div>' +
       '<div class="hour-list">' + hourGaugeHTML('clinical', '임상실습 누계', total, t.clinical) + '</div>' +
       '<div class="area-chips" aria-label="실습 영역별 시간">' + areaChips + '</div>' +
       '<div class="track-add" id="clinical-form">' +
         '<h4 class="lpn-sub">➕ 임상실습 기록 추가</h4>' +
+        trackModeTabsHTML('clinical') +
+        (weekMode ? hoursWeekFormHTML('clinical') :
         '<div class="track-add-grid">' +
           '<label class="gate-field"><span>날짜</span><input id="clinical-date" type="date" value="' + todayStr() + '" aria-label="임상실습 날짜"></label>' +
           '<label class="gate-field"><span>실습 영역</span><select id="clinical-area" aria-label="실습 영역">' + CLINICAL_AREAS.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join('') + '</select></label>' +
@@ -4670,7 +4960,7 @@
           '<label class="gate-field"><span>시간 (h)</span><input id="clinical-hours" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" placeholder="예: 6.5" aria-label="임상실습 시간"></label>' +
           '<label class="gate-field track-memo"><span>메모 (선택)</span><input id="clinical-memo" type="text" maxlength="60" placeholder="예: 내과 병동 오전 실습" aria-label="임상실습 메모"></label>' +
         '</div>' +
-        '<button class="btn primary block sm" data-act="hours-add-clinical" id="hours-add-clinical">+ 임상실습 기록 추가</button>' +
+        '<button class="btn primary block sm" data-act="hours-add-clinical" id="hours-add-clinical">+ 임상실습 기록 추가</button>') +
       '</div>' +
       '<div class="track-list" id="clinical-list">' + list + '</div>' +
     '</section>';
@@ -4681,20 +4971,24 @@
     var t = effectiveTargets();
     var total = sumHours(entries);
     var list = entries.length ? entries.map(function (e) {
-      return trackEntryRow({ id: e.id, date: e.date, tag: '봉사', hours: e.hours, main: e.org || '', memo: e.memo || '', delAct: 'hours-del-volunteer' });
+      if (ui.hoursEdit && ui.hoursEdit.key === 'nursing.volunteer' && ui.hoursEdit.id === e.id) return hoursEditFormHTML('volunteer', e);
+      return trackEntryRow({ id: e.id, date: e.date, tag: '봉사', hours: e.hours, main: e.org || '', memo: e.memo || '', delAct: 'hours-del-volunteer', editAct: 'hours-edit-volunteer' });
     }).join('') : '<p class="track-empty small muted">아직 봉사시간 기록이 없어요. 날짜 · 봉사기관/내용 · 시간을 기록하면 자동으로 합산됩니다.</p>';
+    var weekMode = (ui.hoursMode && ui.hoursMode.volunteer) === 'week';
     return '<section class="card hours-card" id="volunteer-tracker">' +
       '<div class="hd"><h3>🤲 봉사시간 트래커</h3></div>' +
       '<div class="hour-list">' + hourGaugeHTML('volunteer', '봉사시간 누계', total, t.volunteer) + '</div>' +
       '<div class="track-add" id="volunteer-form">' +
         '<h4 class="lpn-sub">➕ 봉사시간 기록 추가</h4>' +
+        trackModeTabsHTML('volunteer') +
+        (weekMode ? hoursWeekFormHTML('volunteer') :
         '<div class="track-add-grid">' +
           '<label class="gate-field"><span>날짜</span><input id="volunteer-date" type="date" value="' + todayStr() + '" aria-label="봉사 날짜"></label>' +
           '<label class="gate-field"><span>봉사기관 · 내용</span><input id="volunteer-org" type="text" maxlength="60" placeholder="예: 길동지역 복지관 급식 봉사" aria-label="봉사기관 및 내용"></label>' +
           '<label class="gate-field"><span>시간 (h)</span><input id="volunteer-hours" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" placeholder="예: 2" aria-label="봉사 시간"></label>' +
           '<label class="gate-field track-memo"><span>메모 (선택)</span><input id="volunteer-memo" type="text" maxlength="60" placeholder="예: 주말 오전" aria-label="봉사 메모"></label>' +
         '</div>' +
-        '<button class="btn primary block sm" data-act="hours-add-volunteer" id="hours-add-volunteer">+ 봉사시간 기록 추가</button>' +
+        '<button class="btn primary block sm" data-act="hours-add-volunteer" id="hours-add-volunteer">+ 봉사시간 기록 추가</button>') +
       '</div>' +
       '<div class="track-list" id="volunteer-list">' + list + '</div>' +
     '</section>';
@@ -4783,7 +5077,8 @@
     return '<div class="track-entry" data-entry-id="' + esc(opts.id) + '">' +
       '<div class="te-top"><span class="te-date">' + esc(opts.date || '') + '</span>' + (opts.tag ? '<span class="tag">' + esc(opts.tag) + '</span>' : '') +
       '<b class="te-hours">' + esc(fmtHours(opts.hours)) + '</b>' +
-      '<button class="te-del" data-act="' + esc(opts.delAct) + '" data-id="' + esc(opts.id) + '" aria-label="기록 삭제">✕</button></div>' +
+      (opts.editAct ? '<button type="button" class="te-edit" data-act="' + esc(opts.editAct) + '" data-id="' + esc(opts.id) + '" aria-label="기록 수정">✏️ 수정</button>' : '') +
+      '<button type="button" class="te-del" data-act="' + esc(opts.delAct) + '" data-id="' + esc(opts.id) + '" aria-label="기록 삭제">✕</button></div>' +
       (opts.main ? '<p class="te-main">' + esc(opts.main) + '</p>' : '') +
       (opts.memo ? '<p class="small muted te-memo">' + esc(opts.memo) + '</p>' : '') +
     '</div>';
@@ -5515,9 +5810,31 @@
     if (kind === 'skill') return skillVideoInfo(+t.getAttribute('data-vid'));
     return null;
   }
-  var videoModal = null;      /* 열려 있는 영상 팝업 정보 { kind, id, file, title, kicker } */
+  var videoModal = null;      /* 열려 있는 영상 팝업 정보 { kind, id, file, title, kicker, rate } */
   var videoLastFocus = null;  /* 닫을 때 초점을 돌려줄 버튼 */
+  /* v2.60.0 — 영상 배속(0.5·1.0·1.25·1.5·2.0×) · 10초 이동 · 선호 배속을 localStorage에 기억 */
+  var VIDEO_SPEEDS = [0.5, 1.0, 1.25, 1.5, 2.0];
+  function videoSpeedPref() {
+    var v = parseFloat(store.get('video.speed', 1));
+    for (var i = 0; i < VIDEO_SPEEDS.length; i++) if (Math.abs(VIDEO_SPEEDS[i] - v) < 1e-6) return VIDEO_SPEEDS[i];
+    return 1.0;
+  }
+  function videoSpeedLabel(r) { return (Math.abs(r - Math.round(r)) < 1e-6 ? r.toFixed(1) : String(r)) + '×'; }
+  function videoCtrlHTML(rate) {
+    var speeds = VIDEO_SPEEDS.map(function (r) {
+      var on = Math.abs(r - rate) < 1e-6;
+      return '<button type="button" class="sv-speed' + (on ? ' on' : '') + '" id="sv-speed-' + (Math.abs(r - Math.round(r)) < 1e-6 ? r.toFixed(1) : String(r)).replace('.', '_') + '" data-act="video-speed" data-rate="' + r + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + videoSpeedLabel(r) + '</button>';
+    }).join('');
+    return '<div class="sv-ctrl" id="sv-ctrl">' +
+      '<div class="sv-speeds" role="group" aria-label="재생 배속">' + speeds + '</div>' +
+      '<div class="sv-skips" role="group" aria-label="10초 이동">' +
+        '<button type="button" class="sv-skip" id="sv-skip-back" data-act="video-skip" data-sec="-10" aria-label="10초 뒤로">↺ 10초</button>' +
+        '<button type="button" class="sv-skip" id="sv-skip-fwd" data-act="video-skip" data-sec="10" aria-label="10초 앞으로">10초 ↻</button>' +
+      '</div>' +
+    '</div>';
+  }
   function videoModalHTML(info) {
+    var rate = typeof info.rate === 'number' ? info.rate : videoSpeedPref();
     return '<div class="sv-wrap" id="skill-video-modal" data-act="video-backdrop">' +
       '<div class="sv-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-title" aria-describedby="sv-sub">' +
         '<div class="sv-head">' +
@@ -5526,10 +5843,44 @@
         '</div>' +
         '<div class="sv-stage">' +
           '<video id="skill-video-el" class="sv-video" src="' + esc(info.file) + '" controls playsinline webkit-playsinline preload="metadata" aria-label="' + esc(info.title) + ' 2분 영상"></video>' +
+          '<span class="sv-jump" id="sv-skip-note" role="status" aria-live="polite"></span>' +
         '</div>' +
-        '<p class="sv-foot">닫으면 재생이 바로 멈춰요 · 언제든 다시 볼 수 있어요</p>' +
+        videoCtrlHTML(rate) +
+        '<p class="sv-foot">닫으면 재생이 바로 멈춰요 · 배속과 10초 이동으로 빠르게 복습해요</p>' +
       '</div>' +
     '</div>';
+  }
+  /* 선택한 배속을 실제 <video>.playbackRate에 반영하고 배속 버튼 강조를 갱신 */
+  function applyVideoSpeed(rate) {
+    var el = document.getElementById('skill-video-el');
+    if (el) { try { el.playbackRate = rate; } catch (e) {} }
+    if (videoModal) videoModal.rate = rate;
+    var btns = document.querySelectorAll('#sv-ctrl .sv-speed');
+    for (var i = 0; i < btns.length; i++) {
+      var on = Math.abs(parseFloat(btns[i].getAttribute('data-rate')) - rate) < 1e-6;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    return rate;
+  }
+  var videoJumpTimer = null;
+  function videoSkipBy(sec) {
+    var el = document.getElementById('skill-video-el');
+    if (!el) return 0;
+    var dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    var from = isFinite(el.currentTime) ? el.currentTime : 0;
+    var to = from + sec;
+    if (to < 0) to = 0;
+    if (dur && to > dur) to = dur;
+    try { el.currentTime = to; } catch (e) {}
+    var note = document.getElementById('sv-skip-note');
+    if (note) {
+      note.textContent = (sec < 0 ? '−' : '+') + Math.abs(sec) + '초';
+      note.classList.add('show');
+      if (videoJumpTimer) clearTimeout(videoJumpTimer);
+      videoJumpTimer = setTimeout(function () { note.classList.remove('show'); }, 900);
+    }
+    return to;
   }
   /* 닫을 때 반드시 일시정지 + 소스 해제(닫힌 뒤 소리가 남지 않게) */
   function stopSkillVideo() {
@@ -5552,9 +5903,17 @@
     if (isGuest()) { guestLock(videoGuestLabel(info)); return; }
     if (videoModal) closeVideoModal();
     videoLastFocus = (document.activeElement && document.activeElement.focus) ? document.activeElement : null;
+    info.rate = videoSpeedPref();
     videoModal = info;
     document.body.insertAdjacentHTML('beforeend', videoModalHTML(info));
     try { document.documentElement.classList.add('sv-open'); } catch (e) {}
+    var el = document.getElementById('skill-video-el');
+    if (el) {
+      try { el.playbackRate = info.rate; } catch (e0) {}
+      /* iOS Safari 등은 재생 시작·메타 로드 때 배속이 1.0×로 되돌아가는 경우가 있어 다시 반영 */
+      el.addEventListener('loadedmetadata', function () { try { el.playbackRate = (videoModal && videoModal.rate) || 1; } catch (e1) {} });
+      el.addEventListener('play', function () { try { el.playbackRate = (videoModal && videoModal.rate) || 1; } catch (e2) {} });
+    }
     var btn = document.getElementById('sv-close');
     if (btn && btn.focus) { try { btn.focus({ preventScroll: true }); } catch (e2) {} }
   }
@@ -8172,7 +8531,7 @@
     if (simMaintBlocked() && (act === 'open-osce' || act.indexOf('osce-') === 0)) { ui.simMaint = true; rerender(); return; }
 
     /* v1.2.2 — 비로그인 둘러보기: 탐색(허용 목록) 외의 실제 기능은 ‘로그인 후 이용할 수 있는 기능이에요’ 안내 후 중단
-       v2.59.0 — OSCE·시뮬레이터는 비로그인 진입 자체가 잠금(라우트 게이트·마운트 가드)이므로 내부 조작 예외를 두지 않는다 */
+       v2.60.0 — OSCE·시뮬레이터는 비로그인 진입 자체가 잠금(라우트 게이트·마운트 가드)이므로 내부 조작 예외를 두지 않는다 */
     if (isGuest() && !guestActionAllowed(act, t)) { guestLock(guestFeatureLabel(act, t)); return; }
     /* v1.2.2 — 게스트 잠금 안내 모달 */
     if (act === 'guest-lock-close') { if (AUTH && AUTH.closeGuestLock) AUTH.closeGuestLock(); return; }
@@ -8187,11 +8546,11 @@
       if (location.hash === '#/login') render(); else location.hash = '#/login';
       return;
     }
-    /* v2.59.0 — 술기 진단 퀴즈(준비물 다중선택 · 핵심 수치 · 절차/유의사항): 유형 탭 · 시작 · 선택 · 제출 · 다음 · 오답 복습 */
+    /* v2.60.0 — 술기 진단 퀴즈(준비물 다중선택 · 핵심 수치 · 절차/유의사항): 유형 탭 · 시작 · 선택 · 제출 · 다음 · 오답 복습 */
     if (act.indexOf('sq-') === 0 && window.NS_SKQUIZ && window.NS_SKQUIZ.handleAction) {
       if (window.NS_SKQUIZ.handleAction(act, t, e, { rerender: rerender })) return;
     }
-    /* v2.59.0 — 임상 현장 팁(이론 vs 실제): 도움돼요 토글 · 오류·수정 제보 안내 · 성적표에서 바로보기 */
+    /* v2.60.0 — 임상 현장 팁(이론 vs 실제): 도움돼요 토글 · 오류·수정 제보 안내 · 성적표에서 바로보기 */
     if (act.indexOf('ct-') === 0 && window.NS_CLINICAL_TIPS && window.NS_CLINICAL_TIPS.handleAction) {
       if (window.NS_CLINICAL_TIPS.handleAction(act, t, e, { rerender: rerender })) return;
     }
@@ -8199,6 +8558,13 @@
     if (act === 'video-open') { var vinfo = videoInfoFromBtn(t); if (vinfo) openVideoModal(vinfo); return; }
     if (act === 'video-close') { closeVideoModal(); return; }
     if (act === 'video-backdrop') { if (e.target === t) closeVideoModal(); return; }
+    /* v2.60.0 — 영상 팝업 배속(5단계) · 10초 이동 */
+    if (act === 'video-speed') {
+      var vrate = parseFloat(t.getAttribute('data-rate'));
+      if (isFinite(vrate) && videoModal) { applyVideoSpeed(vrate); store.set('video.speed', vrate); }
+      return;
+    }
+    if (act === 'video-skip') { if (videoModal) videoSkipBy(parseFloat(t.getAttribute('data-sec')) || 0); return; }
 
     /* ── v1.0.0 ⚙ 설정 팝오버(드롭다운) ── */
     if (act === 'settings-open') {
@@ -8446,7 +8812,7 @@
       addEntry('nursing.clinical', { date: cd, area: ca, org: co, hours: Math.round(ch * 10) / 10, memo: cm });
       ui.hoursMsg = '임상실습 기록을 추가했어요.'; markActivity(); rerender(); return;
     }
-    if (act === 'hours-del-clinical') { deleteEntry('nursing.clinical', t.getAttribute('data-id')); ui.hoursErr = ''; ui.hoursMsg = '임상실습 기록을 삭제했어요.'; rerender(); return; }
+    if (act === 'hours-del-clinical') { var hdcId = t.getAttribute('data-id'); if (ui.hoursEdit && ui.hoursEdit.id === hdcId) ui.hoursEdit = null; deleteEntry('nursing.clinical', hdcId); ui.hoursErr = ''; ui.hoursMsg = '임상실습 기록을 삭제했어요.'; rerender(); return; }
     if (act === 'hours-add-volunteer') {
       var vd = ((document.getElementById('volunteer-date') || {}).value || '').trim();
       var vo = ((document.getElementById('volunteer-org') || {}).value || '').trim();
@@ -8461,7 +8827,76 @@
       addEntry('nursing.volunteer', { date: vd, org: vo, hours: Math.round(vh * 10) / 10, memo: vm });
       ui.hoursMsg = '봉사시간 기록을 추가했어요.'; markActivity(); rerender(); return;
     }
-    if (act === 'hours-del-volunteer') { deleteEntry('nursing.volunteer', t.getAttribute('data-id')); ui.hoursErr = ''; ui.hoursMsg = '봉사시간 기록을 삭제했어요.'; rerender(); return; }
+    if (act === 'hours-del-volunteer') { var hdvId = t.getAttribute('data-id'); if (ui.hoursEdit && ui.hoursEdit.id === hdvId) ui.hoursEdit = null; deleteEntry('nursing.volunteer', hdvId); ui.hoursErr = ''; ui.hoursMsg = '봉사시간 기록을 삭제했어요.'; rerender(); return; }
+    /* v2.60.0 — 임상실습·봉사 기록: 하루/주 단위 등록 모드 · 주 단위 일괄 생성 · 등록 후 수정 */
+    if (act === 'hours-mode') {
+      var hmKind = t.getAttribute('data-kind') === 'volunteer' ? 'volunteer' : 'clinical';
+      var hmMode = t.getAttribute('data-mode') === 'week' ? 'week' : 'day';
+      if (!ui.hoursMode) ui.hoursMode = { clinical: 'day', volunteer: 'day' };
+      ui.hoursMode[hmKind] = hmMode;
+      ui.hoursErr = ''; ui.hoursMsg = '';
+      rerender(); return;
+    }
+    if (act === 'hours-add-clinical-week' || act === 'hours-add-volunteer-week') {
+      var wkKind = act === 'hours-add-volunteer-week' ? 'volunteer' : 'clinical';
+      var wkKey = hoursKeyOf(wkKind);
+      var wkSt = hoursWeekState(wkKey);
+      ['start', 'end', 'org', 'hours', 'memo', 'area'].forEach(function (fk) {
+        var fel = document.getElementById(wkKind + '-week-' + fk);
+        if (fel) wkSt[fk] = fel.value;
+      });
+      ui.hoursMsg = ''; ui.hoursErr = '';
+      if (!ymdValid(wkSt.start) || !ymdValid(wkSt.end)) { ui.hoursErr = '시작일과 종료일을 모두 선택해 주세요.'; rerender(); return; }
+      var wkSpan = ymdDiffDays(wkSt.start, wkSt.end);
+      if (wkSpan < 0) { ui.hoursErr = '종료일은 시작일과 같거나 이후여야 해요.'; rerender(); return; }
+      if (wkSpan > 366) { ui.hoursErr = '기간은 1년(366일) 이내로 선택해 주세요.'; rerender(); return; }
+      if (!(wkSt.days && wkSt.days.length)) { ui.hoursErr = '반복할 요일을 하나 이상 선택해 주세요.'; rerender(); return; }
+      var wkH = parseFloat(wkSt.hours);
+      if (!(wkH > 0) || wkH > 24) { ui.hoursErr = (wkKind === 'clinical' ? '임상실습' : '봉사') + ' 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      var wkPcO = profCheck(wkSt.org); if (!wkPcO.ok) { ui.hoursErr = wkPcO.message; rerender(); return; }
+      var wkPcM = profCheck(wkSt.memo); if (!wkPcM.ok) { ui.hoursErr = wkPcM.message; rerender(); return; }
+      var wkPlan = hoursWeekDates(wkKey);
+      if (!wkPlan.dates.length) {
+        ui.hoursErr = wkPlan.dup.length ? ('선택한 기간의 ' + wkPlan.dup.length + '일은 이미 기록이 있어 새로 추가할 날짜가 없어요.') : '선택한 기간에 해당하는 요일이 없어요. 기간과 요일을 다시 확인해 주세요.';
+        rerender(); return;
+      }
+      var wkHr = Math.round(wkH * 10) / 10;
+      wkPlan.dates.forEach(function (d) {
+        if (wkKind === 'clinical') addEntry(wkKey, { date: d, area: wkSt.area || CLINICAL_AREAS[0], org: wkSt.org || '', hours: wkHr, memo: wkSt.memo || '' });
+        else addEntry(wkKey, { date: d, org: wkSt.org || '', hours: wkHr, memo: wkSt.memo || '' });
+      });
+      ui.hoursMsg = (wkKind === 'clinical' ? '임상실습' : '봉사시간') + ' 기록 ' + wkPlan.dates.length + '건 (' + fmtHours(wkPlan.dates.length * wkHr) + ')을 주 단위로 추가했어요.' + (wkPlan.dup.length ? ' 이미 기록이 있는 ' + wkPlan.dup.length + '일은 건너뛰었어요.' : '');
+      markActivity(); rerender(); return;
+    }
+    if (act === 'hours-edit-clinical' || act === 'hours-edit-volunteer') {
+      var ekKind = act === 'hours-edit-volunteer' ? 'volunteer' : 'clinical';
+      ui.hoursEdit = { key: hoursKeyOf(ekKind), id: t.getAttribute('data-id') };
+      ui.hoursErr = ''; ui.hoursMsg = '';
+      rerender(); return;
+    }
+    if (act === 'hours-edit-cancel') { ui.hoursEdit = null; ui.hoursErr = ''; rerender(); return; }
+    if (act === 'hours-edit-save-clinical' || act === 'hours-edit-save-volunteer') {
+      var esKind = act === 'hours-edit-save-volunteer' ? 'volunteer' : 'clinical';
+      var esKey = hoursKeyOf(esKind);
+      var esId = t.getAttribute('data-id');
+      var edDate = ((document.getElementById(esKind + '-edit-date') || {}).value || '').trim();
+      var edOrg = ((document.getElementById(esKind + '-edit-org') || {}).value || '').trim();
+      var edHours = parseFloat((document.getElementById(esKind + '-edit-hours') || {}).value);
+      var edMemo = ((document.getElementById(esKind + '-edit-memo') || {}).value || '').trim();
+      var edArea = esKind === 'clinical' ? ((document.getElementById('clinical-edit-area') || {}).value || '기본') : '';
+      ui.hoursMsg = ''; ui.hoursErr = '';
+      if (!ymdValid(edDate)) { ui.hoursErr = '수정할 날짜를 선택해 주세요.'; rerender(); return; }
+      if (!(edHours > 0) || edHours > 24) { ui.hoursErr = (esKind === 'clinical' ? '임상실습' : '봉사') + ' 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      var edPcO = profCheck(edOrg); if (!edPcO.ok) { ui.hoursErr = edPcO.message; rerender(); return; }
+      var edPcM = profCheck(edMemo); if (!edPcM.ok) { ui.hoursErr = edPcM.message; rerender(); return; }
+      var edPatch = { date: edDate, org: edOrg, hours: Math.round(edHours * 10) / 10, memo: edMemo };
+      if (esKind === 'clinical') edPatch.area = edArea;
+      var edOk = updateEntry(esKey, esId, edPatch);
+      if (!edOk) { ui.hoursErr = '수정할 기록을 찾지 못했어요. 새로고침 후 다시 시도해 주세요.'; ui.hoursEdit = null; rerender(); return; }
+      ui.hoursEdit = null;
+      ui.hoursMsg = (esKind === 'clinical' ? '임상실습' : '봉사시간') + ' 기록을 수정했어요.';
+      markActivity(); rerender(); return;
+    }
     if (act && act.indexOf('lpn-') === 0) { lpnHandleClick(act, t); return; }
     if (act && act.indexOf('rn-') === 0) { rnHandleClick(act, t); return; }
 
@@ -9202,15 +9637,17 @@
       ui.termsSubject = t.getAttribute('data-s') || 'all';
       ui.termsTab = 'list'; ui.termsSortOpen = false; ui.termsReveal = false; ui.termsMsg = '';
       ui.termsListFilter = 'all'; ui.termsQuiz = null;
+      ui.termsFlashIdx = 0; ui.termsFlashFlip = false; ui.termsFlashSig = '';
       rerender();
       try { window.scrollTo(0, 0); } catch (e) {}
       return;
     }
     if (act === 'terms-tab' && r.view === 'terms') {
       var ttab = t.getAttribute('data-t');
-      ui.termsTab = (ttab === 'quiz' || ttab === 'wrong') ? ttab : 'list';
+      ui.termsTab = (ttab === 'quiz' || ttab === 'wrong' || ttab === 'flash') ? ttab : 'list';
       ui.termsSortOpen = false;
       if (ui.termsTab !== 'quiz') ui.termsQuiz = null;
+      ui.termsFlashFlip = false;
       ui.termsMsg = '';
       rerender();
       return;
@@ -9380,6 +9817,37 @@
       rerender();
       return;
     }
+    /* v2.60.0 — 단어장 플래시카드: 뒤집기 · 넘기기 · 표시 순서 토글 · 섞기 · 기억 정도 채점 */
+    if (act === 'terms-flash-flip' && r.view === 'terms') {
+      if (Date.now() - (tflashSwipeAt || 0) < 400) return;
+      ui.termsFlashFlip = !ui.termsFlashFlip;
+      rerender();
+      return;
+    }
+    if (act === 'terms-flash-next' && r.view === 'terms') { termsFlashMove(1); return; }
+    if (act === 'terms-flash-prev' && r.view === 'terms') { termsFlashMove(-1); return; }
+    if (act === 'terms-flash-order' && r.view === 'terms') {
+      var fo = t.getAttribute('data-v') === 'ko' ? 'ko' : 'en';
+      store.set('terms.flashOrder', fo);
+      rerender();
+      return;
+    }
+    if (act === 'terms-flash-shuffle' && r.view === 'terms') {
+      ui.termsFlashShuffle = !ui.termsFlashShuffle; ui.termsFlashTick = (ui.termsFlashTick || 0) + 1;
+      ui.termsFlashIdx = 0; ui.termsFlashFlip = false; ui.termsFlashSig = '';
+      rerender();
+      return;
+    }
+    if (act === 'terms-flash-grade' && r.view === 'terms') {
+      var fgl = termFlashList(ui.termsSubject || 'all');
+      if (!fgl.length) return;
+      var fg = t.getAttribute('data-g'); if (fg !== 'again' && fg !== 'normal' && fg !== 'easy') fg = 'normal';
+      var fidx = Math.max(0, Math.min(fgl.length - 1, ui.termsFlashIdx || 0));
+      gradeTerm(fgl[fidx].id, fg);
+      if (fgl.length > 1) { ui.termsFlashIdx = (fidx + 1) % fgl.length; ui.termsFlashFlip = false; }
+      rerender();
+      return;
+    }
   });
 
   document.addEventListener('change', function (e) {
@@ -9474,6 +9942,7 @@
 
   document.addEventListener('input', function (e) {
     if (isGuest() && e.target && (e.target.id === 'terms-search' || e.target.id === 'terms-add')) return; /* v1.2.2 — 비로그인 입력 잠금 */
+    if (e.target && e.target.getAttribute && (e.target.getAttribute('data-wk-field') || e.target.getAttribute('data-wk-day') !== null)) syncHoursWeekFromInput(e.target);
     if (typeof v2ToolInput === 'function' && v2ToolInput(e)) return;
     if (window.NS_NURSE && NS_NURSE.onInput && NS_NURSE.onInput(e)) return;
     if (window.NS_NANDA && NS_NANDA.onInput && NS_NANDA.onInput(e)) return;
@@ -9561,15 +10030,53 @@
 
   window.addEventListener('resize', function () { if (ui.settingsOpen) positionSettingsPop(); });
 
+  /* v2.60.0 — 단어장 플래시카드: 좌우 터치 스와이프로 이전/다음 카드 넘기기 */
+  var tflashTouchStart = null;
+  var tflashSwipeAt = 0;
+  document.addEventListener('touchstart', function (e) {
+    tflashTouchStart = null;
+    if (!e.touches || e.touches.length !== 1) return;
+    if (route().view !== 'terms' || ui.termsTab !== 'flash') return;
+    var card = e.target && e.target.closest ? e.target.closest('#terms-flash-card') : null;
+    if (!card) return;
+    tflashTouchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!tflashTouchStart) return;
+    var st = tflashTouchStart; tflashTouchStart = null;
+    var card = e.target && e.target.closest ? e.target.closest('#terms-flash-card') : null;
+    if (!card || route().view !== 'terms' || ui.termsTab !== 'flash') return;
+    var tt = e.changedTouches && e.changedTouches[0];
+    if (!tt) return;
+    var dx = tt.clientX - st.x, dy = tt.clientY - st.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      tflashSwipeAt = Date.now();
+      termsFlashMove(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && videoModal) { e.preventDefault(); closeVideoModal(); return; }
     if (e.key === 'Escape' && AUTH && AUTH.ui && AUTH.ui.guestLock) { e.preventDefault(); if (AUTH.closeGuestLock) AUTH.closeGuestLock(); return; }
     if (e.key === 'Escape' && ui.settingsOpen) { e.preventDefault(); ui.settingsOpen = false; ui.settingsAnchor = null; rerender(); return; }
+    /* v2.60.0 — 단어장 플래시카드: ←→ 키로 카드 이동 */
+    if (route().view === 'terms' && ui.termsTab === 'flash' && !videoModal) {
+      var ke = e.target;
+      var inField = ke && (ke.tagName === 'INPUT' || ke.tagName === 'TEXTAREA' || ke.tagName === 'SELECT');
+      if (!inField && e.key === 'ArrowRight') { e.preventDefault(); termsFlashMove(1); return; }
+      if (!inField && e.key === 'ArrowLeft') { e.preventDefault(); termsFlashMove(-1); return; }
+    }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     var t = e.target;
     if (t && t.getAttribute && t.getAttribute('data-act') === 'open') {
       e.preventDefault();
       location.hash = '#/s/' + t.getAttribute('data-id') + '/tasks';
+      return;
+    }
+    /* v2.60.0 — 플래시카드(role=button)를 키보드로 뒤집기 */
+    if (t && t.getAttribute && t.getAttribute('data-act') === 'terms-flash-flip' && route().view === 'terms') {
+      e.preventDefault();
+      if (t.click) t.click();
       return;
     }
     /* v1.2.3 — 뜻 가리기 ON 상태의 카드(role=button tr-main)를 키보드로도 펼치기/가리기 */
@@ -9589,6 +10096,7 @@
   document.addEventListener('change', function (e) {
     var pt = e.target;
     if (pt && (pt.id === 'pace-enroll' || pt.id === 'pace-grad')) paceInputsChanged();
+    if (pt && pt.getAttribute && pt.getAttribute('data-wk-day') !== null) syncHoursWeekFromInput(pt);
   });
 
   window.addEventListener('ns-pwa-change', function () {
@@ -9596,7 +10104,7 @@
   });
 
   window.addEventListener('hashchange', function () {
-    legacyHashRedirect(); /* v2.59.0 — 레거시 해시(#/vocab · #/tools · #/exam) 즉시 교체 */
+    legacyHashRedirect(); /* v2.60.0 — 레거시 해시(#/vocab · #/tools · #/exam) 즉시 교체 */
     if (videoModal) closeVideoModal(); /* v2.0.1 — 화면 이동 시 열린 영상 팝업은 일시정지 후 닫기 */
     if (AUTH && AUTH.ui && AUTH.ui.guestLock) AUTH.ui.guestLock = null; /* v1.2.2 — 화면 이동 시 잠금 안내 닫기 */
     ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {}
@@ -10058,7 +10566,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.59.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.60.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
     /* v2.6.3 — 인앱 웹뷰에서 해시 이동이 지연·무시될 때도 확실히 홈(#/)으로 복귀시키는 강제 보정 */
     goHome: function () { try { if ((location.hash || '#/') !== '#/') history.replaceState(null, '', '#/'); } catch (eGH) { try { location.hash = '#/'; } catch (eGH2) {} } try { render(); window.scrollTo(0, 0); } catch (eGR) {} } };
 
