@@ -5864,9 +5864,59 @@
     return rate;
   }
   var videoJumpTimer = null;
+  var videoBlobCache = { file: '', url: '' };   /* Range 미지원 호스트(Cloudflare Pages 등) 대응: 통째로 받은 blob URL 캐시 */
+  var videoBlobPending = false;
+  function videoSpeedNow() { return (videoModal && typeof videoModal.rate === 'number') ? videoModal.rate : 1; }
+  function videoUseBlobUrl(url, resumeAt, playing, cb) {
+    var el = document.getElementById('skill-video-el');
+    if (!el) return;
+    var onMeta = function () {
+      el.removeEventListener('loadedmetadata', onMeta);
+      try { el.currentTime = resumeAt || 0; } catch (e) {}
+      try { el.playbackRate = videoSpeedNow(); } catch (e1) {}
+      if (playing) { try { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e2) {} }
+      if (cb) setTimeout(cb, 80);
+    };
+    el.addEventListener('loadedmetadata', onMeta);
+    el.src = url;
+    try { el.load(); } catch (e3) {}
+  }
+  /* video.seekable이 비어 있으면(Range 200 응답 호스트) 영상 전체를 blob으로 받아 교체해 탐색 가능하게 한다 */
+  function videoPrepareBlob(cb) {
+    var el = document.getElementById('skill-video-el');
+    if (!el || !videoModal) return;
+    if (videoBlobCache.file === videoModal.file && videoBlobCache.url) {
+      if (el.currentSrc !== videoBlobCache.url) videoUseBlobUrl(videoBlobCache.url, el.currentTime || 0, !el.paused, cb);
+      else if (cb) cb();
+      return;
+    }
+    if (videoBlobPending) return;
+    videoBlobPending = true;
+    var file = videoModal.file;
+    var cur = el.currentTime || 0;
+    var playing = !el.paused;
+    var note = document.getElementById('sv-skip-note');
+    if (note) { note.textContent = '영상 준비 중…'; note.classList.add('show'); }
+    fetch(file).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); }).then(function (blob) {
+      videoBlobPending = false;
+      if (!videoModal || videoModal.file !== file) return;
+      if (videoBlobCache.url) { try { URL.revokeObjectURL(videoBlobCache.url); } catch (e0) {} }
+      videoBlobCache = { file: file, url: URL.createObjectURL(blob) };
+      videoUseBlobUrl(videoBlobCache.url, cur, playing, cb);
+    }).catch(function () {
+      videoBlobPending = false;
+      if (note) { note.textContent = '탐색을 준비하지 못했어요'; setTimeout(function () { note.classList.remove('show'); }, 1200); }
+    });
+  }
   function videoSkipBy(sec) {
     var el = document.getElementById('skill-video-el');
     if (!el) return 0;
+    var seekEnd = (el.seekable && el.seekable.length) ? el.seekable.end(0) : 0;
+    if (seekEnd < 0.5) {
+      /* 탐색 불가 호스트: blob으로 받은 뒤 같은 이동을 다시 실행 */
+      videoPrepareBlob(function () { videoSkipBy(sec); });
+      return 0;
+    }
     var dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
     var from = isFinite(el.currentTime) ? el.currentTime : 0;
     var to = from + sec;
@@ -5913,6 +5963,10 @@
       /* iOS Safari 등은 재생 시작·메타 로드 때 배속이 1.0×로 되돌아가는 경우가 있어 다시 반영 */
       el.addEventListener('loadedmetadata', function () { try { el.playbackRate = (videoModal && videoModal.rate) || 1; } catch (e1) {} });
       el.addEventListener('play', function () { try { el.playbackRate = (videoModal && videoModal.rate) || 1; } catch (e2) {} });
+      /* 같은 영상을 이미 blob으로 받아 둔 경우(Range 미지원 호스트) 바로 탐색 가능한 blob URL 사용 */
+      if (videoBlobCache.file === info.file && videoBlobCache.url) {
+        try { el.src = videoBlobCache.url; el.load(); } catch (e3) {}
+      }
     }
     var btn = document.getElementById('sv-close');
     if (btn && btn.focus) { try { btn.focus({ preventScroll: true }); } catch (e2) {} }
