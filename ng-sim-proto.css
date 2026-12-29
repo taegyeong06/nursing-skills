@@ -1207,13 +1207,13 @@ html[data-theme="dark"] .ng-root .ng-tuberes span { color: #9fd0f5; background: 
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.53.0 — 다크 모드 타이틀 캡션(.ng-ttl small) 대비 보정
+   Rnloom v2.54.0 — 다크 모드 타이틀 캡션(.ng-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .ng-root .ng-ttl small { color: #8ec8f5; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.53.0 — 08번 간헐적 위관영양 본 실습 2·4·5·6·7·8·9·10단계 직접 조작형 파츠
+   Rnloom v2.54.0 — 08번 간헐적 위관영양 본 실습 2·4·5·6·7·8·9·10단계 직접 조작형 파츠
    ─ 모두 .ng-root / html[data-ngsim] 하위 격리 · keyframe ng* 사용
    ─ 좌측 도크(.ng-dock) · 핫스팟(.ng-dhot) · 드래그(.ng-ditem) · 드롭존(.ng-dzone)
      · 홀드(.ng-holdbtn/[data-hold]) · pH 판독 슬라이더(.ng-phtrack) · 함정 버튼(.ng-trapbtn)
@@ -1296,7 +1296,7 @@ html[data-theme="dark"] .ng-root .ng-trapbtn { background: #4a1f2b; color: #ffc2
 .ng-root .ng-phbox .ng-cardbtn { margin-top: 4px; }
 html[data-theme="dark"] .ng-root .ng-phticks { color: #8ec8f5; }
 
-/* 지시문 바 CTA 44px 터치 히트 영역 확장 (v2.50.0 PIV·v2.53.0 BT와 동일 기준) */
+/* 지시문 바 CTA 44px 터치 히트 영역 확장 (v2.50.0 PIV·v2.54.0 BT와 동일 기준) */
 .ng-root #ng-cta [data-act] { position: relative; z-index: 4; }
 .ng-root #ng-cta [data-act]::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); pointer-events: auto; }
 
@@ -1356,6 +1356,6 @@ html[data-theme="dark"] .ng-root .ng-phticks { color: #8ec8f5; }
   .ng-root[data-step="flush2"] .ng-toasts { left: 43%; top: calc(var(--ng-ft, 0px) + 4px); max-width: min(30%, 220px); }
 }
 
-/* v2.53.0 — 라이트 완료 텍스트 대비 보정 (#12906c → #0b6b52 on #e2f6ee = 6.5:1) */
+/* v2.54.0 — 라이트 완료 텍스트 대비 보정 (#12906c → #0b6b52 on #e2f6ee = 6.5:1) */
 .ng-root .ng-aftercard .ng-rrow.on small { color: #0b6b52; }
 .ng-root .ng-cmrow.on .st { color: #0b6b52; }

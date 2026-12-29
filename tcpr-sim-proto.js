@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.53.0 — 29번 BLS·제세동기 심화(팀 CPR) 「2D 벡터 황금 엔진」(NS_TCPRSIM) — 직접 조작형 전면 개편
+   Rnloom v2.54.0 — 29번 BLS·제세동기 심화(팀 CPR) 「2D 벡터 황금 엔진」(NS_TCPRSIM) — 직접 조작형 전면 개편
    ─ 01~28번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 수동 제세동기·모니터·제세동 패드·BVM·산소 공급 라인·백보드·응급카트·OPA·흡인기·스톱워치·청결 장갑·손소독제·간호기록지 + 함정: 방전된 제세동기·백보드 누락·산소 미연결, −2)
       → 2) 손위생 6단계 문지름 · [반응 확인] 핫스팟 · [경동맥 맥박·호흡 동시 확인] 1초 홀드(10초 이내) · [코드블루 호출]·[제세동기 요청] 핫스팟 · [백보드]→환자 구역 드래그 · 함정(맥박 30초 관찰 −2) · DNR 분기(문서·의료진 확인 전 CPR 시작, 오답 −2)
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.53.0';
+  var VERSION = '2.54.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -210,7 +210,7 @@
     '담당 의료진에게 사망 확인·기록·보고를 인계함'
   ];
 
-  /* ── v2.53.0 직접 조작형 좌표(POS) ──────────────────────────────────────
+  /* ── v2.54.0 직접 조작형 좌표(POS) ──────────────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.tcpr-icard)가 왼쪽 30%를 차지하므로
      모든 부유 요소(핫스팟·드래그 아이템)는 x ≥ 0.42에 둔다.
      핫스팟 박스는 가로 0.10·세로 0.164 비율이므로 중심 간격 ≥ 0.14(가로)·0.20(세로).
@@ -375,7 +375,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
-  /* v2.53.0 — 직접 조작형 단계 상태 */
+  /* v2.54.0 — 직접 조작형 단계 상태 */
   function newCheck() { return { response: false, pulseHold: 0, pulse: false, codeblue: false, defib: false, board: false, trap: false, ev: '', evOk: false }; }
   function newTeam() { return { roles: { comp: false, air: false, defib: false, rec: false, drug: false }, loopHold: 0, loop: false, trap: false, trap2: false, ev: '', evOk: false }; }
   function newCompress() { return { sub: 'pos', pos: false, depthVal: 35, depthSet: false, depthOk: false, rateVal: 80, rateSet: false, rateOk: false, hold: 0, holdDone: false, recoil: false, rotate: false, trap: false, ev: '', evOk: false }; }
@@ -646,7 +646,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.53.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
+     v2.54.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria, hold) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1637,7 +1637,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.53.0 — 슬라이더(가슴압박 깊이·속도 · 제세동 에너지 · SpO₂) · 홀드(맥박 확인·복창·압박 리듬·호흡·리듬 분석·충전) · 루프
+     v2.54.0 — 슬라이더(가슴압박 깊이·속도 · 제세동 에너지 · SpO₂) · 홀드(맥박 확인·복창·압박 리듬·호흡·리듬 분석·충전) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function sliderFromClient(kind, cx) {
     if (!S) return;
