@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.56.0 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_PPESIM) 스타일 — 직접 조작형 전면 개편
+   Rnloom v2.57.0 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_PPESIM) 스타일 — 직접 조작형 전면 개편
    ─ 01~14번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .ppe-root 또는 html[data-ppesim] 하위로 스코프 격리(전역 충돌 0) · keyframe ppe* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .ppe-root .ppe-optbtn.bad small { color: #ffc2cf; }
   .ppe-root .ppe-toasts { top: calc(var(--ppe-ft, 0px) + var(--ppe-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.56.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.57.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .ppe-root .ppe-srow { border: 1.5px solid var(--ppe-line); background: var(--ppe-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .ppe-root .ppe-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--ppe-ink); line-height: 1.2; }
 .ppe-root .ppe-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--ppe-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,7 +1285,7 @@ html[data-theme="dark"] .ppe-root .ppe-scorebar { background: #1b3a54; border-co
   .ppe-root .ppe-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.56.0 — 14번 3/11 카드 하단 힌트(.ppe-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.57.0 — 14번 3/11 카드 하단 힌트(.ppe-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .ppe-root .ppe-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--ppe-ink2); margin-top: 4px; }
 html[data-theme="dark"] .ppe-root .ppe-note { color: #cfe0ec; }
 @media (max-height: 480px) {
@@ -1294,14 +1294,14 @@ html[data-theme="dark"] .ppe-root .ppe-note { color: #cfe0ec; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.56.0 — 다크 모드 타이틀 캡션(.ppe-ttl small) 대비 보정
+   Rnloom v2.57.0 — 다크 모드 타이틀 캡션(.ppe-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .ppe-root .ppe-ttl small { color: #8ec8f5; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.56.0 — 14번 입원관리하기 직접 조작형 스타일
+   Rnloom v2.57.0 — 14번 입원관리하기 직접 조작형 스타일
    핫스팟(.ppe-dhot) · 드래그 아이템(.ppe-ditem) · 드롭존(.ppe-dzone) · 홀드(.ppe-holdbtn)
    · 슬라이더(.ppe-vslider/.ppe-htrack) · 난간 트랙(.ppe-railtrack) · 다이얼(.ppe-dialrow)
    ══════════════════════════════════════════════════════════════════════════ */
@@ -1445,7 +1445,7 @@ html[data-theme="dark"] .ppe-root .ppe-railcap { background: rgba(23, 44, 58, .9
   .ppe-root .ppe-signmark { min-width: 36px; }
 }
 
-/* v2.56.0 — 완료(ok/on) 텍스트 라이트 모드 대비 보정 (#12906c 저대비 → #0b6b52) */
+/* v2.57.0 — 완료(ok/on) 텍스트 라이트 모드 대비 보정 (#12906c 저대비 → #0b6b52) */
 .ppe-root .ppe-stepcard > span.ok, .ppe-root .ppe-lrow.on, .ppe-root .ppe-tuberes.ok b, .ppe-root .ppe-wrow.on, .ppe-root .ppe-rrow.on small { color: #0b6b52; }
 html[data-theme="dark"] .ppe-root .ppe-stepcard > span.ok, html[data-theme="dark"] .ppe-root .ppe-lrow.on, html[data-theme="dark"] .ppe-root .ppe-tuberes.ok b { color: #5fe3b8; }
 /* 난간 존 라벨은 밝은 일러스트 위에 놓이므로 다크에서도 진한 초록 사용 */
@@ -1453,7 +1453,7 @@ html[data-theme="dark"] .ppe-root .ppe-railzone span { color: #0b6b52; }
 html[data-theme="dark"] .ppe-root .ppe-htrack .tick { color: #cfe0f0; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   v2.56.0 — 15번 보호 장구 착용 및 폐기물관리 직접 조작형 추가 규칙
+   v2.57.0 — 15번 보호 장구 착용 및 폐기물관리 직접 조작형 추가 규칙
    (중간·단계별 손위생 행 · 44px 홀드 버튼은 위 공통 규칙 재사용)
    ══════════════════════════════════════════════════════════════════════════ */
 .ppe-root .ppe-hygrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1.5px solid var(--ppe-line); background: var(--ppe-panel); border-radius: 10px; padding: 5px 7px; margin-top: 4px; }
@@ -1475,7 +1475,7 @@ html[data-theme="dark"] .ppe-root .ppe-hygrow .done { color: #a9f5da; }
   .ppe-root .ppe-hygrow small { font-size: 6.4px; }
   .ppe-root .ppe-hbtn { font-size: 7px; padding: 3px 5px; border-radius: 6px; min-height: 24px; }
 }
-/* v2.56.0 — 손상성 용기 채움 눈금 슬라이더: 노브(46px)가 카드 밖으로 나가지 않게 좌우 여백 확보 */
+/* v2.57.0 — 손상성 용기 채움 눈금 슬라이더: 노브(46px)가 카드 밖으로 나가지 않게 좌우 여백 확보 */
 .ppe-root .ppe-icard .ppe-vslider { margin-left: 22px; margin-right: 22px; }
 @media (max-height: 480px) {
   .ppe-root .ppe-icard .ppe-vslider { margin-left: 20px; margin-right: 20px; }

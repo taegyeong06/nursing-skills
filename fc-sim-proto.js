@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.56.0 — 10번 유치도뇨 「2D 벡터 황금 엔진」(NS_FCSIM)
+   Rnloom v2.57.0 — 10번 유치도뇨 「2D 벡터 황금 엔진」(NS_FCSIM)
    ─ 01~09번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
-   ─ v2.56.0 본 실습 2~10단계 전면 직접 조작형(핫스팟·드래그·드롭존·홀드·문지름·슬라이더)
+   ─ v2.57.0 본 실습 2~10단계 전면 직접 조작형(핫스팟·드래그·드롭존·홀드·문지름·슬라이더)
    ─ 1) 물품 준비(카트 — 생리식염수 주사기·넬라톤 카테터·지용성 바셀린·비멸균 일반장갑·투약카드 함정)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·팔찌↔처방지 대조) + 설명 + 커튼(프라이버시)
       → 3) 체위 취하기(여성 배횡와위 무릎 굽혀 벌리기 / 남성 앙와위) + 노출 최소화
@@ -17,9 +17,9 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.56.0';
+  var VERSION = '2.57.0';
 
-  /* v2.56.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  /* v2.57.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
 
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
@@ -48,7 +48,7 @@
   var HOLD_FAIL_MSG = { checkExplain: '0.9초 이상 누르고 있어야 설명이 완료돼요', glvFirst: '0.6초 이상 누르고 있어야 첫 장갑이 착용돼요', glvSecond: '0.6초 이상 누르고 있어야 두 번째 장갑이 착용돼요', flapFar: '0.45초 이상 누르고 있어야 날개가 열려요', flapLeft: '0.45초 이상 누르고 있어야 날개가 열려요', flapRight: '0.45초 이상 누르고 있어야 날개가 열려요', flapNear: '0.45초 이상 누르고 있어야 날개가 열려요', preIn: '0.6초 이상 누르고 있어야 주입·팽창 확인이 돼요', preOut: '0.6초 이상 누르고 있어야 다시 흡인이 돼요', glvClamp: '0.6초 이상 누르고 있어야 겸자가 잠겨요', clnHold: '0.8초 이상 누르고 있어야 벌려 고정돼요', insRelax: '0.9초 이상 누르고 있어야 이완 안내가 완료돼요', balInject: '0.8초 이상 누르고 있어야 풍선이 팽창해요', balPainFix: '0.8초 이상 누르고 있어야 흡인·재삽입이 돼요', balPull: '0.8초 이상 누르고 있어야 고정 확인이 돼요', ancLoop: '0.6초 이상 누르고 있어야 여유 루프 고정이 돼요', ancClamp: '0.6초 이상 누르고 있어야 겸자가 제거돼요', aftRestore: '0.8초 이상 누르고 있어야 원상복귀가 완료돼요' };
   var HOLD_LOCK_MSG = { checkExplain: '이미 설명을 마쳤어요', glvFirst: '이미 착용했어요', glvSecond: '먼저 첫 장갑을 착용하세요', preIn: '먼저 멸균증류수 주사기를 풍선 주입구로 끌어다 놓으세요', preOut: '먼저 주입해 팽창을 확인하세요', glvClamp: '먼저 두 번째 장갑까지 착용하세요', clnHold: '먼저 공포(hole towel)로 외음부를 덮으세요', insRelax: '지금은 이완 안내를 할 수 없어요', balInject: '먼저 멸균증류수 주사기를 풍선 주입구로 끌어다 놓으세요', balPainFix: '지금은 흡인·재삽입을 할 수 없어요', balPull: '먼저 풍선을 팽창하세요', ancLoop: '먼저 반창고로 고정 부위를 고정하세요', ancClamp: '먼저 여유 루프로 느슨하게 고정하세요', aftRestore: '이미 원상복귀했어요' };
   var SCRUB_NEED = 60, SCRUB_UP_TOL = 18;
-  /* v2.56.0 — 배경 일러스트(stc_drape_prep / fc_foley_kit / stc_model_insert / fc_balloon_inset / fc_drain_bag / waste_scene) 실측 좌표에 재정렬
+  /* v2.57.0 — 배경 일러스트(stc_drape_prep / fc_foley_kit / stc_model_insert / fc_balloon_inset / fc_drain_bag / waste_scene) 실측 좌표에 재정렬
      · 회음부 소독 구역: 이불 위 회음부 자리(환자 손·간호사 장갑을 가리지 않게) cx 528
      · 풍선 주입구: fc_balloon_inset 의 Y 허브 바로 오른쪽(주입구 끝단) / 대퇴·하복부·침대 틀·난간·바닥: fc_drain_bag 실측
      · 소독액 종지: fc_foley_kit 의 베타딘 솜 볼(430,184) / 카테터 선택·풍선 주입구(사전 점검): Foley Y 허브(470,378)
@@ -1086,7 +1086,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.56.0 — 직접 조작 프리미티브 (핫스팟 · 드래그 · 드롭존 · 문지름 · 홀드 · 함정)
+     v2.57.0 — 직접 조작 프리미티브 (핫스팟 · 드래그 · 드롭존 · 문지름 · 홀드 · 함정)
      ═══════════════════════════════════════════════════════════════ */
   function bubInner(icn, title, sub) { return '<span class="fc-bic">' + icn + '</span><span class="fc-blb"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'; }
   function dhot(act, k, x, y, inner, cls, aria, hold) {

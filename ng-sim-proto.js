@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.56.0 — 08번 간헐적 위관영양 「2D 벡터 황금 엔진」(NS_NGSIM · 본 실습 9/9 직접 조작형)
+   Rnloom v2.57.0 — 08번 간헐적 위관영양 「2D 벡터 황금 엔진」(NS_NGSIM · 본 실습 9/9 직접 조작형)
    ─ 01~07번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 냉장 영양액·뜨거운 물·정맥수액세트 함정)
       → 2) 손위생(파란 원 6단계 문지름) + 개방형 질문 핫스팟 + 입원팔찌→처방지 2칸 대조 드래그 + 설명 0.9초 홀드 + 함정(폐쇄형 −2)
@@ -17,9 +17,9 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.56.0';
+  var VERSION = '2.57.0';
 
-  /* v2.56.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  /* v2.57.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
 
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
@@ -44,7 +44,7 @@
 
   var HT_LO = 15, HT_HI = 30, HT_MAX = 60;                    /* 걸대 높이 15~30cm */
 
-  /* v2.56.0 — 직접 조작 홀드(초) · pH 판독 범위 · 무대 좌표(ZP: 990×605 기준) */
+  /* v2.57.0 — 직접 조작 홀드(초) · pH 판독 범위 · 무대 좌표(ZP: 990×605 기준) */
   var HOLD_NEED = { checkExplain: 0.9, formulaWarm: 0.9, tubeGloves: 0.5, tubeClamp: 0.6, tubeAspir: 1.2, tubeReport: 3.0, grvPull: 1.2, grvReport: 3.0, flushClamp1: 0.6, flushClamp2: 0.6, infObs: 0.9, posKeep: 0.9 };
   var HOLD_FAIL_MSG = {
     checkExplain: '0.9초 이상 누르고 있어야 설명이 완료돼요', formulaWarm: '0.9초 이상 누르고 있어야 미온 확인이 돼요',
@@ -1027,7 +1027,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.56.0 — 직접 조작 프리미티브 (핫스팟 · 드래그 · 드롭존 · 홀드 · pH 판독)
+     v2.57.0 — 직접 조작 프리미티브 (핫스팟 · 드래그 · 드롭존 · 홀드 · pH 판독)
      ═══════════════════════════════════════════════════════════════ */
   function bubInner(icn, title, sub) { return '<span class="ng-bic">' + icn + '</span><span class="ng-blb"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'; }
   function dhot(act, k, x, y, inner, cls, aria, hold) {
@@ -2231,7 +2231,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.56.0 — 직접 조작 헬퍼 (존 적용 · 홀드 · pH 판독)
+     v2.57.0 — 직접 조작 헬퍼 (존 적용 · 홀드 · pH 판독)
      ═══════════════════════════════════════════════════════════════ */
   function applyBandZone(k) {
     var c = S.check; if (c.matched[k] || (k !== 'name' && k !== 'reg')) return;

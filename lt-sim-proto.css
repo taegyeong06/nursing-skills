@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.56.0 — 23번 무균 상처·욕창 드레싱 「2D 벡터 황금 엔진」(NS_LTSIM) 스타일 — 직접 조작형 전면 개편
+   Rnloom v2.57.0 — 23번 무균 상처·욕창 드레싱 「2D 벡터 황금 엔진」(NS_LTSIM) 스타일 — 직접 조작형 전면 개편
    ─ 01~23번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .lt-root 또는 html[data-ltsim] 하위로 스코프 격리(전역 충돌 0) · keyframe lt* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .lt-root .lt-optbtn.bad small { color: #ffc2cf; }
   .lt-root .lt-toasts { top: calc(var(--lt-ft, 0px) + var(--lt-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.56.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.57.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .lt-root .lt-srow { border: 1.5px solid var(--lt-line); background: var(--lt-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .lt-root .lt-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--lt-ink); line-height: 1.2; }
 .lt-root .lt-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--lt-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,7 +1285,7 @@ html[data-theme="dark"] .lt-root .lt-scorebar { background: #1b3a54; border-colo
   .lt-root .lt-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.56.0 — 14번 3/11 카드 하단 힌트(.lt-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.57.0 — 14번 3/11 카드 하단 힌트(.lt-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .lt-root .lt-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--lt-ink2); margin-top: 4px; }
 html[data-theme="dark"] .lt-root .lt-note { color: #cfe0ec; }
 @media (max-height: 480px) {
@@ -1294,14 +1294,14 @@ html[data-theme="dark"] .lt-root .lt-note { color: #cfe0ec; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.56.0 — 다크 모드 타이틀 캡션(.lt-ttl small) 대비 보정
+   Rnloom v2.57.0 — 다크 모드 타이틀 캡션(.lt-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .lt-root .lt-ttl small { color: #8ec8f5; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.56.0 — 14번 입원관리하기 직접 조작형 스타일
+   Rnloom v2.57.0 — 14번 입원관리하기 직접 조작형 스타일
    핫스팟(.lt-dhot) · 드래그 아이템(.lt-ditem) · 드롭존(.lt-dzone) · 홀드(.lt-holdbtn)
    · 슬라이더(.lt-vslider/.lt-htrack) · 난간 트랙(.lt-railtrack) · 다이얼(.lt-dialrow)
    ══════════════════════════════════════════════════════════════════════════ */
@@ -1445,7 +1445,7 @@ html[data-theme="dark"] .lt-root .lt-railcap { background: rgba(23, 44, 58, .92)
   .lt-root .lt-signmark { min-width: 36px; }
 }
 
-/* v2.56.0 — 완료(ok/on) 텍스트 라이트 모드 대비 보정 (#12906c 저대비 → #0b6b52) */
+/* v2.57.0 — 완료(ok/on) 텍스트 라이트 모드 대비 보정 (#12906c 저대비 → #0b6b52) */
 .lt-root .lt-stepcard > span.ok, .lt-root .lt-lrow.on, .lt-root .lt-tuberes.ok b, .lt-root .lt-wrow.on, .lt-root .lt-rrow.on small { color: #0b6b52; }
 html[data-theme="dark"] .lt-root .lt-stepcard > span.ok, html[data-theme="dark"] .lt-root .lt-lrow.on, html[data-theme="dark"] .lt-root .lt-tuberes.ok b { color: #5fe3b8; }
 /* 난간 존 라벨은 밝은 일러스트 위에 놓이므로 다크에서도 진한 초록 사용 */
@@ -1453,7 +1453,7 @@ html[data-theme="dark"] .lt-root .lt-railzone span { color: #0b6b52; }
 html[data-theme="dark"] .lt-root .lt-htrack .tick { color: #cfe0f0; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   v2.56.0 — 15번 보호 장구 착용 및 폐기물관리 직접 조작형 추가 규칙
+   v2.57.0 — 15번 보호 장구 착용 및 폐기물관리 직접 조작형 추가 규칙
    (중간·단계별 손위생 행 · 44px 홀드 버튼은 위 공통 규칙 재사용)
    ══════════════════════════════════════════════════════════════════════════ */
 .lt-root .lt-hygrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1.5px solid var(--lt-line); background: var(--lt-panel); border-radius: 10px; padding: 5px 7px; margin-top: 4px; }
@@ -1475,14 +1475,14 @@ html[data-theme="dark"] .lt-root .lt-hygrow .done { color: #a9f5da; }
   .lt-root .lt-hygrow small { font-size: 6.4px; }
   .lt-root .lt-hbtn { font-size: 7px; padding: 3px 5px; border-radius: 6px; min-height: 24px; }
 }
-/* v2.56.0 — 손상성 용기 채움 눈금 슬라이더: 노브(46px)가 카드 밖으로 나가지 않게 좌우 여백 확보 */
+/* v2.57.0 — 손상성 용기 채움 눈금 슬라이더: 노브(46px)가 카드 밖으로 나가지 않게 좌우 여백 확보 */
 .lt-root .lt-icard .lt-vslider { margin-left: 22px; margin-right: 22px; }
 @media (max-height: 480px) {
   .lt-root .lt-icard .lt-vslider { margin-left: 20px; margin-right: 20px; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   v2.56.0 — 23번 무균 상처·욕창 드레싱 직접 조작형 추가 규칙
+   v2.57.0 — 23번 무균 상처·욕창 드레싱 직접 조작형 추가 규칙
    · 문지름 구역(.lt-scrubzone: 상처 안→밖 세척·소독) · 카드 안 진행 바
    ══════════════════════════════════════════════════════════════════════════ */
 .lt-root .lt-scrubzone { position: absolute; border: 3px dashed #1b7f6b; border-radius: 16px; background: rgba(18, 144, 108, .14); display: grid; place-items: center; z-index: 7; touch-action: none; cursor: grab; }
@@ -1497,10 +1497,10 @@ html[data-theme="dark"] .lt-root .lt-scrubzone span { background: rgba(12, 40, 3
 /* 소독솜 교체 대기 중(재사용 함정 감지용) 투명 문지름 구역 */
 .lt-root .lt-scrubzone.lt-soft { border-color: transparent; background: transparent; }
 .lt-root .lt-scrubzone.lt-soft span { display: none; }
-/* v2.56.0 — 완료(on) 말풍선 캡션 대비 보정(다크 3.68 → 4.5 초과) */
+/* v2.57.0 — 완료(on) 말풍선 캡션 대비 보정(다크 3.68 → 4.5 초과) */
 .lt-root .lt-dhot.on .lt-blb small { color: #eaf7ff; }
 html[data-theme="dark"] .lt-root .lt-dhot.on .lt-blb small { color: #e6fff5; }
-/* v2.56.0 — 토스트는 무대 좌하단(빈 공간)에 쌓아 상단 핫스팟·드롭존을 가리지 않게 */
+/* v2.57.0 — 토스트는 무대 좌하단(빈 공간)에 쌓아 상단 핫스팟·드롭존을 가리지 않게 */
 .lt-root .lt-toasts,
 .lt-root[data-step] .lt-toasts,
 .lt-root[data-step][data-emr] .lt-toasts,
@@ -1520,7 +1520,7 @@ html[data-theme="dark"] .lt-root .lt-dhot.on .lt-blb small { color: #e6fff5; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   v2.56.0 — 23번 무균 상처·욕창 드레싱 직접 조작형 추가 규칙
+   v2.57.0 — 23번 무균 상처·욕창 드레싱 직접 조작형 추가 규칙
    · 사정 선택 칩(.lt-grp/.lt-chipbtn) — 2/11·5/11 카드 안 관찰 선택
    ══════════════════════════════════════════════════════════════════════════ */
 .lt-root .lt-grp { margin-top: 4px; }
@@ -1540,7 +1540,7 @@ html[data-theme="dark"] .lt-root .lt-chipbtn.bad { background: #5a2434; color: #
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   v2.56.0 — 24번 비위관(L-tube) 삽입·고정·확인 직접 조작형 추가 규칙
+   v2.57.0 — 24번 비위관(L-tube) 삽입·고정·확인 직접 조작형 추가 규칙
    · 수치 표시 밴드(.lt-wdisp: NEX cm · 흡인액 pH) · 문지름 구역(.lt-scrubzone: 인두 도달 삼키기 진행)
    ══════════════════════════════════════════════════════════════════════════ */
 .lt-root .lt-wdisp { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding: 4px 8px; border-radius: 10px; border: 1.5px solid var(--lt-line); background: var(--lt-panel); }
@@ -1551,7 +1551,7 @@ html[data-theme="dark"] .lt-root .lt-chipbtn.bad { background: #5a2434; color: #
 html[data-theme="dark"] .lt-root .lt-wdisp { background: rgba(23, 44, 58, .8); border-color: #2b4f6e; }
 html[data-theme="dark"] .lt-root .lt-wdisp b { color: #eaf4fc; }
 html[data-theme="dark"] .lt-root .lt-wdisp span { color: #b8ddff; }
-/* v2.56.0 — 경고 문구 줄(.lt-warnline): 다크 카드 대비 보정 */
+/* v2.57.0 — 경고 문구 줄(.lt-warnline): 다크 카드 대비 보정 */
 .lt-root .lt-vitsub.lt-warnline { color: #a41f3d; }
 html[data-theme="dark"] .lt-root .lt-vitsub.lt-warnline { color: #ffb3c1; }
 @media (max-height: 480px) {
@@ -1567,7 +1567,7 @@ html[data-theme="dark"] .lt-root .lt-scrubzone span { background: rgba(12, 40, 3
 @media (max-height: 480px) {
   .lt-root .lt-scrubzone span { font-size: 7.4px; padding: 1px 5px; }
 }
-/* v2.56.0 — 토스트는 무대 좌하단(빈 공간)에 쌓아 상단 핫스팟·드롭존을 가리지 않게 */
+/* v2.57.0 — 토스트는 무대 좌하단(빈 공간)에 쌓아 상단 핫스팟·드롭존을 가리지 않게 */
 .lt-root .lt-toasts,
 .lt-root[data-step] .lt-toasts,
 .lt-root[data-step][data-emr] .lt-toasts,
