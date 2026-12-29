@@ -1159,3 +1159,177 @@ html[data-theme="dark"] .bt-root .bt-endcard .bt-rrow.on small { color: #a9f5da;
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .bt-root .bt-ttl small { color: #8ec8f5; }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Rnloom v2.51.0 — 07번 수혈요법 본 실습 2·3·4·9단계 직접 조작형 파츠
+   ─ 모두 .bt-root / html[data-btsim] 하위 격리 · keyframe bt* 사용
+   ─ 핫스팟(.bt-dhot) · 드래그(.bt-ditem) · 드롭존(.bt-dzone) · 문지름(.bt-scrubzone)
+     · 홀드(.bt-holdbtn/[data-hold]) · 슬라이더(.bt-vslider) · 필터 챔버(.bt-chamberbtn)
+   ══════════════════════════════════════════════════════════════════════════ */
+.bt-root .bt-dock { left: 1.2%; top: 1.6%; width: 30%; min-width: 184px; z-index: 8; max-height: 94%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; padding: 7px 9px; }
+.bt-root .bt-dock.right { left: auto; right: 1.2%; }
+.bt-root .bt-dock .t { font-size: 10px; color: #1f5f9e; }
+html[data-theme="dark"] .bt-root .bt-dock .t { color: #8ec8f5; }
+.bt-root .bt-dock .note { font-size: 8.6px; line-height: 1.3; margin-top: 3px; }
+.bt-root .bt-ptline { font-size: 9.6px; font-weight: 800; color: var(--bt-ink); margin-top: 2px; line-height: 1.25; }
+.bt-root .bt-warnline { color: #8a1f38; font-weight: 800; }
+html[data-theme="dark"] .bt-root .bt-warnline { color: #ffc2cf; }
+.bt-root .bt-cmrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 1.5px solid var(--bt-line); background: var(--bt-panel); border-radius: 9px; padding: 3px 7px; margin-top: 3px; font-size: 9.8px; font-weight: 700; line-height: 1.25; }
+.bt-root .bt-cmrow .lb { color: var(--bt-ink); font-weight: 700; }
+.bt-root .bt-cmrow .st { flex: none; color: #1f5f9e; font-weight: 800; white-space: nowrap; }
+html[data-theme="dark"] .bt-root .bt-cmrow .st { color: #8ec8f5; }
+.bt-root .bt-cmrow.on { border-color: #12906c; background: var(--bt-ok-soft); }
+html[data-theme="dark"] .bt-root .bt-cmrow.on { background: #123a30; border-color: #3bb98f; }
+.bt-root .bt-cmrow.on .st { color: #0b6b52; }
+html[data-theme="dark"] .bt-root .bt-cmrow.on .st { color: #a9f5da; }
+.bt-root .bt-cmrow.bad { border-color: #d8435f; background: var(--bt-warn-soft); }
+html[data-theme="dark"] .bt-root .bt-cmrow.bad { background: #4a1f2b; border-color: #b45a6e; }
+.bt-root .bt-cmrow.bad .st { color: #a02a43; }
+html[data-theme="dark"] .bt-root .bt-cmrow.bad .st { color: #ffc2cf; }
+.bt-root .bt-v3row { display: flex; align-items: center; gap: 6px; width: 100%; border: 1.5px solid var(--bt-line); background: var(--bt-panel); border-radius: 9px; padding: 3px 7px; margin-top: 3px; font-size: 10px; font-weight: 700; }
+.bt-root .bt-v3row .lb { flex: none; color: var(--bt-ink); }
+.bt-root .bt-v3row .vl { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--bt-ink); margin-left: auto; }
+.bt-root .bt-v3row .hint { font-size: 7.8px; font-weight: 700; color: #1f5f9e; text-align: right; line-height: 1.2; }
+html[data-theme="dark"] .bt-root .bt-v3row .hint { color: #8ec8f5; }
+.bt-root .bt-v3row .ok { color: #0b6b52; font-weight: 900; }
+.bt-root .bt-v3row.done { border-color: #12906c; background: var(--bt-ok-soft); }
+html[data-theme="dark"] .bt-root .bt-v3row.done { background: #123a30; border-color: #3bb98f; }
+html[data-theme="dark"] .bt-root .bt-v3row .ok { color: #5fe3b8; }
+
+/* 핫스팟 버블 */
+.bt-root .bt-dhot { position: absolute; transform: translate(-50%, -50%); width: 11.6%; min-width: 44px; aspect-ratio: 1; min-height: 44px; padding: 0; border: 0; background: none; z-index: 12; display: grid; place-items: center; touch-action: manipulation; cursor: pointer; }
+.bt-root .bt-dhot .bt-bic { width: 100%; height: 100%; border-radius: 50%; border: 3px dashed #1f5f9e; background: rgba(47, 121, 191, .18); box-shadow: 0 0 0 3px rgba(255, 255, 255, .88), 0 0 0 6px rgba(47, 121, 191, .18); display: grid; place-items: center; font-size: 19px; line-height: 1; animation: btPulse 1.5s ease-in-out infinite; pointer-events: none; }
+.bt-root .bt-dhot .bt-blb { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: #17364d; color: #fff; border-radius: 9px; padding: 3px 8px; font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap; display: flex; flex-direction: column; align-items: center; pointer-events: none; box-shadow: 0 4px 10px rgba(10, 40, 60, .25); z-index: 2; }
+.bt-root .bt-dhot .bt-blb b { font-size: 10px; color: #fff; }
+.bt-root .bt-dhot .bt-blb small { font-style: normal; font-size: 9px; font-weight: 700; color: #b9e0ff; }
+.bt-root .bt-dhot.on .bt-bic { border-style: solid; border-color: #12906c; background: rgba(18, 144, 108, .3); animation: none; }
+.bt-root .bt-dhot.on .bt-blb { background: #0b6b52; }
+.bt-root .bt-dhot.bt-bub-bad .bt-bic { border-color: #c43c57; background: rgba(196, 60, 87, .14); }
+.bt-root .bt-dhot.bt-bub-bad.bad .bt-bic { background: rgba(196, 60, 87, .34); animation: none; }
+.bt-root .bt-dhot.bt-bub-alert .bt-bic { border-color: #c43c57; background: rgba(196, 60, 87, .26); animation: none; }
+.bt-root .bt-dhot.bt-bub-alert .bt-blb { background: #8f2438; }
+.bt-root .bt-dhot .bt-hmini { position: absolute; left: 18%; bottom: 13%; width: 64%; height: 5px; border-radius: 3px; background: rgba(23, 54, 77, .35); overflow: hidden; pointer-events: none; z-index: 3; }
+.bt-root .bt-dhot .bt-hmini i { display: block; height: 100%; width: 0%; background: #2f79bf; border-radius: 3px; }
+.bt-root .bt-dhot.holding .bt-bic { border-color: #12906c; background: rgba(18, 144, 108, .38); animation: none; }
+html[data-theme="dark"] .bt-root .bt-dhot .bt-bic { border-color: #8ec8f5; background: rgba(47, 121, 191, .3); box-shadow: 0 0 0 3px rgba(15, 32, 41, .9), 0 0 0 6px rgba(142, 200, 245, .3); }
+html[data-theme="dark"] .bt-root .bt-dhot.on .bt-bic { border-color: #5fe3b8; background: rgba(18, 144, 108, .4); }
+html[data-theme="dark"] .bt-root .bt-dhot.on .bt-blb { background: #0e7d60; }
+html[data-theme="dark"] .bt-root .bt-dhot.bt-bub-alert .bt-blb { background: #8f2438; }
+
+/* 드래그 아이템 · 드롭존 */
+.bt-root .bt-ditem { position: absolute; transform: translate(-50%, -50%); width: 11.6%; min-width: 46px; aspect-ratio: 1; min-height: 46px; padding: 0; border: 3px solid #1f5f9e; border-radius: 50%; background: #ffffff; box-shadow: 0 3px 10px rgba(10, 40, 60, .3), 0 0 0 3px rgba(255, 255, 255, .8); z-index: 13; display: grid; place-items: center; cursor: grab; touch-action: none; }
+html[data-theme="dark"] .bt-root .bt-ditem { background: #f4f9ff; }
+.bt-root .bt-ditem svg, .bt-root .bt-ditem img { width: 76%; height: 76%; display: block; pointer-events: none; -webkit-user-drag: none; }
+.bt-root .bt-ditem .di-lb { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 3px); background: #17364d; color: #fff; border-radius: 8px; padding: 2px 6px; font-size: 9px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.bt-root .bt-dzone { position: absolute; padding: 0; border: 3px dashed #1f5f9e; border-radius: 16px; background: rgba(47, 121, 191, .13); display: grid; place-items: center; pointer-events: auto; z-index: 6; animation: btPulse 1.5s ease-in-out infinite; cursor: pointer; }
+.bt-root .bt-dzone .lbt { background: rgba(23, 54, 77, .92); color: #fff; border-radius: 8px; padding: 3px 7px; font-size: 9.5px; font-weight: 800; text-align: center; line-height: 1.2; max-width: 92%; white-space: normal; word-break: keep-all; pointer-events: none; }
+.bt-root .bt-dzone.done { border-style: solid; border-color: #12906c; background: rgba(18, 144, 108, .18); animation: none; cursor: default; }
+.bt-root .bt-dzone.done .lbt { background: #0b6b52; }
+html[data-theme="dark"] .bt-root .bt-dzone { border-color: #8ec8f5; background: rgba(47, 121, 191, .2); }
+html[data-theme="dark"] .bt-root .bt-dzone.done { border-color: #5fe3b8; background: rgba(18, 144, 108, .26); }
+
+/* 문지름 구역 */
+.bt-root .bt-scrubzone { position: absolute; border: 3px dashed #12906c; border-radius: 18px; background: rgba(18, 144, 108, .14); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .55); display: grid; place-items: center; z-index: 7; touch-action: none; cursor: grab; animation: btPulse 1.5s ease-in-out infinite; }
+.bt-root .bt-scrubzone span { background: rgba(11, 107, 82, .94); color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 10px; font-weight: 800; text-align: center; line-height: 1.2; max-width: 92%; pointer-events: none; word-break: keep-all; }
+.bt-root .bt-scrubzone.done { border-style: solid; animation: none; background: rgba(18, 144, 108, .2); cursor: default; }
+html[data-theme="dark"] .bt-root .bt-scrubzone { border-color: #5fe3b8; background: rgba(18, 144, 108, .22); }
+html[data-theme="dark"] .bt-root .bt-scrubzone span { background: #0b6b52; }
+
+/* 홀드 버튼 */
+.bt-root .bt-holdbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-height: 44px; margin-top: 5px; border: 0; border-radius: 11px; padding: 5px 8px; background: #1f5f9e; color: #fff; font-size: 10.5px; font-weight: 800; touch-action: none; -webkit-user-select: none; user-select: none; }
+.bt-root .bt-holdbtn b { font-size: 11px; font-weight: 900; color: #fff; }
+.bt-root .bt-holdbtn small { font-size: 8.6px; font-weight: 800; color: #ffffff; }
+.bt-root .bt-holdbtn .hbar { display: block; width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .34); overflow: hidden; }
+.bt-root .bt-holdbtn .hbar i { display: block; height: 100%; width: 0%; background: #ffffff; border-radius: 4px; }
+.bt-root .bt-holdbtn.holding { background: #0b6f5a; }
+
+/* 커프 팽창 슬라이더 */
+.bt-root .bt-vslider { margin: 16px 10px 8px; }
+.bt-root .bt-vshd { display: flex; justify-content: space-between; align-items: baseline; font-size: 9px; font-weight: 800; color: #1f5f9e; margin-bottom: 8px; }
+html[data-theme="dark"] .bt-root .bt-vshd { color: #8ec8f5; }
+.bt-root .bt-vshd b { font-size: 10.5px; color: var(--bt-ink); }
+.bt-root .bt-vtrack { position: relative; height: 12px; border-radius: 8px; background: #dde9f3; touch-action: none; }
+html[data-theme="dark"] .bt-root .bt-vtrack { background: #24405a; }
+.bt-root .bt-vfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, #4f9be0, #2f79bf); pointer-events: none; }
+.bt-root .bt-vzone { position: absolute; top: -3px; bottom: -3px; border-radius: 6px; background: rgba(18, 144, 108, .42); border: 1.5px solid #0b6b52; pointer-events: none; }
+.bt-root .bt-vknob { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2.5px solid #1f5f9e; background: radial-gradient(circle at 36% 30%, #eaf5fd, #9cc8ee 62%, #5f9fd8 100%); box-shadow: 0 3px 9px rgba(20, 70, 110, .3); padding: 0; cursor: grab; touch-action: none; z-index: 2; }
+.bt-root .bt-vticks { display: flex; justify-content: space-between; font-size: 7.8px; font-weight: 800; color: #1f5f9e; margin-top: 4px; }
+html[data-theme="dark"] .bt-root .bt-vticks { color: #8ec8f5; }
+
+/* 필터 챔버 누르고 채우기 */
+.bt-root .bt-chamberbtn { position: absolute; transform: translate(-50%, -50%); width: 11.6%; min-width: 44px; height: 27%; min-height: 44px; padding: 0; border: 0; background: none; z-index: 11; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; touch-action: none; cursor: pointer; }
+.bt-root .bt-chamberbtn .glass { display: block; width: 62%; height: 76%; border-radius: 12px 12px 16px 16px; border: 3px solid #2c4658; background: rgba(255, 255, 255, .9); position: relative; overflow: hidden; box-shadow: 0 4px 10px rgba(20, 60, 90, .2); pointer-events: none; }
+html[data-theme="dark"] .bt-root .bt-chamberbtn .glass { background: #24323d; border-color: #9bb4c6; }
+.bt-root .bt-chamberbtn .glass i { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(#e06a62, #b02a32); }
+.bt-root .bt-chamberbtn .clb { display: block; margin-top: 3px; background: #17364d; color: #fff; border-radius: 7px; padding: 2px 6px; font-size: 8.8px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.bt-root .bt-chamberbtn.ready .glass { border-color: #12906c; animation: btPulse 1.3s ease-in-out infinite; }
+.bt-root .bt-chamberbtn.done .glass { border-color: #12906c; }
+.bt-root .bt-chamberbtn.done .clb { background: #0b6b52; }
+
+/* 새 단계 토스트 위치 — 무대 위쪽 가운데(핫스팟과 겹침 최소) */
+.bt-root[data-step="check"] .bt-toasts,
+.bt-root[data-step="baseline"] .bt-toasts,
+.bt-root[data-step="verify"] .bt-toasts,
+.bt-root[data-step="line"] .bt-toasts,
+.bt-root[data-step="judge"] .bt-toasts { left: 34%; right: auto; top: calc(var(--bt-ft, 0px) + 6px); transform: translateX(-50%); align-items: center; width: auto; max-width: min(40%, 420px); }
+.bt-root[data-step="check"] .bt-toasts { max-width: min(27%, 340px); }
+
+@media (max-height: 480px) {
+  .bt-root .bt-dock { width: 27%; min-width: 116px; padding: 4px 5px; max-height: 94%; }
+  .bt-root .bt-dock .t { font-size: 7.8px; }
+  .bt-root .bt-dock .note { display: none; }
+  .bt-root .bt-ptline { font-size: 7.4px; }
+  .bt-root .bt-cmrow { font-size: 7.4px; padding: 2px 4px; margin-top: 2px; border-radius: 6px; gap: 3px; }
+  .bt-root .bt-cmrow .lb, .bt-root .bt-cmrow .st { font-size: 7.4px; }
+  .bt-root .bt-v3row { font-size: 7.4px; padding: 2px 4px; margin-top: 2px; border-radius: 6px; gap: 3px; }
+  .bt-root .bt-v3row .hint { font-size: 6.2px; }
+  .bt-root .bt-dhot .bt-bic { font-size: 13px; }
+  .bt-root .bt-dhot .bt-blb { padding: 1px 4px; font-size: 7.8px; border-radius: 6px; line-height: 1.1; }
+  .bt-root .bt-dhot .bt-blb b { font-size: 7.8px; }
+  .bt-root .bt-dhot .bt-blb small { display: none; }
+  .bt-root .bt-ditem .di-lb { font-size: 7.4px; padding: 1px 4px; border-radius: 6px; }
+  .bt-root .bt-dzone .lbt { font-size: 7.2px; padding: 2px 4px; border-radius: 6px; }
+  .bt-root .bt-scrubzone span { font-size: 7.4px; padding: 2px 5px; border-radius: 6px; }
+  .bt-root .bt-holdbtn { padding: 3px 5px; margin-top: 3px; border-radius: 8px; min-height: 44px; }
+  .bt-root .bt-holdbtn b { font-size: 8px; }
+  .bt-root .bt-holdbtn small { font-size: 6.4px; }
+  .bt-root .bt-holdbtn .hbar { height: 4px; }
+  .bt-root .bt-vslider { margin: 12px 8px 6px; }
+  .bt-root .bt-vshd { font-size: 7px; margin-bottom: 5px; }
+  .bt-root .bt-vshd b { font-size: 8px; }
+  .bt-root .bt-vknob { width: 44px; height: 44px; }
+  .bt-root .bt-vticks { font-size: 6.4px; }
+  .bt-root .bt-chamberbtn .clb { font-size: 6.4px; padding: 1px 3px; }
+  .bt-root .bt-toast { font-size: 9.5px; padding: 4px 9px; }
+  .bt-root[data-step="check"] .bt-toasts,
+  .bt-root[data-step="baseline"] .bt-toasts,
+  .bt-root[data-step="verify"] .bt-toasts,
+  .bt-root[data-step="line"] .bt-toasts,
+  .bt-root[data-step="judge"] .bt-toasts { top: calc(var(--bt-ft, 0px) + 4px); max-width: min(38%, 260px); }
+  .bt-root[data-step="check"] .bt-toasts { max-width: min(26%, 200px); }
+}
+
+/* 지시문 바 CTA 44px 터치 히트 영역 확장 (v2.50.0 PIV와 동일 기준) */
+.bt-root #bt-cta [data-act] { position: relative; z-index: 4; }
+.bt-root #bt-cta [data-act]::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); pointer-events: auto; }
+
+/* 속도 슬라이더 터치 높이 44px · 노브 32px (v2.51.0 터치 기준) */
+.bt-root .bt-ratetrack { height: 44px; }
+.bt-root .bt-ratetrack .trk { height: 10px; }
+.bt-root .bt-rateknob { width: 34px; height: 34px; }
+.bt-root .bt-ratebox { margin-top: 2px; }
+@media (max-height: 480px) {
+  .bt-root .bt-ratetrack { height: 44px; }
+  .bt-root .bt-rateknob { width: 30px; height: 30px; }
+  .bt-root .bt-rateknob .lbl { display: block; font-size: 6.8px; }
+  .bt-root .bt-ratebox { margin-top: 0; }
+}
+
+/* v2.51.0 — 대비 보정 · 최소 터치 크기(세로 390×844 좁은 무대 포함) */
+.bt-root .bt-dzone, .bt-root .bt-scrubzone, .bt-root .bt-chamberbtn { min-width: 44px; min-height: 44px; }
+.bt-root .bt-dhot.on .bt-blb small { color: #e6fff5; }
+.bt-root .bt-lrow.on, .bt-root .bt-clampbtn.on { color: #0b6b52; }
+html[data-theme="dark"] .bt-root .bt-dhot.on .bt-blb small { color: #e6fff5; }
+.bt-root .bt-lrow.on span { color: #0b6b52; }
+html[data-theme="dark"] .bt-root .bt-lrow.on span { color: #a9f5da; }
