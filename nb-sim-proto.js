@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.49.0 — 28번 신생아 기본 간호 「2D 벡터 황금 엔진」(NS_NBSIM) — 직접 조작형 전면 개편
+   Rnloom v2.50.0 — 28번 신생아 기본 간호 「2D 벡터 황금 엔진」(NS_NBSIM) — 직접 조작형 전면 개편
    ─ 01~27번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 복사 온열기(방사 보온기)·따뜻한 수건/담요·신생아 모자·신생아 체중계·줄자·액와 체온계·소아용 청진기·멸균 거즈/소독 면봉·신생아 팔찌(ID 밴드)·기저귀·손소독제·간호기록지 + 함정: 차가운 금속·젖은 수건 방치·비멸균 거즈·성인용 귀 체온계, −2)
       → 2) 손위생(물과 비누 6단계 문지름) · 개방형/폐쇄형 질문 핫스팟(폐쇄형 −2) · 신생아 팔찌→대조 구역 드래그 · 목적·절차 설명·출생 정보·모체 위험 요인/알레르기·처방 확인 핫스팟 · 분기(초산모 불안 → 손위생 필요성 설명·시범·함께 씻기, 오답 −2)
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.49.0';
+  var VERSION = '2.50.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -220,7 +220,7 @@
   var APGAR_LABEL = { normal: '7점 이상 정상', low: '7점 미만 저APGAR', ten: '10점만 정상(오답)' };
   var MEASURE_LABEL = { normal: '정상 범위', lowbw: '저출생체중아(<2.5kg)', bigbaby: '거대아(>4.0kg)', ratio: '두위/흉위 비율 이상' };
 
-  /* ── v2.49.0 직접 조작형 좌표(POS) ──────────────────────────────────────
+  /* ── v2.50.0 직접 조작형 좌표(POS) ──────────────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.nb-icard)가 왼쪽 30%를 차지하므로
      모든 부유 요소(핫스팟·드래그 아이템)는 x ≥ 0.37에 둔다.
      핫스팟 박스는 가로 0.10·세로 0.164 비율이므로 중심 간격 ≥ 0.14(가로)·0.18(세로). */
@@ -400,7 +400,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
-  /* v2.49.0 — 직접 조작형 단계 상태 */
+  /* v2.50.0 — 직접 조작형 단계 상태 */
   function newCheck() { return { ask: '', askOk: false, wri: false, explain: false, history: false, risk: false, rx: false, ev: '', evOk: false }; }
   function newWarm() { return { warmer: false, draft: false, towel: false, replace: false, hat: false, scrub: 0, rubKey: false, trap: false, ev: '', evOk: false }; }
   function newApgar() { return { comps: { appearance: false, pulse: false, grimace: false, activity: false, respiration: false }, sub: 'comp', a1: 5, a1Set: false, a1Ok: false, a5: 5, a5Set: false, a5Ok: false, cls: '', clsOk: false, ev: '', evOk: false }; }
@@ -655,7 +655,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.49.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
+     v2.50.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria, hold) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1561,7 +1561,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.49.0 — 슬라이더(APGAR·액와 체온·심박수·호흡수·체중/신장/두위/흉위·혈당) · 홀드(체온 유지·1분 심박 청진) · 루프
+     v2.50.0 — 슬라이더(APGAR·액와 체온·심박수·호흡수·체중/신장/두위/흉위·혈당) · 홀드(체온 유지·1분 심박 청진) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function sliderFromClient(kind, cx) {
     if (!S) return;
