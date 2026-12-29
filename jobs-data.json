@@ -4,13 +4,13 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-29T03:40:35+09:00",
- "fetchedAt": "2026-12-29T03:40:35+09:00",
- "hash": "0e46ac30f5dc8a67",
- "total": 20,
+ "updatedAt": "2026-12-29T12:56:33+09:00",
+ "fetchedAt": "2026-12-29T12:56:33+09:00",
+ "hash": "b17c4f9752ba9814",
+ "total": 21,
  "counts": {
-  "rn": 18,
-  "rn_new": 13,
+  "rn": 19,
+  "rn_new": 14,
   "rn_exp": 13,
   "lpn": 5
  },
@@ -674,6 +674,37 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308381",
    "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308381",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308439",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "[대전,세종] 2027년도 충남대학교병원 간호사(면허취득예정자) 공개채용 모집공고(2차)",
+   "hospital": "충남대학교병원 대전,세종",
+   "org": "충남대학교병원",
+   "regions": [
+    "daejeon",
+    "sejong"
+   ],
+   "location": "대전,세종",
+   "employment": "정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new"
+   ],
+   "deadline": "2027-01-11",
+   "startDate": "2026-12-28",
+   "postedAt": "2026-12-28",
+   "period": "26.12.28 ~ 27.01.11",
+   "people": "247명",
+   "fields": [
+    "간호직(면허취득예정자)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308439",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308439",
    "applySource": "alio"
   }
  ]
