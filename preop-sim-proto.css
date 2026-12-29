@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.54.1 — 12번 수술 전 간호 「직접 조작형 2D 벡터 황금 엔진」(NS_PREOPSIM) 스타일
+   Rnloom v2.55.0 — 12번 수술 전 간호 「직접 조작형 2D 벡터 황금 엔진」(NS_PREOPSIM) 스타일
    ─ 01~08번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .preop-root 또는 html[data-preopsim] 하위로 스코프 격리(전역 충돌 0) · keyframe en* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1252,14 +1252,14 @@ html[data-theme="dark"] .preop-root .preop-optbtn.bad small { color: #ffc2cf; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.54.1 — 다크 모드 타이틀 캡션(.preop-ttl small) 대비 보정
+   Rnloom v2.55.0 — 다크 모드 타이틀 캡션(.preop-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .preop-root .preop-ttl small { color: #8ec8f5; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.54.1 — 12번 수술 전 간호 직접 조작형 개편 (핫스팟 · 드래그 아이템 · 커버리지 문지르기 · 홀드 게이지)
+   Rnloom v2.55.0 — 12번 수술 전 간호 직접 조작형 개편 (핫스팟 · 드래그 아이템 · 커버리지 문지르기 · 홀드 게이지)
    ─ 모두 .preop-root / html[data-preopsim] 하위 격리 · keyframe preop*만 사용
    ══════════════════════════════════════════════════════════════════════════ */
 .preop-root .preop-dhot { position: absolute; transform: translate(-50%, -50%); width: 10%; min-width: 46px; aspect-ratio: 1; min-height: 46px; padding: 0; border: 0; background: none; z-index: 12; display: grid; place-items: center; touch-action: manipulation; cursor: pointer; }
@@ -1443,7 +1443,7 @@ html[data-theme="dark"] .preop-root .preop-note { color: #9bb4c6; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.54.1 — 세로형 좁은 화면(≤560px portrait): 트레이를 아래 가로 도구 막대로 내려 무대를 화면 폭 전체로
+   Rnloom v2.55.0 — 세로형 좁은 화면(≤560px portrait): 트레이를 아래 가로 도구 막대로 내려 무대를 화면 폭 전체로
    ══════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 560px) and (orientation: portrait) {
   .preop-root .preop-body { flex-direction: column; }

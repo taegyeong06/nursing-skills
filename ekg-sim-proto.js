@@ -1,22 +1,22 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.54.1 — 16번 말초산소포화도(Pulse oximeter) 측정과 심전도 모니터(EKG monitor) 적용 「2D 벡터 황금 엔진」(NS_EKGSIM)
-   ─ 01~15번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
+   Rnloom v2.55.0 — 16번 말초산소포화도(Pulse oximeter) 측정과 심전도 모니터(EKG monitor) 적용 「2D 벡터 황금 엔진」(NS_EKGSIM)
+   ─ v2.55.0 직접 조작형 전면 개편: 본 실습 2~10단계 9/9 = 실제 조작(문지름·드래그·드롭·홀드·슬라이더·캘리퍼) + 배경 일러스트 1:1 실측 좌표.
    ─ 1) 물품 준비(카트 — 맥박산소측정기·심전도 모니터 본체·EKG 케이블(3/5리드)·일회용 전극 패드·알코올 스왑·마른 거즈·아세톤(매니큐어 제거용)·손소독제·간호기록지 + 함정: 젖은 재사용 전극 패드·Foley 카테터·일반 면도날)
-      → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·입원팔찌↔처방 대조) + 목적·절차 설명 & 커튼(프라이버시) 닫기 (폐쇄형 질문 −2)
-      → 3) SpO₂ 측정 부위 점검·준비 — 혈압 커프·IV 없는 반대쪽 손(오른손), 말초 순환(색·온도·모세혈관 재충전)·부종·손가락 움직임 확인, 매니큐어(네일아트)·인조손톱 아세톤 제거 (커프 있는 팔 −2, 매니큐어 방치 −2)
-      → 4) SpO₂ 센서 부착 & 수치·파형(Pleth) 확인 — 전원·센서 발광 확인 → 손가락 끝 부착 → Pleth 파형 안정 + SpO₂ 수치 (SpO₂ < 94% 저산소 분기 → 기도 개방·반좌위·산소 공급 준비·의사 보고!) + 주의점 3가지 설명
-      → 5) 심전도 전극 부착 부위 피부 준비 — 피지·땀 알코올 스왑으로 닦고 완전히 마른 거즈로 건조(젖은 채 부착·로션 위 −2), 털 많은 부위 클리퍼 정리(일반 면도날 −2)
-      → 6) 전극 위치 부착 (RA · LA · LL 직접 배치!) — RA(우측 쇄골 하방·흰색) · LA(좌측 쇄골 하방·검정) · LL(좌측 하부 늑골 · 왼쪽 5번째 늑간 중심액와선·빨간색) (위치 바뀜·색상 혼동 −2, 유방·뼈 돌출부 직접 부착 −2)
-      → 7) 리드 케이블 연결 & 모니터 전원·파형 설정 — Lead II 선택(Lead I/III·V1 오답 −2), 잡음 시 전극 접촉·떨림 점검
-      → 8) EKG 파형 판독 & HR · 리듬 확인 — 정상 동율동(NSR) vs 동성 빈맥/동성 서맥/심방세동/ST분절 상승/심실세동 분기 → 즉시 의식·맥박 사정·의사 보고 (알람 끄고 무시 −2!)
-      → 9) 알람 범위 설정 — HR 상·하한(120/50), SpO₂ 하한(90%, COPD 88~92%) · 알람 ON 유지 (알람 OFF/음소거 방치 −2!)
-      → 10) 커튼·환의·케이블 정리 · 대상자 안전 · 이상 증상(흉통/호흡곤란/전극 가려움) 교육 · 마무리 손위생
+      → 2) 손위생(파란 원 6단계 문지름) + 개방형 질문 버블(폐쇄형 함정 −2) + 입원팔찌를 처방지로 드래그 대조 + 목적·절차 설명 0.9초 홀드 + 커튼 핫스팟
+      → 3) SpO₂ 측정 부위 점검·준비 — 커프·IV 없는 오른손 핫스팟(커프 팔 함정 −2) + 아세톤 솜으로 손톱 문질러 매니큐어 제거 + 말초 순환·부종·움직임 핫스팟 3개
+      → 4) SpO₂ 센서 부착 & 수치·파형 확인 — 기기 전원 버튼 탭 → 센서 프로브를 손가락 끝으로 드래그 → 0.9초 홀드로 Pleth·수치 확인 → (SpO₂ < 94% 저산소 분기: 기도 개방·반좌위·산소 공급 준비·의사 보고 + 함정) → 주의점 3개 버블
+      → 5) 심전도 전극 부착 부위 피부 준비 — 피부 확인 핫스팟 → 알코올 스왑을 RA·LA·LL 부위에 문지름(3구역) → 마른 거즈로 문질러 건조(3구역) → 클리퍼로 털 정리(일반 면도날 −2)
+      → 6) 전극 위치 부착 — 트레이의 RA(흰색)·LA(검정)·LL(빨강) 전극을 가슴의 정확한 위치(우측 쇄골 하방·좌측 쇄골 하방·좌측 하부 늑골)로 드래그 (유방·흉골·V 유도 자리 함정 −2)
+      → 7) 리드 케이블 연결 & 모니터 설정 — 색상별 리드 커넥터를 모니터 포트로 드래그 → 전원 버튼 탭 → 유도 슬라이더 Lead II → 파형 잡음(아티팩트) 시 전극 접촉·움직임 점검(두드리기·그대로 진행 −2) → (분리 분기: 분리된 LA 리드를 포트로 다시 드래그)
+      → 8) EKG 파형 판독 — 모니터 화면의 R파 캘리퍼를 다음 R파 정점까지 드래그(HR 측정) → 리듬 라벨을 화면으로 드래그(오답 −2) → 이상 시 즉시 의식·맥박 사정·의사 보고·지속 관찰 (알람 끄고 무시 −2)
+      → 9) 알람 범위 설정 — HR 상한·HR 하한·SpO₂ 하한 슬라이더를 목표 범위로 드래그 + 알람 ON 버튼 탭(음소거 OFF −2) + 경고음 설명 0.9초 홀드
+      → 10) 정리·이상 증상 교육·대상자 안전·마무리 손위생 — 이불 정리 핫스팟 · 케이블 정리 핫스팟 · 이상 증상 교육 0.9초 홀드 · 호출벨/침상 낮추기 핫스팟 + 마무리 손위생 문지름
       → 11) 간호기록지(주호소 c.c·~을 호소함·본명 0건·SpO₂ %/부위·EKG 리듬/HR/Lead II·알람 설정·대상자 반응·scrollTop 보존) → 성적표
    ─ 모든 선택자 .ekg-root 하위 스코프 격리 · html[data-ekgsim]은 마운트 중에만 존재
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.54.1';
+  var VERSION = '2.55.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -57,6 +57,8 @@
     'mon-elderly-afib':     { hr: [118, 150], spo2: [94, 97], rhythm: 'afib', note: '심방세동(빈맥)' },
     'mon-routine-ward':     { hr: [68, 92],  spo2: [95, 98], rhythm: 'nsr', note: '입원 환자 정기 모니터' }
   };
+  /* 리드 분리(lead-off) 분기 — 해당 OSCE 케이스에서 잡음 점검 후 LA 리드가 분리되어 재연결 드래그 필요 */
+  var DISCONN_CASES = { 'mon-postop-hypoxia': 'la', 'mon-isolation-covid': 'la' };
   var RHYTHM_LABEL = {
     nsr: '정상 동율동(NSR)', sinus_tachy: '동성 빈맥', sinus_brady: '동성 서맥',
     afib: '심방세동(AFib)', st_elev: 'ST분절 상승(급성 심근경색 의심)', vf: '심실세동(VF)'
@@ -83,71 +85,40 @@
     [0.292, 0.225], [0.380, 0.225], [0.467, 0.225], [0.555, 0.225], [0.642, 0.225], [0.730, 0.225],
     [0.292, 0.660], [0.380, 0.660], [0.467, 0.660], [0.555, 0.660], [0.642, 0.660], [0.730, 0.660]
   ];
-  var CHECK_ROWS = [
-    ['explain', '③ 대상자에게 SpO₂ 측정·심전도 모니터 적용의 목적과 절차를 설명했다'],
-    ['curtain', '④ 커튼(프라이버시)을 닫아 가슴 노출 시 타인에게 보이지 않도록 했다']
-  ];
   var SITE_PERI = [
-    ['color', '손끝 색·온도·모세혈관 재충전(말초 순환)을 확인'],
-    ['edema', '부종(손가락·손등)이 있는지 확인'],
-    ['motion', '손가락 움직임·떨림을 확인 (측정 중 움직이면 파형이 흔들림)']
+    ['color', '손끝 색·온도·모세혈관 재충전'],
+    ['edema', '부종(손가락·손등) 확인'],
+    ['motion', '손가락 움직임·떨림 확인']
   ];
   var SPO2_CAUT = [
-    ['move', '팔을 많이 움직이지 않도록 설명 (말초 순환을 정확히 측정)'],
+    ['move', '팔을 많이 움직이지 않도록 설명'],
     ['light', '강한 외부 빛이 센서에 비치지 않도록 설명'],
-    ['report', '손가락이 아프거나 습기 차면 바로 보고하도록 설명']
+    ['report', '손가락 통증·습기 차면 바로 보고하도록 설명']
   ];
   var LOW_ACT = [
-    ['airway', '기도를 개방한다 (두부 후굴·턱 들기 등)'],
-    ['fowler', '반좌위(상체 30~45° 올리기)로 자세를 돕는다'],
-    ['o2', '산소 공급을 준비한다 (담당 의사 처방·유량 확인)'],
-    ['report', '담당 의사에게 즉시 보고한다']
-  ];
-  var SKIN_ROWS = [
-    ['inspect', '① 가슴 노출 후 전극 부착 부위의 피부 상태 확인 (땀·피지·로션·상처)'],
-    ['alcohol', '② 알코올 스왑으로 피지·땀을 닦는다 (부착 부위별)'],
-    ['dry', '③ 마른 거즈로 완전히 건조시킨다 (젖은 피부·로션 위에 부착 금지)'],
-    ['hair', '④ 털이 많은 부위는 클리퍼(전기면도기)로 정리한다']
+    ['airway', '기도 개방 (두부 후굴·턱 들기)'],
+    ['fowler', '반좌위 (상체 30~45°)'],
+    ['o2', '산소 공급 준비 (처방·유량 확인)'],
+    ['report', '담당 의사에게 즉시 보고']
   ];
   var ELEC_LIST = [
-    ['ra', 'RA 전극(흰색)', '오른쪽 쇄골 아래 (우측 쇄골 하방)'],
-    ['la', 'LA 전극(검정)', '왼쪽 쇄골 아래 (좌측 쇄골 하방)'],
-    ['ll', 'LL 전극(빨강)', '왼쪽 5번째 늑간 중심액와선 (좌측 하부 늑골)']
-  ];
-  /* 가슴(흉부) 도식 위 전극 부착 지점 — % 좌표(프레임 990×605 기준 · ekg_electrodes.webp의 패드 위치에 맞춤) · trap은 함정(유방·뼈 돌출부·V 유도 자리) · 7번째 값은 라벨 왼쪽 표시 */
-  var ELEC_SPOTS = [
-    ['ra', 0.374, 0.426, '우측 쇄골 하방', 'RA · 흰색', false, true],
-    ['la', 0.607, 0.333, '좌측 쇄골 하방', 'LA · 검정', false, false],
-    ['ll', 0.700, 0.622, '좌측 하부 늑골', 'LL · 빨강', false, true],
-    ['lbreast', 0.657, 0.499, '좌측 유방 위', '함정 — 유방 위 −2', true, false],
-    ['sternum', 0.505, 0.405, '흉골 정중앙', '함정 — 뼈 돌출부 −2', true, false],
-    ['vspot', 0.573, 0.484, 'V 유도 자리', '함정 — 5리드 자리', true, true]
+    ['ra', 'RA 전극(흰색)', '우측 쇄골 하방'],
+    ['la', 'LA 전극(검정)', '좌측 쇄골 하방'],
+    ['ll', 'LL 전극(빨강)', '좌측 하부 늑골(5번째 늑간 중심액와선)']
   ];
   var ELEC_TRAP_MSG = {
-    lbreast: '좌측 유방 위는 유방 조직이 있어 전극 접촉이 불안정합니다 — 유방·뼈 돌출부를 피해 부착해야 합니다 (−2)',
-    sternum: '흉골 정중앙은 뼈 돌출부라 전극이 밀착되지 않습니다 — 뼈 돌출부를 피해 부착해야 합니다 (−2)',
-    vspot: '그 자리는 5리드의 흉부 유도(V) 자리입니다 — 3리드(RA·LA·LL)는 사지유도 위치에 부착합니다 (−2)'
+    v1: '그 자리는 5리드의 흉부 유도(V) 자리입니다 — 3리드(RA·LA·LL)는 사지유도 위치에 부착합니다 (−2)',
+    v2: '그 자리는 흉부 유도(V) 자리입니다 — 3리드(RA·LA·LL)는 사지유도 위치에 부착합니다 (−2)',
+    breast: '좌측 유방 위는 유방 조직이 있어 전극 접촉이 불안정합니다 — 유방·뼈 돌출부를 피해 부착해야 합니다 (−2)',
+    sternum: '흉골 정중앙은 뼈 돌출부라 전극이 밀착되지 않습니다 — 뼈 돌출부를 피해 부착해야 합니다 (−2)'
   };
-  var LEAD_MODES = [
-    ['lead1', 'Lead I'], ['lead2', 'Lead II'], ['lead3', 'Lead III'], ['v1', 'V1 (흉부 유도)']
-  ];
-  var LEAD_NOISE = [
-    ['check', '전극 접촉·부착 상태와 대상자 움직임(떨림)을 점검한다', '정답'],
-    ['hit', '모니터를 두드려 파형을 살린다', '함정'],
-    ['pass', '잡음이 있어도 그대로 진행한다', '함정 — −2']
-  ];
-  var ALARM_ROWS = [
-    ['hrhi', '① HR 상한 — 120회/분'],
-    ['hrlo', '② HR 하한 — 50회/분'],
-    ['spo2lo', '③ SpO₂ 하한 — 90% (COPD은 88~92% 목표)'],
-    ['alarmon', '④ 알람 ON 유지 — 음소거(OFF) 아님'],
-    ['edu', '⑤ 경고음이 울리면 간호사가 확인한다고 대상자에게 설명']
-  ];
+  var LEAD_MODES = ['Lead I', 'Lead II', 'Lead III', 'V1 (흉부 유도)'];
+  var ALARM_TGT = { hrhi: [115, 125, 120], hrlo: [45, 55, 50], spo2lo: [88, 92, 90] };
   var FIN_ROWS = [
-    ['cable', '① 측정 기계 줄(케이블)이 당기지 않도록 정리'],
-    ['gown', '② 환의·이불 정리, 대상자를 편안한 자세로 해준다'],
-    ['edu', '③ 이상 증상 교육 — 흉통·호흡곤란·어지럼·전극 부착부 가려움/발진 시 즉시 알리도록 설명'],
-    ['safety', '④ 대상자 안전 — 침상 낮추기·호출벨을 손 닿는 곳에 둔다']
+    ['cable', '측정 기계 줄(케이블)이 당기지 않도록 정리'],
+    ['gown', '환의·이불 정리 · 편안한 자세'],
+    ['edu', '이상 증상 교육 — 흉통·호흡곤란·어지럼·전극 부착부 가려움/발진 시 즉시 알림'],
+    ['safety', '대상자 안전 — 침상 낮추기 · 호출벨 손 닿는 곳']
   ];
   var RECORD_RESPS_UI = [
     '정상 동율동(NSR) 확인 — 특이 증상 없이 측정·모니터 적용을 협조적으로 수행함',
@@ -159,6 +130,50 @@
     '전극 부착부 가려움·불편감 호소 — 원인 확인·위치 조정 후 안내함',
     '대상자에게 손위생·이상 증상 보고 기준을 안내함'
   ];
+
+  /* ═══════════════════════════════════════════════════════════════
+     배경 일러스트 1:1 실측 좌표 (990×605 viewBox 단위)
+     · ekg_supplies.webp  : 물품 카트 · 처방지(clipboard 735~870 × 290~385) · 모니터(505~663 × 30~212) · 손소독제(733~822 × 127~296)
+     · ekg_spo2_sensor.webp: 혈압 커프 팔(280~410 × 50~140, IV 440~500) · 오른손 손등(300~560 × 340~540)·손톱(420·480·540 × 500·490·465) · 센서 프로브(480~635 × 345~435) · 측정기(765~930 × 400~520, 버튼 815,474)
+     · ekg_electrodes.webp : RA 패드(368,277) · LA 패드(602,197) · LL 패드(692,375) · V 유도 자리(562,292)·(388,468) · 유방(650,305) · 흉골(475,285)
+     · ekg_monitor_lead2.webp: 포트 흰(270,195)·검(273,238)·빨강(274,288) · 화면(362~668 × 122~382) · 종/전원 버튼(610,392) · 노브(665,388)
+     ═══════════════════════════════════════════════════════════════ */
+  var ZS = {
+    check: { open: [600, 68], trap: [850, 68], curtain: [855, 240], band: [920, 360], rx: [800, 340] },
+    site: {
+      arm: [438, 128], hand: [342, 392], nail: [478, 487, 80, 46],
+      acet: [878, 130], leave: [640, 150],
+      peri: { color: [490, 245], edema: [640, 120], motion: [845, 245] }
+    },
+    spo2: {
+      power: [816, 474], probe: [640, 135], finger: [553, 388], wrist: [318, 360],
+      low: { airway: [520, 72], fowler: [830, 72], o2: [520, 196], report: [830, 196], trap: [680, 312] },
+      caut: { move: [560, 72], light: [640, 190], report: [650, 310] }
+    },
+    skin: {
+      inspect: [500, 420], swab: [884, 470], gauze: [884, 470],
+      zones: { ra: [372, 277, 46], la: [602, 197, 46], ll: [692, 375, 46] },
+      hair: [880, 330], razor: [852, 440]
+    },
+    elec: {
+      pads: { ra: [368, 277], la: [602, 197], ll: [692, 375] },
+      traps: { v1: [562, 292], v2: [388, 468], breast: [650, 305], sternum: [475, 285] }
+    },
+    lead: {
+      ports: { ra: [270, 195], la: [273, 238], ll: [274, 288] },
+      power: [610, 392],
+      noise: { check: [520, 450], hit: [835, 450], pass: [520, 552] },
+      disc: [884, 185]
+    },
+    rhythm: {
+      dropX: 366, dropY: 128, dropW: 300, dropH: 252,
+      calLeft: [432, 190], abn: { check: [470, 505], report: [660, 512], watch: [850, 505], trap: [660, 392] }
+    },
+    alarm: { on: [610, 392], off: [665, 388] },
+    finish: { gown: [210, 548], cable: [700, 486], edu: [590, 70], safety: [860, 330] }
+  };
+  /* 모니터 화면 오버레이(동적 파형) — 화면 베젤 안쪽 */
+  var SCR = { x: 366, y: 128, w: 300, h: 252 };
 
   /* ── SVG 아이콘 (48×48, 통일 외곽선) ── */
   function ic(kind) {
@@ -177,6 +192,8 @@
       case 'wetpad': return '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" ' + f('#cfe0ec') + o + '/><path d="M17 30 c3 -7 8 -9 14 -11" fill="none" stroke="#4f9be0" stroke-width="2.4" stroke-linecap="round"/><path d="M12 11 l24 26 M36 11 l-24 26" stroke="#d8435f" stroke-width="3" stroke-linecap="round"/></svg>';
       case 'foley': return '<svg viewBox="0 0 48 48"><path d="M14 12 c8 6 8 20 20 24" fill="none" ' + o + '/><circle cx="14" cy="12" r="5" ' + f('#fff3c4') + o + '/><rect x="30" y="30" width="12" height="9" rx="3" ' + f('#dbeaf6') + o + '/><path d="M12 13 l10 20" stroke="#d8435f" stroke-width="3" stroke-linecap="round"/></svg>';
       case 'razor': return '<svg viewBox="0 0 48 48"><path d="M10 34 l18 -18 l6 6 l-18 18 z" ' + f('#e3e8ec') + o + '/><path d="M28 16 l6 -6 l6 6 l-6 6" ' + f('#9fb4c6') + o + '/><path d="M14 30 l4 4" stroke="#d8435f" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      case 'band': return '<svg viewBox="0 0 48 48"><rect x="6" y="15" width="36" height="18" rx="6" ' + f('#eef7ff') + o + '/><circle cx="14" cy="24" r="3.2" ' + f('#9fd0f5') + o + '/><path d="M21 21 h16 M21 27 h10" ' + o + '/></svg>';
+      case 'probe': return '<svg viewBox="0 0 48 48"><rect x="8" y="16" width="22" height="16" rx="5" ' + f('#f4f9fd') + o + '/><circle cx="30" cy="24" r="8" ' + f('#cfe5f8') + o + '/><path d="M8 24 h6 M30 32 c6 6 10 8 14 8" fill="none" ' + o + '/></svg>';
       case 'elecRa': return '<svg viewBox="0 0 48 48"><circle cx="24" cy="22" r="14" ' + f('#ffffff') + o + '/><circle cx="24" cy="22" r="6" ' + f('#eef3f7') + ' stroke="#9fb4c6" stroke-width="2"/><rect x="15" y="36" width="18" height="8" rx="3" ' + f('#ffffff') + o + '/></svg>';
       case 'elecLa': return '<svg viewBox="0 0 48 48"><circle cx="24" cy="22" r="14" ' + f('#ffffff') + o + '/><circle cx="24" cy="22" r="6" ' + f('#eef3f7') + ' stroke="#9fb4c6" stroke-width="2"/><rect x="15" y="36" width="18" height="8" rx="3" ' + f('#24383c') + o + '/></svg>';
       case 'elecLl': return '<svg viewBox="0 0 48 48"><circle cx="24" cy="22" r="14" ' + f('#ffffff') + o + '/><circle cx="24" cy="22" r="6" ' + f('#eef3f7') + ' stroke="#9fb4c6" stroke-width="2"/><rect x="15" y="36" width="18" height="8" rx="3" ' + f('#d8435f') + o + '/></svg>';
@@ -202,6 +219,16 @@
     if (/LL 전극/.test(n)) return 'elecLl';
     return 'box';
   }
+  function itemIcon(k) {
+    if (k === 'band') return 'band';
+    if (k === 'probe') return 'probe';
+    if (k === 'swab' || k === 'acetone') return 'acetone';
+    if (k === 'gauze') return 'gauze';
+    if (k === 'caliper') return 'box';
+    if (/^lead|^disc/.test(k)) return 'cable';
+    if (k === 'ra') return 'elecRa'; if (k === 'la') return 'elecLa'; if (k === 'll') return 'elecLl';
+    return 'box';
+  }
 
   /* ── 유틸 ── */
   function $(id) { return document.getElementById(id); }
@@ -210,6 +237,7 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function mmss(sec) { sec = Math.max(0, Math.floor(sec)); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
   function stampText() { var d = new Date(); return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function pct(v, total) { return (v / total * 100).toFixed(2) + '%'; }
 
   /* ═══════════════════════════════════════════════════════════════
      상태 · 세션
@@ -249,14 +277,14 @@
   }
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
-  function newCheck() { return { ask: '', askOk: false, wri: { name: false, reg: false }, explain: false, curtain: false }; }
-  function newSite() { return { side: '', sideOk: false, nail: '', nailOk: false, peri: { color: false, edema: false, motion: false } }; }
-  function newSpo2() { return { power: false, site: '', siteOk: false, measured: false, caut: { move: false, light: false, report: false }, lowAct: { airway: false, fowler: false, o2: false, report: false }, lowTrap: false }; }
-  function newSkin() { return { rows: { inspect: false, alcohol: false, dry: false, hair: false }, wet: false }; }
-  function newElec() { return { sel: '', placed: { ra: false, la: false, ll: false }, wrong: [] }; }
-  function newLead() { return { cable: false, power: false, mode: '', modeOk: false, noise: '', noiseOk: false }; }
-  function newRhythm() { return { hrPick: '', hrOk: false, rhPick: '', rhOk: false, abnAct: { check: false, report: false, watch: false } }; }
-  function newAlarm() { return { rows: { hrhi: false, hrlo: false, spo2lo: false, alarmon: false, edu: false }, alarmOff: false }; }
+  function newCheck() { return { openQ: '', trapClosed: false, matched: false, explained: false, curtain: false }; }
+  function newSite() { return { side: '', sideOk: false, nailScrub: 0, nailOk: false, leaveTrap: false, peri: { color: false, edema: false, motion: false } }; }
+  function newSpo2() { return { power: false, probe: false, siteOk: false, measured: false, lowAct: { airway: false, fowler: false, o2: false, report: false }, lowTrap: false, caut: { move: false, light: false, report: false } }; }
+  function newSkin() { return { inspect: false, swabOn: false, al: { ra: false, la: false, ll: false }, alProg: { ra: 0, la: 0, ll: 0 }, dryProg: { ra: 0, la: 0, ll: 0 }, dry: { ra: false, la: false, ll: false }, alcoholDone: false, dryDone: false, hair: false, wetTrap: false, razorTrap: false }; }
+  function newElec() { return { placed: { ra: false, la: false, ll: false }, wrong: [] }; }
+  function newLead() { return { connected: { ra: false, la: false, ll: false }, power: false, mode: 0, modeOk: false, artifact: false, noiseOk: false, disconnected: '', reconnected: false, hitTrap: false }; }
+  function newRhythm() { return { calX: 0, calInit: false, calOk: false, measHr: 0, rhPick: '', rhOk: false, abnAct: { check: false, report: false, watch: false } }; }
+  function newAlarm() { return { hrhi: 100, hrlo: 60, spo2lo: 85, rows: { hrhi: false, hrlo: false, spo2lo: false, alarmon: false, edu: false }, alarmOff: false }; }
   function newFinish() { return { rows: { cable: false, gown: false, edu: false, safety: false } }; }
   function newRecord() { return { open: false, checks: nine(false), resp: '', note: '', submitted: false }; }
   function recordChecks() {
@@ -288,19 +316,19 @@
     if (rhythm === 'sinus_tachy' && hr <= 100) rhythm = 'nsr';
     var hypoxic = sv < 94;
     var abn = rhythm !== 'nsr';
-    var hrOpts = [hr + 18, hr, Math.max(34, hr - 14)];
     var st = {
       id: 16, name: '16 말초산소포화도 측정과 심전도 모니터 적용', isOsce: !!(boot && boot.isOsce),
       startAt: Date.now(), limitSec: 780, phase: 'prep', stepIdx: 0,
       score: 100, deductions: [], stepPts: STEPS.map(function () { return 100; }), stepLog: STEPS.map(function () { return { ok: true, pts: 100 }; }),
       patient: pt, rxText: rxText, emr: emr, caseId: caseId, caseNote: cs ? cs.note : '',
-      hr: hr, spo2val: sv, rhythm: rhythm, hypoxic: hypoxic, abn: abn, hrOpts: hrOpts,
+      hr: hr, spo2val: sv, rhythm: rhythm, hypoxic: hypoxic, abn: abn,
       items: buildItems(), prep: { sel: [], selMap: {}, wrong: [] },
       emrOpen: false,
       hygList: { main: newHyg(), fin: newHyg() },
       check: newCheck(), site: newSite(), spo2St: newSpo2(), skin: newSkin(), elec: newElec(), lead: newLead(), rhythmSt: newRhythm(), alarm: newAlarm(), finish: newFinish(), record: newRecord(),
-      armed: null, drag: null, done: false, result: null, lastStepAt: Date.now(), _once: {}
+      armed: null, drag: null, hold: null, holdP: {}, done: false, result: null, lastStepAt: Date.now(), _once: {}
     };
+    st.discCase = DISCONN_CASES[caseId] || '';
     return st;
   }
   function curStepIdx() { return S ? S.stepIdx : 0; }
@@ -325,6 +353,7 @@
     while (M.refs.toasts.children.length > 2) M.refs.toasts.removeChild(M.refs.toasts.firstChild);
     setTimeout(function () { d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 300); }, 2600);
   }
+
   /* ═══════════════════════════════════════════════════════════════
      씬 빌더 (assets/ekg/*.webp + assets/iv/cart_scene.webp)
      ═══════════════════════════════════════════════════════════════ */
@@ -347,6 +376,130 @@
   function spo2Scene() { return ekgSceneImg('ekg_spo2_sensor.webp'); }
   function electrodeScene() { return ekgSceneImg('ekg_electrodes.webp'); }
   function monitorScene() { return ekgSceneImg('ekg_monitor_lead2.webp'); }
+
+  /* ═══════════════════════════════════════════════════════════════
+     직접 조작 프리미티브 — 핫스팟 · 드래그 아이템 · 드롭존 · 문지름 · 홀드 · 슬라이더 · 함정
+     ═══════════════════════════════════════════════════════════════ */
+  function bubInner(icn, title, sub) { return '<span class="ekg-bic">' + icn + '</span><span class="ekg-blb"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'; }
+  function dhot(act, k, x, y, inner, cls, aria, hold) {
+    var st = 'left:' + pct(x, FW) + ';top:' + pct(y, FH) + ';';
+    var attrs = (act ? ' data-act="' + act + '"' : '') + (k != null ? ' data-k="' + k + '"' : '') + (hold ? ' data-hold="' + hold + '"' : '');
+    return '<button type="button" class="ekg-dhot ' + (cls || '') + '" style="' + st + '"' + attrs + ' aria-label="' + esc(aria || '') + '">' + inner + (hold ? '<span class="ekg-hmini"><i id="ekg-hm-' + hold + '"></i></span>' : '') + '</button>';
+  }
+  function spot(act, k, x, y, label, sub, cls, aria, hold) {
+    var inner = '<span class="ekg-spotring"></span><span class="ekg-spotlb"><b>' + esc(label) + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</span>';
+    return dhot(act, k, x, y, inner, 'ekg-spot ' + (cls || ''), aria || label, hold);
+  }
+  function ditem(k, x, y, icon, lb, cls) {
+    var st = 'left:' + pct(x, FW) + ';top:' + pct(y, FH) + ';';
+    return '<button type="button" class="ekg-ditem ' + (cls || '') + '" style="' + st + '" data-drag="' + k + '">' + '<span class="di-ic">' + ic(icon) + '</span>' + '<span class="di-lb">' + esc(lb) + '</span></button>';
+  }
+  function dzone(act, k, x, y, r, lbt, cls) {
+    var st = 'left:' + pct(x, FW) + ';top:' + pct(y, FH) + ';width:' + pct(r * 2, FW) + ';height:' + pct(r * 2, FH) + ';';
+    return '<button type="button" class="ekg-dzone ' + (cls || '') + '" style="' + st + '" data-act="' + act + '" data-k="' + k + '"><span class="lbt">' + lbt + '</span></button>';
+  }
+  function dscrub(x, y, rx, ry, key, inner, cls) {
+    var st = 'left:' + pct(x, FW) + ';top:' + pct(y, FH) + ';width:' + pct(rx * 2, FW) + ';height:' + pct(ry * 2, FH) + ';';
+    return '<div class="ekg-scrubzone ' + (cls || '') + '" data-scrub="' + key + '" style="' + st + '"><span class="ekg-scrub-lb">' + inner + '</span></div>';
+  }
+  function holdBtn(key, label, small, id, cls) {
+    return '<button type="button" class="ekg-holdbtn ' + (cls || '') + '" data-hold="' + key + '"' + (id ? ' id="' + id + '"' : '') + '><b>' + esc(label) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') + '<span class="hbar"><i id="ekg-hb-' + key + '-bar"></i></span></button>';
+  }
+  function sliderHTML(key, label, min, max, step, val, unit, ok, hint) {
+    var t = (val - min) / (max - min) * 100;
+    var disp = key === 'mode' ? LEAD_MODES[val] : String(val);
+    return '<div class="ekg-slider' + (ok ? ' ok' : '') + '" id="ekg-sl-' + key + '" data-slider="' + key + '">' +
+      '<div class="sl-hd"><b>' + esc(label) + '</b><em class="sl-val"><i id="ekg-slv-' + key + '">' + esc(disp) + '</i>' + esc(unit) + (ok ? ' ✓' : '') + '</em></div>' +
+      '<div class="sl-track" id="ekg-sltrack-' + key + '" data-min="' + min + '" data-max="' + max + '" data-step="' + step + '" data-key="' + key + '"><i class="sl-fill" style="width:' + t.toFixed(1) + '%"></i><span class="sl-knob" style="left:' + t.toFixed(1) + '%"></span></div>' +
+      (hint ? '<div class="sl-hint">' + esc(hint) + '</div>' : '') + '</div>';
+  }
+
+  /* ── 홀드 엔진 ── */
+  var HOLD_NEED = { checkExplain: 0.9, measure: 0.9, alarmEdu: 0.9, finEdu: 0.9 };
+  var HOLD_FAIL_MSG = { checkExplain: '0.9초 이상 누르고 있어야 설명이 완료돼요', measure: '0.9초 이상 누르고 있어야 Pleth·수치 확인이 완료돼요', alarmEdu: '0.9초 이상 누르고 있어야 설명이 완료돼요', finEdu: '0.9초 이상 누르고 있어야 이상 증상 교육이 완료돼요' };
+  var HOLD_LOCK_MSG = { checkExplain: '이미 설명을 마쳤어요', measure: '먼저 전원을 켜고 센서를 손가락 끝에 부착하세요', alarmEdu: '먼저 알람 범위를 설정하세요', finEdu: '이미 이상 증상 교육을 마쳤어요' };
+  function holdAllowed(k) {
+    if (!S) return false;
+    var id = curStep().id, c = S.check, sp = S.spo2St, al = S.alarm, fi = S.finish;
+    if (k === 'checkExplain') return id === 'check' && !c.explained;
+    if (k === 'measure') return id === 'spo2' && sp.power && sp.siteOk && !sp.measured;
+    if (k === 'alarmEdu') return id === 'alarm' && !al.rows.edu;
+    if (k === 'finEdu') return id === 'finish' && !fi.rows.edu;
+    return false;
+  }
+  function holdDenied(k) { toast(HOLD_LOCK_MSG[k] || '지금은 누를 수 없어요', 'info'); }
+  function holdRelease(silent) {
+    if (!S || !S.hold) return;
+    var k = S.hold.k; S.hold = null; S.holdP[k] = 0;
+    var els = document.querySelectorAll('.ekg-holdbtn.holding, .ekg-dhot.holding');
+    for (var ei = 0; ei < els.length; ei++) els[ei].classList.remove('holding');
+    if (!silent) toast(HOLD_FAIL_MSG[k] || '꾹 누르고 있어야 진행돼요', 'info');
+    instRefresh();
+  }
+  function updateHoldBars(k, frac) {
+    var p = Math.round(clamp(frac, 0, 1) * 100);
+    var b = document.getElementById('ekg-hb-' + k + '-bar'); if (b) b.style.width = p + '%';
+    var m = document.getElementById('ekg-hm-' + k); if (m) m.style.width = p + '%';
+  }
+  function tickHold(dt) {
+    if (!S || !S.hold) return;
+    var k = S.hold.k, need = HOLD_NEED[k] || 0.9;
+    S.holdP[k] = Math.min(need, (S.holdP[k] || 0) + dt);
+    updateHoldBars(k, S.holdP[k] / need);
+    if (S.holdP[k] >= need - 1e-6) {
+      if (!holdAllowed(k)) { holdRelease(true); return; }
+      holdComplete(k);
+    }
+  }
+  function holdComplete(k) {
+    var c = S.check, sp = S.spo2St, al = S.alarm, fi = S.finish;
+    S.hold = null; S.holdP[k] = 0;
+    var els = document.querySelectorAll('.ekg-holdbtn.holding, .ekg-dhot.holding');
+    for (var ei = 0; ei < els.length; ei++) els[ei].classList.remove('holding');
+    if (k === 'checkExplain') { c.explained = true; fx('ok'); toast('대상자에게 SpO₂ 측정·심전도 모니터 적용의 목적과 절차를 설명 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'measure') {
+      sp.measured = true; fx('ok');
+      toast('SpO₂ ' + S.spo2val + '% · Pleth 파형 안정 ' + (S.hypoxic ? '— ⚠ 저산소(<94%)!' : '— 정상(95~100%)'), S.hypoxic ? 'warn' : 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (k === 'alarmEdu') { al.rows.edu = true; fx('tap'); toast('경고음이 울리면 간호사가 확인한다고 대상자에게 설명 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'finEdu') { fi.rows.edu = true; fx('tap'); toast('이상 증상(흉통·호흡곤란·어지럼·전극 부착부 가려움/발진) 시 즉시 알리도록 교육 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+  }
+  /* ── 슬라이더 ── */
+  function sliderState(key) {
+    if (key === 'mode') return { min: 0, max: 3, step: 1, val: S.lead.mode };
+    if (key === 'hrhi') return { min: 60, max: 160, step: 5, val: S.alarm.hrhi };
+    if (key === 'hrlo') return { min: 30, max: 100, step: 5, val: S.alarm.hrlo };
+    return { min: 80, max: 100, step: 1, val: S.alarm.spo2lo };
+  }
+  function alarmIn(key) { var t = ALARM_TGT[key]; return t ? (S.alarm[key] >= t[0] && S.alarm[key] <= t[1]) : false; }
+  function setSliderVal(key, val) {
+    if (key === 'mode') {
+      S.lead.mode = Math.round(val);
+      if (S.lead.mode === 1 && !S.lead.modeOk) { S.lead.modeOk = true; fx('tap'); toast('Lead II 설정 ✓ — 리듬·HR 확인의 기본 유도', 'ok'); }
+      if (S.lead.mode !== 1) { S.lead.modeOk = false; S.lead.artifact = false; }
+      if (S.lead.power && S.lead.modeOk && !S.lead.noiseOk) S.lead.artifact = true;
+      return;
+    }
+    S.alarm[key] = Math.round(val);
+    S.alarm.rows[key] = alarmIn(key);
+  }
+  function setSliderFromClient(key, cx) {
+    var tr = document.getElementById('ekg-sltrack-' + key); if (!tr) return;
+    var r = tr.getBoundingClientRect(); if (r.width < 4) return;
+    var st = sliderState(key);
+    var t = clamp((cx - r.left) / r.width, 0, 1);
+    var raw = st.min + t * (st.max - st.min);
+    var v = Math.round(raw / st.step) * st.step;
+    v = clamp(v, st.min, st.max);
+    setSliderVal(key, v);
+    var p = ((v - st.min) / (st.max - st.min) * 100).toFixed(1);
+    var kb = tr.querySelector('.sl-knob'); if (kb) kb.style.left = p + '%';
+    var fl = tr.querySelector('.sl-fill'); if (fl) fl.style.width = p + '%';
+    var vv = document.getElementById('ekg-slv-' + key); if (vv) vv.textContent = (key === 'mode' ? LEAD_MODES[v] : String(v));
+    var box = document.getElementById('ekg-sl-' + key); if (box) box.classList.toggle('ok', key === 'mode' ? v === 1 : alarmIn(key));
+    var vhost = tr.parentNode ? tr.parentNode.querySelector('.sl-val') : null;
+  }
 
   /* ═══════════════════════════════════════════════════════════════
      루트 HTML · 마운트 · 레이아웃
@@ -557,10 +710,12 @@
     return { u: (cx - f.left) / f.w, v: (cy - f.top) / f.h, x: cx - f.left, y: cy - f.top };
   }
   function inFrame(uv, pad) { pad = pad == null ? 0.03 : pad; return !!uv && uv.u >= -pad && uv.u <= 1 + pad && uv.v >= -pad && uv.v <= 1 + pad; }
+  function stageXY(uv) { return { x: uv.u * FW, y: uv.v * FH }; }
 
   /* ═══════════════════════════════════════════════════════════════
-     파형 SVG (Pleth · Lead II ECG)
+     파형 SVG (Pleth · Lead II ECG) — 모니터 화면 오버레이
      ═══════════════════════════════════════════════════════════════ */
+  var RPEAK_T = 0.335;
   function plethPath(w, h) {
     var pts = [], cy = h * 0.55, amp = h * 0.32, per = w / 4.2;
     for (var x = 0; x <= w; x += 2) {
@@ -577,7 +732,6 @@
     return pts.join(' ');
   }
   function ecgValue(kind, beatIdx, t) {
-    // t in [0,1) over one beat
     var stElev = kind === 'st_elev';
     if (kind === 'vf') {
       var s = Math.sin(t * Math.PI * 2 * 3.1 + beatIdx) * Math.sin(t * Math.PI + 0.4);
@@ -590,32 +744,27 @@
       if (t > 0.10 && t < 0.22) v += Math.sin((t - 0.10) / 0.12 * Math.PI) * 0.22;
     }
     if (t >= 0.27 && t < 0.30) v += -0.14;
-    else if (t >= 0.30 && t < 0.37) v += 1.0 * Math.sin((t - 0.30) / 0.07 * Math.PI * 0.5 + 0) * Math.sin((t - 0.30) / 0.07 * Math.PI);
+    else if (t >= 0.30 && t < 0.37) v += 1.0 * Math.sin((t - 0.30) / 0.07 * Math.PI * 0.5) * Math.sin((t - 0.30) / 0.07 * Math.PI);
     else if (t >= 0.37 && t < 0.43) v += -0.32;
     else if (t >= 0.43 && t < 0.52) v += stElev ? 0.42 : 0;
     else if (t >= 0.52 && t < 0.74) v += Math.sin((t - 0.52) / 0.22 * Math.PI) * (stElev ? 0.42 : 0.30);
     return v;
   }
-  function ecgPoints(kind, w, h) {
-    var cy = h * 0.62, amp = h * 0.36, pts = [];
-    var baseRR = kind === 'sinus_brady' ? 0.26 * w : kind === 'sinus_tachy' ? 0.105 * w : kind === 'afib' ? 0.15 * w : 0.175 * w;
-    var rng = 987654321;
+  /* 화면용 ECG — 가로 = 6초, RR 간격은 HR에서 계산 */
+  function ecgStripPoints(kind, w, h, hr) {
+    var cy = h * 0.42, amp = h * 0.34, rr = w * 60 / (Math.max(30, hr) * 6), pts = [];
+    for (var x = 0; x <= w; x += 1.2) {
+      var bi = Math.floor(x / rr), t = (x - bi * rr) / rr;
+      pts.push(x.toFixed(1) + ',' + (cy - ecgValue(kind, bi, clamp(t, 0, 1)) * amp).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+  function ecgRRpx(hr) { return SCR.w * 60 / (Math.max(30, hr) * 6); }
+  function ecgR1(hr) { return ecgRRpx(hr) * RPEAK_T; }
+  function noisePath(w, h, seed) {
+    var pts = [], rng = seed || 12345;
     function rnd() { rng = (rng * 1103515245 + 12345) & 0x7fffffff; return rng / 0x7fffffff; }
-    var bx = 0, bidx = 0;
-    var rrList = [];
-    while (bx < w + baseRR) {
-      var rr = baseRR;
-      if (kind === 'afib') rr = baseRR * (0.58 + rnd() * 0.85);
-      rrList.push(rr); bx += rr; bidx++;
-    }
-    var x = 0, bi = 0, start = 0;
-    var stepX = 1.6;
-    for (var px = 0; px <= w; px += stepX) {
-      while (px >= start + rrList[bi] && bi < rrList.length - 1) { start += rrList[bi]; bi++; }
-      var t = (px - start) / rrList[bi];
-      var v = ecgValue(kind, bi, clamp(t, 0, 1));
-      pts.push(px.toFixed(1) + ',' + (cy - v * amp).toFixed(1));
-    }
+    for (var x = 0; x <= w; x += 2) pts.push(x.toFixed(1) + ',' + (h * 0.42 + (rnd() - 0.5) * h * 0.5).toFixed(1));
     return pts.join(' ');
   }
 
@@ -623,7 +772,7 @@
      페인트 (HUD · 단계바 · 안내 · 무대 · 오버레이 · 트레이 · CTA)
      ═══════════════════════════════════════════════════════════════ */
   function paintAll() {
-    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); updateLive(); syncModals();
+    paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); syncModals();
   }
   function hygNeedAt() {
     var id = curStep().id;
@@ -676,71 +825,79 @@
     if (step === 'check') {
       var c = S.check;
       if (S.hygList.main.count < 1) return '먼저 손위생을 수행하세요 — 상단 [손소독제] 또는 [물과 비누]를 누르세요(파란 원 6단계).';
-      if (!c.askOk) return '대상자 확인 — 이름을 개방형으로 질문하세요(폐쇄형 질문 "OO님 맞으시죠?"는 −2!).';
-      if (!(c.wri.name && c.wri.reg)) return '입원팔찌와 처방(EMR)을 대조하세요 — 성명·등록번호 ' + ((c.wri.name ? 1 : 0) + (c.wri.reg ? 1 : 0)) + '/2.';
-      if (!c.explain) return '대상자에게 SpO₂ 측정·심전도 모니터 적용의 목적과 절차를 설명하세요.';
-      if (!c.curtain) return '커튼(프라이버시)을 닫아 주세요 — 가슴 노출 시 타인에게 보이지 않도록.';
+      if (c.openQ !== 'open') return '대상자 확인 — 무대의 [성함 질문] 버블을 누르세요(폐쇄형 질문은 −2!).';
+      if (!c.matched) return '입원팔찌를 처방지의 [처방 대조] 칸으로 끌어다 대조하세요.';
+      if (!c.explained) return '오른쪽 [목적·절차 설명]을 0.9초 이상 꾹 누르세요.';
+      if (!c.curtain) return '커튼(프라이버시)을 눌러 닫으세요 — 가슴 노출 시 타인에게 보이지 않도록.';
       return '손위생·대상자 확인·목적 설명·커튼 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'site') {
       var st = S.site;
-      if (!st.sideOk) return 'SpO₂ 측정 부위를 고르세요 — 왼팔에는 혈압 커프와 IV 라인이 있습니다. 커프·IV 없는 반대쪽 손은?';
-      if (st.nail !== 'remove') return '손톱 상태 확인 — 매니큐어(네일아트)·인조손톱은 빛 흡수를 방해해 측정 오차를 줍니다(아세톤으로 제거).';
+      if (!st.sideOk) return '측정할 손을 고르세요 — 왼팔에는 혈압 커프와 IV 라인이 있습니다. 커프·IV 없는 손을 누르세요.';
+      if (!st.nailOk) return '아세톤 솜을 손톱 위로 끌어다 문질러 매니큐어를 제거하세요.';
       var missP = SITE_PERI.filter(function (r) { return !st.peri[r[0]]; });
-      if (missP.length) return '말초 점검 ' + (3 - missP.length) + '/3 — ' + missP[0][1].replace(/^[①②③]\s*/, '') + '.';
+      if (missP.length) return '말초 점검 ' + (3 - missP.length) + '/3 — 무대의 ' + missP[0][1] + ' 버블을 누르세요.';
       return '측정 부위 점검·준비 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'spo2') {
       var sp = S.spo2St;
-      if (!sp.power) return '맥박산소측정기 전원을 켜고 센서에 불이 들어오는지 확인하세요.';
-      if (!sp.siteOk) return '센서 부착 부위를 고르세요 — 손가락 끝(손톱 쪽에 센서 창)에 부착합니다.';
-      if (!sp.measured) return '[수치·파형 확인 →]을 눌러 Pleth 파형과 SpO₂ 수치를 읽으세요.';
+      if (!sp.power) return '맥박산소측정기 전원 버튼(기기 왼쪽 동그란 버튼)을 누르세요.';
+      if (!sp.siteOk) return 'SpO₂ 센서 프로브를 손가락 끝(센서가 있는 손가락)으로 끌어다 부착하세요.';
+      if (!sp.measured) return '오른쪽 [Pleth·수치 확인]을 0.9초 이상 꾹 눌러 파형과 SpO₂를 확인하세요.';
       if (S.hypoxic) {
         var missL = LOW_ACT.filter(function (r) { return !sp.lowAct[r[0]]; });
-        if (missL.length) return '⚠ SpO₂ ' + S.spo2val + '% 저산소! 대응 ' + (4 - missL.length) + '/4 — ' + missL[0][1].replace(/^[①②③④]\s*/, '');
+        if (missL.length) return '⚠ SpO₂ ' + S.spo2val + '% 저산소! 대응 ' + (4 - missL.length) + '/4 — 무대의 ' + missL[0][1].split(' (')[0] + ' 버블을 누르세요.';
       }
       var missC = SPO2_CAUT.filter(function (r) { return !sp.caut[r[0]]; });
-      if (missC.length) return '주의점 설명 ' + (3 - missC.length) + '/3 — ' + missC[0][1].replace(/^[①②③④]\s*/, '').split(' (')[0];
+      if (missC.length) return '주의점 설명 ' + (3 - missC.length) + '/3 — 무대의 ' + missC[0][1].split('·')[0].split(' ')[0] + '… 버블을 누르세요.';
       return 'SpO₂ 확인 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'skinprep') {
       var sk = S.skin;
-      var missS = SKIN_ROWS.filter(function (r) { return !sk.rows[r[0]]; });
-      if (missS.length) return '피부 준비 ' + (4 - missS.length) + '/4 — ' + missS[0][1].replace(/^[①②③④]\s*/, '');
+      if (!sk.inspect) return '가슴 피부 상태를 확인하세요 — 무대의 [피부 상태 확인] 핫스팟을 누르세요.';
+      if (!sk.alcoholDone) return '알코올 스왑을 RA·LA·LL 부위로 끌어다 문질러 피지·땀을 닦으세요 (' + (sk.al.ra ? 1 : 0) + (sk.al.la ? 1 : 0) + (sk.al.ll ? 1 : 0) + '/3).';
+      if (!sk.dryDone) return '마른 거즈로 RA·LA·LL 부위를 문질러 완전히 건조하세요 (' + (sk.dry.ra ? 1 : 0) + (sk.dry.la ? 1 : 0) + (sk.dry.ll ? 1 : 0) + '/3).';
+      if (!sk.hair) return '털이 많은 부위는 클리퍼로 정리하세요 — 무대의 [클리퍼로 털 정리] 버블.';
       return '피부 준비 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'electrodes') {
       var el = S.elec, pn = (el.placed.ra ? 1 : 0) + (el.placed.la ? 1 : 0) + (el.placed.ll ? 1 : 0);
-      if (pn < 3) return '전극 부착 ' + pn + '/3 — 오른쪽 트레이에서 전극을 고른 뒤 가슴의 정확한 위치를 누르세요. RA(우측 쇄골 하방·흰색) · LA(좌측 쇄골 하방·검정) · LL(좌측 하부 늑골·빨간색).';
+      if (pn < 3) return '전극 부착 ' + pn + '/3 — 오른쪽 트레이의 전극을 가슴의 정확한 위치로 끌어다 놓으세요. RA(우측 쇄골 하방·흰색) · LA(좌측 쇄골 하방·검정) · LL(좌측 하부 늑골·빨간색).';
       return '전극 3개 부착 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'lead') {
       var ld = S.lead;
-      if (!ld.cable) return '리드 케이블을 전극에 연결하세요 — RA(흰색)·LA(검정)·LL(빨강)을 각 전극에 정확히.';
-      if (!ld.power) return '심전도 모니터 전원을 켜세요.';
-      if (!ld.modeOk) return '모니터 유도를 선택하세요 — 심전도 모니터링의 기본은 Lead II입니다(Lead I/III·V1 오답 −2).';
-      if (!ld.noiseOk) return 'Lead II 파형에 잡음(노이즈)이 섞여 보입니다 — 전극 접촉·부착 상태와 대상자 움직임을 점검하세요.';
+      var cn = (ld.connected.ra ? 1 : 0) + (ld.connected.la ? 1 : 0) + (ld.connected.ll ? 1 : 0);
+      if (cn < 3) return '리드 커넥터 연결 ' + cn + '/3 — 트레이의 흰색(RA)·검정(LA)·빨강(LL) 커넥터를 모니터 왼쪽의 같은 색 포트로 끌어다 놓으세요.';
+      if (!ld.power) return '심전도 모니터 전원 버튼(손이 가리키는 파란 버튼)을 누르세요.';
+      if (!ld.modeOk) return '오른쪽 유도 슬라이더를 Lead II로 맞추세요.';
+      if (!ld.noiseOk) return '파형에 잡음(아티팩트)이 섞였습니다 — 무대의 [전극 접촉·움직임 점검] 버블을 누르세요.';
+      if (ld.disconnected && !ld.reconnected) return '⚠ ' + ld.disconnected.toUpperCase() + ' 리드가 분리되었습니다 — 분리된 리드 커넥터를 모니터의 같은 색 포트로 다시 끌어다 연결하세요.';
       return '모니터 설정 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'rhythm') {
       var rh = S.rhythmSt;
-      if (!rh.hrOk) return '모니터의 HR(심박동수)을 확인해 고르세요 — Lead II 파형의 RR 간격을 보고 HR을 읽습니다.';
-      if (!rh.rhOk) return 'Lead II 파형의 리듬을 판독하세요 — 정상 동율동(NSR)인지, 빈맥·서맥·심방세동·ST 상승인지.';
+      if (!rh.calOk) return '모니터 화면의 R파 캘리퍼(◀ ▶)를 옆 R파 정점까지 좌우로 끌어 HR을 측정하세요.';
+      if (!rh.rhOk) return '오른쪽 트레이의 리듬 라벨을 파형 화면으로 끌어다 판독하세요.';
       if (S.abn) {
         var missA = [['check', '즉시 대상자 의식·맥박 사정'], ['report', '담당 의사에게 즉시 보고'], ['watch', '모니터 파형·활력징후 지속 관찰']].filter(function (r) { return !rh.abnAct[r[0]]; });
-        if (missA.length) return '⚠ ' + RHYTHM_LABEL[S.rhythm] + ' — 응급 대응 ' + (3 - missA.length) + '/3: ' + missA[0][1] + ' (알람 끄고 무시 −2!).';
+        if (missA.length) return '⚠ ' + RHYTHM_LABEL[S.rhythm] + ' — 응급 대응 ' + (3 - missA.length) + '/3: 무대의 [' + missA[0][1] + '] 버블 (알람 끄고 무시 −2!).';
       }
       return '파형 판독 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'alarm') {
-      var al = S.alarm, missAl = ALARM_ROWS.filter(function (r) { return !al.rows[r[0]]; });
-      if (missAl.length) return '알람 설정 ' + (5 - missAl.length) + '/5 — ' + missAl[0][1].replace(/^[①②③④⑤]\s*/, '');
+      var al = S.alarm;
+      if (!al.rows.hrhi || !al.rows.hrlo || !al.rows.spo2lo) return '오른쪽 슬라이더로 알람 범위를 맞추세요 — HR 상한 120 · HR 하한 50 · SpO₂ 하한 90%(COPD 88~92%).';
+      if (!al.rows.alarmon) return '무대의 [알람 ON] 버튼(손이 가리키는 종 버튼)을 누르세요 — OFF(음소거)는 −2!';
+      if (!al.rows.edu) return '오른쪽 [경고음 시 간호사 확인 설명]을 0.9초 이상 꾹 누르세요.';
       return '알람 설정 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'finish') {
-      var fi = S.finish, missF = FIN_ROWS.filter(function (r) { return !fi.rows[r[0]]; });
-      if (missF.length) return '마무리 ' + (4 - missF.length) + '/4 — ' + missF[0][1].replace(/^[①②③④]\s*/, '').split(' — ')[0];
-      if (S.hygList.fin.count < 1) return '마무리 손위생을 수행하세요 — [마무리 손위생 →] (손소독제 6단계).';
+      var fi = S.finish;
+      if (!fi.rows.edu) return '오른쪽 [이상 증상 교육]을 0.9초 이상 꾹 누르세요.';
+      var missF = FIN_ROWS.filter(function (r) { return !fi.rows[r[0]]; });
+      if (missF.length) return '마무리 ' + (4 - missF.length) + '/4 — 무대의 [' + missF[0][1].split(' — ')[0].split(' · ')[0] + '] 핫스팟.';
+      if (S.hygList.fin.count < 1) return '마무리 손위생을 수행하세요 — 상단 [손소독제]를 누르세요(파란 원 6단계).';
       return '마무리 완료 — [간호 완료 →]를 누르세요.';
     }
     if (step === 'recordstep') return '간호기록지에 주호소(c.c)·SpO₂ %/부위·EKG 리듬/HR/Lead II·알람 설정·피부 준비·전극 위치·대상자 반응을 기록하세요.';
@@ -765,8 +922,17 @@
   function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
 
   /* ═══════════════════════════════════════════════════════════════
-     단계별 카드 · 오버레이
+     단계별 무대 오버레이 · 도크(상태·홀드·슬라이더)
      ═══════════════════════════════════════════════════════════════ */
+  function dockHTML(title, rows, extra) {
+    var h = '<div class="ekg-card ekg-dock" id="ekg-dock"><div class="t">' + title + '</div>';
+    rows.forEach(function (r) {
+      if (!r) return;
+      h += '<div class="dk-row' + (r[0] ? ' ok' : '') + '"><span>' + (r[0] ? '✓' : '○') + '</span>' + r[1] + '</div>';
+    });
+    if (extra) h += extra;
+    return h + '</div>';
+  }
   function rxCardHTML() {
     var p = S.patient;
     return '<div class="ekg-card ekg-rxcard" id="ekg-rxcard">' +
@@ -775,180 +941,78 @@
       '<div class="rxsub">' + esc(p.name) + ' (' + esc(p.sex) + '/' + esc(p.age) + ') · ' + esc(p.room) + ' · ' + esc(p.dx) + '</div>' +
       '</div>';
   }
-  function checkCardHTML() {
-    var c = S.check;
-    var h = rxCardHTML() +
-      '<div class="ekg-card ekg-stepcard ekg-linecard" id="ekg-ckcard"><div class="t">🧼 손위생 · 대상자 확인 · 목적 설명 · 커튼</div>' +
-      '<div class="ekg-vitsub">손위생(6단계) 후 <b>개방형 질문</b>과 <b>입원팔찌↔처방 대조</b>로 대상자를 확인합니다. 폐쇄형 질문 −2!</div>' +
-      '<div class="ekg-vitsub" style="margin-top:3px;">① 대상자 확인 질문 — ' + esc(S.patient.name) + ' (' + esc(S.patient.sex) + '/' + esc(S.patient.age) + ', ' + esc(S.patient.room) + ')</div>' +
-      '<div class="ekg-optrow ekg-row2">' +
-        '<button type="button" class="ekg-optbtn' + (c.ask === 'open' ? (c.askOk ? ' on' : ' bad') : '') + '" data-act="ekg-ask" data-k="open"><b>“성함을 말씀해 주세요”</b><small>개방형 질문 — 정답</small></button>' +
-        '<button type="button" class="ekg-optbtn' + (c.ask === 'closed' ? ' bad' : '') + '" data-act="ekg-ask" data-k="closed"><b>“' + esc(S.patient.name) + '님 맞으시죠?”</b><small>폐쇄형 질문 — 함정 −2</small></button>' +
-      '</div>' +
-      '<div class="ekg-vitsub" style="margin-top:4px;">② 입원팔찌 ↔ 처방(EMR) 대조 — 누르면 대조합니다</div>' +
-      '<button type="button" class="ekg-lrow' + (c.wri.name ? ' on' : '') + '" data-act="ekg-wri" data-k="name"><span>' + (c.wri.name ? '✓ ' : '') + '성명 대조 — ' + esc(S.patient.name) + '</span></button>' +
-      '<button type="button" class="ekg-lrow' + (c.wri.reg ? ' on' : '') + '" data-act="ekg-wri" data-k="reg"><span>' + (c.wri.reg ? '✓ ' : '') + '등록번호 대조 — ' + esc(S.patient.regNo) + '</span></button>' +
-      CHECK_ROWS.map(function (r) {
-        return '<button type="button" class="ekg-lrow' + (c[r[0]] ? ' on' : '') + '" data-act="ekg-check-row" data-k="' + r[0] + '"><span>' + (c[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-      }).join('') +
-      '<div class="ekg-note">손위생(6단계) → 개방형 질문 → 입원팔찌↔처방 대조 → 목적·절차 설명 → 커튼(프라이버시) 닫기 — 누락·폐쇄형 질문 −2!</div></div>';
-    return h;
+  function screenSVG(inner) {
+    var st = 'left:' + pct(SCR.x, FW) + ';top:' + pct(SCR.y, FH) + ';width:' + pct(SCR.w, FW) + ';height:' + pct(SCR.h, FH) + ';';
+    return '<div class="ekg-screenov" style="' + st + '" aria-hidden="true"><svg viewBox="0 0 300 252" preserveAspectRatio="none">' +
+      '<rect x="0" y="0" width="300" height="252" fill="#122a3a"/>' + inner + '</svg></div>';
   }
-  function siteCardHTML() {
-    var st = S.site;
-    var h = '<div class="ekg-card ekg-stepcard ekg-linecard" id="ekg-stcard"><div class="t">🖐 SpO₂ 측정 부위 점검 · 준비</div>' +
-      '<div class="ekg-vitsub">왼팔: <b>혈압 커프 + IV 라인</b> 있음 · 오른손: 커프·IV 없음. 혈압 커프나 IV가 있는 팔은 말초 순환이 저하돼 측정 오차가 납니다.</div>' +
-      '<div class="ekg-vitsub" style="margin-top:3px;">① 측정할 손 선택</div><div class="ekg-optrow ekg-row2">' +
-        '<button type="button" class="ekg-optbtn' + (st.side === 'right' ? (st.sideOk ? ' on' : ' bad') : '') + '" data-act="ekg-side" data-k="right"><b>오른손</b><small>혈압 커프·IV 없음 — 정답</small></button>' +
-        '<button type="button" class="ekg-optbtn' + (st.side === 'left' ? ' bad' : '') + '" data-act="ekg-side" data-k="left"><b>왼손</b><small>혈압 커프·IV 있음 — 함정 −2</small></button>' +
-      '</div>' +
-      '<div class="ekg-vitsub" style="margin-top:4px;">② 손톱 상태 · 매니큐어 확인</div><div class="ekg-optrow ekg-row2">' +
-        '<button type="button" class="ekg-optbtn' + (st.nail === 'remove' ? (st.nailOk ? ' on' : ' bad') : '') + '" data-act="ekg-nail" data-k="remove"><b>아세톤으로 매니큐어·인조손톱 제거</b><small>빛 흡수 방해 제거 — 정답</small></button>' +
-        '<button type="button" class="ekg-optbtn' + (st.nail === 'leave' ? ' bad' : '') + '" data-act="ekg-nail" data-k="leave"><b>그대로 두고 측정</b><small>함정 — 측정 오차 −2</small></button>' +
-      '</div>' +
-      '<div class="ekg-vitsub" style="margin-top:4px;">③ 말초 점검</div>';
-    SITE_PERI.forEach(function (r) {
-      h += '<button type="button" class="ekg-lrow' + (st.peri[r[0]] ? ' on' : '') + '" data-act="ekg-peri" data-k="' + r[0] + '"><span>' + (st.peri[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-    });
-    h += '<div class="ekg-note">혈압 커프·IV 있는 팔 부착 −2 · 매니큐어 방치 −2 · 팔을 움직이면 파형이 흔들려 측정 오차!</div></div>';
-    return h;
+  function ecgGrid() {
+    var g = '';
+    for (var gx = 20; gx < 300; gx += 20) g += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="252"/>';
+    for (var gy = 21; gy < 252; gy += 21) g += '<line x1="0" y1="' + gy + '" x2="300" y2="' + gy + '"/>';
+    return '<g stroke="#1d4a63" stroke-width="0.7" opacity=".65">' + g + '</g>';
   }
-  function spo2CardHTML() {
-    var sp = S.spo2St;
-    var h = '<div class="ekg-card ekg-stepcard ekg-linecard" id="ekg-spcard"><div class="t">🫁 SpO₂ 센서 부착 · 수치·파형(Pleth) 확인</div>' +
-      '<div class="ekg-vitsub">① 맥박산소측정기를 켜고 센서에 불이 들어오는지 확인</div>' +
-      '<button type="button" class="ekg-lrow' + (sp.power ? ' on' : '') + '" data-act="ekg-spo2-power"><span>' + (sp.power ? '✓ 전원 켜짐 · 센서 발광 확인' : '전원 켜기 · 센서 발광 확인') + '</span></button>' +
-      '<div class="ekg-vitsub" style="margin-top:4px;">② 센서 부착 부위 선택</div><div class="ekg-optrow ekg-row3">' +
-        '<button type="button" class="ekg-optbtn' + (sp.site === 'finger' ? (sp.siteOk ? ' on' : ' bad') : '') + '" data-act="ekg-spo2-site" data-k="finger"><b>손가락 끝</b><small>손톱 쪽에 센서 창 — 정답</small></button>' +
-        '<button type="button" class="ekg-optbtn' + (sp.site === 'wrist' ? ' bad' : '') + '" data-act="ekg-spo2-site" data-k="wrist"><b>손목에 감기</b><small>함정 −2</small></button>' +
-        '<button type="button" class="ekg-optbtn' + (sp.site === 'loose' ? ' bad' : '') + '" data-act="ekg-spo2-site" data-k="loose"><b>손가락에 헐겁게</b><small>함정 −2</small></button>' +
-      '</div>' +
-      '<button type="button" class="ekg-cta ekg-cardbtn" data-act="ekg-measure">' + (sp.measured ? '수치·파형 확인 완료 ✓' : '수치·파형 확인 → (Pleth 파형 안정 확인)') + '</button>';
-    if (sp.measured) {
-      var hyp = S.hypoxic;
-      h += '<div class="ekg-wavebox' + (hyp ? ' low' : '') + '" id="ekg-readout">' +
-        '<div class="ekg-readrow"><span class="lb">SpO₂</span><b>' + S.spo2val + '<small>%</small></b><span class="lb">PR</span><b>' + S.hr + '<small>회/분</small></b><em class="' + (hyp ? 'bad' : 'ok') + '">' + (hyp ? '저산소 (<94%)' : '정상 (95~100%)') + '</em></div>' +
-        '<div class="ekg-pleth"><svg viewBox="0 0 240 54" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="240" height="54" rx="7" fill="#0f2735"/><polyline fill="none" stroke="#ff9f6b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="' + plethPath(240, 54) + '"/></svg><span>Pleth 파형 안정 ✓</span></div>' +
-        '</div>';
-      if (hyp) {
-        h += '<div class="ekg-tuberes bad"><span>⚠ 저산소</span><b>SpO₂ ' + S.spo2val + '% — SpO₂ &lt; 94% 저산소 분기! 아래 대응을 모두 시행하세요.</b></div>';
-        LOW_ACT.forEach(function (r) {
-          h += '<button type="button" class="ekg-lrow' + (sp.lowAct[r[0]] ? ' on' : '') + '" data-act="ekg-low-act" data-k="' + r[0] + '"><span>' + (sp.lowAct[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-        });
-        h += '<button type="button" class="ekg-dangerbtn ekg-cardbtn" data-act="ekg-low-trap">수치가 낮아도 정상이라고 설명하고 넘어간다</button>';
-      } else {
-        h += '<div class="ekg-tuberes ok"><span>정상</span><b>SpO₂ ' + S.spo2val + '% · Pleth 파형 안정 — 정상 범위(95~100%) 확인</b></div>';
-      }
-      h += '<div class="ekg-vitsub" style="margin-top:4px;">③ 대상자 주의점 설명</div>';
-      SPO2_CAUT.forEach(function (r) {
-        h += '<button type="button" class="ekg-lrow' + (sp.caut[r[0]] ? ' on' : '') + '" data-act="ekg-spo2-caut" data-k="' + r[0] + '"><span>' + (sp.caut[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-      });
-    }
-    h += '<div class="ekg-note">손목 부착·헐거운 부착 −2 · SpO₂ &lt; 94%는 기도 개방·반좌위·산소 공급 준비·의사 보고!</div></div>';
-    return h;
-  }
-  function skinCardHTML() {
-    var sk = S.skin;
-    var h = '<div class="ekg-card ekg-stepcard ekg-linecard" id="ekg-skcard"><div class="t">🧽 심전도 전극 부착 부위 피부 준비</div>' +
-      '<div class="ekg-vitsub">커튼을 확인한 뒤 가슴을 노출하고 부착 부위 피부를 준비합니다. 피지·땀·로션은 전극 접촉을 방해합니다.</div>';
-    SKIN_ROWS.forEach(function (r) {
-      h += '<button type="button" class="ekg-lrow' + (sk.rows[r[0]] ? ' on' : '') + '" data-act="ekg-skin-row" data-k="' + r[0] + '"><span>' + (sk.rows[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-    });
-    h += '<button type="button" class="ekg-dangerbtn ekg-cardbtn" data-act="ekg-skin-trap" data-k="wet">젖은 피부에 그대로 전극을 부착한다</button>' +
-      '<button type="button" class="ekg-dangerbtn ekg-cardbtn" data-act="ekg-skin-trap" data-k="razor">일반 면도날로 털을 민다</button>' +
-      '<div class="ekg-note">젖은 채 부착·로션 위 부착 −2 · 일반 면도날은 피부 손상 −2 · 반드시 알코올 스왑 후 마른 거즈로 완전히 건조!</div></div>';
-    return h;
-  }
-  function electrodesCardHTML() {
-    var el = S.elec;
-    var h = '<div class="ekg-card ekg-stepcard ekg-linecard" id="ekg-elcard"><div class="t">🩺 전극 위치 부착 — RA · LA · LL</div>' +
-      '<div class="ekg-vitsub">오른쪽 트레이에서 <b>전극</b>을 고른 뒤, 가슴의 정확한 위치를 누르세요. (젤 패드는 누르지 않습니다)</div>';
-    ELEC_LIST.forEach(function (e) {
-      var on = !!el.placed[e[0]];
-      h += '<button type="button" class="ekg-lrow' + (on ? ' on' : '') + '" data-act="ekg-elec-row" data-k="' + e[0] + '"><span>' + (on ? '✓ ' : '') + esc(e[1]) + ' — <small>' + esc(e[2]) + '</small></span></button>';
-    });
-    h += '<div class="ekg-note">위치 바뀜·색상 혼동 −2 · 유방·뼈 돌출부(흉골) 직접 부착 −2 · RA(우측 쇄골 하방·흰색) · LA(좌측 쇄골 하방·검정) · LL(좌측 5번째 늑간 중심액와선·빨강)!</div></div>';
-    return h;
-  }
-  function leadCardHTML() {
+  function screenLeadInner() {
     var ld = S.lead;
-    var h = '<div class="ekg-card ekg-stepcard ekg-linecard" id="ekg-ldcard"><div class="t">🔌 리드 케이블 연결 · 모니터 설정 (Lead II)</div>' +
-      '<button type="button" class="ekg-lrow' + (ld.cable ? ' on' : '') + '" data-act="ekg-lead-row" data-k="cable"><span>' + (ld.cable ? '✓ ' : '') + '① 리드 케이블 연결 — RA(흰색)·LA(검정)·LL(빨강)을 각 전극에 정확히 연결</span></button>' +
-      '<button type="button" class="ekg-lrow' + (ld.power ? ' on' : '') + '" data-act="ekg-lead-row" data-k="power"><span>' + (ld.power ? '✓ ' : '') + '② 심전도 모니터 전원 켜기</span></button>' +
-      '<div class="ekg-vitsub" style="margin-top:4px;">③ 모니터 유도 선택 — 심전도 모니터링의 기본 유도는?</div><div class="ekg-optrow ekg-row2">';
-    LEAD_MODES.forEach(function (o) {
-      var cls = ld.mode === o[0] ? (ld.modeOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="ekg-optbtn' + cls + '" data-act="ekg-lead-mode" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + (o[0] === 'lead2' ? '정답' : '함정 −2') + '</small></button>';
-    });
-    h += '</div>';
-    if (ld.modeOk) {
-      h += '<div class="ekg-tuberes ' + (ld.noiseOk ? 'ok' : 'bad') + '"><span>파형 확인</span><b>Lead II 파형에 잡음(노이즈)이 섞여 보입니다 — 원인 점검!</b></div><div class="ekg-optrow">';
-      LEAD_NOISE.forEach(function (o) {
-        var cls = ld.noise === o[0] ? (ld.noiseOk ? ' on' : ' bad') : '';
-        h += '<button type="button" class="ekg-optbtn' + cls + '" data-act="ekg-lead-noise" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></button>';
-      });
-      h += '</div>';
+    if (!ld.power) return '<text x="150" y="136" text-anchor="middle" font-size="22" font-weight="800" fill="#3d6178">OFF</text>';
+    var all = ld.connected.ra && ld.connected.la && ld.connected.ll;
+    var h = ecgGrid();
+    if (!all) {
+      h += '<line x1="8" y1="106" x2="292" y2="106" stroke="#4fe3a1" stroke-width="2.4"/>';
+      h += '<text x="150" y="132" text-anchor="middle" font-size="15" font-weight="800" fill="#ff9f6b">LEAD OFF — 리드 연결</text>';
+      return h;
     }
-    h += '<div class="ekg-note">Lead II 설정 필수 · 잡음 시 전극 접촉·부착 상태와 대상자 움직임을 점검(그대로 진행 −2)!</div></div>';
+    if (ld.artifact && !ld.noiseOk) {
+      h += '<polyline fill="none" stroke="#4fe3a1" stroke-width="2" points="' + noisePath(300, 120, 4242) + '"/>';
+      h += '<text x="150" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#ffd166">NOISE 아티팩트</text>';
+    } else {
+      h += '<polyline fill="none" stroke="#4fe3a1" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="' + ecgStripPoints(S.rhythm, 300, 120, S.hr) + '"/>';
+    }
+    h += '<g transform="translate(0 128)"><polyline fill="none" stroke="#ff9f6b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + plethPath(212, 82) + '"/></g>';
+    h += '<text x="224" y="176" text-anchor="start" font-size="28" font-weight="800" fill="#ff7b7b">' + S.spo2val + '</text>';
+    h += '<text x="232" y="222" text-anchor="start" font-size="26" font-weight="800" fill="#ff7b7b">' + S.hr + '</text>';
     return h;
   }
-  function rhythmCardHTML() {
+  function screenRhythmInner() {
     var rh = S.rhythmSt;
-    var h = '<div class="ekg-card ekg-stepcard ekg-linecard" id="ekg-rhcard"><div class="t">📈 EKG 파형 판독 — HR · 리듬 (Lead II)</div>' +
-      '<div class="ekg-wavebox" id="ekg-ecgstrip"><div class="ekg-readrow"><span class="lb">Lead II</span><b>' + S.hr + '<small>회/분</small></b><em class="' + (S.abn ? 'bad' : 'ok') + '">' + (S.abn ? '부정맥/ST 이상' : '규칙적') + '</em></div>' +
-      '<div class="ekg-ecg"><svg viewBox="0 0 460 84" preserveAspectRatio="none" aria-hidden="true">' +
-        '<rect x="0" y="0" width="460" height="84" rx="8" fill="#0f2735"/>' +
-        (function () { var g = ''; for (var gx = 460 / 24; gx < 460; gx += 460 / 24) g += '<line x1="' + gx.toFixed(1) + '" y1="0" x2="' + gx.toFixed(1) + '" y2="84"/>'; for (var gy = 21; gy < 84; gy += 21) g += '<line x1="0" y1="' + gy + '" x2="460" y2="' + gy + '"/>'; return '<g stroke="#1d4a63" stroke-width="0.6" opacity=".7">' + g + '</g>'; })() +
-        '<polyline fill="none" stroke="#4fe3a1" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="' + ecgPoints(S.rhythm, 460, 84) + '"/>' +
-      '</svg></div></div>' +
-      '<div class="ekg-vitsub" style="margin-top:4px;">① HR(심박동수) 확인</div><div class="ekg-optrow ekg-row3">';
-    S.hrOpts.forEach(function (n) {
-      var cls = rh.hrPick === String(n) ? (rh.hrOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="ekg-optbtn' + cls + '" data-act="ekg-hr" data-k="' + n + '"><b>' + n + '회/분</b><small>' + (n === S.hr ? '정답' : '오답 −2') + '</small></button>';
-    });
-    h += '</div><div class="ekg-vitsub" style="margin-top:4px;">② 리듬 판독 — 파형을 보고 리듬을 고르세요</div><div class="ekg-optrow ekg-row3">';
-    RHYTHM_OPTS.forEach(function (o) {
-      var cls = rh.rhPick === o[0] ? (rh.rhOk ? ' on' : ' bad') : '';
-      h += '<button type="button" class="ekg-optbtn' + cls + '" data-act="ekg-rhythm" data-k="' + o[0] + '"><b>' + esc(o[1]) + '</b><small>' + (o[0] === S.rhythm ? '정답' : '오답 −2') + '</small></button>';
-    });
-    h += '</div>';
-    if (S.abn && rh.rhOk) {
-      h += '<div class="ekg-tuberes bad"><span>⚠ ' + esc(RHYTHM_LABEL[S.rhythm]) + '</span><b>즉시 응급 대응 — 아래를 모두 시행하세요.</b></div>';
-      [['check', '즉시 대상자 의식·맥박 사정'], ['report', '담당 의사에게 즉시 보고'], ['watch', '모니터 파형·활력징후 지속 관찰(응급 준비)']].forEach(function (r) {
-        h += '<button type="button" class="ekg-lrow' + (rh.abnAct[r[0]] ? ' on' : '') + '" data-act="ekg-abn-act" data-k="' + r[0] + '"><span>' + (rh.abnAct[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-      });
-      h += '<button type="button" class="ekg-dangerbtn ekg-cardbtn" data-act="ekg-abn-trap">모니터 알람을 끄고(OFF) 지켜본다</button>';
+    var rr = ecgRRpx(S.hr), r1 = ecgR1(S.hr);
+    var h = ecgGrid();
+    if (S.rhythm === 'vf') h += '<polyline fill="none" stroke="#4fe3a1" stroke-width="2.2" points="' + ecgStripPoints('vf', 300, 120, S.hr) + '"/>';
+    else h += '<polyline fill="none" stroke="#4fe3a1" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="' + ecgStripPoints(S.rhythm, 300, 120, S.hr) + '"/>';
+    if (rh.calInit) {
+      h += '<line x1="' + r1.toFixed(1) + '" y1="10" x2="' + r1.toFixed(1) + '" y2="118" stroke="#7fd4ff" stroke-width="1.6" stroke-dasharray="4 3"/>';
+      h += '<circle cx="' + r1.toFixed(1) + '" cy="' + (120 * 0.42 - ecgValue(S.rhythm, 0, RPEAK_T) * 120 * 0.34).toFixed(1) + '" r="4" fill="#7fd4ff"/>';
+      h += '<line x1="' + rh.calX.toFixed(1) + '" y1="10" x2="' + rh.calX.toFixed(1) + '" y2="118" stroke="#ffd166" stroke-width="1.8"/>';
+      h += '<text id="ekg-cal-rr" x="' + clamp(rh.calX, 40, 250).toFixed(1) + '" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#ffd166">' + Math.max(0, Math.round(rh.calX - r1)) + ' px</text>';
     }
-    h += '<div class="ekg-note">부정맥·ST 변화를 알람 끄고 무시 −2 · 즉시 의식·맥박 사정 후 담당 의사에게 보고!</div></div>';
+    h += '<text x="14" y="150" font-size="13" font-weight="800" fill="#9fd0f5">HR</text>';
+    h += '<text x="44" y="164" font-size="30" font-weight="800" fill="#4fe3a1">' + (rh.calOk ? S.hr : '?') + '</text>';
+    h += '<text x="112" y="162" font-size="13" font-weight="700" fill="#9fd0f5">회/분</text>';
+    h += '<text x="14" y="200" font-size="13" font-weight="800" fill="#9fd0f5">Lead II</text>';
+    h += '<text x="14" y="228" font-size="17" font-weight="800" fill="' + (rh.rhOk ? '#4fe3a1' : '#3f6b85') + '">' + (rh.rhOk ? esc(RHYTHM_LABEL[S.rhythm].split('(')[0]) : '리듬 판독 ?') + '</text>';
     return h;
   }
-  function alarmCardHTML() {
-    var al = S.alarm;
-    var h = '<div class="ekg-card ekg-stepcard ekg-linecard" id="ekg-alcard"><div class="t">⏰ 알람 범위 설정 — HR · SpO₂</div>' +
-      '<div class="ekg-vitsub">알람 상·하한을 확인·설정하고 알람 ON을 유지합니다. 알람을 끄거나(OFF) 음소거로 두면 −2!</div>';
-    ALARM_ROWS.forEach(function (r) {
-      h += '<button type="button" class="ekg-lrow' + (al.rows[r[0]] ? ' on' : '') + '" data-act="ekg-alarm-row" data-k="' + r[0] + '"><span>' + (al.rows[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
+  function screenAlarmInner() {
+    var al = S.alarm, h = ecgGrid();
+    h += '<polyline fill="none" stroke="#4fe3a1" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="' + ecgStripPoints(S.rhythm, 300, 120, S.hr) + '"/>';
+    h += '<g transform="translate(0 128)"><polyline fill="none" stroke="#ff9f6b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + plethPath(212, 82) + '"/></g>';
+    h += '<text x="222" y="178" font-size="26" font-weight="800" fill="#ff7b7b">' + S.spo2val + '</text>';
+    h += '<text x="232" y="222" font-size="24" font-weight="800" fill="#ff7b7b">' + S.hr + '</text>';
+    h += '<text x="12" y="240" font-size="12" font-weight="800" fill="#9fd0f5">HR ' + al.hrlo + '~' + al.hrhi + ' · SpO₂ ≥' + al.spo2lo + (al.rows.alarmon ? ' · ALARM ON' : ' · ALARM OFF') + '</text>';
+    return h;
+  }
+  function placedPadsHTML() {
+    if (curStep().id !== 'electrodes') return '';
+    var el = S.elec, h = '';
+    ELEC_LIST.forEach(function (e) {
+      if (!el.placed[e[0]]) return;
+      var p = ZS.elec.pads[e[0]];
+      var col = e[0] === 'ra' ? '#ffffff' : e[0] === 'la' ? '#24383c' : '#d8435f';
+      h += '<div class="ekg-padon" style="left:' + pct(p[0], FW) + ';top:' + pct(p[1], FH) + ';"><span class="disc"></span><span class="clip" style="background:' + col + ';"></span><b>' + e[0].toUpperCase() + '</b></div>';
     });
-    h += '<button type="button" class="ekg-dangerbtn ekg-cardbtn" data-act="ekg-alarm-off">알람을 OFF(음소거)로 설정하고 넘어간다</button>' +
-      '<div class="ekg-note">알람 끄기(OFF)/음소거 방치 −2 · HR 상한 120·하한 50, SpO₂ 하한 90%(COPD 88~92% 목표) 확인!</div></div>';
     return h;
   }
-  function finishCardHTML() {
-    var fi = S.finish;
-    var h = '<div class="ekg-card ekg-stepcard ekg-linecard" id="ekg-fncard"><div class="t">🧺 정리 · 대상자 안전 · 이상 증상 교육 · 마무리 손위생</div>';
-    FIN_ROWS.forEach(function (r) {
-      h += '<button type="button" class="ekg-lrow' + (fi.rows[r[0]] ? ' on' : '') + '" data-act="ekg-fin-row" data-k="' + r[0] + '"><span>' + (fi.rows[r[0]] ? '✓ ' : '') + esc(r[1]) + '</span></button>';
-    });
-    h += '<button type="button" class="ekg-cta ekg-cardbtn" data-act="ekg-fin-hyg">' + (S.hygList.fin.count > 0 ? '마무리 손위생 완료 ✓' : '마무리 손위생 → (손소독제 6단계)') + '</button>' +
-      '<div class="ekg-note">이상 증상(흉통·호흡곤란·어지럼·전극 가려움/발진) 교육 누락 −2 · 마무리 손위생 누락 −2!</div></div>';
-    return h;
-  }
-  function recordStepCardHTML() {
-    return '<div class="ekg-card ekg-stepcard ekg-recstep" id="ekg-recstep">' +
-      '<div class="t">🗒 간호기록지 작성</div>' +
-      '<div class="ekg-vitsub">주호소(c.c)·SpO₂ %/부위·EKG 리듬/HR/Lead II·알람 설정·피부 준비·전극 위치·대상자 반응을 기록하세요.</div>' +
-      '<button type="button" class="ekg-cta ekg-cardbtn" data-act="ekg-open-record">간호기록지 작성 →</button></div>';
-  }
+
   function sceneForStep() {
     var id = curStep().id;
     if (id === 'prep') return cartScene();
@@ -962,27 +1026,7 @@
     if (!M) return;
     M.refs.svg.innerHTML = svgDefs() + sceneForStep();
   }
-  function elecSpotsHTML() {
-    if (curStep().id !== 'electrodes') return '';
-    var el = S.elec, h = '';
-    ELEC_SPOTS.forEach(function (s) {
-      if (s[0] === 'ra' || s[0] === 'la' || s[0] === 'll') { if (el.placed[s[0]]) return; }
-      h += '<button type="button" class="ekg-tgt ekg-elecspot' + (s[5] ? ' warnspot' : '') + (s[6] ? ' lbl-left' : '') + '" data-act="ekg-elec-spot" data-k="' + s[0] + '" style="left:' + (s[1] * 100).toFixed(1) + '%;top:' + (s[2] * 100).toFixed(1) + '%;" aria-label="' + esc(s[3]) + '">' +
-        '<span class="ekg-tgt-ring"></span><span class="ekg-tgt-lb"><b>' + esc(s[3]) + '</b><em>' + esc(s[4]) + '</em></span></button>';
-    });
-    return h;
-  }
-  function placedPadsHTML() {
-    if (curStep().id !== 'electrodes') return '';
-    var el = S.elec, h = '';
-    ELEC_SPOTS.forEach(function (s) {
-      if (s[0] !== 'ra' && s[0] !== 'la' && s[0] !== 'll') return;
-      if (!el.placed[s[0]]) return;
-      var col = s[0] === 'ra' ? '#ffffff' : s[0] === 'la' ? '#24383c' : '#d8435f';
-      h += '<div class="ekg-padon" style="left:' + (s[1] * 100).toFixed(1) + '%;top:' + (s[2] * 100).toFixed(1) + '%;"><span class="disc"></span><span class="clip" style="background:' + col + ';"></span><b>' + s[0].toUpperCase() + '</b></div>';
-    });
-    return h;
-  }
+
   function paintOverlay() {
     if (!M) return;
     var id = curStep().id, h = '';
@@ -1000,38 +1044,179 @@
         h += '<div class="ekg-slot sm" style="left:' + (sl[0] * 100) + '%;top:' + (sl[1] * 100) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b></div>';
       });
     } else if (id === 'check') {
-      h += checkCardHTML();
-      h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hygList.main.count > 0 ? '손위생 완료 ✓' : '손위생 필요 — 상단 버튼') + ' · ' + (S.check.askOk ? '개방형 ✓' : '대상자 확인 필요') + '</div>';
+      var c = S.check;
+      h += dockHTML('🧼 손위생 · 대상자 확인', [
+        [S.hygList.main.count > 0, '손위생 (상단 손소독제)'],
+        [c.openQ === 'open', '개방형 질문'],
+        [c.matched, '입원팔찌 ↔ 처방 대조'],
+        [c.explained, '목적·절차 설명'],
+        [c.curtain, '커튼(프라이버시) 닫기']
+      ], c.explained ? '' : holdBtn('checkExplain', '목적·절차 설명 (0.9초 꾹)', '누르고 있기'));
+      if (c.openQ !== 'open') h += dhot('ekg-cq', 'open', ZS.check.open[0], ZS.check.open[1], bubInner('💬', '성함 질문', '“성함이 어떻게 되세요?”'), 'ekg-bub', '개방형 질문');
+      h += dhot('ekg-cq', 'closed', ZS.check.trap[0], ZS.check.trap[1], bubInner('🚫', '폐쇄형 질문', '“OO님 맞으시죠?” −2'), 'ekg-bub ekg-bub-bad' + (c.trapClosed ? ' bad' : ''), '폐쇄형 질문 함정');
+      if (!c.matched) h += ditem('band', ZS.check.band[0], ZS.check.band[1], 'band', '입원팔찌');
+      h += dzone('ekg-zone', 'rx', ZS.check.rx[0], ZS.check.rx[1], 46, '처방지<br>성명·등록번호 대조', c.matched ? 'done' : '');
+      h += dhot('ekg-curtain', null, ZS.check.curtain[0], ZS.check.curtain[1], bubInner('🪟', c.curtain ? '커튼 닫힘' : '커튼 닫기', c.curtain ? '프라이버시 ✓' : '프라이버시 보호'), 'ekg-bub' + (c.curtain ? ' on' : ''), '커튼 닫기');
     } else if (id === 'site') {
-      h += siteCardHTML();
-      h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">' + (S.site.sideOk ? '오른손 ✓' : '측정 부위 확인') + ' · ' + (S.site.nailOk ? '매니큐어 제거 ✓' : '손톱 확인') + ' · 말초 ' + SITE_PERI.filter(function (r) { return S.site.peri[r[0]]; }).length + '/3</div>';
+      var st = S.site;
+      var pn = (st.peri.color ? 1 : 0) + (st.peri.edema ? 1 : 0) + (st.peri.motion ? 1 : 0);
+      h += dockHTML('🖐 SpO₂ 측정 부위 점검·준비', [
+        [st.sideOk, '커프·IV 없는 오른손 선택'],
+        [st.nailOk, '아세톤으로 매니큐어 제거'],
+        [pn === 3, '말초 점검 ' + pn + '/3']
+      ]);
+      if (!st.sideOk) {
+        h += spot('ekg-side', 'right', ZS.site.hand[0], ZS.site.hand[1], '오른손', '커프·IV 없음', '', '오른손 (측정 부위)');
+        h += spot('ekg-side', 'left', ZS.site.arm[0], ZS.site.arm[1], '왼팔', '커프+IV', 'warnspot', '왼팔 (혈압 커프·IV 있음)');
+      } else if (!st.nailOk) {
+        h += dscrub(ZS.site.nail[0], ZS.site.nail[1], ZS.site.nail[2], ZS.site.nail[3], 'nail', '<b>손톱</b><br>아세톤 문지름 ' + Math.round(clamp(st.nailScrub / 55, 0, 1) * 100) + '%', '');
+        h += ditem('acetone', ZS.site.acet[0], ZS.site.acet[1], 'acetone', '아세톤 솜', S.armed === 'acetone' ? 'armed' : '');
+        h += dhot('ekg-site-trap', 'leave', ZS.site.leave[0], ZS.site.leave[1], bubInner('🚫', '네일아트 그대로 측정', '측정 오차 −2'), 'ekg-bub ekg-bub-bad' + (st.leaveTrap ? ' bad' : ''), '네일아트 그대로 측정 함정');
+      } else {
+        ['color', 'edema', 'motion'].forEach(function (k, ix) {
+          var row = SITE_PERI[ix], p = ZS.site.peri[k];
+          if (st.peri[k]) return;
+          h += dhot('ekg-peri', k, p[0], p[1], bubInner(k === 'color' ? '🖐' : k === 'edema' ? '💧' : '👋', row[1].split('(')[0].trim(), k === 'color' ? '색·온도·모세혈관 재충전' : k === 'edema' ? '손가락·손등 부종' : '손가락 움직임·떨림'), 'ekg-bub', row[1]);
+        });
+      }
     } else if (id === 'spo2') {
-      h += spo2CardHTML();
-      h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">' + (S.spo2St.measured ? ('SpO₂ ' + S.spo2val + '% · ' + (S.hypoxic ? '저산소' : '정상')) : '센서 부착·측정') + '</div>';
+      var sp = S.spo2St;
+      var cn = (sp.caut.move ? 1 : 0) + (sp.caut.light ? 1 : 0) + (sp.caut.report ? 1 : 0);
+      var ln = (sp.lowAct.airway ? 1 : 0) + (sp.lowAct.fowler ? 1 : 0) + (sp.lowAct.o2 ? 1 : 0) + (sp.lowAct.report ? 1 : 0);
+      var rows = [[sp.power, '전원 ON · 센서 발광 확인'], [sp.siteOk, '센서를 손가락 끝에 부착'], [sp.measured, 'Pleth 파형·SpO₂ 확인']];
+      if (sp.measured && S.hypoxic) rows.push([ln === 4, '저산소 대응·보고 ' + ln + '/4']);
+      if (sp.measured) rows.push([cn === 3, '주의점 설명 ' + cn + '/3']);
+      h += dockHTML('🫁 SpO₂ 센서 부착 · 수치·파형', rows,
+        sp.power && sp.siteOk && !sp.measured ? holdBtn('measure', 'Pleth 파형·수치 확인 (0.9초 꾹)', '누르고 있기') : '');
+      // 기기 화면 상태 표시
+      if (sp.power) h += '<div class="ekg-oxi' + (sp.measured ? ' on' : '') + '" style="left:' + pct(790, FW) + ';top:' + pct(418, FH) + ';width:' + pct(112, FW) + ';height:' + pct(46, FH) + ';"><b>' + (sp.measured ? S.spo2val : '---') + '</b><i>' + (sp.measured ? 'PR ' + S.hr : 'ON') + '</i></div>';
+      if (!sp.power) {
+        h += spot('ekg-spo2-power', null, ZS.spo2.power[0], ZS.spo2.power[1], '전원', '누르기', '', '맥박산소측정기 전원 버튼');
+      } else if (!sp.siteOk) {
+        h += dzone('ekg-zone', 'finger', ZS.spo2.finger[0], ZS.spo2.finger[1], 44, '손가락 끝');
+        h += ditem('probe', ZS.spo2.probe[0], ZS.spo2.probe[1], 'probe', 'SpO₂ 센서 프로브', S.armed === 'probe' ? 'armed' : '');
+      } else if (sp.measured) {
+        if (S.hypoxic && ln < 4) {
+          LOW_ACT.forEach(function (r) {
+            if (sp.lowAct[r[0]]) return;
+            var p = ZS.spo2.low[r[0]];
+            h += dhot('ekg-low-act', r[0], p[0], p[1], bubInner('⚠', r[1].split(' (')[0], '저산소 대응'), 'ekg-bub', r[1]);
+          });
+          h += dhot('ekg-low-trap', null, ZS.spo2.low.trap[0], ZS.spo2.low.trap[1], bubInner('🚫', '정상이라 설명하고 넘김', '−2'), 'ekg-bub ekg-bub-bad' + (sp.lowTrap ? ' bad' : ''), '저산소 무시 함정');
+        } else if (cn < 3) {
+          var CAUT_T = { move: '팔 움직임 제한', light: '강한 빛 피하기', report: '통증·습기 시 보고' };
+          SPO2_CAUT.forEach(function (r) {
+            if (sp.caut[r[0]]) return;
+            var p = ZS.spo2.caut[r[0]];
+            h += dhot('ekg-spo2-caut', r[0], p[0], p[1], bubInner('💬', CAUT_T[r[0]], r[1]), 'ekg-bub', r[1]);
+          });
+        }
+      }
     } else if (id === 'skinprep') {
-      h += skinCardHTML();
-      h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">피부 준비 ' + SKIN_ROWS.filter(function (r) { return S.skin.rows[r[0]]; }).length + '/4</div>';
+      var sk = S.skin;
+      var an = (sk.al.ra ? 1 : 0) + (sk.al.la ? 1 : 0) + (sk.al.ll ? 1 : 0);
+      var dn = (sk.dry.ra ? 1 : 0) + (sk.dry.la ? 1 : 0) + (sk.dry.ll ? 1 : 0);
+      h += dockHTML('🧽 전극 부위 피부 준비', [
+        [sk.inspect, '피부 상태 확인'],
+        [sk.alcoholDone, '알코올 스왑으로 닦기 ' + an + '/3'],
+        [sk.dryDone, '마른 거즈로 건조 ' + dn + '/3'],
+        [sk.hair, '클리퍼로 털 정리']
+      ]);
+      if (!sk.inspect) {
+        h += spot('ekg-skin-inspect', null, ZS.skin.inspect[0], ZS.skin.inspect[1], '피부 상태 확인', '눌러서 확인', '', '피부 상태 확인');
+      } else if (!sk.alcoholDone) {
+        ['ra', 'la', 'll'].forEach(function (k) {
+          var z = ZS.skin.zones[k];
+          h += dscrub(z[0], z[1], z[2], z[2], k, '<b>' + k.toUpperCase() + '</b><br>' + (sk.al[k] ? '닦음 ✓' : '알코올 문지름 ' + Math.round(clamp(sk.alProg[k] / 40, 0, 1) * 100) + '%'), sk.al[k] ? 'done' : '');
+        });
+        h += ditem('swab', ZS.skin.swab[0], ZS.skin.swab[1], 'acetone', '알코올 스왑', S.armed === 'swab' ? 'armed' : '');
+      } else if (!sk.dryDone) {
+        ['ra', 'la', 'll'].forEach(function (k) {
+          var z = ZS.skin.zones[k];
+          h += dscrub(z[0], z[1], z[2], z[2], k, '<b>' + k.toUpperCase() + '</b><br>' + (sk.dry[k] ? '건조 ✓' : '거즈로 건조 ' + Math.round(clamp(sk.dryProg[k] / 30, 0, 1) * 100) + '%'), 'dry ' + (sk.dry[k] ? 'done' : ''));
+        });
+        h += ditem('gauze', ZS.skin.gauze[0], ZS.skin.gauze[1], 'gauze', '마른 거즈', S.armed === 'gauze' ? 'armed' : '');
+      } else if (!sk.hair) {
+        h += dhot('ekg-skin-hair', null, ZS.skin.hair[0], ZS.skin.hair[1], bubInner('✂', '클리퍼로 털 정리', '전기 클리퍼'), 'ekg-bub', '클리퍼로 털 정리');
+        h += dhot('ekg-skin-trap', 'razor', ZS.skin.razor[0], ZS.skin.razor[1], bubInner('🚫', '일반 면도날로 민다', '피부 손상 −2'), 'ekg-bub ekg-bub-bad' + (sk.razorTrap ? ' bad' : ''), '일반 면도날 함정');
+      }
     } else if (id === 'electrodes') {
-      h += electrodesCardHTML();
-      h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">전극 부착 ' + ((S.elec.placed.ra ? 1 : 0) + (S.elec.placed.la ? 1 : 0) + (S.elec.placed.ll ? 1 : 0)) + '/3' + (S.elec.sel ? ' · 선택: ' + S.elec.sel.toUpperCase() : ' · 트레이에서 전극 선택') + '</div>';
+      var el = S.elec;
+      var pn2 = (el.placed.ra ? 1 : 0) + (el.placed.la ? 1 : 0) + (el.placed.ll ? 1 : 0);
+      h += dockHTML('🩺 전극 위치 부착 — RA · LA · LL', [
+        [el.placed.ra, 'RA(흰색) — 우측 쇄골 하방'],
+        [el.placed.la, 'LA(검정) — 좌측 쇄골 하방'],
+        [el.placed.ll, 'LL(빨강) — 좌측 하부 늑골']
+      ]);
+      [['ra', '우측 쇄골 하방'], ['la', '좌측 쇄골 하방'], ['ll', '좌측 하부 늑골']].forEach(function (zz) {
+        if (el.placed[zz[0]]) return;
+        var p = ZS.elec.pads[zz[0]];
+        h += dzone('ekg-zone', zz[0], p[0], p[1], 46, zz[1], '');
+      });
       h += placedPadsHTML();
     } else if (id === 'lead') {
-      h += leadCardHTML();
-      h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">' + (S.lead.modeOk ? 'Lead II ✓' : '유도 설정') + (S.lead.noiseOk ? ' · 잡음 점검 ✓' : '') + '</div>';
+      var ld = S.lead;
+      var cn2 = (ld.connected.ra ? 1 : 0) + (ld.connected.la ? 1 : 0) + (ld.connected.ll ? 1 : 0);
+      var lrows = [[cn2 === 3, '리드 케이블 연결 ' + cn2 + '/3'], [ld.power, '모니터 전원 ON'], [ld.modeOk, '유도 설정 — ' + LEAD_MODES[ld.mode]]];
+      if (ld.modeOk) lrows.push([ld.noiseOk, '파형 잡음(아티팩트) 점검']);
+      if (ld.disconnected) lrows.push([ld.reconnected, '분리된 ' + ld.disconnected.toUpperCase() + ' 리드 재연결']);
+      h += dockHTML('🔌 리드 연결 · 모니터 설정 (Lead II)', lrows, ld.power && cn2 === 3 ? sliderHTML('mode', '유도 선택', 0, 3, 1, ld.mode, '', ld.modeOk, 'Lead I · Lead II · Lead III · V1') : '');
+      h += screenSVG(screenLeadInner());
+      ['ra', 'la', 'll'].forEach(function (k) {
+        if (ld.connected[k]) return;
+        var p = ZS.lead.ports[k];
+        h += '<span class="ekg-portring ' + k + '" style="left:' + pct(p[0], FW) + ';top:' + pct(p[1], FH) + ';"></span>';
+      });
+      if (cn2 === 3 && !ld.power) {
+        h += spot('ekg-lead-power', null, ZS.lead.power[0], ZS.lead.power[1], '전원', '누르기', '', '모니터 전원 버튼');
+      }
+      if (ld.power && ld.modeOk && !ld.noiseOk) {
+        h += dhot('ekg-lead-noise', 'check', ZS.lead.noise.check[0], ZS.lead.noise.check[1], bubInner('🔍', '전극 접촉·움직임 점검', '파형 안정'), 'ekg-bub', '전극 접촉·움직임 점검');
+        h += dhot('ekg-lead-noise', 'hit', ZS.lead.noise.hit[0], ZS.lead.noise.hit[1], bubInner('🚫', '두드리기', '−2'), 'ekg-bub ekg-bub-bad', '모니터 두드리기 함정');
+        h += dhot('ekg-lead-noise', 'pass', ZS.lead.noise.pass[0], ZS.lead.noise.pass[1], bubInner('🚫', '그대로 진행', '−2'), 'ekg-bub ekg-bub-bad', '잡음 그대로 진행 함정');
+      }
+      if (ld.disconnected && !ld.reconnected) h += ditem('disc' + ld.disconnected, ZS.lead.disc[0], ZS.lead.disc[1], 'lead' + ld.disconnected, ld.disconnected.toUpperCase() + ' 리드 (분리)');
     } else if (id === 'rhythm') {
-      h += rhythmCardHTML();
-      h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">' + (S.rhythmSt.hrOk ? 'HR ' + S.hr + ' ✓' : 'HR 확인') + ' · ' + (S.rhythmSt.rhOk ? esc(RHYTHM_LABEL[S.rhythm]) : '리듬 판독') + '</div>';
+      var rh = S.rhythmSt;
+      var arows = [[rh.calOk, 'R-R 캘리퍼로 HR 측정'], [rh.rhOk, '리듬 판독' + (rh.rhOk ? ' — ' + esc(RHYTHM_LABEL[S.rhythm].split('(')[0]) : '')]];
+      if (S.abn) arows.push([rh.abnAct.check && rh.abnAct.report && rh.abnAct.watch, '응급 대응·보고']);
+      h += dockHTML('📈 EKG 파형 판독 — HR · 리듬', arows);
+      h += screenSVG(screenRhythmInner());
+      if (rh.calInit && !rh.calOk) {
+        var cx = SCR.x + rh.calX, cy = SCR.y + 62;
+        h += '<button type="button" class="ekg-ditem ekg-caliper" data-drag="caliper" style="left:' + pct(cx, FW) + ';top:' + pct(cy, FH) + ';" aria-label="R파 캘리퍼"><i class="cal-line"></i><span class="cal-h">◀ ▶</span><span class="di-lb">R파 캘리퍼</span></button>';
+      }
+      if (rh.calOk && rh.rhOk && S.abn) {
+        h += dhot('ekg-abn-act', 'check', ZS.rhythm.abn.check[0], ZS.rhythm.abn.check[1], bubInner('🩺', '의식·맥박 사정', '즉시'), 'ekg-bub' + (rh.abnAct.check ? ' on' : ''), '의식·맥박 사정');
+        h += dhot('ekg-abn-act', 'report', ZS.rhythm.abn.report[0], ZS.rhythm.abn.report[1], bubInner('📞', '담당 의사 보고', '즉시'), 'ekg-bub' + (rh.abnAct.report ? ' on' : ''), '담당 의사 보고');
+        h += dhot('ekg-abn-act', 'watch', ZS.rhythm.abn.watch[0], ZS.rhythm.abn.watch[1], bubInner('👁', '지속 관찰', '파형·활력징후'), 'ekg-bub' + (rh.abnAct.watch ? ' on' : ''), '지속 관찰');
+        if (!(rh.abnAct.check && rh.abnAct.report && rh.abnAct.watch)) h += dhot('ekg-abn-trap', null, ZS.rhythm.abn.trap[0], ZS.rhythm.abn.trap[1], bubInner('🚫', '알람 끄고 지켜본다', '−2'), 'ekg-bub ekg-bub-bad', '알람 끄고 무시 함정');
+      }
     } else if (id === 'alarm') {
-      h += alarmCardHTML();
-      h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">알람 설정 ' + ALARM_ROWS.filter(function (r) { return S.alarm.rows[r[0]]; }).length + '/5</div>';
+      var al = S.alarm;
+      h += dockHTML('⏰ 알람 범위 설정 — HR · SpO₂', [
+        [al.rows.hrhi, 'HR 상한 120 목표'], [al.rows.hrlo, 'HR 하한 50 목표'], [al.rows.spo2lo, 'SpO₂ 하한 90 목표'],
+        [al.rows.alarmon, '알람 ON 유지'], [al.rows.edu, '경고음 시 간호사 확인 설명']
+      ], sliderHTML('hrhi', 'HR 상한', 60, 160, 5, al.hrhi, '회/분', al.rows.hrhi) +
+         sliderHTML('hrlo', 'HR 하한', 30, 100, 5, al.hrlo, '회/분', al.rows.hrlo) +
+         sliderHTML('spo2lo', 'SpO₂ 하한', 80, 100, 1, al.spo2lo, '%', al.rows.spo2lo) +
+         (al.rows.edu ? '' : holdBtn('alarmEdu', '경고음 시 간호사 확인 설명 (0.9초 꾹)', '')));
+      h += screenSVG(screenAlarmInner());
+      h += spot('ekg-alarm-toggle', null, ZS.alarm.on[0], ZS.alarm.on[1], al.rows.alarmon ? '알람 ON ✓' : '알람 ON', al.rows.alarmon ? '다시 누르면 OFF −2' : '누르기', al.rows.alarmon ? 'on' : '', '알람 ON 버튼');
     } else if (id === 'finish') {
-      h += finishCardHTML();
-      h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">마무리 ' + FIN_ROWS.filter(function (r) { return S.finish.rows[r[0]]; }).length + '/4' + (S.hygList.fin.count > 0 ? ' · 손위생 ✓' : '') + '</div>';
+      var fi = S.finish;
+      h += dockHTML('🧺 정리 · 이상 증상 교육 · 마무리 손위생', [
+        [fi.rows.gown, '환의·이불 정리'], [fi.rows.cable, '케이블 정리'], [fi.rows.edu, '이상 증상 교육'],
+        [fi.rows.safety, '대상자 안전(호출벨·침상)'], [S.hygList.fin.count > 0, '마무리 손위생 (상단 손소독제)']
+      ], fi.rows.edu ? '' : holdBtn('finEdu', '이상 증상 교육 (0.9초 꾹)', '흉통·호흡곤란·어지럼·전극 가려움'));
+      if (!fi.rows.gown) h += dhot('ekg-fin-row', 'gown', ZS.finish.gown[0], ZS.finish.gown[1], bubInner('🛏', '이불 정리', '환의·자세'), 'ekg-bub', '환의·이불 정리');
+      if (!fi.rows.cable) h += dhot('ekg-fin-row', 'cable', ZS.finish.cable[0], ZS.finish.cable[1], bubInner('🔌', '케이블 정리', '당김 방지'), 'ekg-bub', '케이블 정리');
+      if (!fi.rows.safety) h += dhot('ekg-fin-row', 'safety', ZS.finish.safety[0], ZS.finish.safety[1], bubInner('🔔', '호출벨·침상 낮추기', '대상자 안전'), 'ekg-bub', '대상자 안전');
+      if (!fi.rows.edu) h += dhot('ekg-fin-edu', null, ZS.finish.edu[0], ZS.finish.edu[1], bubInner('📢', '이상 증상 교육', '0.9초 꾹 누르기'), 'ekg-bub', '이상 증상 교육', 'finEdu');
     } else if (id === 'recordstep') {
-      h += recordStepCardHTML();
+      h += dockHTML('🗒 간호기록지 작성', [[false, '기록지 열어 작성하기']]);
       h += '<div class="ekg-chip ekg-bpchip" style="left:auto;right:2%;top:2%;">SpO₂ ' + S.spo2val + '% · HR ' + S.hr + ' · ' + esc(RHYTHM_LABEL[S.rhythm]) + '</div>';
     }
-    h += elecSpotsHTML();
     var __scV = null; try { var __pv = M.refs.ov.querySelector('.ekg-linecard'); if (__pv) __scV = __pv.scrollTop; } catch (ePv) {}
     M.refs.ov.innerHTML = h;
     if (__scV != null) { try { var __pv2 = M.refs.ov.querySelector('.ekg-linecard'); if (__pv2) __pv2.scrollTop = __scV; } catch (ePv2) {} }
@@ -1039,9 +1224,9 @@
   function paintTray() {
     if (!M) return;
     var id = curStep().id;
-    var list = M.refs.trayList; list.innerHTML = '';
+    var list = M.refs.trayList; list.innerHTML = ''; list.classList.remove('single');
     if (id === 'prep') {
-      M.refs.tray.classList.remove('hidden'); list.classList.remove('single');
+      M.refs.tray.classList.remove('hidden');
       M.refs.trayTitle.textContent = '필요한 물품'; M.refs.traySub.textContent = '눌러서 선택하세요 (함정 주의)';
       S.items.forEach(function (it) {
         var on = !!S.prep.selMap[it.i], bad = S.prep.wrong.indexOf(it.i) >= 0;
@@ -1049,31 +1234,45 @@
         list.insertAdjacentHTML('beforeend', '<button type="button" class="ekg-tray-item' + (on ? ' sel' : '') + (bad ? ' bad' : '') + '" data-tool="item" data-i="' + it.i + '"><span class="tic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b><small>' + badTxt + '</small></button>');
       });
     } else if (id === 'electrodes') {
-      M.refs.tray.classList.remove('hidden'); list.classList.remove('single');
-      M.refs.trayTitle.textContent = '전극 선택'; M.refs.traySub.textContent = '전극을 고른 뒤 가슴의 위치를 누르세요';
+      M.refs.tray.classList.remove('hidden');
+      M.refs.trayTitle.textContent = '전극 선택'; M.refs.traySub.textContent = '가슴의 정확한 위치로 끌어다 놓으세요';
       ELEC_LIST.forEach(function (e) {
-        var on = !!S.elec.placed[e[0]], sel = S.elec.sel === e[0];
-        list.insertAdjacentHTML('beforeend', '<button type="button" class="ekg-tray-item' + (on ? ' sel' : (sel ? ' armed' : '')) + '" data-tool="lead" data-k="' + e[0] + '"><span class="tic">' + ic(kindOf(e[1])) + '</span><b>' + esc(e[1]) + '</b><small>' + (on ? '부착 ✓' : (sel ? '선택됨' : e[2].split(' (')[0])) + '</small></button>');
+        var on = !!S.elec.placed[e[0]], armed = S.armed === e[0];
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="ekg-tray-item' + (on ? ' sel' : (armed ? ' armed' : '')) + '" data-tool="elec" data-k="' + e[0] + '"><span class="tic">' + ic(kindOf(e[1])) + '</span><b>' + esc(e[1]) + '</b><small>' + (on ? '부착 ✓' : e[2].split(' (')[0]) + '</small></button>');
+      });
+    } else if (id === 'lead') {
+      M.refs.tray.classList.remove('hidden');
+      M.refs.trayTitle.textContent = '리드 케이블'; M.refs.traySub.textContent = '모니터의 같은 색 포트로 끌어다 놓으세요';
+      [['ra', 'RA 리드(흰색)'], ['la', 'LA 리드(검정)'], ['ll', 'LL 리드(빨강)']].forEach(function (e) {
+        var on = !!S.lead.connected[e[0]], armed = S.armed === e[0];
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="ekg-tray-item' + (on ? ' sel' : (armed ? ' armed' : '')) + '" data-tool="lead" data-k="' + e[0] + '"><span class="tic">' + ic('lead' + e[0]) + '</span><b>' + esc(e[1]) + '</b><small>' + (on ? '연결 ✓' : '모니터 포트') + '</small></button>');
+      });
+    } else if (id === 'rhythm') {
+      M.refs.tray.classList.remove('hidden');
+      M.refs.trayTitle.textContent = '리듬 라벨'; M.refs.traySub.textContent = '파형 화면으로 끌어다 판독하세요';
+      RHYTHM_OPTS.forEach(function (o) {
+        var on = S.rhythmSt.rhOk && S.rhythmSt.rhPick === o[0];
+        list.insertAdjacentHTML('beforeend', '<button type="button" class="ekg-tray-item' + (on ? ' sel' : '') + '" data-tool="rhythm" data-k="' + o[0] + '"><span class="tic">' + ic('record') + '</span><b>' + esc(o[1]) + '</b><small>' + (on ? '판독 ✓' : '') + '</small></button>');
       });
     } else {
       M.refs.tray.classList.add('hidden');
     }
     updateTrayInd();
   }
-  function checkReady() { var c = S.check; return S.hygList.main.count > 0 && c.askOk && c.wri.name && c.wri.reg && c.explain && c.curtain; }
+  function checkReady() { var c = S.check; return S.hygList.main.count > 0 && c.openQ === 'open' && c.matched && c.explained && c.curtain; }
   function siteReady() { var s = S.site; return s.sideOk && s.nailOk && s.peri.color && s.peri.edema && s.peri.motion; }
   function spo2Ready() {
     var sp = S.spo2St;
-    var base = sp.power && sp.siteOk && sp.measured && sp.caut.move && sp.caut.light && sp.caut.report;
-    if (!base) return false;
+    if (!(sp.power && sp.siteOk && sp.measured)) return false;
+    if (!(sp.caut.move && sp.caut.light && sp.caut.report)) return false;
     if (S.hypoxic) return sp.lowAct.airway && sp.lowAct.fowler && sp.lowAct.o2 && sp.lowAct.report;
     return true;
   }
-  function skinReady() { return SKIN_ROWS.every(function (r) { return S.skin.rows[r[0]]; }); }
+  function skinReady() { var s = S.skin; return s.inspect && s.alcoholDone && s.dryDone && s.hair; }
   function elecReady() { return S.elec.placed.ra && S.elec.placed.la && S.elec.placed.ll; }
-  function leadReady() { var l = S.lead; return l.cable && l.power && l.modeOk && l.noiseOk; }
-  function rhythmReady() { var r = S.rhythmSt; if (!(r.hrOk && r.rhOk)) return false; if (S.abn) return r.abnAct.check && r.abnAct.report && r.abnAct.watch; return true; }
-  function alarmReady() { return ALARM_ROWS.every(function (r) { return S.alarm.rows[r[0]]; }); }
+  function leadReady() { var l = S.lead; return l.connected.ra && l.connected.la && l.connected.ll && l.power && l.modeOk && l.noiseOk && (!l.disconnected || l.reconnected); }
+  function rhythmReady() { var r = S.rhythmSt; if (!(r.calOk && r.rhOk)) return false; if (S.abn) return r.abnAct.check && r.abnAct.report && r.abnAct.watch; return true; }
+  function alarmReady() { return ALARM_TGT.hrhi && S.alarm.rows.hrhi && S.alarm.rows.hrlo && S.alarm.rows.spo2lo && S.alarm.rows.alarmon && S.alarm.rows.edu; }
   function finishReady() { return FIN_ROWS.every(function (r) { return S.finish.rows[r[0]]; }) && S.hygList.fin.count > 0; }
   function paintCta() {
     if (!M) return;
@@ -1082,9 +1281,8 @@
       h = '<button type="button" class="ekg-cta sub" data-act="ekg-count-skip">바로 다음 →</button>';
       M.refs.cta.innerHTML = h; return;
     }
-    if (id === 'prep') {
-      h = '<button type="button" class="ekg-cta" data-act="ekg-prep-done">준비 완료 →</button>';
-    } else if (id === 'check') h = '<button type="button" class="ekg-cta" data-act="ekg-check-done">확인 완료 →</button>';
+    if (id === 'prep') h = '<button type="button" class="ekg-cta" data-act="ekg-prep-done">준비 완료 →</button>';
+    else if (id === 'check') h = '<button type="button" class="ekg-cta" data-act="ekg-check-done">확인 완료 →</button>';
     else if (id === 'site') h = '<button type="button" class="ekg-cta" data-act="ekg-site-done">확인 완료 →</button>';
     else if (id === 'spo2') h = '<button type="button" class="ekg-cta" data-act="ekg-spo2-done">확인 완료 →</button>';
     else if (id === 'skinprep') h = '<button type="button" class="ekg-cta" data-act="ekg-skin-done">확인 완료 →</button>';
@@ -1107,9 +1305,975 @@
       var c = S.complete; c.t -= dt;
       if (c.t <= 0) finishCountdown(); else updateCountdownUI();
     }
-    updateLive();
+    if (S.hold) tickHold(dt);
     M.raf = requestAnimationFrame(loop);
   }
+
+  /* ═══════════════════════════════════════════════════════════════
+     단계 전환 · 완료 · 결과
+     ═══════════════════════════════════════════════════════════════ */
+  function enterStep(i) {
+    i = clamp(Number(i) || 0, 0, 10);
+    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.hold = null; S.holdP = {}; S.emrOpen = false; S.complete = null;
+    var id = STEPS[i].id;
+    if (id === 'check') S.check = newCheck();
+    if (id === 'site') S.site = newSite();
+    if (id === 'spo2') S.spo2St = newSpo2();
+    if (id === 'skinprep') S.skin = newSkin();
+    if (id === 'electrodes') S.elec = newElec();
+    if (id === 'lead') S.lead = newLead();
+    if (id === 'rhythm') { S.rhythmSt = newRhythm(); S.rhythmSt.calX = ecgR1(S.hr) + ecgRRpx(S.hr) * 0.55; S.rhythmSt.calInit = true; }
+    if (id === 'alarm') S.alarm = newAlarm();
+    if (id === 'finish') S.finish = newFinish();
+    if (id === 'recordstep') S.record = newRecord();
+    S.lastStepAt = Date.now();
+    paintAll();
+  }
+  function completeStep(msg) {
+    if (!S || S.done || S.complete) return;
+    fx('ok');
+    var i = curStepIdx();
+    if (msg) toast(msg + ' ✓', 'ok');
+    S.drag = null; S.armed = null; S.hold = null;
+    if (i >= 10) { return; }
+    S.complete = { t: COUNTDOWN_DUR, dur: COUNTDOWN_DUR, next: i + 1, msg: msg || (STEPS[i].tag + ' 완료') };
+    paintInst(); paintCta(); paintOverlay();
+  }
+  function finishCountdown() {
+    if (!M || !S || !S.complete) return;
+    var c = S.complete; S.complete = null;
+    enterStep(c.next);
+  }
+  function skipCountdown() { if (S && S.complete) finishCountdown(); }
+  function openRecord() { if (S.record.open || S.done) return; S.record.open = true; syncModals(); paintCta(); }
+  function finish() {
+    if (S.done) return;
+    fx('fanfare');
+    S.record.submitted = true; S.record.open = false; S.emrOpen = false;
+    var elapsed = Math.max(1, Math.floor((Date.now() - S.startAt) / 1000));
+    var pass = S.score >= 80;
+    var saved = null;
+    try { if (M.bridge && M.bridge.finishPractice) saved = M.bridge.finishPractice(16, { pct: S.score, pass: pass, elapsed: elapsed }); } catch (e) {}
+    S.done = true; S.phase = 'done'; S._guardArmed = false; if (M) M.guardArmed = false;
+    S.result = {
+      pct: S.score, pass: pass, elapsed: elapsed, deductions: S.deductions.slice(),
+      steps: S.stepLog.map(function (x, k) { return { no: k + 1, tag: stepTag(k), ok: x.ok, pts: x.pts }; }),
+      best: saved && saved.best != null ? saved.best : S.score
+    };
+    paintCta(); syncModals();
+  }
+  function retry() {
+    var boot = M.bridge.boot(16, true);
+    S = buildState(boot, M.bridge); S._once = {};
+    window.__EKG2_SESSION = { key: (window.__EKG2_SESSION && window.__EKG2_SESSION.key) || '16ekg|practice', S: S };
+    try { M.refs.toasts.innerHTML = ''; } catch (eT) {}
+    ghostHide();
+    S.emrOpen = false; S._hygKey = null; S.drag = null; S.armed = null; S.hold = null;
+    M.guardArmed = true; S._guardArmed = true; pushHistoryGuard();
+    paintAll();
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     직접 조작 — 드롭 · 구역 탭 · 문지름 · 홀드 · 슬라이더
+     ═══════════════════════════════════════════════════════════════ */
+  function near(x, y, px, py, r) { return Math.hypot(x - px, y - py) <= r; }
+  function scrubLabel(key, html) {
+    var el = document.querySelector('.ekg-scrubzone[data-scrub="' + key + '"] .ekg-scrub-lb');
+    if (el) el.innerHTML = html;
+  }
+  function applyCheckRx() {
+    var c = S.check;
+    if (c.matched) return;
+    c.matched = true; S.armed = null; fx('drop');
+    toast('입원팔찌 ↔ 처방지 성명·등록번호 대조 일치 ✓', 'ok');
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function applyProbe() {
+    var sp = S.spo2St;
+    if (sp.siteOk) return;
+    sp.siteOk = true; sp.probe = true; S.armed = null; fx('drop');
+    toast('SpO₂ 센서를 손가락 끝에 부착 ✓ — 손톱 쪽 센서 창', 'ok');
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function applyElecPad(k, padKey) {
+    var el = S.elec;
+    if (el.placed[padKey]) return;
+    if (k === padKey) {
+      el.placed[padKey] = true; S.armed = null; fx('drop');
+      var nm = padKey === 'ra' ? 'RA — 우측 쇄골 하방(흰색)' : padKey === 'la' ? 'LA — 좌측 쇄골 하방(검정)' : 'LL — 좌측 하부 늑골(빨강)';
+      toast(padKey.toUpperCase() + ' 전극 부착 ✓ — ' + nm, 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    var targetTxt = padKey === 'ra' ? '우측 쇄골 하방(오른쪽 쇄골 아래)' : padKey === 'la' ? '좌측 쇄골 하방(왼쪽 쇄골 아래)' : '좌측 하부 늑골(왼쪽 5번째 늑간 중심액와선)';
+    addErr('elec-wrong', k.toUpperCase() + ' 전극이 잘못된 위치에 부착됐습니다 — RA는 우측 쇄골 하방(흰색) · LA는 좌측 쇄골 하방(검정) · LL은 좌측 하부 늑골(빨강). ' + k.toUpperCase() + '는 ' + targetTxt + '에 부착 (−2)', 'elec-' + k + '-' + padKey, 2);
+    paintOverlay(); paintTray(); instRefresh();
+  }
+  function applyLeadPort(k, portKey) {
+    var ld = S.lead;
+    if (k === 'disc') {
+      if (portKey !== ld.disconnected) { addErr('lead-reconnect-wrong', '분리된 리드는 ' + ld.disconnected.toUpperCase() + ' — 같은 색 포트로 다시 연결하세요 (−2)', 'lead-rec-wrong', 2); paintOverlay(); return; }
+      ld.connected[portKey] = true; ld.reconnected = true; ld.artifact = false; S.armed = null; fx('drop');
+      toast(portKey.toUpperCase() + ' 리드 재연결 ✓ — 파형이 안정되었습니다', 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (ld.connected[k]) return;
+    if (k === portKey) {
+      ld.connected[k] = true; S.armed = null; fx('drop');
+      toast(k.toUpperCase() + ' 리드 연결 ✓ — ' + (k === 'ra' ? '흰색' : k === 'la' ? '검정' : '빨강') + ' 커넥터', 'ok');
+      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    addErr('lead-port-wrong', k.toUpperCase() + ' 리드 커넥터가 다른 색 포트에 연결됐습니다 — 흰색(RA)·검정(LA)·빨강(LL)을 같은 색 포트에 연결하세요 (−2)', 'lead-port-' + k + '-' + portKey, 2);
+    paintOverlay(); instRefresh();
+  }
+  function applyRhythm(k) {
+    var rh = S.rhythmSt;
+    if (rh.rhOk) return;
+    if (!rh.calOk) { toast('먼저 R파 캘리퍼로 HR을 측정하세요', 'info'); return; }
+    rh.rhPick = k;
+    if (k === S.rhythm) {
+      rh.rhOk = true; fx('ok');
+      toast('리듬 판독 ✓ — ' + RHYTHM_LABEL[S.rhythm] + (S.abn ? ' · 즉시 의식·맥박 사정·담당 의사 보고!' : ''), S.abn ? 'warn' : 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    addErr('rhythm-wrong', '리듬 판독 오류 — 이 파형은 ' + RHYTHM_LABEL[S.rhythm] + '입니다 (−2)', 'rhythm-wrong-' + k, 2);
+    paintOverlay(); instRefresh();
+  }
+  function dropAt(uv, key) {
+    var id = curStep().id, sp = stageXY(uv);
+    if (id === 'check' && key === 'band') {
+      if (near(sp.x, sp.y, ZS.check.rx[0], ZS.check.rx[1], 56)) { applyCheckRx(); return; }
+      toast('입원팔찌를 처방지의 [성명·등록번호 대조] 칸으로 끌어다 대조하세요', 'info'); return;
+    }
+    if (id === 'site' && key === 'acetone') {
+      var zn = ZS.site.nail;
+      if (Math.abs(sp.x - zn[0]) <= zn[2] + 24 && Math.abs(sp.y - zn[1]) <= zn[3] + 24) {
+        S.armed = 'acetone'; fx('pick');
+        toast('아세톤 솜을 손톱에 대었습니다 — 손톱 위를 좌우로 문질러 매니큐어를 제거하세요', 'ok');
+        paintOverlay(); pinstTray(); return;
+      }
+      toast('아세톤 솜을 손톱(점선 구역)으로 끌어다 놓으세요', 'info'); return;
+    }
+    if (id === 'spo2' && key === 'probe') {
+      if (near(sp.x, sp.y, ZS.spo2.finger[0], ZS.spo2.finger[1], 55)) { applyProbe(); return; }
+      if (near(sp.x, sp.y, ZS.spo2.wrist[0], ZS.spo2.wrist[1], 70)) {
+        addErr('spo2-wrist', '손목에는 맥박산소측정 센서를 부착하지 않습니다 — 손가락 끝(또는 귀볼)에 부착해야 합니다 (−2)', 'spo2-site', 2);
+        paintOverlay(); return;
+      }
+      toast('SpO₂ 센서 프로브를 손가락 끝(센서 창)으로 끌어다 부착하세요', 'info'); paintOverlay(); return;
+    }
+    if (id === 'skinprep' && (key === 'swab' || key === 'gauze')) {
+      var keys = ['ra', 'la', 'll'];
+      for (var i = 0; i < keys.length; i++) {
+        var z = ZS.skin.zones[keys[i]];
+        if (Math.abs(sp.x - z[0]) <= z[2] + 20 && Math.abs(sp.y - z[1]) <= z[2] + 20) {
+          if (key === 'swab' && !S.skin.alcoholDone && !S.skin.al[keys[i]]) { S.armed = 'swab'; fx('pick'); toast('알코올 스왑을 대었습니다 — ' + keys[i].toUpperCase() + ' 부위를 문질러 닦으세요', 'ok'); paintOverlay(); return; }
+          if (key === 'gauze' && S.skin.alcoholDone && !S.skin.dryDone && !S.skin.dry[keys[i]]) { S.armed = 'gauze'; fx('pick'); toast('마른 거즈를 대었습니다 — ' + keys[i].toUpperCase() + ' 부위를 문질러 건조하세요', 'ok'); paintOverlay(); return; }
+        }
+      }
+      toast(key === 'swab' ? '알코올 스왑을 RA·LA·LL 부위(점선 원)로 끌어다 놓으세요' : '마른 거즈를 RA·LA·LL 부위(점선 원)로 끌어다 놓으세요', 'info');
+      paintOverlay(); return;
+    }
+    if (id === 'electrodes' && key.indexOf('ec:') === 0) {
+      var pk = key.slice(3);
+      var pads = ['ra', 'la', 'll'];
+      for (var pi = 0; pi < pads.length; pi++) {
+        var pp = ZS.elec.pads[pads[pi]];
+        if (near(sp.x, sp.y, pp[0], pp[1], 54)) { applyElecPad(pk, pads[pi]); return; }
+      }
+      var traps = ['v1', 'v2', 'breast', 'sternum'];
+      for (var ti = 0; ti < traps.length; ti++) {
+        var tp = ZS.elec.traps[traps[ti]];
+        if (near(sp.x, sp.y, tp[0], tp[1], 46)) {
+          addErr('elec-trap-' + traps[ti], pk.toUpperCase() + ' 전극 — ' + ELEC_TRAP_MSG[traps[ti]], 'elec-trap-' + pk + '-' + traps[ti], 2);
+          paintOverlay(); instRefresh(); return;
+        }
+      }
+      if (sp.y > 60 && sp.y < 580) {
+        addErr('elec-pos', pk.toUpperCase() + ' 전극이 잘못된 위치에 놓였습니다 — 점선으로 표시된 정확한 부위(우측 쇄골 하방 · 좌측 쇄골 하방 · 좌측 하부 늑골)에 부착하세요 (−2)', 'elec-pos-' + pk + '-' + Math.round(sp.x / 80) + '-' + Math.round(sp.y / 80), 2);
+        paintOverlay(); instRefresh(); return;
+      }
+      toast('전극을 가슴의 부착 위치(점선 원)로 끌어다 놓으세요', 'info'); return;
+    }
+    if (id === 'lead' && (key.indexOf('ld:') === 0 || key.indexOf('disc') === 0)) {
+      var isDisc = key.indexOf('disc') === 0;
+      var lk = isDisc ? 'disc' : key.slice(3);
+      var want = isDisc ? S.lead.disconnected : lk;
+      var ports = ['ra', 'la', 'll'], bestP = '', bestD = 1e9;
+      for (var qi = 0; qi < ports.length; qi++) {
+        var pt = ZS.lead.ports[ports[qi]];
+        var dd = Math.hypot(sp.x - pt[0], sp.y - pt[1]);
+        if (dd < bestD) { bestD = dd; bestP = ports[qi]; }
+      }
+      if (bestD <= 42) { applyLeadPort(lk, bestP); return; }
+      toast('모니터 왼쪽의 같은 색 커넥터 포트로 끌어다 놓으세요', 'info'); return;
+    }
+    if (id === 'rhythm' && key.indexOf('rh:') === 0) {
+      var rk = key.slice(3);
+      if (!(sp.x >= SCR.x - 6 && sp.x <= SCR.x + SCR.w + 6 && sp.y >= SCR.y - 6 && sp.y <= SCR.y + SCR.h + 6)) {
+        toast('리듬 라벨을 모니터의 파형 화면으로 끌어다 놓으세요', 'info'); return;
+      }
+      applyRhythm(rk); return;
+    }
+  }
+  function pinstTray() { if (M) { paintTray(); instRefresh(); } }
+  function handleZoneTap(zk) {
+    var id = curStep().id, armed = S.armed;
+    if (id === 'check' && zk === 'rx') {
+      if (S.check.matched) return;
+      if (armed !== 'band') { toast('입원팔찌를 끌어다(또는 눌러 선택 후) 이 칸에 대조하세요', 'info'); return; }
+      applyCheckRx(); return;
+    }
+    if (id === 'spo2' && zk === 'finger') {
+      if (S.spo2St.siteOk) return;
+      if (armed !== 'probe') { toast('SpO₂ 센서 프로브를 끌어다(또는 눌러 선택 후) 이 칸에 부착하세요', 'info'); return; }
+      applyProbe(); return;
+    }
+    if (id === 'electrodes' && (zk === 'ra' || zk === 'la' || zk === 'll')) {
+      if (S.elec.placed[zk]) return;
+      if (!armed || armed.indexOf('ec:') !== 0) { toast('트레이에서 전극을 끌어다(또는 눌러 선택 후) 이 칸을 누르세요', 'info'); return; }
+      applyElecPad(armed.slice(3), zk); return;
+    }
+  }
+  function scrubMove(uv) {
+    var d = S && S.drag; if (!d || d.mode !== 'scrub') return;
+    var id = curStep().id, sp = stageXY(uv);
+    if (d.lu == null) { d.lu = uv.u; d.lv = uv.v; return; }
+    var dx = (uv.u - d.lu) * FW, dy = (uv.v - d.lv) * FH;
+    var dist = Math.hypot(dx, dy);
+    d.lu = uv.u; d.lv = uv.v;
+    if (dist < 0.5) return;
+    if (id === 'site' && d.key === 'nail') {
+      if (S.armed !== 'acetone' || S.site.nailOk) return;
+      var zn = ZS.site.nail;
+      if (Math.abs(sp.x - zn[0]) > zn[2] + 14 || Math.abs(sp.y - zn[1]) > zn[3] + 14) return;
+      S.site.nailScrub = Math.min(55, (S.site.nailScrub || 0) + Math.min(dist, 18));
+      scrubLabel('nail', '<b>손톱</b><br>아세톤 문지름 ' + Math.round(clamp(S.site.nailScrub / 55, 0, 1) * 100) + '%');
+      if (S.site.nailScrub >= 55) {
+        S.site.nailOk = true; S.armed = null; fx('hyg_scrub');
+        toast('매니큐어·인조손톱 제거 ✓ — 아세톤으로 닦아냄', 'ok');
+        paintOverlay(); paintCta(); instRefresh();
+      }
+      return;
+    }
+    if (id === 'skinprep') {
+      var z = ZS.skin.zones[d.key]; if (!z) return;
+      if (Math.abs(sp.x - z[0]) > z[2] + 14 || Math.abs(sp.y - z[1]) > z[2] + 14) return;
+      var sk = S.skin;
+      if (!sk.alcoholDone) {
+        if (S.armed !== 'swab' || sk.al[d.key]) return;
+        sk.alProg[d.key] = Math.min(40, (sk.alProg[d.key] || 0) + Math.min(dist, 16));
+        scrubLabel(d.key, '<b>' + d.key.toUpperCase() + '</b><br>알코올 문지름 ' + Math.round(clamp(sk.alProg[d.key] / 40, 0, 1) * 100) + '%');
+        if (sk.alProg[d.key] >= 40) {
+          sk.al[d.key] = true; fx('hyg_scrub');
+          if (sk.al.ra && sk.al.la && sk.al.ll) {
+            sk.alcoholDone = true; S.armed = null;
+            toast('알코올 소독 완료 ✓ — 이제 마른 거즈로 완전히 건조하세요', 'ok');
+          } else toast(d.key.toUpperCase() + ' 부위 알코올 소독 ✓', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        }
+        return;
+      }
+      if (!sk.dryDone) {
+        if (S.armed !== 'gauze' || sk.dry[d.key]) return;
+        sk.dryProg[d.key] = Math.min(30, (sk.dryProg[d.key] || 0) + Math.min(dist, 14));
+        scrubLabel(d.key, '<b>' + d.key.toUpperCase() + '</b><br>거즈로 건조 ' + Math.round(clamp(sk.dryProg[d.key] / 30, 0, 1) * 100) + '%');
+        if (sk.dryProg[d.key] >= 30) {
+          sk.dry[d.key] = true; fx('hyg_scrub');
+          if (sk.dry.ra && sk.dry.la && sk.dry.ll) {
+            sk.dryDone = true; S.armed = null;
+            toast('건조 완료 ✓ — 털 많은 부위는 클리퍼로 정리하세요', 'ok');
+          } else toast(d.key.toUpperCase() + ' 부위 건조 ✓', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        }
+      }
+    }
+  }
+  function ghostShow(kind, x, y) {
+    if (!M.ghost) { M.ghost = document.createElement('div'); M.ghost.className = 'ekg-ghost'; M.root.appendChild(M.ghost); }
+    M.ghost.innerHTML = ic(kind); M.ghost.style.left = x + 'px'; M.ghost.style.top = y + 'px'; M.ghost.style.display = 'block';
+  }
+  function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
+
+  /* ═══════════════════════════════════════════════════════════════
+     이벤트 · 인터랙션
+     ═══════════════════════════════════════════════════════════════ */
+  function bindEvents() {
+    M._onResize = function () { syncViewport(); layoutFrame(); };
+    window.addEventListener('resize', M._onResize); window.addEventListener('orientationchange', M._onResize);
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener('resize', M._onResize);
+      window.visualViewport.addEventListener('scroll', M._onResize);
+    }
+    M._onDown = onPointerDownRoot; M._onMove = onPointerMoveWin; M._onUp = onPointerUpWin;
+    M._onClick = onClickRoot; M._onInput = onInputRoot; M._onKey = onKeyWin;
+    M._onPop = onPopStateWin; M._onBeforeUnload = onBeforeUnloadWin;
+    window.addEventListener('keydown', M._onKey);
+    window.addEventListener('popstate', M._onPop);
+    window.addEventListener('beforeunload', M._onBeforeUnload);
+    M.root.addEventListener('pointerdown', M._onDown);
+    window.addEventListener('pointermove', M._onMove);
+    window.addEventListener('pointerup', M._onUp);
+    window.addEventListener('pointercancel', M._onUp);
+    M.root.addEventListener('click', M._onClick);
+    M.root.addEventListener('input', M._onInput);
+    M.homeBtn = M.root.querySelector('.ekg-home');
+    M._onHome = function (e) {
+      try { e.preventDefault(); e.stopPropagation(); } catch (er) {}
+      if (S && S.done && S.result) exitToHome(); else askExitConfirm();
+    };
+    if (M.homeBtn) M.homeBtn.addEventListener('click', M._onHome);
+    M._onScroll = function () { updateTrayInd(); };
+    M.refs.tray.addEventListener('scroll', M._onScroll, true);
+  }
+  function unbindEvents() {
+    if (!M) return;
+    try {
+      window.removeEventListener('resize', M._onResize); window.removeEventListener('orientationchange', M._onResize);
+      if (window.visualViewport && window.visualViewport.removeEventListener) {
+        window.visualViewport.removeEventListener('resize', M._onResize);
+        window.visualViewport.removeEventListener('scroll', M._onResize);
+      }
+      window.removeEventListener('pointermove', M._onMove); window.removeEventListener('pointerup', M._onUp); window.removeEventListener('pointercancel', M._onUp);
+      window.removeEventListener('keydown', M._onKey); window.removeEventListener('popstate', M._onPop); window.removeEventListener('beforeunload', M._onBeforeUnload);
+      if (M.homeBtn && M._onHome) M.homeBtn.removeEventListener('click', M._onHome);
+      M.root.removeEventListener('pointerdown', M._onDown); M.root.removeEventListener('click', M._onClick); M.root.removeEventListener('input', M._onInput);
+      M.refs.tray.removeEventListener('scroll', M._onScroll, true);
+    } catch (e) {}
+  }
+  function onKeyWin(e) {
+    if (!S || S.done) return;
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      if (M && M.exitAsk) { stayInSim(); try { e.preventDefault(); } catch (ee) {} return; }
+      if (S.emrOpen) { S.emrOpen = false; syncModals(); try { e.preventDefault(); } catch (er) {} return; }
+      if (S._hygKey) { closeHyg(); try { e.preventDefault(); } catch (er2) {} return; }
+      if (S.record.open && !S.record.submitted) { S.record.open = false; syncModals(); paintCta(); try { e.preventDefault(); } catch (er3) {} return; }
+    }
+  }
+  function trayItemKey(trIt) {
+    var tool = trIt.getAttribute('data-tool'), k = trIt.getAttribute('data-k');
+    if (tool === 'elec') return 'ec:' + k;
+    if (tool === 'lead') return 'ld:' + k;
+    if (tool === 'rhythm') return 'rh:' + k;
+    return '';
+  }
+  function itemIconOf(k) {
+    if (k === 'band') return 'band';
+    if (k === 'probe') return 'probe';
+    if (k === 'acetone') return 'acetone';
+    if (k === 'swab') return 'acetone';
+    if (k === 'gauze') return 'gauze';
+    if (k === 'ec:ra' || k === 'ec:la' || k === 'ec:ll') return 'elec' + k.slice(3, 4).toUpperCase() + k.slice(4);
+    if (k.indexOf('ec:') === 0) return k === 'ec:ra' ? 'elecRa' : k === 'ec:la' ? 'elecLa' : 'elecLl';
+    if (k.indexOf('ld:') === 0) return 'cable';
+    if (k.indexOf('disc') === 0) return 'cable';
+    if (k.indexOf('rh:') === 0) return 'record';
+    return 'box';
+  }
+  function onPointerDownRoot(e) {
+    if (!M || !S) return;
+    var t = e.target;
+    if (t.id === 'ekg-hyg-cover') { closeHyg(); return; }
+    if (t.id === 'ekg-exitcover') { M._exitBgAt = performance.now(); return; }
+    if (t.closest && t.closest('.ekg-hyg-frame')) {
+      var hy = hygState();
+      if (hy && hy.open && hy.phase === 'step') {
+        var hyF = t.closest('.ekg-hyg-frame'); var hyR = hyF.getBoundingClientRect();
+        if (hygInRing(hy, e.clientX - hyR.left, e.clientY - hyR.top, hyR.width, hyR.height)) {
+          if (S.drag && S.drag.mode === 'hyg') { S.drag.lastX = e.clientX; S.drag.lastY = e.clientY; }
+          else S.drag = { mode: 'hyg', lastX: e.clientX, lastY: e.clientY };
+          hy.down = true;
+          try { e.preventDefault(); } catch (er) {}
+        } else {
+          hy.down = false;
+          toast('파란 원(현재 부위) 안을 문지르세요', 'info');
+        }
+      }
+      return;
+    }
+    if (t.closest && t.closest('#ekg-fx')) return;
+    if (S.complete && t.closest && t.closest('#ekg-frame')) return;
+    var id = curStep().id;
+    /* ── 트레이 항목 (드래그 소스) ── */
+    var trIt = t.closest && t.closest('.ekg-tray-item');
+    if (trIt) {
+      if (S.complete) return;
+      if (trIt.getAttribute('data-tool') === 'item') return;
+      var tk = trayItemKey(trIt);
+      if (!tk) return;
+      S.drag = { mode: 'tray', key: tk, icon: itemIconOf(tk), x0: e.clientX, y0: e.clientY, moved: false };
+      return;
+    }
+    /* ── 홀드 버튼 ── */
+    var hb = t.closest && t.closest('[data-hold]');
+    if (hb) {
+      if (S.complete || S.hold) return;
+      var hk = hb.getAttribute('data-hold');
+      if (!holdAllowed(hk)) { holdDenied(hk); return; }
+      S.hold = { k: hk }; S.holdP[hk] = 0; hb.classList.add('holding'); updateHoldBars(hk, 0);
+      M._holdDown = { x: e.clientX, y: e.clientY, at: performance.now() };
+      try { e.preventDefault(); } catch (erH) {}
+      return;
+    }
+    /* ── 드래그 아이템 (무대) ── */
+    var di = t.closest && t.closest('.ekg-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      S.drag = { mode: 'ditem', k: dk, icon: dk === 'caliper' ? 'box' : itemIconOf(dk), x0: e.clientX, y0: e.clientY, moved: false };
+      try { e.preventDefault(); } catch (erD) {}
+      return;
+    }
+    /* ── 문지름 구역 ── */
+    var scz = t.closest && t.closest('.ekg-scrubzone');
+    if (scz) {
+      if (S.complete) return;
+      var skey = scz.getAttribute('data-scrub');
+      if (id === 'site' && skey === 'nail') {
+        if (S.armed !== 'acetone') { toast('먼저 [아세톤 솜]을 손톱 위로 끌어다 놓거나 눌러 선택하세요', 'info'); return; }
+        var uv0 = uvFromClient(e.clientX, e.clientY);
+        S.drag = { mode: 'scrub', key: 'nail', lu: uv0 ? uv0.u : null, lv: uv0 ? uv0.v : null };
+        try { e.preventDefault(); } catch (erS) {}
+        return;
+      }
+      if (id === 'skinprep') {
+        if (!S.skin.alcoholDone && S.armed !== 'swab') { toast('먼저 [알코올 스왑]을 부위로 끌어다 놓거나 눌러 선택하세요', 'info'); return; }
+        if (S.skin.alcoholDone && !S.skin.dryDone && S.armed !== 'gauze') { toast('먼저 [마른 거즈]를 부위로 끌어다 놓거나 눌러 선택하세요', 'info'); return; }
+        var uv1 = uvFromClient(e.clientX, e.clientY);
+        S.drag = { mode: 'scrub', key: skey, lu: uv1 ? uv1.u : null, lv: uv1 ? uv1.v : null };
+        try { e.preventDefault(); } catch (erS2) {}
+        return;
+      }
+      return;
+    }
+    /* ── 슬라이더 ── */
+    var trk = t.closest && t.closest('.sl-track');
+    if (trk) {
+      var slk = trk.getAttribute('data-key');
+      S.drag = { mode: 'slider', key: slk };
+      setSliderFromClient(slk, e.clientX);
+      try { e.preventDefault(); } catch (erSl) {}
+      return;
+    }
+    if (t.closest && t.closest('[data-act]')) {
+      var tapEl = t.closest('[data-act]');
+      if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+      return;
+    }
+  }
+  function onPointerMoveWin(e) {
+    if (!M || !S) return;
+    if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
+    if (!S.drag) return;
+    var d = S.drag, id = curStep().id;
+    if (d.mode === 'tray') {
+      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+      if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
+      return;
+    }
+    if (d.mode === 'ditem') {
+      if (d.k === 'caliper') {
+        var uvc = uvFromClient(e.clientX, e.clientY);
+        if (uvc) {
+          var nx = clamp(uvc.u * FW - SCR.x, 4, SCR.w - 4);
+          S.rhythmSt.calX = nx;
+          var cel = document.querySelector('.ekg-caliper'); if (cel) cel.style.left = pct(SCR.x + nx, FW);
+          var line = document.querySelector('.ekg-screenov line[stroke="#ffd166"]'); if (line) { line.setAttribute('x1', nx.toFixed(1)); line.setAttribute('x2', nx.toFixed(1)); }
+          var rrt = document.getElementById('ekg-cal-rr'); if (rrt) { rrt.textContent = Math.max(0, Math.round(nx - ecgR1(S.hr))) + ' px'; rrt.setAttribute('x', clamp(nx, 40, 250).toFixed(1)); }
+        }
+        return;
+      }
+      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+      if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
+      return;
+    }
+    if (d.mode === 'scrub') { var uvS = uvFromClient(e.clientX, e.clientY); if (uvS) scrubMove(uvS); return; }
+    if (d.mode === 'slider') { setSliderFromClient(d.key, e.clientX); return; }
+  }
+  function onPointerUpWin(e) {
+    if (!M || !S) return;
+    var hy = hygState(); if (hy && hy.down) hy.down = false;
+    if (S._tapAct) {
+      var ta = S._tapAct; S._tapAct = null;
+      if (e.type !== 'pointercancel' && ta.el && ta.el.isConnected && e.pointerId === ta.id && Math.hypot(e.clientX - ta.x, e.clientY - ta.y) < 14 && performance.now() - ta.t < 900) {
+        M._lastAct = { el: ta.el, at: performance.now() };
+        M._lastTap = { x: e.clientX, y: e.clientY, at: performance.now() };
+        M._supClickUntil = performance.now() + 450;
+        (function () { var elRef = ta.el; setTimeout(function () { if (M && M._lastAct && M._lastAct.el === elRef) M._lastAct = null; }, 450); })();
+        handleAct(ta.el.getAttribute('data-act'), ta.el);
+      } else if (ta.el) {
+        S._tapAct = null;
+      }
+    }
+    if (S.hold) {
+      var hk0 = S.hold.k;
+      if (holdAllowed(hk0)) holdRelease(false); else holdRelease(true);
+    }
+    if (M._holdDown) {
+      var hd = M._holdDown; M._holdDown = null;
+      M._lastTap = { x: hd.x, y: hd.y, at: performance.now() };
+      M._supUntil = performance.now() + 450;
+    }
+    var d = S.drag; if (!d) return;
+    var uv = uvFromClient(e.clientX, e.clientY);
+    S.drag = null;
+    if (d.mode === 'slider') { paintOverlay(); paintCta(); instRefresh(); return; }
+    if (d.mode === 'scrub') { paintOverlay(); return; }
+    if (d.mode === 'ditem') {
+      ghostHide();
+      if (d.k === 'caliper') {
+        var rh = S.rhythmSt, rr = ecgRRpx(S.hr), r1 = ecgR1(S.hr), target = r1 + rr;
+        if (!rh.calOk && Math.abs(rh.calX - target) <= 11) {
+          rh.calOk = true; rh.measHr = S.hr; rh.calX = target; fx('drop');
+          toast('R-R 간격 측정 ✓ — HR ' + S.hr + '회/분', 'ok');
+          paintOverlay(); paintCta(); instRefresh();
+        } else if (!rh.calOk) {
+          toast('캘리퍼를 바로 옆 R파 정점에 맞추세요 (정점 근처로 끌어다 놓기)', 'info');
+          paintOverlay();
+        }
+        return;
+      }
+      if (d.moved) M._supUntil = performance.now() + 260;
+      if (d.moved && uv && inFrame(uv, 0.03)) dropAt(uv, d.k);
+      return;
+    }
+    if (d.mode === 'tray') {
+      ghostHide();
+      if (d.moved) {
+        M._supUntil = performance.now() + 240;
+        if (uv && inFrame(uv, 0.03)) dropAt(uv, d.key);
+      }
+      return;
+    }
+  }
+  function onInputRoot(e) {
+    var t = e.target; if (!t) return;
+    if (t.id === 'ekg-rec-note' && S.record) { S.record.note = t.value; return; }
+  }
+  function onClickRoot(e) {
+    if (!M || !S) return;
+    if (M._lastTap && performance.now() - M._lastTap.at < 700 && Math.hypot((e.clientX || 0) - M._lastTap.x, (e.clientY || 0) - M._lastTap.y) <= 16) {
+      M._lastTap = null; M._supClickUntil = 0; return;
+    }
+    if (M._supClickUntil && performance.now() < M._supClickUntil) {
+      M._supClickUntil = 0;
+      var tgtC = e.target;
+      if (tgtC && (tgtC.id === 'ekg-exitcover' || (tgtC.classList && tgtC.classList.contains('ekg-cover')))) return;
+    }
+    if (e.target && e.target.id === 'ekg-exitcover') {
+      if (M._exitBgAt && performance.now() - M._exitBgAt < 900) { M._exitBgAt = 0; stayInSim(); }
+      return;
+    }
+    var actEl0 = e.target.closest && e.target.closest('[data-act]');
+    if (actEl0) {
+      if (M._lastAct && M._lastAct.el === actEl0 && performance.now() - M._lastAct.at < 450) { M._lastAct = null; return; }
+      if (S.emrOpen && !e.target.closest('#ekg-emr') && !e.target.closest("[data-act='ekg-emr']")) { S.emrOpen = false; syncModals(); }
+      handleAct(actEl0.getAttribute('data-act'), actEl0); return;
+    }
+    if (M._supUntil && performance.now() < M._supUntil) return;
+    if (S.emrOpen && e.target.closest && !e.target.closest('#ekg-emr') && !e.target.closest("[data-act='ekg-emr']")) {
+      S.emrOpen = false; syncModals();
+    }
+    var di = e.target.closest && e.target.closest('.ekg-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      if (dk === 'caliper') return;
+      S.armed = (S.armed === dk) ? null : dk; fx('tap');
+      paintOverlay(); instRefresh(); return;
+    }
+    var trIt = e.target.closest && e.target.closest('.ekg-tray-item');
+    if (trIt) {
+      if (S.complete) return;
+      var key = trIt.getAttribute('data-tool');
+      if (key === 'item') {
+        var idx = Number(trIt.getAttribute('data-i')); var it = S.items[idx]; if (!it) return;
+        if (!it.ok) {
+          if (S.prep.wrong.indexOf(idx) < 0) {
+            S.prep.wrong.push(idx);
+            addErr('wrong-item', it.err || ('불필요한 물품: ' + it.name), 'prep-' + idx);
+          }
+          paintTray(); paintOverlay(); paintCta(); return;
+        }
+        if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); fx('tap'); }
+        else { if (S.prep.sel.length >= 9) { toast('카트 선반이 가득 찼어요 (최대 9개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
+        paintTray(); paintOverlay(); paintCta(); return;
+      }
+      var tk = trayItemKey(trIt);
+      if (tk) {
+        if (curStep().id === 'electrodes' && S.elec.placed[tk.slice(3)]) { toast(tk.slice(3).toUpperCase() + ' 전극은 이미 부착했어요', 'info'); return; }
+        if (curStep().id === 'lead' && S.lead.connected[tk.slice(3)]) { toast(tk.slice(3).toUpperCase() + ' 리드는 이미 연결했어요', 'info'); return; }
+        S.armed = (S.armed === tk) ? null : tk; fx('tap');
+        paintTray(); paintOverlay(); instRefresh();
+        return;
+      }
+    }
+    if (S.armed && e.target.closest && e.target.closest('#ekg-frame')) {
+      var uv = uvFromClient(e.clientX, e.clientY);
+      if (uv) { dropAt(uv, S.armed); return; }
+    }
+  }
+
+  function handleAct(act, el) {
+    var i = curStepIdx(), id = curStep().id;
+    if (!act) return;
+    if (act === 'ekg-home') { if (S.done && S.result) exitToHome(); else askExitConfirm(); return; }
+    if (act === 'ekg-exit-stay') { stayInSim(); return; }
+    if (act === 'ekg-exit-leave') { exitToHome(); return; }
+    if (act === 'ekg-count-skip') { skipCountdown(); return; }
+    if (act === 'ekg-retry') { retry(); return; }
+    if (act === 'ekg-exit') { exitToHome(); return; }
+    if (act === 'ekg-hyg') {
+      var mth = el ? el.getAttribute('data-m') : 'gel';
+      if (id === 'finish') openHyg('fin', mth);
+      else openHyg('main', mth);
+      return;
+    }
+    if (act === 'ekg-emr') { S.emrOpen = !S.emrOpen; syncModals(); return; }
+    if (act === 'ekg-emr-close') { S.emrOpen = false; syncModals(); return; }
+    if (act === 'ekg-hyg-close') { closeHyg(); return; }
+    if (act === 'ekg-hyg-start') { hygStart(); return; }
+    if (S.complete) return;
+
+    /* ── 1/11 물품 준비 ── */
+    if (act === 'ekg-prep-done') {
+      if (id !== 'prep') return;
+      var okN = S.items.filter(function (it) { return it.ok; }).length;
+      var missP = S.items.filter(function (it) { return it.ok && !S.prep.selMap[it.i]; });
+      if (S.prep.sel.length < okN) { addErr('prep-miss', '물품 준비 누락 — ' + missP[0].name + ' 등 ' + missP.length + '개가 빠졌어요 (−2)', 'prep-miss', 2); return; }
+      completeStep('물품 준비 완료'); return;
+    }
+    /* ── 무대 구역 탭(드롭존) ── */
+    if (act === 'ekg-zone') { if (!S.done) handleZoneTap(el.getAttribute('data-k')); return; }
+
+    /* ── 2/11 손위생·대상자 확인·설명·커튼 ── */
+    if (act === 'ekg-cq') {
+      if (id !== 'check') return;
+      var qk = el.getAttribute('data-k');
+      if (qk === 'closed') {
+        S.check.openQ = 'closed'; S.check.trapClosed = true;
+        addErr('closed-q', '폐쇄형 질문은 잘못된 확인을 막지 못해요 — “성함이 어떻게 되세요?”라고 개방형으로 질문하세요 (−2)', 'closed-q', 2);
+        paintOverlay(); instRefresh(); return;
+      }
+      S.check.openQ = 'open'; fx('tap');
+      toast('개방형 질문 ✓ — “성함이 어떻게 되세요?”', 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-curtain') {
+      if (id !== 'check') return;
+      if (S.check.curtain) return;
+      S.check.curtain = true; fx('tap'); toast('커튼(프라이버시) 닫음 ✓ — 가슴 노출 시 타인에게 보이지 않도록', 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-check-done') {
+      if (id !== 'check') return;
+      if (S.hygList.main.count < 1) { addErr('check-hyg', '측정 전 손위생(6단계)을 먼저 수행하세요 (−2)', 'check-hyg', 2); return; }
+      if (S.check.openQ !== 'open') { addErr('check-ask', '대상자 확인 누락 — 이름을 개방형으로 질문해야 합니다 (−2)', 'check-ask', 2); return; }
+      if (!S.check.matched) { addErr('check-wri', '입원팔찌↔처방(EMR) 대조 누락 — 처방지 칸으로 팔찌를 끌어다 대조해야 합니다 (−2)', 'check-wri', 2); return; }
+      if (!S.check.explained) { addErr('check-explain', '대상자에게 목적·절차 설명 누락 (−2)', 'check-explain', 2); return; }
+      if (!S.check.curtain) { addErr('check-curtain', '커튼(프라이버시) 닫기 누락 — 가슴 노출 전 반드시 닫습니다 (−2)', 'check-curtain', 2); return; }
+      completeStep('손위생·대상자 확인·목적 설명·커튼 완료'); return;
+    }
+    /* ── 3/11 SpO₂ 측정 부위 점검·준비 ── */
+    if (act === 'ekg-side') {
+      if (id !== 'site') return;
+      var sk0 = el.getAttribute('data-k'); S.site.side = sk0;
+      if (sk0 === 'right') { S.site.sideOk = true; fx('tap'); toast('오른손 ✓ — 혈압 커프·IV 없는 반대쪽 손', 'ok'); }
+      else { S.site.sideOk = false; addErr('site-side', '혈압 커프·정맥주사(IV)가 있는 팔은 말초 순환이 저하돼 SpO₂ 오차 — 커프·IV 없는 반대쪽 손(오른손)에 부착해야 합니다 (−2)', 'site-side', 2); }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-site-trap') {
+      if (id !== 'site') return;
+      S.site.leaveTrap = true;
+      addErr('site-nail', '매니큐어(네일아트)·인조손톱은 빛 흡수를 방해해 SpO₂ 측정 오차 — 아세톤으로 제거해야 합니다 (−2)', 'site-nail', 2);
+      paintOverlay(); instRefresh(); return;
+    }
+    if (act === 'ekg-peri') {
+      if (id !== 'site') return;
+      var pk0 = el.getAttribute('data-k'); S.site.peri[pk0] = true; fx('tap');
+      toast('말초 점검 ✓ — ' + (pk0 === 'color' ? '손끝 색·온도·모세혈관 재충전 확인' : pk0 === 'edema' ? '부종(손가락·손등) 확인' : '손가락 움직임·떨림 확인'), 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-site-done') {
+      if (id !== 'site') return;
+      if (!S.site.sideOk) { addErr('site-side-miss', '측정 부위 확인 누락 — 혈압 커프·IV 없는 반대쪽 손(오른손) (−2)', 'site-side-miss', 2); return; }
+      if (!S.site.nailOk) { addErr('site-nail-miss', '매니큐어 제거 누락 — 매니큐어 방치 −2!', 'site-nail-miss', 2); return; }
+      var missP1 = SITE_PERI.filter(function (r) { return !S.site.peri[r[0]]; });
+      if (missP1.length) { addErr('site-peri', '말초 점검 누락 — ' + missP1[0][1] + ' (−2)', 'site-peri', 2); return; }
+      completeStep('측정 부위 점검·준비 완료 — 오른손·매니큐어 제거·말초 순환 확인'); return;
+    }
+    /* ── 4/11 SpO₂ 센서 부착·수치·파형 ── */
+    if (act === 'ekg-spo2-power') {
+      if (id !== 'spo2') return;
+      if (S.spo2St.power) return;
+      S.spo2St.power = true; fx('tap'); toast('맥박산소측정기 전원 ON ✓ — 센서에 불이 들어옴', 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-low-act') {
+      if (id !== 'spo2' || !S.hypoxic) return;
+      var lak = el.getAttribute('data-k'); S.spo2St.lowAct[lak] = true; fx('tap');
+      toast('저산소 대응 ✓ — ' + ({ airway: '기도 개방', fowler: '반좌위', o2: '산소 공급 준비', report: '담당 의사에게 즉시 보고' }[lak] || ''), 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-low-trap') {
+      if (id !== 'spo2') return;
+      S.spo2St.lowTrap = true;
+      addErr('low-trap', '저산소(SpO₂ ' + S.spo2val + '%)를 정상이라고 넘기면 위험 — 기도 개방·반좌위·산소 공급 준비·담당 의사 보고가 필요합니다 (−2)', 'low-trap', 2);
+      paintOverlay(); instRefresh(); return;
+    }
+    if (act === 'ekg-spo2-caut') {
+      if (id !== 'spo2') return;
+      var cak = el.getAttribute('data-k'); S.spo2St.caut[cak] = true; fx('tap');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-spo2-done') {
+      if (id !== 'spo2') return;
+      if (!S.spo2St.power) { addErr('spo2-power-miss', '전원·센서 발광 확인 누락 (−2)', 'spo2-power-miss', 2); return; }
+      if (!S.spo2St.siteOk) { addErr('spo2-site-miss', 'SpO₂ 센서 부착 누락 — 손가락 끝 (−2)', 'spo2-site-miss', 2); return; }
+      if (!S.spo2St.measured) { addErr('spo2-measure-miss', 'Pleth 파형·SpO₂ 수치 확인 누락 (−2)', 'spo2-measure-miss', 2); return; }
+      if (S.hypoxic && !(S.spo2St.lowAct.airway && S.spo2St.lowAct.fowler && S.spo2St.lowAct.o2 && S.spo2St.lowAct.report)) { addErr('low-miss', '저산소 대응·보고 누락 — SpO₂ ' + S.spo2val + '%는 기도 개방·반좌위·산소 공급 준비·담당 의사 보고 필요 (−2)', 'low-miss', 2); return; }
+      var missC1 = SPO2_CAUT.filter(function (r) { return !S.spo2St.caut[r[0]]; });
+      if (missC1.length) { addErr('spo2-caut', '대상자 주의점 설명 누락 — ' + missC1[0][1] + ' (−2)', 'spo2-caut', 2); return; }
+      completeStep('SpO₂ 확인 완료 — ' + S.spo2val + '% · Pleth 파형 안정' + (S.hypoxic ? ' · 저산소 대응·의사 보고 ✓' : '')); return;
+    }
+    /* ── 5/11 전극 부위 피부 준비 ── */
+    if (act === 'ekg-skin-inspect') {
+      if (id !== 'skinprep') return;
+      if (S.skin.inspect) return;
+      S.skin.inspect = true; fx('tap'); toast('피부 상태 확인 ✓ — 땀·피지·로션·상처 유무 확인', 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-skin-hair') {
+      if (id !== 'skinprep') return;
+      if (S.skin.hair) return;
+      S.skin.hair = true; fx('tap'); toast('전기 클리퍼로 털 정리 ✓ — 피부 손상 없이 전극 접촉 확보', 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-skin-trap') {
+      if (id !== 'skinprep') return;
+      var stk = el.getAttribute('data-k');
+      S.skin.razorTrap = true;
+      addErr('skin-razor', '전극 부위 털은 전기 클리퍼(면도기)로 정리 — 일반 면도날은 피부를 베어 전극 접촉을 방해합니다 (−2)', 'skin-razor', 2);
+      paintOverlay(); instRefresh(); return;
+    }
+    if (act === 'ekg-skin-done') {
+      if (id !== 'skinprep') return;
+      if (!S.skin.inspect) { addErr('skin-inspect-miss', '피부 상태 확인 누락 (−2)', 'skin-inspect-miss', 2); return; }
+      if (!S.skin.alcoholDone) { addErr('skin-al-miss', '알코올 스왑으로 피지·땀 닦기 누락 (−2)', 'skin-al-miss', 2); return; }
+      if (!S.skin.dryDone) { addErr('skin-dry-miss', '건조 누락 — 젖은 피부에 전극을 부착하면 접촉 불량 (−2)', 'skin-dry-miss', 2); return; }
+      if (!S.skin.hair) { addErr('skin-hair-miss', '털 정리(클리퍼) 누락 (−2)', 'skin-hair-miss', 2); return; }
+      completeStep('피부 준비 완료 — 알코올 스왑 후 마른 거즈로 완전히 건조'); return;
+    }
+    /* ── 6/11 전극 위치 부착 ── */
+    if (act === 'ekg-elec-done') {
+      if (id !== 'electrodes') return;
+      var missE = ELEC_LIST.filter(function (e) { return !S.elec.placed[e[0]]; });
+      if (missE.length) { addErr('elec-miss', '전극 부착 누락 — ' + missE[0][1] + ' (' + missE[0][2] + ') 등 ' + missE.length + '개 (−2)', 'elec-miss', 2); return; }
+      completeStep('전극 위치 부착 완료 — RA 우측 쇄골 하방 · LA 좌측 쇄골 하방 · LL 좌측 하부 늑골'); return;
+    }
+    /* ── 7/11 리드 케이블 연결·모니터 설정 ── */
+    if (act === 'ekg-lead-power') {
+      if (id !== 'lead') return;
+      if (S.lead.power) return;
+      S.lead.power = true; fx('tap'); toast('심전도 모니터 전원 ON ✓', 'ok');
+      if (S.lead.modeOk) S.lead.artifact = true;
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-lead-noise') {
+      if (id !== 'lead') return;
+      var lnk = el.getAttribute('data-k');
+      if (lnk === 'check') {
+        if (S.lead.noiseOk) return;
+        S.lead.noiseOk = true; S.lead.artifact = false; fx('tap');
+        toast('잡음 점검 ✓ — 전극 접촉·부착 상태와 대상자 움직임 확인, 파형 안정', 'ok');
+        if (S.discCase && !S.lead.disconnected) {
+          S.lead.disconnected = S.discCase; S.lead.connected[S.discCase] = false; S.lead.reconnected = false; S.lead.artifact = true; fx('warn');
+          toast('⚠ ' + S.discCase.toUpperCase() + ' 리드가 분리되었습니다 — 분리된 리드를 같은 색 포트로 다시 연결하세요', 'warn');
+        }
+        paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
+      }
+      if (lnk === 'hit') { S.lead.hitTrap = true; addErr('lead-noise-hit', '모니터를 두드리면 파형이 더 흔들리고 기기가 손상될 수 있어요 — 전극 접촉·부착 상태와 대상자 움직임을 점검해야 합니다 (−2)', 'lead-noise-hit', 2); paintOverlay(); return; }
+      addErr('lead-noise-pass', '파형 잡음(노이즈)을 그대로 두면 판독 오류 — 전극 접촉·부착 상태와 대상자 움직임(떨림)을 점검해야 합니다 (−2)', 'lead-noise-pass', 2);
+      paintOverlay(); return;
+    }
+    if (act === 'ekg-lead-done') {
+      if (id !== 'lead') return;
+      var ldy = S.lead;
+      if (ldy.disconnected && !ldy.reconnected) { addErr('lead-reconnect-miss', '분리된 ' + ldy.disconnected.toUpperCase() + ' 리드 재연결 누락 — 같은 색 포트로 다시 연결해야 합니다 (−2)', 'lead-rec-miss', 2); return; }
+      if (!(ldy.connected.ra && ldy.connected.la && ldy.connected.ll)) { addErr('lead-cable-miss', '리드 케이블 연결 누락 — RA(흰색)·LA(검정)·LL(빨강)을 각 전극에 연결 (−2)', 'lead-cable-miss', 2); return; }
+      if (!ldy.power) { addErr('lead-power-miss', '심전도 모니터 전원 켜기 누락 (−2)', 'lead-power-miss', 2); return; }
+      if (!ldy.modeOk) { addErr('lead-mode-miss', 'Lead II 미설정 — 유도를 Lead II로 설정해야 합니다 (−2)', 'lead-mode-miss', 2); return; }
+      if (!ldy.noiseOk) { addErr('lead-noise-miss', '파형 잡음 점검 누락 — 전극 접촉·대상자 움직임 점검 (−2)', 'lead-noise-miss', 2); return; }
+      if (ldy.disconnected && !ldy.reconnected) { addErr('lead-reconnect-miss', '분리된 리드 재연결 누락 (−2)', 'lead-rec-miss', 2); return; }
+      completeStep('모니터 설정 완료 — Lead II · 파형 안정'); return;
+    }
+    /* ── 8/11 EKG 파형 판독·HR·리듬 ── */
+    if (act === 'ekg-abn-act') {
+      if (id !== 'rhythm') return;
+      var aak = el.getAttribute('data-k'); S.rhythmSt.abnAct[aak] = true; fx('tap');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-abn-trap') {
+      if (id !== 'rhythm') return;
+      addErr('abn-trap', '모니터 알람을 끄고(OFF) 무시하면 부정맥·ST 변화를 놓칩니다 — 즉시 의식·맥박 사정 후 담당 의사에게 보고해야 합니다 (−2)', 'abn-trap', 2);
+      return;
+    }
+    if (act === 'ekg-rhythm-done') {
+      if (id !== 'rhythm') return;
+      if (!S.rhythmSt.calOk) { addErr('hr-miss', 'HR 측정 누락 — R-R 캘리퍼로 모니터의 심박동수 ' + S.hr + '회/분을 확인 (−2)', 'hr-miss', 2); return; }
+      if (!S.rhythmSt.rhOk) { addErr('rhythm-miss', '리듬 판독 누락 — ' + RHYTHM_LABEL[S.rhythm] + ' (−2)', 'rhythm-miss', 2); return; }
+      if (S.abn && !(S.rhythmSt.abnAct.check && S.rhythmSt.abnAct.report && S.rhythmSt.abnAct.watch)) { addErr('abn-miss', '부정맥/ST 이상 대응·보고 누락 — 즉시 의식·맥박 사정 후 담당 의사 보고 (−2)', 'abn-miss', 2); return; }
+      completeStep('파형 판독 완료 — HR ' + S.hr + '회/분 · ' + RHYTHM_LABEL[S.rhythm]); return;
+    }
+    /* ── 9/11 알람 범위 설정 ── */
+    if (act === 'ekg-alarm-toggle') {
+      if (id !== 'alarm') return;
+      var al = S.alarm;
+      if (!al.rows.alarmon) {
+        al.rows.alarmon = true; al.alarmOff = false; fx('tap');
+        toast('알람 ON ✓ — 경고음이 울리면 간호사가 확인합니다', 'ok');
+      } else {
+        al.rows.alarmon = false; al.alarmOff = true;
+        addErr('alarm-off', '알람을 OFF(음소거)로 설정하면 저산소·부정맥을 놓칩니다 — 알람 범위를 설정하고 알람 ON을 유지해야 합니다 (−2)', 'alarm-off', 2);
+      }
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-alarm-done') {
+      if (id !== 'alarm') return;
+      var alx = S.alarm;
+      if (!alx.rows.hrhi || !alx.rows.hrlo || !alx.rows.spo2lo) { addErr('alarm-range-miss', '알람 범위 설정 누락 — HR 상한 120 · HR 하한 50 · SpO₂ 하한 90%(COPD 88~92%)로 슬라이더를 맞추세요 (−2)', 'alarm-range-miss', 2); return; }
+      if (!alx.rows.alarmon) { addErr('alarm-on-miss', '알람 ON 유지 누락 — 알람을 켜 두어야 합니다 (−2)', 'alarm-on-miss', 2); return; }
+      if (!alx.rows.edu) { addErr('alarm-edu-miss', '경고음 시 간호사가 확인한다는 설명 누락 (−2)', 'alarm-edu-miss', 2); return; }
+      completeStep('알람 범위 설정 완료 — HR ' + alx.hrhi + '/' + alx.hrlo + ' · SpO₂ ' + alx.spo2lo + '% · 알람 ON'); return;
+    }
+    /* ── 10/11 정리·교육·마무리 손위생 ── */
+    if (act === 'ekg-fin-row') {
+      if (id !== 'finish') return;
+      var frk = el.getAttribute('data-k');
+      if (S.finish.rows[frk]) return;
+      S.finish.rows[frk] = true; fx('tap');
+      toast((frk === 'gown' ? '환의·이불 정리 ✓ — 편안한 자세' : frk === 'cable' ? '케이블이 당기지 않도록 정리 ✓' : '대상자 안전 ✓ — 침상 낮추기·호출벨을 손 닿는 곳에'), 'ok');
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (act === 'ekg-finish-done') {
+      if (id !== 'finish') return;
+      if (!S.finish.rows.edu) { addErr('fin-edu-miss', '이상 증상 교육 누락 — 흉통·호흡곤란·어지럼·전극 부착부 가려움/발진 시 즉시 알리도록 설명 (−2)', 'fin-edu-miss', 2); return; }
+      var missF2 = FIN_ROWS.filter(function (r) { return !S.finish.rows[r[0]]; });
+      if (missF2.length) { addErr('fin-miss', '마무리 누락 — ' + missF2[0][1].split(' — ')[0].split(' · ')[0] + ' (−2)', 'fin-miss', 2); return; }
+      if (S.hygList.fin.count < 1) { addErr('fin-hyg', '마무리 손위생 누락 — 측정·모니터 후 손소독제 6단계 손위생 (−2)', 'fin-hyg', 2); return; }
+      completeStep('정리·이상 증상 교육·마무리 손위생 완료'); return;
+    }
+    if (act === 'ekg-open-record') { if (id !== 'finish' && id !== 'recordstep') return; fx('tap'); openRecord(); return; }
+    if (act === 'ekg-rec-close') { S.record.open = false; syncModals(); paintCta(); return; }
+    if (act === 'ekg-rec-check') {
+      var ci2 = Number(el.getAttribute('data-i'));
+      var scb0 = M.refs.fx.querySelector('.ekg-rec-body'); var st0 = scb0 ? scb0.scrollTop : 0;
+      S.record.checks[ci2] = !S.record.checks[ci2]; fx('tap');
+      syncModals();
+      var scb1 = M.refs.fx.querySelector('.ekg-rec-body'); if (scb1) scb1.scrollTop = st0;
+      return;
+    }
+    if (act === 'ekg-rec-resp') {
+      var scb2 = M.refs.fx.querySelector('.ekg-rec-body'); var st2 = scb2 ? scb2.scrollTop : 0;
+      S.record.resp = el.getAttribute('data-v'); fx('tap');
+      syncModals();
+      var scb3 = M.refs.fx.querySelector('.ekg-rec-body'); if (scb3) scb3.scrollTop = st2;
+      return;
+    }
+    if (act === 'ekg-rec-submit') {
+      var doneN = S.record.checks.filter(Boolean).length;
+      if (doneN < recordChecks().length || !S.record.resp) return;
+      finish(); return;
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     디버그 · 외부 API
+     ═══════════════════════════════════════════════════════════════ */
+  function hygSum() {
+    var hl = S.hygList;
+    return { main: hl.main.count, fin: hl.fin.count };
+  }
+  function debugInfo() {
+    if (!S) return null;
+    var i = curStepIdx();
+    var hyAct = hygState();
+    var c = S.check, st = S.site, sp = S.spo2St, sk = S.skin, el = S.elec, ld = S.lead, rh = S.rhythmSt, al = S.alarm, fi = S.finish;
+    return {
+      engine: 'ekgsim2', version: VERSION, id: 16, isOsce: !!S.isOsce, total: 11, phase: S.phase, stepIdx: i, stepNo: i + 1, stepId: STEPS[i].id, stepLabel: stepTag(i),
+      score: S.score, deductions: S.deductions.slice(), done: S.done, result: S.result,
+      patient: S.patient, caseId: S.caseId, caseNote: S.caseNote, emr: S.emr, rxText: S.rxText, records: S.record.note,
+      hr: S.hr, spo2val: S.spo2val, rhythm: S.rhythm, rhythmLabel: RHYTHM_LABEL[S.rhythm], hypoxic: !!S.hypoxic, abn: !!S.abn, discCase: S.discCase || '', respDefault: respTextOf(),
+      items: S.items.map(function (x) { return { name: x.name, ok: x.ok, grp: x.grp || '' }; }),
+      prep: { sel: S.prep.sel.slice(), wrong: S.prep.wrong.slice() },
+      hyg: { done: S.hygList.main.count > 0, count: S.hygList.main.count, open: hyAct ? hyAct.open : false, phase: hyAct ? hyAct.phase : 'idle', step: hyAct ? hyAct.step : 0, prog: hyAct ? hyAct.prog : 0, moved: hyAct ? (hyAct.moved || 0) : 0, need: hyAct ? (hyAct.need || 0) : 0, method: (hyAct && hyAct.method) || S._hygMethod || null, mode: S._hygKey || null },
+      hygList: hygSum(),
+      guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
+      check: { openQ: c.openQ, trapClosed: !!c.trapClosed, matched: !!c.matched, explained: !!c.explained, curtain: !!c.curtain, ready: checkReady() },
+      site: { side: st.side, sideOk: !!st.sideOk, nailScrub: st.nailScrub || 0, nailOk: !!st.nailOk, leaveTrap: !!st.leaveTrap, peri: Object.assign({}, st.peri), ready: siteReady() },
+      spo2St: { power: !!sp.power, probe: !!sp.probe, siteOk: !!sp.siteOk, measured: !!sp.measured, caut: Object.assign({}, sp.caut), lowAct: Object.assign({}, sp.lowAct), lowTrap: !!sp.lowTrap, ready: spo2Ready() },
+      skin: { inspect: !!sk.inspect, alcoholDone: !!sk.alcoholDone, dryDone: !!sk.dryDone, al: Object.assign({}, sk.al), alProg: Object.assign({}, sk.alProg), dry: Object.assign({}, sk.dry), dryProg: Object.assign({}, sk.dryProg), hair: !!sk.hair, razorTrap: !!sk.razorTrap, ready: skinReady() },
+      elec: { placed: Object.assign({}, el.placed), wrong: el.wrong.length, ready: elecReady() },
+      lead: { connected: Object.assign({}, ld.connected), power: !!ld.power, mode: ld.mode, modeOk: !!ld.modeOk, artifact: !!ld.artifact, noiseOk: !!ld.noiseOk, disconnected: ld.disconnected || '', reconnected: !!ld.reconnected, hitTrap: !!ld.hitTrap, ready: leadReady() },
+      rhythmSt: { calX: Math.round((rh.calX || 0) * 10) / 10, calOk: !!rh.calOk, measHr: rh.measHr || 0, rhPick: rh.rhPick, rhOk: !!rh.rhOk, abnAct: Object.assign({}, rh.abnAct), ready: rhythmReady() },
+      alarm: { hrhi: al.hrhi, hrlo: al.hrlo, spo2lo: al.spo2lo, rows: Object.assign({}, al.rows), alarmOff: !!al.alarmOff, ready: alarmReady() },
+      finish: { rows: Object.assign({}, fi.rows), fin: S.hygList.fin.count > 0, ready: finishReady() },
+      record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
+      complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
+      armed: S.armed, hold: S.hold ? S.hold.k : null,
+      html: S.record.open ? 'record' : S._hygKey ? 'hyg' : S.done ? 'result' : null
+    };
+  }
+  function markDoneBefore(i) {
+    if (i >= 2) { S.hygList.main.count = 1; S.check = { openQ: 'open', trapClosed: false, matched: true, explained: true, curtain: true }; }
+    if (i >= 3) S.site = { side: 'right', sideOk: true, nailScrub: 55, nailOk: true, leaveTrap: false, peri: { color: true, edema: true, motion: true } };
+    if (i >= 4) S.spo2St = { power: true, probe: true, siteOk: true, measured: true, lowAct: { airway: true, fowler: true, o2: true, report: true }, lowTrap: false, caut: { move: true, light: true, report: true } };
+    if (i >= 5) S.skin = { inspect: true, swabOn: true, al: { ra: true, la: true, ll: true }, alProg: { ra: 40, la: 40, ll: 40 }, dryProg: { ra: 30, la: 30, ll: 30 }, dry: { ra: true, la: true, ll: true }, alcoholDone: true, dryDone: true, hair: true, wetTrap: false, razorTrap: false };
+    if (i >= 6) S.elec = { placed: { ra: true, la: true, ll: true }, wrong: [] };
+    if (i >= 7) S.lead = { connected: { ra: true, la: true, ll: true }, power: true, mode: 1, modeOk: true, artifact: false, noiseOk: true, disconnected: '', reconnected: false, hitTrap: false };
+    if (i >= 8) { var r0 = ecgR1(S.hr), rr0 = ecgRRpx(S.hr); S.rhythmSt = { calX: r0 + rr0, calInit: true, calOk: true, measHr: S.hr, rhPick: S.rhythm, rhOk: true, abnAct: { check: true, report: true, watch: true } }; }
+    if (i >= 9) S.alarm = { hrhi: 120, hrlo: 50, spo2lo: 90, rows: { hrhi: true, hrlo: true, spo2lo: true, alarmon: true, edu: true }, alarmOff: false };
+    if (i >= 10) { S.finish = { rows: { cable: true, gown: true, edu: true, safety: true } }; S.hygList.fin.count = 1; }
+  }
+  function jump(i) {
+    if (!S) return;
+    i = clamp(Number(i) || 0, 0, 10);
+    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.hold = null; S.complete = null;
+    S.hygList = { main: newHyg(), fin: newHyg() };
+    S.check = newCheck(); S.site = newSite(); S.spo2St = newSpo2(); S.skin = newSkin(); S.elec = newElec(); S.lead = newLead(); S.rhythmSt = newRhythm(); S.alarm = newAlarm(); S.finish = newFinish(); S.record = newRecord();
+    if (M && !M.guardArmed) { M.guardArmed = true; S._guardArmed = true; pushHistoryGuard(); }
+    if (i === 0) { S.stepIdx = 0; S.phase = 'prep'; S.prep = { sel: [], selMap: {}, wrong: [] }; paintAll(); return; }
+    if (S.prep.sel.length === 0) {
+      S.items.forEach(function (it) { if (it.ok && S.prep.sel.length < 9) { S.prep.sel.push(it.i); S.prep.selMap[it.i] = true; } });
+    }
+    markDoneBefore(i);
+    enterStep(i);
+  }
+
+  window.NS_EKGSIM = {
+    version: VERSION,
+    handles: function () {
+      try { return !window.NS_APP_SIM || !window.NS_APP_SIM.skillId || Number(window.NS_APP_SIM.skillId()) === 16; } catch (e) { return true; }
+    },
+    active: function () { return !!M && !M.dead; },
+    mount: mount, unmount: unmount,
+    debugInfo: debugInfo, jump: jump,
+    api: {
+      state: function () { return S; },
+      refresh: function () { paintAll(); },
+      open: function (key, method) { openHyg(key || 'main', method || 'gel'); },
+      finishToRecord: function () {
+        if (!S || S.done) return;
+        S.hygList.main.count = 1; S.hygList.fin.count = 1;
+        markDoneBefore(10);
+        S.record = newRecord();
+        S.complete = null; S.armed = null; S.drag = null; S.hold = null; S._hygKey = null;
+        S.stepIdx = 10;
+        paintAll();
+        openRecord();
+      }
+    }
+  };
+
   /* ═══════════════════════════════════════════════════════════════
      모달: 손위생 · EMR · 간호기록지 · 성적표 · 나가기 확인
      ═══════════════════════════════════════════════════════════════ */
@@ -1345,630 +2509,4 @@
       __hi.addEventListener('error', function () { if (__hi.parentNode) __hi.parentNode.classList.add('hyg-img-failed'); });
     }
   }
-
-  /* ═══════════════════════════════════════════════════════════════
-     단계 전환 · 완료 · 결과
-     ═══════════════════════════════════════════════════════════════ */
-  function enterStep(i) {
-    i = clamp(Number(i) || 0, 0, 10);
-    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null;
-    var id = STEPS[i].id;
-    if (id === 'check') S.check = newCheck();
-    if (id === 'site') S.site = newSite();
-    if (id === 'spo2') S.spo2St = newSpo2();
-    if (id === 'skinprep') S.skin = newSkin();
-    if (id === 'electrodes') S.elec = newElec();
-    if (id === 'lead') S.lead = newLead();
-    if (id === 'rhythm') S.rhythmSt = newRhythm();
-    if (id === 'alarm') S.alarm = newAlarm();
-    if (id === 'finish') S.finish = newFinish();
-    if (id === 'recordstep') S.record = newRecord();
-    S.lastStepAt = Date.now();
-    paintAll();
-  }
-  function completeStep(msg) {
-    if (!S || S.done || S.complete) return;
-    fx('ok');
-    var i = curStepIdx();
-    if (msg) toast(msg + ' ✓', 'ok');
-    S.drag = null; S.armed = null;
-    if (i >= 10) { return; }
-    S.complete = { t: COUNTDOWN_DUR, dur: COUNTDOWN_DUR, next: i + 1, msg: msg || (STEPS[i].tag + ' 완료') };
-    paintInst(); paintCta(); paintOverlay();
-  }
-  function finishCountdown() {
-    if (!M || !S || !S.complete) return;
-    var c = S.complete; S.complete = null;
-    enterStep(c.next);
-  }
-  function skipCountdown() { if (S && S.complete) finishCountdown(); }
-  function openRecord() { if (S.record.open || S.done) return; S.record.open = true; syncModals(); paintCta(); }
-  function finish() {
-    if (S.done) return;
-    fx('fanfare');
-    S.record.submitted = true; S.record.open = false; S.emrOpen = false;
-    var elapsed = Math.max(1, Math.floor((Date.now() - S.startAt) / 1000));
-    var pass = S.score >= 80;
-    var saved = null;
-    try { if (M.bridge && M.bridge.finishPractice) saved = M.bridge.finishPractice(16, { pct: S.score, pass: pass, elapsed: elapsed }); } catch (e) {}
-    S.done = true; S.phase = 'done'; S._guardArmed = false; if (M) M.guardArmed = false;
-    S.result = {
-      pct: S.score, pass: pass, elapsed: elapsed, deductions: S.deductions.slice(),
-      steps: S.stepLog.map(function (x, k) { return { no: k + 1, tag: stepTag(k), ok: x.ok, pts: x.pts }; }),
-      best: saved && saved.best != null ? saved.best : S.score
-    };
-    paintCta(); syncModals();
-  }
-  function retry() {
-    var boot = M.bridge.boot(16, true);
-    S = buildState(boot, M.bridge); S._once = {};
-    window.__EKG2_SESSION = { key: (window.__EKG2_SESSION && window.__EKG2_SESSION.key) || '16ekg|practice', S: S };
-    try { M.refs.toasts.innerHTML = ''; } catch (eT) {}
-    ghostHide();
-    S.emrOpen = false; S._hygKey = null; S.drag = null; S.armed = null;
-    M.guardArmed = true; S._guardArmed = true; pushHistoryGuard();
-    paintAll();
-  }
-
-  /* ═══════════════════════════════════════════════════════════════
-     이벤트 · 인터랙션
-     ═══════════════════════════════════════════════════════════════ */
-  function bindEvents() {
-    M._onResize = function () { syncViewport(); layoutFrame(); };
-    window.addEventListener('resize', M._onResize); window.addEventListener('orientationchange', M._onResize);
-    if (window.visualViewport && window.visualViewport.addEventListener) {
-      window.visualViewport.addEventListener('resize', M._onResize);
-      window.visualViewport.addEventListener('scroll', M._onResize);
-    }
-    M._onDown = onPointerDownRoot; M._onMove = onPointerMoveWin; M._onUp = onPointerUpWin;
-    M._onClick = onClickRoot; M._onInput = onInputRoot; M._onKey = onKeyWin;
-    M._onPop = onPopStateWin; M._onBeforeUnload = onBeforeUnloadWin;
-    window.addEventListener('keydown', M._onKey);
-    window.addEventListener('popstate', M._onPop);
-    window.addEventListener('beforeunload', M._onBeforeUnload);
-    M.root.addEventListener('pointerdown', M._onDown);
-    window.addEventListener('pointermove', M._onMove);
-    window.addEventListener('pointerup', M._onUp);
-    window.addEventListener('pointercancel', M._onUp);
-    M.root.addEventListener('click', M._onClick);
-    M.root.addEventListener('input', M._onInput);
-    M.homeBtn = M.root.querySelector('.ekg-home');
-    M._onHome = function (e) {
-      try { e.preventDefault(); e.stopPropagation(); } catch (er) {}
-      if (S && S.done && S.result) exitToHome(); else askExitConfirm();
-    };
-    if (M.homeBtn) M.homeBtn.addEventListener('click', M._onHome);
-    M._onScroll = function () { updateTrayInd(); };
-    M.refs.tray.addEventListener('scroll', M._onScroll, true);
-  }
-  function unbindEvents() {
-    if (!M) return;
-    try {
-      window.removeEventListener('resize', M._onResize); window.removeEventListener('orientationchange', M._onResize);
-      if (window.visualViewport && window.visualViewport.removeEventListener) {
-        window.visualViewport.removeEventListener('resize', M._onResize);
-        window.visualViewport.removeEventListener('scroll', M._onResize);
-      }
-      window.removeEventListener('pointermove', M._onMove); window.removeEventListener('pointerup', M._onUp); window.removeEventListener('pointercancel', M._onUp);
-      window.removeEventListener('keydown', M._onKey); window.removeEventListener('popstate', M._onPop); window.removeEventListener('beforeunload', M._onBeforeUnload);
-      if (M.homeBtn && M._onHome) M.homeBtn.removeEventListener('click', M._onHome);
-      M.root.removeEventListener('pointerdown', M._onDown); M.root.removeEventListener('click', M._onClick); M.root.removeEventListener('input', M._onInput);
-      M.refs.tray.removeEventListener('scroll', M._onScroll, true);
-    } catch (e) {}
-  }
-  function onKeyWin(e) {
-    if (!S || S.done) return;
-    if (e.key === 'Escape' || e.key === 'Esc') {
-      if (M && M.exitAsk) { stayInSim(); try { e.preventDefault(); } catch (ee) {} return; }
-      if (S.emrOpen) { S.emrOpen = false; syncModals(); try { e.preventDefault(); } catch (er) {} return; }
-      if (S._hygKey) { closeHyg(); try { e.preventDefault(); } catch (er2) {} return; }
-      if (S.record.open && !S.record.submitted) { S.record.open = false; syncModals(); paintCta(); try { e.preventDefault(); } catch (er3) {} return; }
-    }
-  }
-  function ghostShow(kind, x, y) {
-    if (!M.ghost) { M.ghost = document.createElement('div'); M.ghost.className = 'ekg-ghost'; M.root.appendChild(M.ghost); }
-    M.ghost.innerHTML = ic(kind); M.ghost.style.left = x + 'px'; M.ghost.style.top = y + 'px'; M.ghost.style.display = 'block';
-  }
-  function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
-  function onPointerDownRoot(e) {
-    if (!M || !S) return;
-    var t = e.target;
-    if (t.id === 'ekg-hyg-cover') { closeHyg(); return; }
-    if (t.id === 'ekg-exitcover') { M._exitBgAt = performance.now(); return; }
-    if (t.closest && t.closest('.ekg-hyg-frame')) {
-      var hy = hygState();
-      if (hy && hy.open && hy.phase === 'step') {
-        var hyF = t.closest('.ekg-hyg-frame'); var hyR = hyF.getBoundingClientRect();
-        if (hygInRing(hy, e.clientX - hyR.left, e.clientY - hyR.top, hyR.width, hyR.height)) {
-          if (S.drag && S.drag.mode === 'hyg') { S.drag.lastX = e.clientX; S.drag.lastY = e.clientY; }
-          else S.drag = { mode: 'hyg', lastX: e.clientX, lastY: e.clientY };
-          hy.down = true;
-          try { e.preventDefault(); } catch (er) {}
-        } else {
-          hy.down = false;
-          toast('파란 원(현재 부위) 안을 문지르세요', 'info');
-        }
-      }
-      return;
-    }
-    if (t.closest && t.closest('#ekg-fx')) return;
-    if (S.complete && t.closest && t.closest('#ekg-frame')) return;
-    if (t.closest && t.closest('.ekg-tray-item')) return;
-    if (t.closest && t.closest('[data-act]')) {
-      var tapEl = t.closest('[data-act]');
-      if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
-      return;
-    }
-  }
-  function onPointerMoveWin(e) {
-    if (!M || !S) return;
-    if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
-  }
-  function onPointerUpWin(e) {
-    if (!M || !S) return;
-    var hy = hygState(); if (hy && hy.down) hy.down = false;
-    if (S._tapAct) {
-      var ta = S._tapAct; S._tapAct = null;
-      if (e.type !== 'pointercancel' && ta.el && ta.el.isConnected && e.pointerId === ta.id && Math.hypot(e.clientX - ta.x, e.clientY - ta.y) < 14 && performance.now() - ta.t < 900) {
-        M._lastAct = { el: ta.el, at: performance.now() };
-        M._lastTap = { x: e.clientX, y: e.clientY, at: performance.now() };
-        M._supClickUntil = performance.now() + 450;
-        (function () { var elRef = ta.el; setTimeout(function () { if (M && M._lastAct && M._lastAct.el === elRef) M._lastAct = null; }, 450); })();
-        handleAct(ta.el.getAttribute('data-act'), ta.el);
-      } else if (ta.el) {
-        S._tapAct = null;
-      }
-    }
-    if (S.drag) S.drag = null;
-  }
-  function onInputRoot(e) {
-    var t = e.target; if (!t) return;
-    if (t.id === 'ekg-rec-note' && S.record) { S.record.note = t.value; return; }
-  }
-  function onClickRoot(e) {
-    if (!M || !S) return;
-    if (M._lastTap && performance.now() - M._lastTap.at < 700 && Math.hypot((e.clientX || 0) - M._lastTap.x, (e.clientY || 0) - M._lastTap.y) <= 16) {
-      M._lastTap = null; M._supClickUntil = 0; return;
-    }
-    if (M._supClickUntil && performance.now() < M._supClickUntil) {
-      M._supClickUntil = 0;
-      var tgtC = e.target;
-      if (tgtC && (tgtC.id === 'ekg-exitcover' || (tgtC.classList && tgtC.classList.contains('ekg-cover')))) return;
-    }
-    if (e.target && e.target.id === 'ekg-exitcover') {
-      if (M._exitBgAt && performance.now() - M._exitBgAt < 900) { M._exitBgAt = 0; stayInSim(); }
-      return;
-    }
-    var actEl0 = e.target.closest && e.target.closest('[data-act]');
-    if (actEl0) {
-      if (M._lastAct && M._lastAct.el === actEl0 && performance.now() - M._lastAct.at < 450) { M._lastAct = null; return; }
-      if (S.emrOpen && !e.target.closest('#ekg-emr') && !e.target.closest("[data-act='ekg-emr']")) { S.emrOpen = false; syncModals(); }
-      handleAct(actEl0.getAttribute('data-act'), actEl0); return;
-    }
-    if (M._supUntil && performance.now() < M._supUntil) return;
-    if (S.emrOpen && e.target.closest && !e.target.closest('#ekg-emr') && !e.target.closest("[data-act='ekg-emr']")) {
-      S.emrOpen = false; syncModals();
-    }
-    var trIt = e.target.closest && e.target.closest('.ekg-tray-item');
-    if (trIt) {
-      if (S.complete) return;
-      var key = trIt.getAttribute('data-tool');
-      if (key === 'item') {
-        var idx = Number(trIt.getAttribute('data-i')); var it = S.items[idx]; if (!it) return;
-        if (!it.ok) {
-          if (S.prep.wrong.indexOf(idx) < 0) {
-            S.prep.wrong.push(idx);
-            addErr('wrong-item', it.err || ('불필요한 물품: ' + it.name), 'prep-' + idx);
-          }
-          paintTray(); paintOverlay(); paintCta(); return;
-        }
-        if (S.prep.selMap[idx]) { delete S.prep.selMap[idx]; S.prep.sel = S.prep.sel.filter(function (x) { return x !== idx; }); fx('tap'); }
-        else { if (S.prep.sel.length >= 9) { toast('카트 선반이 가득 찼어요 (최대 9개)', 'info'); return; } S.prep.selMap[idx] = true; S.prep.sel.push(idx); fx('pick'); }
-        paintTray(); paintOverlay(); paintCta(); return;
-      }
-      if (key === 'lead' && curStep().id === 'electrodes') {
-        var lk = trIt.getAttribute('data-k');
-        if (S.elec.placed[lk]) { toast(lk.toUpperCase() + ' 전극은 이미 부착했어요', 'info'); return; }
-        S.elec.sel = (S.elec.sel === lk) ? '' : lk; fx('tap');
-        paintTray(); paintOverlay(); instRefresh(); return;
-      }
-    }
-  }
-
-  function handleAct(act, el) {
-    var i = curStepIdx(), id = curStep().id;
-    if (!act) return;
-    if (act === 'ekg-home') { if (S.done && S.result) exitToHome(); else askExitConfirm(); return; }
-    if (act === 'ekg-exit-stay') { stayInSim(); return; }
-    if (act === 'ekg-exit-leave') { exitToHome(); return; }
-    if (act === 'ekg-count-skip') { skipCountdown(); return; }
-    if (act === 'ekg-retry') { retry(); return; }
-    if (act === 'ekg-exit') { exitToHome(); return; }
-    if (act === 'ekg-hyg') {
-      var mth = el ? el.getAttribute('data-m') : 'gel';
-      if (id === 'check') openHyg('main', mth);
-      else if (id === 'finish') openHyg('fin', mth);
-      else openHyg('main', mth);
-      return;
-    }
-    if (act === 'ekg-emr') { S.emrOpen = !S.emrOpen; syncModals(); return; }
-    if (act === 'ekg-emr-close') { S.emrOpen = false; syncModals(); return; }
-    if (act === 'ekg-hyg-close') { closeHyg(); return; }
-    if (act === 'ekg-hyg-start') { hygStart(); return; }
-    if (S.complete) return;
-
-    /* ── 1/11 물품 준비 ── */
-    if (act === 'ekg-prep-done') {
-      if (id !== 'prep') return;
-      var okN = S.items.filter(function (it) { return it.ok; }).length;
-      var missP = S.items.filter(function (it) { return it.ok && !S.prep.selMap[it.i]; });
-      if (S.prep.sel.length < okN) { addErr('prep-miss', '물품 준비 누락 — ' + missP[0].name + ' 등 ' + missP.length + '개가 빠졌어요 (−2)', 'prep-miss', 2); return; }
-      completeStep('물품 준비 완료'); return;
-    }
-    /* ── 2/11 손위생·대상자 확인·설명·커튼 ── */
-    if (act === 'ekg-ask') {
-      if (id !== 'check') return;
-      var ak = el.getAttribute('data-k'); S.check.ask = ak;
-      if (ak === 'open') { S.check.askOk = true; fx('tap'); toast('개방형 질문 ✓ — “성함을 말씀해 주세요”', 'ok'); }
-      else { S.check.askOk = false; addErr('ask-closed', '폐쇄형 질문은 대상자 확인 오류를 줄 수 있습니다 — “성함을 말씀해 주세요”로 개방형 질문을 하세요 (−2)', 'ask-closed', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-wri') {
-      if (id !== 'check') return;
-      var wk = el.getAttribute('data-k'); S.check.wri[wk] = !S.check.wri[wk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-check-row') {
-      if (id !== 'check') return;
-      var ck0 = el.getAttribute('data-k'); S.check[ck0] = !S.check[ck0]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-check-done') {
-      if (id !== 'check') return;
-      if (S.hygList.main.count < 1) { addErr('check-hyg', '측정 전 손위생(6단계)을 먼저 수행하세요 (−2)', 'check-hyg', 2); return; }
-      if (!S.check.askOk) { addErr('check-ask', '대상자 확인 누락 — 이름을 개방형으로 질문하고 입원팔찌↔처방을 대조해야 합니다 (−2)', 'check-ask', 2); return; }
-      if (!(S.check.wri.name && S.check.wri.reg)) { addErr('check-wri', '입원팔찌↔처방(EMR) 대조 누락 — 성명·등록번호를 대조해야 합니다 (−2)', 'check-wri', 2); return; }
-      if (!S.check.explain) { addErr('check-explain', '대상자에게 목적·절차 설명 누락 (−2)', 'check-explain', 2); return; }
-      if (!S.check.curtain) { addErr('check-curtain', '커튼(프라이버시) 닫기 누락 — 가슴 노출 전 반드시 닫습니다 (−2)', 'check-curtain', 2); return; }
-      completeStep('손위생·대상자 확인·목적 설명·커튼 완료'); return;
-    }
-    /* ── 3/11 SpO₂ 측정 부위 점검·준비 ── */
-    if (act === 'ekg-side') {
-      if (id !== 'site') return;
-      var sk = el.getAttribute('data-k'); S.site.side = sk;
-      if (sk === 'right') { S.site.sideOk = true; fx('tap'); toast('오른손 ✓ — 혈압 커프·IV 없는 반대쪽 손', 'ok'); }
-      else { S.site.sideOk = false; addErr('site-side', '혈압 커프·정맥주사(IV)가 있는 팔은 말초 순환이 저하돼 SpO₂ 오차 — 커프·IV 없는 반대쪽 손(오른손)에 부착해야 합니다 (−2)', 'site-side', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-nail') {
-      if (id !== 'site') return;
-      var nk = el.getAttribute('data-k'); S.site.nail = nk;
-      if (nk === 'remove') { S.site.nailOk = true; fx('tap'); toast('매니큐어·인조손톱 제거 ✓ — 아세톤으로 닦아냄', 'ok'); }
-      else { S.site.nailOk = false; addErr('site-nail', '매니큐어(네일아트)·인조손톱은 빛 흡수를 방해해 SpO₂ 측정 오차 — 아세톤으로 제거해야 합니다 (−2)', 'site-nail', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-peri') {
-      if (id !== 'site') return;
-      var pk = el.getAttribute('data-k'); S.site.peri[pk] = !S.site.peri[pk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-site-done') {
-      if (id !== 'site') return;
-      if (!S.site.sideOk) { addErr('site-side-miss', '측정 부위 확인 누락 — 혈압 커프·IV 없는 반대쪽 손(오른손) (−2)', 'site-side-miss', 2); return; }
-      if (!S.site.nailOk) { addErr('site-nail-miss', '매니큐어 제거 누락 — 매니큐어 방치 −2!', 'site-nail-miss', 2); return; }
-      var missP2 = SITE_PERI.filter(function (r) { return !S.site.peri[r[0]]; });
-      if (missP2.length) { addErr('site-peri', '말초 점검 누락 — ' + missP2[0][1].replace(/^[①②③]\s*/, '') + ' (−2)', 'site-peri', 2); return; }
-      completeStep('측정 부위 점검·준비 완료 — 오른손·매니큐어 제거·말초 순환 확인'); return;
-    }
-    /* ── 4/11 SpO₂ 센서 부착·수치·파형 ── */
-    if (act === 'ekg-spo2-power') {
-      if (id !== 'spo2') return;
-      S.spo2St.power = !S.spo2St.power; fx('tap');
-      if (S.spo2St.power) toast('맥박산소측정기 전원 ON ✓ — 센서에 불이 들어옴', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-spo2-site') {
-      if (id !== 'spo2') return;
-      var ssk = el.getAttribute('data-k'); S.spo2St.site = ssk;
-      if (ssk === 'finger') { S.spo2St.siteOk = true; fx('tap'); toast('손가락 끝 부착 ✓ — 손톱 쪽 센서 창', 'ok'); }
-      else { S.spo2St.siteOk = false; addErr('spo2-site', ssk === 'wrist' ? '손목에는 맥박산소측정 센서를 부착하지 않습니다 — 손가락 끝(또는 귀볼)에 부착해야 합니다 (−2)' : '센서를 헐겁게 부착하면 빛이 새어 파형·수치가 부정확합니다 — 손가락 끝에 밀착해 부착해야 합니다 (−2)', 'spo2-site', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-measure') {
-      if (id !== 'spo2') return;
-      if (!S.spo2St.power) { addErr('spo2-power', '맥박산소측정기 전원을 켜고 센서 발광을 확인한 뒤 측정하세요 (−2)', 'spo2-power', 2); return; }
-      if (!S.spo2St.siteOk) { addErr('spo2-site-first', '센서 부착 부위를 먼저 올바르게 선택하세요 — 손가락 끝 (−2)', 'spo2-site-first', 2); return; }
-      S.spo2St.measured = true; fx('ok');
-      toast('SpO₂ ' + S.spo2val + '% · Pleth 파형 안정 ' + (S.hypoxic ? '— ⚠ 저산소(<94%)!' : '— 정상(95~100%)'), S.hypoxic ? 'warn' : 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-low-act') {
-      if (id !== 'spo2' || !S.hypoxic) return;
-      var lak = el.getAttribute('data-k'); S.spo2St.lowAct[lak] = !S.spo2St.lowAct[lak]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-low-trap') {
-      if (id !== 'spo2') return;
-      addErr('low-trap', '저산소(SpO₂ ' + S.spo2val + '%)를 정상이라고 넘기면 위험 — 기도 개방·반좌위·산소 공급 준비·담당 의사 보고가 필요합니다 (−2)', 'low-trap', 2);
-      return;
-    }
-    if (act === 'ekg-spo2-caut') {
-      if (id !== 'spo2') return;
-      var cak = el.getAttribute('data-k'); S.spo2St.caut[cak] = !S.spo2St.caut[cak]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-spo2-done') {
-      if (id !== 'spo2') return;
-      if (!S.spo2St.power) { addErr('spo2-power-miss', '전원·센서 발광 확인 누락 (−2)', 'spo2-power-miss', 2); return; }
-      if (!S.spo2St.siteOk) { addErr('spo2-site-miss', 'SpO₂ 센서 부착 부위 오류 — 손가락 끝 (−2)', 'spo2-site-miss', 2); return; }
-      if (!S.spo2St.measured) { addErr('spo2-measure-miss', 'Pleth 파형·SpO₂ 수치 확인 누락 (−2)', 'spo2-measure-miss', 2); return; }
-      if (S.hypoxic && !(S.spo2St.lowAct.airway && S.spo2St.lowAct.fowler && S.spo2St.lowAct.o2 && S.spo2St.lowAct.report)) { addErr('low-miss', '저산소 대응·보고 누락 — SpO₂ ' + S.spo2val + '%는 기도 개방·반좌위·산소 공급 준비·담당 의사 보고 필요 (−2)', 'low-miss', 2); return; }
-      var missC1 = SPO2_CAUT.filter(function (r) { return !S.spo2St.caut[r[0]]; });
-      if (missC1.length) { addErr('spo2-caut', '대상자 주의점 설명 누락 — ' + missC1[0][1].split(' (')[0] + ' (−2)', 'spo2-caut', 2); return; }
-      completeStep('SpO₂ 확인 완료 — ' + S.spo2val + '% · Pleth 파형 안정' + (S.hypoxic ? ' · 저산소 대응·의사 보고 ✓' : '')); return;
-    }
-    /* ── 5/11 전극 부위 피부 준비 ── */
-    if (act === 'ekg-skin-row') {
-      if (id !== 'skinprep') return;
-      var srn = el.getAttribute('data-k'); S.skin.rows[srn] = !S.skin.rows[srn]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-skin-trap') {
-      if (id !== 'skinprep') return;
-      var stk = el.getAttribute('data-k');
-      if (stk === 'wet') addErr('skin-wet', '젖은 피부(땀·로션)에 전극을 부착하면 접촉이 나빠 파형이 흔들립니다 — 알코올 스왑 후 마른 거즈로 완전히 건조해야 합니다 (−2)', 'skin-wet', 2);
-      else addErr('skin-razor', '전극 부위 털은 전기 클리퍼(면도기)로 정리 — 일반 면도날은 피부를 베어 전극 접촉을 방해합니다 (−2)', 'skin-razor', 2);
-      return;
-    }
-    if (act === 'ekg-skin-done') {
-      if (id !== 'skinprep') return;
-      if (!S.skin.rows.dry) { addErr('skin-dry-miss', '건조 누락 — 젖은 피부에 전극을 부착하면 접촉 불량 (−2)', 'skin-dry-miss', 2); return; }
-      var missS2 = SKIN_ROWS.filter(function (r) { return !S.skin.rows[r[0]]; });
-      if (missS2.length) { addErr('skin-miss', '피부 준비 누락 — ' + missS2[0][1].replace(/^[①②③④]\s*/, '').split(' (')[0] + ' (−2)', 'skin-miss', 2); return; }
-      completeStep('피부 준비 완료 — 알코올 스왑 후 마른 거즈로 완전히 건조'); return;
-    }
-    /* ── 6/11 전극 위치 부착 ── */
-    if (act === 'ekg-elec-row') {
-      if (id !== 'electrodes') return;
-      var erk = el.getAttribute('data-k');
-      if (S.elec.placed[erk]) return;
-      S.elec.sel = (S.elec.sel === erk) ? '' : erk; fx('tap');
-      paintTray(); paintOverlay(); instRefresh(); return;
-    }
-    if (act === 'ekg-elec-spot') {
-      if (id !== 'electrodes') return;
-      var spot = el.getAttribute('data-k');
-      if (!S.elec.sel) { toast('먼저 오른쪽 트레이에서 전극(RA·LA·LL)을 고르세요', 'info'); return; }
-      var selL = S.elec.sel;
-      if (spot === selL) {
-        S.elec.placed[selL] = true; S.elec.sel = ''; fx('tap');
-        var okName = selL === 'ra' ? 'RA — 우측 쇄골 하방(흰색)' : selL === 'la' ? 'LA — 좌측 쇄골 하방(검정)' : 'LL — 좌측 하부 늑골(5번째 늑간 중심액와선·빨강)';
-        toast(selL.toUpperCase() + ' 전극 부착 ✓ — ' + okName, 'ok');
-      } else {
-        S.elec.wrong.push(selL + '>' + spot);
-        var targetTxt = selL === 'ra' ? '우측 쇄골 하방(오른쪽 쇄골 아래)' : selL === 'la' ? '좌측 쇄골 하방(왼쪽 쇄골 아래)' : '좌측 하부 늑골(왼쪽 5번째 늑간 중심액와선)';
-        var msg;
-        if (ELEC_TRAP_MSG[spot]) msg = selL.toUpperCase() + ' 전극 오류 — ' + ELEC_TRAP_MSG[spot] + ' → ' + selL.toUpperCase() + '는 ' + targetTxt + '에 부착';
-        else msg = selL.toUpperCase() + ' 전극이 잘못된 위치에 부착됐습니다 — RA는 우측 쇄골 하방(흰색) · LA는 좌측 쇄골 하방(검정) · LL은 좌측 5번째 늑간 중심액와선/좌측 하부 늑골(빨강). ' + selL.toUpperCase() + '는 ' + targetTxt + '에 부착 (−2)';
-        addErr('elec-wrong', msg, 'elec-' + selL + '-' + spot, 2);
-      }
-      paintTray(); paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-elec-done') {
-      if (id !== 'electrodes') return;
-      var missE = ELEC_LIST.filter(function (e) { return !S.elec.placed[e[0]]; });
-      if (missE.length) { addErr('elec-miss', '전극 부착 누락 — ' + missE[0][1] + ' (' + missE[0][2] + ') 등 ' + missE.length + '개 (−2)', 'elec-miss', 2); return; }
-      completeStep('전극 위치 부착 완료 — RA 우측 쇄골 하방 · LA 좌측 쇄골 하방 · LL 좌측 하부 늑골'); return;
-    }
-    /* ── 7/11 리드 케이블 연결·모니터 설정 ── */
-    if (act === 'ekg-lead-row') {
-      if (id !== 'lead') return;
-      var lrk = el.getAttribute('data-k'); S.lead[lrk] = !S.lead[lrk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-lead-mode') {
-      if (id !== 'lead') return;
-      var lmk = el.getAttribute('data-k'); S.lead.mode = lmk;
-      if (lmk === 'lead2') { S.lead.modeOk = true; fx('tap'); toast('Lead II 설정 ✓ — 리듬·HR 확인의 기본 유도', 'ok'); }
-      else { S.lead.modeOk = false; addErr('lead-mode', '유도 오류 — 심전도 모니터링은 Lead II를 설정하고 리듬·심박동수(HR)를 확인합니다 (−2)', 'lead-mode', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-lead-noise') {
-      if (id !== 'lead') return;
-      var lnk = el.getAttribute('data-k'); S.lead.noise = lnk;
-      if (lnk === 'check') { S.lead.noiseOk = true; fx('tap'); toast('잡음 점검 ✓ — 전극 접촉·부착 상태와 대상자 움직임 확인, 파형 안정', 'ok'); }
-      else { S.lead.noiseOk = false; addErr('lead-noise', '파형 잡음(노이즈)을 그대로 두면 판독 오류 — 전극 접촉·부착 상태와 대상자 움직임(떨림)을 점검해야 합니다 (−2)', 'lead-noise', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-lead-done') {
-      if (id !== 'lead') return;
-      if (!S.lead.cable) { addErr('lead-cable-miss', '리드 케이블 연결 누락 — RA(흰색)·LA(검정)·LL(빨강)을 각 전극에 연결 (−2)', 'lead-cable-miss', 2); return; }
-      if (!S.lead.power) { addErr('lead-power-miss', '심전도 모니터 전원 켜기 누락 (−2)', 'lead-power-miss', 2); return; }
-      if (!S.lead.modeOk) { addErr('lead-mode-miss', 'Lead II 미설정 — 유도를 Lead II로 설정해야 합니다 (−2)', 'lead-mode-miss', 2); return; }
-      if (!S.lead.noiseOk) { addErr('lead-noise-miss', '파형 잡음 점검 누락 — 전극 접촉·대상자 움직임 점검 (−2)', 'lead-noise-miss', 2); return; }
-      completeStep('모니터 설정 완료 — Lead II · 파형 안정'); return;
-    }
-    /* ── 8/11 EKG 파형 판독·HR·리듬 ── */
-    if (act === 'ekg-hr') {
-      if (id !== 'rhythm') return;
-      var hk = el.getAttribute('data-k'); S.rhythmSt.hrPick = hk;
-      if (Number(hk) === S.hr) { S.rhythmSt.hrOk = true; fx('tap'); toast('HR ' + S.hr + '회/분 확인 ✓', 'ok'); }
-      else { S.rhythmSt.hrOk = false; addErr('hr-wrong', 'HR 오판 — 모니터의 심박동수는 ' + S.hr + '회/분입니다 (−2)', 'hr-wrong', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-rhythm') {
-      if (id !== 'rhythm') return;
-      var rk = el.getAttribute('data-k'); S.rhythmSt.rhPick = rk;
-      if (rk === S.rhythm) { S.rhythmSt.rhOk = true; fx('tap'); toast('리듬 판독 ✓ — ' + RHYTHM_LABEL[S.rhythm] + (S.abn ? ' · 즉시 의식·맥박 사정·담당 의사 보고!' : ''), S.abn ? 'warn' : 'ok'); }
-      else { S.rhythmSt.rhOk = false; addErr('rhythm-wrong', '리듬 판독 오류 — 이 파형은 ' + RHYTHM_LABEL[S.rhythm] + '입니다 (−2)', 'rhythm-wrong', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-abn-act') {
-      if (id !== 'rhythm') return;
-      var aak = el.getAttribute('data-k'); S.rhythmSt.abnAct[aak] = !S.rhythmSt.abnAct[aak]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-abn-trap') {
-      if (id !== 'rhythm') return;
-      addErr('abn-trap', '모니터 알람을 끄고(OFF) 무시하면 부정맥·ST 변화를 놓칩니다 — 즉시 의식·맥박 사정 후 담당 의사에게 보고해야 합니다 (−2)', 'abn-trap', 2);
-      return;
-    }
-    if (act === 'ekg-rhythm-done') {
-      if (id !== 'rhythm') return;
-      if (!S.rhythmSt.hrOk) { addErr('hr-miss', 'HR 확인 누락 — 모니터의 심박동수 ' + S.hr + '회/분 (−2)', 'hr-miss', 2); return; }
-      if (!S.rhythmSt.rhOk) { addErr('rhythm-miss', '리듬 판독 누락 — ' + RHYTHM_LABEL[S.rhythm] + ' (−2)', 'rhythm-miss', 2); return; }
-      if (S.abn && !(S.rhythmSt.abnAct.check && S.rhythmSt.abnAct.report && S.rhythmSt.abnAct.watch)) { addErr('abn-miss', '부정맥/ST 이상 대응·보고 누락 — 즉시 의식·맥박 사정 후 담당 의사 보고 (−2)', 'abn-miss', 2); return; }
-      completeStep('파형 판독 완료 — HR ' + S.hr + '회/분 · ' + RHYTHM_LABEL[S.rhythm]); return;
-    }
-    /* ── 9/11 알람 범위 설정 ── */
-    if (act === 'ekg-alarm-row') {
-      if (id !== 'alarm') return;
-      var alk = el.getAttribute('data-k'); S.alarm.rows[alk] = !S.alarm.rows[alk]; fx('tap');
-      if (alk === 'alarmon' && S.alarm.rows[alk]) S.alarm.alarmOff = false;
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-alarm-off') {
-      if (id !== 'alarm') return;
-      S.alarm.alarmOff = true; S.alarm.rows.alarmon = false;
-      addErr('alarm-off', '알람을 OFF(음소거)로 설정하면 저산소·부정맥을 놓칩니다 — 알람 범위를 설정하고 알람 ON을 유지해야 합니다 (−2)', 'alarm-off', 2);
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-alarm-done') {
-      if (id !== 'alarm') return;
-      var missAl2 = ALARM_ROWS.filter(function (r) { return !S.alarm.rows[r[0]]; });
-      if (missAl2.length) { addErr('alarm-miss', '알람 범위 설정 누락 — ' + missAl2[0][1].replace(/^[①②③④⑤]\s*/, '') + ' (−2)', 'alarm-miss', 2); return; }
-      completeStep('알람 범위 설정 완료 — HR 120/50 · SpO₂ 90% · 알람 ON'); return;
-    }
-    /* ── 10/11 정리·교육·마무리 손위생 ── */
-    if (act === 'ekg-fin-row') {
-      if (id !== 'finish') return;
-      var frk = el.getAttribute('data-k'); S.finish.rows[frk] = !S.finish.rows[frk]; fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'ekg-fin-hyg') { if (id !== 'finish') return; openHyg('fin', 'gel'); return; }
-    if (act === 'ekg-finish-done') {
-      if (id !== 'finish') return;
-      if (!S.finish.rows.edu) { addErr('fin-edu-miss', '이상 증상 교육 누락 — 흉통·호흡곤란·어지럼·전극 부착부 가려움/발진 시 즉시 알리도록 설명 (−2)', 'fin-edu-miss', 2); return; }
-      var missF2 = FIN_ROWS.filter(function (r) { return !S.finish.rows[r[0]]; });
-      if (missF2.length) { addErr('fin-miss', '마무리 누락 — ' + missF2[0][1].replace(/^[①②③④]\s*/, '').split(' — ')[0].split(' · ')[0] + ' (−2)', 'fin-miss', 2); return; }
-      if (S.hygList.fin.count < 1) { addErr('fin-hyg', '마무리 손위생 누락 — 측정·모니터 후 손소독제 6단계 손위생 (−2)', 'fin-hyg', 2); return; }
-      completeStep('정리·이상 증상 교육·마무리 손위생 완료'); return;
-    }
-    if (act === 'ekg-open-record') { if (id !== 'finish' && id !== 'recordstep') return; fx('tap'); openRecord(); return; }
-    if (act === 'ekg-rec-close') { S.record.open = false; syncModals(); paintCta(); return; }
-    if (act === 'ekg-rec-check') {
-      var ci2 = Number(el.getAttribute('data-i'));
-      var scb0 = M.refs.fx.querySelector('.ekg-rec-body'); var st0 = scb0 ? scb0.scrollTop : 0;
-      S.record.checks[ci2] = !S.record.checks[ci2]; fx('tap');
-      syncModals();
-      var scb1 = M.refs.fx.querySelector('.ekg-rec-body'); if (scb1) scb1.scrollTop = st0;
-      return;
-    }
-    if (act === 'ekg-rec-resp') {
-      var scb2 = M.refs.fx.querySelector('.ekg-rec-body'); var st2 = scb2 ? scb2.scrollTop : 0;
-      S.record.resp = el.getAttribute('data-v'); fx('tap');
-      syncModals();
-      var scb3 = M.refs.fx.querySelector('.ekg-rec-body'); if (scb3) scb3.scrollTop = st2;
-      return;
-    }
-    if (act === 'ekg-rec-submit') {
-      var doneN = S.record.checks.filter(Boolean).length;
-      if (doneN < recordChecks().length || !S.record.resp) return;
-      finish(); return;
-    }
-  }
-
-  /* ═══════════════════════════════════════════════════════════════
-     디버그 · 외부 API
-     ═══════════════════════════════════════════════════════════════ */
-  function hygSum() {
-    var hl = S.hygList;
-    return { main: hl.main.count, fin: hl.fin.count };
-  }
-  function debugInfo() {
-    if (!S) return null;
-    var i = curStepIdx();
-    var hyAct = hygState();
-    var c = S.check, st = S.site, sp = S.spo2St, sk = S.skin, el = S.elec, ld = S.lead, rh = S.rhythmSt, al = S.alarm, fi = S.finish;
-    return {
-      engine: 'ekgsim2', version: VERSION, id: 16, isOsce: !!S.isOsce, total: 11, phase: S.phase, stepIdx: i, stepNo: i + 1, stepId: STEPS[i].id, stepLabel: stepTag(i),
-      score: S.score, deductions: S.deductions.slice(), done: S.done, result: S.result,
-      patient: S.patient, caseId: S.caseId, caseNote: S.caseNote, emr: S.emr, rxText: S.rxText, records: S.record.note,
-      hr: S.hr, spo2val: S.spo2val, rhythm: S.rhythm, rhythmLabel: RHYTHM_LABEL[S.rhythm], hypoxic: !!S.hypoxic, abn: !!S.abn, hrOpts: S.hrOpts.slice(), respDefault: respTextOf(),
-      items: S.items.map(function (x) { return { name: x.name, ok: x.ok, grp: x.grp || '' }; }),
-      prep: { sel: S.prep.sel.slice(), wrong: S.prep.wrong.slice() },
-      hyg: { done: S.hygList.main.count > 0, count: S.hygList.main.count, open: hyAct ? hyAct.open : false, phase: hyAct ? hyAct.phase : 'idle', step: hyAct ? hyAct.step : 0, prog: hyAct ? hyAct.prog : 0, moved: hyAct ? (hyAct.moved || 0) : 0, need: hyAct ? (hyAct.need || 0) : 0, method: (hyAct && hyAct.method) || S._hygMethod || null, mode: S._hygKey || null },
-      hygList: hygSum(),
-      guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
-      check: { ask: c.ask, askOk: !!c.askOk, wri: Object.assign({}, c.wri), explain: !!c.explain, curtain: !!c.curtain, ready: checkReady() },
-      site: { side: st.side, sideOk: !!st.sideOk, nail: st.nail, nailOk: !!st.nailOk, peri: Object.assign({}, st.peri), ready: siteReady() },
-      spo2St: { power: !!sp.power, site: sp.site, siteOk: !!sp.siteOk, measured: !!sp.measured, caut: Object.assign({}, sp.caut), lowAct: Object.assign({}, sp.lowAct), lowTrap: !!sp.lowTrap, ready: spo2Ready() },
-      skin: { rows: Object.assign({}, sk.rows), wet: !!sk.wet, ready: skinReady() },
-      elec: { sel: el.sel, placed: Object.assign({}, el.placed), wrong: el.wrong.length, ready: elecReady() },
-      lead: { cable: !!ld.cable, power: !!ld.power, mode: ld.mode, modeOk: !!ld.modeOk, noise: ld.noise, noiseOk: !!ld.noiseOk, ready: leadReady() },
-      rhythmSt: { hrPick: rh.hrPick, hrOk: !!rh.hrOk, rhPick: rh.rhPick, rhOk: !!rh.rhOk, abnAct: Object.assign({}, rh.abnAct), ready: rhythmReady() },
-      alarm: { rows: Object.assign({}, al.rows), alarmOff: !!al.alarmOff, ready: alarmReady() },
-      finish: { rows: Object.assign({}, fi.rows), fin: S.hygList.fin.count > 0, ready: finishReady() },
-      record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
-      complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
-      armed: S.armed,
-      html: S.record.open ? 'record' : S._hygKey ? 'hyg' : S.done ? 'result' : null
-    };
-  }
-  function jump(i) {
-    if (!S) return;
-    i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygKey = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null;
-    S.hygList = { main: newHyg(), fin: newHyg() };
-    S.check = newCheck(); S.site = newSite(); S.spo2St = newSpo2(); S.skin = newSkin(); S.elec = newElec(); S.lead = newLead(); S.rhythmSt = newRhythm(); S.alarm = newAlarm(); S.finish = newFinish(); S.record = newRecord();
-    if (M && !M.guardArmed) { M.guardArmed = true; S._guardArmed = true; pushHistoryGuard(); }
-    if (i === 0) { S.stepIdx = 0; S.phase = 'prep'; S.prep = { sel: [], selMap: {}, wrong: [] }; paintAll(); return; }
-    if (S.prep.sel.length === 0) {
-      S.items.forEach(function (it) { if (it.ok && S.prep.sel.length < 9) { S.prep.sel.push(it.i); S.prep.selMap[it.i] = true; } });
-    }
-    enterStep(i);
-    if (i >= 1) { S.hygList.main.count = 1; S.check = { ask: 'open', askOk: true, wri: { name: true, reg: true }, explain: true, curtain: true }; }
-    if (i >= 2) S.site = { side: 'right', sideOk: true, nail: 'remove', nailOk: true, peri: { color: true, edema: true, motion: true } };
-    if (i >= 3) S.spo2St = { power: true, site: 'finger', siteOk: true, measured: true, caut: { move: true, light: true, report: true }, lowAct: { airway: true, fowler: true, o2: true, report: true }, lowTrap: false };
-    if (i >= 4) S.skin = { rows: { inspect: true, alcohol: true, dry: true, hair: true }, wet: false };
-    if (i >= 5) S.elec = { sel: '', placed: { ra: true, la: true, ll: true }, wrong: [] };
-    if (i >= 6) S.lead = { cable: true, power: true, mode: 'lead2', modeOk: true, noise: 'check', noiseOk: true };
-    if (i >= 7) S.rhythmSt = { hrPick: String(S.hr), hrOk: true, rhPick: S.rhythm, rhOk: true, abnAct: { check: true, report: true, watch: true } };
-    if (i >= 8) S.alarm = { rows: { hrhi: true, hrlo: true, spo2lo: true, alarmon: true, edu: true }, alarmOff: false };
-    if (i >= 9) { S.finish = { rows: { cable: true, gown: true, edu: true, safety: true } }; S.hygList.fin.count = 1; }
-    paintAll();
-  }
-
-  window.NS_EKGSIM = {
-    version: VERSION,
-    handles: function () {
-      try { return !window.NS_APP_SIM || !window.NS_APP_SIM.skillId || Number(window.NS_APP_SIM.skillId()) === 16; } catch (e) { return true; }
-    },
-    active: function () { return !!M && !M.dead; },
-    mount: mount, unmount: unmount,
-    debugInfo: debugInfo, jump: jump,
-    api: {
-      state: function () { return S; },
-      refresh: function () { paintAll(); },
-      open: function (key, method) { openHyg(key || 'main', method || 'gel'); },
-      finishToRecord: function () {
-        if (!S || S.done) return;
-        S.hygList.main.count = 1; S.hygList.fin.count = 1;
-        S.check = { ask: 'open', askOk: true, wri: { name: true, reg: true }, explain: true, curtain: true };
-        S.site = { side: 'right', sideOk: true, nail: 'remove', nailOk: true, peri: { color: true, edema: true, motion: true } };
-        S.spo2St = { power: true, site: 'finger', siteOk: true, measured: true, caut: { move: true, light: true, report: true }, lowAct: { airway: true, fowler: true, o2: true, report: true }, lowTrap: false };
-        S.skin = { rows: { inspect: true, alcohol: true, dry: true, hair: true }, wet: false };
-        S.elec = { sel: '', placed: { ra: true, la: true, ll: true }, wrong: [] };
-        S.lead = { cable: true, power: true, mode: 'lead2', modeOk: true, noise: 'check', noiseOk: true };
-        S.rhythmSt = { hrPick: String(S.hr), hrOk: true, rhPick: S.rhythm, rhOk: true, abnAct: { check: true, report: true, watch: true } };
-        S.alarm = { rows: { hrhi: true, hrlo: true, spo2lo: true, alarmon: true, edu: true }, alarmOff: false };
-        S.finish = { rows: { cable: true, gown: true, edu: true, safety: true } };
-        S.record = newRecord();
-        S.complete = null; S.armed = null; S.drag = null; S._hygKey = null;
-        S.stepIdx = 10;
-        paintAll();
-        openRecord();
-      }
-    }
-  };
 })();
