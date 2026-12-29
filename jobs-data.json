@@ -4,15 +4,15 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-29T12:56:33+09:00",
- "fetchedAt": "2026-12-29T12:56:33+09:00",
- "hash": "b17c4f9752ba9814",
- "total": 21,
+ "updatedAt": "2026-12-29T17:49:00+09:00",
+ "fetchedAt": "2026-12-29T17:49:00+09:00",
+ "hash": "31b172fa7fb61d2a",
+ "total": 25,
  "counts": {
-  "rn": 19,
-  "rn_new": 14,
-  "rn_exp": 13,
-  "lpn": 5
+  "rn": 22,
+  "rn_new": 17,
+  "rn_exp": 15,
+  "lpn": 6
  },
  "jobs": [
   {
@@ -705,6 +705,127 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308439",
    "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308439",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308446",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "대전세종충남혈액원 정규직 시간선택제 간호사 채용 공고",
+   "hospital": "대전세종충남혈액원",
+   "org": "대한적십자사",
+   "regions": [
+    "daejeon"
+   ],
+   "location": "대전",
+   "employment": "정규직",
+   "career": "신입",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new"
+   ],
+   "deadline": "2027-01-14",
+   "startDate": "2026-12-29",
+   "postedAt": "2026-12-29",
+   "period": "26.12.29 ~ 27.01.14",
+   "people": "1명",
+   "fields": [
+    "간호직(간호사)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308446",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308446",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308449",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "서울적십자병원 정규직 간호사 신규채용 공고",
+   "hospital": "서울적십자병원",
+   "org": "대한적십자사",
+   "regions": [
+    "seoul"
+   ],
+   "location": "서울",
+   "employment": "정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-14",
+   "startDate": "2026-12-29",
+   "postedAt": "2026-12-29",
+   "period": "26.12.29 ~ 27.01.14",
+   "people": "7명",
+   "fields": [
+    "정규직 간호사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308449",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308449",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308450",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "서울적십자병원 정규직 간호조무사 신규채용 공고",
+   "hospital": "서울적십자병원",
+   "org": "대한적십자사",
+   "regions": [
+    "seoul"
+   ],
+   "location": "서울",
+   "employment": "정규직",
+   "career": "신입+경력",
+   "category": "lpn",
+   "tags": [
+    "lpn"
+   ],
+   "deadline": "2027-01-14",
+   "startDate": "2026-12-29",
+   "postedAt": "2026-12-29",
+   "period": "26.12.29 ~ 27.01.14",
+   "people": "1명",
+   "fields": [
+    "정규직 간호조무사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308450",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308450",
+   "applySource": "alio"
+  },
+  {
+   "id": "alio-308451",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "서울적십자병원 계약직 간호사(수술실) 신규채용 공고",
+   "hospital": "서울적십자병원",
+   "org": "대한적십자사",
+   "regions": [
+    "seoul"
+   ],
+   "location": "서울",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-14",
+   "startDate": "2026-12-29",
+   "postedAt": "2026-12-29",
+   "period": "26.12.29 ~ 27.01.14",
+   "people": "1명",
+   "fields": [
+    "계약직 간호사(수술실)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308451",
+   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308451",
    "applySource": "alio"
   }
  ]
