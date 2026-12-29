@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.52.0 — 09번 단순도뇨 「2D 벡터 황금 엔진」(NS_STCSIM)
+   Rnloom v2.53.0 — 09번 단순도뇨 「2D 벡터 황금 엔진」(NS_STCSIM)
    ─ 01~08번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
+   ─ v2.53.0 본 실습 2~10단계 전면 직접 조작형(핫스팟·드래그·드롭존·홀드·문지름·슬라이더)
    ─ 1) 물품 준비(카트 — 유치도뇨관(Foley)·증류수 주사기·소변주머니·지용성 바셀린·일반장갑·투약카드 함정)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·팔찌↔처방지 대조) + 설명 + 커튼(프라이버시)
       → 3) 체위 취하기(여성 배횡와위 무릎 굽혀 벌리기 / 남성 앙와위) + 노출 최소화
@@ -16,21 +17,56 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.52.0';
+  var VERSION = '2.53.0';
+
   /* v2.52.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
+
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
+
   var FW = 990, FH = 605;
+
   var COUNTDOWN_DUR = 3.0;
+
   var DRAIN_T = 2.6;               /* 소변 배액(압축) */
+
   var REMOVE_T = 1.8;              /* 카테터 발침(압축) */
+
   var REPORT_HOLD = 3.0;           /* 의사 보고 3초 누르기 */
+
   var LUB_LO_F = 3, LUB_HI_F = 5, LUB_LO_M = 12, LUB_HI_M = 15, LUB_MAX = 20;   /* 수용성 윤활제 도포 길이(cm) */
+
   var INS_MAX = 24;                /* 삽입 깊이 슬라이더 최대(cm) */
+
   var EXTRA_MAX = 6;               /* 소변 확인 후 추가 삽입 최대(cm) */
+
   var EXTRA_LO = 2, EXTRA_HI = 4;  /* 소변 확인 후 2~4cm 추가 삽입 */
+
   var HIGH_VOL = 1000;             /* 1,000mL 이상 급속 배액 — 클램핑·의사 보고 */
+
   var OUT = '#3d5666', OUT2 = '#2c4658';
+
+  /* v2.53.0 — 직접 조작 홀드(초) · 무대 좌표(ZS: 990×605 기준) · 문지름 기준 */
+  var HOLD_NEED = { checkExplain: 0.9, glvInner: 0.6, glvSecond: 0.6, flapFar: 0.45, flapLeft: 0.45, flapRight: 0.45, flapNear: 0.45, clnHold: 0.8, insRelax: 0.9, drnStart: 0.9, drnClamp: 0.6, drnReport: 3.0, remPull: 1.8, aftRestore: 0.8 };
+  var HOLD_FAIL_MSG = { checkExplain: '0.9초 이상 누르고 있어야 설명이 완료돼요', glvInner: '0.6초 이상 누르고 있어야 첫 장갑이 착용돼요', glvSecond: '0.6초 이상 누르고 있어야 두 번째 장갑이 착용돼요', flapFar: '0.45초 이상 누르고 있어야 날개가 열려요', flapLeft: '0.45초 이상 누르고 있어야 날개가 열려요', flapRight: '0.45초 이상 누르고 있어야 날개가 열려요', flapNear: '0.45초 이상 누르고 있어야 날개가 열려요', clnHold: '0.8초 이상 누르고 있어야 벌려 고정돼요', insRelax: '0.9초 이상 누르고 있어야 이완 안내가 완료돼요', drnStart: '0.9초 이상 누르고 있어야 배액이 시작돼요', drnClamp: '0.6초 이상 눌러 배액을 잠시 멈추세요', drnReport: '3초 동안 계속 누르고 있어야 보고가 완료돼요', remPull: '1.8초 동안 계속 누르고 있어야 카테터가 천천히 빠져요', aftRestore: '0.8초 이상 누르고 있어야 원상복귀가 완료돼요' };
+  var HOLD_LOCK_MSG = { checkExplain: '이미 설명을 마쳤어요', glvInner: '이미 착용했어요', glvSecond: '먼저 첫 장갑을 착용하세요', clnHold: '먼저 공포(hole towel)로 외음부를 덮으세요', insRelax: '지금은 이완 안내를 할 수 없어요', drnStart: '이미 배액을 시작했어요', drnClamp: '1,000mL 이상 배액일 때 배액을 잠시 멈출 수 있어요', drnReport: '먼저 [카테터 눌러 배액 잠시 멈추기]를 0.6초 누르세요', remPull: '이미 발침했어요', aftRestore: '이미 원상복귀했어요' };
+  var KNEE_F = [45, 70], KNEE_M = [0, 10];
+  var SCRUB_NEED = 60, SCRUB_UP_TOL = 18;
+  var SCRUB_F = [{ cx: 505, cy: 395, rx: 85, ry: 100 }, { cx: 505, cy: 405, rx: 60, ry: 80 }, { cx: 505, cy: 410, rx: 45, ry: 60 }];
+  var SCRUB_M = [{ cx: 505, cy: 390, rx: 80, ry: 95 }, { cx: 505, cy: 405, rx: 55, ry: 75 }, { cx: 505, cy: 400, rx: 85, ry: 105 }];
+  var ZS = {
+    zr: 58, setR: 64,
+    cur: [888, 420],
+    check: { name: [800, 115], reg: [800, 250], band: [440, 500], ask: [560, 190], trap: [600, 390] },
+    pos: { pat: [600, 330], blanket: [700, 520] },
+    kit: { set: [560, 300], far: [560, 100], left: [460, 290], right: [800, 190], near: [600, 480], cup: [660, 330] },
+    glv: { zone: [790, 380], nel: [470, 170], fol: [680, 110], c18: [520, 400] },
+    cln: { fresh: [700, 525], used: [845, 525] },
+    ins: { zone: [660, 300], item: [850, 480] },
+    drn: { zone: [560, 290], item: [860, 240] },
+    rem: { zone: [660, 340], item: [450, 480] },
+    aft: { zone: [500, 300], item: [480, 430] }
+  };
 
   var STEPS = [
     { id: 'prep', tag: '물품 준비' },
@@ -45,6 +81,7 @@
     { id: 'aftercare', tag: '원상복귀·폐기물 정리' },
     { id: 'recordstep', tag: '간호기록지 작성' }
   ];
+
   var HYG_STEPS = [
     { n: '손바닥', d: '손바닥과 손바닥을 마주 대고 문지릅니다', s: '손바닥 → 손바닥', cx: 0.40, cy: 0.54 },
     { n: '손등', d: '손바닥으로 반대편 손등을 감싸 문지릅니다', s: '손등 → 손바닥', cx: 0.56, cy: 0.50 },
@@ -53,21 +90,28 @@
     { n: '엄지손가락', d: '엄지손가락을 감싸 쥐고 회전하며 문지릅니다', s: '엄지손가락', cx: 0.30, cy: 0.48 },
     { n: '손끝·손목', d: '반대편 손바닥에 손끝을 대고 회전한 뒤 손목까지 문지릅니다', s: '손끝 → 손목', cx: 0.55, cy: 0.72 }
   ];
+
   /* OSCE 9번 랜덤 케이스 분기 매핑 — 템플릿 id 앞부분으로 판정 (사이트 data-2.js·osce-data.js 표준) */
   var MISINS = { 'straight-postpartum': 1, 'straight-elderly-female': 1 };        /* 여성 질 오삽입 → 즉시 폐기·새 카테터 교체 */
+
   var HIGHVOL = { 'straight-postop': 1050, 'straight-retention-old': 1150 };      /* 1,000mL 이상 → 클램핑·의사 보고 */
+
   var SPECIMEN = { 'straight-uti-female': 1, 'straight-peds-urine': 1 };          /* 중간 소변 무균 검체통 채취 */
+
   var CLEANSE_F = [
-    { n: '양편 대음순', d: '왼쪽 → 오른쪽으로, 위에서 아래로 한 번' },
-    { n: '양편 소음순', d: '왼쪽 → 오른쪽으로, 위에서 아래로 한 번' },
-    { n: '요도구', d: '가장 안쪽·깨끗한 부위 — 위에서 아래로 한 번' }
+    { n: '양편 대음순', d: '왼쪽 → 오른쪽으로, 위에서 아래로 한 번 — 새 소독솜으로 닦으세요' },
+    { n: '양편 소음순', d: '왼쪽 → 오른쪽으로, 위에서 아래로 한 번 — 새 소독솜으로 교체' },
+    { n: '요도구', d: '가장 안쪽·깨끗한 부위 — 위에서 아래로 한 번, 새 소독솜으로' }
   ];
+
   var CLEANSE_M = [
-    { n: '포피 당겨 요도구 노출', d: '음경을 잡고 포피를 뒤로 당긴 뒤 위에서 아래로' },
-    { n: '요도구 중심', d: '요도구에서 위→아래로 한 번' },
-    { n: '요도구 바깥쪽', d: '요도구를 중심으로 바깥쪽으로 둥글게' }
+    { n: '포피 당겨 요도구 노출', d: '음경을 잡고 포피를 뒤로 당긴 뒤 위에서 아래로 — 새 소독솜으로' },
+    { n: '요도구 중심', d: '요도구에서 위→아래로 한 번 — 새 소독솜으로 교체' },
+    { n: '요도구 바깥쪽', d: '요도구 중심에서 바깥·아래로 한 번 — 새 소독솜으로' }
   ];
+
   var PREP_REQ = ['멸균 도뇨 세트', '넬라톤 카테터', '멸균장갑', '소독솜', '소독액(베타딘)', '수용성 윤활제', '멸균 곡반', '방수포', '공포(hole towel)', '무균 소변검체통', '손소독제', '간호기록지', '소변기(측정용)'];
+
   var PREP_TRAPS = [
     ['유치도뇨관(Foley 14~16Fr)', '유치도뇨관(Foley)은 풍선·소변주머니가 달린 유치도뇨용 — 단순도뇨는 일회용 넬라톤 카테터(여 6~7Fr·남 7~8Fr)를 씁니다'],
     ['증류수 주사기', '증류수 주사기는 Foley 풍선 팽창용 — 단순도뇨에는 필요하지 않아요'],
@@ -76,6 +120,7 @@
     ['비멸균 일반장갑', '일반(비멸균) 장갑은 무균술을 깨뜨려요 — 멸균장갑을 사용하세요'],
     ['투약카드', '불필요한 물품: 투약카드 — 단순도뇨에는 처방지·대상자 팔찌를 확인합니다']
   ];
+
   var PREP_SLOTS = [
     [0.292, 0.225], [0.365, 0.225], [0.438, 0.225], [0.511, 0.225], [0.584, 0.225], [0.657, 0.225], [0.730, 0.225],
     [0.292, 0.660], [0.365, 0.660], [0.438, 0.660], [0.511, 0.660], [0.584, 0.660], [0.657, 0.660], [0.730, 0.660]
@@ -111,6 +156,7 @@
       case 'box': default: return '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" ' + f('#eef5fb') + o + '/><path d="M16 20 h16 M16 26 h10" stroke="#7fa3c2" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
   }
+
   function kindOf(name) {
     var n = String(name || '');
     if (/유치|Foley/i.test(n)) return 'foley';
@@ -140,14 +186,23 @@
 
   /* ── 유틸 ── */
   function $(id) { return document.getElementById(id); }
+
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
   function lerp(a, b, t) { return a + (b - a) * t; }
+
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
   function mmss(sec) { sec = Math.max(0, Math.floor(sec)); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
+
   function stampText() { var d = new Date(); return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
   function fmt1(n) { return (Math.round(Number(n) * 10) / 10).toFixed(1); }
+
   function normName(s) { return String(s == null ? '' : s).replace(/\s+/g, ''); }
+
   function fmtVol(v) { return String(Math.round(Number(v) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   /* ═══════════════════════════════════════════════════════════════
@@ -182,6 +237,7 @@
     if (!p.birth) p.birth = (2026 - p.age) + '-05-14';
     return p;
   }
+
   function parseVitals(boot) {
     var v = null;
     if (boot && boot.vitals && boot.vitals.sys != null) {
@@ -191,6 +247,7 @@
     if (!v || !v.hr) v = { bt: 36.8, hr: 80, rr: 18, sys: 128, dia: 78, spo2: 97 };
     return v;
   }
+
   function rxSummary() {
     var t = S;
     if (!t) return '';
@@ -199,25 +256,40 @@
     if (!ord) ord = (t.specNeeded ? '소변 검사·배양' : '소변 배출·양·성상 측정');
     return '단순도뇨 · ' + ord;
   }
+
   function buildItems() {
     var list = [];
     PREP_REQ.forEach(function (n) { list.push({ i: list.length, name: n, ok: true, icon: kindOf(n), grp: 'req', err: '' }); });
     PREP_TRAPS.forEach(function (x) { list.push({ i: list.length, name: x[0], ok: false, icon: kindOf(x[0]), grp: 'trap', err: x[1] }); });
     return list;
   }
+
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
+
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
+
   function newHygDone() { return newHyg(); }
-  function newCheck() { return { openQ: '', matched: { name: false, reg: false }, explained: false, curtain: false }; }
-  function newPos() { return { posture: '', cover: false }; }
+
+  function newCheck() { return { openQ: '', matched: { name: false, reg: false }, explained: false, curtain: false, trapClosed: false }; }
+
+  function newPos() { return { knee: 0, cover: false }; }
+
   function newKit() { return { drape: false, opened: false, flaps: [], poured: false }; }
+
   function newGlv() { return { inner: false, second: false, cat: '', lub: 0 }; }
-  function newCln() { return { hole: false, hold: false, stage: 0, nondomErr: false }; }
+
+  function newCln() { return { hole: false, hold: false, stage: 0, swabOnZone: false, usedOnStage: false, scrub: 0, up: 0 }; }
+
   function newIns() { return { relax: false, depth: 0, phase: 'a', inserted: false, extra: 0, extraDone: false, misShown: false, replaced: false }; }
-  function newDrn() { return { t: 0, vol: 0, draining: false, done: false, clamped: false, hold: 0, holding: false, reported: false, spec: false }; }
+
+  function newDrn() { return { t: 0, vol: 0, started: false, draining: false, done: false, clamped: false, hold: 0, holding: false, reported: false, spec: false }; }
+
   function newRem() { return { started: false, t: 0, removed: false, wiped: false }; }
+
   function newAft() { return { restored: false, measured: false, waste: { sorted: { catheter: false, swab: false, pack: false }, done: false } }; }
+
   function newRecord() { return { open: false, checks: nine(false), resp: '', note: '', submitted: false }; }
+
   function recordChecks() {
     var female = !S || S.patient.sex === '여';
     return [
@@ -232,6 +304,7 @@
       '체위·프라이버시를 원상복귀하고 폐기물을 분리배출한 뒤 마무리 손위생 후 간호기록지에 기록했다'
     ];
   }
+
   function buildState(boot, bridge) {
     var rxText = (boot && boot.rxText) || '김OO(여/40) 요정체. 단순도뇨로 소변을 배출하고 양을 측정하세요.';
     var pt = parsePatient(rxText, boot);
@@ -264,13 +337,16 @@
       hyg: newHyg(), hyg3: newHygDone(),
       check: newCheck(), pos: newPos(), kit: newKit(), glv: newGlv(), cln: newCln(), ins: newIns(), drn: newDrn(), rem: newRem(), aft: newAft(),
       record: newRecord(),
-      armed: null, drag: null, done: false, result: null, lastStepAt: Date.now(), _once: {},
+      armed: null, drag: null, done: false, result: null, lastStepAt: Date.now(), _once: {}, hold: null, holdP: {},
       held: false, holdReason: ''
     };
     return st;
   }
+
   function curStepIdx() { return S ? S.stepIdx : 0; }
+
   function curStep() { return STEPS[curStepIdx()]; }
+
   function addErr(kind, text, onceKey, pts) {
     if (!S) return;
     if (onceKey) { if (S._once[onceKey]) return; S._once[onceKey] = true; }
@@ -282,6 +358,7 @@
     toast(text, 'warn');
     paintHud(); paintCta();
   }
+
   function toast(text, kind) {
     if (!M || !M.refs.toasts) return;
     var d = document.createElement('div'); d.className = 'stc-toast ' + (kind || ''); d.textContent = text;
@@ -293,31 +370,43 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
+
      씬 빌더 (assets/stc/*.webp + assets/iv·vs 재사용)
      ═══════════════════════════════════════════════════════════════ */
   function stcimg(href, x, y, w, h, fit) {
     return '<image href="assets/stc/' + href + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"' + (fit ? ' preserveAspectRatio="xMidYMid meet"' : ' preserveAspectRatio="none"') + '/>';
   }
+
   function vsimg(href, x, y, w, h) {
     return '<image href="assets/vs/' + href + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" preserveAspectRatio="none"/>';
   }
+
   function ivimg(href, x, y, w, h) {
     return '<image href="assets/iv/' + href + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" preserveAspectRatio="none"/>';
   }
+
   function sceneImg(file) {
     return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + stcimg(file, 0, 0, 990, 605);
   }
+
   function svgDefs() {
     return '<defs>' +
       '<linearGradient id="stcUrineG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d67a"/><stop offset="1" stop-color="#d9a73c"/></linearGradient>' +
       '</defs>';
   }
+
   function cartScene() { return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + ivimg('cart_scene.webp', 0, 0, 990, 605); }
+
   function drapeScene() { return sceneImg('stc_drape_prep.webp'); }
+
   function kitScene() { return sceneImg('stc_kit_open.webp'); }
+
   function nelatonScene() { return sceneImg('stc_nelaton.webp'); }
+
   function modelScene() { return sceneImg('stc_model_insert.webp'); }
+
   function drainScene() { return sceneImg('stc_drain_tray.webp'); }
+
   function wasteScene() {
     var h = '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>' + ivimg('waste_scene.webp', 0, 0, 990, 605);
     h += '<text x="305" y="550" text-anchor="middle" font-size="16" font-weight="800" fill="#7a5a0d">일반 폐기물함</text>' +
@@ -370,6 +459,7 @@
   function isFloatingBarEnv() {
     try { return /GSA\//i.test(navigator.userAgent || ''); } catch (e) { return false; }
   }
+
   function syncViewport() {
     if (!M || !M.root) return;
     try {
@@ -428,6 +518,7 @@
     M.last = performance.now();
     M.raf = requestAnimationFrame(loop);
   }
+
   function unmount(keepSession) {
     if (!M) return;
     M.dead = true;
@@ -440,10 +531,12 @@
     M = null;
     if (!keepSession) { window.__STC2_SESSION = null; S = null; }
   }
+
   function pushHistoryGuard() {
     if (!M || !window.history || !history.pushState) return;
     try { history.pushState({ stcsimGuard: 1, at: Date.now() }, '', location.href); M._guardPushed = true; } catch (e) {}
   }
+
   function onPopStateWin() {
     if (!M || M.dead || !S || M.leaving || M._exiting) return;
     var onSim = ((location.hash || '#/') === M.simHash);
@@ -451,22 +544,26 @@
     if (S.done && S.result) { exitToHome(); return; }
     if (!M.exitAsk) { M.exitAsk = true; syncModals(); }
   }
+
   function onBeforeUnloadWin(e) {
     if (!M || M.dead || !S || M.leaving || M._exiting) return;
     if (S.done && S.result) return;
     e.preventDefault(); e.returnValue = ''; return '';
   }
+
   function askExitConfirm() {
     if (!M || !S) return;
     if (S.done && S.result) { exitToHome(); return; }
     M.exitAsk = true; syncModals();
   }
+
   function stayInSim() {
     if (!M) return;
     M.exitAsk = false;
     if (M.guardArmed) pushHistoryGuard();
     syncModals();
   }
+
   function exitToHome() {
     if (!M) return;
     var br = M.bridge; var isO = !!(br && br.isOsce && br.isOsce());
@@ -492,6 +589,7 @@
     setTimeout(forceHome, 60);
     setTimeout(forceHome, 300);
   }
+
   function layoutFrame() {
     if (!M) return;
     var st = M.refs.stage.getBoundingClientRect();
@@ -510,6 +608,7 @@
     M.root.style.setProperty('--stc-fh', h + 'px');
     updateTrayInd();
   }
+
   function updateTrayInd() {
     if (!M) return;
     var list = M.refs.trayList, ind = M.refs.trayInd;
@@ -526,18 +625,24 @@
     ind.style.top = (ty - tr.top) + 'px';
     ind.style.height = th + 'px';
   }
+
   function frameBox() {
     if (!M || !M.refs.frame) return null;
     var r = M.refs.frame.getBoundingClientRect();
     return { left: r.left, top: r.top, w: r.width, h: r.height };
   }
+
   function uvFromClient(cx, cy) {
     var f = frameBox(); if (!f || !f.w || !f.h) return null;
     return { u: (cx - f.left) / f.w, v: (cy - f.top) / f.h, x: cx - f.left, y: cy - f.top };
   }
+
   function inFrame(uv, pad) { pad = pad == null ? 0.03 : pad; return !!uv && uv.u >= -pad && uv.u <= 1 + pad && uv.v >= -pad && uv.v <= 1 + pad; }
+
   function stageXY(uv) { return { x: uv.u * FW, y: uv.v * FH }; }
+
   function pctX(x) { return (x / FW * 100).toFixed(2) + '%'; }
+
   function pctY(y) { return (y / FH * 100).toFixed(2) + '%'; }
 
   /* ═══════════════════════════════════════════════════════════════
@@ -546,12 +651,14 @@
   function paintAll() {
     paintHud(); paintStepbar(); paintInst(); paintTray(); layoutFrame(); paintScene(); paintOverlay(); paintCta(); updateLive(); syncModals();
   }
+
   function hygNeedAt() {
     var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'check') return 'hyg';
     if (id === 'aftercare') return 'hyg3';
     return '';
   }
+
   function hygDoneAt() {
     var i = curStepIdx(), id = STEPS[i].id;
     if (id === 'check') return S.hyg.count > 0;
@@ -560,6 +667,7 @@
     if (i >= 2) return S.hyg.count > 0;
     return false;
   }
+
   function paintHud() {
     if (!M) return;
     var sc = M.refs.score;
@@ -575,7 +683,9 @@
     var hsS = hs && hs.querySelector('small'); if (hsS) hsS.textContent = done ? '완료 ✓' : '손위생';
     var hgS = hg && hg.querySelector('small'); if (hgS) hgS.textContent = done ? '완료 ✓' : '펌프';
   }
+
   function stepTag(i) { return STEPS[i].tag; }
+
   function paintStepbar() {
     if (!M) return;
     var i = curStepIdx();
@@ -590,6 +700,7 @@
     for (var k = 0; k < 11; k++) h += '<i class="' + (k < i ? 'done' : k === i ? 'now' : '') + '"></i>';
     M.refs.prog.innerHTML = h;
   }
+
   function curInstruction() {
     var i = curStepIdx(), step = STEPS[i].id;
     if (step === 'prep') {
@@ -599,53 +710,59 @@
     if (step === 'check') {
       var ch = S.check;
       if (S.hyg.count < 1) return '먼저 손위생을 수행하세요 — 상단 [손소독제] 또는 [물과 비누]를 누르세요(파란 원 6단계).';
-      if (ch.openQ !== 'open') return '대상자에게 개방형으로 이름을 질문하세요 — “성함이 어떻게 되세요?” (폐쇄형 질문은 −2)';
+      if (ch.openQ !== 'open') return '대상자에게 개방형으로 이름을 질문하세요 — 무대의 💬 [성함 질문] 핫스팟을 누르세요(폐쇄형 질문은 −2).';
       var m = ['name', 'reg'].filter(function (k) { return ch.matched[k]; }).length;
-      if (m < 2) return '입원팔찌 ↔ 처방지 대조(' + m + '/2): 성명·등록번호를 확인하세요.';
-      if (!ch.explained) return '단순도뇨의 목적·절차와 소독 시 찬 느낌·불편감이 있으면 알리도록 설명하세요.';
-      if (!ch.curtain) return '커튼(스크린)을 닫아 대상자의 프라이버시를 보호하세요 — 누락 시 −2!';
+      if (m < 2) return '입원팔찌를 처방지의 [성명]·[등록번호] 칸으로 끌어다 대조하세요 (' + m + '/2).';
+      if (!ch.explained) return '대상자에게 목적·절차·소독 시 찬 느낌·불편감을 알리도록 [설명하기 · 0.9초]를 누르고 있으세요.';
+      if (!ch.curtain) return '무대 오른쪽 [커튼 닫기]를 눌러 프라이버시를 보호하세요 — 누락 시 −2!';
       return '대상자 확인·설명·프라이버시 완료 — [확인 완료 →]를 누르세요.';
     }
     if (step === 'position') {
-      var p = S.pos, female0 = S.patient.sex === '여';
-      if (!S.check.curtain) return '커튼이 열려 있어요 — [커튼 닫기]로 프라이버시를 먼저 보호하세요(누락 시 −2).';
-      if (p.posture !== (female0 ? 'dorsal' : 'supine')) return female0 ? '여성 대상자는 배횡와위(무릎 굽히고 다리 벌리기)로 체위를 취하세요 — 똑바로 눕히면 소독·삽입이 어려워요.' : '남성 대상자는 앙와위(똑바로 눕기)로 회음부만 노출하세요.';
-      if (!p.cover) return '윗이불 끝을 접어 올려 복부 위로 정리해 회음부만 최소로 노출하고, 다리를 움직이지 말라고 설명하세요.';
+      var p = S.pos, fem = S.patient.sex === '여';
+      var lo = fem ? KNEE_F[0] : KNEE_M[0], hi = fem ? KNEE_F[1] : KNEE_M[1];
+      if (!S.check.curtain) return '커튼이 열려 있어요 — 무대 오른쪽 [커튼 닫기]를 눌러 프라이버시를 먼저 보호하세요(누락 시 −2).';
+      if (p.knee < lo) return fem ? '무릎 굽힘 각도를 ' + lo + '~' + hi + '°로 올려 배횡와위(무릎 굽혀 다리 벌리기)로 체위를 취하세요 (현재 ' + p.knee + '°).' : '남성은 다리를 펴고 똑바로 눕습니다 — 각도를 ' + lo + '~' + hi + '°로 맞추세요 (현재 ' + p.knee + '°).';
+      if (p.knee > hi) return '각도가 너무 커요 — ' + lo + '~' + hi + '°로 맞추세요 (현재 ' + p.knee + '°).';
+      if (!p.cover) return '무대의 윗이불을 대상자 회음부 위 칸으로 끌어다 접어 올려 최소로 노출하세요.';
       return '체위 완료 — [자세 완료 →]를 누르세요.';
     }
     if (step === 'openkit') {
       var kt = S.kit;
-      if (!kt.drape) return '① 방수포를 대상자 둔부 밑에 깔아 주세요 — 트레이에서 끌어다 놓거나 고른 뒤 무대를 누르세요.';
-      if (!kt.opened) return '② 방수포 위 쟁반에 멸균 도뇨 세트를 놓고 [무균적으로 세트 펼치기]를 누르세요.';
-      if (kt.flaps.length < 4) return '③ 멸균 세트 날개를 무균적으로 여세요 (' + kt.flaps.length + '/4) — 먼 쪽 → 양옆 → 내 몸 쪽 순서! 내 몸 쪽부터 열거나 멸균 영역을 가로질러 손을 뻗으면 오염 −2!';
-      if (!kt.poured) return '④ 종지에 소독액을 부어 소독솜을 적시세요 — 세트 안 물품은 멸균 영역 안에서만 다룹니다.';
+      if (!kt.drape) return '① 트레이의 방수포를 대상자 둔부 밑으로 끌어다 까세요.';
+      if (!kt.opened) return '② 트레이의 멸균 도뇨 세트를 쟁반(점선 칸)으로 끌어다 펼치세요.';
+      if (kt.flaps.length < 4) return '③ 멸균 세트 날개를 무균적으로 여세요 (' + kt.flaps.length + '/4) — 먼 쪽 → 양옆 → 내 몸 쪽 순서로 0.45초 누르기! 내 몸 쪽부터 열거나 손을 뻗으면 오염 −2!';
+      if (!kt.poured) return '④ 트레이의 소독액 병을 종지(점선 칸)로 끌어다 부어 소독솜을 적시세요.';
       return '방수포·세트 개봉·소독액 준비 완료 — [개봉 완료 →]를 누르세요.';
     }
     if (step === 'gloves') {
       var gl = S.glv;
-      if (!gl.inner) return '① 멸균장갑 커프 안쪽(접힌 면)만 잡고 첫 장갑을 착용하세요 — 맨손으로 바깥면을 만지면 오염 −2!';
-      if (!gl.second) return '② 첫 장갑 낀 손을 두 번째 장갑 커프 안쪽에 넣어 착용하세요.';
-      if (!gl.cat) return '③ 카테터를 선택하세요 — 여성 6~7Fr · 남성 7~8Fr의 단순도뇨관(넬라톤)! 유치도뇨관(Foley)은 −2!';
+      if (!gl.inner) return '① [첫 장갑 착용 · 0.6초]을 누르고 있어 커프 안쪽(접힌 면)만 잡고 착용하세요 — 맨손으로 바깥면을 만지면 오염 −2!';
+      if (!gl.second) return '② [두 번째 장갑 · 0.6초] — 첫 장갑 낀 손을 커프 안쪽에 넣어 착용하세요.';
+      if (gl.cat !== 'nelaton') return '③ 무대의 카테터 중 단순도뇨관(넬라톤 ' + S.cathSize + ')을 [카테터 선택] 칸으로 끌어다 놓으세요 — Foley·18Fr은 −2!';
       if (gl.lub <= 0) return '④ 수용성 윤활제를 카테터 끝단 ' + S.lubLo + '~' + S.lubHi + 'cm에 도포하세요 — 윤활 누락 시 −2!';
       if (gl.lub < S.lubLo || gl.lub > S.lubHi) return '윤활제 도포 길이를 ' + S.lubLo + '~' + S.lubHi + 'cm로 맞추세요 (현재 ' + gl.lub + 'cm).';
       return '장갑·카테터·윤활 완료 — [착용·윤활 완료 →]를 누르세요.';
     }
     if (step === 'cleanse') {
       var cl = S.cln, stds = (S.patient.sex === '여' ? CLEANSE_F : CLEANSE_M);
-      if (!cl.hole) return '① 공포(hole towel)를 외음부 위에 덮어 주세요 — 트레이에서 끌어다 놓거나 고른 뒤 무대를 누르세요.';
-      if (!cl.hold) return '② 비우세손으로 음순을 벌려 요도구를 노출·고정하세요 — 한 번 닿은 비우세손은 다시 멸균 물품을 만지지 않습니다!';
-      if (cl.stage < 3) return '③ ' + (cl.stage + 1) + '/3 ' + stds[cl.stage].n + ' — ' + stds[cl.stage].d + ' · 소독솜은 1회마다 새 솜으로 교체!';
+      if (!cl.hole) return '① 트레이의 공포(hole towel)를 외음부 위로 끌어다 덮으세요.';
+      if (!cl.hold) return '② [비우세손 벌려 고정 · 0.8초]을 누르고 있어 음순을 벌려 요도구를 노출·고정하세요 — 한 번 닿은 비우세손은 다시 멸균 물품을 만지지 않습니다!';
+      if (cl.stage < 3) {
+        var st = stds[cl.stage];
+        if (!cl.swabOnZone) return (cl.stage + 1) + '/3 ' + st.n + ' — 무대의 [새 소독솜]을 점선 구역으로 끌어다 놓으세요(사용한 솜 재사용 −2).';
+        return (cl.stage + 1) + '/3 ' + st.n + ' — 점선 구역 안에서 위에서 아래로 한 방향으로 문질러 닦으세요(' + Math.round(clamp((cl.scrub || 0) / SCRUB_NEED, 0, 1) * 100) + '%) — 왕복 −2!';
+      }
       return '회음부 소독 완료 — [소독 완료 →]를 누르세요.';
     }
     if (step === 'insert') {
       var ins = S.ins;
       if (ins.phase === 'a') {
-        if (!ins.relax) return '① “숨을 크게 내쉬세요”라고 이완을 안내하세요.';
+        if (!ins.relax) return '① [이완 안내 · 0.9초]를 누르고 있어 “숨을 크게 내쉬세요”라고 안내하세요.';
         if (ins.depth < S.insLo) return '② 요도 후상방으로 ' + S.insLo + '~' + S.insHi + 'cm 삽입하세요 (현재 ' + ins.depth + 'cm).';
         if (ins.depth > S.insHi) return '깊이가 너무 깊어요 — ' + S.insLo + '~' + S.insHi + 'cm로 맞추세요 (현재 ' + ins.depth + 'cm).';
         return '깊이 ' + ins.depth + 'cm — [요도 후상방으로 삽입]을 누르세요.';
       }
-      if (ins.phase === 'mis') return '⚠ 소변이 나오지 않고 카테터가 질 쪽으로 들어갔어요 — [즉시 빼서 폐기·새 카테터로 교체]하세요!';
+      if (ins.phase === 'mis') return '⚠ 소변이 나오지 않고 질 쪽으로 오삽입 — 무대의 [새 카테터]를 점선 칸으로 끌어다 교체하세요!';
       if (ins.phase === 'b') {
         if (ins.extra < EXTRA_LO) return '③ 소변이 나오기 시작했어요 — ' + EXTRA_LO + '~' + EXTRA_HI + 'cm 더 삽입하세요 (현재 ' + ins.extra + 'cm).';
         if (ins.extra > EXTRA_HI) return '추가 삽입이 너무 깊어요 — ' + EXTRA_LO + '~' + EXTRA_HI + 'cm로 맞추세요.';
@@ -655,23 +772,24 @@
     }
     if (step === 'drain') {
       var dr = S.drn;
+      if (!dr.started) return '① [곡반으로 소변 받기 · 0.9초]를 누르고 있어 배액을 시작하세요.';
       if (dr.draining) return '곡반으로 소변이 배액되는 중입니다… ' + Math.max(0, Math.ceil(DRAIN_T - dr.t)) + '초';
-      if (S.highVolCase && dr.vol >= HIGH_VOL && !dr.clamped) return '⚠ 배액량이 ' + fmtVol(dr.vol) + 'mL에 도달 — 1,000mL 이상 급속 배액은 저혈압·미주신경 반응 위험! 카테터를 눌러 배액을 잠시 멈추세요.';
-      if (S.highVolCase && dr.clamped && !dr.reported) return '의사에게 3초간 눌러 보고하세요 — 배출 속도를 조절하며 활력징후를 확인합니다.';
+      if (S.highVolCase && dr.vol >= HIGH_VOL && !dr.clamped) return '⚠ 배액량이 1,000mL에 도달 — [카테터 눌러 배액 잠시 멈추기 · 0.6초]로 멈추고 활력징후를 확인하세요.';
+      if (S.highVolCase && dr.clamped && !dr.reported) return '의사에게 [보고 · 3초]를 누르고 있어 보고하세요 — 배출 속도를 조절하며 활력징후를 확인합니다.';
       if (!dr.done) return '소변 배액 중…';
-      if (S.specNeeded && !dr.spec) return '처방된 중간 소변 검체를 무균 검체통에 채취하세요 — 검사·배양 의뢰!';
+      if (S.specNeeded && !dr.spec) return '처방된 중간 소변 검체를 채취하세요 — 무대의 [무균 검체통]을 흐르는 소변 칸으로 끌어다 놓으세요.';
       return '배액량 ' + fmtVol(S.urineVol) + 'mL · ' + S.urineLook + ' — [배액 완료 →]를 누르세요.';
     }
     if (step === 'remove') {
       var rm = S.rem;
-      if (!rm.removed) return rm.started ? '호흡에 맞춰 천천히 회전하며 빼는 중…' : '소변이 멈췄어요 — “숨을 내쉬세요” 호흡에 맞춰 카테터를 천천히 회전하며 빼세요.';
-      if (!rm.wiped) return '마른 거즈로 요도구와 주위를 닦아 소독액 잔여물·체액을 제거하고 건조하세요.';
+      if (!rm.removed) return '소변이 멈췄어요 — [“숨을 내쉬세요” 천천히 빼기 · 1.8초]를 놓지 말고 누르세요.';
+      if (!rm.wiped) return '무대의 [마른 거즈]를 요도구 칸으로 끌어다 닦아 소독액 잔여물·체액을 제거하고 건조하세요.';
       return '발침·건조 완료 — [발침 완료 →]를 누르세요.';
     }
     if (step === 'aftercare') {
       var af = S.aft;
-      if (!af.restored) return '① 공포를 치우고 장갑을 벗은 뒤, 체위를 편안히 하고 이불 덮기·호출벨 제공·커튼 열기로 원상복귀하세요.';
-      if (!af.measured) return '② 1회용 장갑을 착용하고 곡반의 소변을 소변기에 옮겨 소변량을 측정·기록하세요.';
+      if (!af.restored) return '① [원상복귀 · 0.8초]를 누르고 있어 공포 치우기·장갑 벗기·이불 덮기·호출벨 제공·커튼 열기를 하세요.';
+      if (!af.measured) return '② 무대의 소변기(측정용)를 [측정] 칸으로 끌어다 곡반의 소변량을 측정하세요.';
       var n2 = ['catheter', 'swab', 'pack'].filter(function (k) { return af.waste.sorted[k]; }).length;
       if (n2 < 3) return '③ 폐기물을 알맞은 용기로 끌어다 버리세요(' + n2 + '/3) — 소독솜·거즈·도뇨관·장갑은 의료폐기물, 세트 겉포장은 일반!';
       if (!S.hyg3.done) return '④ 마무리 손위생을 수행하세요.';
@@ -680,6 +798,7 @@
     if (step === 'recordstep') return '간호기록지에 삽입 시각·카테터 크기·소변량/색/양상·검체 채취 여부·대상자 반응을 기록하세요.';
     return '';
   }
+
   function paintInst() {
     if (!M) return;
     if (S && S.complete) {
@@ -689,6 +808,7 @@
     }
     M.refs.instTx.textContent = curInstruction();
   }
+
   function updateCountdownUI() {
     if (!M || !S || !S.complete) return;
     var c = S.complete, n = Math.max(1, Math.ceil(c.t));
@@ -696,112 +816,82 @@
     var e = document.getElementById('stc-cd-n'); if (e && e.textContent !== String(n)) e.textContent = String(n);
     var b = document.getElementById('stc-cd-bar'); if (b) b.style.width = Math.round((1 - c.t / c.dur) * 100) + '%';
   }
+
   function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
 
-  /* ── 단계별 카드 HTML ── */
-  function drugCardHTML() {
-    var p = S.patient;
-    return '<div class="stc-card stc-drugcard stc-noptr">' +
-      '<div class="lb">단순도뇨 처방 · 대상자</div>' +
-      '<div class="nm">' + esc(p.name) + ' <small>' + esc(p.sex) + '/' + esc(p.age) + ' · ' + esc(p.regNo) + ' · ' + esc(p.room) + '</small></div>' +
-      '<div class="rx">' + esc(p.dx) + '<br><b>' + esc(rxSummary()) + '</b></div>' +
-      '</div>';
-  }
+  /* v2.53.0 — drugCardHTML 은 checkPanelHTML 안으로 통합(미사용) */
+
   function checkPanelHTML() {
     var c = S.check, p = S.patient;
-    function mrow(k, lb, val) {
-      return '<button type="button" class="stc-wrow' + (c.matched[k] ? ' on' : '') + '" data-act="stc-cmatch" data-k="' + k + '"><span><small>' + lb + '</small><br>' + esc(val) + '</span></button>';
-    }
-    return '<div class="stc-verifypanel" id="stc-verifypanel">' + drugCardHTML() +
-      '<div class="stc-card stc-wristcard" id="stc-wristcard">' +
-        '<div class="hd">🪪 대상자 확인 · 입원팔찌 ↔ 처방지</div>' +
-        '<div class="stc-qrow">' +
-          '<button type="button" class="stc-qbtn' + (c.openQ === 'open' ? ' on' : '') + '" data-act="stc-cq" data-k="open"><small>개방형 질문</small><b>“성함이 어떻게 되세요?”</b></button>' +
-          '<button type="button" class="stc-qbtn' + (c.openQ === 'closed' ? ' bad' : '') + '" data-act="stc-cq" data-k="closed"><small>폐쇄형 질문</small><b>“' + esc(p.name) + ' 님 맞으세요?”</b></button>' +
-        '</div>' +
-        mrow('name', '성명', p.name + ' ↔ 입원팔찌 ↔ 처방지') +
-        mrow('reg', '등록번호', p.regNo + ' ↔ 처방지 ↔ EMR') +
-        '<button type="button" class="stc-wrow' + (c.explained ? ' on' : '') + '" data-act="stc-cexplain"><span><small>단순도뇨 설명</small><br>목적·절차·소독 시 찬 느낌·불편감 시 알리도록 안내</span></button>' +
-        '<button type="button" class="stc-wrow' + (c.curtain ? ' on' : '') + '" data-act="stc-curtain"><span><small>프라이버시 보호</small><br>커튼(스크린) 닫기</span></button>' +
-      '</div></div>';
-  }
-  function posCardHTML() {
-    var p = S.pos, female = S.patient.sex === '여';
-    return '<div class="stc-card stc-stepcard stc-vitcard stc-poscard" id="stc-poscard">' +
-      '<div class="t">🛏️ 체위 취하기 · 노출 최소화</div>' +
-      '<div class="stc-vitsub">' + (female ? '여성: 배횡와위(등으로 눕고 무릎 굽혀 다리 벌리기)' : '남성: 앙와위(똑바로 눕기) — 회음부만 노출') + '</div>' +
-      '<div class="stc-optrow">' +
-        '<button type="button" class="stc-optbtn' + (p.posture === 'dorsal' ? ' on' : '') + '" data-act="stc-posture" data-k="dorsal"><b>배횡와위</b><small>무릎 굽히고 다리 벌리기</small></button>' +
-        '<button type="button" class="stc-optbtn' + (p.posture === 'supine' ? ' on' : '') + '" data-act="stc-posture" data-k="supine"><b>앙와위</b><small>똑바로 눕기</small></button>' +
-      '</div>' +
-      '<button type="button" class="stc-lrow' + (p.cover ? ' on' : '') + '" data-act="stc-pos-cover"><span>' + (p.cover ? '✓ ' : '') + '윗이불 끝을 접어 올려 회음부만 최소 노출 · 다리를 움직이지 말라고 설명</span></button>' +
-      '<button type="button" class="stc-lrow' + (S.check.curtain ? ' on' : '') + '" data-act="stc-curtain"><span>' + (S.check.curtain ? '✓ ' : '') + '커튼(스크린) 닫아 프라이버시 보호</span></button>' +
-      '<div class="note">' + (p.posture === (female ? 'dorsal' : 'supine') ? '체위 ✓' : '체위를 다시 확인하세요') + (p.cover ? ' · 노출 최소화 ✓' : ' · 윗이불 정리 필요') + (S.check.curtain ? ' · 커튼 닫힘 ✓' : ' · 커튼 열림(−2)') + '</div>' +
+    function crow(ok, lb, st) { return '<div class="stc-cmrow' + (ok ? ' on' : '') + '"><span class="lb">' + lb + '</span><span class="st">' + st + '</span></div>'; }
+    return '<div class="stc-card stc-dock" id="stc-verifypanel">' +
+      '<div class="t">🪪 대상자 확인 · 입원팔찌 ↔ 처방지</div>' +
+      '<div class="stc-ptline">' + esc(p.name) + ' (' + esc(p.sex) + '/' + esc(p.age) + ') · ' + esc(p.room) + '<br>등록번호 ' + esc(p.regNo) + ' · ' + esc(p.dx) + '</div>' +
+      crow(S.hyg.count > 0, '손위생', S.hyg.count > 0 ? '완료 ✓' : '상단 [손소독제]') +
+      crow(c.openQ === 'open', '개방형 질문', c.openQ === 'open' ? '완료 ✓' : '💬 핫스팟 누르기') +
+      crow(c.matched.name, '성명 대조', c.matched.name ? '일치 ✓' : '칸으로 끌기') +
+      crow(c.matched.reg, '등록번호 대조', c.matched.reg ? '일치 ✓' : '칸으로 끌기') +
+      holdBtn('checkExplain', '설명하기 · 0.9초 누르기', c.explained ? '설명 완료 ✓' : '목적·절차·불편감 안내', 'stc-explain-hold', c.explained ? 'done' : '') +
+      crow(c.curtain, '커튼(프라이버시)', c.curtain ? '닫힘 ✓' : '무대 커튼 누르기') +
+      '<div class="note">입원팔찌를 처방지의 [성명]·[등록번호] 칸으로 끌어다 대조하세요. 폐쇄형 질문은 −2.</div>' +
       '</div>';
   }
-  function kitCardHTML() {
-    var k = S.kit;
-    var fl = { far: '① 먼 쪽(상단) 날개', left: '② 왼쪽 날개', right: '③ 오른쪽 날개', near: '④ 내 몸 쪽(하단) 날개' };
-    var h = '<div class="stc-card stc-stepcard stc-linecard" id="stc-kitcard">' +
-      '<div class="t">🧴 방수포 · 멸균 도뇨 세트 무균 개봉</div>' +
-      '<button type="button" class="stc-lrow' + (k.drape ? ' on' : '') + '" data-act="stc-kit-drape"><span>' + (k.drape ? '✓ ' : '') + '① 방수포를 둔부 밑에 깔기</span></button>' +
-      '<button type="button" class="stc-lrow' + (k.opened ? ' on' : '') + '" data-act="stc-kit-open"><span>' + (k.opened ? '✓ ' : '') + '② 쟁반 위에 놓고 무균적으로 세트 펼치기</span></button>';
-    if (k.opened) {
-      h += '<div class="stc-vitsub">③ 세트 날개 개봉 순서 — 먼 쪽 → 양옆 → 내 몸 쪽</div><div class="stc-optrow stc-row4">';
-      ['far', 'left', 'right', 'near'].forEach(function (fk) {
-        var on = k.flaps.indexOf(fk) >= 0;
-        var shortN = { far: '①먼 쪽', left: '②왼쪽', right: '③오른쪽', near: '④내 몸 쪽' };
-        h += '<button type="button" class="stc-optbtn' + (on ? ' on' : '') + '" data-act="stc-kit-flap" data-k="' + fk + '"><b>' + shortN[fk] + '</b><small>' + fl[fk].replace(/^[①②③④]\s*/, '') + (on ? ' · 열림 ✓' : ' · 눌러 개봉') + '</small></button>';
-      });
-      h += '</div>' +
-        '<button type="button" class="stc-cta alt stc-cardbtn stc-dangerbtn" data-act="stc-kit-cross" style="margin-top:3px;">세트 위로 손을 뻗어 안쪽 물품을 꺼낸다</button>' +
-        '<button type="button" class="stc-lrow' + (k.poured ? ' on' : '') + '" data-act="stc-kit-pour"><span>' + (k.poured ? '✓ ' : '') + '④ 종지에 소독액을 부어 소독솜 적시기</span></button>';
-    }
-    h += '<div class="note">내 몸 쪽 날개부터 열거나 멸균 영역을 가로질러 손을 뻗으면 오염 −2!</div></div>';
+
+  function posCardHTML() {
+    var p = S.pos, female = S.patient.sex === '여';
+    var lo = female ? KNEE_F[0] : KNEE_M[0], hi = female ? KNEE_F[1] : KNEE_M[1];
+    var h = '<div class="stc-card stc-dock" id="stc-poscard">' +
+      '<div class="t">🛏️ 체위 취하기 · 노출 최소화</div>' +
+      '<div class="stc-vitsub">' + (female ? '여성 배횡와위 — 무릎 굽혀 다리 벌리기 ' + lo + '~' + hi + '°' : '남성 앙와위 — 다리를 펴고 똑바로 ' + lo + '~' + hi + '°') + '</div>' +
+      qtyBoxHTML('stc-knee', p.knee, 90, lo, hi, '°', lo + '~' + hi + ' °', 'stc-knee-amt', 5, '무릎 굽힘 각도') +
+      '<div class="stc-cmrow' + (p.cover ? ' on' : '') + '"><span class="lb">윗이불 접어 최소 노출</span><span class="st">' + (p.cover ? '완료 ✓' : '무대 윗이불 끌기') + '</span></div>' +
+      '<div class="stc-cmrow' + (S.check.curtain ? ' on' : '') + '"><span class="lb">커튼(프라이버시)</span><span class="st">' + (S.check.curtain ? '닫힘 ✓' : '무대 커튼 누르기') + '</span></div>' +
+      '<div class="note">' + (female ? '무릎을 굽혀 다리를 벌린 배횡와위로 회음부만 최소 노출합니다.' : '남성은 다리를 펴고 똑바로 누워 회음부만 최소 노출합니다.') + ' 커튼이 열린 채 진행하면 −2!</div></div>';
     return h;
   }
+
+  function kitCardHTML() {
+    var k = S.kit, fl = k.flaps;
+    function crow(ok, lb, st) { return '<div class="stc-cmrow' + (ok ? ' on' : '') + '"><span class="lb">' + lb + '</span><span class="st">' + st + '</span></div>'; }
+    var h = '<div class="stc-card stc-dock" id="stc-kitcard">' +
+      '<div class="t">🧴 방수포 · 멸균 도뇨 세트 무균 개봉</div>' +
+      crow(k.drape, '① 방수포 깔기', k.drape ? '완료 ✓' : '트레이서 둔부로 끌기') +
+      crow(k.opened, '② 세트 펼치기', k.opened ? '완료 ✓' : '트레이서 쟁반 칸으로') +
+      crow(fl.length >= 4, '③ 날개 개봉 ' + fl.length + '/4', fl.length >= 4 ? '완료 ✓' : '무대 날개 0.45초 홀드') +
+      crow(k.poured, '④ 소독액 붓기', k.poured ? '완료 ✓' : '트레이서 종지 칸으로') +
+      '<div class="note">날개는 먼 쪽 → 양옆 → 내 몸 쪽 순서로 엽니다. 내 몸 쪽부터 열거나 멸균 영역을 가로질러 손을 뻗으면 오염 −2!</div></div>';
+    return h;
+  }
+
   function glvCardHTML() {
     var g = S.glv;
-    var opts = [
-      { k: 'nelaton', n: '넬라톤 ' + S.cathSize, d: '단순도뇨관(일회성) — 정답' },
-      { k: 'foley', n: 'Foley 14~16Fr', d: '유치도뇨관 — 풍선·소변주머니 달림(함정)' },
-      { k: '18', n: '18Fr 카테터', d: '너무 굵어 요도 손상 위험(함정)' }
-    ];
-    var h = '<div class="stc-card stc-stepcard stc-linecard" id="stc-glvcard">' +
+    var h = '<div class="stc-card stc-dock" id="stc-glvcard">' +
       '<div class="t">🧤 멸균장갑 착용 · 카테터 윤활</div>' +
-      '<button type="button" class="stc-lrow' + (g.inner ? ' on' : '') + '" data-act="stc-glv-inner"><span>' + (g.inner ? '✓ ' : '') + '① 커프 안쪽(접힌 면)만 잡고 첫 장갑 착용</span></button>' +
-      '<button type="button" class="stc-lrow' + (g.second ? ' on' : '') + '" data-act="stc-glv-second"><span>' + (g.second ? '✓ ' : '') + '② 첫 장갑 낀 손을 커프 안쪽에 넣어 두 번째 장갑 착용</span></button>' +
-      '<button type="button" class="stc-cta alt stc-cardbtn stc-dangerbtn" data-act="stc-glv-bare" style="margin-top:3px;">맨손으로 장갑 바깥면을 만지며 착용</button>' +
-      '<div class="stc-vitsub" style="margin-top:4px;">③ 카테터 선택</div><div class="stc-optrow stc-row3">';
-    opts.forEach(function (o) {
-      h += '<button type="button" class="stc-optbtn' + (g.cat === o.k ? (o.k === 'nelaton' ? ' on' : ' bad') : '') + '" data-act="stc-glv-cat" data-k="' + o.k + '"><b>' + esc(o.n) + '</b><small>' + esc(o.d) + '</small></button>';
-    });
-    h += '</div>' +
-      '<button type="button" class="stc-cta alt stc-cardbtn stc-dangerbtn" data-act="stc-glv-vaseline" style="margin-top:3px;">지용성 바셀린으로 윤활한다</button>' +
-      '<div class="stc-vitsub" style="margin-top:4px;">④ 수용성 윤활제 — 카테터 끝단 ' + S.lubLo + '~' + S.lubHi + 'cm</div>';
-    h += qtyBoxHTML('stc-lub', g.lub, LUB_MAX, S.lubLo, S.lubHi, 'cm', S.lubLo + '~' + S.lubHi + ' cm', 'stc-lub-amt', 1, '윤활제 도포 길이');
-    h += '<div class="note">윤활 누락·과다 −2! 지용성 바셀린은 금기 — 수용성 윤활제만 사용합니다.</div></div>';
+      (g.inner ? '<div class="stc-cmrow on"><span class="lb">① 첫 장갑</span><span class="st">착용 ✓</span></div>' : holdBtn('glvInner', '① 첫 장갑 착용 · 0.6초', '커프 안쪽(접힌 면)만 잡고', 'stc-glv-inner')) +
+      (g.second ? '<div class="stc-cmrow on"><span class="lb">② 두 번째 장갑</span><span class="st">착용 ✓</span></div>' : holdBtn('glvSecond', '② 두 번째 장갑 · 0.6초', '첫 장갑 낀 손을 커프 안쪽에', 'stc-glv-second')) +
+      '<button type="button" class="stc-trapbtn" data-act="stc-glv-trap" data-k="bare">맨손으로 장갑 바깥면을 만지며 착용 −2</button>' +
+      '<div class="stc-cmrow' + (g.cat === 'nelaton' ? ' on' : '') + '"><span class="lb">③ 넬라톤 ' + S.cathSize + ' 선택</span><span class="st">' + (g.cat === 'nelaton' ? '선택 ✓' : '무대에서 칸으로 끌기') + '</span></div>' +
+      '<div class="stc-vitsub" style="margin-top:3px;">④ 수용성 윤활제 — 끝단 ' + S.lubLo + '~' + S.lubHi + 'cm</div>' +
+      qtyBoxHTML('stc-lub', g.lub, LUB_MAX, S.lubLo, S.lubHi, 'cm', S.lubLo + '~' + S.lubHi + ' cm', 'stc-lub-amt', 1, '윤활제 도포 길이') +
+      '<button type="button" class="stc-trapbtn" data-act="stc-glv-trap" data-k="vaseline">지용성 바셀린으로 윤활한다 −2</button>' +
+      '<div class="note">윤활 누락·과다 −2! 지용성 바셀린은 금기 — 수용성 윤활제만 사용합니다.</div></div>';
     return h;
   }
+
   function clnCardHTML() {
     var c = S.cln, stds = (S.patient.sex === '여' ? CLEANSE_F : CLEANSE_M);
-    var h = '<div class="stc-card stc-stepcard stc-linecard" id="stc-clncard">' +
+    var h = '<div class="stc-card stc-dock" id="stc-clncard">' +
       '<div class="t">🧼 공포 덮기 · 회음부 소독</div>' +
-      '<button type="button" class="stc-lrow' + (c.hole ? ' on' : '') + '" data-act="stc-cln-hole"><span>' + (c.hole ? '✓ ' : '') + '① 공포(hole towel)로 외음부만 덮기</span></button>' +
-      '<button type="button" class="stc-lrow' + (c.hold ? ' on' : '') + '" data-act="stc-cln-hold"><span>' + (c.hold ? '✓ ' : '') + '② 비우세손으로 음순 벌려 요도구 고정</span></button>' +
-      '<button type="button" class="stc-cta alt stc-cardbtn stc-dangerbtn" data-act="stc-cln-nondom" style="margin-top:3px;">비우세손으로 소독솜을 잡는다</button>';
+      '<div class="stc-cmrow' + (c.hole ? ' on' : '') + '"><span class="lb">① 공포(hole towel)</span><span class="st">' + (c.hole ? '덮음 ✓' : '트레이서 외음부로 끌기') + '</span></div>' +
+      (c.hold ? '<div class="stc-cmrow on"><span class="lb">② 비우세손 벌려 고정</span><span class="st">고정 ✓</span></div>' : holdBtn('clnHold', '② 비우세손 벌려 고정 · 0.8초', c.hole ? '음순 벌려 요도구 노출' : '공포 덮기 후', 'stc-cln-hold')) +
+      '<button type="button" class="stc-trapbtn" data-act="stc-cln-nondom">비우세손으로 소독솜을 잡는다 −2</button>';
     if (c.hold) {
       if (c.stage < 3) {
         var st = stds[c.stage];
-        h += '<div class="stc-vitsub" style="margin-top:4px;">' + (c.stage + 1) + '/3 · ' + esc(st.n) + ' — ' + esc(st.d) + '</div>' +
-          '<div class="stc-optrow">' +
-            '<button type="button" class="stc-optbtn" data-act="stc-cln-swab" data-k="new"><b>새 소독솜으로 위→아래로 한 번에 닦는다</b><small>정답 — 1회 닦을 때마다 새 솜</small></button>' +
-            '<button type="button" class="stc-optbtn" data-act="stc-cln-swab" data-k="reuse"><b>직전에 쓴 소독솜으로 이어서 닦는다</b><small>함정 — 재사용 시 오염 −2</small></button>' +
-            '<button type="button" class="stc-optbtn" data-act="stc-cln-swab" data-k="down"><b>아래→위로 닦는다</b><small>함정 — 항문 쪽 오염을 요도로 옮김 −2</small></button>' +
-            '<button type="button" class="stc-optbtn" data-act="stc-cln-swab" data-k="rub"><b>왕복으로 문지른다</b><small>함정 — 오염 부위를 다시 문지름 −2</small></button>' +
-          '</div>';
+        h += '<div class="stc-cmrow' + (c.swabOnZone ? ' on' : '') + '"><span class="lb">' + (c.stage + 1) + '/3 · ' + esc(st.n) + '</span><span class="st">' + (c.swabOnZone ? '아래로 문지르기' : '새 솜 끌어다 놓기') + '</span></div>' +
+          '<div class="note">' + esc(st.d) + ' — 위에서 아래로 한 방향, 왕복·재사용은 −2!</div>';
       } else {
-        h += '<div class="note">소독 완료 ✓ — 대음순 → 소음순 → 요도 순으로 위에서 아래로, 새 솜으로 닦았습니다</div>';
+        h += '<div class="stc-cmrow on"><span class="lb">회음부 소독</span><span class="st">완료 ✓</span></div>';
       }
     } else {
       h += '<div class="note">한 번 닿은 비우세손은 다시 멸균 물품을 만지지 않습니다 — 위반 시 오염 −2!</div>';
@@ -809,30 +899,30 @@
     h += '</div>';
     return h;
   }
+
   function insCardHTML() {
     var ins = S.ins, female = S.patient.sex === '여';
-    var h = '<div class="stc-card stc-stepcard stc-linecard" id="stc-inscard">' +
+    var h = '<div class="stc-card stc-dock" id="stc-inscard">' +
       '<div class="t">🧭 카테터 삽입 · ' + (female ? '여성 5~8cm' : '남성 12~18cm') + '</div>';
     if (ins.phase === 'a') {
-      h += '<button type="button" class="stc-lrow' + (ins.relax ? ' on' : '') + '" data-act="stc-ins-relax"><span>' + (ins.relax ? '✓ ' : '') + '① “숨을 크게 내쉬세요” 이완 안내</span></button>';
+      if (ins.relax) h += '<div class="stc-cmrow on"><span class="lb">① 이완 안내</span><span class="st">완료 ✓</span></div>';
+      else h += holdBtn('insRelax', '① “숨을 크게 내쉬세요” 이완 안내 · 0.9초', '누르고 있기', 'stc-ins-relax');
       if (ins.relax) {
-        h += '<div class="stc-vitsub" style="margin-top:4px;">② ' + (female ? '요도 후상방' : '요도 방향') + '으로 ' + S.insLo + '~' + S.insHi + 'cm 삽입 깊이</div>';
-        h += qtyBoxHTML('stc-dep', ins.depth, INS_MAX, S.insLo, S.insHi, 'cm', S.insLo + '~' + S.insHi + ' cm', 'stc-dep-amt', 1, '삽입 깊이');
-        h += '<button type="button" class="stc-cta stc-cardbtn" data-act="stc-ins-go" style="margin-top:4px;width:100%;justify-content:center;">요도 후상방으로 삽입 →</button>';
+        h += '<div class="stc-vitsub" style="margin-top:4px;">② ' + (female ? '요도 후상방' : '요도 방향') + '으로 ' + S.insLo + '~' + S.insHi + 'cm 삽입 깊이</div>' +
+          qtyBoxHTML('stc-dep', ins.depth, INS_MAX, S.insLo, S.insHi, 'cm', S.insLo + '~' + S.insHi + ' cm', 'stc-dep-amt', 1, '삽입 깊이') +
+          '<button type="button" class="stc-cta stc-cardbtn" data-act="stc-ins-go" style="margin-top:4px;width:100%;justify-content:center;">요도 후상방으로 삽입 →</button>';
       }
       h += '<div class="note">' + (female ? '질 쪽으로 잘못 들어가면 소변이 나오지 않아요 — 즉시 폐기·새 카테터로 교체!' : '전립선비대 등 저항이 느껴지면 멈추고 의료진에게 보고합니다.') + '</div>';
     } else if (ins.phase === 'mis') {
-      h += '<div class="stc-tuberes bad"><span>삽입 확인</span><b>⚠ 소변이 나오지 않음 — 카테터가 질 쪽으로 오삽입!</b></div>' +
-        '<div class="stc-optrow">' +
-          '<button type="button" class="stc-optbtn" data-act="stc-ins-mis" data-k="replace"><b>즉시 빼서 폐기하고 새 카테터로 교체한다</b><small>정답 — 오염된 카테터는 재사용 금지</small></button>' +
-          '<button type="button" class="stc-optbtn" data-act="stc-ins-mis" data-k="push"><b>그대로 더 깊이 밀어 넣는다</b><small>함정 — 요도 손상·감염 −2</small></button>' +
-          '<button type="button" class="stc-optbtn" data-act="stc-ins-mis" data-k="reuse"><b>소독솜으로 닦고 그대로 사용한다</b><small>함정 — 오염된 카테터 재사용 −2</small></button>' +
-        '</div>';
+      h += '<div class="stc-tuberes bad"><span>삽입 확인</span><b>⚠ 소변이 나오지 않음 — 질 쪽으로 오삽입!</b></div>' +
+        '<div class="note">무대의 [새 카테터]를 점선 [교체] 칸으로 끌어다 놓으세요.</div>' +
+        '<button type="button" class="stc-trapbtn" data-act="stc-ins-trap" data-k="push">그대로 더 깊이 밀어 넣는다 −2</button>' +
+        '<button type="button" class="stc-trapbtn" data-act="stc-ins-trap" data-k="reuse">소독솜으로 닦고 그대로 사용한다 −2</button>';
     } else if (ins.phase === 'b') {
-      h += '<div class="stc-tuberes ok"><span>소변 확인</span><b>소변이 나오기 시작 ✓ — 방광 내 카테터 끝 위치를 안정시킵니다</b></div>' +
-        '<div class="stc-vitsub" style="margin-top:4px;">③ 소변 확인 후 ' + EXTRA_LO + '~' + EXTRA_HI + 'cm 더 삽입</div>';
-      h += qtyBoxHTML('stc-ext', ins.extra, EXTRA_MAX, EXTRA_LO, EXTRA_HI, 'cm', EXTRA_LO + '~' + EXTRA_HI + ' cm', 'stc-ext-amt', 1, '추가 삽입 깊이');
-      h += '<button type="button" class="stc-cta stc-cardbtn" data-act="stc-ins-extra" style="margin-top:4px;width:100%;justify-content:center;">' + ins.extra + 'cm 더 삽입 →</button>' +
+      h += '<div class="stc-tuberes ok"><span>소변 확인</span><b>소변이 나오기 시작 ✓ — 끝 위치를 안정시킵니다</b></div>' +
+        '<div class="stc-vitsub" style="margin-top:4px;">③ 소변 확인 후 ' + EXTRA_LO + '~' + EXTRA_HI + 'cm 더 삽입</div>' +
+        qtyBoxHTML('stc-ext', ins.extra, EXTRA_MAX, EXTRA_LO, EXTRA_HI, 'cm', EXTRA_LO + '~' + EXTRA_HI + ' cm', 'stc-ext-amt', 1, '추가 삽입 깊이') +
+        '<button type="button" class="stc-cta stc-cardbtn" data-act="stc-ins-extra" style="margin-top:4px;width:100%;justify-content:center;">' + ins.extra + 'cm 더 삽입 →</button>' +
         '<div class="note">소변이 나온 뒤 ' + EXTRA_LO + '~' + EXTRA_HI + 'cm 더 삽입해야 방광 안에 카테터 끝이 안정적으로 위치합니다.</div>';
     } else if (ins.phase === 'c') {
       h += '<div class="stc-tuberes ok"><span>삽입 완료</span><b>' + (female ? '5~8' : '12~18') + 'cm 삽입 후 ' + ins.extra + 'cm 추가 삽입 ✓</b></div>';
@@ -840,65 +930,56 @@
     h += '</div>';
     return h;
   }
+
   function drnCardHTML() {
     var d = S.drn;
-    var h = '<div class="stc-card stc-stepcard stc-linecard" id="stc-drncard">' +
+    var h = '<div class="stc-card stc-dock" id="stc-drncard">' +
       '<div class="t">💧 소변 배액 · 곡반 · 검체 채취</div>' +
-      '<div class="stc-obsval" style="grid-template-columns:repeat(2,1fr);"><span><small>배액량</small><b id="stc-drnvol">' + fmtVol(d.vol) + ' mL</b></span><span><small>색·양상</small>' + esc(S.urineLook) + '</span></div>';
-    if (d.draining) {
+      '<div class="stc-obsval" style="grid-template-columns:repeat(2,1fr);"><span><small>배액량</small><b id="stc-drnvol">' + fmtVol(d.vol) + ' mL</b></span><span><small>색·양상</small><b>' + esc(S.urineLook) + '</b></span></div>';
+    if (!d.started) {
+      h += holdBtn('drnStart', '① 곡반으로 소변 받기 · 0.9초', '누르고 있기', 'stc-drn-start');
+    } else if (d.draining) {
       var pct = Math.round(clamp(d.t / DRAIN_T, 0, 1) * 100);
       h += '<div class="stc-observing"><i></i> 곡반으로 소변 배액 중… ' + Math.max(0, Math.ceil(DRAIN_T - d.t)) + '초 <b style="display:inline;margin-left:auto;">' + pct + '%</b></div>' +
         '<div class="stc-holdbar"><i id="stc-drainbar" style="width:' + pct + '%;"></i></div>';
     }
     if (S.highVolCase && d.vol >= HIGH_VOL && !d.clamped) {
-      h += '<div class="stc-tuberes bad"><span>⚠ 주의</span><b>1,000mL 이상 급속 배액 — 방광 감압 후 저혈압·어지럼 위험!</b></div>' +
-        '<div class="stc-optrow">' +
-          '<button type="button" class="stc-optbtn" data-act="stc-drn-clamp" data-k="clamp"><b>카테터를 눌러 배액을 잠시 멈추고 활력징후를 확인한다</b><small>정답 — 점진적 감압</small></button>' +
-          '<button type="button" class="stc-optbtn" data-act="stc-drn-clamp" data-k="keep"><b>그대로 계속 배액한다</b><small>함정 — 급속 감압 시 저혈압·실신 −2</small></button>' +
-        '</div>';
+      h += '<div class="stc-tuberes bad"><span>⚠ 주의</span><b>1,000mL 이상 급속 배액 — 저혈압·어지럼 위험!</b></div>' +
+        holdBtn('drnClamp', '카테터 눌러 배액 잠시 멈추기 · 0.6초', '활력징후 확인', 'stc-drn-clamp', 'report') +
+        '<button type="button" class="stc-trapbtn" data-act="stc-drn-trap" data-k="keep">그대로 계속 배액한다 −2</button>';
     } else if (S.highVolCase && d.clamped && !d.reported) {
-      var pct2 = Math.round(Math.min(1, (d.hold || 0) / REPORT_HOLD) * 100);
       h += '<div class="note">배액 일시 중단 · 활력징후 확인 ✓ — 의사에게 보고하세요</div>' +
-        '<button type="button" class="stc-obsbtn" id="stc-drnrptbtn"><span>의사에게 보고 · 3초 누르기</span><span class="hbar"><i id="stc-drnrptbar" style="width:' + pct2 + '%;"></i></span></button>';
-    }
-    if (d.done) {
+        holdBtn('drnReport', '의사에게 보고 · 3초 누르기', '놓으면 취소돼요', 'stc-drnrptbtn', 'report');
+    } else if (d.done) {
+      h += '<div class="stc-cmrow on"><span class="lb">배액 완료</span><span class="st">' + fmtVol(S.urineVol) + ' mL · ' + esc(S.urineLook) + '</span></div>';
       if (S.specNeeded) {
-        if (!d.spec) {
-          h += '<div class="stc-vitsub" style="margin-top:4px;">처방 확인 — 중간 소변 검사·배양이 필요합니다</div>' +
-            '<div class="stc-optrow">' +
-              '<button type="button" class="stc-optbtn" data-act="stc-drn-spec" data-k="cup"><b>중간 소변을 무균 검체통에 담아 검사·배양 의뢰한다</b><small>정답 — 중간에 흐르는 소변을 무균 채취</small></button>' +
-              '<button type="button" class="stc-optbtn" data-act="stc-drn-spec" data-k="bowl"><b>곡반에 고인 소변을 검체통에 붓는다</b><small>함정 — 오염 위험 −2</small></button>' +
-            '</div>';
-        } else {
-          h += '<div class="note">중간 소변 무균 검체통 채취 완료 ✓ — 검사·배양 의뢰</div>';
-        }
+        if (d.spec) h += '<div class="stc-cmrow on"><span class="lb">중간 소변 검체</span><span class="st">채취 ✓</span></div>';
+        else h += '<div class="note">처방 확인 — 중간 소변 검사·배양: 무대의 [무균 검체통]을 흐르는 소변 칸으로 끌어다 채취하세요.</div>' +
+          '<button type="button" class="stc-trapbtn" data-act="stc-drn-trap" data-k="bowl">곡반에 고인 소변을 검체통에 붓는다 −2</button>';
       }
     }
     h += '<div class="note">' + (S.highVolCase ? '1,000mL 이상 배액 시 잠시 멈추고 활력징후 확인·의사 보고!' : '소변을 곡반에 자연 배액해 양·색·성상을 확인합니다.') + '</div></div>';
     return h;
   }
+
   function remCardHTML() {
     var r = S.rem;
-    var h = '<div class="stc-card stc-stepcard stc-linecard" id="stc-remcard">' +
+    var h = '<div class="stc-card stc-dock" id="stc-remcard">' +
       '<div class="t">🧻 카테터 발침 · 회음부 건조</div>';
     if (!r.removed) {
-      if (r.started) {
-        var pct = Math.round(clamp(r.t / REMOVE_T, 0, 1) * 100);
-        h += '<div class="stc-observing"><i></i> 천천히 회전하며 빼는 중… ' + Math.max(0, Math.ceil(REMOVE_T - r.t)) + '초 <b style="display:inline;margin-left:auto;">' + pct + '%</b></div>' +
-          '<div class="stc-holdbar"><i id="stc-rembar" style="width:' + pct + '%;"></i></div>';
-      } else {
-        h += '<button type="button" class="stc-cta stc-cardbtn" data-act="stc-rem-go" style="width:100%;justify-content:center;">“숨을 내쉬세요” 호흡에 맞춰 천천히 빼기 →</button>' +
-          '<button type="button" class="stc-cta alt stc-cardbtn stc-dangerbtn" data-act="stc-rem-pull" style="margin-top:3px;">세게 잡아당겨 한 번에 뺀다</button>';
-      }
+      h += holdBtn('remPull', '“숨을 내쉬세요” 천천히 빼기 · 1.8초', '호흡에 맞춰 회전하며 — 누르고 있기', 'stc-rem-pull', 'report') +
+        '<button type="button" class="stc-trapbtn" data-act="stc-rem-trap" data-k="pull">세게 잡아당겨 한 번에 뺀다 −2</button>';
     } else if (!r.wiped) {
-      h += '<button type="button" class="stc-lrow" data-act="stc-rem-wipe"><span>마른 거즈로 요도구와 주위를 닦아 건조한다</span></button>' +
-        '<button type="button" class="stc-cta alt stc-cardbtn stc-dangerbtn" data-act="stc-rem-reuse" style="margin-top:3px;">사용한 소독솜으로 다시 닦는다</button>';
+      h += '<div class="stc-cmrow on"><span class="lb">카테터 발침</span><span class="st">완료 ✓</span></div>' +
+        '<div class="note">무대의 [마른 거즈]를 요도구 칸으로 끌어다 닦아 건조하세요.</div>' +
+        '<button type="button" class="stc-trapbtn" data-act="stc-rem-trap" data-k="reuse">사용한 소독솜으로 다시 닦는다 −2</button>';
     } else {
       h += '<div class="stc-tuberes ok"><span>발침·건조 완료</span><b>카테터를 천천히 빼고 마른 거즈로 요도구 주위를 닦았습니다 ✓</b></div>';
     }
     h += '<div class="note">소변이 더 이상 나오지 않으면 천천히 회전하며 빼서 세트에 넣고, 마른 거즈로 요도구 주위를 닦습니다.</div></div>';
     return h;
   }
+
   function qtyBoxHTML(prefix, val, max, lo, hi, unit, hint, act, stepSmall, label) {
     var pct = clamp(val / max, 0, 1) * 100;
     var zl = lo / max * 100, zh = hi / max * 100;
@@ -916,24 +997,24 @@
         (stepSmall > 1 ? '<button type="button" data-act="' + act + '" data-k="' + stepSmall + '">+' + stepSmall + '</button>' : '') +
       '</div></div>';
   }
+
   function afterCardHTML() {
     var a = S.aft, w = a.waste;
-    function rrow(k, ok, tx) {
-      return '<div class="stc-rrow' + (ok ? ' on' : '') + '"><span><small>' + esc(tx) + '</small></span></div>';
-    }
-    var h = '<div class="stc-card stc-aftercard stc-endcard" id="stc-endcard">' +
+    function rrow(ok, tx) { return '<div class="stc-cmrow' + (ok ? ' on' : '') + '"><span class="lb">' + esc(tx) + '</span><span class="st">' + (ok ? '완료 ✓' : '트레이서 끌기') + '</span></div>'; }
+    var h = '<div class="stc-card stc-dock" id="stc-endcard">' +
       '<div class="t">🧹 원상복귀 · 측정 · 정리</div>' +
-      '<button type="button" class="stc-lrow' + (a.restored ? ' on' : '') + '" data-act="stc-aft-restore" data-k="ok"><span>' + (a.restored ? '✓ ' : '') + '① 공포 치우기·장갑 벗기·이불 덮기·호출벨 제공·커튼 열기</span></button>' +
-      '<button type="button" class="stc-cta alt stc-cardbtn stc-dangerbtn" data-act="stc-aft-restore" data-k="no" style="margin-top:3px;">원상복귀 없이 그대로 둔다</button>' +
-      '<button type="button" class="stc-lrow' + (a.measured ? ' on' : '') + '" data-act="stc-aft-measure"><span>' + (a.measured ? '✓ ' : '') + '② 1회용 장갑 착용 후 소변기로 옮겨 소변량 측정</span></button>' +
-      '<div class="stc-vitsub">③ 폐기물 분리배출 (트레이에서 끌어다 놓기)</div>' +
-      rrow('catheter', w.sorted.catheter, '도뇨관·멸균장갑 → 의료폐기물') +
-      rrow('swab', w.sorted.swab, '소독솜·마른 거즈 → 의료폐기물') +
-      rrow('pack', w.sorted.pack, '세트 겉포장·종이 → 일반 폐기물함') +
-      rrow('hyg3', S.hyg3.done, '④ 마무리 손위생') +
+      (a.restored ? '<div class="stc-cmrow on"><span class="lb">① 원상복귀</span><span class="st">완료 ✓</span></div>' : holdBtn('aftRestore', '① 이불 덮기·호출벨·커튼 열기 · 0.8초', '원상복귀', 'stc-aft-restore')) +
+      '<button type="button" class="stc-trapbtn" data-act="stc-aft-trap" data-k="no">원상복귀 없이 그대로 둔다 −2</button>' +
+      '<div class="stc-cmrow' + (a.measured ? ' on' : '') + '"><span class="lb">② 소변기로 옮겨 측정</span><span class="st">' + (a.measured ? '완료 ✓' : '무대 소변기 끌기') + '</span></div>' +
+      '<div class="stc-vitsub" style="margin-top:3px;">③ 폐기물 분리배출 — 트레이서 알맞은 용기로</div>' +
+      rrow(w.sorted.catheter, '도뇨관·멸균장갑 → 의료폐기물') +
+      rrow(w.sorted.swab, '소독솜·마른 거즈 → 의료폐기물') +
+      rrow(w.sorted.pack, '세트 겉포장·종이 → 일반 폐기물함') +
+      '<div class="stc-cmrow' + (S.hyg3.done ? ' on' : '') + '"><span class="lb">④ 마무리 손위생</span><span class="st">' + (S.hyg3.done ? '완료 ✓' : '상단 [손소독제]') + '</span></div>' +
       '<div class="note">' + (a.restored ? '프라이버시·체위 원상복귀 ✓ · 호출벨 제공 ✓' : '이불 덮기·호출벨 제공·커튼 열기로 원상복귀하세요 — 누락 −2') + '</div></div>';
     return h;
   }
+
   function recordStepCardHTML() {
     return '<div class="stc-card stc-stepcard stc-recstep" id="stc-recstep">' +
       '<div class="t">🗒 간호기록지 작성</div>' +
@@ -941,13 +1022,352 @@
       '<button type="button" class="stc-cta stc-cardbtn" data-act="stc-open-record">간호기록지 작성 →</button>' +
       '</div>';
   }
+
   function hotHTML(x, y, r, label, data, cls) {
     var wPct = (r * 2) / FW * 100, hPct = (r * 2) / FH * 100;
     return '<button type="button" class="stc-hot ' + (cls || '') + '" style="left:' + (x / FW * 100).toFixed(2) + '%;top:' + (y / FH * 100).toFixed(2) + '%;width:' + wPct.toFixed(2) + '%;height:' + hPct.toFixed(2) + '%;" ' + data + '><span>' + esc(label) + '</span></button>';
   }
+
   function tgtHTML(x, y, r, title, sub, data, cls) {
     var wPct = (r * 2) / FW * 100, hPct = (r * 2) / FH * 100;
     return '<button type="button" class="stc-tgt ' + (cls || '') + '" style="left:' + (x / FW * 100).toFixed(2) + '%;top:' + (y / FH * 100).toFixed(2) + '%;width:' + wPct.toFixed(2) + '%;height:' + hPct.toFixed(2) + '%;" ' + data + '><span class="stc-tgt-ring"></span><span class="stc-tgt-lb"><b>' + esc(title) + '</b><em>' + esc(sub) + '</em></span></button>';
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     v2.53.0 — 직접 조작 프리미티브 (핫스팟 · 드래그 · 드롭존 · 문지름 · 홀드)
+     ═══════════════════════════════════════════════════════════════ */
+  function bubInner(icn, title, sub) { return '<span class="stc-bic">' + icn + '</span><span class="stc-blb"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'; }
+  function dhot(act, k, x, y, inner, cls, aria, hold) {
+    var st = 'left:' + (x / FW * 100).toFixed(2) + '%;top:' + (y / FH * 100).toFixed(2) + '%;';
+    var attrs = (act ? ' data-act="' + act + '"' : '') + (k != null ? ' data-k="' + k + '"' : '') + (hold ? ' data-hold="' + hold + '"' : '');
+    return '<button type="button" class="stc-dhot ' + (cls || '') + '" style="' + st + '"' + attrs + ' aria-label="' + esc(aria || '') + '">' + inner + (hold ? '<span class="stc-hmini"><i id="stc-hm-' + hold + '"></i></span>' : '') + '</button>';
+  }
+  function ditem(k, x, y, inner, lb, cls) {
+    var st = 'left:' + (x / FW * 100).toFixed(2) + '%;top:' + (y / FH * 100).toFixed(2) + '%;';
+    return '<button type="button" class="stc-ditem ' + (cls || '') + '" style="' + st + '" data-drag="' + k + '">' + inner + '<span class="di-lb">' + esc(lb) + '</span></button>';
+  }
+  function dzone(act, k, x, y, r, lbt, cls) {
+    var st = 'left:' + ((x - r) / FW * 100).toFixed(2) + '%;top:' + ((y - r) / FH * 100).toFixed(2) + '%;width:' + (r * 2 / FW * 100).toFixed(2) + '%;height:' + (r * 2 / FH * 100).toFixed(2) + '%;';
+    return '<button type="button" class="stc-dzone ' + (cls || '') + '" style="' + st + '" data-act="' + act + '" data-k="' + k + '"><span class="lbt">' + lbt + '</span></button>';
+  }
+  function dscrub(x, y, rx, ry, key, inner, cls) {
+    var st = 'left:' + ((x - rx) / FW * 100).toFixed(2) + '%;top:' + ((y - ry) / FH * 100).toFixed(2) + '%;width:' + (rx * 2 / FW * 100).toFixed(2) + '%;height:' + (ry * 2 / FH * 100).toFixed(2) + '%;';
+    return '<div class="stc-scrubzone ' + (cls || '') + '" id="stc-scrubzone" data-scrub="' + key + '" style="' + st + '"><span id="stc-scrub-lb">' + inner + '</span></div>';
+  }
+  function holdBtn(key, label, small, id, cls) {
+    return '<button type="button" class="stc-holdbtn ' + (cls || '') + '" data-hold="' + key + '"' + (id ? ' id="' + id + '"' : '') + '><b>' + esc(label) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') + '<span class="hbar"><i id="stc-hb-' + key + '-bar"></i></span></button>';
+  }
+  function stcIcon(kind) {
+    var o = 'stroke="' + OUT + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+    if (kind === 'band') return '<svg viewBox="0 0 48 48"><rect x="7" y="14" width="34" height="20" rx="6" fill="#eef7ff" ' + o + '/><circle cx="16" cy="24" r="3" fill="#9fd0f5" ' + o + '/><path d="M22 21 h13 M22 27 h9" ' + o + '/></svg>';
+    if (kind === 'blanket') return '<svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="26" rx="5" fill="#cfe5f8" ' + o + '/><path d="M6 22 c8 -4 16 -4 24 0 c4 2 8 2 12 0" fill="none" ' + o + '/><path d="M14 32 h20" ' + o + '/></svg>';
+    if (kind === 'gauze') return '<svg viewBox="0 0 48 48"><rect x="11" y="11" width="26" height="26" rx="4" fill="#ffffff" ' + o + '/><path d="M17 17 h14 M17 24 h14 M17 31 h9" stroke="#9fc0dc" stroke-width="2" stroke-linecap="round"/></svg>';
+    if (kind === 'curtain') return '<svg viewBox="0 0 48 48"><path d="M8 8 h32 M10 8 v32 M14 8 v30 M18 8 v30 M22 8 v30 M26 8 v30 M30 8 v30 M34 8 v30 M38 8 v30" ' + o + '/></svg>';
+    return ic(kind);
+  }
+  function ditemIcon(k) {
+    if (k === 'band') return 'band';
+    if (k === 'blanket') return 'blanket';
+    if (k === 'nelaton') return 'nelaton';
+    if (k === 'foley') return 'foley';
+    if (k === 'c18') return 'catheter';
+    if (k === 'fresh' || k === 'used') return 'swab';
+    if (k === 'newcath') return 'nelaton';
+    if (k === 'spec') return 'specimen';
+    if (k === 'drygauze') return 'gauze';
+    if (k === 'urinal') return 'urinal';
+    return 'box';
+  }
+  function scrubZone() {
+    var arr = (S.patient.sex === '여' ? SCRUB_F : SCRUB_M);
+    return arr[Math.min(2, S.cln.stage)] || arr[0];
+  }
+
+  /* ── 영역 적용 ── */
+  function applyCheckZone(k) {
+    var c = S.check; if (c.matched[k] || (k !== 'name' && k !== 'reg')) return;
+    if (S.hyg.count < 1) { toast('환자 접촉 전 손위생을 먼저 수행하세요', 'info'); return; }
+    if (c.openQ !== 'open') { toast('먼저 💬 [성함 질문]으로 개방형 확인을 하세요 — “성함이 어떻게 되세요?”', 'info'); return; }
+    c.matched[k] = true; S.armed = null; fx('drop');
+    toast((k === 'name' ? '성명' : '등록번호') + ' 입원팔찌 ↔ 처방지 대조 일치 ✓', 'ok');
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function applyPosCover() {
+    if (S.pos.cover) return;
+    S.pos.cover = true; S.armed = null; fx('drop');
+    toast('윗이불 끝을 접어 올려 회음부만 최소 노출 ✓ — 다리를 움직이지 말라고 설명합니다', 'ok');
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function applyKitSet() {
+    if (S.kit.opened) return;
+    if (!S.kit.drape) { toast('먼저 방수포를 둔부 밑에 깔아 주세요', 'info'); return; }
+    S.kit.opened = true; S.armed = null; fx('snap');
+    toast('멸균 도뇨 세트를 무균적으로 펼쳤어요 — 먼 쪽 날개부터 0.45초 눌러 여세요', 'ok');
+    paintOverlay(); paintTray(); paintCta(); instRefresh();
+  }
+  function applyKitPour() {
+    if (S.kit.poured) return;
+    if (!S.kit.opened) { toast('먼저 멸균 도뇨 세트를 펼치세요', 'info'); return; }
+    if (S.kit.flaps.length < 4) { toast('세트 날개를 모두 연 뒤 소독액을 붓세요', 'info'); return; }
+    S.kit.poured = true; S.armed = null; fx('pour');
+    toast('종지에 소독액을 부어 소독솜을 적셨어요 ✓', 'ok');
+    paintOverlay(); paintTray(); paintCta(); instRefresh();
+  }
+  function applyCathZone(k) {
+    var g = S.glv;
+    if (k === 'nelaton') {
+      g.cat = 'nelaton'; S.armed = null; fx('ok');
+      toast('단순도뇨관(넬라톤 카테터) ' + S.cathSize + ' 선택 ✓', 'ok');
+    } else if (k === 'foley') {
+      addErr('foley', '유치도뇨관(Foley)은 풍선·소변주머니가 달린 유치도뇨용 — 단순도뇨는 일회용 넬라톤 카테터(' + S.cathSize + ')를 씁니다', 'cat-foley', 2);
+      return;
+    } else {
+      addErr('cat18', '18Fr은 단순도뇨에 너무 굵어 요도 손상을 일으켜요 — ' + (S.patient.sex === '여' ? '여 6~7Fr' : '남 7~8Fr') + '를 쓰세요', 'cat-18', 2);
+      return;
+    }
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function applySwabFresh(uv) {
+    var cl = S.cln, zn = scrubZone(), sp = stageXY(uv);
+    if (!cl.hold || cl.stage >= 3) return;
+    if (Math.abs(sp.x - zn.cx) <= zn.rx + 26 && Math.abs(sp.y - zn.cy) <= zn.ry + 26) {
+      cl.swabOnZone = true; cl.scrub = 0; cl.up = 0; S.armed = null; fx('pick');
+      toast('새 소독솜을 집었어요 — 점선 구역을 위에서 아래로 문질러 닦으세요', 'ok');
+      paintOverlay(); instRefresh();
+    } else {
+      toast('새 소독솜을 점선 구역(닦을 부위)으로 끌어다 놓으세요', 'info');
+      paintOverlay();
+    }
+  }
+  function applyNewCath() {
+    var ins = S.ins;
+    if (ins.phase !== 'mis' || ins.replaced) return;
+    ins.replaced = true; ins.phase = 'a'; ins.inserted = false; ins.misShown = true; ins.depth = 0; S.armed = null; fx('waste');
+    toast('오삽입 카테터를 즉시 빼서 폐기하고 새 카테터로 교체했어요 ✓ — 다시 삽입하세요', 'ok');
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function applySpec() {
+    var d = S.drn;
+    if (!S.specNeeded || !d.done || d.spec) return;
+    d.spec = true; S.armed = null; fx('swab');
+    toast('중간 소변을 무균 검체통에 채취했어요 ✓ — 검사·배양 의뢰', 'ok');
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function applyDry() {
+    var r = S.rem;
+    if (!r.removed || r.wiped) return;
+    r.wiped = true; S.armed = null; fx('swab');
+    toast('마른 거즈로 요도구와 주위를 닦아 건조했어요 ✓', 'ok');
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function applyMeasure() {
+    var a = S.aft;
+    if (!a.restored || a.measured) return;
+    a.measured = true; S.armed = null; fx('ok');
+    toast('소변기로 옮겨 소변량 ' + fmtVol(S.urineVol) + 'mL 측정 ✓', 'ok');
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function dropItemAt(uv, k) {
+    var id = STEPS[curStepIdx()].id;
+    var sp = stageXY(uv);
+    function near(px, py, r) { return Math.hypot(sp.x - px, sp.y - py) <= (r || 84); }
+    if (id === 'check' && k === 'band') {
+      if (near(ZS.check.name[0], ZS.check.name[1], 88)) { applyCheckZone('name'); return; }
+      if (near(ZS.check.reg[0], ZS.check.reg[1], 88)) { applyCheckZone('reg'); return; }
+      toast('입원팔찌를 처방지의 [성명]·[등록번호] 칸으로 끌어다 대조하세요', 'info'); return;
+    }
+    if (id === 'position' && k === 'blanket') {
+      if (near(ZS.pos.pat[0], ZS.pos.pat[1], 88)) { applyPosCover(); return; }
+      toast('윗이불을 대상자 회음부 위 칸으로 끌어다 접어 올리세요', 'info'); return;
+    }
+    if (id === 'gloves' && (k === 'nelaton' || k === 'foley' || k === 'c18')) {
+      if (near(ZS.glv.zone[0], ZS.glv.zone[1], 86)) { applyCathZone(k); return; }
+      toast('카테터를 무대의 [카테터 선택] 칸으로 끌어다 놓으세요', 'info'); return;
+    }
+    if (id === 'cleanse' && k === 'fresh') { applySwabFresh(uv); return; }
+    if (id === 'cleanse' && k === 'used') {
+      if (!S.cln.hold || S.cln.stage >= 3) return;
+      addErr('cln-reuse', '닦은 소독솜을 재사용하면 오염이 요도로 옮겨요 — 한 번 닦을 때마다 새 소독솜으로 교체하세요', 'cln-reuse', 2);
+      paintOverlay(); return;
+    }
+    if (id === 'insert' && k === 'newcath') {
+      if (near(ZS.ins.zone[0], ZS.ins.zone[1], 86)) { applyNewCath(); return; }
+      toast('새 카테터를 [교체] 칸으로 끌어다 놓으세요', 'info'); return;
+    }
+    if (id === 'drain' && k === 'spec') {
+      if (near(ZS.drn.zone[0], ZS.drn.zone[1], 86)) { applySpec(); return; }
+      toast('검체통을 흐르는 소변 칸으로 끌어다 중간 소변을 받으세요', 'info'); return;
+    }
+    if (id === 'remove' && k === 'drygauze') {
+      if (near(ZS.rem.zone[0], ZS.rem.zone[1], 86)) { applyDry(); return; }
+      toast('마른 거즈를 요도구 칸으로 끌어다 닦으세요', 'info'); return;
+    }
+    if (id === 'aftercare' && k === 'urinal') {
+      if (near(ZS.aft.zone[0], ZS.aft.zone[1], 86)) { applyMeasure(); return; }
+      toast('소변기(측정용)를 [측정] 칸으로 끌어다 놓으세요', 'info'); return;
+    }
+  }
+  function handleZoneTap(zk) {
+    var id = STEPS[curStepIdx()].id, armed = S.armed;
+    if (id === 'check' && (zk === 'name' || zk === 'reg')) {
+      if (armed !== 'band') { toast('입원팔찌를 끌어다(또는 눌러 선택 후) 이 칸에 대조하세요', 'info'); return; }
+      applyCheckZone(zk); return;
+    }
+    if (id === 'position' && zk === 'pat') {
+      if (armed !== 'blanket') { toast('윗이불을 끌어다(또는 눌러 선택 후) 이 칸에 놓으세요', 'info'); return; }
+      applyPosCover(); return;
+    }
+    if (id === 'openkit' && zk === 'set') {
+      if (armed !== 'dset') { toast('트레이의 멸균 도뇨 세트를 끌어다 이 칸에 펼치세요', 'info'); return; }
+      applyKitSet(); return;
+    }
+    if (id === 'openkit' && zk === 'cup') {
+      if (armed !== 'antiseptic') { toast('트레이의 소독액 병을 끌어다 이 칸에 부으세요', 'info'); return; }
+      applyKitPour(); return;
+    }
+    if (id === 'gloves' && zk === 'cathzone') {
+      if (!armed || ['nelaton', 'foley', 'c18'].indexOf(armed) < 0) { toast('카테터를 끌어다(또는 눌러 선택 후) 이 칸에 놓으세요', 'info'); return; }
+      applyCathZone(armed); return;
+    }
+    if (id === 'insert' && zk === 'cathswap') {
+      if (armed !== 'newcath') { toast('새 카테터를 끌어다(또는 눌러 선택 후) 이 칸에 놓으세요', 'info'); return; }
+      applyNewCath(); return;
+    }
+    if (id === 'drain' && zk === 'midstream') {
+      if (armed !== 'spec') { toast('무균 검체통을 끌어다(또는 눌러 선택 후) 이 칸에 대세요', 'info'); return; }
+      applySpec(); return;
+    }
+    if (id === 'remove' && zk === 'urethra') {
+      if (armed !== 'drygauze') { toast('마른 거즈를 끌어다(또는 눌러 선택 후) 이 칸에 닦으세요', 'info'); return; }
+      applyDry(); return;
+    }
+    if (id === 'aftercare' && zk === 'measure') {
+      if (armed !== 'urinal') { toast('소변기를 끌어다(또는 눌러 선택 후) 이 칸에 놓으세요', 'info'); return; }
+      applyMeasure(); return;
+    }
+  }
+
+  /* ── 홀드 ── */
+  function holdAllowed(k) {
+    if (!S) return false;
+    var id = STEPS[curStepIdx()].id, c = S.check, g = S.glv, kt = S.kit, cl = S.cln, ins = S.ins, d = S.drn, rm = S.rem, af = S.aft;
+    if (k === 'checkExplain') return id === 'check' && !c.explained;
+    if (k === 'glvInner') return id === 'gloves' && !g.inner;
+    if (k === 'glvSecond') return id === 'gloves' && g.inner && !g.second;
+    if (k === 'flapFar') return id === 'openkit' && kt.opened && kt.flaps.indexOf('far') < 0;
+    if (k === 'flapLeft') return id === 'openkit' && kt.opened && kt.flaps.indexOf('far') >= 0 && kt.flaps.indexOf('near') < 0 && kt.flaps.indexOf('left') < 0;
+    if (k === 'flapRight') return id === 'openkit' && kt.opened && kt.flaps.indexOf('far') >= 0 && kt.flaps.indexOf('near') < 0 && kt.flaps.indexOf('right') < 0;
+    if (k === 'flapNear') return id === 'openkit' && kt.opened && kt.flaps.indexOf('left') >= 0 && kt.flaps.indexOf('right') >= 0 && kt.flaps.indexOf('near') < 0;
+    if (k === 'clnHold') return id === 'cleanse' && cl.hole && !cl.hold;
+    if (k === 'insRelax') return id === 'insert' && ins.phase === 'a' && !ins.relax;
+    if (k === 'drnStart') return id === 'drain' && !d.started;
+    if (k === 'drnClamp') return id === 'drain' && S.highVolCase && d.vol >= HIGH_VOL && !d.clamped;
+    if (k === 'drnReport') return id === 'drain' && S.highVolCase && d.clamped && !d.reported;
+    if (k === 'remPull') return id === 'remove' && !rm.removed;
+    if (k === 'aftRestore') return id === 'aftercare' && !af.restored;
+    return false;
+  }
+  function holdDenied(k) {
+    if (k && k.indexOf('flap') === 0) {
+      var kt = S.kit, done = (k === 'flapFar' ? kt.flaps.indexOf('far') >= 0 : k === 'flapLeft' ? kt.flaps.indexOf('left') >= 0 : k === 'flapRight' ? kt.flaps.indexOf('right') >= 0 : kt.flaps.indexOf('near') >= 0);
+      if (!done && kt.opened) {
+        addErr('open-order', '세트 개봉 순서 오류 — 먼 쪽 날개 → 양옆 날개 → 내 몸 쪽 순서로 열어야 멸균 영역이 오염되지 않아요' + (k === 'flapNear' ? ' (내 몸 쪽부터 열면 오염 −2!)' : ''), 'open-order', 2);
+        return;
+      }
+    }
+    toast(HOLD_LOCK_MSG[k] || '지금은 누를 수 없어요', 'info');
+  }
+  function holdRelease(silent) {
+    if (!S || !S.hold) return;
+    var k = S.hold.k; S.hold = null; S.holdP[k] = 0;
+    var els = document.querySelectorAll('.stc-holdbtn.holding');
+    for (var ei = 0; ei < els.length; ei++) els[ei].classList.remove('holding');
+    if (!silent) toast(HOLD_FAIL_MSG[k] || '꾹 누르고 있어야 진행돼요', 'info');
+    updateLive(); instRefresh();
+  }
+  function updateHoldBars(k, frac) {
+    var pct = Math.round(clamp(frac, 0, 1) * 100);
+    var b = document.getElementById('stc-hb-' + k + '-bar'); if (b) b.style.width = pct + '%';
+    var m = document.getElementById('stc-hm-' + k); if (m) m.style.width = pct + '%';
+  }
+  function tickHold(dt) {
+    if (!S || !S.hold) return;
+    var k = S.hold.k, need = HOLD_NEED[k] || 0.9;
+    S.holdP[k] = Math.min(need, (S.holdP[k] || 0) + dt);
+    updateHoldBars(k, S.holdP[k] / need);
+    if (S.holdP[k] >= need - 1e-6) {
+      if (!holdAllowed(k)) { holdRelease(true); return; }
+      holdComplete(k);
+    }
+  }
+  function holdComplete(k) {
+    var id = STEPS[curStepIdx()].id, c = S.check, g = S.glv, kt = S.kit, cl = S.cln, ins = S.ins, d = S.drn, rm = S.rem, af = S.aft;
+    S.hold = null; S.holdP[k] = 0;
+    var els = document.querySelectorAll('.stc-holdbtn.holding');
+    for (var ei = 0; ei < els.length; ei++) els[ei].classList.remove('holding');
+    if (k === 'checkExplain') { c.explained = true; fx('ok'); toast('단순도뇨 목적·절차·소독 시 찬 느낌·불편감 시 알리도록 설명 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'glvInner') { g.inner = true; fx('tap'); toast('커프 안쪽(접힌 면)만 잡고 첫 장갑 착용 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'glvSecond') { g.second = true; fx('tap'); toast('두 번째 멸균장갑 착용 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'flapFar') { kt.flaps.push('far'); fx('snap'); toast('① 먼 쪽 날개 개봉 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'flapLeft') { kt.flaps.push('left'); fx('snap'); toast('② 왼쪽 날개 개봉 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'flapRight') { kt.flaps.push('right'); fx('snap'); toast('③ 오른쪽 날개 개봉 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'flapNear') { kt.flaps.push('near'); fx('snap'); toast('④ 내 몸 쪽 날개 개봉 — 멸균 영역 준비 완료 ✓ — 이제 소독액을 붓습니다', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'clnHold') { cl.hold = true; fx('tap'); toast('비우세손으로 음순을 벌려 요도구를 고정 ✓ — 새 소독솜을 끌어다 문질러 닦으세요', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'insRelax') { ins.relax = true; fx('tap'); toast('“숨을 크게 내쉬세요” 이완 안내 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'drnStart') { d.started = true; d.draining = true; d.t = 0; d.vol = 0; fx('drip'); toast('곡반으로 소변이 배액되기 시작했어요…', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'drnClamp') { d.clamped = true; fx('click_sharp'); toast('카테터를 눌러 배액을 잠시 멈추고 활력징후를 확인했어요 ✓ — 의사에게 보고하세요', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'drnReport') {
+      d.reported = true; fx('ok');
+      toast('보고 완료 ✓ — 1,000mL 이상 배액, 잠시 멈추고 의사에게 보고했습니다. 남은 소변은 천천히 배액합니다', 'ok');
+      d.draining = true;
+      paintOverlay(); paintCta(); instRefresh(); return;
+    }
+    if (k === 'remPull') { rm.removed = true; rm.started = false; fx('ok'); toast('카테터를 천천히 빼냈어요 ✓ — 마른 거즈로 요도구 주위를 닦으세요', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+    if (k === 'aftRestore') { af.restored = true; fx('tap'); toast('공포·장갑 정리, 이불 덮기·호출벨 제공·커튼 열기 ✓', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
+  }
+
+  /* ── 회음부 소독 문지름 ── */
+  function updateScrubUI() {
+    if (!S || !S.cln) return;
+    var cl = S.cln, lb = document.getElementById('stc-scrub-lb');
+    if (!lb || !cl.swabOnZone) return;
+    var stds = (S.patient.sex === '여' ? CLEANSE_F : CLEANSE_M), st = stds[Math.min(2, cl.stage)];
+    if (!st) return;
+    lb.innerHTML = '<b>' + esc(st.n) + '</b><br>아래로 문지르기 ' + Math.round(clamp((cl.scrub || 0) / SCRUB_NEED, 0, 1) * 100) + '%';
+  }
+  function completeScrubStage() {
+    var cl = S.cln, stds = (S.patient.sex === '여' ? CLEANSE_F : CLEANSE_M);
+    var doneName = stds[cl.stage].n;
+    cl.stage++; cl.scrub = 0; cl.up = 0; cl.swabOnZone = false; cl.usedOnStage = true; S.drag = null; fx('hyg_scrub');
+    if (cl.stage >= 3) toast('회음부 소독 완료 ✓ — ' + doneName + '까지 새 솜으로 위→아래 소독!', 'ok');
+    else toast(doneName + ' 소독 ✓ — 새 소독솜으로 바꿔 다음 부위를 위→아래로 닦으세요', 'ok');
+    paintOverlay(); paintCta(); instRefresh();
+  }
+  function scrubMove(uv) {
+    var d = S && S.drag; if (!d || d.mode !== 'scrub') return;
+    var id = STEPS[curStepIdx()].id;
+    if (id !== 'cleanse' || !S.cln.hold || S.cln.stage >= 3) { S.drag = null; return; }
+    var cl = S.cln, zn = scrubZone();
+    var sx = uv.u * FW, sy = uv.v * FH;
+    if (d.lu == null) { d.lu = uv.u; d.lv = uv.v; return; }
+    var dx = (uv.u - d.lu) * FW, dy = (uv.v - d.lv) * FH;
+    d.lu = uv.u; d.lv = uv.v;
+    if (!cl.swabOnZone) { toast('먼저 [새 소독솜]을 이 구역으로 끌어다 놓으세요', 'info'); return; }
+    if (Math.abs(sx - zn.cx) > zn.rx * 1.25 + 8 || Math.abs(sy - zn.cy) > zn.ry * 1.25 + 8) return;
+    if (Math.abs(dx) + Math.abs(dy) < 0.6) return;
+    if (dy > 0) {
+      cl.scrub = Math.min(SCRUB_NEED, (cl.scrub || 0) + dy);
+      cl.up = 0;
+    } else if (dy < 0) {
+      cl.up = (cl.up || 0) + (-dy);
+      if (cl.up >= SCRUB_UP_TOL) {
+        cl.up = 0; cl.scrub = 0;
+        addErr('cln-rub', '왕복으로 문지르면 닦은 부위를 다시 오염시켜요 — 위에서 아래로 한 방향으로 한 번만 닦으세요', 'cln-rub', 2);
+        paintOverlay(); instRefresh(); return;
+      }
+    }
+    if (cl.scrub >= SCRUB_NEED - 1e-6) { completeScrubStage(); return; }
+    updateScrubUI();
   }
 
   function sceneForStep() {
@@ -963,10 +1383,12 @@
     if (id === 'recordstep') return modelScene();
     return '<rect x="0" y="0" width="990" height="605" fill="#eef7f4"/>';
   }
+
   function paintScene() {
     if (!M) return;
     M.refs.svg.innerHTML = svgDefs() + sceneForStep();
   }
+
   function paintOverlay() {
     if (!M) return;
     var i = curStepIdx(), id = STEPS[i].id, h = '';
@@ -984,37 +1406,82 @@
         h += '<div class="stc-slot sm" style="left:' + (sl[0] * 100) + '%;top:' + (sl[1] * 100) + '%;"><span class="ic">' + ic(it.icon) + '</span><b>' + esc(it.name) + '</b></div>';
       });
     } else if (id === 'check') {
+      var c = S.check;
       h += checkPanelHTML();
-      h += '<div class="stc-chip stc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.hyg.count > 0 ? '손위생 완료 ✓' : '손위생 필요 — 상단 버튼') + (S.check.curtain ? ' · 커튼 닫힘' : '') + '</div>';
+      h += dzone('stc-zone', 'name', ZS.check.name[0], ZS.check.name[1], ZS.zr, '처방지<br>성명 ' + esc(S.patient.name), c.matched.name ? 'done' : '');
+      h += dzone('stc-zone', 'reg', ZS.check.reg[0], ZS.check.reg[1], ZS.zr, '처방지<br>등록번호 ' + esc(S.patient.regNo), c.matched.reg ? 'done' : '');
+      if (!(c.matched.name && c.matched.reg)) h += ditem('band', ZS.check.band[0], ZS.check.band[1], stcIcon('band'), '입원팔찌', S.armed === 'band' ? 'armed' : '');
+      h += dhot('stc-cq', 'open', ZS.check.ask[0], ZS.check.ask[1], bubInner('💬', '성함 질문', '"성함이 어떻게 되세요?"'), 'stc-bub' + (c.openQ === 'open' ? ' on' : ''), '개방형 질문');
+      h += dhot('stc-cq', 'closed', ZS.check.trap[0], ZS.check.trap[1], bubInner('🚫', '폐쇄형 질문', '"OO 님 맞으세요?" −2'), 'stc-bub stc-bub-bad' + (c.trapClosed ? ' bad' : ''), '폐쇄형 질문 함정');
+      h += dhot('stc-curtain', null, ZS.cur[0], ZS.cur[1], bubInner('🪟', c.curtain ? '커튼 닫힘' : '커튼 닫기', c.curtain ? '프라이버시 ✓' : '프라이버시 보호'), 'stc-bub' + (c.curtain ? ' on' : ''), '커튼 닫기');
     } else if (id === 'position') {
       h += posCardHTML();
-      var femaleP = S.patient.sex === '여';
-      h += '<div class="stc-chip stc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.pos.posture === (femaleP ? 'dorsal' : 'supine') ? (femaleP ? '배횡와위' : '앙와위') + ' ✓' : '체위 확인 필요') + (S.check.curtain ? ' · 커튼 닫힘 ✓' : ' · 커튼 열림!') + '</div>';
+      h += dzone('stc-zone', 'pat', ZS.pos.pat[0], ZS.pos.pat[1], ZS.zr, '윗이불 접어<br>최소 노출', S.pos.cover ? 'done' : '');
+      if (!S.pos.cover) h += ditem('blanket', ZS.pos.blanket[0], ZS.pos.blanket[1], stcIcon('blanket'), '윗이불', S.armed === 'blanket' ? 'armed' : '');
+      h += dhot('stc-curtain', null, ZS.cur[0], ZS.cur[1], bubInner('🪟', S.check.curtain ? '커튼 닫힘' : '커튼 닫기', S.check.curtain ? '프라이버시 ✓' : '프라이버시 보호'), 'stc-bub' + (S.check.curtain ? ' on' : ''), '커튼 닫기');
     } else if (id === 'openkit') {
+      var kt = S.kit, fl = kt.flaps;
       h += kitCardHTML();
-      h += '<div class="stc-chip stc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.kit.drape ? '방수포 ✓ · ' : '방수포 필요 · ') + '날개 ' + S.kit.flaps.length + '/4' + (S.kit.poured ? ' · 소독액 ✓' : '') + '</div>';
+      if (!kt.opened) {
+        h += dzone('stc-zone', 'set', ZS.kit.set[0], ZS.kit.set[1], ZS.setR, '멸균 도뇨 세트<br>쟁반에 펼치기', '');
+      } else {
+        h += dhot(null, null, ZS.kit.far[0], ZS.kit.far[1], bubInner('📄', '① 먼 쪽 날개', fl.indexOf('far') >= 0 ? '열림 ✓' : '0.45초 누르기'), 'stc-bub' + (fl.indexOf('far') >= 0 ? ' on' : ''), '먼 쪽 날개 열기', fl.indexOf('far') >= 0 ? '' : 'flapFar');
+        h += dhot(null, null, ZS.kit.left[0], ZS.kit.left[1], bubInner('📄', '② 왼쪽 날개', fl.indexOf('left') >= 0 ? '열림 ✓' : '0.45초 누르기'), 'stc-bub' + (fl.indexOf('left') >= 0 ? ' on' : ''), '왼쪽 날개 열기', fl.indexOf('left') >= 0 ? '' : 'flapLeft');
+        h += dhot(null, null, ZS.kit.right[0], ZS.kit.right[1], bubInner('📄', '③ 오른쪽 날개', fl.indexOf('right') >= 0 ? '열림 ✓' : '0.45초 누르기'), 'stc-bub' + (fl.indexOf('right') >= 0 ? ' on' : ''), '오른쪽 날개 열기', fl.indexOf('right') >= 0 ? '' : 'flapRight');
+        h += dhot(null, null, ZS.kit.near[0], ZS.kit.near[1], bubInner('📄', '④ 내 몸 쪽 날개', fl.indexOf('near') >= 0 ? '열림 ✓' : '0.45초 누르기'), 'stc-bub' + (fl.indexOf('near') >= 0 ? ' on' : ''), '내 몸 쪽 날개 열기', fl.indexOf('near') >= 0 ? '' : 'flapNear');
+        if (fl.length >= 4 && !kt.poured) h += dzone('stc-zone', 'cup', ZS.kit.cup[0], ZS.kit.cup[1], 48, '종지<br>소독액 붓기', '');
+      }
     } else if (id === 'gloves') {
+      var gl = S.glv;
       h += glvCardHTML();
-      h += '<div class="stc-chip stc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.glv.cat === 'nelaton' ? '넬라톤 ' + S.cathSize : '카테터 선택 필요') + ' · 윤활 ' + S.glv.lub + 'cm</div>';
+      if (gl.cat !== 'nelaton') {
+        h += dzone('stc-zone', 'cathzone', ZS.glv.zone[0], ZS.glv.zone[1], ZS.zr, '카테터<br>선택', '');
+        h += ditem('nelaton', ZS.glv.nel[0], ZS.glv.nel[1], ic('nelaton'), '넬라톤 ' + S.cathSize, S.armed === 'nelaton' ? 'armed' : '');
+        h += ditem('foley', ZS.glv.fol[0], ZS.glv.fol[1], ic('foley'), 'Foley 14~16Fr', S.armed === 'foley' ? 'armed' : '');
+        h += ditem('c18', ZS.glv.c18[0], ZS.glv.c18[1], ic('catheter'), '18Fr 카테터', S.armed === 'c18' ? 'armed' : '');
+      }
     } else if (id === 'cleanse') {
+      var cl = S.cln;
       h += clnCardHTML();
-      h += '<div class="stc-chip stc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.cln.hold ? '비우세손 고정 ✓ · 소독 ' + S.cln.stage + '/3' : (S.cln.hole ? '공포 덮음 ✓ · 벌려 고정 필요' : '공포 덮기 필요')) + '</div>';
+      if (cl.hold && cl.stage < 3) {
+        var zn = scrubZone(), stn = (S.patient.sex === '여' ? CLEANSE_F : CLEANSE_M)[cl.stage];
+        var pctC = Math.round(clamp((cl.scrub || 0) / SCRUB_NEED, 0, 1) * 100);
+        var lbTx = cl.swabOnZone ? '<b>' + esc(stn.n) + '</b><br>아래로 문지르기 ' + pctC + '%' : (cl.stage + 1) + '. ' + esc(stn.n) + '<br>새 소독솜을 끌어다 놓기';
+        h += dscrub(zn.cx, zn.cy, zn.rx, zn.ry, 's' + cl.stage, lbTx, cl.swabOnZone ? '' : 'off');
+        if (!cl.swabOnZone) h += ditem('fresh', ZS.cln.fresh[0], ZS.cln.fresh[1], ic('swab'), '새 소독솜', S.armed === 'fresh' ? 'armed' : '');
+        if (cl.usedOnStage) h += ditem('used', ZS.cln.used[0], ZS.cln.used[1], ic('swab'), '사용한 솜', S.armed === 'used' ? 'armed' : '');
+      }
     } else if (id === 'insert') {
+      var ins = S.ins;
       h += insCardHTML();
-      var insChip = S.ins.phase === 'a' ? '삽입 전 — 깊이 ' + S.ins.depth + 'cm' : (S.ins.phase === 'mis' ? '⚠ 질 오삽입 — 교체 필요!' : (S.ins.phase === 'b' ? '소변 확인 · 추가 삽입 ' + S.ins.extra + 'cm' : '삽입 완료 ✓'));
-      h += '<div class="stc-chip stc-bpchip" style="left:auto;right:2%;top:2%;">' + insChip + '</div>';
+      if (ins.phase === 'mis') {
+        h += dzone('stc-zone', 'cathswap', ZS.ins.zone[0], ZS.ins.zone[1], ZS.zr, '새 카테터로<br>교체', '');
+        h += ditem('newcath', ZS.ins.item[0], ZS.ins.item[1], ic('nelaton'), '새 카테터', S.armed === 'newcath' ? 'armed' : '');
+      }
     } else if (id === 'drain') {
+      var dr = S.drn;
       h += drnCardHTML();
-      h += '<div class="stc-chip stc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.drn.vol >= HIGH_VOL && S.highVolCase && !S.drn.reported ? '⚠ 1,000mL 이상 — 감압 주의!' : '배액 ' + fmtVol(S.drn.vol) + ' / ' + fmtVol(S.urineVol) + ' mL' + (S.drn.reported ? ' · 보고 ✓' : '')) + '</div>';
+      if (dr.done && S.specNeeded && !dr.spec) {
+        h += dzone('stc-zone', 'midstream', ZS.drn.zone[0], ZS.drn.zone[1], ZS.zr, '흐르는 소변<br>검체 채취', '');
+        h += ditem('spec', ZS.drn.item[0], ZS.drn.item[1], ic('specimen'), '무균 검체통', S.armed === 'spec' ? 'armed' : '');
+      }
     } else if (id === 'remove') {
+      var rm = S.rem;
       h += remCardHTML();
-      h += '<div class="stc-chip stc-bpchip" style="left:auto;right:2%;top:2%;">' + (S.rem.removed ? (S.rem.wiped ? '발침·건조 완료 ✓' : '마른 거즈로 건조 필요') : '카테터 발침 전') + '</div>';
+      if (rm.removed && !rm.wiped) {
+        h += dzone('stc-zone', 'urethra', ZS.rem.zone[0], ZS.rem.zone[1], ZS.zr, '마른 거즈로<br>요도구 닦기', '');
+        h += ditem('drygauze', ZS.rem.item[0], ZS.rem.item[1], stcIcon('gauze'), '마른 거즈', S.armed === 'drygauze' ? 'armed' : '');
+      }
     } else if (id === 'aftercare') {
       var a = S.aft, w = a.waste;
       if (w.sorted.pack) h += '<div class="stc-binitem" style="left:20%;top:34%;"><span class="stc-bin-ic">' + ic('pack') + '</span></div>';
       if (w.sorted.catheter) h += '<div class="stc-binitem" style="left:74%;top:30%;"><span class="stc-bin-ic">' + ic('nelaton') + '</span></div>';
       if (w.sorted.swab) h += '<div class="stc-binitem" style="left:80%;top:30%;"><span class="stc-bin-ic">' + ic('swab') + '</span></div>';
       h += afterCardHTML();
+      if (a.restored && !a.measured) {
+        h += dzone('stc-zone', 'measure', ZS.aft.zone[0], ZS.aft.zone[1], ZS.zr, '소변기로<br>측정', '');
+        h += ditem('urinal', ZS.aft.item[0], ZS.aft.item[1], ic('urinal'), '소변기(측정용)', S.armed === 'urinal' ? 'armed' : '');
+      }
     } else if (id === 'recordstep') {
       h += recordStepCardHTML();
       h += '<div class="stc-chip stc-bpchip" style="left:auto;right:2%;top:2%;">단순도뇨 완료 · 배액 ' + fmtVol(S.urineVol) + 'mL</div>';
@@ -1023,8 +1490,13 @@
     M.refs.ov.innerHTML = h;
     if (__scV != null) { try { var __pv2 = M.refs.ov.querySelector('#stc-verifypanel'); if (__pv2) __pv2.scrollTop = __scV; } catch (ePv2) {} }
   }
+
   function toolsOf(id) {
-    if (id === 'openkit') return [{ key: 'drape', name: '방수포', sub: '둔부 밑에 깔기', kind: 'drape' }];
+    if (id === 'openkit') return [
+      { key: 'drape', name: '방수포', sub: '둔부 밑에 깔기', kind: 'drape' },
+      { key: 'dset', name: '멸균 도뇨 세트', sub: '쟁반에 펼치기', kind: 'dset' },
+      { key: 'antiseptic', name: '소독액(베타딘)', sub: '종지에 붓기', kind: 'antiseptic' }
+    ];
     if (id === 'cleanse') return [{ key: 'hole', name: '공포(hole towel)', sub: '외음부 위에 덮기', kind: 'holetowel' }];
     if (id === 'aftercare') return [
       { key: 'catheter', name: '도뇨관·멸균장갑', sub: '의료폐기물(체액 접촉)', kind: 'nelaton' },
@@ -1033,13 +1505,15 @@
     ];
     return null;
   }
+
   function toolDone(key) {
     var id = STEPS[curStepIdx()].id;
-    if (id === 'openkit') return key === 'drape' ? !!S.kit.drape : false;
+    if (id === 'openkit') return key === 'drape' ? !!S.kit.drape : key === 'dset' ? !!S.kit.opened : key === 'antiseptic' ? !!S.kit.poured : false;
     if (id === 'cleanse') return key === 'hole' ? !!S.cln.hole : false;
     if (id === 'aftercare') return !!S.aft.waste.sorted[key];
     return false;
   }
+
   function paintTray() {
     if (!M) return;
     var id = STEPS[curStepIdx()].id;
@@ -1064,16 +1538,21 @@
     }
     updateTrayInd();
   }
-  function checkReady() {
-    var c = S.check;
-    return S.hyg.count > 0 && c.openQ === 'open' && c.matched.name && c.matched.reg && c.explained && c.curtain;
-  }
-  function posReady() { var p = S.pos; return S.check.curtain && p.posture === (S.patient.sex === '여' ? 'dorsal' : 'supine') && p.cover; }
+
+  function checkReady() { var c = S.check; return S.hyg.count > 0 && c.openQ === 'open' && c.matched.name && c.matched.reg && c.explained && c.curtain; }
+
+  function posReady() { var p = S.pos, fem = S.patient.sex === '여'; var lo = fem ? KNEE_F[0] : KNEE_M[0], hi = fem ? KNEE_F[1] : KNEE_M[1]; return S.check.curtain && p.knee >= lo && p.knee <= hi && p.cover; }
+
   function kitReady() { var k = S.kit; return k.drape && k.opened && k.flaps.length === 4 && k.poured; }
+
   function glvReady() { var g = S.glv; return g.inner && g.second && g.cat === 'nelaton' && g.lub >= S.lubLo && g.lub <= S.lubHi; }
+
   function clnReady() { var c = S.cln; return c.hole && c.hold && c.stage >= 3; }
-  function drnReady() { var d = S.drn; return d.done && (!S.specNeeded || d.spec) && (!S.highVolCase || d.reported); }
+
+  function drnReady() { var d = S.drn; return d.started && d.done && (!S.specNeeded || d.spec) && (!S.highVolCase || d.reported); }
+
   function remReady() { var r = S.rem; return r.removed && r.wiped; }
+
   function paintCta() {
     if (!M) return;
     var i = curStepIdx(), id = STEPS[i].id, h = '';
@@ -1086,7 +1565,7 @@
       var ready = S.prep.sel.length >= okN;
       h = '<button type="button" class="stc-cta" data-act="stc-prep-done"' + (ready ? '' : ' disabled') + '>준비 완료 →</button>';
     } else if (id === 'check') {
-      h = '<button type="button" class="stc-cta" data-act="stc-check-done"' + ((S.hyg.count > 0 && S.check.openQ === 'open' && S.check.matched.name && S.check.matched.reg && S.check.explained) ? '' : ' disabled') + '>확인 완료 →</button>';
+      h = '<button type="button" class="stc-cta" data-act="stc-check-done"' + (checkReady() ? '' : ' disabled') + '>확인 완료 →</button>';
     } else if (id === 'position') {
       h = '<button type="button" class="stc-cta" data-act="stc-pos-done">자세 완료 →</button>';
     } else if (id === 'openkit') {
@@ -1117,9 +1596,14 @@
     var kn = $(prefix + 'knob'); if (kn) { kn.style.left = (clamp(val / max, 0, 1) * 100).toFixed(1) + '%'; var lbl = kn.querySelector('.lbl'); if (lbl) lbl.textContent = String(val); kn.classList.toggle('good', val >= lo && val <= hi); }
     var tr = $(prefix + 'track'); if (tr) tr.setAttribute('aria-valuenow', String(val));
   }
+
   function updateLive() {
     if (!M || !S || !M.refs.svg) return;
     var i = curStepIdx(), id = STEPS[i].id;
+    if (id === 'position') {
+      var fem = S.patient.sex === '여';
+      setSliderUI('stc-knee', S.pos.knee, 90, fem ? KNEE_F[0] : KNEE_M[0], fem ? KNEE_F[1] : KNEE_M[1]);
+    }
     if (id === 'gloves') setSliderUI('stc-lub', S.glv.lub, LUB_MAX, S.lubLo, S.lubHi);
     if (id === 'insert') {
       if (S.ins.phase === 'a') setSliderUI('stc-dep', S.ins.depth, INS_MAX, S.insLo, S.insHi);
@@ -1128,11 +1612,8 @@
     if (id === 'drain') {
       var dv = $('stc-drnvol'); if (dv) dv.textContent = fmtVol(S.drn.vol) + ' mL';
       var db = $('stc-drainbar'); if (db) db.style.width = Math.round(clamp(S.drn.t / DRAIN_T, 0, 1) * 100) + '%';
-      var rb = $('stc-drnrptbar'); if (rb) rb.style.width = Math.round(Math.min(1, (S.drn.hold || 0) / REPORT_HOLD) * 100) + '%';
     }
-    if (id === 'remove') {
-      var mb = $('stc-rembar'); if (mb) mb.style.width = Math.round(clamp(S.rem.t / REMOVE_T, 0, 1) * 100) + '%';
-    }
+    if (id === 'cleanse') updateScrubUI();
   }
 
   function loop(ts) {
@@ -1145,43 +1626,33 @@
       var c = S.complete; c.t -= dt;
       if (c.t <= 0) finishCountdown(); else updateCountdownUI();
     } else {
+      if (S.hold) tickHold(dt);
       if (id === 'drain') tickDrain(dt);
-      if (id === 'remove') tickRemove(dt);
     }
     updateLive();
     M.raf = requestAnimationFrame(loop);
   }
+
   function tickDrain(dt) {
-    var d = S.drn; if (!d) return;
-    if (d.holding && d.clamped && S.highVolCase && !d.reported) {
-      d.hold = Math.min(REPORT_HOLD, (d.hold || 0) + dt);
-      if (d.hold >= REPORT_HOLD) {
-        d.reported = true; d.holding = false; S.drag = null;
-        fx('ok');
-        toast('보고 완료 ✓ — 1,000mL 이상 배액, 잠시 멈추고 의사에게 보고했습니다. 남은 소변은 천천히 배액합니다', 'ok');
-        d.draining = true;
-        paintOverlay(); paintCta(); instRefresh();
-      }
+    var d = S.drn; if (!d || !d.draining) return;
+    d.t = Math.min(DRAIN_T, d.t + dt);
+    var v = Math.min(S.urineVol, Math.round(S.urineVol * d.t / DRAIN_T));
+    if (S.highVolCase && v >= HIGH_VOL && !d.clamped) {
+      d.t = DRAIN_T * HIGH_VOL / S.urineVol; d.vol = HIGH_VOL; d.draining = false;
+      fx('warn');
+      toast('⚠ 배액량 1,000mL 도달 — [카테터 눌러 배액 잠시 멈추기 · 0.6초]로 멈추고 활력징후 확인·의사 보고!', 'warn');
+      paintOverlay(); paintCta(); instRefresh();
+      return;
     }
-    if (d.draining) {
-      d.t = Math.min(DRAIN_T, d.t + dt);
-      var v = Math.min(S.urineVol, Math.round(S.urineVol * d.t / DRAIN_T));
-      if (S.highVolCase && v >= HIGH_VOL && !d.clamped) {
-        d.t = DRAIN_T * HIGH_VOL / S.urineVol; d.vol = HIGH_VOL; d.draining = false;
-        fx('warn');
-        toast('⚠ 배액량 1,000mL 도달 — 급속 배액을 멈추고 활력징후 확인·의사 보고!', 'warn');
-        paintOverlay(); paintCta(); instRefresh();
-        return;
-      }
-      d.vol = v;
-      if (d.t >= DRAIN_T) {
-        d.t = DRAIN_T; d.vol = S.urineVol; d.draining = false; d.done = true;
-        fx('ok');
-        toast('소변 ' + fmtVol(S.urineVol) + 'mL 배액 완료 ✓ — ' + S.urineLook + (S.specNeeded ? ' · 처방된 중간 소변 검체를 채취하세요' : ''), 'ok');
-        paintOverlay(); paintCta(); instRefresh();
-      }
+    d.vol = v;
+    if (d.t >= DRAIN_T) {
+      d.t = DRAIN_T; d.vol = S.urineVol; d.draining = false; d.done = true;
+      fx('ok');
+      toast('소변 ' + fmtVol(S.urineVol) + 'mL 배액 완료 ✓ — ' + S.urineLook + (S.specNeeded ? ' · 처방된 중간 소변 검체를 채취하세요' : ''), 'ok');
+      paintOverlay(); paintCta(); instRefresh();
     }
   }
+
   function tickRemove(dt) {
     var r = S.rem; if (!r || !r.started || r.removed) return;
     r.t = Math.min(REMOVE_T, r.t + dt);
@@ -1201,15 +1672,20 @@
     if (S._hygMode === 'final') return S.hyg3;
     return S.hyg;
   }
+
   function openHyg(mode, method) { S._hygMode = mode; S._hygMethod = method || 'gel'; var hy = hygState(); hy.open = true; hy.phase = 'idle'; hy.method = method || 'gel'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals(); }
+
   function closeHyg() { var hy = hygState(); if (hy) { hy.open = false; hy.phase = 'idle'; hy.down = false; hy.moved = 0; } S._hygMode = null; if (S.drag && S.drag.mode === 'hyg') S.drag = null; syncModals(); }
+
   function hygStart() { var hy = hygState(); if (!hy) return; hy.phase = 'step'; hy.step = 0; hy.prog = 0; hy.moved = 0; hy.need = 0; hy.down = false; hy.doneSteps = []; fx(hy.method === 'gel' ? 'hyg_pump' : 'tap'); syncModals(); }
+
   function hygInRing(hy, px, py, w, h) {
     var cur = HYG_STEPS[Math.min(5, hy.step)]; if (!cur) return false;
     var cx = cur.cx * w, cy = cur.cy * h;
     var nx = (px - cx) / (w * 0.15), ny = (py - cy) / (h * 0.24);
     return (nx * nx + ny * ny) <= 1.0;
   }
+
   function hygMove(cx, cy) {
     var hy = hygState(); var d = S && S.drag;
     if (!M || !hy || hy.phase !== 'step' || !d || d.mode !== 'hyg') return;
@@ -1239,6 +1715,7 @@
       syncModals();
     }
   }
+
   function finishHyg() {
     var mode = S._hygMode, hy = hygState(); hy.phase = 'done'; hy.open = false; hy.down = false; hy.moved = 0; hy.prog = 0;
     if (S.drag && S.drag.mode === 'hyg') S.drag = null;
@@ -1249,6 +1726,7 @@
     syncModals(); paintHud(); paintCta(); instRefresh(); paintOverlay();
     toast(mode === 'final' ? '마무리 손위생 완료 ✓' : '손위생 완료 ✓ (' + S.hyg.count + '회)', 'ok');
   }
+
   function handsHygSVG() {
     var h = '<rect x="0" y="0" width="990" height="605" fill="#e9f4fb"/>' +
       '<path d="M 0 470 C 240 430 520 520 760 470 C 860 448 930 460 990 456 L 990 605 L 0 605 Z" fill="#d6e9f7"/>' +
@@ -1271,6 +1749,7 @@
     h += '<g transform="translate(820 380)"><rect x="0" y="40" width="86" height="140" rx="18" fill="#ffffff" stroke="' + OUT + '" stroke-width="3"/><rect x="16" y="80" width="54" height="52" rx="8" fill="#dceefc" stroke="#7fa3c2" stroke-width="2.4"/><path d="M 26 40 v-28 h 46 v 20" fill="none" stroke="' + OUT + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="24" r="12" fill="#9fd0f5" stroke="' + OUT + '" stroke-width="2.6"/></g>';
     return h;
   }
+
   function hygHTML() {
     var hy = hygState(); if (!hy) return '';
     var methodName = hy.method === 'soap' ? '물과 비누 6단계 손위생' : '손소독제 6단계 손위생';
@@ -1297,6 +1776,7 @@
     h += '</div></div></div></div>';
     return h;
   }
+
   function emrHTML() {
     var p = S.patient, e = S.emr || {};
     return '<div class="stc-emr" id="stc-emr"><div class="stc-emr-hd"><b>📋 EMR 전자 의무기록</b><button type="button" class="x" data-act="stc-emr-close" aria-label="EMR 닫기">×</button></div>' +
@@ -1318,13 +1798,16 @@
         '<div class="stc-emr-row"><span>원칙</span><b>무균술 · 커튼 프라이버시 · 수용성 윤활제 · 1,000mL 이상 배액 시 감압·보고</b></div></div>' +
       '</div>';
   }
+
   function respTextOf() {
     if (S.highVolCase && S.drn.reported) return '배액 중 어지럼을 호소함 — 배액 일시 중단·활력징후 확인·의사 보고';
     if (S.misIns) return '질 오삽입 확인 후 새 카테터로 교체 — 이상 반응 없음';
     if (S.turbid) return '배뇨통·잔뇨감을 호소함 — 혼탁 소변 확인';
     return '이상 반응 없음 (시원함을 호소함)';
   }
+
   function vitalsLine(v) { return v ? ('BT ' + fmt1(v.bt) + '℃ · PR ' + v.hr + ' · RR ' + v.rr + ' · BP ' + v.sys + '/' + v.dia) : '—'; }
+
   function recordHTML() {
     var r = S.record, p = S.patient, v = S.vitals;
     var RCHECKS = recordChecks();
@@ -1362,7 +1845,9 @@
       '</div></div>';
     return h;
   }
+
   var RECORD_RESPS_UI = ['이상 반응 없음', '소변 배출 후 시원함을 호소함', '삽입 중 찬 느낌·약간의 불편감을 호소함', '어지럼·혈압 저하를 호소함 (과다 배액 — 중단·보고)'];
+
   function resultHTML() {
     var R = S.result; if (!R) return '';
     var pct = R.pct, circ = 2 * Math.PI * 36, off = circ * (1 - pct / 100);
@@ -1386,6 +1871,7 @@
       '</div></div>';
     return h;
   }
+
   function exitAskHTML() {
     return '<div class="stc-cover stc-exitcover" id="stc-exitcover"><div class="stc-exitcard" role="dialog" aria-modal="true" aria-labelledby="stc-exit-title">' +
       '<div class="stc-exit-ic" aria-hidden="true">!</div>' +
@@ -1394,6 +1880,7 @@
       '<div class="stc-exit-actions"><button type="button" class="stay" data-act="stc-exit-stay">계속 연습</button><button type="button" class="leave" data-act="stc-exit-leave">나가기</button></div>' +
       '</div></div>';
   }
+
   function syncModals() {
     if (!M) return;
     var h = '';
@@ -1411,42 +1898,44 @@
     }
   }
 
-  /* ═══════════════════════════════════════════════════════════════
-     단계 전환 · 완료 · 결과
-     ═══════════════════════════════════════════════════════════════ */
   function enterStep(i) {
     i = clamp(Number(i) || 0, 0, 10);
-    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null;
+    S.stepIdx = i; S.phase = i === 0 ? 'prep' : 'run'; S.armed = null; S.drag = null; S.emrOpen = false; S.complete = null; S.hold = null;
     var id = STEPS[i].id;
     if (id === 'position') S.pos = newPos();
     if (id === 'openkit') S.kit = newKit();
     if (id === 'gloves') S.glv = newGlv();
     if (id === 'cleanse') S.cln = newCln();
     if (id === 'insert') S.ins = newIns();
-    if (id === 'drain') { S.drn = newDrn(); S.drn.draining = true; S.drn.t = 0; S.drn.vol = 0; }
+    if (id === 'drain') S.drn = newDrn();
     if (id === 'remove') S.rem = newRem();
     if (id === 'aftercare') S.aft = newAft();
     if (id === 'recordstep') S.record = newRecord();
     S.lastStepAt = Date.now();
     paintAll();
   }
+
   function completeStep(msg) {
     if (!S || S.done || S.complete) return;
     fx('ok');
     var i = curStepIdx();
     if (msg) toast(msg + ' ✓', 'ok');
-    S.drag = null; S.armed = null;
+    S.drag = null; S.armed = null; S.hold = null;
     if (i >= 10) { return; }
     S.complete = { t: COUNTDOWN_DUR, dur: COUNTDOWN_DUR, next: i + 1, msg: msg || (STEPS[i].tag + ' 완료') };
     paintInst(); paintCta(); paintOverlay();
   }
+
   function finishCountdown() {
     if (!M || !S || !S.complete) return;
     var c = S.complete; S.complete = null;
     enterStep(c.next);
   }
+
   function skipCountdown() { if (S && S.complete) finishCountdown(); }
+
   function openRecord() { if (S.record.open || S.done) return; S.record.open = true; syncModals(); paintCta(); }
+
   function finish() {
     if (S.done) return;
     fx('fanfare');
@@ -1463,6 +1952,7 @@
     };
     paintCta(); syncModals();
   }
+
   function retry() {
     var boot = M.bridge.boot(9, true);
     S = buildState(boot, M.bridge); S._once = {};
@@ -1505,6 +1995,7 @@
     M._onScroll = function () { updateTrayInd(); };
     M.refs.tray.addEventListener('scroll', M._onScroll, true);
   }
+
   function unbindEvents() {
     if (!M) return;
     try {
@@ -1520,6 +2011,7 @@
       M.refs.tray.removeEventListener('scroll', M._onScroll, true);
     } catch (e) {}
   }
+
   function onKeyWin(e) {
     if (!S || S.done) return;
     if (e.key === 'Escape' || e.key === 'Esc') {
@@ -1529,19 +2021,25 @@
       if (S.record.open && !S.record.submitted) { S.record.open = false; syncModals(); paintCta(); try { e.preventDefault(); } catch (er3) {} return; }
     }
   }
+
   function ghostShow(kind, x, y) {
     if (!M.ghost) { M.ghost = document.createElement('div'); M.ghost.className = 'stc-ghost'; M.root.appendChild(M.ghost); }
     M.ghost.innerHTML = ic(kind); M.ghost.style.left = x + 'px'; M.ghost.style.top = y + 'px'; M.ghost.style.display = 'block';
   }
+
   function ghostHide() { if (M.ghost) M.ghost.style.display = 'none'; }
+
   function toolKind(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].kind; return 'box'; }
+
   function toolName(key) { var id = STEPS[curStepIdx()].id, tl = toolsOf(id) || []; for (var k = 0; k < tl.length; k++) if (tl[k].key === key) return tl[k].name; return key; }
+
   function setSliderFromClient(prefix, max, cy, cx, vertical) {
     var tr = document.getElementById(prefix + 'track'); if (!tr) return;
     var r = tr.getBoundingClientRect();
     var u = vertical ? clamp((r.bottom - cy) / r.height, 0, 1) : clamp((cx - r.left) / r.width, 0, 1);
     var val = Math.round(u * max);
-    if (prefix === 'stc-lub') S.glv.lub = val;
+    if (prefix === 'stc-knee') S.pos.knee = val;
+    else if (prefix === 'stc-lub') S.glv.lub = val;
     else if (prefix === 'stc-dep') S.ins.depth = val;
     else if (prefix === 'stc-ext') S.ins.extra = val;
     updateLive(); paintOverlay(); paintCta(); instRefresh();
@@ -1581,38 +2079,71 @@
       S.drag = { mode: 'tray', key: key0, x0: e.clientX, y0: e.clientY, moved: false, kind: toolKind(key0) };
       return;
     }
-    /* ── 슬라이더 ── */
-    if (t.closest && t.closest('#stc-lubtrack') && id === 'gloves') { S.drag = { mode: 'lub' }; setSliderFromClient('stc-lub', LUB_MAX, e.clientY, e.clientX, false); try { e.preventDefault(); } catch (erA) {} return; }
-    if (t.closest && t.closest('#stc-deptrack') && id === 'insert' && S.ins.phase === 'a') { S.drag = { mode: 'dep' }; setSliderFromClient('stc-dep', INS_MAX, e.clientY, e.clientX, false); try { e.preventDefault(); } catch (e1) {} return; }
-    if (t.closest && t.closest('#stc-exttrack') && id === 'insert' && S.ins.phase === 'b') { S.drag = { mode: 'ext' }; setSliderFromClient('stc-ext', EXTRA_MAX, e.clientY, e.clientX, false); try { e.preventDefault(); } catch (e2) {} return; }
-    /* ── 의사 보고 3초 누르기 (1,000mL 이상 과다 배액) ── */
-    if (t.closest && t.closest('#stc-drnrptbtn') && id === 'drain' && S.highVolCase && S.drn.clamped && !S.drn.reported) {
-      S.drn.holding = true; S.drn.hold = 0; S.drag = { mode: 'reportdrain' };
-      try { e.preventDefault(); } catch (erP) {}
+    /* ── 홀드 버튼 (도크 · 무대 공용) ── */
+    var hb = t.closest && t.closest('[data-hold]');
+    if (hb) {
+      if (S.complete || S.hold) return;
+      var hk = hb.getAttribute('data-hold');
+      if (!holdAllowed(hk)) { holdDenied(hk); return; }
+      S.hold = { k: hk }; S.holdP[hk] = 0; hb.classList.add('holding'); updateHoldBars(hk, 0); M._holdDown = { x: e.clientX, y: e.clientY, at: performance.now() };
+      try { e.preventDefault(); } catch (erH) {}
       return;
     }
+    /* ── 드래그 아이템 ── */
+    var di = t.closest && t.closest('.stc-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      S.drag = { mode: 'ditem', k: dk, x0: e.clientX, y0: e.clientY, moved: false, icon: ditemIcon(dk) };
+      try { e.preventDefault(); } catch (erD) {}
+      return;
+    }
+    /* ── 회음부 소독 문지름 구역 ── */
+    var scz = t.closest && t.closest('.stc-scrubzone');
+    if (scz) {
+      if (S.complete) return;
+      if (id === 'cleanse' && S.cln.hold && S.cln.stage < 3) {
+        if (!S.cln.swabOnZone) { toast('먼저 [새 소독솜]을 점선 구역으로 끌어다 놓으세요', 'info'); return; }
+        var uv0 = uvFromClient(e.clientX, e.clientY);
+        S.drag = { mode: 'scrub', lu: uv0 ? uv0.u : null, lv: uv0 ? uv0.v : null };
+        try { e.preventDefault(); } catch (erS) {}
+      }
+      return;
+    }
+    /* ── 슬라이더 ── */
+    if (t.closest && t.closest('#stc-kneetrack') && id === 'position') { S.drag = { mode: 'knee' }; setSliderFromClient('stc-knee', 90, e.clientY, e.clientX, false); try { e.preventDefault(); } catch (erA) {} return; }
+    if (t.closest && t.closest('#stc-lubtrack') && id === 'gloves') { S.drag = { mode: 'lub' }; setSliderFromClient('stc-lub', LUB_MAX, e.clientY, e.clientX, false); try { e.preventDefault(); } catch (erA2) {} return; }
+    if (t.closest && t.closest('#stc-deptrack') && id === 'insert' && S.ins.phase === 'a') { S.drag = { mode: 'dep' }; setSliderFromClient('stc-dep', INS_MAX, e.clientY, e.clientX, false); try { e.preventDefault(); } catch (e1) {} return; }
+    if (t.closest && t.closest('#stc-exttrack') && id === 'insert' && S.ins.phase === 'b') { S.drag = { mode: 'ext' }; setSliderFromClient('stc-ext', EXTRA_MAX, e.clientY, e.clientX, false); try { e.preventDefault(); } catch (e2) {} return; }
     if (t.closest && t.closest('[data-act]')) {
       var tapEl = t.closest('[data-act]');
       if (S && e.pointerType && e.pointerType !== 'mouse') S._tapAct = { el: tapEl, x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
       return;
     }
   }
+
   function onPointerMoveWin(e) {
     if (!M || !S) return;
     if (S.drag && S.drag.mode === 'hyg') { hygMove(e.clientX, e.clientY); return; }
     if (!S.drag) return;
     var d = S.drag;
-    var id = STEPS[curStepIdx()].id;
     if (d.mode === 'tray') {
       if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; S.armed = d.key; ghostShow(d.kind, e.clientX, e.clientY); paintTray(); paintOverlay(); }
       if (d.moved) ghostShow(d.kind, e.clientX, e.clientY);
       return;
     }
+    if (d.mode === 'ditem') {
+      if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.moved = true; ghostShow(d.icon, e.clientX, e.clientY); }
+      if (d.moved) ghostShow(d.icon, e.clientX, e.clientY);
+      return;
+    }
+    if (d.mode === 'scrub') { var uvS = uvFromClient(e.clientX, e.clientY); if (uvS) scrubMove(uvS); return; }
+    if (d.mode === 'knee') { setSliderFromClient('stc-knee', 90, e.clientY, e.clientX, false); return; }
     if (d.mode === 'lub') { setSliderFromClient('stc-lub', LUB_MAX, e.clientY, e.clientX, false); return; }
     if (d.mode === 'dep') { setSliderFromClient('stc-dep', INS_MAX, e.clientY, e.clientX, false); return; }
     if (d.mode === 'ext') { setSliderFromClient('stc-ext', EXTRA_MAX, e.clientY, e.clientX, false); return; }
-    if (d.mode === 'reportdrain') return;
   }
+
   function onPointerUpWin(e) {
     if (!M || !S) return;
     var hy = hygState(); if (hy && hy.down) hy.down = false;
@@ -1628,17 +2159,25 @@
         S._tapAct = null;
       }
     }
+    if (S.hold) {
+      var hk0 = S.hold.k;
+      if (holdAllowed(hk0)) holdRelease(false); else holdRelease(true);
+    }
+    if (M._holdDown) {
+      var hd = M._holdDown; M._holdDown = null;
+      M._lastTap = { x: hd.x, y: hd.y, at: performance.now() };
+      M._supUntil = performance.now() + 450;
+    }
     var d = S.drag; if (!d) return;
     var uv = uvFromClient(e.clientX, e.clientY);
     var id = STEPS[curStepIdx()].id;
     S.drag = null;
-    if (d.mode === 'lub' || d.mode === 'dep' || d.mode === 'ext') { paintOverlay(); paintCta(); instRefresh(); return; }
-    if (d.mode === 'reportdrain') {
-      if (id === 'drain' && !S.drn.reported) {
-        S.drn.holding = false; S.drn.hold = 0;
-        if (S.highVolCase && S.drn.clamped) toast('3초 동안 계속 누르고 있어야 보고가 완료돼요', 'info');
-        updateLive();
-      }
+    if (d.mode === 'lub' || d.mode === 'dep' || d.mode === 'ext' || d.mode === 'knee') { paintOverlay(); paintCta(); instRefresh(); return; }
+    if (d.mode === 'scrub') { paintOverlay(); return; }
+    if (d.mode === 'ditem') {
+      ghostHide();
+      if (d.moved) M._supUntil = performance.now() + 260;
+      if (d.moved && uv && inFrame(uv, 0.03)) dropAt(uv, d.k);
       return;
     }
     if (d.mode === 'tray') {
@@ -1650,10 +2189,12 @@
       return;
     }
   }
+
   function onInputRoot(e) {
     var t = e.target; if (!t) return;
     if (t.id === 'stc-rec-note' && S.record) { S.record.note = t.value; return; }
   }
+
   function onClickRoot(e) {
     if (!M || !S) return;
     if (M._lastTap && performance.now() - M._lastTap.at < 700 && Math.hypot((e.clientX || 0) - M._lastTap.x, (e.clientY || 0) - M._lastTap.y) <= 16) {
@@ -1677,6 +2218,13 @@
     if (M._supUntil && performance.now() < M._supUntil) return;
     if (S.emrOpen && e.target.closest && !e.target.closest('#stc-emr') && !e.target.closest("[data-act='stc-emr']")) {
       S.emrOpen = false; syncModals();
+    }
+    var di = e.target.closest && e.target.closest('.stc-ditem');
+    if (di) {
+      if (S.complete) return;
+      var dk = di.getAttribute('data-drag');
+      S.armed = (S.armed === dk) ? null : dk; fx('tap');
+      paintOverlay(); instRefresh(); return;
     }
     var trIt = e.target.closest && e.target.closest('.stc-tray-item');
     if (trIt) {
@@ -1703,12 +2251,13 @@
         return;
       }
     }
-    /* ── 무대 클릭: 고른 도구를 무대에 놓기 ── */
+    /* ── 무대 클릭: 고른 도구/아이템을 무대에 놓기 ── */
     if (S.armed && e.target.closest && e.target.closest('#stc-frame')) {
       var uv = uvFromClient(e.clientX, e.clientY);
       if (uv) { dropAt(uv, S.armed); return; }
     }
   }
+
   function handleAct(act, el) {
     var i = curStepIdx(), id = STEPS[i].id;
     if (!act) return;
@@ -1740,24 +2289,12 @@
       if (id !== 'check') return;
       var qk = el.getAttribute('data-k');
       if (qk === 'closed') {
-        S.check.openQ = 'closed';
+        S.check.openQ = 'closed'; S.check.trapClosed = true;
         addErr('closed-q', '폐쇄형 질문은 잘못된 확인을 막지 못해요 — “성함이 어떻게 되세요?”라고 개방형으로 질문하세요', 'closed-q', 2);
-        paintOverlay(); return;
+        paintOverlay(); instRefresh(); return;
       }
       S.check.openQ = 'open'; fx('tap');
       toast('개방형 질문 ✓ — 대상자가 스스로 이름을 말하게 했어요', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-cmatch') {
-      if (id !== 'check') return;
-      var mk = el.getAttribute('data-k'); S.check.matched[mk] = !S.check.matched[mk]; fx('tap');
-      if (S.check.matched[mk]) toast('입원팔찌 ↔ 처방지 ↔ EMR 대조 일치 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-cexplain') {
-      if (id !== 'check') return;
-      S.check.explained = !S.check.explained; fx('tap');
-      if (S.check.explained) toast('단순도뇨 목적·절차·불편감 안내 설명 ✓', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'stc-curtain') {
@@ -1769,102 +2306,34 @@
     if (act === 'stc-check-done') {
       if (id !== 'check') return;
       if (S.hyg.count < 1) { addErr('hygiene', '환자 접촉 전 손위생을 먼저 수행하세요', 'check-hyg', 2); return; }
-      if (S.check.openQ !== 'open' || !S.check.matched.name || !S.check.matched.reg || !S.check.explained) { toast('대상자 확인·설명을 완료하세요', 'info'); return; }
-      if (!S.check.curtain) { addErr('privacy', '커튼(스크린)을 닫지 않아 프라이버시를 보호하지 못했어요 — 커튼을 닫으세요', 'privacy-check', 2); return; }
+      if (!checkReady()) { toast('대상자 확인·설명·커튼을 완료하세요', 'info'); return; }
       completeStep('손위생·대상자 확인·설명·프라이버시 완료'); return;
     }
     /* ── 3/11 체위·노출 최소화 ── */
-    if (act === 'stc-posture') {
+    if (act === 'stc-knee-amt') {
       if (id !== 'position') return;
-      S.pos.posture = el.getAttribute('data-k'); fx('tap');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-pos-cover') {
-      if (id !== 'position') return;
-      S.pos.cover = !S.pos.cover; fx('tap');
-      if (S.pos.cover) toast('윗이불 끝을 접어 올려 회음부만 최소 노출 — 다리를 움직이지 말라고 설명 ✓', 'ok');
+      S.pos.knee = clamp(S.pos.knee + Number(el.getAttribute('data-k')), 0, 90); fx('tap');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
     if (act === 'stc-pos-done') {
       if (id !== 'position') return;
-      var femaleQ = S.patient.sex === '여', wantP = femaleQ ? 'dorsal' : 'supine';
+      var femaleQ = S.patient.sex === '여', loQ = femaleQ ? KNEE_F[0] : KNEE_M[0], hiQ = femaleQ ? KNEE_F[1] : KNEE_M[1];
       if (!S.check.curtain) { addErr('privacy', '커튼이 열린 채 체위를 취하면 프라이버시가 침해돼요 — 커튼(스크린)을 닫으세요', 'privacy-pos', 2); return; }
-      if (S.pos.posture !== wantP) { addErr('posture', femaleQ ? '여성 대상자는 배횡와위(무릎 굽혀 다리 벌리기)로 체위를 취해야 해요' : '남성 대상자는 앙와위(똑바로 눕기)로 회음부만 노출하세요', 'posture-wrong', 2); return; }
-      if (!S.pos.cover) { toast('윗이불 끝을 접어 올려 회음부만 최소 노출하세요', 'info'); return; }
+      if (S.pos.knee < loQ || S.pos.knee > hiQ) { addErr('posture', femaleQ ? '여성 대상자는 배횡와위(무릎 굽혀 다리 벌리기 ' + loQ + '~' + hiQ + '°)로 체위를 취해야 해요' : '남성 대상자는 앙와위(다리를 펴고 똑바로 ' + loQ + '~' + hiQ + '°)로 회음부만 노출하세요', 'posture-wrong', 2); return; }
+      if (!S.pos.cover) { toast('윗이불을 끌어다 접어 올려 회음부만 최소 노출하세요', 'info'); return; }
       completeStep((femaleQ ? '배횡와위' : '앙와위') + ' 체위·노출 최소화 완료'); return;
     }
     /* ── 4/11 방수포·세트 개봉 ── */
-    if (act === 'stc-kit-drape') {
-      if (id !== 'openkit') return;
-      S.kit.drape = !S.kit.drape; fx('tap');
-      if (S.kit.drape) toast('방수포를 대상자 둔부 밑에 깔았어요 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-kit-open') {
-      if (id !== 'openkit') return;
-      if (!S.kit.drape) { toast('먼저 방수포를 둔부 밑에 깔아 주세요', 'info'); return; }
-      if (!S.kit.opened) { S.kit.opened = true; fx('snap'); toast('멸균 도뇨 세트를 무균적으로 펼쳤어요 — 먼 쪽 날개부터 여세요', 'ok'); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-kit-flap') {
-      if (id !== 'openkit' || !S.kit.opened) return;
-      var fk = el.getAttribute('data-k'), fl = S.kit.flaps;
-      if (fl.indexOf(fk) >= 0) return;
-      var okF = (fk === 'far' && fl.length === 0) || ((fk === 'left' || fk === 'right') && fl.indexOf('far') >= 0 && fl.indexOf('near') < 0) || (fk === 'near' && fl.indexOf('left') >= 0 && fl.indexOf('right') >= 0);
-      if (!okF) {
-        addErr('open-order', '세트 개봉 순서 오류 — 먼 쪽 날개 → 양옆 날개 → 내 몸 쪽 순서로 열어야 멸균 영역이 오염되지 않아요' + (fk === 'near' ? ' (내 몸 쪽부터 열면 오염 −2!)' : ''), 'open-order', 2);
-        return;
-      }
-      fl.push(fk); fx('snap');
-      if (fl.length === 4) toast('세트 날개 개봉 완료 ✓ — 멸균 영역 준비됨', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-kit-cross') {
-      if (id !== 'openkit') return;
-      addErr('cross', '멸균 영역을 가로질러 손을 뻗으면 오염돼요 — 세트 옆에서 날개를 열고 안쪽 물품은 멸균 영역 안에서만 다룹니다', 'kit-cross', 2);
-      return;
-    }
-    if (act === 'stc-kit-pour') {
-      if (id !== 'openkit' || !S.kit.opened) return;
-      if (S.kit.flaps.length < 4) { toast('세트 날개를 모두 연 뒤 소독액을 붓세요', 'info'); return; }
-      S.kit.poured = !S.kit.poured; fx('pour');
-      if (S.kit.poured) toast('종지에 소독액을 부어 소독솜을 적셨어요 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'stc-kit-done') {
       if (id !== 'openkit' || !kitReady()) return;
       completeStep('방수포·멸균 세트 무균 개봉 완료 — 먼 쪽→양옆→내 몸 쪽'); return;
     }
     /* ── 5/11 멸균장갑·카테터 윤활 ── */
-    if (act === 'stc-glv-inner') {
+    if (act === 'stc-glv-trap') {
       if (id !== 'gloves') return;
-      S.glv.inner = !S.glv.inner; fx('tap');
-      if (S.glv.inner) toast('커프 안쪽(접힌 면)만 잡고 첫 장갑 착용 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-glv-second') {
-      if (id !== 'gloves') return;
-      if (!S.glv.inner) { toast('먼저 첫 장갑을 착용하세요', 'info'); return; }
-      S.glv.second = !S.glv.second; fx('tap');
-      if (S.glv.second) toast('두 번째 멸균장갑 착용 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-glv-bare') {
-      if (id !== 'gloves') return;
-      addErr('glove-bare', '맨손으로 장갑 바깥면을 만지면 오염돼요 — 커프 안쪽(접힌 면)만 잡고 착용하세요', 'glove-bare', 2);
-      return;
-    }
-    if (act === 'stc-glv-cat') {
-      if (id !== 'gloves') return;
-      var ck = el.getAttribute('data-k');
-      if (ck === 'nelaton') { S.glv.cat = 'nelaton'; fx('tap'); toast('단순도뇨관(넬라톤 카테터) ' + S.cathSize + ' 선택 ✓', 'ok'); }
-      else if (ck === 'foley') { S.glv.cat = 'foley'; addErr('foley', '유치도뇨관(Foley)은 풍선·소변주머니가 달린 유치도뇨용 — 단순도뇨는 일회용 넬라톤 카테터(' + S.cathSize + ')를 씁니다', 'cat-foley', 2); }
-      else { S.glv.cat = '18'; addErr('cat18', '18Fr은 단순도뇨에 너무 굵어 요도 손상을 일으켜요 — ' + (S.patient.sex === '여' ? '여 6~7Fr' : '남 7~8Fr') + '를 쓰세요', 'cat-18', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-glv-vaseline') {
-      if (id !== 'gloves') return;
-      addErr('vaseline', '지용성 바셀린은 물에 씻기지 않아 요도·방광을 자극하고 감염 위험을 높여요 — 수용성 윤활제를 쓰세요', 'vaseline', 2);
+      var gk = el.getAttribute('data-k');
+      if (gk === 'bare') addErr('glove-bare', '맨손으로 장갑 바깥면을 만지면 오염돼요 — 커프 안쪽(접힌 면)만 잡고 착용하세요', 'glove-bare', 2);
+      else addErr('vaseline', '지용성 바셀린은 물에 씻기지 않아 요도·방광을 자극하고 감염 위험을 높여요 — 수용성 윤활제를 쓰세요', 'vaseline', 2);
       return;
     }
     if (act === 'stc-lub-amt') {
@@ -1881,48 +2350,16 @@
       completeStep('멸균장갑 착용·넬라톤 ' + S.cathSize + '·수용성 윤활제 ' + g.lub + 'cm 도포 완료'); return;
     }
     /* ── 6/11 공포·회음부 소독 ── */
-    if (act === 'stc-cln-hole') {
-      if (id !== 'cleanse') return;
-      S.cln.hole = !S.cln.hole; fx('tap');
-      if (S.cln.hole) toast('공포(hole towel)로 외음부만 덮었어요 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-cln-hold') {
-      if (id !== 'cleanse') return;
-      if (!S.cln.hole) { toast('공포로 외음부를 덮은 뒤 비우세손으로 벌려 고정하세요', 'info'); return; }
-      S.cln.hold = !S.cln.hold; fx('tap');
-      if (S.cln.hold) toast('비우세손으로 음순을 벌려 요도구를 고정 ✓ — 소독이 끝날 때까지 유지합니다', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'stc-cln-nondom') {
       if (id !== 'cleanse') return;
       addErr('nondom', '한 번 닿은 비우세손은 다시 멸균 물품을 만지지 않아요 — 비우세손은 벌려 고정한 채 우세손(또는 겸자)으로 소독솜을 집으세요', 'nondom', 2);
       return;
-    }
-    if (act === 'stc-cln-swab') {
-      if (id !== 'cleanse' || !S.cln.hold || S.cln.stage >= 3) return;
-      var sk = el.getAttribute('data-k'), stds = (S.patient.sex === '여' ? CLEANSE_F : CLEANSE_M), st = stds[S.cln.stage];
-      if (sk === 'new') {
-        S.cln.stage++; fx('swab');
-        toast(st.n + ' 소독 ✓ — 새 소독솜으로 위→아래로 닦았어요', 'ok');
-        if (S.cln.stage >= 3) toast('회음부 소독 완료 ✓ — ' + (S.patient.sex === '여' ? '대음순→소음순→요도' : '요도구 중심→바깥쪽'), 'ok');
-        paintOverlay(); paintCta(); instRefresh(); return;
-      }
-      if (sk === 'reuse') { addErr('cln-reuse', '닦은 소독솜을 재사용하면 오염이 요도로 옮겨요 — 한 번 닦을 때마다 새 소독솜으로 교체하세요', 'cln-reuse', 2); return; }
-      if (sk === 'down') { addErr('cln-down', '아래→위로 닦으면 항문 쪽 오염이 요도로 옮겨요 — 반드시 위에서 아래로 닦으세요', 'cln-down', 2); return; }
-      addErr('cln-rub', '왕복으로 문지르면 닦은 부위를 다시 오염시켜요 — 한 방향으로 한 번만 닦으세요', 'cln-rub', 2); return;
     }
     if (act === 'stc-cln-done') {
       if (id !== 'cleanse' || !clnReady()) return;
       completeStep('공포 덮기·회음부 소독 완료 — ' + (S.patient.sex === '여' ? '대음순→소음순→요도' : '요도구 중심→바깥쪽')); return;
     }
     /* ── 7/11 카테터 삽입 ── */
-    if (act === 'stc-ins-relax') {
-      if (id !== 'insert' || S.ins.phase !== 'a') return;
-      S.ins.relax = !S.ins.relax; fx('tap');
-      if (S.ins.relax) toast('“숨을 크게 내쉬세요” 이완 안내 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
     if (act === 'stc-dep-amt') {
       if (id !== 'insert' || S.ins.phase !== 'a') return;
       S.ins.depth = clamp(S.ins.depth + Number(el.getAttribute('data-k')), 0, INS_MAX); fx('tap');
@@ -1935,23 +2372,19 @@
       if (S.ins.depth > S.insHi) { addErr('over-ins', '너무 깊게/세게 삽입하면 요도 손상·출혈 위험 — ' + S.insLo + '~' + S.insHi + 'cm로 맞추세요', 'ins-over', 2); return; }
       if (S.misIns && !S.ins.replaced && !S.ins.misShown) {
         S.ins.misShown = true; S.ins.phase = 'mis'; fx('warn');
-        toast('⚠ 소변이 나오지 않아요 — 카테터가 질 쪽으로 오삽입됐어요! 즉시 빼서 폐기·새 카테터로 교체하세요', 'warn');
+        toast('⚠ 소변이 나오지 않아요 — 카테터가 질 쪽으로 오삽입됐어요! 무대의 새 카테터로 교체하세요', 'warn');
         paintOverlay(); paintCta(); instRefresh(); return;
       }
       S.ins.inserted = true; S.ins.phase = 'b'; S.ins.extra = 0; fx('ok');
       toast('소변이 나오기 시작했어요 ✓ — 방광 안에 끝이 안정되도록 ' + EXTRA_LO + '~' + EXTRA_HI + 'cm 더 삽입하세요', 'ok');
       paintOverlay(); paintCta(); instRefresh(); return;
     }
-    if (act === 'stc-ins-mis') {
+    if (act === 'stc-ins-trap') {
       if (id !== 'insert' || S.ins.phase !== 'mis') return;
-      var ms = el.getAttribute('data-k');
-      if (ms === 'replace') {
-        S.ins.replaced = true; S.ins.phase = 'a'; S.ins.inserted = false; S.ins.misShown = true; S.ins.depth = 0; fx('waste');
-        toast('오삽입 카테터를 즉시 빼서 폐기하고 새 카테터로 교체했어요 ✓ — 다시 삽입하세요', 'ok');
-        paintOverlay(); paintCta(); instRefresh(); return;
-      }
-      if (ms === 'push') { addErr('mis-push', '질 쪽으로 잘못 들어간 카테터를 더 밀면 요도 손상·감염 위험 — 즉시 빼서 폐기하고 새 카테터로 교체하세요', 'mis-push', 2); return; }
-      addErr('mis-reuse', '오염된 카테터는 닦아도 재사용할 수 없어요 — 즉시 폐기하고 새 카테터로 교체하세요', 'mis-reuse', 2); return;
+      var mk = el.getAttribute('data-k');
+      if (mk === 'push') addErr('mis-push', '질 쪽으로 잘못 들어간 카테터를 더 밀면 요도 손상·감염 위험 — 즉시 빼서 폐기하고 새 카테터로 교체하세요', 'mis-push', 2);
+      else addErr('mis-reuse', '오염된 카테터는 닦아도 재사용할 수 없어요 — 즉시 폐기하고 새 카테터로 교체하세요', 'mis-reuse', 2);
+      return;
     }
     if (act === 'stc-ext-amt') {
       if (id !== 'insert' || S.ins.phase !== 'b') return;
@@ -1966,67 +2399,34 @@
       completeStep('카테터 삽입 완료 — ' + (S.patient.sex === '여' ? '5~8cm' : '12~18cm') + ' 삽입 후 ' + S.ins.extra + 'cm 추가'); return;
     }
     /* ── 8/11 소변 배액·검체 채취 ── */
-    if (act === 'stc-drn-clamp') {
-      if (id !== 'drain' || !S.highVolCase) return;
+    if (act === 'stc-drn-trap') {
+      if (id !== 'drain') return;
       var dck = el.getAttribute('data-k');
-      if (dck === 'keep') {
-        addErr('highvol', '1,000mL 이상 급속 배액은 방광 감압 후 저혈압·어지럼·미주신경 반응 위험 — 카테터를 눌러 배액을 잠시 멈추고 활력징후를 확인하세요', 'highvol', 2);
-        return;
-      }
-      if (S.drn.clamped) return;
-      S.drn.clamped = true; fx('tap');
-      toast('카테터를 눌러 배액을 잠시 멈추고 활력징후를 확인했어요 ✓ — 의사에게 보고하세요', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-drn-spec') {
-      if (id !== 'drain' || !S.specNeeded || !S.drn.done) return;
-      var spk = el.getAttribute('data-k');
-      if (spk === 'cup') { S.drn.spec = true; fx('swab'); toast('중간 소변을 무균 검체통에 채취했어요 ✓ — 검사·배양 의뢰', 'ok'); paintOverlay(); paintCta(); instRefresh(); return; }
-      addErr('spec-bowl', '곡반에 고인 소변은 오염됐을 수 있어요 — 중간에 흐르는 소변을 무균 검체통에 직접 채취하세요', 'spec-bowl', 2); return;
+      if (dck === 'keep') addErr('highvol', '1,000mL 이상 급속 배액은 방광 감압 후 저혈압·어지럼·미주신경 반응 위험 — 카테터를 눌러 배액을 잠시 멈추고 활력징후를 확인하세요', 'highvol', 2);
+      else addErr('spec-bowl', '곡반에 고인 소변은 오염됐을 수 있어요 — 중간에 흐르는 소변을 무균 검체통에 직접 채취하세요', 'spec-bowl', 2);
+      return;
     }
     if (act === 'stc-drn-done') {
       if (id !== 'drain' || !drnReady()) return;
-      completeStep('소변 ' + fmtVol(S.urineVol) + 'mL 배액 완료 — ' + S.urineLook + (S.specNeeded ? ' · 중간 소변 검체 채취' : '')); return;
+      completeStep('소변 ' + fmtVol(S.urineVol) + 'mL 배액 완료 — ' + S.urineLook + (S.specNeeded ? ' · 중간 소변 검체 채취' : '') + (S.highVolCase && S.drn.reported ? ' · 1,000mL 도달 시 감압·의사 보고' : '')); return;
     }
     /* ── 9/11 카테터 발침·건조 ── */
-    if (act === 'stc-rem-go') {
-      if (id !== 'remove' || S.rem.removed || S.rem.started) return;
-      S.rem.started = true; S.rem.t = 0; fx('tap');
-      toast('“숨을 내쉬세요” 호흡에 맞춰 천천히 회전하며 뺍니다…', 'info');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-rem-pull') {
+    if (act === 'stc-rem-trap') {
       if (id !== 'remove') return;
-      addErr('rude-pull', '카테터를 세게 잡아당기면 요도 점막 손상·출혈 — 호흡에 맞춰 천천히 회전하며 빼세요', 'rude-pull', 2); return;
-    }
-    if (act === 'stc-rem-wipe') {
-      if (id !== 'remove' || !S.rem.removed) return;
-      S.rem.wiped = true; fx('swab');
-      toast('마른 거즈로 요도구와 주위를 닦아 건조했어요 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-rem-reuse') {
-      if (id !== 'remove') return;
-      addErr('rem-reuse', '사용한 소독솜으로 다시 닦으면 피부를 자극하고 오염돼요 — 새 마른 거즈로 닦아 건조하세요', 'rem-reuse', 2); return;
+      var rk = el.getAttribute('data-k');
+      if (rk === 'pull') addErr('rude-pull', '카테터를 세게 잡아당기면 요도 점막 손상·출혈 — 호흡에 맞춰 천천히 회전하며 빼세요', 'rude-pull', 2);
+      else addErr('rem-reuse', '사용한 소독솜으로 다시 닦으면 피부를 자극하고 오염돼요 — 새 마른 거즈로 닦아 건조하세요', 'rem-reuse', 2);
+      return;
     }
     if (act === 'stc-rem-done') {
       if (id !== 'remove' || !remReady()) return;
       completeStep('카테터 발침·회음부 건조 완료'); return;
     }
     /* ── 10/11 원상복귀·측정·폐기물 ── */
-    if (act === 'stc-aft-restore') {
+    if (act === 'stc-aft-trap') {
       if (id !== 'aftercare') return;
-      var ark = el.getAttribute('data-k');
-      if (ark === 'ok') { S.aft.restored = true; fx('tap'); toast('공포·장갑 정리, 이불 덮기·호출벨 제공·커튼 열기 ✓', 'ok'); }
-      else { addErr('no-restore', '이불 덮기·호출벨 제공·커튼 열기 등 원상복귀를 하지 않으면 프라이버시·안전 문제 — 원상복귀하세요', 'aft-no-restore', 2); }
-      paintOverlay(); paintCta(); instRefresh(); return;
-    }
-    if (act === 'stc-aft-measure') {
-      if (id !== 'aftercare') return;
-      if (!S.aft.restored) { toast('먼저 원상복귀(이불·호출벨·커튼)를 하세요', 'info'); return; }
-      S.aft.measured = !S.aft.measured; fx('tap');
-      if (S.aft.measured) toast('1회용 장갑 착용 후 소변기로 옮겨 소변량 ' + fmtVol(S.urineVol) + 'mL 측정 ✓', 'ok');
-      paintOverlay(); paintCta(); instRefresh(); return;
+      addErr('no-restore', '이불 덮기·호출벨 제공·커튼 열기 등 원상복귀를 하지 않으면 프라이버시·안전 문제 — 원상복귀하세요', 'aft-no-restore', 2);
+      return;
     }
     if (act === 'stc-final-hyg') { if (id !== 'aftercare') return; openHyg('final', 'gel'); return; }
     if (act === 'stc-open-record') { if (id !== 'aftercare' && id !== 'recordstep') return; fx('tap'); openRecord(); return; }
@@ -2051,17 +2451,34 @@
       if (doneN < recordChecks().length || !S.record.resp) return;
       finish(); return;
     }
+    /* ── 드롭존 탭 (물품을 눌러 고른 뒤 칸 누르기) ── */
+    if (act === 'stc-zone') { handleZoneTap(el.getAttribute('data-k')); return; }
   }
 
   function dropAt(uv, key) {
     var id = STEPS[curStepIdx()].id;
+    if (key === 'band' || key === 'blanket' || key === 'nelaton' || key === 'foley' || key === 'c18' || key === 'fresh' || key === 'used' || key === 'newcath' || key === 'spec' || key === 'drygauze' || key === 'urinal') { dropItemAt(uv, key); return; }
     if (id === 'openkit') {
-      if (key !== 'drape') return;
-      var inHip = uv.u >= 0.34 && uv.u <= 0.66 && uv.v >= 0.50 && uv.v <= 0.88;
-      if (!inHip) { toast('방수포를 대상자 둔부 밑으로 끌어다 놓으세요', 'info'); return; }
-      S.kit.drape = true; S.armed = null; fx('drop');
-      toast('방수포를 둔부 밑에 깔았어요 ✓', 'ok');
-      paintScene(); paintOverlay(); paintTray(); paintCta(); instRefresh();
+      if (key === 'drape') {
+        var inHip = uv.u >= 0.34 && uv.u <= 0.66 && uv.v >= 0.50 && uv.v <= 0.88;
+        if (!inHip) { toast('방수포를 대상자 둔부 밑으로 끌어다 놓으세요', 'info'); return; }
+        S.kit.drape = true; S.armed = null; fx('drop');
+        toast('방수포를 둔부 밑에 깔았어요 ✓', 'ok');
+        paintOverlay(); paintTray(); paintCta(); instRefresh(); return;
+      }
+      if (key === 'dset') {
+        if (!S.kit.drape) { toast('먼저 방수포를 둔부 밑에 깔아 주세요', 'info'); return; }
+        var sp = stageXY(uv);
+        if (Math.hypot(sp.x - ZS.kit.set[0], sp.y - ZS.kit.set[1]) <= ZS.setR + 12) { applyKitSet(); return; }
+        toast('멸균 도뇨 세트를 쟁반(점선 칸)으로 끌어다 펼치세요', 'info'); return;
+      }
+      if (key === 'antiseptic') {
+        if (!S.kit.opened) { toast('먼저 멸균 도뇨 세트를 펼치세요', 'info'); return; }
+        if (S.kit.flaps.length < 4) { toast('세트 날개를 모두 연 뒤 소독액을 붓세요', 'info'); return; }
+        var sp2 = stageXY(uv);
+        if (Math.hypot(sp2.x - ZS.kit.cup[0], sp2.y - ZS.kit.cup[1]) <= 66) { applyKitPour(); return; }
+        toast('소독액을 종지(점선 칸)에 부으세요', 'info'); return;
+      }
       return;
     }
     if (id === 'cleanse') {
@@ -2070,7 +2487,7 @@
       if (!inPer) { toast('공포를 외음부(회음부) 위로 끌어다 놓으세요', 'info'); return; }
       S.cln.hole = true; S.armed = null; fx('drop');
       toast('공포(hole towel)로 외음부만 덮었어요 ✓', 'ok');
-      paintScene(); paintOverlay(); paintTray(); paintCta(); instRefresh();
+      paintOverlay(); paintTray(); paintCta(); instRefresh();
       return;
     }
     if (id === 'aftercare') {
@@ -2094,9 +2511,6 @@
     }
   }
 
-  /* ═══════════════════════════════════════════════════════════════
-     디버그 · 외부 API
-     ═══════════════════════════════════════════════════════════════ */
   function debugInfo() {
     if (!S) return null;
     var i = curStepIdx();
@@ -2114,25 +2528,27 @@
       hyg: { done: S.hyg.count > 0, count: S.hyg.count, open: hyAct.open, phase: hyAct.phase, step: hyAct.step, prog: hyAct.prog, moved: hyAct.moved || 0, need: hyAct.need || 0, method: hyAct.method || S.hyg.method || null, mode: S._hygMode || null },
       hyg3: { done: !!S.hyg3.done },
       guard: { armed: !!(M && M.guardArmed), exitAsk: !!(M && M.exitAsk), resumed: !!(M && M.resumed) },
-      check: { openQ: c.openQ, matched: Object.assign({}, c.matched), explained: !!c.explained, curtain: !!c.curtain, ready: checkReady() },
-      pos: { posture: p.posture, cover: !!p.cover, curtain: !!S.check.curtain, ready: posReady() },
+      check: { openQ: c.openQ, matched: Object.assign({}, c.matched), explained: !!c.explained, curtain: !!c.curtain, trapClosed: !!c.trapClosed, ready: checkReady() },
+      pos: { knee: p.knee, kneeLo: (S.patient.sex === '여' ? KNEE_F[0] : KNEE_M[0]), kneeHi: (S.patient.sex === '여' ? KNEE_F[1] : KNEE_M[1]), cover: !!p.cover, curtain: !!S.check.curtain, ready: posReady() },
       kit: { drape: !!k.drape, opened: !!k.opened, flaps: k.flaps.slice(), poured: !!k.poured, ready: kitReady() },
       glv: { inner: !!g.inner, second: !!g.second, cat: g.cat, lub: g.lub, ready: glvReady() },
-      cln: { hole: !!cl.hole, hold: !!cl.hold, stage: cl.stage, ready: clnReady() },
+      cln: { hole: !!cl.hole, hold: !!cl.hold, stage: cl.stage, swabOnZone: !!cl.swabOnZone, usedOnStage: !!cl.usedOnStage, scrub: Math.round((cl.scrub || 0) * 10) / 10, ready: clnReady() },
       ins: { relax: !!ins.relax, depth: ins.depth, phase: ins.phase, inserted: !!ins.inserted, extra: ins.extra, extraDone: !!ins.extraDone, misShown: !!ins.misShown, replaced: !!ins.replaced },
-      drn: { t: Math.round((d.t || 0) * 100) / 100, vol: d.vol, draining: !!d.draining, done: !!d.done, clamped: !!d.clamped, hold: Math.round((d.hold || 0) * 100) / 100, holding: !!d.holding, reported: !!d.reported, spec: !!d.spec, ready: drnReady() },
+      drn: { t: Math.round((d.t || 0) * 100) / 100, vol: d.vol, started: !!d.started, draining: !!d.draining, done: !!d.done, clamped: !!d.clamped, hold: Math.round((d.hold || 0) * 100) / 100, holding: !!d.holding, reported: !!d.reported, spec: !!d.spec, ready: drnReady() },
       rem: { started: !!rm.started, t: Math.round((rm.t || 0) * 100) / 100, removed: !!rm.removed, wiped: !!rm.wiped, ready: remReady() },
       aft: { restored: !!af.restored, measured: !!af.measured, waste: { sorted: Object.assign({}, af.waste.sorted), done: !!af.waste.done } },
       record: { open: S.record.open, checks: S.record.checks.filter(Boolean).length, resp: S.record.resp, submitted: S.record.submitted, note: S.record.note },
       complete: S.complete ? { t: Math.round(S.complete.t * 100) / 100, dur: S.complete.dur, next: S.complete.next, msg: S.complete.msg } : null,
+      hold: S.hold ? S.hold.k : null,
       armed: S.armed,
       html: S.record.open ? 'record' : S._hygMode ? 'hyg' : S.done ? 'result' : null
     };
   }
+
   function jump(i) {
     if (!S) return;
     i = clamp(Number(i) || 0, 0, 10);
-    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null;
+    S.done = false; S.result = null; S.record.open = false; S._hygMode = null; S.emrOpen = false; S.armed = null; S.drag = null; S.complete = null; S.hold = null;
     S.hyg = newHyg(); S.hyg3 = newHygDone();
     S.check = newCheck(); S.pos = newPos(); S.kit = newKit(); S.glv = newGlv(); S.cln = newCln(); S.ins = newIns(); S.drn = newDrn(); S.rem = newRem(); S.aft = newAft(); S.record = newRecord();
     S.held = false; S.holdReason = ''; S.insertTime = '';
@@ -2145,17 +2561,17 @@
     enterStep(i);
     if (i >= 1) { S.hyg.count = 1; }
     if (i >= 2) {
-      S.hyg.count = 1; S.check = { openQ: 'open', matched: { name: true, reg: true }, explained: true, curtain: true };
+      S.hyg.count = 1; S.check = { openQ: 'open', matched: { name: true, reg: true }, explained: true, curtain: true, trapClosed: false };
     }
-    if (i >= 3) { S.pos = { posture: female ? 'dorsal' : 'supine', cover: true }; }
+    if (i >= 3) { S.pos = { knee: Math.round((female ? (KNEE_F[0] + KNEE_F[1]) : (KNEE_M[0] + KNEE_M[1])) / 2), cover: true }; }
     if (i >= 4) { S.kit = { drape: true, opened: true, flaps: ['far', 'left', 'right', 'near'], poured: true }; }
     if (i >= 5) { S.glv = { inner: true, second: true, cat: 'nelaton', lub: Math.round((S.lubLo + S.lubHi) / 2) }; }
-    if (i >= 6) { S.cln = { hole: true, hold: true, stage: 3 }; }
+    if (i >= 6) { S.cln = { hole: true, hold: true, stage: 3, swabOnZone: false, usedOnStage: true, scrub: 0, up: 0 }; }
     if (i >= 7) {
       S.ins = { relax: true, depth: S.insHi, phase: 'c', inserted: true, extra: 3, extraDone: true, misShown: true, replaced: !!S.misIns };
       if (!S.insertTime) S.insertTime = stampText();
     }
-    if (i >= 8) { S.drn = { t: DRAIN_T, vol: S.urineVol, draining: false, done: true, clamped: !!S.highVolCase, hold: 0, holding: false, reported: !!S.highVolCase, spec: !!S.specNeeded }; }
+    if (i >= 8) { S.drn = { t: DRAIN_T, vol: S.urineVol, started: true, draining: false, done: true, clamped: !!S.highVolCase, hold: 0, holding: false, reported: !!S.highVolCase, spec: !!S.specNeeded }; }
     if (i >= 9) { S.rem = { started: false, t: REMOVE_T, removed: true, wiped: true }; }
     if (i >= 10) { S.aft = { restored: true, measured: true, waste: { sorted: { catheter: true, swab: true, pack: true }, done: true } }; S.hyg3.done = true; }
     paintAll();
@@ -2171,24 +2587,25 @@
     debugInfo: debugInfo, jump: jump,
     api: {
       state: function () { return S; },
+      refresh: function () { if (M && S) paintAll(); },
       open: function (mode) { openHyg(mode || 'main', 'gel'); },
       finishToRecord: function () {
         if (!S || S.done) return;
         var female = S.patient.sex === '여';
         S.hyg.count = Math.max(1, S.hyg.count);
-        S.check = { openQ: 'open', matched: { name: true, reg: true }, explained: true, curtain: true };
-        S.pos = { posture: female ? 'dorsal' : 'supine', cover: true };
+        S.check = { openQ: 'open', matched: { name: true, reg: true }, explained: true, curtain: true, trapClosed: false };
+        S.pos = { knee: Math.round((female ? (KNEE_F[0] + KNEE_F[1]) : (KNEE_M[0] + KNEE_M[1])) / 2), cover: true };
         S.kit = { drape: true, opened: true, flaps: ['far', 'left', 'right', 'near'], poured: true };
         S.glv = { inner: true, second: true, cat: 'nelaton', lub: Math.round((S.lubLo + S.lubHi) / 2) };
-        S.cln = { hole: true, hold: true, stage: 3 };
+        S.cln = { hole: true, hold: true, stage: 3, swabOnZone: false, usedOnStage: true, scrub: 0, up: 0 };
         S.ins = { relax: true, depth: S.insHi, phase: 'c', inserted: true, extra: 3, extraDone: true, misShown: true, replaced: !!S.misIns };
         if (!S.insertTime) S.insertTime = stampText();
-        S.drn = { t: DRAIN_T, vol: S.urineVol, draining: false, done: true, clamped: !!S.highVolCase, hold: REPORT_HOLD, holding: false, reported: !!S.highVolCase, spec: !!S.specNeeded };
+        S.drn = { t: DRAIN_T, vol: S.urineVol, started: true, draining: false, done: true, clamped: !!S.highVolCase, hold: REPORT_HOLD, holding: false, reported: !!S.highVolCase, spec: !!S.specNeeded };
         S.rem = { started: false, t: REMOVE_T, removed: true, wiped: true };
         S.aft = { restored: true, measured: true, waste: { sorted: { catheter: true, swab: true, pack: true }, done: true } };
         S.hyg3.done = true;
         S.record = newRecord();
-        S.complete = null; S.armed = null; S.drag = null;
+        S.complete = null; S.armed = null; S.drag = null; S.hold = null;
         S.stepIdx = 10;
         paintAll();
         openRecord();

@@ -15,7 +15,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.52.0';
+  var VERSION = '2.53.0';
 
   /* v2.50.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
@@ -45,7 +45,7 @@
 
   var RATE_LO = 15, RATE_HI = 20;  /* 첫 15분 저속 구간 */
 
-  /* v2.52.0 — 직접 조작 2·3·4·9단계 상수 */
+  /* v2.53.0 — 직접 조작 2·3·4·9단계 상수 */
   var HOLD_DEFS = { bt: 0.9, rr: 0.9, spo2: 0.9, mag: 0.9, clamp: 0.7, prime: 0.9, midvs: 0.9, temp: 0.9, breath: 0.9, clampStop: 0.8, report: 3.0 };
   var SCRUB_NEED = { bag: 0.24, swab: 0.22 };
   var OBS_DEFS = [
@@ -1151,7 +1151,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.52.0 — 직접 조작 프리미티브 (핫스팟 버블 · 드래그 아이템 · 드롭존 · 문지름 · 홀드 · 슬라이더)
+     v2.53.0 — 직접 조작 프리미티브 (핫스팟 버블 · 드래그 아이템 · 드롭존 · 문지름 · 홀드 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
   function bubInner(icn, title, sub) { return '<span class="bt-bic">' + icn + '</span><span class="bt-blb"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'; }
   function dhot(act, k, x, y, inner, cls, aria, hold) {
@@ -1548,7 +1548,7 @@
     }
   }
 
-  /* v2.52.0 — tickJudge 는 홀드 시스템(tickHold/holdComplete)이 대체 */
+  /* v2.53.0 — tickJudge 는 홀드 시스템(tickHold/holdComplete)이 대체 */
 
   function tickEnd(dt) {
     var f = S.fin; if (!f || !f.postMeasuring) return;
@@ -2512,7 +2512,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.52.0 — 직접 조작 헬퍼 (홀드 · 문지름 · 슬라이더 · 대조/교체 드롭)
+     v2.53.0 — 직접 조작 헬퍼 (홀드 · 문지름 · 슬라이더 · 대조/교체 드롭)
      ═══════════════════════════════════════════════════════════════ */
   function itemIcon(k) { return k === 'band' ? 'idband' : k === 'badge' ? 'badge' : k === 'pen' ? 'pen' : 'box'; }
   function holdAllowed(k) {

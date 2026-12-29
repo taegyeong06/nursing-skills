@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.52.0 — 24번 비위관(L-tube) 삽입·고정·확인 「2D 벡터 황금 엔진」(NS_LTSIM) — 직접 조작형 전면 개편
+   Rnloom v2.53.0 — 24번 비위관(L-tube) 삽입·고정·확인 「2D 벡터 황금 엔진」(NS_LTSIM) — 직접 조작형 전면 개편
    ─ 01~23번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 비위관(L-tube 14~16Fr Levin)·수용성 윤활제(젤리)·50mL 주사기(관장용/Toomey)·청진기·pH 시험지·고정 테이프(Y자·나비)·곡반·방수포·수건·청결 장갑·컵과 빨대(물)·펠라이트·설압자·생리식염수·소독솜·의료폐기물통·손소독제·간호기록지 + 함정: 유성(바셀린) 윤활제·22Fr 굵은 카테터·비멸균/개봉 방치 카테터 −2)
       → 2) 손위생(6단계 문지름) · 개방형/폐쇄형 질문 핫스팟 · 입원팔찌→처방 대조 드래그 · 설명·알레르기·금기·비강 개통성 핫스팟 · 두개저 골절 금기/불안·거부 분기(함정 −2)
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.52.0';
+  var VERSION = '2.53.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -153,7 +153,7 @@
     '위 내용물 흡인·pH 확인 후 이상 반응 없음 — 처방에 따라 클램핑·배액백 연결함'
   ];
 
-  /* ── v2.52.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+  /* ── v2.53.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.lt-icard)가 왼쪽 30%를 차지하므로
      모든 부유 요소는 x ≥ 0.40에 둔다. */
   var POS = {
@@ -326,7 +326,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
-  /* v2.52.0 — 직접 조작형 단계 상태 */
+  /* v2.53.0 — 직접 조작형 단계 상태 */
   function newCheck() { return { ask: '', askOk: false, wri: false, explain: false, allergy: false, nostril: false, contra: false, ev: '', evOk: false }; }
   function newProtect() { return { curtain: false, pos: '', posOk: false, pad: false, basin: false, glove: false }; }
   function newMeasure() { return { lm: 0, nex: 40, nexSet: false, nexOk: false, marked: false, umb: false }; }
@@ -824,7 +824,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.52.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 문지름 구역 · 슬라이더)
+     v2.53.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 문지름 구역 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1328,7 +1328,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.52.0 — 슬라이더(NEX cm · 흡인액 pH) · 문지름(삼키기 진행) · 루프
+     v2.53.0 — 슬라이더(NEX cm · 흡인액 pH) · 문지름(삼키기 진행) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function sliderFromClient(kind, cx) {
     if (!S) return;
