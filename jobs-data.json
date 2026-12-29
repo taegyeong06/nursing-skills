@@ -4,114 +4,17 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-29T19:45:31+09:00",
- "fetchedAt": "2026-12-29T19:45:31+09:00",
- "hash": "d126ef3529c4b661",
- "total": 27,
+ "updatedAt": "2026-12-30T01:41:58+09:00",
+ "fetchedAt": "2026-12-30T01:41:58+09:00",
+ "hash": "a1acfb9199bbe617",
+ "total": 26,
  "counts": {
-  "rn": 24,
-  "rn_new": 19,
-  "rn_exp": 16,
+  "rn": 23,
+  "rn_new": 18,
+  "rn_exp": 15,
   "lpn": 6
  },
  "jobs": [
-  {
-   "id": "alio-308075",
-   "source": "alio",
-   "sourceName": "알리오 공공기관 채용정보",
-   "title": "보건의료직 6급 간호사/응급구조사(중앙응급의료상황실) 채용 공고",
-   "hospital": "국립중앙의료원",
-   "org": "국립중앙의료원",
-   "regions": [
-    "gwangju",
-    "jeonnam",
-    "seoul",
-    "incheon",
-    "daejeon",
-    "daegu",
-    "busan",
-    "ulsan",
-    "gyeonggi",
-    "gangwon",
-    "chungnam",
-    "chungbuk",
-    "gyeongbuk",
-    "gyeongnam",
-    "jeonbuk",
-    "jeju",
-    "sejong"
-   ],
-   "location": "서울,인천,대전,대구,부산,울산,경기,강원,충남,충북,경북,경남,전북,제주,세종,전남광주",
-   "employment": "정규직",
-   "career": "신입+경력",
-   "category": "rn",
-   "tags": [
-    "rn",
-    "rn_new",
-    "rn_exp"
-   ],
-   "deadline": "2026-12-29",
-   "startDate": "2026-12-14",
-   "postedAt": "2026-12-14",
-   "period": "26.12.14 ~ 26.12.29",
-   "people": "1명",
-   "fields": [
-    "보건의료직 6급 간호사/응급구조사(중앙응급의료상황실)"
-   ],
-   "url": "https://job.alio.go.kr/recruitview.do?idx=308075",
-   "applyUrl": "https://nmc.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=275317",
-   "applySource": "institution"
-  },
-  {
-   "id": "alio-308077",
-   "source": "alio",
-   "sourceName": "알리오 공공기관 채용정보",
-   "title": "계약직(연구원/ 간호사 또는 응급구조사 또는 보건의료정보관리사/ 행정) 채용 공고",
-   "hospital": "국립중앙의료원",
-   "org": "국립중앙의료원",
-   "regions": [
-    "gwangju",
-    "jeonnam",
-    "seoul",
-    "incheon",
-    "daejeon",
-    "daegu",
-    "busan",
-    "ulsan",
-    "gyeonggi",
-    "gangwon",
-    "chungnam",
-    "chungbuk",
-    "gyeongbuk",
-    "gyeongnam",
-    "jeonbuk",
-    "jeju",
-    "sejong"
-   ],
-   "location": "서울,인천,대전,대구,부산,울산,경기,강원,충남,충북,경북,경남,전북,제주,세종,전남광주",
-   "employment": "비정규직",
-   "career": "신입+경력",
-   "category": "rn",
-   "tags": [
-    "rn",
-    "rn_new",
-    "rn_exp"
-   ],
-   "deadline": "2026-12-29",
-   "startDate": "2026-12-14",
-   "postedAt": "2026-12-14",
-   "period": "26.12.14 ~ 26.12.29",
-   "people": "15명",
-   "fields": [
-    "3. 계약직 간호사/응급구조사(중앙응급의료센터)",
-    "4. 계약직 간호사/응급구조사(닥터헬기·현장이송팀)",
-    "5. 계약직 간호사/응급구조사(외상·필수의료관리팀)",
-    "6. 계약직 간호사/응급구조사/보건의료정보관리사(인천응급의료지원센터)"
-   ],
-   "url": "https://job.alio.go.kr/recruitview.do?idx=308077",
-   "applyUrl": "https://nmc.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=275320",
-   "applySource": "institution"
-  },
   {
    "id": "alio-308108",
    "source": "alio",
@@ -368,6 +271,37 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308371",
    "applyUrl": "https://www.bohun.or.kr/gwangju/na/ntt/selectNttInfo.do?mi=32890&bbsId=1158&bbsSysId=gwangju&nttSn=192740",
+   "applySource": "institution"
+  },
+  {
+   "id": "alio-308472",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "칠곡경북대학교병원 2026년 12월 6차 임시직원 채용공고(행정, 간호사, 업무보조)",
+   "hospital": "칠곡경북대학교병원",
+   "org": "경북대학교병원",
+   "regions": [
+    "daegu"
+   ],
+   "location": "대구",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-04",
+   "startDate": "2026-12-30",
+   "postedAt": "2026-12-30",
+   "period": "26.12.30 ~ 27.01.04",
+   "people": "3명",
+   "fields": [
+    "간호사"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308472",
+   "applyUrl": "https://www.knuch.kr:442/content/04info/11_01.asp?proc_type=view&b_num=5112&rtn_url=%2Fcontent%2F04info%2F11%5F01%2Easp",
    "applySource": "institution"
   },
   {
