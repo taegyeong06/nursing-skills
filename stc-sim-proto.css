@@ -1411,3 +1411,13 @@ html[data-theme="dark"] .stc-root .stc-trapbtn { background: #4a1f2b; color: #ff
 /* v2.53.0 — 라이트 완료 텍스트 대비 보정 (#12906c → #0b6b52 on #e2f6ee = 5.7:1) */
 .stc-root .stc-tuberes.ok b { color: #0b6b52; }
 .stc-root .stc-crow-wrap, .stc-root .stc-cmrow.on .lb { color: var(--stc-ink); }
+
+/* v2.53.0 — 직접 조작 단계 경고 토스트는 최대 3줄까지 표시(기본 2줄 클램프 보정) */
+.stc-root[data-step="check"] .stc-toast,
+.stc-root[data-step="position"] .stc-toast,
+.stc-root[data-step="openkit"] .stc-toast,
+.stc-root[data-step="gloves"] .stc-toast,
+.stc-root[data-step="cleanse"] .stc-toast,
+.stc-root[data-step="insert"] .stc-toast,
+.stc-root[data-step="drain"] .stc-toast,
+.stc-root[data-step="remove"] .stc-toast { -webkit-line-clamp: 3; }
