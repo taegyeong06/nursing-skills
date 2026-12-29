@@ -6264,7 +6264,7 @@ html[data-theme="dark"] .ob2-rxrow { background: rgba(56, 90, 170, .22); }
 html[data-theme="dark"] .ob2-rxrow small, html[data-theme="dark"] .ob2-rxrow b { color: #B9CDFF; }
 html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body li, html[data-theme="dark"] .ob2-fold-body p, html[data-theme="dark"] .ob2-say p, html[data-theme="dark"] .ob2-handoff span, html[data-theme="dark"] .ob2-clue-it { color: var(--text-2); }
 
-/* ───────────────────────── v2.55.0 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
+/* ───────────────────────── v2.56.0 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
 .sq-cta-wrap { margin: 8px 0 10px; }
 .sq-cta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--accent-soft); background: var(--accent-soft); color: var(--accent-ink); border-radius: 16px; padding: 11px 14px; min-height: 56px; cursor: pointer; font: inherit; }
 .sq-cta:active { transform: scale(.99); }
@@ -6385,7 +6385,7 @@ html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body 
   .sq-runbar i { transition: none; }
 }
 
-/* ───────────────────────── v2.55.0 · 임상 현장 팁 (이론 vs 실제) 접이식 노트 ───────────────────────── */
+/* ───────────────────────── v2.56.0 · 임상 현장 팁 (이론 vs 실제) 접이식 노트 ───────────────────────── */
 details.card.fold.ctip-fold { margin-top: 8px; }
 details.card.fold.ctip-fold > summary { align-items: flex-start; gap: 8px; padding: 14px 16px; min-height: 56px; }
 .ctip-fold .ctip-sum-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }

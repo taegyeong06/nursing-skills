@@ -15,7 +15,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.55.0';
+  var VERSION = '2.56.0';
 
   /* v2.50.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
@@ -45,7 +45,7 @@
 
   var RATE_LO = 15, RATE_HI = 20;  /* 첫 15분 저속 구간 */
 
-  /* v2.55.0 — 직접 조작 2·3·4·9단계 상수 */
+  /* v2.56.0 — 직접 조작 2·3·4·9단계 상수 */
   var HOLD_DEFS = { bt: 0.9, rr: 0.9, spo2: 0.9, mag: 0.9, clamp: 0.7, prime: 0.9, midvs: 0.9, temp: 0.9, breath: 0.9, clampStop: 0.8, report: 3.0 };
   var SCRUB_NEED = { bag: 0.24, swab: 0.22 };
   var OBS_DEFS = [
@@ -58,7 +58,7 @@
   var OBS_POS = { temp: [355, 205], breath: [480, 315], skin: [480, 485], site: [350, 470], pain: [615, 330] };
   var CK_ZONES = { name: [515, 200], abo: [600, 380], cross: [595, 530], id: [740, 490] };
   var CK_POS = { open: [720, 90], hist: [900, 90], trapClosed: [460, 400], trapNameOnly: [900, 270], band: [880, 490] };
-  /* v2.55.0 — 커프 → 상완(634,321): 좌측 팔 소매 끝·상완 위(종전 650,300은 베개/벽) · SpO₂ → 손끝(510,478): 손가락 위(종전 475,485는 시트). 요골맥박 버블(630,455)·흉곽 관찰 버블(500,300)과 겹침 0 유지 */
+  /* v2.56.0 — 커프 → 상완(634,321): 좌측 팔 소매 끝·상완 위(종전 650,300은 베개/벽) · SpO₂ → 손끝(510,478): 손가락 위(종전 475,485는 시트). 요골맥박 버블(630,455)·흉곽 관찰 버블(500,300)과 겹침 0 유지 */
   var BS_POS = { axilla: [375, 345], chest: [500, 300], radial: [630, 455], finger: [510, 478], arm: [634, 321], consent: [900, 85], iv: [900, 268], trapConsent: [780, 85], trapIv: [780, 268] };
   var VF_POS = { solo: [365, 90], warm: [365, 270], bag: [545, 185], label: [700, 250], sign: [700, 460], chamber: [900, 115], mag: [900, 340], badge: [700, 90], pen: [900, 510] };
   var LN_POS = { spike: [568, 232], scrub: [760, 500] };
@@ -1152,7 +1152,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.55.0 — 직접 조작 프리미티브 (핫스팟 버블 · 드래그 아이템 · 드롭존 · 문지름 · 홀드 · 슬라이더)
+     v2.56.0 — 직접 조작 프리미티브 (핫스팟 버블 · 드래그 아이템 · 드롭존 · 문지름 · 홀드 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
   function bubInner(icn, title, sub) { return '<span class="bt-bic">' + icn + '</span><span class="bt-blb"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'; }
   function dhot(act, k, x, y, inner, cls, aria, hold) {
@@ -1549,7 +1549,7 @@
     }
   }
 
-  /* v2.55.0 — tickJudge 는 홀드 시스템(tickHold/holdComplete)이 대체 */
+  /* v2.56.0 — tickJudge 는 홀드 시스템(tickHold/holdComplete)이 대체 */
 
   function tickEnd(dt) {
     var f = S.fin; if (!f || !f.postMeasuring) return;
@@ -2513,7 +2513,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.55.0 — 직접 조작 헬퍼 (홀드 · 문지름 · 슬라이더 · 대조/교체 드롭)
+     v2.56.0 — 직접 조작 헬퍼 (홀드 · 문지름 · 슬라이더 · 대조/교체 드롭)
      ═══════════════════════════════════════════════════════════════ */
   function itemIcon(k) { return k === 'band' ? 'idband' : k === 'badge' ? 'badge' : k === 'pen' ? 'pen' : 'box'; }
   function holdAllowed(k) {

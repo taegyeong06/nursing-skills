@@ -1242,7 +1242,7 @@ html[data-theme="dark"] .stc-root .stc-optbtn.bad small { color: #ffc2cf; }
   .stc-root .stc-stepcard .stc-rateknob .lbl { display: none; }
 }
 
-/* ═══ v2.55.0 — 09번 단순도뇨 GSA 844×390 토스트 위치 보정: 우상단(상태 칩 아래·좌측 카드/수치 카드 겹침 0) ═══ */
+/* ═══ v2.56.0 — 09번 단순도뇨 GSA 844×390 토스트 위치 보정: 우상단(상태 칩 아래·좌측 카드/수치 카드 겹침 0) ═══ */
 .stc-root .stc-toasts { left: auto !important; right: calc(var(--stc-fl, 0px) + 12px) !important; top: calc(var(--stc-ft, 0px) + var(--stc-fh, 600px) * 0.02 + 25px + 8px) !important; transform: none !important; align-items: flex-end !important; justify-content: flex-start; width: auto !important; max-width: min(260px, 44%) !important; }
 .stc-root .stc-toast { max-width: 100%; text-align: right; }
 .stc-root[data-step="check"][data-emr="1"] .stc-toasts { left: 12px !important; right: auto !important; top: auto !important; bottom: 10px !important; align-items: flex-start !important; max-width: 46% !important; }
@@ -1252,13 +1252,13 @@ html[data-theme="dark"] .stc-root .stc-optbtn.bad small { color: #ffc2cf; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.55.0 — 다크 모드 타이틀 캡션(.stc-ttl small) 대비 보정
+   Rnloom v2.56.0 — 다크 모드 타이틀 캡션(.stc-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .stc-root .stc-ttl small { color: #8ec8f5; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.55.0 — 09번 단순도뇨 본 실습 2~10단계 직접 조작형 파츠
+   Rnloom v2.56.0 — 09번 단순도뇨 본 실습 2~10단계 직접 조작형 파츠
    ─ 모두 .stc-root / html[data-stcsim] 하위 격리 · keyframe stc* 사용
    ─ 좌측 도크(.stc-dock) · 핫스팟(.stc-dhot) · 드래그(.stc-ditem) · 드롭존(.stc-dzone)
      · 문지름(.stc-scrubzone/[data-scrub]) · 홀드(.stc-holdbtn/[data-hold]) · 함정(.stc-trapbtn)
@@ -1408,11 +1408,11 @@ html[data-theme="dark"] .stc-root .stc-trapbtn { background: #4a1f2b; color: #ff
   .stc-root[data-step="remove"] .stc-toasts .stc-toast { font-size: 8.6px; padding: 5px 9px; }
 }
 
-/* v2.55.0 — 라이트 완료 텍스트 대비 보정 (#12906c → #0b6b52 on #e2f6ee = 5.7:1) */
+/* v2.56.0 — 라이트 완료 텍스트 대비 보정 (#12906c → #0b6b52 on #e2f6ee = 5.7:1) */
 .stc-root .stc-tuberes.ok b { color: #0b6b52; }
 .stc-root .stc-crow-wrap, .stc-root .stc-cmrow.on .lb { color: var(--stc-ink); }
 
-/* v2.55.0 — 직접 조작 단계 경고 토스트는 최대 3줄까지 표시(기본 2줄 클램프 보정) */
+/* v2.56.0 — 직접 조작 단계 경고 토스트는 최대 3줄까지 표시(기본 2줄 클램프 보정) */
 .stc-root[data-step="check"] .stc-toast,
 .stc-root[data-step="position"] .stc-toast,
 .stc-root[data-step="openkit"] .stc-toast,

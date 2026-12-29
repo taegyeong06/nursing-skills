@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.55.0 — 26번 흉관 배액(Chest tube) 관리 「2D 벡터 황금 엔진」(NS_CTSIM) — 직접 조작형 전면 개편
+   Rnloom v2.56.0 — 26번 흉관 배액(Chest tube) 관리 「2D 벡터 황금 엔진」(NS_CTSIM) — 직접 조작형 전면 개편
    ─ 01~25번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 3챔버 밀폐 배액병·Kelly 겸자 2개(팁 고무 패드)·바셀린 거즈·멸균 거즈·넓은 반창고·고정 테이프·청결 장갑·멸균 장갑·멸균 생리식염수·청진기·SpO₂ 모니터·의료폐기물통·손소독제·간호기록지·벽 흡인 조절기·소독솜·클로르헥시딘 + 함정: 수돗물 배액병·고무 패드 없는 겸자·개봉 방치 거즈, −2)
       → 2) 손위생(물과 비누 6단계 문지름) · 개방형/폐쇄형 질문 핫스팟 · 입원팔찌→처방 대조 드래그 · 설명·호흡곤란/흉통·SpO₂·V/S·흉관 확인 핫스팟 · 고령 COPD 저산소(SpO₂ 88%) 분기(반좌위·저유량 산소·흉관 기능 확인·보고)
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.55.0';
+  var VERSION = '2.56.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -175,7 +175,7 @@
   ];
   var COLOR_LABEL = { blood: '혈성·선홍색', serosang: '장액혈성', serous: '장액성', purulent: '혼탁·농성' };
 
-  /* ── v2.55.0 직접 조작형 좌표(POS) ──────────────────────────────────────
+  /* ── v2.56.0 직접 조작형 좌표(POS) ──────────────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.ct-icard)가 왼쪽 30%를 차지하므로
      모든 부유 요소(핫스팟·드래그 아이템)는 x ≥ 0.37에 둔다.
      핫스팟/아이템 박스는 가로 0.10·세로 0.164 비율이므로 중심 간격 ≥ 0.14(가로)·0.18(세로). */
@@ -184,7 +184,7 @@
     askOpen: { x: 0.42, y: 0.085 }, askClosed: { x: 0.56, y: 0.085 },
     ckExplain: { x: 0.70, y: 0.085 }, ckSymptom: { x: 0.84, y: 0.085 },
     ckVitals: { x: 0.70, y: 0.30 }, ckRx: { x: 0.84, y: 0.30 },
-    bandItem: { x: 0.42, y: 0.30 }, rxZone: { x: 0.866, y: 0.667, rx: 0.09, ry: 0.21 },   /* v2.55.0 — 우측 실제 처방지 클립보드(77.6~95.6% × 45.7~87.7%) 위로 */
+    bandItem: { x: 0.42, y: 0.30 }, rxZone: { x: 0.866, y: 0.667, rx: 0.09, ry: 0.21 },   /* v2.56.0 — 우측 실제 처방지 클립보드(77.6~95.6% × 45.7~87.7%) 위로 */
     evA: { x: 0.44, y: 0.64 }, evB: { x: 0.62, y: 0.64 }, evC: { x: 0.44, y: 0.86 }, evD: { x: 0.62, y: 0.86 },
     /* 3/11 protect — ct_system */
     posHot: { x: 0.42, y: 0.085 },
@@ -341,7 +341,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
-  /* v2.55.0 — 직접 조작형 단계 상태 */
+  /* v2.56.0 — 직접 조작형 단계 상태 */
   function newCheck() { return { ask: '', askOk: false, wri: false, explain: false, symptom: false, vitals: false, rx: false, ev: '', evOk: false }; }
   function newProtect() { return { position: false, curtain: false, steth: false, spo2: false, glove: false, ev: '', evOk: false }; }
   function newSystem() { return { height: HEIGHT_MIN, heightSet: false, heightOk: false, seal: false, kink: false, steady: false, up: false, shake: false, lie: false }; }
@@ -878,7 +878,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.55.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더)
+     v2.56.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1356,7 +1356,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.55.0 — 슬라이더(배액병 높이 cm · 배액량 mL · 흡인압 cmH₂O) · 루프
+     v2.56.0 — 슬라이더(배액병 높이 cm · 배액량 mL · 흡인압 cmH₂O) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function sliderFromClient(kind, cx) {
     if (!S) return;
