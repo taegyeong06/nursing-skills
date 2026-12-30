@@ -49,7 +49,20 @@ jobs:
           if [ -n "$(git status --porcelain jobs-data.json)" ]; then
             git add jobs-data.json
             git commit -m "🏥 병원 채용공고 자동 수집 ($(TZ=Asia/Seoul date +%Y-%m-%d\ %H:%M\ KST))"
-            git pull --rebase --autostash origin main || true
+            # 원격 main이 그사이 앞서 갔으면 최신 main 위로 rebase한 뒤 푸시한다(강제 푸시 금지).
+            if ! git pull --rebase --autostash origin main; then
+              CONFLICTS="$(git diff --name-only --diff-filter=U | tr '\n' ' ')"
+              if [ "$CONFLICTS" = "jobs-data.json " ]; then
+                # 같은 파일을 양쪽에서 갱신한 경우: 방금 수집한 최신 스냅샷을 유지
+                git checkout --theirs -- jobs-data.json
+                git add jobs-data.json
+                GIT_EDITOR=true git rebase --continue
+              else
+                git rebase --abort || true
+                echo "jobs-data.json rebase conflict: $CONFLICTS" >&2
+                exit 1
+              fi
+            fi
             git push origin HEAD:main
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           else
@@ -58,7 +71,12 @@ jobs:
 
       - name: Wait for deployment and send in-site + email alerts
         env:
-          WORKER_TOKEN: rnloom_jobs_6853a2a0b3d085798ca06ae8
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
         run: |
+          SKIPPED_REASON="$(python3 -c "import json;print(json.load(open('tmp_jobs_run.json')).get('skippedReason',''))" 2>/dev/null || true)"
+          if [ -n "$SKIPPED_REASON" ]; then
+            echo "collection skipped ($SKIPPED_REASON) — previous jobs-data.json kept; notification skipped"
+            exit 0
+          fi
           sleep 20
           python3 scripts/jobs_notify.py --data jobs-data.json --run tmp_jobs_run.json --endpoint https://rnloom.pages.dev/api/jobs-notify
