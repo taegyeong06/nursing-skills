@@ -56,6 +56,14 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const ip = (request.headers.get('CF-Connecting-IP') || '').trim();
 
+  /* 0) 내부 운영 파일(워크플로·수집 스크립트)은 공개 서빙하지 않는다 (v2.60.1) */
+  if (url.pathname.indexOf('/scripts/') === 0 || url.pathname.indexOf('/.github/') === 0) {
+    return new Response('Not Found', {
+      status: 404,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
+    });
+  }
+
   /* 1) 로그인 사용자 접속 IP 기록 엔드포인트 */
   if (url.pathname === '/api/record-ip') {
     if (request.method !== 'POST') return json({ ok: false, error: 'method not allowed' }, 405);

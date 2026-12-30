@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /scripts/
+Disallow: /functions/
+Disallow: /.github/
 
 Sitemap: https://rnloom.pages.dev/sitemap.xml

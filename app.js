@@ -30,7 +30,7 @@
     'open-tutorial': 1, 'tut-next': 1, 'tut-prev': 1, 'tut-skip': 1, 'tut-grade': 1,
     'open': 1,
     'terms-subject': 1, 'terms-sort-open': 1, 'terms-sort-close': 1, 'terms-sort-backdrop': 1, 'terms-sort-set': 1, 'terms-listfilter': 1, 'terms-top': 1, 'terms-clearq': 1,
-    /* v2.60.0 — 술기 진단 퀴즈 허브 유형 탭 둘러보기만 허용 (퀴즈 시작·선택·제출·채점은 로그인 잠금) */
+    /* v2.60.1 — 술기 진단 퀴즈 허브 유형 탭 둘러보기만 허용 (퀴즈 시작·선택·제출·채점은 로그인 잠금) */
     'sq-tab': 1,
     'lab-cat': 1, 'lab-open': 1, 'nanda-domain': 1, 'nanda-open': 1,
     'badge-view': 1, 'install-tab': 1, 'install-now': 1, 'sns-soon': 1, 'contact-send': 1,
@@ -58,9 +58,9 @@
       if (act === 'terms-hide' || act === 'terms-row-reveal') return '단어장 뜻 가리기';
       return '의학용어 단어장 학습';
     }
-    /* v2.60.0 — 술기 진단 퀴즈(준비물 · 핵심 수치 · 절차) — 비로그인 시작·선택·제출·채점 잠금 */
+    /* v2.60.1 — 술기 진단 퀴즈(준비물 · 핵심 수치 · 절차) — 비로그인 시작·선택·제출·채점 잠금 */
     if (act.indexOf('sq-') === 0) return '술기 진단 퀴즈';
-    /* v2.60.0 — 임상 현장 팁(이론 vs 실제): 비로그인 도움돼요·오류 제보·바로보기 잠금 */
+    /* v2.60.1 — 임상 현장 팁(이론 vs 실제): 비로그인 도움돼요·오류 제보·바로보기 잠금 */
     if (act.indexOf('ct-') === 0) return '임상 현장 팁';
     if (act === 'fav') return '즐겨찾기';
     if (act === 'open-weak') return '취약 카드 모아보기';
@@ -88,10 +88,10 @@
   }
   function guestLockedRouteInfo(r) {
     if (!r) return null;
-    /* v2.60.0 — 비로그인(둘러보기)은 OSCE·술기 시뮬레이터에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 복귀).
+    /* v2.60.1 — 비로그인(둘러보기)은 OSCE·술기 시뮬레이터에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 복귀).
        SIM_MAINT.on 은 패치 중 점검 모달 전용(false 유지)이고, 로그인·초대코드 체험 계정(isGuest() === false)은 30종 전부 이용한다. */
     if (r.view === 'osce') return { label: 'OSCE 실전 모의시험', back: '#/' };
-    /* v2.60.0 — 비로그인(둘러보기)은 커뮤니티(#/community)에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 홈 복귀).
+    /* v2.60.1 — 비로그인(둘러보기)은 커뮤니티(#/community)에 들어갈 수 없다(라우트 진입 시 로그인 유도 모달 + 홈 복귀).
        로그인·초대코드 체험 계정(isGuest() === false)은 기존과 동일하게 커뮤니티를 정상 이용한다. */
     if (r.view === 'community') return { label: '커뮤니티', back: '#/' };
     if (r.view === 'charting') return { label: '차팅(간호기록) 연습', back: '#/' };
@@ -172,30 +172,40 @@
       if (AUTH) AUTH.scheduleSync();
     }
   }
+  var HOURS_MAX_ENTRIES = 2000; /* v2.60.1 — 주 단위 일괄 등록(최대 366일)에도 기존 기록이 조용히 잘리지 않도록 상한 확대(기존 400) */
   function allEntriesRaw(key) { var arr = store.get(key, []); return Array.isArray(arr) ? arr : []; }
   function readEntries(key) { return allEntriesRaw(key).filter(function (e) { return e && typeof e === 'object' && !e.del; }); }
+  /* v2.60.1 — 같은 타입(임상/봉사) · 같은 날짜 기록이 이미 있는지(수정 대상 본인 id는 제외) */
+  function hasEntryOnDate(key, date, exceptId) {
+    if (!date) return false;
+    var list = readEntries(key);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].date === date && (!exceptId || list[i].id !== exceptId)) return true;
+    }
+    return false;
+  }
   function addEntry(key, entry) {
     var arr = allEntriesRaw(key);
     entry.id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     entry.at = Date.now(); entry.upd = Date.now();
     arr.push(entry);
-    store.set(key, arr.slice(-400));
+    store.set(key, arr.slice(-HOURS_MAX_ENTRIES));
     if (AUTH) AUTH.scheduleSync();
   }
   function deleteEntry(key, id) {
     var arr = allEntriesRaw(key);
     for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id) { arr[i].del = true; arr[i].delAt = Date.now(); arr[i].upd = Date.now(); break; }
-    store.set(key, arr.slice(-400));
+    store.set(key, arr.slice(-HOURS_MAX_ENTRIES));
     if (AUTH) AUTH.scheduleSync();
   }
-  /* v2.60.0 — 등록된 기록 수정(기존 스키마는 그대로 두고 필드만 갱신 · upd 타임스탬프로 동기화 병합) */
+  /* v2.60.1 — 등록된 기록 수정(기존 스키마는 그대로 두고 필드만 갱신 · upd 타임스탬프로 동기화 병합) */
   function updateEntry(key, id, patch) {
     var arr = allEntriesRaw(key); var found = null;
     for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id && !arr[i].del) { found = arr[i]; break; }
     if (!found) return false;
     Object.keys(patch).forEach(function (k) { found[k] = patch[k]; });
     found.upd = Date.now();
-    store.set(key, arr.slice(-400));
+    store.set(key, arr.slice(-HOURS_MAX_ENTRIES));
     if (AUTH) AUTH.scheduleSync();
     return true;
   }
@@ -394,7 +404,7 @@
     if (!m.enroll && m.grad) return '입학년월을 고르면 바로 저장되고 실시간으로 올라가요.';
     return '입학년월 · 졸업년월을 고르면 즉시 자동 저장되고 1초마다 실시간으로 올라가요.';
   }
-  /* v2.60.0 — 입학·졸업년월 미설정 상태에서는 과한 소수(0.0000000% · 0.0000h) 대신 깔끔한 초기 표기(0% · 0h · 1,080h) */
+  /* v2.60.1 — 입학·졸업년월 미설정 상태에서는 과한 소수(0.0000000% · 0.0000h) 대신 깔끔한 초기 표기(0% · 0h · 1,080h) */
   function fmtTrimLocale(n) { var v = Math.round((+n || 0) * 100) / 100; return Math.max(0, v).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   function paceEarnedText(m) { return m.configured ? fmtNumDec(m.earned, PACE_HOURS_DECIMALS) + 'h' : fmtTrimLocale(m.earned) + 'h'; }
   function paceRemainText(m) { return m.configured ? fmtNumDec(m.remain, 2) + 'h' : fmtTrimLocale(m.remain) + 'h'; }
@@ -453,7 +463,7 @@
     var items = NAV_ITEMS;
     return items.map(function (it) {
       var on = active === it[0];
-      /* v2.60.0 — 비로그인 커뮤니티 탭: 누르는 즉시 로그인 유도 모달(data-guest-lock 캡처 핸들러) */
+      /* v2.60.1 — 비로그인 커뮤니티 탭: 누르는 즉시 로그인 유도 모달(data-guest-lock 캡처 핸들러) */
       var gl = (isGuest() && it[0] === 'community') ? ' data-guest-lock="커뮤니티"' : '';
       return '<a class="tb-item' + (on ? ' on' : '') + '" href="' + it[1] + '"' + (on ? ' aria-current="page"' : '') + gl + '>' + ART.tabIcon(it[0]) + '<span>' + it[2] + '</span></a>';
     }).join('');
@@ -847,7 +857,7 @@
   }
 
   /* ───────── 라우팅 ───────── */
-  /* v2.60.0 — 레거시 해시 리다이렉트: #/vocab → #/terms, #/tools → #/nurse, #/exam → #/rn (주소를 교체하고 정상 렌더) */
+  /* v2.60.1 — 레거시 해시 리다이렉트: #/vocab → #/terms, #/tools → #/nurse, #/exam → #/rn (주소를 교체하고 정상 렌더) */
   var LEGACY_HASH_REDIRECT = { vocab: 'terms', tools: 'nurse', exam: 'rn' };
   function legacyHashRedirect() {
     var h = (location.hash || '').replace(/^#\/?/, '');
@@ -870,7 +880,7 @@
       return { view: 'skill', id: +p[1], mode: m };
     }
     if (p[0] === 'quiz') {
-      /* v2.60.0 — 술기 진단 퀴즈: #/quiz(허브) · #/quiz/:type · #/quiz/run(세션 풀이) */
+      /* v2.60.1 — 술기 진단 퀴즈: #/quiz(허브) · #/quiz/:type · #/quiz/run(세션 풀이) */
       if (p[1] === 'run') return { view: 'quiz', qmode: 'run' };
       var qt = p[1] || 'supplies';
       if (['supplies', 'numbers', 'procedure'].indexOf(qt) === -1) qt = 'supplies';
@@ -1039,12 +1049,12 @@
       '<div class="page privacy-page" id="privacy-page">' +
         '<header class="skill-top"><a class="icon-btn back" href="#/" aria-label="홈으로">←</a><h2>개인정보 처리방침</h2>' + topToolsHTML(true) + '</header>' +
         '<section class="card pv-page-card" id="privacy-card"><div class="pv-body">' + ((AUTH && AUTH.privacyBodyHTML) ? AUTH.privacyBodyHTML() : '') + '</div></section>' +
-        '<p class="privacy-foot-note small muted">Rnloom v2.60.0 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
+        '<p class="privacy-foot-note small muted">Rnloom v2.60.1 · 시행일 2026년 12월 19일(최종 개정 2026년 12월 21일) · 문의는 비즈니스·제휴 문의 페이지를 이용해 주세요.</p>' +
       '</div>';
   }
 
   function render() {
-    legacyHashRedirect(); /* v2.60.0 — #/vocab · #/tools · #/exam 레거시 해시를 새 주소로 교체 */
+    legacyHashRedirect(); /* v2.60.1 — #/vocab · #/tools · #/exam 레거시 해시를 새 주소로 교체 */
     var __scrollState = captureScrollState();
     var r = route();
     detectDevice();
@@ -1254,31 +1264,31 @@
        v2.9.0 — 04번 피하주사(간이 혈당측정 포함)는 독립 황금 모듈(NS_SCSIM)이 전담 (연습 #/s/4/sim + OSCE 4번 케이스)
        v2.9.0 — 05번 피내주사(AST 피부반응검사)는 독립 황금 모듈(NS_IDSIM)이 전담 (연습 #/s/5/sim + OSCE 5번 케이스)
        v2.10.1 — 02번 경구투약은 독립 황금 모듈(NS_POSIM)이 전담 (연습 #/s/2/sim + OSCE 2번 케이스)
-       v2.60.0 — 06번 정맥 수액(NS_IVSIM)은 __simIdNow === 6 명시 조건일 때만 마운트(나머지 술기는 NS_SIM2D로)
-       v2.60.0 — 08번 간헐적 위관영양은 독립 황금 모듈(NS_NGSIM)이 전담 (연습 #/s/8/sim + OSCE 8번 케이스)
-       v2.60.0 — 09번 단순도뇨는 독립 황금 모듈(NS_STCSIM)이 전담 (연습 #/s/9/sim + OSCE 9번 케이스)
-       v2.60.0 — 10번 유치도뇨는 독립 황금 모듈(NS_FCSIM)이 전담 (연습 #/s/10/sim + OSCE 10번 케이스)
-       v2.60.0 — 11번 배출관장은 독립 황금 모듈(NS_ENSIM)이 전담 (연습 #/s/11/sim + OSCE 11번 케이스)
-       v2.60.0 — 12번 수술 전 간호는 독립 황금 모듈(NS_PREOPSIM)이 전담 (연습 #/s/12/sim + OSCE 12번 케이스)
-       v2.60.0 — 13번 수술 후 간호는 독립 황금 모듈(NS_POSTOPSIM)이 전담 (연습 #/s/13/sim + OSCE 13번 케이스)
-       v2.60.0 — 14번 입원관리하기는 독립 황금 모듈(NS_ADMSIM)이 전담 (연습 #/s/14/sim + OSCE 14번 케이스)
- v2.60.0 — 15번 보호 장구 착용 및 폐기물관리는 독립 황금 모듈(NS_PPESIM)이 전담 (연습 #/s/15/sim + OSCE 15번 케이스)
-       v2.60.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용은 독립 황금 모듈(NS_EKGSIM)이 전담 (연습 #/s/16/sim + OSCE 16번 케이스)
-       v2.60.0 — 17번 비강 캐뉼라를 이용한 산소요법은 독립 황금 모듈(NS_O2SIM)이 전담 (연습 #/s/17/sim + OSCE 17번 케이스)
-       v2.60.0 — 18번 기관 내 흡인(Endotracheal suction)은 독립 황금 모듈(NS_ETSSIM)이 전담 (연습 #/s/18/sim + OSCE 18번 케이스)
-       v2.60.0 — 19번 기관절개관 관리(Tracheostomy care)는 독립 황금 모듈(NS_TRACHSIM)이 전담 (연습 #/s/19/sim + OSCE 19번 케이스)
-       v2.60.0 — 21번 12유도 심전도(ECG) 부착은 독립 황금 모듈(NS_ECGSIM)이 전담 (연습 #/s/21/sim + OSCE 21번 케이스)
-       v2.60.0 — 22번 혈당측정(BST) & 인슐린 펜은 독립 황금 모듈(NS_BSTSIM)이 전담 (연습 #/s/22/sim + OSCE 22번 케이스)
-       v2.60.0 — 23번 무균 상처·욕창 드레싱은 독립 황금 모듈(NS_WNDSIM)이 전담 (연습 #/s/23/sim + OSCE 23번 케이스)
-       v2.60.0 — 24번 비위관(L-tube) 삽입·고정·확인은 독립 황금 모듈(NS_LTSIM)이 전담 (연습 #/s/24/sim + OSCE 24번 케이스)
-       v2.60.0 — 25번 중심정맥관(CVC) 드레싱·관리는 독립 황금 모듈(NS_CVCSIM)이 전담 (연습 #/s/25/sim + OSCE 25번 케이스)
-       v2.60.0 — 26번 흉관 배액(Chest tube) 관리는 독립 황금 모듈(NS_CTSIM)이 전담 (연습 #/s/26/sim + OSCE 26번 케이스)
-       v2.60.0 — 27번 분만·태아심음 청진은 독립 황금 모듈(NS_FHRSIM)이 전담 (연습 #/s/27/sim + OSCE 27번 케이스)
-       v2.60.0 — 28번 신생아 기본 간호는 독립 황금 모듈(NS_NBSIM)이 전담 (연습 #/s/28/sim + OSCE 28번 케이스)
-       v2.60.0 — 29번 BLS·제세동기 심화(팀 CPR)는 독립 황금 모듈(NS_TCPRSIM)이 전담 (연습 #/s/29/sim + OSCE 29번 케이스)
-       v2.60.0 — 30번 말초정맥관(PIV) 삽입·유지관리는 독립 황금 모듈(NS_PIVSIM)이 전담 (연습 #/s/30/sim + OSCE 30번 케이스) */
+       v2.60.1 — 06번 정맥 수액(NS_IVSIM)은 __simIdNow === 6 명시 조건일 때만 마운트(나머지 술기는 NS_SIM2D로)
+       v2.60.1 — 08번 간헐적 위관영양은 독립 황금 모듈(NS_NGSIM)이 전담 (연습 #/s/8/sim + OSCE 8번 케이스)
+       v2.60.1 — 09번 단순도뇨는 독립 황금 모듈(NS_STCSIM)이 전담 (연습 #/s/9/sim + OSCE 9번 케이스)
+       v2.60.1 — 10번 유치도뇨는 독립 황금 모듈(NS_FCSIM)이 전담 (연습 #/s/10/sim + OSCE 10번 케이스)
+       v2.60.1 — 11번 배출관장은 독립 황금 모듈(NS_ENSIM)이 전담 (연습 #/s/11/sim + OSCE 11번 케이스)
+       v2.60.1 — 12번 수술 전 간호는 독립 황금 모듈(NS_PREOPSIM)이 전담 (연습 #/s/12/sim + OSCE 12번 케이스)
+       v2.60.1 — 13번 수술 후 간호는 독립 황금 모듈(NS_POSTOPSIM)이 전담 (연습 #/s/13/sim + OSCE 13번 케이스)
+       v2.60.1 — 14번 입원관리하기는 독립 황금 모듈(NS_ADMSIM)이 전담 (연습 #/s/14/sim + OSCE 14번 케이스)
+ v2.60.1 — 15번 보호 장구 착용 및 폐기물관리는 독립 황금 모듈(NS_PPESIM)이 전담 (연습 #/s/15/sim + OSCE 15번 케이스)
+       v2.60.1 — 16번 말초산소포화도 측정과 심전도 모니터 적용은 독립 황금 모듈(NS_EKGSIM)이 전담 (연습 #/s/16/sim + OSCE 16번 케이스)
+       v2.60.1 — 17번 비강 캐뉼라를 이용한 산소요법은 독립 황금 모듈(NS_O2SIM)이 전담 (연습 #/s/17/sim + OSCE 17번 케이스)
+       v2.60.1 — 18번 기관 내 흡인(Endotracheal suction)은 독립 황금 모듈(NS_ETSSIM)이 전담 (연습 #/s/18/sim + OSCE 18번 케이스)
+       v2.60.1 — 19번 기관절개관 관리(Tracheostomy care)는 독립 황금 모듈(NS_TRACHSIM)이 전담 (연습 #/s/19/sim + OSCE 19번 케이스)
+       v2.60.1 — 21번 12유도 심전도(ECG) 부착은 독립 황금 모듈(NS_ECGSIM)이 전담 (연습 #/s/21/sim + OSCE 21번 케이스)
+       v2.60.1 — 22번 혈당측정(BST) & 인슐린 펜은 독립 황금 모듈(NS_BSTSIM)이 전담 (연습 #/s/22/sim + OSCE 22번 케이스)
+       v2.60.1 — 23번 무균 상처·욕창 드레싱은 독립 황금 모듈(NS_WNDSIM)이 전담 (연습 #/s/23/sim + OSCE 23번 케이스)
+       v2.60.1 — 24번 비위관(L-tube) 삽입·고정·확인은 독립 황금 모듈(NS_LTSIM)이 전담 (연습 #/s/24/sim + OSCE 24번 케이스)
+       v2.60.1 — 25번 중심정맥관(CVC) 드레싱·관리는 독립 황금 모듈(NS_CVCSIM)이 전담 (연습 #/s/25/sim + OSCE 25번 케이스)
+       v2.60.1 — 26번 흉관 배액(Chest tube) 관리는 독립 황금 모듈(NS_CTSIM)이 전담 (연습 #/s/26/sim + OSCE 26번 케이스)
+       v2.60.1 — 27번 분만·태아심음 청진은 독립 황금 모듈(NS_FHRSIM)이 전담 (연습 #/s/27/sim + OSCE 27번 케이스)
+       v2.60.1 — 28번 신생아 기본 간호는 독립 황금 모듈(NS_NBSIM)이 전담 (연습 #/s/28/sim + OSCE 28번 케이스)
+       v2.60.1 — 29번 BLS·제세동기 심화(팀 CPR)는 독립 황금 모듈(NS_TCPRSIM)이 전담 (연습 #/s/29/sim + OSCE 29번 케이스)
+       v2.60.1 — 30번 말초정맥관(PIV) 삽입·유지관리는 독립 황금 모듈(NS_PIVSIM)이 전담 (연습 #/s/30/sim + OSCE 30번 케이스) */
     var __s3dHost = document.getElementById('sim2d-host');
-    /* v2.60.0 — 방어 심화 가드: 비로그인(게스트)은 시뮬레이터를 절대 마운트하지 않는다.
+    /* v2.60.1 — 방어 심화 가드: 비로그인(게스트)은 시뮬레이터를 절대 마운트하지 않는다.
        라우트 게이트를 우회한 진입(예: OSCE stage=sim)에서도 로그인 유도 모달만 띄우고 빠져나간다.
        로그인·초대코드 체험 계정(isGuest() === false)은 이 가드를 지나지 않고 30종 모두 정상 마운트된다. */
     if (isGuest() && __s3dHost) {
@@ -1294,7 +1304,7 @@
     try { __simIdNow = (window.NS_APP_SIM && window.NS_APP_SIM.skillId) ? Number(window.NS_APP_SIM.skillId() || 0) : 0; } catch (eSimId) {}
     /* v2.6.4 — 안전장치: 앱 이탈 확인 모달(ui.exitConfirm)이 열려 있는 동안에는 시뮬레이터를 다시 mount하지 않는다.
        (확인 모달 render에서 06번이 재시작·재마운트되어 모달이 #v2-root 뒤에 가려지는 일 방지) */
-    /* v2.60.0 — 01번 활력징후 측정은 독립 황금 모듈(NS_VSSIM)이 전담 (연습 #/s/1/sim + OSCE 1번 케이스) */
+    /* v2.60.1 — 01번 활력징후 측정은 독립 황금 모듈(NS_VSSIM)이 전담 (연습 #/s/1/sim + OSCE 1번 케이스) */
     if (__s3dHost && !ui.exitConfirm && __simIdNow === 1 && window.NS_VSSIM && window.NS_APP_SIM) {
       try { window.NS_VSSIM.mount(__s3dHost, window.NS_APP_SIM); } catch (eVs) { if (window.console) console.error('[vssim]', eVs); }
     } else if (__s3dHost && !ui.exitConfirm && __simIdNow === 7 && window.NS_BTSIM && window.NS_BTSIM.handles && window.NS_BTSIM.handles() && window.NS_APP_SIM) {
@@ -3772,7 +3782,7 @@
       termsPumpMore();
     }
   }
-  /* ───────── v2.60.0 — 단어장 플래시카드(퀴즐렛식) ─────────
+  /* ───────── v2.60.1 — 단어장 플래시카드(퀴즐렛식) ─────────
      · 기본 순서: 영어(한글) — 예: Vital signs (활력징후) · BT (Body Temperature : 체온)
      · 약어가 있는 카드(예: BT (Body Temperature))는 약어·영문 원어·한글을 한 줄에 병기
      · 한글(영어) 순서로 전환 가능(localStorage 'terms.flashOrder') */
@@ -4524,7 +4534,7 @@
           '<p>이미 홈 화면에 아이콘이 있다면 삭제 후 다시 추가하면 최신 버전으로 다시 받아요. 로그인·학습 기록은 계정에 저장되어 있어 그대로 이어져요.</p>' +
           '<p>오프라인에서는 기본 화면만 열려요. 로그인·학습 기록 동기화·커뮤니티는 인터넷 연결이 필요해요.</p>' +
         '</div></details>' +
-        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.60.0 · Nursing Skills &amp; OSCE Studio</p>' +
+        '<p class="set-foot small muted">Rnloom (알엔룸) · v2.60.1 · Nursing Skills &amp; OSCE Studio</p>' +
       '</div>';
   }
 
@@ -4810,7 +4820,7 @@
     '</section>';
   }
 
-  /* ───────── v2.60.0 — 임상실습·봉사 기록: 주 단위(기간) 일괄 등록 + 등록 후 수정 ───────── */
+  /* ───────── v2.60.1 — 임상실습·봉사 기록: 주 단위(기간) 일괄 등록 + 등록 후 수정 ───────── */
   var HOURS_WEEK_DAYS = [['1', '월'], ['2', '화'], ['3', '수'], ['4', '목'], ['5', '금'], ['6', '토'], ['0', '일']];
   function hoursKeyOf(kind) { return kind === 'volunteer' ? 'nursing.volunteer' : 'nursing.clinical'; }
   function ymdValid(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
@@ -5812,7 +5822,7 @@
   }
   var videoModal = null;      /* 열려 있는 영상 팝업 정보 { kind, id, file, title, kicker, rate } */
   var videoLastFocus = null;  /* 닫을 때 초점을 돌려줄 버튼 */
-  /* v2.60.0 — 영상 배속(0.5·1.0·1.25·1.5·2.0×) · 10초 이동 · 선호 배속을 localStorage에 기억 */
+  /* v2.60.1 — 영상 배속(0.5·1.0·1.25·1.5·2.0×) · 10초 이동 · 선호 배속을 localStorage에 기억 */
   var VIDEO_SPEEDS = [0.5, 1.0, 1.25, 1.5, 2.0];
   function videoSpeedPref() {
     var v = parseFloat(store.get('video.speed', 1));
@@ -5891,6 +5901,8 @@
       return;
     }
     if (videoBlobPending) return;
+    /* 다른 영상의 blob이 남아 있으면 먼저 해제(현재 재생 중인 URL은 유지) */
+    if (videoBlobCache.url && videoBlobCache.file !== videoModal.file) clearVideoBlobCache();
     videoBlobPending = true;
     var file = videoModal.file;
     var cur = el.currentTime || 0;
@@ -5939,8 +5951,14 @@
     try { el.pause(); } catch (e) {}
     try { el.removeAttribute('src'); el.load(); } catch (e2) {}
   }
+  /* v2.60.1 — 더 이상 쓰지 않는 blob URL은 즉시 해제(모바일 Safari 메모리 누수 방지) */
+  function clearVideoBlobCache() {
+    if (videoBlobCache && videoBlobCache.url) { try { URL.revokeObjectURL(videoBlobCache.url); } catch (e0) {} }
+    videoBlobCache = { file: '', url: '' };
+  }
   function closeVideoModal() {
     stopSkillVideo();
+    clearVideoBlobCache();
     var m = document.getElementById('skill-video-modal');
     if (m && m.parentNode) m.parentNode.removeChild(m);
     videoModal = null;
@@ -8585,7 +8603,7 @@
     if (simMaintBlocked() && (act === 'open-osce' || act.indexOf('osce-') === 0)) { ui.simMaint = true; rerender(); return; }
 
     /* v1.2.2 — 비로그인 둘러보기: 탐색(허용 목록) 외의 실제 기능은 ‘로그인 후 이용할 수 있는 기능이에요’ 안내 후 중단
-       v2.60.0 — OSCE·시뮬레이터는 비로그인 진입 자체가 잠금(라우트 게이트·마운트 가드)이므로 내부 조작 예외를 두지 않는다 */
+       v2.60.1 — OSCE·시뮬레이터는 비로그인 진입 자체가 잠금(라우트 게이트·마운트 가드)이므로 내부 조작 예외를 두지 않는다 */
     if (isGuest() && !guestActionAllowed(act, t)) { guestLock(guestFeatureLabel(act, t)); return; }
     /* v1.2.2 — 게스트 잠금 안내 모달 */
     if (act === 'guest-lock-close') { if (AUTH && AUTH.closeGuestLock) AUTH.closeGuestLock(); return; }
@@ -8600,11 +8618,11 @@
       if (location.hash === '#/login') render(); else location.hash = '#/login';
       return;
     }
-    /* v2.60.0 — 술기 진단 퀴즈(준비물 다중선택 · 핵심 수치 · 절차/유의사항): 유형 탭 · 시작 · 선택 · 제출 · 다음 · 오답 복습 */
+    /* v2.60.1 — 술기 진단 퀴즈(준비물 다중선택 · 핵심 수치 · 절차/유의사항): 유형 탭 · 시작 · 선택 · 제출 · 다음 · 오답 복습 */
     if (act.indexOf('sq-') === 0 && window.NS_SKQUIZ && window.NS_SKQUIZ.handleAction) {
       if (window.NS_SKQUIZ.handleAction(act, t, e, { rerender: rerender })) return;
     }
-    /* v2.60.0 — 임상 현장 팁(이론 vs 실제): 도움돼요 토글 · 오류·수정 제보 안내 · 성적표에서 바로보기 */
+    /* v2.60.1 — 임상 현장 팁(이론 vs 실제): 도움돼요 토글 · 오류·수정 제보 안내 · 성적표에서 바로보기 */
     if (act.indexOf('ct-') === 0 && window.NS_CLINICAL_TIPS && window.NS_CLINICAL_TIPS.handleAction) {
       if (window.NS_CLINICAL_TIPS.handleAction(act, t, e, { rerender: rerender })) return;
     }
@@ -8612,7 +8630,7 @@
     if (act === 'video-open') { var vinfo = videoInfoFromBtn(t); if (vinfo) openVideoModal(vinfo); return; }
     if (act === 'video-close') { closeVideoModal(); return; }
     if (act === 'video-backdrop') { if (e.target === t) closeVideoModal(); return; }
-    /* v2.60.0 — 영상 팝업 배속(5단계) · 10초 이동 */
+    /* v2.60.1 — 영상 팝업 배속(5단계) · 10초 이동 */
     if (act === 'video-speed') {
       var vrate = parseFloat(t.getAttribute('data-rate'));
       if (isFinite(vrate) && videoModal) { applyVideoSpeed(vrate); store.set('video.speed', vrate); }
@@ -8859,7 +8877,8 @@
       var cm = ((document.getElementById('clinical-memo') || {}).value || '').trim();
       ui.hoursMsg = '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(cd)) { ui.hoursErr = '임상실습 날짜를 선택해 주세요.'; rerender(); return; }
-      if (!(ch > 0) || ch > 24) { ui.hoursErr = '임상실습 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      if (!(ch >= 0.5) || ch > 24) { ui.hoursErr = '임상실습 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      if (hasEntryOnDate('nursing.clinical', cd)) { ui.hoursErr = cd + '에 이미 임상실습 기록이 있어요. 같은 날짜 기록은 기존 기록을 수정하거나 삭제한 뒤 다시 등록해 주세요.'; rerender(); return; }
       var pcM = profCheck(cm); if (!pcM.ok) { ui.hoursErr = pcM.message; rerender(); return; }
       var pcO = profCheck(co); if (!pcO.ok) { ui.hoursErr = pcO.message; rerender(); return; }
       ui.hoursErr = '';
@@ -8874,7 +8893,8 @@
       var vm = ((document.getElementById('volunteer-memo') || {}).value || '').trim();
       ui.hoursMsg = '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(vd)) { ui.hoursErr = '봉사 날짜를 선택해 주세요.'; rerender(); return; }
-      if (!(vh > 0) || vh > 24) { ui.hoursErr = '봉사시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      if (!(vh >= 0.5) || vh > 24) { ui.hoursErr = '봉사시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      if (hasEntryOnDate('nursing.volunteer', vd)) { ui.hoursErr = vd + '에 이미 봉사시간 기록이 있어요. 같은 날짜 기록은 기존 기록을 수정하거나 삭제한 뒤 다시 등록해 주세요.'; rerender(); return; }
       var pcV1 = profCheck(vo); if (!pcV1.ok) { ui.hoursErr = pcV1.message; rerender(); return; }
       var pcV2 = profCheck(vm); if (!pcV2.ok) { ui.hoursErr = pcV2.message; rerender(); return; }
       ui.hoursErr = '';
@@ -8882,7 +8902,7 @@
       ui.hoursMsg = '봉사시간 기록을 추가했어요.'; markActivity(); rerender(); return;
     }
     if (act === 'hours-del-volunteer') { var hdvId = t.getAttribute('data-id'); if (ui.hoursEdit && ui.hoursEdit.id === hdvId) ui.hoursEdit = null; deleteEntry('nursing.volunteer', hdvId); ui.hoursErr = ''; ui.hoursMsg = '봉사시간 기록을 삭제했어요.'; rerender(); return; }
-    /* v2.60.0 — 임상실습·봉사 기록: 하루/주 단위 등록 모드 · 주 단위 일괄 생성 · 등록 후 수정 */
+    /* v2.60.1 — 임상실습·봉사 기록: 하루/주 단위 등록 모드 · 주 단위 일괄 생성 · 등록 후 수정 */
     if (act === 'hours-mode') {
       var hmKind = t.getAttribute('data-kind') === 'volunteer' ? 'volunteer' : 'clinical';
       var hmMode = t.getAttribute('data-mode') === 'week' ? 'week' : 'day';
@@ -8906,7 +8926,7 @@
       if (wkSpan > 366) { ui.hoursErr = '기간은 1년(366일) 이내로 선택해 주세요.'; rerender(); return; }
       if (!(wkSt.days && wkSt.days.length)) { ui.hoursErr = '반복할 요일을 하나 이상 선택해 주세요.'; rerender(); return; }
       var wkH = parseFloat(wkSt.hours);
-      if (!(wkH > 0) || wkH > 24) { ui.hoursErr = (wkKind === 'clinical' ? '임상실습' : '봉사') + ' 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      if (!(wkH >= 0.5) || wkH > 24) { ui.hoursErr = (wkKind === 'clinical' ? '임상실습' : '봉사') + ' 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
       var wkPcO = profCheck(wkSt.org); if (!wkPcO.ok) { ui.hoursErr = wkPcO.message; rerender(); return; }
       var wkPcM = profCheck(wkSt.memo); if (!wkPcM.ok) { ui.hoursErr = wkPcM.message; rerender(); return; }
       var wkPlan = hoursWeekDates(wkKey);
@@ -8940,7 +8960,8 @@
       var edArea = esKind === 'clinical' ? ((document.getElementById('clinical-edit-area') || {}).value || '기본') : '';
       ui.hoursMsg = ''; ui.hoursErr = '';
       if (!ymdValid(edDate)) { ui.hoursErr = '수정할 날짜를 선택해 주세요.'; rerender(); return; }
-      if (!(edHours > 0) || edHours > 24) { ui.hoursErr = (esKind === 'clinical' ? '임상실습' : '봉사') + ' 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      if (!(edHours >= 0.5) || edHours > 24) { ui.hoursErr = (esKind === 'clinical' ? '임상실습' : '봉사') + ' 시간은 0.5~24시간 사이로 입력해 주세요.'; rerender(); return; }
+      if (hasEntryOnDate(esKey, edDate, esId)) { ui.hoursErr = edDate + '에 이미 ' + (esKind === 'clinical' ? '임상실습' : '봉사시간') + ' 기록이 있어요. 같은 날짜의 다른 기록을 수정하거나 삭제한 뒤 다시 저장해 주세요.'; rerender(); return; }
       var edPcO = profCheck(edOrg); if (!edPcO.ok) { ui.hoursErr = edPcO.message; rerender(); return; }
       var edPcM = profCheck(edMemo); if (!edPcM.ok) { ui.hoursErr = edPcM.message; rerender(); return; }
       var edPatch = { date: edDate, org: edOrg, hours: Math.round(edHours * 10) / 10, memo: edMemo };
@@ -9871,7 +9892,7 @@
       rerender();
       return;
     }
-    /* v2.60.0 — 단어장 플래시카드: 뒤집기 · 넘기기 · 표시 순서 토글 · 섞기 · 기억 정도 채점 */
+    /* v2.60.1 — 단어장 플래시카드: 뒤집기 · 넘기기 · 표시 순서 토글 · 섞기 · 기억 정도 채점 */
     if (act === 'terms-flash-flip' && r.view === 'terms') {
       if (Date.now() - (tflashSwipeAt || 0) < 400) return;
       ui.termsFlashFlip = !ui.termsFlashFlip;
@@ -10084,7 +10105,7 @@
 
   window.addEventListener('resize', function () { if (ui.settingsOpen) positionSettingsPop(); });
 
-  /* v2.60.0 — 단어장 플래시카드: 좌우 터치 스와이프로 이전/다음 카드 넘기기 */
+  /* v2.60.1 — 단어장 플래시카드: 좌우 터치 스와이프로 이전/다음 카드 넘기기 */
   var tflashTouchStart = null;
   var tflashSwipeAt = 0;
   document.addEventListener('touchstart', function (e) {
@@ -10113,7 +10134,7 @@
     if (e.key === 'Escape' && videoModal) { e.preventDefault(); closeVideoModal(); return; }
     if (e.key === 'Escape' && AUTH && AUTH.ui && AUTH.ui.guestLock) { e.preventDefault(); if (AUTH.closeGuestLock) AUTH.closeGuestLock(); return; }
     if (e.key === 'Escape' && ui.settingsOpen) { e.preventDefault(); ui.settingsOpen = false; ui.settingsAnchor = null; rerender(); return; }
-    /* v2.60.0 — 단어장 플래시카드: ←→ 키로 카드 이동 */
+    /* v2.60.1 — 단어장 플래시카드: ←→ 키로 카드 이동 */
     if (route().view === 'terms' && ui.termsTab === 'flash' && !videoModal) {
       var ke = e.target;
       var inField = ke && (ke.tagName === 'INPUT' || ke.tagName === 'TEXTAREA' || ke.tagName === 'SELECT');
@@ -10127,7 +10148,7 @@
       location.hash = '#/s/' + t.getAttribute('data-id') + '/tasks';
       return;
     }
-    /* v2.60.0 — 플래시카드(role=button)를 키보드로 뒤집기 */
+    /* v2.60.1 — 플래시카드(role=button)를 키보드로 뒤집기 */
     if (t && t.getAttribute && t.getAttribute('data-act') === 'terms-flash-flip' && route().view === 'terms') {
       e.preventDefault();
       if (t.click) t.click();
@@ -10158,7 +10179,7 @@
   });
 
   window.addEventListener('hashchange', function () {
-    legacyHashRedirect(); /* v2.60.0 — 레거시 해시(#/vocab · #/tools · #/exam) 즉시 교체 */
+    legacyHashRedirect(); /* v2.60.1 — 레거시 해시(#/vocab · #/tools · #/exam) 즉시 교체 */
     if (videoModal) closeVideoModal(); /* v2.0.1 — 화면 이동 시 열린 영상 팝업은 일시정지 후 닫기 */
     if (AUTH && AUTH.ui && AUTH.ui.guestLock) AUTH.ui.guestLock = null; /* v1.2.2 — 화면 이동 시 잠금 안내 닫기 */
     ui.simTab = 'lab'; try { sessionStorage.setItem('ns.simTab', 'lab'); } catch (e) {}
@@ -10620,7 +10641,7 @@
       return m.answers.filter(function (x) { return x != null; }).length;
     }
   };
-  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.60.0', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
+  window.NS_APP = { skills: ALL, scripts: SCRIPTS, terms: TERMS, lab: LAB, lpn: LPN, rn: RN, version: '2.60.1', route: route, rerender: rerender, videoFiles: SKILL_VIDEO_FILES, guideVideo: VIDEO_DIR + VIDEO_GUIDE_FILE, topNavHTML: topNavHTML,
     /* v2.6.3 — 인앱 웹뷰에서 해시 이동이 지연·무시될 때도 확실히 홈(#/)으로 복귀시키는 강제 보정 */
     goHome: function () { try { if ((location.hash || '#/') !== '#/') history.replaceState(null, '', '#/'); } catch (eGH) { try { location.hash = '#/'; } catch (eGH2) {} } try { render(); window.scrollTo(0, 0); } catch (eGR) {} } };
 

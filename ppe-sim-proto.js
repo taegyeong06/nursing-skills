@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.60.0 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_PPESIM) — 직접 조작형 전면 개편
+   Rnloom v2.60.1 — 15번 보호 장구 착용 및 폐기물관리 「2D 벡터 황금 엔진」(NS_PPESIM) — 직접 조작형 전면 개편
    ─ 01~14번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 멸균 가운·멸균 장갑·수술용 마스크·N95 호흡기·보안경·페이스쉴드·모자·격리용 가운·손소독제·격리의료폐기물·손상성·일반의료폐기물·일반쓰레기통·간호기록지 + 함정: 찢어진·젖은 가운·일반 비닐봉투(바늘 폐기)·면 마스크·사용한 장갑)
       → 2) 손위생(6단계 문지름) + 접촉/비말/공기주의 확인 핫스팟 + 격리 안내 표지판을 격리실 문 위로 드래그 부착 + 장신구·손톱·상처 점검 핫스팟
@@ -16,8 +16,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.60.0';
-  /* v2.60.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.60.1';
+  /* v2.60.1 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -144,7 +144,7 @@
     ['wrap', '겉포장지·비오염 비닐', 'trash', '일반 쓰레기 — 오염되지 않은 겉포장·포장 비닐']
   ];
 
-  /* ── v2.60.0 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
+  /* ── v2.60.1 직접 조작형 상수 · 좌표(POS) ──────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 장면별 일러스트 위에
      핫스팟(.ppe-dhot)·드래그 아이템(.ppe-ditem)·드롭존(.ppe-dzone)을 배치한다. */
   var POS = {
@@ -215,7 +215,7 @@
       case 'plastic': return '<svg viewBox="0 0 48 48"><path d="M14 14 c0 -4 4 -6 10 -6 s10 2 10 6 v22 c0 5 -4 8 -10 8 s-10 -3 -10 -8 z" ' + f('#e9f2f7') + o + '/><path d="M19 14 c0 -4 2 -6 5 -6 s5 2 5 6" fill="none" ' + o + '/></svg>';
       case 'record': return '<svg viewBox="0 0 48 48"><rect x="11" y="7" width="26" height="34" rx="4" ' + f('#ffffff') + o + '/><path d="M16 16 h16 M16 22 h16 M16 28 h10 M16 34 h7" stroke="#5c7f9b" stroke-width="2.2" stroke-linecap="round"/></svg>';
       case 'checklist': return '<svg viewBox="0 0 48 48"><rect x="11" y="8" width="26" height="33" rx="4" ' + f('#ffffff') + o + '/><rect x="18" y="5" width="12" height="6" rx="2" ' + f('#cfe5f8') + o + '/><path d="M15 18 l2.4 2.4 l4 -4.4 M15 27 l2.4 2.4 l4 -4.4 M15 36 l2.4 2.4 l4 -4.4" fill="none" stroke="#0b6b52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 19 h8 M24 28 h8 M24 37 h5" stroke="#5c7f9b" stroke-width="2" stroke-linecap="round"/></svg>';
-      /* v2.60.0 — 직접 조작 아이콘 */
+      /* v2.60.1 — 직접 조작 아이콘 */
       case 'isosign': return '<svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="28" rx="4" ' + f('#ffe27a') + o + '/><path d="M5 12 a4 4 0 0 1 4 -4 h30 a4 4 0 0 1 4 4 v5 h-38 z" ' + f('#e05a4f') + o + '/><circle cx="24" cy="25" r="6.5" fill="none" stroke="#7a2a10" stroke-width="2.4"/><path d="M24 19 v12 M18 25 h12" stroke="#7a2a10" stroke-width="2.4" stroke-linecap="round"/><path d="M24 36 v7" ' + o + '/></svg>';
       case 'arms': return '<svg viewBox="0 0 48 48"><path d="M5 24 l13 -12 l8 8 l-13 12 z" ' + f('#dff0fb') + o + '/><path d="M43 24 l-13 -12 l-8 8 l13 12 z" ' + f('#dff0fb') + o + '/><path d="M18 20 l12 12" fill="none" stroke="#5c96c9" stroke-width="2" stroke-dasharray="3 3"/></svg>';
       case 'lid': return '<svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="8" rx="3" ' + f('#e05a4f') + o + '/><path d="M16 20 l4 -9 h8 l4 9" ' + f('#fff3c4') + o + '/><path d="M20 33 h8 M24 29 v8" stroke="#7a2a10" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -345,7 +345,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), d1: newHyg(), d2: newHyg(), d3: newHyg(), fin: newHyg() }; }
-  /* v2.60.0 — 직접 조작형 단계 상태 */
+  /* v2.60.1 — 직접 조작형 단계 상태 */
   function newCheck() { return { isoPick: '', isoOk: false, sign: false, preg: { jewel: false, nail: false, wound: false } }; }
   function newDon() { return { seq: [], maskFit: false }; }
   function newGown() { return { steps: { fold: false, armhole: false, back: false, waist: false } }; }
@@ -845,7 +845,7 @@
   function bubInner(icn, title, sub) { return '<span class="ppe-bic">' + icn + '</span><span class="ppe-blb"><b>' + title + '</b><small>' + sub + '</small></span>'; }
   function placedMark(x, y, kind) { return '<div class="ppe-signmark" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;"><span class="ppe-sign-ic">' + ic(kind) + '</span></div>'; }
 
-  /* ── v2.60.0 보호 장구 공통 메타 ── */
+  /* ── v2.60.1 보호 장구 공통 메타 ── */
   function maskItemName() { return S.maskType === 'n95' ? 'N95 호흡기' : '수술용 마스크'; }
   function donItemName(k) {
     if (k === 'gown') return '가운';

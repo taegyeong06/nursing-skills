@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/",
+    "/index.html",
+    "/about/*",
+    "/skills/*",
+    "/quiz/*",
+    "/clinical-tips/*",
+    "/.github/*",
+    "/scripts/*"
+  ],
+  "exclude": []
+}

@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.60.0 — 09번 단순도뇨 「2D 벡터 황금 엔진」(NS_STCSIM)
+   Rnloom v2.60.1 — 09번 단순도뇨 「2D 벡터 황금 엔진」(NS_STCSIM)
    ─ 01~08번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
-   ─ v2.60.0 본 실습 2~10단계 전면 직접 조작형(핫스팟·드래그·드롭존·홀드·문지름·슬라이더)
+   ─ v2.60.1 본 실습 2~10단계 전면 직접 조작형(핫스팟·드래그·드롭존·홀드·문지름·슬라이더)
    ─ 1) 물품 준비(카트 — 유치도뇨관(Foley)·증류수 주사기·소변주머니·지용성 바셀린·일반장갑·투약카드 함정)
       → 2) 손위생(파란 원 6단계) + 대상자 확인(개방형 질문·팔찌↔처방지 대조) + 설명 + 커튼(프라이버시)
       → 3) 체위 취하기(여성 배횡와위 무릎 굽혀 벌리기 / 남성 앙와위) + 노출 최소화
@@ -17,9 +17,9 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.60.0';
+  var VERSION = '2.60.1';
 
-  /* v2.60.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  /* v2.60.1 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
 
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
@@ -46,7 +46,7 @@
 
   var OUT = '#3d5666', OUT2 = '#2c4658';
 
-  /* v2.60.0 — 직접 조작 홀드(초) · 무대 좌표(ZS: 990×605 기준) · 문지름 기준 */
+  /* v2.60.1 — 직접 조작 홀드(초) · 무대 좌표(ZS: 990×605 기준) · 문지름 기준 */
   var HOLD_NEED = { checkExplain: 0.9, glvInner: 0.6, glvSecond: 0.6, flapFar: 0.45, flapLeft: 0.45, flapRight: 0.45, flapNear: 0.45, clnHold: 0.8, insRelax: 0.9, drnStart: 0.9, drnClamp: 0.6, drnReport: 3.0, remPull: 1.8, aftRestore: 0.8 };
   var HOLD_FAIL_MSG = { checkExplain: '0.9초 이상 누르고 있어야 설명이 완료돼요', glvInner: '0.6초 이상 누르고 있어야 첫 장갑이 착용돼요', glvSecond: '0.6초 이상 누르고 있어야 두 번째 장갑이 착용돼요', flapFar: '0.45초 이상 누르고 있어야 날개가 열려요', flapLeft: '0.45초 이상 누르고 있어야 날개가 열려요', flapRight: '0.45초 이상 누르고 있어야 날개가 열려요', flapNear: '0.45초 이상 누르고 있어야 날개가 열려요', clnHold: '0.8초 이상 누르고 있어야 벌려 고정돼요', insRelax: '0.9초 이상 누르고 있어야 이완 안내가 완료돼요', drnStart: '0.9초 이상 누르고 있어야 배액이 시작돼요', drnClamp: '0.6초 이상 눌러 배액을 잠시 멈추세요', drnReport: '3초 동안 계속 누르고 있어야 보고가 완료돼요', remPull: '1.8초 동안 계속 누르고 있어야 카테터가 천천히 빠져요', aftRestore: '0.8초 이상 누르고 있어야 원상복귀가 완료돼요' };
   var HOLD_LOCK_MSG = { checkExplain: '이미 설명을 마쳤어요', glvInner: '이미 착용했어요', glvSecond: '먼저 첫 장갑을 착용하세요', clnHold: '먼저 공포(hole towel)로 외음부를 덮으세요', insRelax: '지금은 이완 안내를 할 수 없어요', drnStart: '이미 배액을 시작했어요', drnClamp: '1,000mL 이상 배액일 때 배액을 잠시 멈출 수 있어요', drnReport: '먼저 [카테터 눌러 배액 잠시 멈추기]를 0.6초 누르세요', remPull: '이미 발침했어요', aftRestore: '이미 원상복귀했어요' };
@@ -57,7 +57,7 @@
   var ZS = {
     zr: 58, setR: 64,
     cur: [888, 420],
-    check: { name: [800, 115], reg: [800, 250], band: [404, 452], ask: [560, 190], trap: [600, 390] },   /* v2.60.0 — band(입원팔찌)를 환자 손목(40.8%, 75%) 위로 */
+    check: { name: [800, 115], reg: [800, 250], band: [404, 452], ask: [560, 190], trap: [600, 390] },   /* v2.60.1 — band(입원팔찌)를 환자 손목(40.8%, 75%) 위로 */
     pos: { pat: [600, 330], blanket: [700, 520] },
     kit: { set: [560, 300], far: [560, 100], left: [460, 290], right: [800, 190], near: [600, 480], cup: [660, 330] },
     glv: { zone: [790, 380], nel: [470, 170], fol: [680, 110], c18: [520, 400] },
@@ -819,7 +819,7 @@
 
   function instRefresh() { if (M && S && !S.complete) M.refs.instTx.textContent = curInstruction(); }
 
-  /* v2.60.0 — drugCardHTML 은 checkPanelHTML 안으로 통합(미사용) */
+  /* v2.60.1 — drugCardHTML 은 checkPanelHTML 안으로 통합(미사용) */
 
   function checkPanelHTML() {
     var c = S.check, p = S.patient;
@@ -1034,7 +1034,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.60.0 — 직접 조작 프리미티브 (핫스팟 · 드래그 · 드롭존 · 문지름 · 홀드)
+     v2.60.1 — 직접 조작 프리미티브 (핫스팟 · 드래그 · 드롭존 · 문지름 · 홀드)
      ═══════════════════════════════════════════════════════════════ */
   function bubInner(icn, title, sub) { return '<span class="stc-bic">' + icn + '</span><span class="stc-blb"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'; }
   function dhot(act, k, x, y, inner, cls, aria, hold) {

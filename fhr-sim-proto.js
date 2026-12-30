@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.60.0 — 27번 분만·태아심음 청진 「2D 벡터 황금 엔진」(NS_FHRSIM) — 직접 조작형 전면 개편
+   Rnloom v2.60.1 — 27번 분만·태아심음 청진 「2D 벡터 황금 엔진」(NS_FHRSIM) — 직접 조작형 전면 개편
    ─ 01~26번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 도플러 태아심음계·초음파 젤·핀아르드 청진기(탯줄청진기)·전자태아감시기(CTG) 탐촉자 2개(FHR·TOCO)·변환기 벨트·시계/타이머·산모 수건·담요·청결 장갑·알코올 솜/소독 티슈·손소독제·간호기록지·산모 활력징후 측정기구 + 함정: 차가운/유성 윤활제·미소독 탐촉자·성인용 청진기 단독 의존, −2)
       → 2) 손위생(물과 비누 6단계 문지름) · 개방형/폐쇄형 질문 핫스팟 · 입원팔찌→처방 대조 드래그 · 설명·임신 주수/산과력·GTPAL·파막/출혈/태동·진통·산모 V/S·처방 확인 핫스팟 (폐쇄형 −2 · 검사 거부·불안 분기: 설명·프라이버시·동의)
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.60.0';
+  var VERSION = '2.60.1';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -251,7 +251,7 @@
   var AMNIO_LABEL = { clear: '투명', meconium: '태변 착색(녹색·끈적)', bloody: '혈성', cloudy: '혼탁·악취' };
   var INT_LABEL = { mild: '경도', moderate: '중등도', strong: '강함' };
 
-  /* ── v2.60.0 직접 조작형 좌표(POS) ──────────────────────────────────────
+  /* ── v2.60.1 직접 조작형 좌표(POS) ──────────────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.fhr-icard)가 왼쪽 30%를 차지하므로
      모든 부유 요소(핫스팟·드래그 아이템)는 x ≥ 0.37에 둔다.
      핫스팟/아이템 박스는 가로 0.10·세로 0.164 비율이므로 중심 간격 ≥ 0.14(가로)·0.18(세로). */
@@ -260,7 +260,7 @@
     askOpen: { x: 0.42, y: 0.085 }, askClosed: { x: 0.56, y: 0.085 },
     ckExplain: { x: 0.70, y: 0.085 }, ckHistory: { x: 0.84, y: 0.085 },
     ckVitals: { x: 0.70, y: 0.30 }, ckRx: { x: 0.84, y: 0.30 },
-    bandItem: { x: 0.42, y: 0.30 }, rxZone: { x: 0.832, y: 0.708, rx: 0.09, ry: 0.21 },   /* v2.60.0 — 우하단 실제 처방지 클립보드(74.2~92.2% × 49.8~91.8%) 위로 */
+    bandItem: { x: 0.42, y: 0.30 }, rxZone: { x: 0.832, y: 0.708, rx: 0.09, ry: 0.21 },   /* v2.60.1 — 우하단 실제 처방지 클립보드(74.2~92.2% × 49.8~91.8%) 위로 */
     evA: { x: 0.44, y: 0.64 }, evB: { x: 0.62, y: 0.64 }, evC: { x: 0.44, y: 0.86 }, evD: { x: 0.62, y: 0.86 },
     /* 3/11 protect — fhr_auscultate */
     voidHot: { x: 0.42, y: 0.085 }, warmHot: { x: 0.56, y: 0.085 },
@@ -429,7 +429,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
-  /* v2.60.0 — 직접 조작형 단계 상태 */
+  /* v2.60.1 — 직접 조작형 단계 상태 */
   function newCheck() { return { ask: '', askOk: false, wri: false, explain: false, history: false, vitals: false, rx: false, ev: '', evOk: false }; }
   function newProtect() { return { pos: PROT_MIN, posSet: false, posOk: false, curtain: false, blanket: false, voided: false, warm: false, ev: '', evOk: false }; }
   function newLeop() { return { seq: [], rub: 0, rubKey: '', rows: { fundus: false, sides: false, pelvic: false, flexion: false }, rough: false, find: false }; }
@@ -1033,7 +1033,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.60.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
+     v2.60.1 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria, hold) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1593,7 +1593,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.60.0 — 슬라이더(체위 각도 · 태아심박수 · 자궁수축 빈도/지속) · 홀드(1분 청진) · 루프
+     v2.60.1 — 슬라이더(체위 각도 · 태아심박수 · 자궁수축 빈도/지속) · 홀드(1분 청진) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function sliderFromClient(kind, cx) {
     if (!S) return;

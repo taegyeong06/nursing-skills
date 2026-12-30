@@ -2833,7 +2833,7 @@ details.card.fold { box-shadow: none; }
 .te-del { background: var(--fill); }
 .track-msg.err { background: var(--danger-soft); color: var(--danger-ink); }
 .track-msg.ok { background: var(--ok-soft); color: var(--ok-ink); }
-/* ── v2.60.0: 임상실습·봉사 기록 하루/주 단위 등록 · 등록 후 수정 ── */
+/* ── v2.60.1: 임상실습·봉사 기록 하루/주 단위 등록 · 등록 후 수정 ── */
 .track-modes { display: flex; gap: 4px; padding: 3px; margin: 4px 0 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); max-width: 620px; }
 .track-mode { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
 .track-mode.on { background: var(--accent-soft); color: var(--accent-ink); box-shadow: var(--shadow-sm); }
@@ -4776,7 +4776,7 @@ html[data-theme="dark"] .chart-topbar { background: var(--bg); }
 .terms-wrong-head p { margin: 3px 0 0; }
 .terms-list-chips .chip.picked { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-/* ───────────────────────── v2.60.0: 단어장 플래시카드(퀴즐렛식) ───────────────────────── */
+/* ───────────────────────── v2.60.1: 단어장 플래시카드(퀴즐렛식) ───────────────────────── */
 .terms-flash { padding: 14px 14px 12px; margin-top: 4px; }
 .tf-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .tf-count { font-size: 12.5px; font-weight: 800; color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -4820,7 +4820,6 @@ html[data-theme="dark"] .chart-topbar { background: var(--bg); }
   .terms-flash { padding: 12px 10px 10px; }
   .tf-term { font-size: 21px; }
   .tf-card { min-height: 230px; padding: 16px 12px; }
-  .terms-page .terms-subtab { font-size: 11px; gap: 2px; padding: 4px 2px; }
 }
 
 /* ───────────────────────── v1.2.0: 그래픽 슬라이더(유량계·점적·음압·주사기 등) ───────────────────────── */
@@ -4885,12 +4884,18 @@ html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
   .terms-page .term-row .tr-mark, .terms-page .term-row .tr-wrong-rm { padding-left: 8px; padding-right: 8px; font-size: 12px; }
   .terms-page .terms-subhead-tx b { font-size: 14px; }
   .terms-page .terms-speak-status { flex-basis: 100%; margin-left: 0; }
-  /* 3탭 라벨이 좁은 폰에서 두 줄로 접히지 않도록 한 줄 고정 */
-  .terms-page .terms-subtabs { gap: 4px; padding: 3px; }
-  .terms-page .terms-subtab { font-size: 12px; gap: 3px; padding: 4px 3px; white-space: nowrap; min-width: 0; }
-  .terms-page .terms-subtab .tst-n { font-size: 9.5px; padding: 1px 5px; }
+  /* v2.60.1 — 좁은 폰에서도 4탭(단어 목록·플래시카드·퀴즈·오답 노트)이 잘리지 않도록 2×2 그리드로 배치 */
+  .terms-page .terms-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; }
+  .terms-page .terms-subtab { font-size: 12.5px; gap: 4px; padding: 5px 6px; white-space: nowrap; min-width: 0; min-height: 42px; }
+  .terms-page .terms-subtab .tst-n { font-size: 10px; padding: 1px 5px; }
   .terms-page .terms-chips .chip { padding: 6px 11px; font-size: 12px; }
   .terms-page .terms-toolbar .btn.sm { padding-left: 11px; padding-right: 11px; font-size: 12.5px; }
+}
+@media (min-width: 421px) and (max-width: 480px) {
+  /* v2.60.1 — 421~480px 폭에서도 4탭이 한 줄에서 넘치지 않게 같은 2×2 그리드 유지 */
+  .terms-page .terms-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; }
+  .terms-page .terms-subtab { font-size: 12.5px; gap: 4px; padding: 5px 6px; white-space: nowrap; min-width: 0; min-height: 42px; }
+  .terms-page .terms-subtab .tst-n { font-size: 10px; padding: 1px 5px; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   .terms-page .mini-hero { min-height: 104px; }
@@ -5552,7 +5557,7 @@ html.sv-open, html.sv-open body { overflow: hidden; }
 .sv-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; background: #000; }
 .sv-video { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 9 / 16; max-height: calc(100dvh - 186px); object-fit: contain; background: #000; }
 .sv-foot { flex: 0 0 auto; margin: 8px 4px 0; font-size: 10.5px; font-weight: 600; color: var(--text-muted); text-align: center; line-height: 1.4; }
-/* v2.60.0 — 영상 팝업 배속(0.5·1.0·1.25·1.5·2.0×) · 10초 이동 바 */
+/* v2.60.1 — 영상 팝업 배속(0.5·1.0·1.25·1.5·2.0×) · 10초 이동 바 */
 .sv-ctrl { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .sv-speeds { flex: 1 1 240px; display: flex; gap: 4px; min-width: 0; }
 .sv-speed { flex: 1 1 0; min-width: 44px; min-height: 44px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); font: inherit; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; letter-spacing: -.01em; }
@@ -5574,7 +5579,7 @@ html.sv-open, html.sv-open body { overflow: hidden; }
   .sv-video { max-height: calc(100dvh - 236px); }
 }
 @media (max-height: 420px) {
-  /* v2.60.0 — 가로모드(GSA 844×390 등): 영상은 왼쪽, 배속·10초 이동은 오른쪽 열에 두는 2열 그리드 */
+  /* v2.60.1 — 가로모드(GSA 844×390 등): 영상은 왼쪽, 배속·10초 이동은 오른쪽 열에 두는 2열 그리드 */
   .sv-wrap { padding: 6px 12px; }
   .sv-dialog { display: grid; grid-template-columns: auto minmax(0, 240px); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head head" "stage ctrl" "foot foot"; column-gap: 8px; row-gap: 0; align-items: stretch; width: auto; max-width: calc(100vw - 24px); max-height: calc(100dvh - 12px); padding: 6px 8px 8px; border-radius: 18px; }
   .sv-head { grid-area: head; padding: 0 2px 4px 4px; }
@@ -6357,7 +6362,7 @@ html[data-theme="dark"] .ob2-rxrow { background: rgba(56, 90, 170, .22); }
 html[data-theme="dark"] .ob2-rxrow small, html[data-theme="dark"] .ob2-rxrow b { color: #B9CDFF; }
 html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body li, html[data-theme="dark"] .ob2-fold-body p, html[data-theme="dark"] .ob2-say p, html[data-theme="dark"] .ob2-handoff span, html[data-theme="dark"] .ob2-clue-it { color: var(--text-2); }
 
-/* ───────────────────────── v2.60.0 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
+/* ───────────────────────── v2.60.1 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
 .sq-cta-wrap { margin: 8px 0 10px; }
 .sq-cta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--accent-soft); background: var(--accent-soft); color: var(--accent-ink); border-radius: 16px; padding: 11px 14px; min-height: 56px; cursor: pointer; font: inherit; }
 .sq-cta:active { transform: scale(.99); }
@@ -6478,7 +6483,7 @@ html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body 
   .sq-runbar i { transition: none; }
 }
 
-/* ───────────────────────── v2.60.0 · 임상 현장 팁 (이론 vs 실제) 접이식 노트 ───────────────────────── */
+/* ───────────────────────── v2.60.1 · 임상 현장 팁 (이론 vs 실제) 접이식 노트 ───────────────────────── */
 details.card.fold.ctip-fold { margin-top: 8px; }
 details.card.fold.ctip-fold > summary { align-items: flex-start; gap: 8px; padding: 14px 16px; min-height: 56px; }
 .ctip-fold .ctip-sum-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }

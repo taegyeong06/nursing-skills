@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.60.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용 「2D 벡터 황금 엔진」(NS_BSTSIM) 스타일
+   Rnloom v2.60.1 — 16번 말초산소포화도 측정과 심전도 모니터 적용 「2D 벡터 황금 엔진」(NS_BSTSIM) 스타일
    ─ 01~13번 황금 모듈과 동일한 화풍·HUD·단계 바(11단계)·안내 바·우측 트레이 구조.
    ─ 모든 선택자는 .bst-root 또는 html[data-bstsim] 하위로 스코프 격리(전역 충돌 0) · keyframe ppe* 접두.
    ─ 타깃: PC 1280×800·1024×768 / 태블릿 1180×820 / 아이폰 가로 844×390·932×430
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] .bst-root .bst-optbtn.bad small { color: #ffc2cf; }
   .bst-root .bst-toasts { top: calc(var(--bst-ft, 0px) + var(--bst-fh, 300px) * 0.02 + 17px + 8px) !important; max-width: min(230px, 44%) !important; }
 }
 
-/* ══ v2.60.0 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
+/* ══ v2.60.1 — 14 입원관리하기: Braden·Morse 척도 선택 행 · NRS 0~10 척도 · 점수 바 ══ */
 .bst-root .bst-srow { border: 1.5px solid var(--bst-line); background: var(--bst-panel); border-radius: 10px; padding: 4px 7px; margin-top: 4px; }
 .bst-root .bst-srow b { display: block; font-size: 9.6px; font-weight: 800; color: var(--bst-ink); line-height: 1.2; }
 .bst-root .bst-srow small { display: block; font-size: 8.2px; font-weight: 600; color: var(--bst-ink2); line-height: 1.25; margin-top: 1px; }
@@ -1285,14 +1285,14 @@ html[data-theme="dark"] .bst-root .bst-scorebar { background: #1b3a54; border-co
   .bst-root .bst-scorebar b { font-size: 9.6px; }
 }
 
-/* ══ v2.60.0 — 14번 3/11 카드 하단 힌트(.bst-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
+/* ══ v2.60.1 — 14번 3/11 카드 하단 힌트(.bst-note) 글자 크기 보정: 11px·line-height 1.35 (잘림 0) ══ */
 .bst-root .bst-note { font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--bst-ink2); margin-top: 4px; }
 html[data-theme="dark"] .bst-root .bst-note { color: #cfe0ec; }
 @media (max-height: 480px) {
   .bst-root .bst-stepcard .bst-note { font-size: 7.4px; line-height: 1.3; }
 }
 
-/* ══ v2.60.0 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
+/* ══ v2.60.1 — 15번 보호 장구 착용 및 폐기물관리: 순서·선택·폐기물 분류 전용 컴포넌트 ══ */
 .bst-root .bst-linecard, .bst-root .bst-wastecard { max-height: 96%; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
 .bst-root .bst-lrow.now { border-color: var(--bst-blue); background: var(--bst-blue-soft); box-shadow: 0 0 0 2px rgba(47,121,191,.18); }
 .bst-root .bst-lrow.now::after { content: '선택'; font-size: 8px; font-weight: 800; color: #fff; background: var(--bst-blue); border-radius: 6px; padding: 1px 5px; }
@@ -1376,7 +1376,7 @@ html[data-theme="dark"] .bst-root .bst-hygrow .done { color: #a9f5da; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.60.0 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_BSTSIM) 전용 파츠 (모두 .bst-root 하위)
+   Rnloom v2.60.1 — 16번 말초산소포화도 측정과 심전도 모니터 적용(NS_BSTSIM) 전용 파츠 (모두 .bst-root 하위)
    ══════════════════════════════════════════════════════════════════════════ */
 /* 3열 선택 행 (센서 부위 · HR · 리듬 6종) */
 .bst-root .bst-optrow.bst-row3 { flex-direction: row; flex-wrap: wrap; gap: 4px; align-items: stretch; margin-top: 4px; }
@@ -1453,13 +1453,13 @@ html[data-theme="dark"] .bst-root .bst-readrow em.bad { background: #4a1f2b; col
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.60.0 — 다크 모드 타이틀 캡션(.bst-ttl small) 대비 보정
+   Rnloom v2.60.1 — 다크 모드 타이틀 캡션(.bst-ttl small) 대비 보정
    GSA 844×390 다크 실측 3.16:1(#2f79bf on #172c3a) → 8.05:1(#8ec8f5) — 22~30번과 동일 색
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] .bst-root .bst-ttl small { color: #8ec8f5; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.60.0 — 16번 직접 조작형 전면 개편: 핫스팟·드래그·드롭존·문지름·홀드·슬라이더·화면 오버레이
+   Rnloom v2.60.1 — 16번 직접 조작형 전면 개편: 핫스팟·드래그·드롭존·문지름·홀드·슬라이더·화면 오버레이
    ══════════════════════════════════════════════════════════════════════════ */
 .bst-root .bst-dock { left: 1.6%; top: 2%; width: min(33%, 250px); min-width: 156px; z-index: 8; padding: 6px 9px 7px; }
 .bst-root .bst-dock .t { font-size: 10px; }
@@ -1571,7 +1571,7 @@ html[data-theme="dark"] .bst-root .bst-slider .sl-track { background: #223d52; }
   .bst-root .bst-oxi i { font-size: 6px; }
 }
 
-/* v2.60.0 레이아웃 보완 — 드롭존·문지름 구역 중심 고정 + 최소 44px · CTA 히트 44px · 대비 보정 */
+/* v2.60.1 레이아웃 보완 — 드롭존·문지름 구역 중심 고정 + 최소 44px · CTA 히트 44px · 대비 보정 */
 .bst-root .bst-dzone { transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; }
 .bst-root .bst-scrubzone { transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; }
 .bst-root #bst-cta [data-act] { position: relative; z-index: 4; }
@@ -1592,7 +1592,7 @@ html[data-theme="dark"] .bst-root .bst-slider .sl-hint { color: var(--bst-ink2);
 html[data-theme="dark"] .bst-root .bst-slider.ok .sl-val { color: #57d3ac; }
 html[data-theme="dark"] .bst-root .bst-slider .sl-val { color: #9fd0f5; }
 
-/* v2.60.0 레이아웃 보완 2 — 모바일(가로 낮은 화면) 슬라이더 트랙 높이 확보 + 캘리퍼 최소 터치 44px */
+/* v2.60.1 레이아웃 보완 2 — 모바일(가로 낮은 화면) 슬라이더 트랙 높이 확보 + 캘리퍼 최소 터치 44px */
 .bst-root .bst-ditem.bst-caliper { min-height: 44px; }
 @media (max-height: 480px) {
   .bst-root .bst-slider .sl-track { height: 28px; }
@@ -1600,7 +1600,7 @@ html[data-theme="dark"] .bst-root .bst-slider .sl-val { color: #9fd0f5; }
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   v2.60.0 — 21번 12유도 BST 전용 보정
+   v2.60.1 — 21번 12유도 BST 전용 보정
    · 사지/흉부 유도 단계: 도크를 좌하단으로 옮겨 토르소의 유도 부착 위치(RA·LA·RL·LL·V1~V6)를 가리지 않음
    · 판독 단계: 트레이(리듬 라벨)는 길어서 좌측 고정 스크롤
    ═══════════════════════════════════════════════════════════════ */
@@ -1617,7 +1617,7 @@ html[data-theme="dark"] .bst-root .bst-slider .sl-val { color: #9fd0f5; }
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   v2.60.0 — 22번 혈당측정(BST) & 인슐린 펜 전용 보정
+   v2.60.1 — 22번 혈당측정(BST) & 인슐린 펜 전용 보정
    ═══════════════════════════════════════════════════════════════ */
 /* 혈당측정기 LCD 오버레이 — bst_lancing.webp 화면(597~693 × 442~513) 1:1 */
 .bst-root .bst-screenov { position: absolute; left: 60.30%; top: 73.06%; width: 9.70%; height: 11.73%; z-index: 5; border-radius: 6px; background: rgba(16, 41, 58, .55); display: flex; align-items: center; justify-content: center; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(20, 50, 70, .35); }

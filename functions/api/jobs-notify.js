@@ -86,10 +86,18 @@ export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' } });
 }
 
+const MAX_BODY_BYTES = 1024 * 1024; /* v2.60.1 — 요청 본문 1MB 상한 */
+
 export async function onRequestPost(context) {
   const { request, env } = context;
+  /* v2.60.1 — 본문 크기 상한 가드(1MB 초과 시 413) */
+  const declLen = parseInt(request.headers.get('content-length') || '', 10);
+  if (isFinite(declLen) && declLen > MAX_BODY_BYTES) return json({ ok: false, error: 'payload_too_large' }, 413);
+  let raw = '';
+  try { raw = await request.text(); } catch (e) { return json({ ok: false, error: 'bad_json' }, 400); }
+  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return json({ ok: false, error: 'payload_too_large' }, 413);
   let body;
-  try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad_json' }, 400); }
+  try { body = raw ? JSON.parse(raw) : null; } catch (e) { return json({ ok: false, error: 'bad_json' }, 400); }
   if (!body || typeof body !== 'object') return json({ ok: false, error: 'bad_json' }, 400);
   const token = String(body.token || '');
   if (!token) return json({ ok: false, error: 'token_required' }, 401);
