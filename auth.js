@@ -826,7 +826,7 @@
     put(b); put(a);
     var out = Object.keys(map).map(function (k) { return map[k]; });
     out.sort(function (x, y) { return String(x.date || '').localeCompare(String(y.date || '')) || ((x.at || 0) - (y.at || 0)); });
-    return out.slice(-2000); /* v2.61.0 — 주 단위 일괄 등록(최대 366일)에도 기존 기록이 잘리지 않게 상한 확대 */
+    return out.slice(-2000); /* v2.62.0 — 주 단위 일괄 등록(최대 366일)에도 기존 기록이 잘리지 않게 상한 확대 */
   }
   function newerObj(a, b) {
     var ta = a && a.updatedAt ? a.updatedAt : 0, tb = b && b.updatedAt ? b.updatedAt : 0;

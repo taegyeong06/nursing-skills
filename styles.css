@@ -2833,7 +2833,7 @@ details.card.fold { box-shadow: none; }
 .te-del { background: var(--fill); }
 .track-msg.err { background: var(--danger-soft); color: var(--danger-ink); }
 .track-msg.ok { background: var(--ok-soft); color: var(--ok-ink); }
-/* ── v2.61.0: 임상실습·봉사 기록 하루/주 단위 등록 · 등록 후 수정 ── */
+/* ── v2.62.0: 임상실습·봉사 기록 하루/주 단위 등록 · 등록 후 수정 ── */
 .track-modes { display: flex; gap: 4px; padding: 3px; margin: 4px 0 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); max-width: 620px; }
 .track-mode { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
 .track-mode.on { background: var(--accent-soft); color: var(--accent-ink); box-shadow: var(--shadow-sm); }
@@ -4776,7 +4776,7 @@ html[data-theme="dark"] .chart-topbar { background: var(--bg); }
 .terms-wrong-head p { margin: 3px 0 0; }
 .terms-list-chips .chip.picked { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-/* ───────────────────────── v2.61.0: 단어장 플래시카드(퀴즐렛식) ───────────────────────── */
+/* ───────────────────────── v2.62.0: 단어장 플래시카드(퀴즐렛식) ───────────────────────── */
 .terms-flash { padding: 14px 14px 12px; margin-top: 4px; }
 .tf-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .tf-count { font-size: 12.5px; font-weight: 800; color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -4884,7 +4884,7 @@ html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
   .terms-page .term-row .tr-mark, .terms-page .term-row .tr-wrong-rm { padding-left: 8px; padding-right: 8px; font-size: 12px; }
   .terms-page .terms-subhead-tx b { font-size: 14px; }
   .terms-page .terms-speak-status { flex-basis: 100%; margin-left: 0; }
-  /* v2.61.0 — 좁은 폰에서도 4탭(단어 목록·플래시카드·퀴즈·오답 노트)이 잘리지 않도록 2×2 그리드로 배치 */
+  /* v2.62.0 — 좁은 폰에서도 4탭(단어 목록·플래시카드·퀴즈·오답 노트)이 잘리지 않도록 2×2 그리드로 배치 */
   .terms-page .terms-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; }
   .terms-page .terms-subtab { font-size: 12.5px; gap: 4px; padding: 5px 6px; white-space: nowrap; min-width: 0; min-height: 42px; }
   .terms-page .terms-subtab .tst-n { font-size: 10px; padding: 1px 5px; }
@@ -4892,7 +4892,7 @@ html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
   .terms-page .terms-toolbar .btn.sm { padding-left: 11px; padding-right: 11px; font-size: 12.5px; }
 }
 @media (min-width: 421px) and (max-width: 480px) {
-  /* v2.61.0 — 421~480px 폭에서도 4탭이 한 줄에서 넘치지 않게 같은 2×2 그리드 유지 */
+  /* v2.62.0 — 421~480px 폭에서도 4탭이 한 줄에서 넘치지 않게 같은 2×2 그리드 유지 */
   .terms-page .terms-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; }
   .terms-page .terms-subtab { font-size: 12.5px; gap: 4px; padding: 5px 6px; white-space: nowrap; min-width: 0; min-height: 42px; }
   .terms-page .terms-subtab .tst-n { font-size: 10px; padding: 1px 5px; }
@@ -5557,7 +5557,7 @@ html.sv-open, html.sv-open body { overflow: hidden; }
 .sv-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; background: #000; }
 .sv-video { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 9 / 16; max-height: calc(100dvh - 186px); object-fit: contain; background: #000; }
 .sv-foot { flex: 0 0 auto; margin: 8px 4px 0; font-size: 10.5px; font-weight: 600; color: var(--text-muted); text-align: center; line-height: 1.4; }
-/* v2.61.0 — 영상 팝업 배속(0.5·1.0·1.25·1.5·2.0×) · 10초 이동 바 */
+/* v2.62.0 — 영상 팝업 배속(0.5·1.0·1.25·1.5·2.0×) · 10초 이동 바 */
 .sv-ctrl { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .sv-speeds { flex: 1 1 240px; display: flex; gap: 4px; min-width: 0; }
 .sv-speed { flex: 1 1 0; min-width: 44px; min-height: 44px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); font: inherit; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; letter-spacing: -.01em; }
@@ -5579,7 +5579,7 @@ html.sv-open, html.sv-open body { overflow: hidden; }
   .sv-video { max-height: calc(100dvh - 236px); }
 }
 @media (max-height: 420px) {
-  /* v2.61.0 — 가로모드(GSA 844×390 등): 영상은 왼쪽, 배속·10초 이동은 오른쪽 열에 두는 2열 그리드 */
+  /* v2.62.0 — 가로모드(GSA 844×390 등): 영상은 왼쪽, 배속·10초 이동은 오른쪽 열에 두는 2열 그리드 */
   .sv-wrap { padding: 6px 12px; }
   .sv-dialog { display: grid; grid-template-columns: auto minmax(0, 240px); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head head" "stage ctrl" "foot foot"; column-gap: 8px; row-gap: 0; align-items: stretch; width: auto; max-width: calc(100vw - 24px); max-height: calc(100dvh - 12px); padding: 6px 8px 8px; border-radius: 18px; }
   .sv-head { grid-area: head; padding: 0 2px 4px 4px; }
@@ -6362,7 +6362,7 @@ html[data-theme="dark"] .ob2-rxrow { background: rgba(56, 90, 170, .22); }
 html[data-theme="dark"] .ob2-rxrow small, html[data-theme="dark"] .ob2-rxrow b { color: #B9CDFF; }
 html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body li, html[data-theme="dark"] .ob2-fold-body p, html[data-theme="dark"] .ob2-say p, html[data-theme="dark"] .ob2-handoff span, html[data-theme="dark"] .ob2-clue-it { color: var(--text-2); }
 
-/* ───────────────────────── v2.61.0 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
+/* ───────────────────────── v2.62.0 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
 .sq-cta-wrap { margin: 8px 0 10px; }
 .sq-cta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--accent-soft); background: var(--accent-soft); color: var(--accent-ink); border-radius: 16px; padding: 11px 14px; min-height: 56px; cursor: pointer; font: inherit; }
 .sq-cta:active { transform: scale(.99); }
@@ -6483,7 +6483,7 @@ html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body 
   .sq-runbar i { transition: none; }
 }
 
-/* ───────────────────────── v2.61.0 · 임상 현장 팁 (이론 vs 실제) 접이식 노트 ───────────────────────── */
+/* ───────────────────────── v2.62.0 · 임상 현장 팁 (이론 vs 실제) 접이식 노트 ───────────────────────── */
 details.card.fold.ctip-fold { margin-top: 8px; }
 details.card.fold.ctip-fold > summary { align-items: flex-start; gap: 8px; padding: 14px 16px; min-height: 56px; }
 .ctip-fold .ctip-sum-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -6546,7 +6546,7 @@ details.card.fold.ctip-fold > summary { align-items: flex-start; gap: 8px; paddi
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   v2.61.0 — 커뮤니티 활성화 패키지
+   v2.62.0 — 커뮤니티 활성화 패키지
      · 상단 고정 주간 1탭 질문·투표 카드 (5세트 주차 순환)
      · 카테고리 칩: 익명 고민 · 임상 팁 제보 · 성적표 인증
      · 익명 간호학생 표시 · TIP 기여(민트) 배지
@@ -6604,20 +6604,36 @@ html[data-theme="dark"] .cm-poll-opt.on .cm-poll-bar { opacity: .38; }
 .cm-glk-pv-list li span { display: block; filter: blur(3.2px); opacity: .82; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .cm-glk-pv-note { margin: 7px 0 0; font-size: 10.5px; font-weight: 600; color: var(--text-muted); line-height: 1.45; word-break: keep-all; }
 
-/* 30종 시뮬레이터 성적표 공통 ‘커뮤니티에 자랑하기’ 버튼 (각 술기 CSS를 건드리지 않고 공통 규칙으로 주입) */
+/* 30종 시뮬레이터 성적표 공통 버튼 — v2.62.0 ‘📣 커뮤니티에 자랑하기’ + v2.62.0 ‘📸 스토리 인증샷’
+   (각 술기 CSS를 건드리지 않고 공통 규칙으로 주입 · 푸터 첫 줄에 2열 나란히) */
 [id$="-res-cover"] [class$="-res-ft"] { flex-wrap: wrap !important; }
-[id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn {
-  flex: 1 0 100% !important; order: -1; width: 100%;
+[id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn,
+[id$="-res-cover"] [class$="-res-ft"] > .rnl-story-btn {
+  flex: 1 1 calc(50% - 4px) !important; order: -1; width: auto !important; min-width: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 40px; padding: 9px 12px; border: 0; border-radius: 12px;
-  background: linear-gradient(135deg, #0F766E 0%, #0E9E7E 100%); color: #FFFFFF !important;
+  min-height: 40px; padding: 9px 8px; border: 0; border-radius: 12px;
   font: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.01em;
+  line-height: 1.2; text-align: center; word-break: keep-all; white-space: normal;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+[id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn {
+  background: linear-gradient(135deg, #0F766E 0%, #0E9E7E 100%); color: #FFFFFF !important;
   box-shadow: 0 6px 14px -8px rgba(14, 158, 126, .65);
 }
-[id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn:active { transform: scale(.985); }
+[id$="-res-cover"] [class$="-res-ft"] > .rnl-story-btn {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color: #3EF2C4 !important;
+  box-shadow: inset 0 0 0 1.5px #3EF2C4, 0 6px 14px -8px rgba(15, 23, 42, .65);
+}
+[id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn:active,
+[id$="-res-cover"] [class$="-res-ft"] > .rnl-story-btn:active { transform: scale(.985); }
+[id$="-res-cover"] [class$="-res-ft"] > .rnl-story-btn[data-busy="1"] { opacity: .7; pointer-events: none; }
 @media (max-height: 480px) {
-  [id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn { min-height: 34px; padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
+  [id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn,
+  [id$="-res-cover"] [class$="-res-ft"] > .rnl-story-btn { min-height: 34px; padding: 6px 8px; font-size: 11.5px; border-radius: 10px; }
+}
+@media (max-width: 360px) {
+  [id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn,
+  [id$="-res-cover"] [class$="-res-ft"] > .rnl-story-btn { font-size: 12px; padding: 8px 6px; }
 }
 @media (max-width: 380px) {
   .cm-poll-q { font-size: 15px; }

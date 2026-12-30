@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.61.0 — 30번 말초정맥관(PIV) 삽입·유지관리 「2D 벡터 황금 엔진」(NS_PIVSIM) — 직접 조작형 전면 개편
+   Rnloom v2.62.0 — 30번 말초정맥관(PIV) 삽입·유지관리 「2D 벡터 황금 엔진」(NS_PIVSIM) — 직접 조작형 전면 개편
    ─ 01~29번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — 말초정맥 카테터(18~24G)·지혈대·CHG 소독솜·멸균 투명 드레싱·연장관/수액세트·NS 플러싱 주사기·반창고·방수 패드·손상성 폐기물함·청결 장갑·손소독제·간호기록지 + 함정: 유효기간 지난 카테터·부적절 게이지(26G)·비멸균 거즈, −2)
       → 2) 손위생 6단계 문지름 · [성함 확인] 핫스팟(개방형) · [입원팔찌]→팔목 대조 드래그 · [처방 확인]·[알레르기 확인]·[금기 팔 확인] 핫스팟 · 함정(이름만 부름·처방지만 −2)
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.61.0';
+  var VERSION = '2.62.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -151,7 +151,7 @@
     '이상 반응 관찰 중 — 삽입부 사정·활력징후 재확인함'
   ];
 
-  /* ── v2.61.0 직접 조작형 좌표(POS) ──────────────────────────────────────
+  /* ── v2.62.0 직접 조작형 좌표(POS) ──────────────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.piv-icard)가 왼쪽 30%를 차지하므로
      모든 부유 요소(핫스팟·드래그 아이템)는 x ≥ 0.42에 둔다.
      핫스팟 박스는 가로 0.10·세로 0.164 비율이므로 중심 간격 ≥ 0.14(가로)·0.20(세로).
@@ -307,7 +307,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
-  /* v2.61.0 — 직접 조작형 단계 상태 */
+  /* v2.62.0 — 직접 조작형 단계 상태 */
   function newCheck() { return { openAsk: false, band: false, rx: false, allergy: false, contra: false, trapName: false, trapRx: false }; }
   function newVein() { return { arm: false, distal: false, palp: false, explain: false, pad: false, trapWrist: false, trapContra: false, ev: '', evOk: false }; }
   function newSite() { return { sub: 'tourn', tourn: false, glove: false, scrub: 0, dry: false, dryHold: 0, gaugeVal: 22, gaugeSet: false, gaugeOk: false, prime: false, trapClose: false, trapBlow: false, ev: '', evOk: false }; }
@@ -514,7 +514,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.61.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
+     v2.62.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 슬라이더 · 문지름/홀드)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria, hold) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1355,7 +1355,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.61.0 — 슬라이더(천자 각도 · 카테터 게이지 · 점적수) · 홀드(자연 건조 · 혈액 역류 · 맥동 플러싱) · 루프
+     v2.62.0 — 슬라이더(천자 각도 · 카테터 게이지 · 점적수) · 홀드(자연 건조 · 혈액 역류 · 맥동 플러싱) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function sliderFromClient(kind, cx) {
     if (!S) return;

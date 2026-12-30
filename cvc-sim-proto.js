@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.61.0 — 25번 중심정맥관(CVC) 드레싱·관리 「2D 벡터 황금 엔진」(NS_CVCSIM) — 직접 조작형 전면 개편
+   Rnloom v2.62.0 — 25번 중심정맥관(CVC) 드레싱·관리 「2D 벡터 황금 엔진」(NS_CVCSIM) — 직접 조작형 전면 개편
    ─ 01~24번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
    ─ 1) 물품 준비(카트 — CVC 드레싱 세트(무균 키트)·2% CHG-70% 알코올 소독액·멸균 장갑·마스크(시술자·환자)·투명 폴리우레탄 드레싱(Tegaderm)·CHG 젤 패드·멸균 거즈·무균 생리식염수·연결부 소독 캡·소독솜·청결 장갑·의료폐기물통·손소독제·날짜·시간·서명 라벨·간호기록지 + 함정: 비멸균/개봉 방치 드레싱·과산화수소/알코올 단독·수돗물, −2)
       → 2) 손위생(6단계 문지름) · 개방형/폐쇄형 질문 핫스팟 · 입원팔찌→처방 대조 드래그 · 설명·알레르기·감염 징후·카테터 확인 핫스팟 · 클로르헥시딘 알레르기(세척·보고·포비돈 대체)/불안 거부/소아 안정·고정 분기(함정 −2)
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.61.0';
+  var VERSION = '2.62.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -203,7 +203,7 @@
   var APPLY_LABEL = { transparent: 'CHG 젤 패드 + 투명 폴리우레탄 드레싱', gauze: '멸균 거즈 드레싱(48시간 교체)', damp: '미건조 드레싱', hubopen: '허브 노출 드레싱', bubble: '공기방울 드레싱' };
   var HUB_LABEL = { scrub: '15초 이상 scrub the hub', once: '한 번 살짝 닦음', caponly: '소독 없이 캡만', wetwipe: '물티슈' };
 
-  /* ── v2.61.0 직접 조작형 좌표(POS) ──────────────────────────────────────
+  /* ── v2.62.0 직접 조작형 좌표(POS) ──────────────────────────────────────
      화면 좌표는 모두 무대(990×605) 기준 0~1 비율. 카드(.cvc-icard)가 왼쪽 30%를 차지하므로
      모든 부유 요소(핫스팟·드래그 아이템)는 x ≥ 0.37에 둔다.
      핫스팟/아이템 박스는 가로 0.10·세로 0.164 비율이므로 중심 간격 ≥ 0.14(가로)·0.18(세로). */
@@ -212,7 +212,7 @@
     askOpen: { x: 0.42, y: 0.085 }, askClosed: { x: 0.56, y: 0.085 },
     ckExplain: { x: 0.70, y: 0.085 }, ckAllergy: { x: 0.84, y: 0.085 },
     ckInfection: { x: 0.70, y: 0.30 }, ckSite: { x: 0.84, y: 0.30 },
-    bandItem: { x: 0.42, y: 0.30 }, rxZone: { x: 0.872, y: 0.652, rx: 0.09, ry: 0.2 },   /* v2.61.0 — 우측 실제 처방지 클립보드(78.2~96.2% × 45.2~85.2%) 위로 */
+    bandItem: { x: 0.42, y: 0.30 }, rxZone: { x: 0.872, y: 0.652, rx: 0.09, ry: 0.2 },   /* v2.62.0 — 우측 실제 처방지 클립보드(78.2~96.2% × 45.2~85.2%) 위로 */
     evA: { x: 0.44, y: 0.64 }, evB: { x: 0.62, y: 0.64 }, evC: { x: 0.44, y: 0.86 }, evD: { x: 0.62, y: 0.86 },
     /* 3/11 protect — cvc_supplies */
     maskGood: { x: 0.42, y: 0.085 }, maskSolo: { x: 0.56, y: 0.085 }, maskNone: { x: 0.70, y: 0.085 },
@@ -363,7 +363,7 @@
   function nine(x) { return [x, x, x, x, x, x, x, x, x]; }
   function newHyg() { return { count: 0, open: false, method: '', phase: 'idle', step: 0, prog: 0, moved: 0, need: 0, down: false, lx: 0, ly: 0, doneSteps: [] }; }
   function newHygList() { return { main: newHyg(), mid: newHyg(), fin: newHyg() }; }
-  /* v2.61.0 — 직접 조작형 단계 상태 */
+  /* v2.62.0 — 직접 조작형 단계 상태 */
   function newCheck() { return { ask: '', askOk: false, wri: false, explain: false, allergy: false, infection: false, site: false, ev: '', evOk: false }; }
   function newProtect() { return { mask: '', maskOk: false, position: false, curtain: false, pad: false, glove: false }; }
   function newRemove() { return { opt: '', optOk: false, peelProg: 0, peeled: false, guard: false, inspect: false, glove: false, bare: false }; }
@@ -871,7 +871,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.61.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 문지름 구역 · 슬라이더)
+     v2.62.0 직접 조작 공통 헬퍼 (핫스팟 · 드롭존 · 드래그 아이템 · 문지름 구역 · 슬라이더)
      ═══════════════════════════════════════════════════════════════ */
   function dhot(act, k, x, y, inner, cls, aria) {
     var c2 = (cls || '') + (y > 0.68 ? ' lbl-top' : '');
@@ -1355,7 +1355,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     v2.61.0 — 슬라이더(노출 길이 cm) · 문지름 구역(헌 드레싱 떼기·CHG 소독·hub scrub) · 루프
+     v2.62.0 — 슬라이더(노출 길이 cm) · 문지름 구역(헌 드레싱 떼기·CHG 소독·hub scrub) · 루프
      ═══════════════════════════════════════════════════════════════ */
   function sliderFromClient(kind, cx) {
     if (!S) return;

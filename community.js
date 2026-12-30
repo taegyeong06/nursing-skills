@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  /* v2.61.0 — UI 카테고리 6종. DB community_posts.category 는 ('tip','exam','question') CHECK 제약만 허용하므로
+  /* v2.62.0 — UI 카테고리 6종. DB community_posts.category 는 ('tip','exam','question') CHECK 제약만 허용하므로
      (DB 마이그레이션 없이 동작하도록) 새 카테고리(익명 고민·임상 팁 제보·성적표 인증)는
      기존 DB 카테고리로 저장하고 본문 끝에 안전한 메타 태그(‹rnl:anon› 등)를 붙여 구분한다.
      태그는 화면에 표시할 때 제거하며, 태그가 없는 기존 글은 원래 DB 카테고리 그대로 표시한다. */
@@ -128,7 +128,7 @@
   function authorHTML(badge, avatar, size) {
     return '<span class="cm-author">' + avatarHTML(avatar, badge, size) + '<span class="cm-badge">' + esc(badge || '알 수 없음') + '</span></span>';
   }
-  /* v2.61.0 — 익명 고민 글은 작성자 프로필 사진·소속 뱃지를 숨기고 ‘익명 간호학생’으로만 표시 */
+  /* v2.62.0 — 익명 고민 글은 작성자 프로필 사진·소속 뱃지를 숨기고 ‘익명 간호학생’으로만 표시 */
   function anonAuthorHTML(size) {
     return '<span class="cm-author cm-anon-author"><span class="cm-av cm-av-anon' + (size === 'sm' ? ' cm-av-sm' : '') + '" aria-hidden="true">?</span><span class="cm-badge cm-anon-name">' + ANON_NAME + '</span></span>';
   }
@@ -286,7 +286,7 @@
       .then(function (rows) {
         c.loading = false; c.loaded = true;
         var list = (Array.isArray(rows) ? rows : []).map(decoratePost);
-        /* v2.61.0 — 새 UI 카테고리(익명 고민·임상 팁 제보·성적표 인증)는 DB 카테고리로 조회한 뒤
+        /* v2.62.0 — 새 UI 카테고리(익명 고민·임상 팁 제보·성적표 인증)는 DB 카테고리로 조회한 뒤
            본문 메타 태그로 클라이언트에서 정확히 한 번 더 거른다(기존 글은 태그가 없어 원래 카테고리로 남는다). */
         if (wantCat !== 'all') list = list.filter(function (p) { return p.ui_category === wantCat; });
         c.items = list; c.error = '';
@@ -497,7 +497,7 @@
       '<p class="cm-foot-note">작성자 정보는 <b>프로필 사진 · 소속 뱃지</b>로만 표시돼요. 실명·이메일·나이 등은 공개되지 않아요.</p>';
   }
 
-  /* ── v2.61.0 주간 1탭 질문·투표 (5세트 주차 자동 순환) ──
+  /* ── v2.62.0 주간 1탭 질문·투표 (5세트 주차 자동 순환) ──
      ⚠ 지금은 서버 집계 테이블·RPC가 없어(DB 마이그레이션 없는 배포) 결과를 이 기기의 localStorage(ns.poll.votes)에만 저장한다.
      나중에 서버 집계를 붙일 때는 votePoll()의 저장·집계 부분만 폴RPC(poll_vote / poll_results)로 바꿔 끼우면 된다. */
   var POLL_SETS = [
@@ -588,7 +588,7 @@
     paint();
   }
 
-  /* ── v2.61.0 비로그인 인기 글 제목 3개 흐릿한 미리보기 (로그인 유도 모달 내부) ──
+  /* ── v2.62.0 비로그인 인기 글 제목 3개 흐릿한 미리보기 (로그인 유도 모달 내부) ──
      본문·댓글·작성자·작성 버튼은 절대 노출하지 않고 ‘제목 3개’만 blur 처리한다.
      공개 RPC가 막혀 있거나 글이 없으면(비로그인 anonRpc는 auth.uid()가 없어 현재 항상 빈 배열) 대표 예시 제목 3개를 사용한다. */
   var GUEST_SAMPLE_TITLES = ['말초정맥관 실습 전 꼭 기억할 5가지', '첫 병동 실습 인수인계 준비 팁', '성인간호 국시 빈출 수치 정리 공유'];
@@ -621,10 +621,12 @@
     '</div>';
   }
 
-  /* ── v2.61.0 성적표 1탭 공유 — 30종 시뮬레이터 성적표 공통 훅 ──
+  /* ── v2.62.0 성적표 1탭 공유 — 30종 시뮬레이터 성적표 공통 훅 ──
      30개 *-sim-proto.js 본체를 건드리지 않고, 결과 화면([id$="-res-cover"])이 DOM에 나타나면
      공통 버튼(.rnl-share-btn)을 성적표 푸터([class$="-res-ft"])에 주입한다.
-     점수·합격 여부는 결과 화면의 링([class$="-ring"] b)과 배지([class$="-res-badge"].pass)에서 읽는다(80점 기준). */
+     점수·합격 여부는 결과 화면의 링([class$="-ring"] b)과 배지([class$="-res-badge"].pass)에서 읽는다(80점 기준).
+     v2.62.0 — 같은 훅에서 ‘📸 스토리 인증샷’ 버튼(.rnl-story-btn)을 옆에 추가하고,
+     클릭 시 브라우저 Canvas로 1080×1920(9:16) 인스타 스토리 카드 PNG를 클라이언트에서 바로 만든다(외부 요청 0). */
   var lastSimResult = null;
   function hookSimBridge() {
     var S = window.NS_APP_SIM;
@@ -665,30 +667,346 @@
     } catch (e) {}
     return { pct: pct, pass: pass };
   }
+  function readResultTimingFromDom(cover) {
+    var out = { date: '', elapsed: null };
+    try {
+      var title = findByClassSuffix(cover, '-res-title');
+      var p = title ? title.querySelector('p') : null;
+      var txt = p ? String(p.textContent || '') : '';
+      var dm = txt.match(/(\d{4})\.(\d{2})\.(\d{2})/);
+      if (dm) out.date = dm[1] + '.' + dm[2] + '.' + dm[3];
+      var em = txt.match(/소요\s*(\d{1,3}):(\d{2})/);
+      if (em) out.elapsed = parseInt(em[1], 10) * 60 + parseInt(em[2], 10);
+    } catch (e) {}
+    return out;
+  }
   function attachShareButton(cover) {
     if (!cover || cover.querySelector('.rnl-share-btn')) return;
     var ft = cover.querySelector('[class$="-res-ft"]');
     if (!ft) return;
     var dom = readResultFromDom(cover);
+    var timing = readResultTimingFromDom(cover);
     var sid = 0;
     try { sid = Number((window.NS_APP_SIM && NS_APP_SIM.skillId) ? NS_APP_SIM.skillId() : 0) || 0; } catch (e) {}
     var lr = (lastSimResult && (!sid || lastSimResult.id === sid)) ? lastSimResult : null;
+    var skillId = sid || (lr && lr.id) || 0;
     var pct = (dom.pct != null) ? dom.pct : ((lr && typeof lr.pct === 'number') ? lr.pct : 0);
     var pass = (dom.pass != null) ? dom.pass : ((lr && typeof lr.pass === 'boolean') ? lr.pass : pct >= 80);
+    var elapsed = (lr && lr.elapsed) ? lr.elapsed : (timing.elapsed != null ? timing.elapsed : 0);
+    var date = timing.date;
+    if (!/^\d{4}\.\d{2}\.\d{2}$/.test(date)) {
+      var dt = new Date((lr && lr.at) || Date.now());
+      date = dt.getFullYear() + '.' + pad2n(dt.getMonth() + 1) + '.' + pad2n(dt.getDate());
+    }
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'rnl-share-btn';
     btn.setAttribute('data-rnl-share', '1');
-    btn.setAttribute('data-skill', String(sid || (lr && lr.id) || 0));
+    btn.setAttribute('data-skill', String(skillId));
     btn.setAttribute('data-pct', String(pct));
     btn.setAttribute('data-pass', pass ? '1' : '0');
     btn.setAttribute('data-elapsed', String((lr && lr.elapsed) || 0));
     btn.textContent = '📣 커뮤니티에 자랑하기';
     ft.insertBefore(btn, ft.firstChild);
+    /* v2.62.0 — 스토리 인증샷 버튼: 자랑하기 옆에 나란히 */
+    var sbtn = document.createElement('button');
+    sbtn.type = 'button';
+    sbtn.className = 'rnl-story-btn';
+    sbtn.setAttribute('data-rnl-story', '1');
+    sbtn.setAttribute('data-skill', String(skillId));
+    sbtn.setAttribute('data-pct', String(pct));
+    sbtn.setAttribute('data-pass', pass ? '1' : '0');
+    sbtn.setAttribute('data-elapsed', String(elapsed || 0));
+    sbtn.setAttribute('data-date', date);
+    sbtn.textContent = '📸 스토리 인증샷';
+    sbtn.setAttribute('aria-label', '스토리 인증샷 저장 · 인스타그램 스토리 카드 만들기');
+    ft.insertBefore(sbtn, btn.nextSibling);
+    preloadStoryLogo();
   }
   function scanSimResults() {
     var covers = document.querySelectorAll('[id$="-res-cover"]');
     for (var i = 0; i < covers.length; i++) attachShareButton(covers[i]);
+  }
+
+  /* ── v2.62.0 스토리 인증샷 — 1080×1920 인스타 스토리 카드 Canvas 생성(클라이언트 전용, 서버 호출 0) ──
+     카드에는 술기 번호·이름, 점수, 합격/재도전, 소요 시간, 완료 날짜만 넣는다.
+     실명·이메일·학교명·학번 같은 개인정보는 절대 넣지 않는다. */
+  var STORY_W = 1080, STORY_H = 1920;
+  var STORY_FONT = 'Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif';
+  var storyLogo = { state: 0, img: null }; /* 0 미시도 · 1 로딩중 · 2 완료 · 3 실패 */
+  function preloadStoryLogo() {
+    if (storyLogo.state) return;
+    storyLogo.state = 1;
+    try {
+      var img = new Image();
+      img.onload = function () { if (img.width) { storyLogo.img = img; storyLogo.state = 2; } else { storyLogo.state = 3; } };
+      img.onerror = function () { storyLogo.state = 3; };
+      img.src = new URL('assets/logo-192.png', document.baseURI).href;
+    } catch (e) { storyLogo.state = 3; }
+  }
+  function storyFont(weight, px) { return weight + ' ' + px + 'px ' + STORY_FONT; }
+  function rrPath(ctx, x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y); ctx.arcTo(x + w, y, x + w, y + rad, rad);
+    ctx.lineTo(x + w, y + h - rad); ctx.arcTo(x + w, y + h, x + w - rad, y + h, rad);
+    ctx.lineTo(x + rad, y + h); ctx.arcTo(x, y + h, x, y + h - rad, rad);
+    ctx.lineTo(x, y + rad); ctx.arcTo(x, y, x + rad, y, rad);
+    ctx.closePath();
+  }
+  function wrapStoryText(ctx, text, maxWidth) {
+    var words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    var lines = [], cur = '';
+    function splitLong(word) {
+      var part = '';
+      for (var i = 0; i < word.length; i++) {
+        var test = part + word[i];
+        if (part && ctx.measureText(test).width > maxWidth) { lines.push(part); part = word[i]; }
+        else part = test;
+      }
+      return part;
+    }
+    for (var wi = 0; wi < words.length; wi++) {
+      var w = words[wi];
+      var test2 = cur ? (cur + ' ' + w) : w;
+      if (ctx.measureText(test2).width <= maxWidth) { cur = test2; continue; }
+      if (cur) { lines.push(cur); cur = ''; }
+      cur = (ctx.measureText(w).width > maxWidth) ? splitLong(w) : w;
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+  function storyDataFromBtn(btn) {
+    var sid = Number(btn.getAttribute('data-skill')) || 0;
+    var name = String(skillNameOf(sid) || '').replace(/^\s*\d+\s*/, '').replace(/\s+/g, ' ').trim() || '술기 실습';
+    var pct = Math.max(0, Math.min(100, parseInt(btn.getAttribute('data-pct'), 10) || 0));
+    var pass = btn.getAttribute('data-pass') === '1' || pct >= 80;
+    var elapsed = parseInt(btn.getAttribute('data-elapsed'), 10) || 0;
+    var date = btn.getAttribute('data-date') || '';
+    if (!/^\d{4}\.\d{2}\.\d{2}$/.test(date)) {
+      var d = new Date();
+      date = d.getFullYear() + '.' + pad2n(d.getMonth() + 1) + '.' + pad2n(d.getDate());
+    }
+    return { sid: sid, name: name, pct: pct, pass: pass, elapsed: elapsed, date: date };
+  }
+  function buildStoryCanvas(d, logoImg) {
+    var cv = document.createElement('canvas');
+    cv.width = STORY_W; cv.height = STORY_H;
+    var ctx = cv.getContext('2d');
+    if (!ctx) return cv;
+    var pct = Math.max(0, Math.min(100, parseInt(d.pct, 10) || 0));
+    var pass = !!d.pass;
+    var sid = Number(d.sid) || 0;
+    var name = String(d.name || '술기 실습');
+    var elapsed = parseInt(d.elapsed, 10) || 0;
+    var date = String(d.date || '');
+    var mmss = elapsed > 0 ? (pad2n(Math.floor(elapsed / 60)) + ':' + pad2n(elapsed % 60)) : '--:--';
+
+    /* 1) 배경 — 딥 네이비 #0f172a + 그리드 + 민트 글로우 */
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, STORY_W, STORY_H);
+    var glow1 = ctx.createRadialGradient(960, 70, 0, 960, 70, 780);
+    glow1.addColorStop(0, 'rgba(62,242,196,.22)'); glow1.addColorStop(1, 'rgba(62,242,196,0)');
+    ctx.fillStyle = glow1; ctx.fillRect(0, 0, STORY_W, STORY_H);
+    var glow2 = ctx.createRadialGradient(80, 1880, 0, 80, 1880, 720);
+    glow2.addColorStop(0, 'rgba(14,158,126,.22)'); glow2.addColorStop(1, 'rgba(14,158,126,0)');
+    ctx.fillStyle = glow2; ctx.fillRect(0, 0, STORY_W, STORY_H);
+    ctx.strokeStyle = 'rgba(148,163,184,.09)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var gx = 0; gx <= STORY_W; gx += 72) { ctx.moveTo(gx + .5, 0); ctx.lineTo(gx + .5, STORY_H); }
+    for (var gy = 0; gy <= STORY_H; gy += 72) { ctx.moveTo(0, gy + .5); ctx.lineTo(STORY_W, gy + .5); }
+    ctx.stroke();
+
+    /* 2) 헤더 — 로고 마크 + Rnloom 워드마크 + 부제 */
+    var lx = 84, ly = 108, ls = 116;
+    ctx.save();
+    rrPath(ctx, lx, ly, ls, ls, 30); ctx.clip();
+    if (logoImg && logoImg.width) {
+      ctx.drawImage(logoImg, lx, ly, ls, ls);
+    } else {
+      var lg = ctx.createLinearGradient(lx, ly, lx + ls, ly + ls);
+      lg.addColorStop(0, '#0F766E'); lg.addColorStop(1, '#3EF2C4');
+      ctx.fillStyle = lg; ctx.fillRect(lx, ly, ls, ls);
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      var py = ly + ls * 0.52;
+      ctx.beginPath();
+      ctx.moveTo(lx + 18, py); ctx.lineTo(lx + 40, py); ctx.lineTo(lx + 50, py - 22);
+      ctx.lineTo(lx + 62, py + 24); ctx.lineTo(lx + 72, py); ctx.lineTo(lx + ls - 18, py);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save(); rrPath(ctx, lx, ly, ls, ls, 30); ctx.strokeStyle = 'rgba(62,242,196,.45)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFFFFF'; ctx.font = storyFont(900, 78);
+    ctx.fillText('Rnloom', 228, 152);
+    ctx.fillStyle = '#3EF2C4'; ctx.font = storyFont(700, 34);
+    ctx.fillText('핵심기본간호술 실습 인증', 230, 212);
+
+    /* 3) 화이트 카드 */
+    var cx0 = 72, cy0 = 310, cw = 936, ch = 1085;
+    ctx.save();
+    ctx.shadowColor = 'rgba(2,6,23,.55)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 26;
+    rrPath(ctx, cx0, cy0, cw, ch, 56); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.restore();
+    ctx.save(); rrPath(ctx, cx0, cy0, cw, ch, 56); ctx.clip();
+    var ag = ctx.createLinearGradient(cx0, 0, cx0 + cw, 0);
+    ag.addColorStop(0, '#0F766E'); ag.addColorStop(.5, '#0E9E7E'); ag.addColorStop(1, '#3EF2C4');
+    ctx.fillStyle = ag; ctx.fillRect(cx0, cy0, cw, 12);
+    ctx.restore();
+
+    /* 3-1) 술기 번호 pill */
+    var pillTxt = sid ? (sid + '번 술기') : '핵심기본간호술';
+    ctx.font = storyFont(800, 30);
+    var pw = ctx.measureText(pillTxt).width + 60, ph = 56;
+    var px0 = (STORY_W - pw) / 2, py0 = 356;
+    rrPath(ctx, px0, py0, pw, ph, 28); ctx.fillStyle = '#E6FBF5'; ctx.fill();
+    ctx.fillStyle = '#0E7C66'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(pillTxt, STORY_W / 2, py0 + ph / 2 + 1);
+
+    /* 3-2) 술기 이름 — 최대 2줄 우선, 길면 글자 크기를 줄여 전체 표시 */
+    var nameMaxW = 792, sizes = [66, 60, 54, 48, 42, 36, 32];
+    var lines = [], nfs = 54;
+    for (var si = 0; si < sizes.length; si++) {
+      ctx.font = storyFont(900, sizes[si]);
+      var ls2 = wrapStoryText(ctx, name, nameMaxW);
+      if (ls2.length <= 2 || si === sizes.length - 1) { lines = ls2; nfs = sizes[si]; break; }
+    }
+    var nlh = Math.round(nfs * 1.18);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#0f172a';
+    ctx.font = storyFont(900, nfs);
+    for (var li = 0; li < lines.length; li++) {
+      ctx.fillText(lines[li], STORY_W / 2, 530 + (li - (lines.length - 1) / 2) * nlh);
+    }
+
+    /* 3-3) 점수 링 */
+    var rx = 540, ry = 838, rr = 150, rw = 26;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+    ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = rw; ctx.stroke();
+    if (pct > 0) {
+      var rg = ctx.createLinearGradient(rx - rr, ry - rr, rx + rr, ry + rr);
+      if (pass) { rg.addColorStop(0, '#0F766E'); rg.addColorStop(1, '#3EF2C4'); }
+      else { rg.addColorStop(0, '#D97706'); rg.addColorStop(1, '#FBBF24'); }
+      ctx.beginPath(); ctx.arc(rx, ry, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct / 100);
+      ctx.strokeStyle = rg; ctx.lineWidth = rw; ctx.stroke();
+    }
+    var bigTxt = String(pct), bigFs = bigTxt.length >= 3 ? 104 : (bigTxt.length === 2 ? 140 : 148);
+    var unitFs = 40, unitDy = Math.round(bigFs * 0.26);
+    ctx.font = storyFont(900, bigFs); var wBig = ctx.measureText(bigTxt).width;
+    ctx.font = storyFont(900, unitFs); var wUnit = ctx.measureText('점').width;
+    var bigStart = rx - (wBig + 6 + wUnit) / 2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = storyFont(900, bigFs); ctx.fillStyle = pass ? '#0f172a' : '#B45309';
+    ctx.fillText(bigTxt, bigStart, ry - 4);
+    ctx.font = storyFont(900, unitFs); ctx.fillStyle = '#64748b';
+    ctx.fillText('점', bigStart + wBig + 6, ry + unitDy);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = storyFont(700, 38); ctx.fillStyle = '#64748b';
+    ctx.fillText(pct + '점 / 100점', 540, 1048);
+
+    /* 3-4) 결과 배지 — 합격 / 재도전 */
+    var badgeTxt = pass ? '합격' : '재도전';
+    ctx.font = storyFont(900, 42);
+    var btw = ctx.measureText(badgeTxt).width;
+    var contentW = 38 + 14 + btw, bw = contentW + 56, bh = 72;
+    var bx = (STORY_W - bw) / 2, by = 1084, bcy = by + bh / 2;
+    var bg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    if (pass) { bg.addColorStop(0, '#0F766E'); bg.addColorStop(1, '#0E9E7E'); }
+    else { bg.addColorStop(0, '#D97706'); bg.addColorStop(1, '#F59E0B'); }
+    rrPath(ctx, bx, by, bw, bh, 36); ctx.fillStyle = bg; ctx.fill();
+    var ix = bx + 28 + 19;
+    ctx.beginPath(); ctx.arc(ix, bcy, 19, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.24)'; ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (pass) { ctx.moveTo(ix - 9, bcy + 1); ctx.lineTo(ix - 2, bcy + 8); ctx.lineTo(ix + 10, bcy - 7); }
+    else { ctx.moveTo(ix - 7, bcy - 7); ctx.lineTo(ix + 7, bcy + 7); ctx.moveTo(ix + 7, bcy - 7); ctx.lineTo(ix - 7, bcy + 7); }
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = storyFont(900, 42); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(badgeTxt, bx + 28 + 38 + 14, bcy + 2);
+
+    /* 3-5) 소요 시간 · 완료 날짜 */
+    var sy = 1188, sh = 148, sw = 400;
+    var statBox = function (x, label, value) {
+      rrPath(ctx, x, sy, sw, sh, 30); ctx.fillStyle = '#F1F5F9'; ctx.fill();
+      ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = storyFont(700, 28); ctx.fillStyle = '#64748b';
+      ctx.fillText(label, x + sw / 2, sy + 44);
+      ctx.font = storyFont(900, 50); ctx.fillStyle = '#0f172a';
+      ctx.fillText(value, x + sw / 2, sy + 100);
+    };
+    statBox(128, '소요 시간', mmss);
+    statBox(552, '완료 날짜', date);
+
+    /* 4) CTA 푸터 — 무료 간호술 시뮬레이터 30종 · rnloom.pages.dev */
+    var fx = 96, fy = 1442, fw = 888, fh = 172;
+    rrPath(ctx, fx, fy, fw, fh, 44); ctx.fillStyle = '#111c35'; ctx.fill();
+    ctx.strokeStyle = 'rgba(62,242,196,.42)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFFFFF'; ctx.font = storyFont(800, 44);
+    ctx.fillText('무료 간호술 시뮬레이터 30종', STORY_W / 2, fy + 56);
+    ctx.fillStyle = '#3EF2C4'; ctx.font = storyFont(800, 42);
+    ctx.fillText('rnloom.pages.dev', STORY_W / 2, fy + 122);
+    return cv;
+  }
+  function storyCanvasToBlob(cv) {
+    try {
+      var parts = cv.toDataURL('image/png').split(',');
+      if (parts.length < 2) return null;
+      var bin = atob(parts[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: 'image/png' });
+    } catch (e) { return null; }
+  }
+  function downloadStoryBlob(blob) {
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'rnloom-score-card.png'; a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+  /* 저장·공유: 공유 시트(파일 공유 지원 iOS Safari 등) → 아니면 PNG 다운로드 + 토스트.
+     iOS는 사용자 탭 안에서 동기 호출돼야 navigator.share가 허용되므로 Canvas→Blob→File→share를 모두 클릭 핸들러 안에서 동기로 끝낸다. */
+  function makeStoryFromBtn(btn) {
+    if (!btn || btn.getAttribute('data-busy') === '1') return;
+    btn.setAttribute('data-busy', '1');
+    var finish = function () { btn.removeAttribute('data-busy'); };
+    var d = storyDataFromBtn(btn);
+    var cv = null;
+    try { cv = buildStoryCanvas(d, (storyLogo.state === 2 ? storyLogo.img : null)); } catch (e) { cv = null; }
+    if (!cv) { finish(); toast('스토리 인증샷을 만들지 못했어요.', 'err'); return; }
+    var blob = storyCanvasToBlob(cv);
+    if (!blob) { finish(); toast('스토리 인증샷을 만들지 못했어요.', 'err'); return; }
+    var file = null;
+    try { file = new File([blob], 'rnloom-score-card.png', { type: 'image/png' }); } catch (e) { file = null; }
+    var canShare = false;
+    try { canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
+    if (canShare) {
+      var shared = navigator.share({ files: [file], title: 'Rnloom 스토리 인증샷' });
+      if (shared && shared.then) {
+        shared.then(function () {
+          toast('스토리 인증샷을 공유했어요! 인스타 스토리에 올려 보세요', 'ok'); finish();
+        }).catch(function (err) {
+          if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) { finish(); return; }
+          if (downloadStoryBlob(blob)) toast('스토리 인증샷을 저장했어요! 인스타 스토리에 올려 보세요', 'ok');
+          finish();
+        });
+      } else { finish(); }
+      return;
+    }
+    if (downloadStoryBlob(blob)) toast('스토리 인증샷을 저장했어요! 인스타 스토리에 올려 보세요', 'ok');
+    else toast('스토리 인증샷을 저장하지 못했어요.', 'err');
+    finish();
   }
   var scanTimer = null;
   function scheduleScan() {
@@ -743,7 +1061,7 @@
     var title = c.mode === 'edit' ? (isFb ? '건의 수정' : '글 수정') : (isFb ? '건의하기' : '글쓰기');
     var chkTitle = checkText(c.title || ''), chkBody = checkText(c.body || '');
     var msg = c.error || (!chkTitle.ok ? chkTitle.message : (!chkBody.ok ? chkBody.message : ''));
-    /* v2.61.0 — 카테고리별 안내 문구·placeholder */
+    /* v2.62.0 — 카테고리별 안내 문구·placeholder */
     var bodyPh = isFb ? '어떤 점이 불편했는지, 어떻게 바뀌면 좋을지 적어 주세요.'
       : (c.category === 'tipreport' ? TIPREPORT_PLACEHOLDER
         : (c.category === 'anon' ? ANON_NOTICE
@@ -810,7 +1128,7 @@
     if (!root) return;
     root.innerHTML = innerForView() + modalHTML();
     syncComposeViewport();
-    /* v2.61.0 — 글쓰기 시트의 카테고리 칩이 6개로 늘어나(가로 스크롤) 선택된 칩(익명 고민·임상 팁 제보 등)이 잘리지 않게 보이도록 */
+    /* v2.62.0 — 글쓰기 시트의 카테고리 칩이 6개로 늘어나(가로 스크롤) 선택된 칩(익명 고민·임상 팁 제보 등)이 잘리지 않게 보이도록 */
     if (state.compose) {
       setTimeout(function () {
         try { var on = document.querySelector('#cm-compose-sheet .cm-chip.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
@@ -863,7 +1181,7 @@
         if (f) { c.id = f.id; c.category = f.category; c.title = f.title; c.body = f.body; }
       }
     } else if (prefill) {
-      /* v2.61.0 — 성적표 1탭 공유: 술기명·점수·합격 배지가 담긴 초안 자동 입력 */
+      /* v2.62.0 — 성적표 1탭 공유: 술기명·점수·합격 배지가 담긴 초안 자동 입력 */
       if (prefill.category) c.category = prefill.category;
       if (prefill.title) c.title = String(prefill.title);
       if (prefill.body) c.body = String(prefill.body);
@@ -922,7 +1240,7 @@
     if (b.length < 2) { showComposeError((c.view === 'feedback' ? '내용' : '본문') + '은 2자 이상 입력해 주세요.', 'cm-compose-body'); return; }
     var a = checkText(c.title + ' ' + c.body);
     if (!a.ok) { showComposeError(a.message, 'cm-compose-body'); return; }
-    /* v2.61.0 — 새 UI 카테고리(익명 고민·임상 팁 제보·성적표 인증)는 DB 기존 카테고리 + 본문 메타 태그로 안전하게 저장
+    /* v2.62.0 — 새 UI 카테고리(익명 고민·임상 팁 제보·성적표 인증)는 DB 기존 카테고리 + 본문 메타 태그로 안전하게 저장
        (community_posts.category CHECK(tip/exam/question) 및 community_create_post 화이트리스트를 건드리지 않는다) */
     var uiCat = c.category;
     var isFbCat = c.view === 'feedback';
@@ -1018,12 +1336,19 @@
     'edit-feedback': '건의사항 수정', 'del-feedback': '건의사항 삭제', 'confirm-yes': '삭제',
     'poll-vote': '주간 투표'
   };
-  /* v2.61.0 — 성적표 공통 버튼([data-rnl-share]) 클릭: 로그인 확인 후 #/community 글쓰기 초안 자동 입력 */
+  /* v2.62.0 — 성적표 공통 버튼([data-rnl-share]) 클릭: 로그인 확인 후 #/community 글쓰기 초안 자동 입력 */
   document.addEventListener('click', function (e) {
     var sb = e.target && e.target.closest ? e.target.closest('[data-rnl-share]') : null;
     if (!sb) return;
     e.preventDefault();
     shareToCommunity(sb);
+  });
+  /* v2.62.0 — 스토리 인증샷 버튼([data-rnl-story]) 클릭: Canvas로 스토리 카드 PNG를 만들어 공유/저장 */
+  document.addEventListener('click', function (e) {
+    var stb = e.target && e.target.closest ? e.target.closest('[data-rnl-story]') : null;
+    if (!stb) return;
+    e.preventDefault();
+    makeStoryFromBtn(stb);
   });
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[data-cm-act]') : null;
@@ -1194,6 +1519,7 @@
     guestPreviewHTML: guestPreviewHTML,
     guestPreviewTitles: guestPreviewTitles,
     shareResult: shareToCommunity,
+    _story: { build: buildStoryCanvas, dataFromBtn: storyDataFromBtn, make: makeStoryFromBtn, w: STORY_W, h: STORY_H },
     pollSets: POLL_SETS,
     pollWeekIdx: pollWeekIdx,
     _pollState: function () { return { idx: state.poll && state.poll.idx, week: pollWeekIdx(), votes: readPollVotes() }; },
