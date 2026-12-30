@@ -8,8 +8,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '2.60.1';
-  /* v2.60.1 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
+  var VERSION = '2.61.0';
+  /* v2.61.0 — 전 술기 공용 효과음(NS_SFX) 래퍼: 미지원/차단 환경에서도 조용히 무시 */
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;
@@ -18,7 +18,7 @@
   var SKINFIX_HOLD = 0.8;
   var PRESS_HOLD = 1.2;
   var ASP_DONE = 0.40;          /* 흡인 목표: 0.40 mL 당김 */
-  var KNOB_TOP_MIN = 50;        /* v2.60.1 — 피스톤 손잡이 상단 하한(990×605 단위). 2.0mL에서 손잡이 중심이 17.8단위라 무대 위로 잘렸음(데스크톱 -9px·GSA -12px). 50단위면 54px(데스크톱)·40px(GSA) 원이 프레임 안에 완전히 들어오고 끌어 흡인할 수 있음 */
+  var KNOB_TOP_MIN = 50;        /* v2.61.0 — 피스톤 손잡이 상단 하한(990×605 단위). 2.0mL에서 손잡이 중심이 17.8단위라 무대 위로 잘렸음(데스크톱 -9px·GSA -12px). 50단위면 54px(데스크톱)·40px(GSA) 원이 프레임 안에 완전히 들어오고 끌어 흡인할 수 있음 */
   var INJ_MAX_RATE = 1.4;       /* mL/s — 이보다 빠르면 통증 경고 */
   var OUT = '#3d5666', OUT2 = '#2c4658';
   var C = {
@@ -743,7 +743,7 @@
     var liqTop = liqTopOf(Math.max(0, ml));
     var internalY = liqTop - 287;   /* 플런저 손잡이 중심 */
     var ky = cfg.tipY + cfg.s * (internalY - 300);
-    return { x: cfg.tipX, y: Math.max(KNOB_TOP_MIN, ky) };   /* v2.60.1 — 상단 경계 클램프(잘림 0) */
+    return { x: cfg.tipX, y: Math.max(KNOB_TOP_MIN, ky) };   /* v2.61.0 — 상단 경계 클램프(잘림 0) */
   }
   function drawPoint(ix, iy) { return [DRAW.tipX + DRAW.s * ix, DRAW.tipY + DRAW.s * (iy - 300)]; }
 

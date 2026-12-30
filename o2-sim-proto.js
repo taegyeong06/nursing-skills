@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Rnloom v2.60.1 — 17번 비강 캐뉼라를 이용한 산소요법 「2D 벡터 황금 엔진」(NS_O2SIM)
+   Rnloom v2.61.0 — 17번 비강 캐뉼라를 이용한 산소요법 「2D 벡터 황금 엔진」(NS_O2SIM)
    ─ 01~16번 황금 모듈과 동일한 화풍·HUD·11단계 흐름·페이싱·NS_SFX 연동.
-   ─ v2.60.1 직접 조작형 전면 개편 — 본 실습 2~10단계 9/9 직접 조작 (선택지 버튼 0):
+   ─ v2.61.0 직접 조작형 전면 개편 — 본 실습 2~10단계 9/9 직접 조작 (선택지 버튼 0):
      1) 물품 준비(카트 — 비강 캐뉼라·유량계·멸균 증류수 습윤병·연결 튜브·SpO₂ 측정기·청진기·‘금연·산소 사용 중’ 표지판·거즈·손소독제·간호기록지 + 함정: 생리식염수·수돗물·바셀린)
      2) 손위생 6단계 문지름 → 개방형 질문 버블(폐쇄형 −2) → 입원팔찌→처방지(클립보드) 드래그 대조 → 목적·절차 설명 0.9초 홀드
         → 처방 확인 버블 → 호흡 상태 사정 버블(청진기) → SpO₂ 측정 버블
@@ -19,7 +19,7 @@
 
 (function () {
   'use strict';
-  var VERSION = '2.60.1';
+  var VERSION = '2.61.0';
   function fx(name, opts) { try { if (window.NS_SFX && window.NS_SFX.play) window.NS_SFX.play(name, opts); } catch (e) {} }
   function sfxBtn() { try { return window.NS_SFX && window.NS_SFX.buttonHTML ? window.NS_SFX.buttonHTML() : ''; } catch (e) { return ''; } }
   var FW = 990, FH = 605;

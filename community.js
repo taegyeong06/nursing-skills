@@ -6,8 +6,46 @@
 (function () {
   'use strict';
 
-  var CAT_LABEL = { tip: '실습·술기 팁', exam: '국시·자료 공유', question: '학교·병원 질문' };
-  var CAT_LIST = [['all', '전체'], ['tip', '실습·술기 팁'], ['exam', '국시·자료 공유'], ['question', '학교·병원 질문']];
+  /* v2.61.0 — UI 카테고리 6종. DB community_posts.category 는 ('tip','exam','question') CHECK 제약만 허용하므로
+     (DB 마이그레이션 없이 동작하도록) 새 카테고리(익명 고민·임상 팁 제보·성적표 인증)는
+     기존 DB 카테고리로 저장하고 본문 끝에 안전한 메타 태그(‹rnl:anon› 등)를 붙여 구분한다.
+     태그는 화면에 표시할 때 제거하며, 태그가 없는 기존 글은 원래 DB 카테고리 그대로 표시한다. */
+  var CAT_LABEL = { tip: '실습·술기 팁', exam: '국시·자료 공유', question: '학교·병원 질문', anon: '익명 고민', tipreport: '임상 팁 제보', score: '성적표 인증' };
+  var CAT_LIST = [['all', '전체'], ['tip', '실습·술기 팁'], ['exam', '국시·자료 공유'], ['question', '학교·병원 질문'], ['anon', '익명 고민'], ['tipreport', '임상 팁 제보'], ['score', '성적표 인증']];
+  var CAT_MAP = {
+    anon: { db: 'question', tag: 'anon' },
+    tipreport: { db: 'tip', tag: 'tipreport' },
+    score: { db: 'tip', tag: 'score' }
+  };
+  var ANON_NAME = '익명 간호학생';
+  var ANON_NOTICE = '실습·태움·진로 고민을 익명으로 편하게 남겨 보세요.';
+  var TIPREPORT_PLACEHOLDER = '병동·실습에서 직접 겪은 꿀팁, 자주 혼나는 포인트, 기억하기 쉬운 수치를 공유해 주세요.';
+  var TAG_RE = /\n*‹rnl:(anon|tipreport|score)›\s*$/;
+  function tagOf(body) { var m = String(body == null ? '' : body).match(TAG_RE); return m ? m[1] : ''; }
+  function stripTag(body) { return String(body == null ? '' : body).replace(TAG_RE, ''); }
+  function withTag(body, uiCat) {
+    var info = CAT_MAP[uiCat];
+    var b = stripTag(body);
+    if (!info) return b;
+    return b + '\n\n‹rnl:' + info.tag + '›';
+  }
+  function dbCatOf(uiCat) { var info = CAT_MAP[uiCat]; return info ? info.db : uiCat; }
+  function uiCatOf(p) {
+    var t = tagOf(p && p.body);
+    if (t) return t;
+    return (p && CAT_LABEL[p.category]) ? p.category : 'tip';
+  }
+  function decoratePost(p) {
+    if (!p) return p;
+    var q = {};
+    for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) q[k] = p[k];
+    q.ui_category = uiCatOf(p);
+    q.display_body = stripTag(p.body);
+    q.is_anon = q.ui_category === 'anon';
+    q.is_tipreport = q.ui_category === 'tipreport';
+    q.is_score = q.ui_category === 'score';
+    return q;
+  }
   var FB_CAT_LABEL = { bug: '불편·버그', feature: '기능 건의', other: '기타' };
   var FB_CAT_LIST = [['all', '전체'], ['bug', '불편·버그'], ['feature', '기능 건의'], ['other', '기타']];
   var STATUS_LABEL = { received: '접수됨', reviewing: '검토 중', done: '반영 완료' };
@@ -23,6 +61,9 @@
     report: null,
     bannedWords: null,
     bannedAt: 0,
+    poll: { idx: null },
+    pendingShare: null,
+    guestPreview: { titles: null, source: '' },
     notif: { unread: false, latestAt: '', latestId: '', checking: false, lastCheckAt: 0 }
   };
   var NOTIF_KEY = 'communitySeen';
@@ -86,6 +127,17 @@
   }
   function authorHTML(badge, avatar, size) {
     return '<span class="cm-author">' + avatarHTML(avatar, badge, size) + '<span class="cm-badge">' + esc(badge || '알 수 없음') + '</span></span>';
+  }
+  /* v2.61.0 — 익명 고민 글은 작성자 프로필 사진·소속 뱃지를 숨기고 ‘익명 간호학생’으로만 표시 */
+  function anonAuthorHTML(size) {
+    return '<span class="cm-author cm-anon-author"><span class="cm-av cm-av-anon' + (size === 'sm' ? ' cm-av-sm' : '') + '" aria-hidden="true">?</span><span class="cm-badge cm-anon-name">' + ANON_NAME + '</span></span>';
+  }
+  function postAuthorHTML(p, size) {
+    if (p && p.is_anon) return anonAuthorHTML(size);
+    return authorHTML(p && p.author_badge, p && p.author_avatar, size);
+  }
+  function tipBadgeHTML(p) {
+    return (p && p.is_tipreport) ? '<span class="cm-tip-badge" title="임상 팁 제보 기여">TIP 기여</span>' : '';
   }
 
   /* ── 금칙어(기존 시스템 + DB banned_words, 정규화 우회 포함) ── */
@@ -197,6 +249,9 @@
     updateDot();
     maybeCheck(!state.notif.lastCheckAt);
     syncComposeViewport();
+    if (isGuest()) loadGuestPreview();
+    hookSimBridge();
+    scheduleScan();
   }
   function syncComposeViewport() {
     var wrap = document.querySelector('.cm-sheet-wrap');
@@ -226,9 +281,15 @@
     if (c.loading) return;
     if (c.loaded && !force) return;
     c.loading = true; c.error = '';
-    rpc('community_list_posts', { p_category: c.category === 'all' ? null : c.category, p_query: (c.q || '').trim() || null })
+    var wantCat = c.category;
+    rpc('community_list_posts', { p_category: wantCat === 'all' ? null : dbCatOf(wantCat), p_query: (c.q || '').trim() || null })
       .then(function (rows) {
-        c.loading = false; c.loaded = true; c.items = Array.isArray(rows) ? rows : []; c.error = '';
+        c.loading = false; c.loaded = true;
+        var list = (Array.isArray(rows) ? rows : []).map(decoratePost);
+        /* v2.61.0 — 새 UI 카테고리(익명 고민·임상 팁 제보·성적표 인증)는 DB 카테고리로 조회한 뒤
+           본문 메타 태그로 클라이언트에서 정확히 한 번 더 거른다(기존 글은 태그가 없어 원래 카테고리로 남는다). */
+        if (wantCat !== 'all') list = list.filter(function (p) { return p.ui_category === wantCat; });
+        c.items = list; c.error = '';
         if (state.view === 'community' && !state.detail) { if (state.compose) paintList(); else paint(); }
         /* 커뮤니티를 보고 있는 중이면 새 글을 읽음 처리 */
         if (state.view === 'community') { markSeen(c.items); }
@@ -261,7 +322,7 @@
       var post = Array.isArray(res.rows) && res.rows.length ? res.rows[0] : null;
       d2.loading = false;
       if (!post) { d2.post = null; d2.error = '삭제되었거나 운영진에 의해 숨김 처리된 글이에요.'; paint(); return; }
-      d2.post = post; d2.comments = Array.isArray(res.cs) ? res.cs : []; d2.error = '';
+      d2.post = decoratePost(post); d2.comments = Array.isArray(res.cs) ? res.cs : []; d2.error = '';
       paint();
     }).catch(function (e) {
       var d2 = state.detail; if (!d2 || d2.id !== id) return;
@@ -284,16 +345,17 @@
       '<input id="cm-q" type="search" inputmode="search" autocomplete="off" placeholder="' + (view === 'community' ? '제목·내용 검색' : '건의 제목·내용 검색') + '" aria-label="검색" value="' + esc(st.q || '') + '" data-cm-field="q" data-view="' + view + '"></div>';
   }
   function communityCardHTML(p) {
-    var body = String(p.body || '').replace(/\s+/g, ' ').trim();
+    var body = String(p.display_body != null ? p.display_body : (p.body || '')).replace(/\s+/g, ' ').trim();
     if (body.length > 110) body = body.slice(0, 110) + '…';
-    return '<article class="cm-card" id="cm-post-' + esc(p.id) + '">' +
+    var ui = p.ui_category || p.category;
+    return '<article class="cm-card' + (p.is_anon ? ' cm-card-anon' : '') + '" id="cm-post-' + esc(p.id) + '">' +
       '<button type="button" class="cm-card-btn" data-cm-act="open" data-id="' + esc(p.id) + '">' +
-        '<span class="cm-card-top"><span class="cm-cat cat-' + esc(p.category) + '">' + esc(CAT_LABEL[p.category] || p.category) + '</span>' +
+        '<span class="cm-card-top"><span class="cm-cat cat-' + esc(ui) + '">' + esc(CAT_LABEL[ui] || ui) + '</span>' +
           (p.edited_at ? '<span class="cm-edited">수정됨</span>' : '') +
           '<span class="cm-time">' + esc(timeAgo(p.created_at)) + '</span></span>' +
         '<span class="cm-card-title">' + esc(p.title) + '</span>' +
         (body ? '<span class="cm-card-body">' + esc(body) + '</span>' : '') +
-        '<span class="cm-card-foot">' + authorHTML(p.author_badge, p.author_avatar, 'sm') +
+        '<span class="cm-card-foot">' + postAuthorHTML(p, 'sm') + tipBadgeHTML(p) +
           '<span class="cm-stats"><span class="cm-stat cm-stat-like' + (p.liked_by_me ? ' on' : '') + '">♥ <b>' + (p.like_count || 0) + '</b></span>' +
           '<span class="cm-stat">💬 <b>' + (p.comment_count || 0) + '</b></span></span>' +
         '</span>' +
@@ -327,7 +389,8 @@
     var c = state.community;
     if (state.detail) return detailInner();
     return cmHeadHTML('커뮤니티', '실습·술기 팁과 국시 자료, 학교·병원 이야기를 나눠요', '글쓰기') +
-      chipsHTML('community') + searchHTML('community') +
+      pollHTML() +
+      chipsHTML('community') + (c.category === 'anon' ? '<p class="cm-anon-notice" id="cm-anon-notice">🕶 ' + esc(ANON_NOTICE) + '</p>' : '') + searchHTML('community') +
       '<div id="cm-list" class="cm-list" aria-live="polite">' + communityListHTML() + '</div>' +
       '<p class="cm-foot-note">작성자 정보는 <b>프로필 사진 · 소속 뱃지</b>로만 표시돼요. 실명·이메일·나이 등은 공개되지 않아요.</p>';
   }
@@ -373,12 +436,13 @@
         '<div class="cm-comment-foot"><span class="cm-msg err" id="cm-comment-err" role="alert"' + (d.commentErr ? '' : ' hidden') + '>' + esc(d.commentErr || '') + '</span>' +
           '<button type="button" class="btn primary sm" data-cm-act="comment-submit" id="cm-comment-submit"' + (d.commentBusy ? ' disabled' : '') + '>' + (d.commentBusy ? '등록 중…' : '댓글 등록') + '</button></div>' +
       '</div>';
+    var ui = p.ui_category || p.category;
     return back +
       '<article class="cm-post" id="cm-post-detail">' +
-        '<div class="cm-card-top"><span class="cm-cat cat-' + esc(p.category) + '">' + esc(CAT_LABEL[p.category] || p.category) + '</span><span class="cm-time">' + esc(dateStr(p.created_at)) + (p.edited_at ? ' · 수정됨' : '') + '</span></div>' +
+        '<div class="cm-card-top"><span class="cm-cat cat-' + esc(ui) + '">' + esc(CAT_LABEL[ui] || ui) + '</span><span class="cm-time">' + esc(dateStr(p.created_at)) + (p.edited_at ? ' · 수정됨' : '') + '</span></div>' +
         '<h2 class="cm-post-title">' + esc(p.title) + '</h2>' +
-        '<div class="cm-post-author">' + authorHTML(p.author_badge, p.author_avatar) + '</div>' +
-        '<div class="cm-post-body">' + esc(p.body) + '</div>' +
+        '<div class="cm-post-author">' + postAuthorHTML(p) + tipBadgeHTML(p) + '</div>' +
+        '<div class="cm-post-body">' + esc(p.display_body != null ? p.display_body : p.body) + '</div>' +
         actions +
       '</article>' +
       '<section class="cm-comments" aria-label="댓글">' +
@@ -433,6 +497,244 @@
       '<p class="cm-foot-note">작성자 정보는 <b>프로필 사진 · 소속 뱃지</b>로만 표시돼요. 실명·이메일·나이 등은 공개되지 않아요.</p>';
   }
 
+  /* ── v2.61.0 주간 1탭 질문·투표 (5세트 주차 자동 순환) ──
+     ⚠ 지금은 서버 집계 테이블·RPC가 없어(DB 마이그레이션 없는 배포) 결과를 이 기기의 localStorage(ns.poll.votes)에만 저장한다.
+     나중에 서버 집계를 붙일 때는 votePoll()의 저장·집계 부분만 폴RPC(poll_vote / poll_results)로 바꿔 끼우면 된다. */
+  var POLL_SETS = [
+    { id: 'p1', q: '실습 전 제일 떨리는 술기는?', opts: ['말초정맥관', '유치도뇨', '근육·피하주사', '활력징후·OSCE'] },
+    { id: 'p2', q: '첫 병동 실습에서 제일 무서웠던 건?', opts: ['차팅·EMR', '술기 실패', '질문 폭탄', '아침 인수인계'] },
+    { id: 'p3', q: '의학용어 암기, 언제가 제일 잘 외워지나요?', opts: ['등교·통학길', '자기 전 10분', '실습 직전', '친구랑 퀴즈'] },
+    { id: 'p4', q: '국시 준비할 때 제일 먼저 잡는 과목은?', opts: ['성인간호', '기본간호', '모성·아동', '지역사회·법규'] },
+    { id: 'p5', q: 'Rnloom에서 다음으로 제일 필요한 기능은?', opts: ['임상 팁 20종 확장', '케이스별 차팅 연습', '국시 오답 챌린지', '병원 면접 후기'] }
+  ];
+  var POLL_KEY = 'poll.votes';
+  function isoWeekNum(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil((((t - y) / 86400000) + 1) / 7);
+  }
+  function pollWeekIdx() { return ((isoWeekNum(new Date()) - 1) % POLL_SETS.length + POLL_SETS.length) % POLL_SETS.length; }
+  function readPollVotes() {
+    try { var o = JSON.parse(localStorage.getItem('ns.' + POLL_KEY) || 'null'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  }
+  function writePollVotes(o) { try { localStorage.setItem('ns.' + POLL_KEY, JSON.stringify(o)); } catch (e) {} }
+  function pollRec(set) {
+    var all = readPollVotes(); var r = all[set.id];
+    if (!r || typeof r !== 'object') return { choice: -1, counts: set.opts.map(function () { return 0; }) };
+    var counts = set.opts.map(function (_, i) { return (r.counts && typeof r.counts[i] === 'number' && r.counts[i] >= 0) ? r.counts[i] : 0; });
+    var ch = (typeof r.choice === 'number' && r.choice >= 0 && r.choice < set.opts.length) ? r.choice : -1;
+    return { choice: ch, counts: counts };
+  }
+  function pollTotals(rec) {
+    var total = 0; rec.counts.forEach(function (n) { total += n; });
+    var pct = rec.counts.map(function (n) { return total > 0 ? Math.round(n * 100 / total) : 0; });
+    return { total: total, pct: pct };
+  }
+  function pollHTML() {
+    var curIdx = pollWeekIdx();
+    var idx = (state.poll && typeof state.poll.idx === 'number') ? state.poll.idx : curIdx;
+    var set = POLL_SETS[idx];
+    var rec = pollRec(set);
+    var voted = rec.choice >= 0;
+    var tot = pollTotals(rec);
+    var opts = set.opts.map(function (o, i) {
+      var on = rec.choice === i;
+      if (voted) {
+        return '<button type="button" class="cm-poll-opt voted' + (on ? ' on' : '') + '" data-cm-act="poll-vote" data-opt="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="cm-poll-bar" style="width:' + tot.pct[i] + '%" aria-hidden="true"></span>' +
+          '<span class="cm-poll-lb"><span class="cm-poll-tx">' + (on ? '✓ ' : '') + esc(o) + '</span><b class="cm-poll-pct">' + tot.pct[i] + '%</b></span>' +
+        '</button>';
+      }
+      return '<button type="button" class="cm-poll-opt" data-cm-act="poll-vote" data-opt="' + i + '" aria-pressed="false">' +
+        '<span class="cm-poll-lb"><span class="cm-poll-tx">' + esc(o) + '</span></span>' +
+      '</button>';
+    }).join('');
+    return '<section class="cm-poll" id="cm-poll" aria-label="주간 1탭 질문 투표">' +
+      '<div class="cm-poll-top">' +
+        '<span class="cm-poll-tag">📊 ' + (idx === curIdx ? '이번 주 질문' : '다른 주 질문') + '</span>' +
+        '<span class="cm-poll-nav">' +
+          '<button type="button" class="cm-poll-arrow" data-cm-act="poll-prev" aria-label="이전 질문">‹</button>' +
+          '<span class="cm-poll-dots" aria-hidden="true">' + POLL_SETS.map(function (_, i) { return '<i class="' + (i === idx ? 'on' : '') + '"></i>'; }).join('') + '</span>' +
+          '<button type="button" class="cm-poll-arrow" data-cm-act="poll-next" aria-label="다음 질문">›</button>' +
+        '</span>' +
+      '</div>' +
+      '<h2 class="cm-poll-q">' + esc(set.q) + '</h2>' +
+      '<div class="cm-poll-opts" role="group" aria-label="선택지">' + opts + '</div>' +
+      '<p class="cm-poll-note">' + (voted ? '총 ' + tot.total + '표 · 다른 항목을 누르면 다시 바꿀 수 있어요.' : '1탭으로 투표해 보세요 · 언제든 바꿀 수 있어요.') +
+        ' <span class="cm-poll-src">결과는 이 기기의 투표로 집계돼요.</span></p>' +
+    '</section>';
+  }
+  function votePoll(optIdx) {
+    if (isGuest()) { guestLock('주간 투표'); return; }
+    var curIdx = pollWeekIdx();
+    var idx = (state.poll && typeof state.poll.idx === 'number') ? state.poll.idx : curIdx;
+    var set = POLL_SETS[idx];
+    var i = parseInt(optIdx, 10);
+    if (!(i >= 0 && i < set.opts.length)) return;
+    var rec = pollRec(set);
+    if (rec.choice === i) return;
+    if (rec.choice >= 0 && rec.counts[rec.choice] > 0) rec.counts[rec.choice] -= 1;
+    rec.counts[i] += 1; rec.choice = i;
+    var all = readPollVotes(); all[set.id] = rec; writePollVotes(all);
+    paint();
+  }
+  function pollShift(d) {
+    var curIdx = pollWeekIdx();
+    var idx = (state.poll && typeof state.poll.idx === 'number') ? state.poll.idx : curIdx;
+    var n = (idx + d + POLL_SETS.length) % POLL_SETS.length;
+    state.poll.idx = (n === curIdx) ? null : n;
+    paint();
+  }
+
+  /* ── v2.61.0 비로그인 인기 글 제목 3개 흐릿한 미리보기 (로그인 유도 모달 내부) ──
+     본문·댓글·작성자·작성 버튼은 절대 노출하지 않고 ‘제목 3개’만 blur 처리한다.
+     공개 RPC가 막혀 있거나 글이 없으면(비로그인 anonRpc는 auth.uid()가 없어 현재 항상 빈 배열) 대표 예시 제목 3개를 사용한다. */
+  var GUEST_SAMPLE_TITLES = ['말초정맥관 실습 전 꼭 기억할 5가지', '첫 병동 실습 인수인계 준비 팁', '성인간호 국시 빈출 수치 정리 공유'];
+  var guestPreviewTried = false;
+  function loadGuestPreview() {
+    if (guestPreviewTried) return;
+    guestPreviewTried = true;
+    if (!isGuest()) return;
+    try {
+      rpc('community_list_posts', { p_category: null, p_query: null }).then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) return;
+        var titles = rows.slice().sort(function (a, b) {
+          return ((b.like_count || 0) * 3 + (b.comment_count || 0) * 2) - ((a.like_count || 0) * 3 + (a.comment_count || 0) * 2);
+        }).slice(0, 3).map(function (p) { return String((p && p.title) || '').trim(); }).filter(Boolean);
+        if (titles.length === 3) state.guestPreview = { titles: titles, source: 'live' };
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function guestPreviewTitles() {
+    var pv = state.guestPreview || {};
+    if (pv.titles && pv.titles.length === 3) return { titles: pv.titles, source: pv.source || 'live' };
+    return { titles: GUEST_SAMPLE_TITLES.slice(), source: 'sample' };
+  }
+  function guestPreviewHTML() {
+    var pv = guestPreviewTitles();
+    return '<div class="cm-glk-preview" id="cm-glk-preview" aria-label="인기 글 제목 미리보기">' +
+      '<div class="cm-glk-pv-hd"><span>🔥 인기 글 제목 미리보기</span>' + (pv.source === 'sample' ? '<em>예시</em>' : '') + '</div>' +
+      '<ul class="cm-glk-pv-list">' + pv.titles.map(function (t) { return '<li><span>' + esc(t) + '</span></li>'; }).join('') + '</ul>' +
+      '<p class="cm-glk-pv-note">제목만 살짝 보여 드려요 · 본문과 댓글은 로그인 후 볼 수 있어요</p>' +
+    '</div>';
+  }
+
+  /* ── v2.61.0 성적표 1탭 공유 — 30종 시뮬레이터 성적표 공통 훅 ──
+     30개 *-sim-proto.js 본체를 건드리지 않고, 결과 화면([id$="-res-cover"])이 DOM에 나타나면
+     공통 버튼(.rnl-share-btn)을 성적표 푸터([class$="-res-ft"])에 주입한다.
+     점수·합격 여부는 결과 화면의 링([class$="-ring"] b)과 배지([class$="-res-badge"].pass)에서 읽는다(80점 기준). */
+  var lastSimResult = null;
+  function hookSimBridge() {
+    var S = window.NS_APP_SIM;
+    if (!S || S.__rnlShareHooked || typeof S.finishPractice !== 'function') return;
+    var orig = S.finishPractice;
+    S.finishPractice = function (id, res) {
+      try { if (res && typeof res === 'object') lastSimResult = { id: Number(id) || 0, pct: res.pct, pass: !!res.pass, elapsed: res.elapsed, at: Date.now() }; } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+    S.__rnlShareHooked = true;
+  }
+  function skillNameOf(id) {
+    try {
+      var list = window.NS_SKILLS || [];
+      for (var i = 0; i < list.length; i++) if (Number(list[i].id) === Number(id)) return String(list[i].name || '').trim();
+    } catch (e) {}
+    var h2 = document.querySelector('[id$="-res-cover"] h2');
+    if (h2) return String(h2.textContent || '').replace(/^\s*\d+\s*/, '').trim();
+    return '술기 실습';
+  }
+  function findByClassSuffix(root, suffix) {
+    var all = root.querySelectorAll('[class]');
+    for (var i = 0; i < all.length; i++) {
+      var cl = all[i].classList;
+      for (var j = 0; j < cl.length; j++) if (cl[j].length > suffix.length && cl[j].slice(-suffix.length) === suffix) return all[i];
+    }
+    return null;
+  }
+  function readResultFromDom(cover) {
+    var pct = null, pass = null;
+    try {
+      /* 링 클래스는 ‘piv-ring pass’처럼 상태 클래스가 붙어 [class$="-ring"] 속성 선택자로는 잡히지 않는다 → classList 접미사로 찾는다 */
+      var ring = findByClassSuffix(cover, '-ring');
+      var ringB = ring ? ring.querySelector('b') : null;
+      if (ringB) { var m = String(ringB.textContent || '').match(/(\d+)/); if (m) pct = parseInt(m[1], 10); }
+      var badge = findByClassSuffix(cover, '-res-badge');
+      if (badge) pass = /(^|\s)pass(\s|$)/.test(badge.className || '') || /합격/.test(badge.textContent || '');
+    } catch (e) {}
+    return { pct: pct, pass: pass };
+  }
+  function attachShareButton(cover) {
+    if (!cover || cover.querySelector('.rnl-share-btn')) return;
+    var ft = cover.querySelector('[class$="-res-ft"]');
+    if (!ft) return;
+    var dom = readResultFromDom(cover);
+    var sid = 0;
+    try { sid = Number((window.NS_APP_SIM && NS_APP_SIM.skillId) ? NS_APP_SIM.skillId() : 0) || 0; } catch (e) {}
+    var lr = (lastSimResult && (!sid || lastSimResult.id === sid)) ? lastSimResult : null;
+    var pct = (dom.pct != null) ? dom.pct : ((lr && typeof lr.pct === 'number') ? lr.pct : 0);
+    var pass = (dom.pass != null) ? dom.pass : ((lr && typeof lr.pass === 'boolean') ? lr.pass : pct >= 80);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rnl-share-btn';
+    btn.setAttribute('data-rnl-share', '1');
+    btn.setAttribute('data-skill', String(sid || (lr && lr.id) || 0));
+    btn.setAttribute('data-pct', String(pct));
+    btn.setAttribute('data-pass', pass ? '1' : '0');
+    btn.setAttribute('data-elapsed', String((lr && lr.elapsed) || 0));
+    btn.textContent = '📣 커뮤니티에 자랑하기';
+    ft.insertBefore(btn, ft.firstChild);
+  }
+  function scanSimResults() {
+    var covers = document.querySelectorAll('[id$="-res-cover"]');
+    for (var i = 0; i < covers.length; i++) attachShareButton(covers[i]);
+  }
+  var scanTimer = null;
+  function scheduleScan() {
+    if (scanTimer) return;
+    scanTimer = setTimeout(function () { scanTimer = null; hookSimBridge(); scanSimResults(); }, 40);
+  }
+  try {
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) if (muts[i].addedNodes && muts[i].addedNodes.length) { scheduleScan(); return; }
+    });
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+    else document.addEventListener('DOMContentLoaded', function () { try { mo.observe(document.body, { childList: true, subtree: true }); } catch (e) {} hookSimBridge(); });
+  } catch (e) {}
+  function pad2n(n) { return (n < 10 ? '0' : '') + n; }
+  function buildShareDraft(d) {
+    var sid = Number(d.skill || 0) || 0;
+    var name = skillNameOf(sid);
+    var pct = Math.max(0, Math.min(100, parseInt(d.pct, 10) || 0));
+    var pass = d.pass === '1' || pct >= 80;
+    var elapsed = parseInt(d.elapsed, 10) || 0;
+    var mmss = elapsed > 0 ? (pad2n(Math.floor(elapsed / 60)) + ':' + pad2n(elapsed % 60)) : '';
+    var badge = pass ? '🏅 합격 (80점 이상)' : '💪 재연습 필요 (80점 미만)';
+    var title = name + ' ' + pct + '점 ' + (pass ? '합격 인증!' : '도전 기록!');
+    if (title.length > 100) title = title.slice(0, 100);
+    var body = 'Rnloom 술기 ' + (sid ? sid + '번 · ' : '') + name + ' 실습 성적표\n' +
+      '점수: ' + pct + '점 / 100점\n' +
+      '결과: ' + badge + (mmss ? '\n소요 시간: ' + mmss : '') + '\n\n' +
+      '#성적표인증 #Rnloom';
+    return { category: 'score', title: title, body: body };
+  }
+  function shareToCommunity(btn) {
+    if (isGuest()) { guestLock('커뮤니티에 자랑하기'); return; }
+    var d = { skill: btn.getAttribute('data-skill'), pct: btn.getAttribute('data-pct'), pass: btn.getAttribute('data-pass'), elapsed: btn.getAttribute('data-elapsed') };
+    state.pendingShare = buildShareDraft(d);
+    state.detail = null;
+    if (state.view === 'community' && (location.hash === '#/community' || location.hash === '#/community/')) flushPendingShare();
+    else location.hash = '#/community';
+  }
+  function flushPendingShare() {
+    if (!state.pendingShare) return;
+    if (isGuest()) { state.pendingShare = null; guestLock('커뮤니티에 자랑하기'); return; }
+    var d = state.pendingShare; state.pendingShare = null;
+    state.detail = null;
+    openCompose('community', 'new', null, d);
+  }
+
   /* ── 모달(시트) ── */
   function composeHTML() {
     var c = state.compose; if (!c) return '';
@@ -441,6 +743,16 @@
     var title = c.mode === 'edit' ? (isFb ? '건의 수정' : '글 수정') : (isFb ? '건의하기' : '글쓰기');
     var chkTitle = checkText(c.title || ''), chkBody = checkText(c.body || '');
     var msg = c.error || (!chkTitle.ok ? chkTitle.message : (!chkBody.ok ? chkBody.message : ''));
+    /* v2.61.0 — 카테고리별 안내 문구·placeholder */
+    var bodyPh = isFb ? '어떤 점이 불편했는지, 어떻게 바뀌면 좋을지 적어 주세요.'
+      : (c.category === 'tipreport' ? TIPREPORT_PLACEHOLDER
+        : (c.category === 'anon' ? ANON_NOTICE
+          : (c.category === 'score' ? '성적표 점수와 함께 공부 팁을 남겨 주세요.' : '실습 팁·국시 자료·궁금한 점을 자유롭게 적어 주세요.')));
+    var noteHTML = (!isFb && c.category === 'anon')
+      ? '<p class="cm-privacy-note cm-anon-note">🕶 <b>익명 고민</b>으로 올리면 작성자 프로필 사진·소속 뱃지가 숨겨지고 <b>‘익명 간호학생’</b>으로만 표시돼요. 본문에 학교·실명 등 신원이 드러나는 내용은 쓰지 않도록 주의해 주세요.</p>'
+      : ((!isFb && c.category === 'tipreport')
+        ? '<p class="cm-privacy-note cm-tip-note">💡 <b>임상 팁 제보</b>로 올리면 글과 작성자 라인에 민트색 <b>TIP 기여</b> 배지가 붙어요. 병원·부서 지침이 우선이며, 개인정보나 환자 정보는 쓰지 마세요.</p>'
+        : '<p class="cm-privacy-note">🔒 작성자 정보는 <b>프로필 사진과 소속 뱃지</b>(예: ○○대학교 2학년 재학 중)로만 표시되며, 실명·이메일·나이·성별·IP는 공개되지 않아요. 금칙어가 포함되면 등록할 수 없어요.</p>');
     return '<div class="cm-sheet-wrap" data-cm-act="sheet-backdrop">' +
       '<div class="cm-sheet" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-title" id="cm-compose-sheet">' +
         '<div class="cm-sheet-hd"><h3 id="cm-sheet-title">' + esc(title) + '</h3><div class="cm-sheet-hd-btns"><button type="button" class="cm-kb-btn" data-cm-act="kb-hide" id="cm-kb-hide" aria-label="키보드 내리기">⌨ 완료</button><button type="button" class="icon-btn" data-cm-act="sheet-close" aria-label="닫기">×</button></div></div>' +
@@ -451,9 +763,9 @@
             return '<button type="button" class="cm-chip' + (on ? ' on' : '') + '" data-cm-act="compose-cat" data-cat="' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(x[1]) + '</button>';
           }).join('') + '</div>' +
           '<label class="cm-field"><span>제목</span><input id="cm-compose-title" data-cm-field="title" type="text" maxlength="100" autocomplete="off" enterkeyhint="next" placeholder="' + (isFb ? '건의 제목을 한 줄로 적어 주세요' : '제목을 입력해 주세요') + '" value="' + esc(c.title || '') + '" oninput="NS_COMMUNITY._syncFromDOM()" onkeyup="NS_COMMUNITY._syncFromDOM()" onchange="NS_COMMUNITY._syncFromDOM()" oncompositionend="NS_COMMUNITY._syncFromDOM(true)" onblur="NS_COMMUNITY._syncFromDOM()"></label>' +
-          '<label class="cm-field"><span>' + (isFb ? '내용' : '본문') + '</span><textarea id="cm-compose-body" data-cm-field="body" rows="6" maxlength="5000" placeholder="' + (isFb ? '어떤 점이 불편했는지, 어떻게 바뀌면 좋을지 적어 주세요.' : '실습 팁·국시 자료·궁금한 점을 자유롭게 적어 주세요.') + '" oninput="NS_COMMUNITY._syncFromDOM()" onkeyup="NS_COMMUNITY._syncFromDOM()" onchange="NS_COMMUNITY._syncFromDOM()" oncompositionend="NS_COMMUNITY._syncFromDOM(true)" onblur="NS_COMMUNITY._syncFromDOM()">' + esc(c.body || '') + '</textarea></label>' +
+          '<label class="cm-field"><span>' + (isFb ? '내용' : '본문') + '</span><textarea id="cm-compose-body" data-cm-field="body" rows="6" maxlength="5000" placeholder="' + bodyPh + '" oninput="NS_COMMUNITY._syncFromDOM()" onkeyup="NS_COMMUNITY._syncFromDOM()" onchange="NS_COMMUNITY._syncFromDOM()" oncompositionend="NS_COMMUNITY._syncFromDOM(true)" onblur="NS_COMMUNITY._syncFromDOM()">' + esc(c.body || '') + '</textarea></label>' +
           '<p class="cm-msg err" id="cm-compose-msg" role="alert"' + (msg ? '' : ' hidden') + '>' + esc(msg) + '</p>' +
-          '<p class="cm-privacy-note">🔒 작성자 정보는 <b>프로필 사진과 소속 뱃지</b>(예: ○○대학교 2학년 재학 중)로만 표시되며, 실명·이메일·나이·성별·IP는 공개되지 않아요. 금칙어가 포함되면 등록할 수 없어요.</p>' +
+          noteHTML +
         '</div>' +
         '<div class="cm-sheet-ft"><button type="button" class="btn ghost" data-cm-act="sheet-close">취소</button>' +
           '<button type="button" class="btn primary" id="cm-compose-submit" data-cm-act="compose-submit"' + (c.busy ? ' disabled' : '') + '>' + (c.busy ? '등록 중…' : (c.mode === 'edit' ? '수정 저장' : (isFb ? '건의 등록' : '글 등록'))) + '</button></div>' +
@@ -498,6 +810,12 @@
     if (!root) return;
     root.innerHTML = innerForView() + modalHTML();
     syncComposeViewport();
+    /* v2.61.0 — 글쓰기 시트의 카테고리 칩이 6개로 늘어나(가로 스크롤) 선택된 칩(익명 고민·임상 팁 제보 등)이 잘리지 않게 보이도록 */
+    if (state.compose) {
+      setTimeout(function () {
+        try { var on = document.querySelector('#cm-compose-sheet .cm-chip.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+      }, 30);
+    }
   }
   function paintList() {
     var el = document.getElementById('cm-list');
@@ -526,21 +844,29 @@
     }
     updateDot();
     syncComposeViewport();
+    hookSimBridge();
+    scheduleScan();
+    if (state.view === 'community') flushPendingShare();
   }
 
   /* ── 액션 ── */
-  function openCompose(view, mode, id) {
+  function openCompose(view, mode, id, prefill) {
     if (isGuest()) { guestLock(view === 'feedback' ? '건의사항 작성' : '커뮤니티 글쓰기'); return; }
     ensureBanned();
     var c = { view: view, mode: mode || 'new', id: id || null, category: view === 'feedback' ? 'bug' : 'tip', title: '', body: '', busy: false, error: '' };
     if (mode === 'edit') {
       if (view === 'community' && state.detail && state.detail.post) {
         var p = state.detail.post;
-        c.id = p.id; c.category = p.category; c.title = p.title; c.body = p.body;
+        c.id = p.id; c.category = p.ui_category || p.category; c.title = p.title; c.body = stripTag(p.body);
       } else if (view === 'feedback') {
         var f = (state.feedback.items || []).filter(function (x) { return x.id === id; })[0];
         if (f) { c.id = f.id; c.category = f.category; c.title = f.title; c.body = f.body; }
       }
+    } else if (prefill) {
+      /* v2.61.0 — 성적표 1탭 공유: 술기명·점수·합격 배지가 담긴 초안 자동 입력 */
+      if (prefill.category) c.category = prefill.category;
+      if (prefill.title) c.title = String(prefill.title);
+      if (prefill.body) c.body = String(prefill.body);
     }
     state.compose = c;
     paint();
@@ -596,6 +922,16 @@
     if (b.length < 2) { showComposeError((c.view === 'feedback' ? '내용' : '본문') + '은 2자 이상 입력해 주세요.', 'cm-compose-body'); return; }
     var a = checkText(c.title + ' ' + c.body);
     if (!a.ok) { showComposeError(a.message, 'cm-compose-body'); return; }
+    /* v2.61.0 — 새 UI 카테고리(익명 고민·임상 팁 제보·성적표 인증)는 DB 기존 카테고리 + 본문 메타 태그로 안전하게 저장
+       (community_posts.category CHECK(tip/exam/question) 및 community_create_post 화이트리스트를 건드리지 않는다) */
+    var uiCat = c.category;
+    var isFbCat = c.view === 'feedback';
+    if (!isFbCat && CAT_MAP[uiCat]) {
+      var markerLen = ('\n\n‹rnl:' + CAT_MAP[uiCat].tag + '›').length;
+      if (b.length + markerLen > 5000) { showComposeError('본문은 ' + (5000 - markerLen) + '자 이하로 입력해 주세요.', 'cm-compose-body'); return; }
+    }
+    var dbCategory = isFbCat ? uiCat : dbCatOf(uiCat);
+    var bodyParam = isFbCat ? b : withTag(b, uiCat);
     c.busy = true; c.error = '';
     var btn = document.getElementById('cm-compose-submit');
     var msgEl = document.getElementById('cm-compose-msg');
@@ -605,7 +941,7 @@
     var isFb = c.view === 'feedback';
     var fn = c.mode === 'edit' ? (isFb ? 'feedback_update' : 'community_update_post') : (isFb ? 'feedback_create' : 'community_create_post');
     // community_create_post(p_category, p_title, p_body) / update(p_id, p_category, p_title, p_body) — feedback_create(p_category, p_title, p_body) / update(p_id, ...)
-    var body = { p_category: c.category, p_title: t, p_body: b };
+    var body = { p_category: dbCategory, p_title: t, p_body: bodyParam };
     if (c.mode === 'edit') body.p_id = c.id;
     var fail = function (msg) {
       var cc = state.compose; if (!cc) return;
@@ -679,8 +1015,16 @@
     'compose': '커뮤니티 글쓰기', 'compose-cat': '커뮤니티 글쓰기', 'compose-submit': '커뮤니티 글쓰기',
     'comment-submit': '댓글 작성', 'like': '좋아요', 'report': '신고하기', 'report-submit': '신고하기',
     'edit-post': '게시글 수정', 'del-post': '게시글 삭제', 'del-comment': '댓글 삭제',
-    'edit-feedback': '건의사항 수정', 'del-feedback': '건의사항 삭제', 'confirm-yes': '삭제'
+    'edit-feedback': '건의사항 수정', 'del-feedback': '건의사항 삭제', 'confirm-yes': '삭제',
+    'poll-vote': '주간 투표'
   };
+  /* v2.61.0 — 성적표 공통 버튼([data-rnl-share]) 클릭: 로그인 확인 후 #/community 글쓰기 초안 자동 입력 */
+  document.addEventListener('click', function (e) {
+    var sb = e.target && e.target.closest ? e.target.closest('[data-rnl-share]') : null;
+    if (!sb) return;
+    e.preventDefault();
+    shareToCommunity(sb);
+  });
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[data-cm-act]') : null;
     if (!t) return;
@@ -692,10 +1036,14 @@
     if (act === 'compose') { openCompose(t.getAttribute('data-view') || state.view, 'new'); return; }
     if (act === 'compose-cat') {
       if (!state.compose) return;
+      composeFromDOM();
       state.compose.category = t.getAttribute('data-cat') || state.compose.category;
       state.compose.error = '';
       paint(); return;
     }
+    if (act === 'poll-vote') { votePoll(t.getAttribute('data-opt')); return; }
+    if (act === 'poll-prev') { pollShift(-1); return; }
+    if (act === 'poll-next') { pollShift(1); return; }
     if (act === 'compose-submit') { submitCompose(); return; }
     if (act === 'confirm-yes') { doConfirmYes(); return; }
     if (act === 'report') { openReport(t.getAttribute('data-target-type') || 'post', t.getAttribute('data-target-id') || ''); return; }
@@ -840,8 +1188,18 @@
     reload: function (view) { if (view === 'feedback') { state.feedback.loaded = false; state.feedback.loading = false; loadFeedback(true); } else { state.community.loaded = false; state.community.loading = false; loadCommunity(true); } },
     openDetail: openDetail,
     CAT_LABEL: CAT_LABEL,
+    CAT_LIST: CAT_LIST,
     FB_CAT_LABEL: FB_CAT_LABEL,
     STATUS_LABEL: STATUS_LABEL,
+    guestPreviewHTML: guestPreviewHTML,
+    guestPreviewTitles: guestPreviewTitles,
+    shareResult: shareToCommunity,
+    pollSets: POLL_SETS,
+    pollWeekIdx: pollWeekIdx,
+    _pollState: function () { return { idx: state.poll && state.poll.idx, week: pollWeekIdx(), votes: readPollVotes() }; },
+    _uiCatOf: uiCatOf,
+    _decorate: decoratePost,
+    _flushPendingShare: flushPendingShare,
     _syncFromDOM: syncFromDOM,
     _checkNotif: checkNewPosts,
     _notif: function () { return { unread: state.notif.unread, latestAt: state.notif.latestAt, latestId: state.notif.latestId, seen: readSeen() }; },

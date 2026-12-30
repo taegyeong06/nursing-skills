@@ -2833,7 +2833,7 @@ details.card.fold { box-shadow: none; }
 .te-del { background: var(--fill); }
 .track-msg.err { background: var(--danger-soft); color: var(--danger-ink); }
 .track-msg.ok { background: var(--ok-soft); color: var(--ok-ink); }
-/* ── v2.60.1: 임상실습·봉사 기록 하루/주 단위 등록 · 등록 후 수정 ── */
+/* ── v2.61.0: 임상실습·봉사 기록 하루/주 단위 등록 · 등록 후 수정 ── */
 .track-modes { display: flex; gap: 4px; padding: 3px; margin: 4px 0 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); max-width: 620px; }
 .track-mode { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
 .track-mode.on { background: var(--accent-soft); color: var(--accent-ink); box-shadow: var(--shadow-sm); }
@@ -4776,7 +4776,7 @@ html[data-theme="dark"] .chart-topbar { background: var(--bg); }
 .terms-wrong-head p { margin: 3px 0 0; }
 .terms-list-chips .chip.picked { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-/* ───────────────────────── v2.60.1: 단어장 플래시카드(퀴즐렛식) ───────────────────────── */
+/* ───────────────────────── v2.61.0: 단어장 플래시카드(퀴즐렛식) ───────────────────────── */
 .terms-flash { padding: 14px 14px 12px; margin-top: 4px; }
 .tf-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .tf-count { font-size: 12.5px; font-weight: 800; color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -4884,7 +4884,7 @@ html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
   .terms-page .term-row .tr-mark, .terms-page .term-row .tr-wrong-rm { padding-left: 8px; padding-right: 8px; font-size: 12px; }
   .terms-page .terms-subhead-tx b { font-size: 14px; }
   .terms-page .terms-speak-status { flex-basis: 100%; margin-left: 0; }
-  /* v2.60.1 — 좁은 폰에서도 4탭(단어 목록·플래시카드·퀴즈·오답 노트)이 잘리지 않도록 2×2 그리드로 배치 */
+  /* v2.61.0 — 좁은 폰에서도 4탭(단어 목록·플래시카드·퀴즈·오답 노트)이 잘리지 않도록 2×2 그리드로 배치 */
   .terms-page .terms-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; }
   .terms-page .terms-subtab { font-size: 12.5px; gap: 4px; padding: 5px 6px; white-space: nowrap; min-width: 0; min-height: 42px; }
   .terms-page .terms-subtab .tst-n { font-size: 10px; padding: 1px 5px; }
@@ -4892,7 +4892,7 @@ html[data-theme="dark"] .terms-subj-card:hover { border-color: var(--accent); }
   .terms-page .terms-toolbar .btn.sm { padding-left: 11px; padding-right: 11px; font-size: 12.5px; }
 }
 @media (min-width: 421px) and (max-width: 480px) {
-  /* v2.60.1 — 421~480px 폭에서도 4탭이 한 줄에서 넘치지 않게 같은 2×2 그리드 유지 */
+  /* v2.61.0 — 421~480px 폭에서도 4탭이 한 줄에서 넘치지 않게 같은 2×2 그리드 유지 */
   .terms-page .terms-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; }
   .terms-page .terms-subtab { font-size: 12.5px; gap: 4px; padding: 5px 6px; white-space: nowrap; min-width: 0; min-height: 42px; }
   .terms-page .terms-subtab .tst-n { font-size: 10px; padding: 1px 5px; }
@@ -5557,7 +5557,7 @@ html.sv-open, html.sv-open body { overflow: hidden; }
 .sv-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; background: #000; }
 .sv-video { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 9 / 16; max-height: calc(100dvh - 186px); object-fit: contain; background: #000; }
 .sv-foot { flex: 0 0 auto; margin: 8px 4px 0; font-size: 10.5px; font-weight: 600; color: var(--text-muted); text-align: center; line-height: 1.4; }
-/* v2.60.1 — 영상 팝업 배속(0.5·1.0·1.25·1.5·2.0×) · 10초 이동 바 */
+/* v2.61.0 — 영상 팝업 배속(0.5·1.0·1.25·1.5·2.0×) · 10초 이동 바 */
 .sv-ctrl { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .sv-speeds { flex: 1 1 240px; display: flex; gap: 4px; min-width: 0; }
 .sv-speed { flex: 1 1 0; min-width: 44px; min-height: 44px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); font: inherit; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; letter-spacing: -.01em; }
@@ -5579,7 +5579,7 @@ html.sv-open, html.sv-open body { overflow: hidden; }
   .sv-video { max-height: calc(100dvh - 236px); }
 }
 @media (max-height: 420px) {
-  /* v2.60.1 — 가로모드(GSA 844×390 등): 영상은 왼쪽, 배속·10초 이동은 오른쪽 열에 두는 2열 그리드 */
+  /* v2.61.0 — 가로모드(GSA 844×390 등): 영상은 왼쪽, 배속·10초 이동은 오른쪽 열에 두는 2열 그리드 */
   .sv-wrap { padding: 6px 12px; }
   .sv-dialog { display: grid; grid-template-columns: auto minmax(0, 240px); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head head" "stage ctrl" "foot foot"; column-gap: 8px; row-gap: 0; align-items: stretch; width: auto; max-width: calc(100vw - 24px); max-height: calc(100dvh - 12px); padding: 6px 8px 8px; border-radius: 18px; }
   .sv-head { grid-area: head; padding: 0 2px 4px 4px; }
@@ -6362,7 +6362,7 @@ html[data-theme="dark"] .ob2-rxrow { background: rgba(56, 90, 170, .22); }
 html[data-theme="dark"] .ob2-rxrow small, html[data-theme="dark"] .ob2-rxrow b { color: #B9CDFF; }
 html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body li, html[data-theme="dark"] .ob2-fold-body p, html[data-theme="dark"] .ob2-say p, html[data-theme="dark"] .ob2-handoff span, html[data-theme="dark"] .ob2-clue-it { color: var(--text-2); }
 
-/* ───────────────────────── v2.60.1 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
+/* ───────────────────────── v2.61.0 — 술기 진단 퀴즈 (준비물 다중선택 · 핵심 수치 · 절차/유의사항) ───────────────────────── */
 .sq-cta-wrap { margin: 8px 0 10px; }
 .sq-cta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--accent-soft); background: var(--accent-soft); color: var(--accent-ink); border-radius: 16px; padding: 11px 14px; min-height: 56px; cursor: pointer; font: inherit; }
 .sq-cta:active { transform: scale(.99); }
@@ -6483,7 +6483,7 @@ html[data-theme="dark"] .ob2-fold .dn-v, html[data-theme="dark"] .ob2-fold-body 
   .sq-runbar i { transition: none; }
 }
 
-/* ───────────────────────── v2.60.1 · 임상 현장 팁 (이론 vs 실제) 접이식 노트 ───────────────────────── */
+/* ───────────────────────── v2.61.0 · 임상 현장 팁 (이론 vs 실제) 접이식 노트 ───────────────────────── */
 details.card.fold.ctip-fold { margin-top: 8px; }
 details.card.fold.ctip-fold > summary { align-items: flex-start; gap: 8px; padding: 14px 16px; min-height: 56px; }
 .ctip-fold .ctip-sum-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -6543,4 +6543,83 @@ details.card.fold.ctip-fold > summary { align-items: flex-start; gap: 8px; paddi
 }
 @media (prefers-reduced-motion: reduce) {
   .ctip-btn:active { transform: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   v2.61.0 — 커뮤니티 활성화 패키지
+     · 상단 고정 주간 1탭 질문·투표 카드 (5세트 주차 순환)
+     · 카테고리 칩: 익명 고민 · 임상 팁 제보 · 성적표 인증
+     · 익명 간호학생 표시 · TIP 기여(민트) 배지
+     · 비로그인 잠금 카드의 인기 글 제목 3개 흐릿한 미리보기
+     · 30종 시뮬레이터 성적표 공통 ‘커뮤니티에 자랑하기’ 버튼
+   ═══════════════════════════════════════════════════════════════════ */
+.cm-poll { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 11px; border-radius: 20px; background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 78%); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.cm-poll-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.cm-poll-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; letter-spacing: -.01em; }
+.cm-poll-nav { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.cm-poll-arrow { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 17px; font-weight: 800; line-height: 1; padding: 0 0 2px; cursor: pointer; }
+.cm-poll-arrow:active { transform: scale(.94); background: var(--fill); }
+.cm-poll-dots { display: inline-flex; align-items: center; gap: 3px; padding: 0 2px; }
+.cm-poll-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); display: block; }
+.cm-poll-dots i.on { background: var(--accent); width: 12px; border-radius: 999px; }
+.cm-poll-q { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.02em; line-height: 1.35; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
+.cm-poll-opts { display: flex; flex-direction: column; gap: 6px; }
+.cm-poll-opt { position: relative; display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 700; text-align: left; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cm-poll-opt:active { transform: scale(.99); }
+.cm-poll-opt.voted { background: var(--surface); }
+.cm-poll-opt.on { border-color: var(--accent); }
+.cm-poll-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); opacity: .2; border-radius: 10px; transition: width .32s cubic-bezier(.2, .8, .3, 1); pointer-events: none; }
+.cm-poll-opt.on .cm-poll-bar { opacity: .32; }
+.cm-poll-lb { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; padding: 10px 0; }
+.cm-poll-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-poll-pct { flex: 0 0 auto; font-size: 13px; font-weight: 900; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.cm-poll-opt.on .cm-poll-pct { color: var(--accent-ink); }
+.cm-poll-note { margin: 0; font-size: 11px; font-weight: 600; line-height: 1.5; color: var(--text-muted); word-break: keep-all; }
+.cm-poll-src { display: inline-block; color: var(--text-faint); }
+html[data-theme="dark"] .cm-poll-opt.on .cm-poll-bar { opacity: .38; }
+
+/* 카테고리 칩 색상 (기존 tip/exam/question 위에 새 카테고리 3종) */
+.cm-cat.cat-anon { background: var(--p-lilac-bg); color: var(--p-lilac-ink); }
+.cm-cat.cat-tipreport { background: var(--p-mint-bg); color: var(--p-mint-ink); }
+.cm-cat.cat-score { background: var(--p-sky-bg); color: var(--p-sky-ink); }
+
+/* 익명 고민 — 작성자명·학교·프로필 숨김 (익명 간호학생만) */
+.cm-av.cm-av-anon { background: var(--fill); color: var(--text-muted); font-weight: 800; }
+.cm-anon-name { color: var(--text-2); font-weight: 800; }
+.cm-anon-notice { margin: 0; padding: 9px 12px; border-radius: 12px; background: var(--p-lilac-bg); color: var(--p-lilac-ink); font-size: 12px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.cm-privacy-note.cm-anon-note { background: var(--p-lilac-bg); color: var(--p-lilac-ink); }
+.cm-privacy-note.cm-anon-note b { color: inherit; }
+.cm-privacy-note.cm-tip-note { background: var(--p-mint-bg); color: var(--p-mint-ink); }
+.cm-privacy-note.cm-tip-note b { color: inherit; }
+
+/* 임상 팁 제보 — TIP 기여(청록/민트) 배지 */
+.cm-tip-badge { display: inline-flex; align-items: center; flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; background: var(--p-mint-bg); color: var(--p-mint-ink); font-size: 10.5px; font-weight: 800; line-height: 1.5; letter-spacing: -.01em; white-space: nowrap; }
+
+/* 비로그인 로그인 유도 카드 — 인기 글 제목 3개 흐릿한 미리보기 */
+.cm-glk-preview { margin: 12px 0 2px; padding: 10px 12px 9px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); text-align: left; }
+.cm-glk-pv-hd { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 11.5px; font-weight: 800; color: var(--text-2); }
+.cm-glk-pv-hd em { font-style: normal; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--fill); color: var(--text-muted); }
+.cm-glk-pv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.cm-glk-pv-list li { padding: 7px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.35; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cm-glk-pv-list li span { display: block; filter: blur(3.2px); opacity: .82; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.cm-glk-pv-note { margin: 7px 0 0; font-size: 10.5px; font-weight: 600; color: var(--text-muted); line-height: 1.45; word-break: keep-all; }
+
+/* 30종 시뮬레이터 성적표 공통 ‘커뮤니티에 자랑하기’ 버튼 (각 술기 CSS를 건드리지 않고 공통 규칙으로 주입) */
+[id$="-res-cover"] [class$="-res-ft"] { flex-wrap: wrap !important; }
+[id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn {
+  flex: 1 0 100% !important; order: -1; width: 100%;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 9px 12px; border: 0; border-radius: 12px;
+  background: linear-gradient(135deg, #0F766E 0%, #0E9E7E 100%); color: #FFFFFF !important;
+  font: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.01em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 6px 14px -8px rgba(14, 158, 126, .65);
+}
+[id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn:active { transform: scale(.985); }
+@media (max-height: 480px) {
+  [id$="-res-cover"] [class$="-res-ft"] > .rnl-share-btn { min-height: 34px; padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
+}
+@media (max-width: 380px) {
+  .cm-poll-q { font-size: 15px; }
+  .cm-poll-opt { font-size: 13px; }
 }
