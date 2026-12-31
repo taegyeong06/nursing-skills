@@ -4,14 +4,14 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-31T09:38:53+09:00",
- "fetchedAt": "2026-12-31T09:38:53+09:00",
- "hash": "3c3c99b9ee4078f2",
- "total": 28,
+ "updatedAt": "2026-12-31T11:44:12+09:00",
+ "fetchedAt": "2026-12-31T11:44:12+09:00",
+ "hash": "80804ca7d249e100",
+ "total": 29,
  "counts": {
-  "rn": 25,
-  "rn_new": 20,
-  "rn_exp": 17,
+  "rn": 26,
+  "rn_new": 21,
+  "rn_exp": 18,
   "lpn": 6
  },
  "jobs": [
@@ -670,6 +670,37 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308535",
    "applyUrl": "https://snudh.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=276744",
+   "applySource": "institution"
+  },
+  {
+   "id": "alio-308538",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "서울대학교치과병원 단시간근무자(치과위생사, 마취간호사, 시설) 채용 공고",
+   "hospital": "서울대학교치과병원",
+   "org": "서울대학교치과병원",
+   "regions": [
+    "seoul"
+   ],
+   "location": "서울",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-11",
+   "startDate": "2026-12-31",
+   "postedAt": "2026-12-31",
+   "period": "26.12.31 ~ 27.01.11",
+   "people": "7명",
+   "fields": [
+    "단시간간호직(마취, 본원)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308538",
+   "applyUrl": "https://snudh.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=276745",
    "applySource": "institution"
   },
   {
