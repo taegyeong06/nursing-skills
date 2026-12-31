@@ -4,15 +4,15 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-31T11:44:12+09:00",
- "fetchedAt": "2026-12-31T11:44:12+09:00",
- "hash": "80804ca7d249e100",
- "total": 29,
+ "updatedAt": "2026-12-31T13:48:29+09:00",
+ "fetchedAt": "2026-12-31T13:48:29+09:00",
+ "hash": "c5505283f420bbe6",
+ "total": 30,
  "counts": {
   "rn": 26,
   "rn_new": 21,
   "rn_exp": 18,
-  "lpn": 6
+  "lpn": 7
  },
  "jobs": [
   {
@@ -884,6 +884,35 @@
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308532",
    "applyUrl": "https://snudh.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=276739",
+   "applySource": "institution"
+  },
+  {
+   "id": "alio-308553",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "[대전보훈병원] 계약직(보건직(물리치료사, 치과위생사), 기술직(환경), 일반기능직(산업안전, 행정), 업무지원직(간병지원)) 채용공고",
+   "hospital": "한국보훈복지의료공단 대전보훈병원",
+   "org": "한국보훈복지의료공단",
+   "regions": [
+    "daejeon"
+   ],
+   "location": "대전",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "lpn",
+   "tags": [
+    "lpn"
+   ],
+   "deadline": "2027-01-14",
+   "startDate": "2026-12-31",
+   "postedAt": "2026-12-31",
+   "period": "26.12.31 ~ 27.01.14",
+   "people": "8명",
+   "fields": [
+    "계약직-일반기능직(간호조무사(외래보조))"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308553",
+   "applyUrl": "https://www.bohun.or.kr/daejeon/na/ntt/selectNttInfo.do?mi=33414&bbsId=1158&bbsSysId=daejeon&nttSn=192976",
    "applySource": "institution"
   },
   {
