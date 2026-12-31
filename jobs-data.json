@@ -4,14 +4,14 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2026-12-30T01:41:58+09:00",
- "fetchedAt": "2026-12-30T01:41:58+09:00",
- "hash": "a1acfb9199bbe617",
- "total": 26,
+ "updatedAt": "2026-12-31T09:38:53+09:00",
+ "fetchedAt": "2026-12-31T09:38:53+09:00",
+ "hash": "3c3c99b9ee4078f2",
+ "total": 28,
  "counts": {
-  "rn": 23,
-  "rn_new": 18,
-  "rn_exp": 15,
+  "rn": 25,
+  "rn_new": 20,
+  "rn_exp": 17,
   "lpn": 6
  },
  "jobs": [
@@ -642,6 +642,37 @@
    "applySource": "alio"
   },
   {
+   "id": "alio-308535",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "서울대학교치과병원 촉탁직(병동간호직, 사무직) 채용 공고",
+   "hospital": "서울대학교치과병원",
+   "org": "서울대학교치과병원",
+   "regions": [
+    "seoul"
+   ],
+   "location": "서울",
+   "employment": "비정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-11",
+   "startDate": "2026-12-31",
+   "postedAt": "2026-12-31",
+   "period": "26.12.31 ~ 27.01.11",
+   "people": "2명",
+   "fields": [
+    "촉탁간호직(병동)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308535",
+   "applyUrl": "https://snudh.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=276744",
+   "applySource": "institution"
+  },
+  {
    "id": "alio-308471",
    "source": "alio",
    "sourceName": "알리오 공공기관 채용정보",
@@ -792,6 +823,37 @@
    "url": "https://job.alio.go.kr/recruitview.do?idx=308451",
    "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308451",
    "applySource": "alio"
+  },
+  {
+   "id": "alio-308532",
+   "source": "alio",
+   "sourceName": "알리오 공공기관 채용정보",
+   "title": "서울대학교치과병원 2027년 2차 상반기 정규직(일반직) 채용 공고",
+   "hospital": "서울대학교치과병원",
+   "org": "서울대학교치과병원",
+   "regions": [
+    "seoul"
+   ],
+   "location": "서울",
+   "employment": "정규직",
+   "career": "신입+경력",
+   "category": "rn",
+   "tags": [
+    "rn",
+    "rn_new",
+    "rn_exp"
+   ],
+   "deadline": "2027-01-14",
+   "startDate": "2026-12-31",
+   "postedAt": "2026-12-31",
+   "period": "26.12.31 ~ 27.01.14",
+   "people": "1명",
+   "fields": [
+    "간호직(병동)"
+   ],
+   "url": "https://job.alio.go.kr/recruitview.do?idx=308532",
+   "applyUrl": "https://snudh.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=276739",
+   "applySource": "institution"
   },
   {
    "id": "alio-308470",
