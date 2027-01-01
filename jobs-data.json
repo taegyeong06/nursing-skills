@@ -4,9 +4,9 @@
  "sourceName": "알리오 공공기관 채용정보",
  "sourceOrg": "재정경제부 알리오(ALIO)",
  "sourceUrl": "https://job.alio.go.kr/recruit.do",
- "updatedAt": "2027-01-01T11:46:33+09:00",
- "fetchedAt": "2027-01-01T11:46:33+09:00",
- "hash": "cc8a3772c4cd067d",
+ "updatedAt": "2027-01-01T15:57:02+09:00",
+ "fetchedAt": "2027-01-01T15:57:02+09:00",
+ "hash": "98ca07409c77ca0a",
  "total": 27,
  "counts": {
   "rn": 23,
@@ -601,8 +601,8 @@
     "단시간간호직(마취, 본원)"
    ],
    "url": "https://job.alio.go.kr/recruitview.do?idx=308538",
-   "applyUrl": "https://job.alio.go.kr/recruitview.do?idx=308538",
-   "applySource": "alio"
+   "applyUrl": "https://snudh.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=276745",
+   "applySource": "institution"
   },
   {
    "id": "alio-308471",
